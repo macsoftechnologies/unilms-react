@@ -236,6 +236,7 @@ const OrgStudentsParents = lazy(() => import('./pages/org/students/parents.jsx')
 const OrgStudentsProfile = lazy(() => import('./pages/org/students/profile.jsx'));
 const OrgSystemsAccessGroups = lazy(() => import('./pages/org/systems/access_groups.jsx'));
 const OrgSystemsAccessGroupForm = lazy(() => import('./pages/org/systems/access_group_form.jsx'));
+const OrgSystemsAuditLogs = lazy(() => import('./pages/org/systems/audit_logs.jsx'));
 const OrgSystemsSettings = lazy(() => import('./pages/org/systems/settings.jsx'));
 const OrgSystemsUsers = lazy(() => import('./pages/org/systems/users.jsx'));
 const OrgTimetableBuilder = lazy(() => import('./pages/org/timetable/builder.jsx'));
@@ -680,6 +681,8 @@ const AppRoutes = () => {
           <Route path="/unilms/org/systems/access-groups/edit/:id" element={<OrgSystemsAccessGroupForm />} />
           <Route path="/unilms/org/systems/access_groups/create" element={<OrgSystemsAccessGroupForm />} />
           <Route path="/unilms/org/systems/access_groups/edit/:id" element={<OrgSystemsAccessGroupForm />} />
+          <Route path="/unilms/org/systems/audit_logs" element={<OrgSystemsAuditLogs />} />
+          <Route path="/unilms/org/systems/audit-logs" element={<OrgSystemsAuditLogs />} />
           <Route path="/unilms/org/systems/users" element={<OrgSystemsUsers />} />
           <Route path="/unilms/org/timetable/builder" element={<OrgTimetableBuilder />} />
           <Route path="/unilms/org/timetable" element={<OrgTimetableIndex />} />

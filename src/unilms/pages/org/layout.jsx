@@ -471,6 +471,7 @@ const OrgLayout = () => {
     if (path.includes('/systems/settings')) return 'Global System Settings';
     if (path.includes('/systems/users')) return 'User Management';
     if (path.includes('/systems/access_groups') || path.includes('/systems/access-groups')) return 'Access Groups & Permissions';
+    if (path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs')) return 'Security Audit Trail';
     if (path.includes('/systems')) return 'System Settings';
 
     const moduleFallbacks = {
@@ -512,7 +513,7 @@ const OrgLayout = () => {
     { id: 'front_office', label: 'Front Office', path: '/unilms/org/front_office', icon: 'fa-solid fa-headset', bg: '#F0F9FF', color: '#0284C7', groupKeywords: ['front office', 'visitor'] },
     { id: 'hostel', label: 'Hostel', path: '/unilms/org/hostel', icon: 'fa-solid fa-bed', bg: '#FEF3C7', color: '#D97706', groupKeywords: ['hostel', 'residential'] },
     { id: 'administration', label: 'Administration', path: '/unilms/org/administration', icon: 'fa-solid fa-building-user', bg: '#F1F5F9', color: '#475569', groupKeywords: ['campus administration', 'college details'] },
-    { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk'] },
+    { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk', 'audit'] },
   ], []);
 
   // User's assigned access groups
@@ -547,11 +548,47 @@ const OrgLayout = () => {
     return userRole === 'admin' || Boolean(currentUser?.is_org_admin);
   }, [userRole, currentUser, userAccessGroups]);
 
+  const [hydratedGroupPerms, setHydratedGroupPerms] = useState({});
+
+  useEffect(() => {
+    if (isOrgAdmin || userAccessGroups.length === 0) return;
+    let active = true;
+    apiClient
+      .get('/auth/access-groups')
+      .then((res) => {
+        const list = Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+        if (!active || !Array.isArray(list)) return;
+        const map = {};
+        for (const g of list) {
+          const match = (g.description || '').match(/<!--PERMS:(.*?)-->/);
+          if (match && match[1]) {
+            try {
+              const arr = JSON.parse(match[1]);
+              if (Array.isArray(arr)) {
+                map[String(g.name || '').trim().toLowerCase()] = arr;
+                localStorage.setItem(`unilms_perms_${g.name}`, JSON.stringify(arr));
+                if (g.id) localStorage.setItem(`unilms_perms_${g.id}`, JSON.stringify(arr));
+              }
+            } catch {}
+          }
+        }
+        setHydratedGroupPerms(map);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOrgAdmin, userAccessGroups]);
+
   // Determine if current user can manage Access Groups (RBAC)
   const canManageAccessGroups = useMemo(() => {
     if (isOrgAdmin) return true;
     return userAccessGroups.some(g => {
       const gName = (typeof g === 'string' ? g : g?.name || '').trim();
+      const hydrated = hydratedGroupPerms[gName.toLowerCase()];
+      if (Array.isArray(hydrated)) {
+        return hydrated.includes('sys_access_groups');
+      }
       const permsStr = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
       if (permsStr) {
         try {
@@ -562,7 +599,27 @@ const OrgLayout = () => {
       const lower = gName.toLowerCase();
       return lower.includes('security desk') && !lower.includes('only');
     });
-  }, [isOrgAdmin, userAccessGroups]);
+  }, [isOrgAdmin, userAccessGroups, hydratedGroupPerms]);
+
+  // Determine if current user can inspect Security Audit Trails (Organization Admin OR sys_audit_logs permission)
+  const canViewAuditLogs = useMemo(() => {
+    if (isOrgAdmin) return true;
+    return userAccessGroups.some(g => {
+      const gName = (typeof g === 'string' ? g : g?.name || '').trim();
+      const hydrated = hydratedGroupPerms[gName.toLowerCase()];
+      if (Array.isArray(hydrated)) {
+        return hydrated.includes('sys_audit_logs');
+      }
+      const permsStr = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
+      if (permsStr) {
+        try {
+          const arr = JSON.parse(permsStr);
+          return arr.includes('sys_audit_logs');
+        } catch {}
+      }
+      return false;
+    });
+  }, [isOrgAdmin, userAccessGroups, hydratedGroupPerms]);
 
   // Compute authorized accessible modules for the top ribbon based on RBAC access groups
   const accessibleModules = useMemo(() => {
@@ -580,6 +637,9 @@ const OrgLayout = () => {
       if (hasFullAdmin) return ALL_MODULES;
 
       return ALL_MODULES.filter(mod => {
+        if (mod.id === 'systems' && (canViewAuditLogs || canManageAccessGroups)) {
+          return true;
+        }
         return userAccessGroups.some(g => {
           const gName = (typeof g === 'string' ? g : g.name || '').toLowerCase();
           return mod.groupKeywords.some(kw => gName.includes(kw));
@@ -589,7 +649,7 @@ const OrgLayout = () => {
 
     // 3. Pure faculty/student/parent without administrative access groups
     return [];
-  }, [isOrgAdmin, userAccessGroups, ALL_MODULES]);
+  }, [isOrgAdmin, userAccessGroups, ALL_MODULES, canViewAuditLogs, canManageAccessGroups]);
 
   // Split into primary tabs (up to 8) and overflow "More" dropdown
   const { primaryModules, moreModules } = useMemo(() => {
@@ -1180,6 +1240,11 @@ const OrgLayout = () => {
                     {(isOrgAdmin || canManageAccessGroups) && (
                       <Link to="/unilms/org/systems/access_groups" className={`nav-item ${path.includes('/systems/access_groups') || path.includes('/systems/access-groups') ? 'active' : ''}`}>
                         <i className="fa-solid fa-shield-halved"></i> <span>Access Groups</span>
+                      </Link>
+                    )}
+                    {(isOrgAdmin || canViewAuditLogs) && (
+                      <Link to="/unilms/org/systems/audit_logs" className={`nav-item ${path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-clock-rotate-left"></i> <span>Audit Trail</span>
                       </Link>
                     )}
                   </>
