@@ -112,6 +112,7 @@ const OrgSystemsUsers = () => {
 
   const openEditModal = (u) => {
     setEditingUser(u);
+    const isAdm = Boolean(u.is_org_admin);
     setFormData({
       employee_code: u.employee_code || '',
       full_name: u.full_name || '',
@@ -119,8 +120,8 @@ const OrgSystemsUsers = () => {
       password: '',
       phone: u.phone !== 'N/A' ? u.phone : '',
       designation: u.designation || '',
-      role: u.role || 'staff',
-      is_org_admin: Boolean(u.is_org_admin),
+      role: isAdm ? 'admin' : (u.role === 'admin' ? 'staff' : (u.role || 'staff')),
+      is_org_admin: isAdm,
       access_groups: u.access_groups || []
     });
     setIsModalOpen(true);
@@ -192,11 +193,22 @@ const OrgSystemsUsers = () => {
 
   const toggleGroup = (groupName) => {
     const current = formData.access_groups || [];
+    let updated;
     if (current.includes(groupName)) {
-      setFormData({ ...formData, access_groups: current.filter(g => g !== groupName) });
+      updated = current.filter(g => g !== groupName);
     } else {
-      setFormData({ ...formData, access_groups: [...current, groupName] });
+      updated = [...current, groupName];
     }
+    const hasAdmin = updated.some(g => {
+      const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
+      return str.includes('admin') || str.includes('administrator');
+    });
+    setFormData({
+      ...formData,
+      access_groups: updated,
+      is_org_admin: hasAdmin,
+      role: hasAdmin ? 'admin' : (formData.role === 'admin' ? 'staff' : formData.role)
+    });
   };
 
   return (
@@ -752,7 +764,32 @@ const OrgSystemsUsers = () => {
                 <select
                   className="form-control"
                   value={formData.role}
-                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                  onChange={(e) => {
+                    const newRole = e.target.value;
+                    const isAdm = newRole === 'admin';
+                    let newGroups = [...(formData.access_groups || [])];
+                    if (isAdm) {
+                      if (!newGroups.includes('Admin / College Administrator')) {
+                        newGroups.unshift('Admin / College Administrator');
+                      }
+                    } else {
+                      newGroups = newGroups.filter(g => {
+                        const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
+                        return !str.includes('admin') && !str.includes('administrator');
+                      });
+                      if (newRole === 'faculty' && newGroups.length === 0) {
+                        newGroups.push('Faculty / Teaching Staff');
+                      } else if (newRole === 'staff' && newGroups.length === 0) {
+                        newGroups.push('Front Office / Reception Desk');
+                      }
+                    }
+                    setFormData({
+                      ...formData,
+                      role: newRole,
+                      is_org_admin: isAdm,
+                      access_groups: newGroups
+                    });
+                  }}
                   style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', backgroundColor: '#fff', cursor: 'pointer' }}
                 >
                   <option value="admin">Administrator</option>
@@ -774,7 +811,26 @@ const OrgSystemsUsers = () => {
                   <input
                     type="checkbox"
                     checked={formData.is_org_admin}
-                    onChange={(e) => setFormData({ ...formData, is_org_admin: e.target.checked })}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      let newGroups = [...(formData.access_groups || [])];
+                      if (checked) {
+                        if (!newGroups.includes('Admin / College Administrator')) {
+                          newGroups.unshift('Admin / College Administrator');
+                        }
+                      } else {
+                        newGroups = newGroups.filter(g => {
+                          const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
+                          return !str.includes('admin') && !str.includes('administrator');
+                        });
+                      }
+                      setFormData({
+                        ...formData,
+                        is_org_admin: checked,
+                        role: checked ? 'admin' : (formData.role === 'admin' ? 'staff' : formData.role),
+                        access_groups: newGroups
+                      });
+                    }}
                     style={{ width: '18px', height: '18px', accentColor: '#7C3AED' }}
                   />
                   <span>Grant Organization Admin Rights</span>
