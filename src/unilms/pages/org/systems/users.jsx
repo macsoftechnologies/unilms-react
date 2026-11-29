@@ -12,6 +12,10 @@ const OrgSystemsUsers = () => {
   const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'staff' | 'student' | 'parent'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [isClassModalOpen, setIsClassModalOpen] = useState(false);
+  const [classModalDeptId, setClassModalDeptId] = useState('all');
+  const [classModalBatchId, setClassModalBatchId] = useState('all');
+  const [classModalSearch, setClassModalSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
@@ -107,19 +111,49 @@ const OrgSystemsUsers = () => {
     setCurrentPage(1);
   }, [roleFilter, setCurrentPage]);
 
-  const classSectionOptions = useMemo(() => {
-    const opts = [];
-    for (const c of cohorts) {
-      if (Array.isArray(c.sections) && c.sections.length > 0) {
-        for (const sec of c.sections) {
-          opts.push(`${c.name} • ${sec.name}`);
-        }
-      } else if (c.name) {
-        opts.push(c.name);
-      }
-    }
-    return Array.from(new Set(opts));
-  }, [cohorts]);
+  const openClassPickerModal = (deptOverride) => {
+    const targetDept = deptOverride !== undefined ? deptOverride : (formData.department_id || 'all');
+    setClassModalDeptId(targetDept || 'all');
+    setClassModalBatchId('all');
+    setClassModalSearch('');
+    setIsClassModalOpen(true);
+  };
+
+  const deptScopedBatches = useMemo(() => {
+    if (!classModalDeptId || classModalDeptId === 'all') return cohorts;
+    return cohorts.filter((c) => {
+      const cDeptId = c.program?.departmentId || c.program?.department?.id || c.departmentId;
+      return !cDeptId || cDeptId === classModalDeptId;
+    });
+  }, [cohorts, classModalDeptId]);
+
+  const modalVisibleGroups = useMemo(() => {
+    const q = classModalSearch.trim().toLowerCase();
+    return deptScopedBatches
+      .filter((c) => classModalBatchId === 'all' || c.id === classModalBatchId)
+      .map((c) => {
+        const deptName = c.program?.department?.name || c.program?.name || '';
+        const sections = Array.isArray(c.sections) && c.sections.length > 0
+          ? c.sections.map((s) => `${c.name} • ${s.name}`)
+          : [c.name];
+        const filteredSections = q
+          ? sections.filter((label) => label.toLowerCase().includes(q) || deptName.toLowerCase().includes(q))
+          : sections;
+        return {
+          cohortId: c.id,
+          cohortName: c.name,
+          deptName,
+          sections: filteredSections,
+        };
+      })
+      .filter((g) => g.sections.length > 0);
+  }, [deptScopedBatches, classModalBatchId, classModalSearch]);
+
+  const toggleClassSection = (label) => {
+    const curr = formData.class_teacher_sections || [];
+    const next = curr.includes(label) ? curr.filter((s) => s !== label) : [...curr, label];
+    setFormData((prev) => ({ ...prev, class_teacher_sections: next }));
+  };
 
   const openAddModal = () => {
     setEditingUser(null);
@@ -236,8 +270,9 @@ const OrgSystemsUsers = () => {
 
   const toggleGroup = (groupName) => {
     const current = formData.access_groups || [];
+    const wasSelected = current.includes(groupName);
     let updated;
-    if (current.includes(groupName)) {
+    if (wasSelected) {
       updated = current.filter(g => g !== groupName);
     } else {
       updated = [...current, groupName];
@@ -259,6 +294,9 @@ const OrgSystemsUsers = () => {
       is_org_admin: hasAdmin,
       role: hasAdmin ? 'admin' : (formData.role === 'admin' ? 'staff' : formData.role)
     });
+    if (!wasSelected && groupName.trim().toLowerCase() === 'class teacher') {
+      openClassPickerModal(formData.department_id);
+    }
   };
 
   return (
@@ -974,50 +1012,86 @@ const OrgSystemsUsers = () => {
 
                 {(formData.access_groups || []).some(g => String(g || '').trim().toLowerCase() === 'class teacher') && (
                   <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', border: '1px solid #A7F3D0', background: '#ECFDF5' }}>
-                    <label style={{ fontWeight: '700', display: 'block', fontSize: '12.5px', color: '#065F46', marginBottom: '8px' }}>
-                      <i className="fa-solid fa-users-rectangle me-1"></i> Assign Class / Batch &amp; Section (Own Class)
-                    </label>
-                    {classSectionOptions.length > 0 ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto' }}>
-                        {classSectionOptions.map((secLabel) => {
-                          const checked = (formData.class_teacher_sections || []).includes(secLabel);
-                          return (
-                            <label
-                              key={secLabel}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                      <div>
+                        <div style={{ fontWeight: '700', fontSize: '12.5px', color: '#065F46', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <i className="fa-solid fa-users-rectangle"></i>
+                          <span>Assigned Class / Batch &amp; Section</span>
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px' }}>
+                          Department: <strong>{departments.find(d => d.id === formData.department_id)?.name || 'All Departments'}</strong>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openClassPickerModal(formData.department_id)}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          background: '#059669',
+                          color: '#FFFFFF',
+                          fontSize: '12px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)'
+                        }}
+                      >
+                        <i className="fa-solid fa-sliders"></i>
+                        <span>{(formData.class_teacher_sections || []).length > 0 ? 'Change Class' : 'Select Class'}</span>
+                      </button>
+                    </div>
+
+                    {(formData.class_teacher_sections || []).length > 0 ? (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        {formData.class_teacher_sections.map((secLabel) => (
+                          <span
+                            key={secLabel}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '5px 10px',
+                              borderRadius: '8px',
+                              background: '#FFFFFF',
+                              border: '1px solid #6EE7B7',
+                              fontSize: '12px',
+                              fontWeight: '700',
+                              color: '#065F46'
+                            }}
+                          >
+                            <i className="fa-solid fa-check-circle" style={{ color: '#059669' }}></i>
+                            <span>{secLabel}</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleClassSection(secLabel)}
+                              title="Remove class"
                               style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                padding: '6px 10px',
-                                borderRadius: '6px',
-                                background: checked ? '#D1FAE5' : '#FFFFFF',
-                                border: '1px solid #A7F3D0',
-                                fontSize: '12.5px',
-                                fontWeight: '600',
+                                border: 'none',
+                                background: 'rgba(5, 150, 105, 0.1)',
                                 color: '#065F46',
-                                cursor: 'pointer'
+                                width: '18px',
+                                height: '18px',
+                                borderRadius: '50%',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                fontSize: '10px',
+                                padding: 0
                               }}
                             >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => {
-                                  const curr = formData.class_teacher_sections || [];
-                                  const next = curr.includes(secLabel)
-                                    ? curr.filter(s => s !== secLabel)
-                                    : [...curr, secLabel];
-                                  setFormData({ ...formData, class_teacher_sections: next });
-                                }}
-                                style={{ accentColor: '#059669' }}
-                              />
-                              <span>{secLabel}</span>
-                            </label>
-                          );
-                        })}
+                              <i className="fa-solid fa-xmark"></i>
+                            </button>
+                          </span>
+                        ))}
                       </div>
                     ) : (
-                      <div style={{ fontSize: '12px', color: '#047857' }}>
-                        No active batches/sections found in Academics yet. You can create batches under Academics → Cohorts.
+                      <div style={{ fontSize: '12px', color: '#047857', background: '#FFFFFF', padding: '8px 10px', borderRadius: '8px', border: '1px dashed #6EE7B7' }}>
+                        No class section selected yet. Click <strong>Select Class</strong> to pick a batch &amp; section from their department.
                       </div>
                     )}
                   </div>
@@ -1056,6 +1130,241 @@ const OrgSystemsUsers = () => {
           </form>
         </div>
       </div>
+
+      {/* Class Teacher Department -> Batch -> Section Modal (On Top of Drawer) */}
+      {isClassModalOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsClassModalOpen(false);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 10050,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '580px',
+              maxHeight: '85vh',
+              background: '#FFFFFF',
+              borderRadius: '16px',
+              boxShadow: '0 24px 54px rgba(15, 23, 42, 0.3)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              border: '1px solid #E2E8F0'
+            }}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#FFFFFF',
+                padding: '18px 22px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px'
+              }}
+            >
+              <div>
+                <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-users-rectangle"></i>
+                  <span>Select Class / Batch &amp; Section</span>
+                </h4>
+                <div style={{ fontSize: '12px', opacity: 0.9, marginTop: '3px' }}>
+                  Faculty: <strong>{formData.full_name || 'Faculty Member'}</strong>
+                  {formData.department_id && departments.find(d => d.id === formData.department_id)?.name
+                    ? ` • ${departments.find(d => d.id === formData.department_id).name}`
+                    : ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsClassModalOpen(false)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.18)',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            {/* Filter Bar: Department -> Batch -> Search */}
+            <div style={{ padding: '14px 20px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                  Department
+                </label>
+                <select
+                  value={classModalDeptId}
+                  onChange={(e) => {
+                    setClassModalDeptId(e.target.value);
+                    setClassModalBatchId('all');
+                  }}
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: '#FFFFFF', color: '#0F172A' }}
+                >
+                  <option value="all">All Departments</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                  Batch / Cohort
+                </label>
+                <select
+                  value={classModalBatchId}
+                  onChange={(e) => setClassModalBatchId(e.target.value)}
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: '#FFFFFF', color: '#0F172A' }}
+                >
+                  <option value="all">All Batches ({deptScopedBatches.length})</option>
+                  {deptScopedBatches.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                  Search Section
+                </label>
+                <input
+                  type="text"
+                  value={classModalSearch}
+                  onChange={(e) => setClassModalSearch(e.target.value)}
+                  placeholder="e.g. Section A..."
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', background: '#FFFFFF', color: '#0F172A' }}
+                />
+              </div>
+            </div>
+
+            {/* Section List Grouped by Batch */}
+            <div style={{ padding: '16px 20px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {modalVisibleGroups.length > 0 ? (
+                modalVisibleGroups.map((group) => (
+                  <div
+                    key={group.cohortId}
+                    style={{
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '10px',
+                      overflow: 'hidden',
+                      background: '#FFFFFF'
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '8px 12px',
+                        background: '#F1F5F9',
+                        borderBottom: '1px solid #E2E8F0',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}
+                    >
+                      <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#1E293B' }}>{group.cohortName}</span>
+                      {group.deptName && (
+                        <span style={{ fontSize: '10.5px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px', background: '#E0E7FF', color: '#3730A3' }}>
+                          {group.deptName}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {group.sections.map((secLabel) => {
+                        const checked = (formData.class_teacher_sections || []).includes(secLabel);
+                        const shortSec = secLabel.includes('•') ? secLabel.split('•').slice(1).join('•').trim() : secLabel;
+                        return (
+                          <button
+                            key={secLabel}
+                            type="button"
+                            onClick={() => toggleClassSection(secLabel)}
+                            style={{
+                              padding: '7px 14px',
+                              borderRadius: '8px',
+                              border: checked ? '1.5px solid #059669' : '1px solid #CBD5E1',
+                              background: checked ? '#ECFDF5' : '#FFFFFF',
+                              color: checked ? '#065F46' : '#334155',
+                              fontSize: '12.5px',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '7px',
+                              transition: 'all 0.15s'
+                            }}
+                          >
+                            <i className={`fa-solid ${checked ? 'fa-square-check' : 'fa-square'}`} style={{ color: checked ? '#059669' : '#CBD5E1', fontSize: '14px' }}></i>
+                            <span>{shortSec}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div style={{ textAlign: 'center', padding: '28px 16px', color: '#64748B', fontSize: '13px', background: '#F8FAFC', borderRadius: '10px', border: '1px dashed #CBD5E1' }}>
+                  No batches/sections found for this department filter. Try switching <strong>Department</strong> to <em>All Departments</em> or create cohorts in Academics.
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div
+              style={{
+                padding: '14px 20px',
+                background: '#F8FAFC',
+                borderTop: '1px solid #E2E8F0',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '10px'
+              }}
+            >
+              <div style={{ fontSize: '12.5px', fontWeight: '600', color: '#475569' }}>
+                {(formData.class_teacher_sections || []).length} section(s) selected
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {(formData.class_teacher_sections || []).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, class_teacher_sections: [] }))}
+                    style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#B91C1C', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer' }}
+                  >
+                    Clear All
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsClassModalOpen(false)}
+                  style={{ padding: '8px 20px', borderRadius: '8px', border: 'none', background: '#059669', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 2px 6px rgba(5, 150, 105, 0.3)' }}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Enterprise Confirmation Dialog */}
       <ConfirmModal />
