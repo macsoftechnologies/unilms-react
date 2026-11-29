@@ -1,9 +1,31 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
+import { useAuth } from '../../../context/AuthContext';
 import apiClient from '../../../services/api';
 
 const OrgSystemsSettings = () => {
   const { currentTenant } = useTenant();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Protect Global Settings: only full Organization Administrators can access
+  const isFullOrgAdmin = Boolean(
+    user?.role === 'super_admin' ||
+    user?.email?.toLowerCase().startsWith('vorg@') ||
+    user?.is_org_admin ||
+    (Array.isArray(user?.access_groups) && user.access_groups.some(g => {
+      const s = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
+      return s.includes('college admin') || s === 'admin / college administrator';
+    }))
+  );
+
+  useEffect(() => {
+    if (user && !isFullOrgAdmin) {
+      navigate('/unilms/org/systems/users', { replace: true });
+    }
+  }, [user, isFullOrgAdmin, navigate]);
+
   const [formData, setFormData] = useState({
     name: currentTenant?.name || '',
     admin_email: '',

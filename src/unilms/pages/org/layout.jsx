@@ -547,6 +547,23 @@ const OrgLayout = () => {
     return userRole === 'admin' || Boolean(currentUser?.is_org_admin);
   }, [userRole, currentUser, userAccessGroups]);
 
+  // Determine if current user can manage Access Groups (RBAC)
+  const canManageAccessGroups = useMemo(() => {
+    if (isOrgAdmin) return true;
+    return userAccessGroups.some(g => {
+      const gName = (typeof g === 'string' ? g : g?.name || '').trim();
+      const permsStr = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
+      if (permsStr) {
+        try {
+          const arr = JSON.parse(permsStr);
+          return arr.includes('sys_access_groups');
+        } catch {}
+      }
+      const lower = gName.toLowerCase();
+      return lower.includes('security desk') && !lower.includes('only');
+    });
+  }, [isOrgAdmin, userAccessGroups]);
+
   // Compute authorized accessible modules for the top ribbon based on RBAC access groups
   const accessibleModules = useMemo(() => {
     // 1. Organization Admins have full access across all modules
@@ -1152,15 +1169,19 @@ const OrgLayout = () => {
                 {activeModule === 'systems' && (
                   <>
                     <div className="sidebar-section-title">CMS — SYSTEM SETTINGS</div>
-                    <Link to="/unilms/org/systems/settings" className={`nav-item ${path.includes('/systems/settings') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-building"></i> <span>Global Settings</span>
-                    </Link>
+                    {isOrgAdmin && (
+                      <Link to="/unilms/org/systems/settings" className={`nav-item ${path.includes('/systems/settings') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-building"></i> <span>Global Settings</span>
+                      </Link>
+                    )}
                     <Link to="/unilms/org/systems/users" className={`nav-item ${path.includes('/systems/users') ? 'active' : ''}`}>
                       <i className="fa-solid fa-users-gear"></i> <span>Users</span>
                     </Link>
-                    <Link to="/unilms/org/systems/access_groups" className={`nav-item ${path.includes('/systems/access_groups') || path.includes('/systems/access-groups') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-shield-halved"></i> <span>Access Groups</span>
-                    </Link>
+                    {(isOrgAdmin || canManageAccessGroups) && (
+                      <Link to="/unilms/org/systems/access_groups" className={`nav-item ${path.includes('/systems/access_groups') || path.includes('/systems/access-groups') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-shield-halved"></i> <span>Access Groups</span>
+                      </Link>
+                    )}
                   </>
                 )}
               </>
@@ -1605,26 +1626,28 @@ const OrgLayout = () => {
                           </>
                         )}
 
-                        <Link
-                          to="/unilms/org/systems/settings"
-                          onClick={() => setShowUserDropdown(false)}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            padding: '7px 10px',
-                            borderRadius: '8px',
-                            textDecoration: 'none',
-                            color: 'var(--text-muted)',
-                            fontSize: '12px',
-                            fontWeight: '600'
-                          }}
-                          onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-main)'; e.currentTarget.style.background = 'rgba(0,0,0,0.03)'; }}
-                          onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
-                        >
-                          <i className="fa-solid fa-gear" style={{ width: '16px' }}></i>
-                          <span>College Settings</span>
-                        </Link>
+                        {isOrgAdmin && (
+                          <Link
+                            to="/unilms/org/systems/settings"
+                            onClick={() => setShowUserDropdown(false)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                              padding: '7px 10px',
+                              borderRadius: '8px',
+                              textDecoration: 'none',
+                              color: 'var(--text-muted)',
+                              fontSize: '12px',
+                              fontWeight: '600'
+                            }}
+                            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-main)'; e.currentTarget.style.background = 'rgba(0,0,0,0.03)'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
+                          >
+                            <i className="fa-solid fa-gear" style={{ width: '16px' }}></i>
+                            <span>College Settings</span>
+                          </Link>
+                        )}
 
                         <button
                           type="button"
