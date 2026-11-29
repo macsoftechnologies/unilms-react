@@ -214,7 +214,7 @@ const OrgSystemsAccessGroupForm = () => {
           }
         }
       } else {
-        setSelectedPerms(new Set(['sys_users', 'sys_access_groups']));
+        setSelectedPerms(new Set());
       }
     }).catch(err => {
       console.warn('Failed to load access groups:', err);
