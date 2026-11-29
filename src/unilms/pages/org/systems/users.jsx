@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { systemsService } from '../../../services/systems.service';
+import academicsService from '../../../services/academics.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 
 const OrgSystemsUsers = () => {
   const [users, setUsers] = useState([]);
   const [accessGroups, setAccessGroups] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
   const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'staff' | 'student' | 'parent'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -21,9 +24,11 @@ const OrgSystemsUsers = () => {
     password: '',
     phone: '',
     designation: '',
+    department_id: '',
     role: 'staff',
     is_org_admin: false,
-    access_groups: []
+    access_groups: [],
+    class_teacher_sections: []
   });
 
   const loadData = useCallback(async (isBackground = false) => {
@@ -31,14 +36,22 @@ const OrgSystemsUsers = () => {
       if (!isBackground) setLoading(true);
       else setIsSyncing(true);
 
-      const [usersData, groupsData] = await Promise.all([
+      const [usersData, groupsData, deptsRes, cohortsRes] = await Promise.all([
         systemsService.getUsers(),
-        systemsService.getAccessGroups()
+        systemsService.getAccessGroups(),
+        academicsService.getDepartments().catch(() => []),
+        academicsService.getCohorts().catch(() => [])
       ]);
 
       setUsers(Array.isArray(usersData) ? usersData : []);
       if (Array.isArray(groupsData) && groupsData.length > 0) {
         setAccessGroups(groupsData);
+      }
+      if (Array.isArray(deptsRes)) {
+        setDepartments(deptsRes);
+      }
+      if (Array.isArray(cohortsRes)) {
+        setCohorts(cohortsRes);
       }
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (err) {
@@ -94,6 +107,20 @@ const OrgSystemsUsers = () => {
     setCurrentPage(1);
   }, [roleFilter, setCurrentPage]);
 
+  const classSectionOptions = useMemo(() => {
+    const opts = [];
+    for (const c of cohorts) {
+      if (Array.isArray(c.sections) && c.sections.length > 0) {
+        for (const sec of c.sections) {
+          opts.push(`${c.name} • ${sec.name}`);
+        }
+      } else if (c.name) {
+        opts.push(c.name);
+      }
+    }
+    return Array.from(new Set(opts));
+  }, [cohorts]);
+
   const openAddModal = () => {
     setEditingUser(null);
     setFormData({
@@ -103,9 +130,11 @@ const OrgSystemsUsers = () => {
       password: '',
       phone: '',
       designation: '',
+      department_id: departments[0]?.id || '',
       role: 'faculty',
       is_org_admin: false,
-      access_groups: ['Faculty / Teaching Staff']
+      access_groups: ['Faculty / Teaching Staff'],
+      class_teacher_sections: []
     });
     setIsModalOpen(true);
   };
@@ -113,16 +142,20 @@ const OrgSystemsUsers = () => {
   const openEditModal = (u) => {
     setEditingUser(u);
     const isAdm = Boolean(u.is_org_admin);
+    const matchedDeptId = u.department_id || departments.find(d => d.name === u.department)?.id || '';
+    const cleanedPhone = u.phone && u.phone !== 'N/A' ? String(u.phone).replace(/\D/g, '').slice(-10) : '';
     setFormData({
       employee_code: u.employee_code || '',
       full_name: u.full_name || '',
       email: u.email || '',
       password: '',
-      phone: u.phone !== 'N/A' ? u.phone : '',
+      phone: cleanedPhone,
       designation: u.designation || '',
+      department_id: matchedDeptId,
       role: isAdm ? 'admin' : (u.role === 'admin' ? 'staff' : (u.role || 'staff')),
       is_org_admin: isAdm,
-      access_groups: u.access_groups || []
+      access_groups: u.access_groups || [],
+      class_teacher_sections: Array.isArray(u.class_teacher_sections) ? u.class_teacher_sections : []
     });
     setIsModalOpen(true);
   };
@@ -148,6 +181,12 @@ const OrgSystemsUsers = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const cleanedPhone = (formData.phone || '').trim();
+      if (cleanedPhone && !/^\d{10}$/.test(cleanedPhone)) {
+        alert('Phone number must be exactly 10 digits (numbers only).');
+        return;
+      }
+
       let groups = [...(formData.access_groups || [])];
       if (formData.is_org_admin) {
         if (!groups.includes('Admin / College Administrator')) {
@@ -160,28 +199,32 @@ const OrgSystemsUsers = () => {
         });
       }
 
+      const selectedDept = departments.find(d => d.id === formData.department_id);
+      const hasCT = groups.some(g => String(g || '').trim().toLowerCase() === 'class teacher');
+      const payload = {
+        full_name: formData.full_name,
+        email: formData.email,
+        phone: cleanedPhone,
+        designation: formData.designation,
+        ...(formData.role === 'faculty' || formData.role === 'staff'
+          ? {
+              department_id: formData.department_id || null,
+              department: selectedDept?.name || null,
+            }
+          : {}),
+        employee_code: formData.employee_code,
+        role: formData.is_org_admin ? 'admin' : (formData.role || 'staff'),
+        access_groups: groups,
+        class_teacher_sections: hasCT ? (formData.class_teacher_sections || []) : [],
+        ...(editingUser
+          ? (formData.password ? { password: formData.password } : {})
+          : { password: formData.password || 'password123' }),
+      };
+
       if (editingUser) {
-        await systemsService.updateUser(editingUser.id, {
-          full_name: formData.full_name,
-          email: formData.email,
-          phone: formData.phone,
-          designation: formData.designation,
-          employee_code: formData.employee_code,
-          role: formData.is_org_admin ? 'admin' : (formData.role || 'staff'),
-          access_groups: groups,
-          ...(formData.password ? { password: formData.password } : {})
-        });
+        await systemsService.updateUser(editingUser.id, payload);
       } else {
-        await systemsService.createUser({
-          full_name: formData.full_name,
-          email: formData.email,
-          phone: formData.phone,
-          designation: formData.designation,
-          employee_code: formData.employee_code,
-          role: formData.is_org_admin ? 'admin' : (formData.role || 'staff'),
-          access_groups: groups,
-          password: formData.password || 'password123'
-        });
+        await systemsService.createUser(payload);
       }
       setIsModalOpen(false);
       await loadData();
@@ -198,14 +241,21 @@ const OrgSystemsUsers = () => {
       updated = current.filter(g => g !== groupName);
     } else {
       updated = [...current, groupName];
+      // Additive model: adding HOD or Class Teacher keeps Faculty / Teaching Staff attached
+      const lowerNew = groupName.trim().toLowerCase();
+      if ((lowerNew.includes('hod') || lowerNew === 'class teacher') && !updated.includes('Faculty / Teaching Staff')) {
+        updated.unshift('Faculty / Teaching Staff');
+      }
     }
     const hasAdmin = updated.some(g => {
       const str = (typeof g === 'string' ? g : g?.name || '').trim().toLowerCase();
       return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
     });
+    const stillHasCT = updated.some(g => String(g || '').trim().toLowerCase() === 'class teacher');
     setFormData({
       ...formData,
       access_groups: updated,
+      class_teacher_sections: stillHasCT ? (formData.class_teacher_sections || []) : [],
       is_org_admin: hasAdmin,
       role: hasAdmin ? 'admin' : (formData.role === 'admin' ? 'staff' : formData.role)
     });
@@ -476,7 +526,12 @@ const OrgSystemsUsers = () => {
                       {user.phone || '—'}
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      {user.designation || '—'}
+                      <div>{user.designation || '—'}</div>
+                      {user.department && (
+                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                          {user.department}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {user.access_groups && user.access_groups.length > 0 ? (
@@ -485,8 +540,16 @@ const OrgSystemsUsers = () => {
                             <span
                               key={idx}
                               style={{
-                                background: 'rgba(124, 58, 237, 0.08)',
-                                color: '#7C3AED',
+                                background: grp.toLowerCase().includes('hod')
+                                  ? 'rgba(79, 70, 229, 0.12)'
+                                  : grp.toLowerCase() === 'class teacher'
+                                  ? 'rgba(5, 150, 105, 0.12)'
+                                  : 'rgba(124, 58, 237, 0.08)',
+                                color: grp.toLowerCase().includes('hod')
+                                  ? '#4338CA'
+                                  : grp.toLowerCase() === 'class teacher'
+                                  ? '#047857'
+                                  : '#7C3AED',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
                                 fontSize: '11px',
@@ -496,6 +559,19 @@ const OrgSystemsUsers = () => {
                               {grp}
                             </span>
                           ))}
+                          {Array.isArray(user.class_teacher_sections) && user.class_teacher_sections.length > 0 && (
+                            <span
+                              style={{
+                                width: '100%',
+                                fontSize: '11px',
+                                color: '#047857',
+                                fontWeight: '600',
+                                marginTop: '2px'
+                              }}
+                            >
+                              Class: {user.class_teacher_sections.join(', ')}
+                            </span>
+                          )}
                         </div>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>None</span>
@@ -728,23 +804,44 @@ const OrgSystemsUsers = () => {
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  Phone Number
+                  Phone Number <span style={{ fontSize: '11px', fontWeight: '500', color: '#94A3B8' }}>(10 digits only)</span>
                 </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   name="phone"
                   id="user_phone"
                   className="form-control"
                   placeholder="e.g. 9876543210"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                   style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
                 />
               </div>
 
+              {(formData.role === 'faculty' || formData.role === 'staff') && (
+                <div className="form-group" style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
+                    Department {formData.role === 'faculty' && <span style={{ color: '#ef4444' }}>*</span>}
+                  </label>
+                  <select
+                    className="form-control"
+                    value={formData.department_id}
+                    onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', backgroundColor: '#fff', cursor: 'pointer' }}
+                  >
+                    <option value="">{formData.role === 'faculty' ? 'Select Department...' : 'Central Administration / General'}</option>
+                    {departments.map(d => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  Designation / Program / Department
+                  Designation / Program
                 </label>
                 <input
                   type="text"
@@ -874,6 +971,57 @@ const OrgSystemsUsers = () => {
                     </label>
                   ))}
                 </div>
+
+                {(formData.access_groups || []).some(g => String(g || '').trim().toLowerCase() === 'class teacher') && (
+                  <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', border: '1px solid #A7F3D0', background: '#ECFDF5' }}>
+                    <label style={{ fontWeight: '700', display: 'block', fontSize: '12.5px', color: '#065F46', marginBottom: '8px' }}>
+                      <i className="fa-solid fa-users-rectangle me-1"></i> Assign Class / Batch &amp; Section (Own Class)
+                    </label>
+                    {classSectionOptions.length > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto' }}>
+                        {classSectionOptions.map((secLabel) => {
+                          const checked = (formData.class_teacher_sections || []).includes(secLabel);
+                          return (
+                            <label
+                              key={secLabel}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '6px 10px',
+                                borderRadius: '6px',
+                                background: checked ? '#D1FAE5' : '#FFFFFF',
+                                border: '1px solid #A7F3D0',
+                                fontSize: '12.5px',
+                                fontWeight: '600',
+                                color: '#065F46',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  const curr = formData.class_teacher_sections || [];
+                                  const next = curr.includes(secLabel)
+                                    ? curr.filter(s => s !== secLabel)
+                                    : [...curr, secLabel];
+                                  setFormData({ ...formData, class_teacher_sections: next });
+                                }}
+                                style={{ accentColor: '#059669' }}
+                              />
+                              <span>{secLabel}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '12px', color: '#047857' }}>
+                        No active batches/sections found in Academics yet. You can create batches under Academics → Cohorts.
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

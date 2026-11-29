@@ -29,16 +29,29 @@ const FacultySubjects = () => {
   const loadData = async () => {
     setIsLoading(true);
     try {
+      const privs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : privileges;
+        } catch {
+          return privileges;
+        }
+      })();
+
       const [allocRes, subRes] = await Promise.allSettled([
-        facultyService.getAllocations(),
+        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
         academicsService.getSubjects(),
       ]);
 
       const allocs = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
       const subs = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
 
+      const ownAllocs = privs?.staffId
+        ? allocs.filter((a) => a.staffId === privs.staffId)
+        : allocs;
+
       setFacultySubjects(
-        allocs.map((a) => ({
+        ownAllocs.map((a) => ({
           id: a.id,
           code: a.subject?.code || 'SUB',
           name: a.subject?.name || 'Course Name',
@@ -52,11 +65,24 @@ const FacultySubjects = () => {
         }))
       );
 
+      const assignedList = Array.isArray(privs?.assignedSections) ? privs.assignedSections : [];
+      const ctAllocs =
+        assignedList.length > 0
+          ? allocs.filter((a) =>
+              assignedList.some((sec) => {
+                const secBase = String(sec).split('•')[0].trim().toLowerCase();
+                const allocCohort = (a.cohortName || '').toLowerCase();
+                return allocCohort.includes(String(sec).toLowerCase()) || (secBase && allocCohort.includes(secBase));
+              })
+            )
+          : [];
+
       setBatchSubjects(
-        allocs.map((a) => ({
+        ctAllocs.map((a) => ({
           id: a.id,
           code: a.subject?.code || 'SUB',
           name: a.subject?.name || 'Course',
+          cohort_name: a.cohortName || assignedList[0] || 'Active Batch',
           faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Unassigned',
           employee_code: a.staff?.employeeCode || 'N/A',
           subject_type: a.subject?.type || 'Theory',
@@ -65,17 +91,26 @@ const FacultySubjects = () => {
         }))
       );
 
+      const deptSubs = privs?.departmentId
+        ? subs.filter((s) => !s.departmentId || s.departmentId === privs.departmentId)
+        : subs;
+
       setHodSubjects(
-        subs.map((s) => ({
-          id: s.id,
-          code: s.code,
-          name: s.name,
-          faculty_name: 'Allocated Faculty',
-          employee_code: s.department?.code || 'DEP',
-          semester_name: 'Semester 4',
-          credits: Number(s.credits) || 3.0,
-          syllabus_progress: 80,
-        }))
+        deptSubs.map((s) => {
+          const matchedAlloc = allocs.find((a) => a.subjectId === s.id);
+          return {
+            id: s.id,
+            code: s.code,
+            name: s.name,
+            faculty_name: matchedAlloc?.staff
+              ? `${matchedAlloc.staff.firstName} ${matchedAlloc.staff.lastName || ''}`.trim()
+              : 'Unassigned',
+            employee_code: matchedAlloc?.staff?.employeeCode || s.department?.code || 'DEP',
+            semester_name: matchedAlloc?.semesterName || 'Semester 4',
+            credits: Number(s.credits) || 3.0,
+            syllabus_progress: 80,
+          };
+        })
       );
     } catch (e) {
       console.error('Failed to load subjects workbench:', e);

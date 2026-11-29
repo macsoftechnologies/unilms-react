@@ -757,8 +757,8 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/class_teacher_monitor" className={`nav-item ${path.includes('class_teacher_monitor') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clipboard-check"></i> <span>Proctor &amp; Defaulter Desk</span>
                     </Link>
-                    <Link to="/unilms/org/academics/cohorts" className={`nav-item ${path.includes('cohorts') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-users"></i> <span>Batch Students</span>
+                    <Link to="/unilms/faculty/subjects" className={`nav-item ${currPersona === 'class_teacher' && path.includes('/faculty/subjects') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-users"></i> <span>Batch Curriculum</span>
                     </Link>
                   </>
                 )}
@@ -768,6 +768,9 @@ const OrgLayout = () => {
                     <div className="sidebar-section-title" style={{ color: '#A5B4FC' }}><i className="fa-solid fa-landmark me-1"></i> HOD Department Desk</div>
                     <Link to="/unilms/faculty/dashboard" className={`nav-item ${currPersona === 'hod' && (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) ? 'active' : ''}`}>
                       <i className="fa-solid fa-landmark"></i> <span>Department Overview</span>
+                    </Link>
+                    <Link to="/unilms/faculty/allocations" className={`nav-item ${path.includes('allocations') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-user-tie"></i> <span>Subject Allocations</span>
                     </Link>
                     <Link to="/unilms/faculty/subjects" className={`nav-item ${currPersona === 'hod' && path.includes('subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-network-wired"></i> <span>Syllabus &amp; Workload</span>

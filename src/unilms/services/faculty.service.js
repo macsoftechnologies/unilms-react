@@ -19,6 +19,10 @@ export const facultyService = {
     return apiClient.post('/faculty/allocations', data);
   },
 
+  updateAllocation: async (id, data) => {
+    return apiClient.patch(`/faculty/allocations/${id}`, data);
+  },
+
   deleteAllocation: async (id) => {
     return apiClient.delete(`/faculty/allocations/${id}`);
   },
@@ -75,8 +79,8 @@ export const facultyService = {
   },
 
   // 5. Class Monitor & Defaulters
-  getCohortDefaulters: async (cohortName) => {
-    return apiClient.get('/faculty/monitor/defaulters', { params: { cohortName } });
+  getCohortDefaulters: async (cohortName, scope) => {
+    return apiClient.get('/faculty/monitor/defaulters', { params: { cohortName, scope } });
   },
 
   // 6. Faculty Timetable

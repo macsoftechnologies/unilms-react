@@ -28,10 +28,25 @@ const OrgFacultyDashboard = () => {
   const loadDashboardData = async () => {
     setLoading(true);
     try {
+      const storedPrivs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const isHodView = activePersona === 'hod';
       const [defaulterRes, allocRes, statsRes] = await Promise.allSettled([
-        facultyService.getCohortDefaulters(),
-        facultyService.getAllocations(),
-        facultyService.getStats(),
+        facultyService.getCohortDefaulters('all', activePersona === 'class_teacher' ? 'class_teacher' : undefined),
+        facultyService.getAllocations(
+          isHodView
+            ? { scope: 'hod' }
+            : storedPrivs?.staffId
+              ? { staffId: storedPrivs.staffId }
+              : undefined
+        ),
+        facultyService.getStats(isHodView ? { scope: 'hod' } : undefined),
       ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value) {
@@ -119,7 +134,7 @@ const OrgFacultyDashboard = () => {
     try {
       const cached = localStorage.getItem('unilms_privileges');
       if (cached) return JSON.parse(cached);
-    } catch {}
+    } catch { }
     return {
       isFaculty: true,
       isClassTeacher: false,
@@ -208,7 +223,7 @@ const OrgFacultyDashboard = () => {
   const handleLeaveAction = async (id, newStatus) => {
     try {
       await leavesService.updateLeaveStatus(id, newStatus);
-    } catch {}
+    } catch { }
     setLeaveRequests(prev => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
   };
 
@@ -912,30 +927,30 @@ const OrgFacultyDashboard = () => {
                     </div>
                   ) : (
                     leaveRequests.map(req => (
-                    <div key={req.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: req.status === 'approved' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#f8fafc' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <span style={{ fontWeight: '700', fontSize: '13.5px', color: '#1e293b' }}>{req.name} ({req.roll})</span>
-                        <span style={{ fontSize: '11px', fontWeight: '700', background: '#e0e7ff', color: '#4338ca', padding: '2px 8px', borderRadius: '10px' }}>{req.type}</span>
+                      <div key={req.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: req.status === 'approved' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#f8fafc' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <span style={{ fontWeight: '700', fontSize: '13.5px', color: '#1e293b' }}>{req.name} ({req.roll})</span>
+                          <span style={{ fontSize: '11px', fontWeight: '700', background: '#e0e7ff', color: '#4338ca', padding: '2px 8px', borderRadius: '10px' }}>{req.type}</span>
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}><i className="fa-solid fa-calendar me-1"></i> {req.dates}</div>
+                        <div style={{ fontSize: '12px', color: '#334155', marginTop: '4px' }}>{req.reason}</div>
+
+                        {req.status === 'pending' ? (
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', flexWrap: 'wrap' }}>
+                            <button type="button" onClick={() => handleLeaveAction(req.id, 'approved')} style={{ flex: 1, padding: '5px', background: '#059669', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
+                              <i className="fa-solid fa-check me-1"></i> Approve
+                            </button>
+                            <button type="button" onClick={() => handleLeaveAction(req.id, 'declined')} style={{ flex: 1, padding: '5px', background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
+                              <i className="fa-solid fa-xmark me-1"></i> Decline
+                            </button>
+                          </div>
+                        ) : (
+                          <div style={{ marginTop: '8px', fontSize: '12px', fontWeight: '700', color: req.status === 'approved' ? '#15803d' : '#b91c1c' }}>
+                            Status: {req.status === 'approved' ? '✓ Approved' : '✗ Declined'}
+                          </div>
+                        )}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}><i className="fa-solid fa-calendar me-1"></i> {req.dates}</div>
-                      <div style={{ fontSize: '12px', color: '#334155', marginTop: '4px' }}>{req.reason}</div>
-                      
-                      {req.status === 'pending' ? (
-                        <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', flexWrap: 'wrap' }}>
-                          <button type="button" onClick={() => handleLeaveAction(req.id, 'approved')} style={{ flex: 1, padding: '5px', background: '#059669', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
-                            <i className="fa-solid fa-check me-1"></i> Approve
-                          </button>
-                          <button type="button" onClick={() => handleLeaveAction(req.id, 'declined')} style={{ flex: 1, padding: '5px', background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
-                            <i className="fa-solid fa-xmark me-1"></i> Decline
-                          </button>
-                        </div>
-                      ) : (
-                        <div style={{ marginTop: '8px', fontSize: '12px', fontWeight: '700', color: req.status === 'approved' ? '#15803d' : '#b91c1c' }}>
-                          Status: {req.status === 'approved' ? '✓ Approved' : '✗ Declined'}
-                        </div>
-                      )}
-                    </div>
-                  )))}
+                    )))}
                 </div>
               </div>
             </div>
@@ -952,11 +967,14 @@ const OrgFacultyDashboard = () => {
           <div className="faculty-kpi-grid">
             {/* Card 1: Department Faculty */}
             <div className="faculty-metric-card" style={{ borderLeft: '3.5px solid #0D9488' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(13, 148, 136, 0.1)', color: '#0D9488' }}>
+                <i className="fa-solid fa-users-gear"></i>
+              </div>
               <div className="faculty-metric-info" style={{ width: '100%' }}>
                 <div className="faculty-metric-label">DEPARTMENT FACULTY</div>
-                <div className="faculty-metric-value" style={{ color: '#0D9488' }}>18 Professors</div>
+                <div className="faculty-metric-value" style={{ color: '#0D9488' }}>{stats.totalFaculty} Faculty</div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
-                  <span>Computer Science &amp; Engg</span>
+                  <span>{privileges.department || 'Unassigned Department'}</span>
                 </div>
               </div>
             </div>
@@ -1004,7 +1022,7 @@ const OrgFacultyDashboard = () => {
                   <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fa-solid fa-network-wired" style={{ color: '#4F46E5' }}></i> Department Workload &amp; Faculty Allocations
                   </h2>
-                  <Link to="/unilms/org/academics/allocations" className="btn btn-primary" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', background: '#4F46E5', color: '#fff', textDecoration: 'none', fontWeight: '600' }}>
+                  <Link to="/unilms/faculty/allocations" className="btn btn-primary" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', background: '#4F46E5', color: '#fff', textDecoration: 'none', fontWeight: '600' }}>
                     Manage Allocations <i className="fa-solid fa-arrow-right ms-1"></i>
                   </Link>
                 </div>

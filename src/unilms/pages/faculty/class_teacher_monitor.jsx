@@ -14,16 +14,39 @@ const OrgFacultyClassTeacherMonitor = () => {
   const [defaulterSearch, setDefaulterSearch] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
 
+  const privs = useMemo(() => {
+    try {
+      const cached = localStorage.getItem('unilms_privileges');
+      return cached ? JSON.parse(cached) : {};
+    } catch {
+      return {};
+    }
+  }, []);
+  const userRole = (localStorage.getItem('org_user_role') || localStorage.getItem('user_role') || '').toLowerCase();
+
   const loadData = async () => {
     setLoading(true);
     try {
       const [cohortRes, studentRes] = await Promise.allSettled([
         academicsService.getCohorts(),
-        facultyService.getCohortDefaulters(selectedCohort),
+        facultyService.getCohortDefaulters(selectedCohort, userRole === 'faculty' ? 'class_teacher' : undefined),
       ]);
 
       if (cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value)) {
-        setCohorts(cohortRes.value);
+        const allCohorts = cohortRes.value;
+        const assigned = Array.isArray(privs.assignedSections) ? privs.assignedSections : [];
+        if (userRole === 'faculty' && assigned.length > 0) {
+          setCohorts(
+            allCohorts.filter((c) =>
+              assigned.some((sec) => {
+                const secBase = String(sec).split('•')[0].trim().toLowerCase();
+                return (c.name || '').toLowerCase().includes(secBase) || secBase.includes((c.name || '').toLowerCase());
+              })
+            )
+          );
+        } else {
+          setCohorts(allCohorts);
+        }
       }
 
       if (studentRes.status === 'fulfilled' && Array.isArray(studentRes.value)) {
@@ -134,21 +157,23 @@ const OrgFacultyClassTeacherMonitor = () => {
           >
             <i className="fa-solid fa-arrow-left me-1"></i> Class Teacher Curriculum
           </Link>
-          <Link
-            to="/unilms/org/academics/allocations"
-            className="btn btn-primary"
-            style={{
-              borderRadius: '10px',
-              padding: '8px 16px',
-              fontSize: '13px',
-              background: '#4F46E5',
-              color: '#fff',
-              textDecoration: 'none',
-              fontWeight: '600',
-            }}
-          >
-            Allocations
-          </Link>
+          {(privs?.isHOD || userRole === 'admin' || userRole === 'campus_admin' || userRole === 'super_admin') && (
+            <Link
+              to={userRole === 'faculty' ? '/unilms/faculty/allocations' : '/unilms/org/academics/allocations'}
+              className="btn btn-primary"
+              style={{
+                borderRadius: '10px',
+                padding: '8px 16px',
+                fontSize: '13px',
+                background: '#4F46E5',
+                color: '#fff',
+                textDecoration: 'none',
+                fontWeight: '600',
+              }}
+            >
+              Allocations
+            </Link>
+          )}
         </div>
       </div>
 

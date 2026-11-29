@@ -154,6 +154,7 @@ const OrgHrEmployeesIndex = () => {
     first_name: '',
     last_name: '',
     email: '',
+    phone: '',
     employee_code: '',
     department_id: '',
     designation_name: 'Assistant Professor',
@@ -288,6 +289,9 @@ const OrgHrEmployeesIndex = () => {
           if (!code || !firstName || !email) {
             isValid = false;
             conflictReason = 'Missing required field: Code, First Name, or Email.';
+          } else if (phone && !/^\d{10}$/.test(phone)) {
+            isValid = false;
+            conflictReason = `Invalid Phone '${phone}': must be exactly 10 digits (numbers only).`;
           } else {
             const codeUpper = code.toUpperCase();
             if (seenCodes.has(codeUpper)) {
@@ -414,6 +418,14 @@ const OrgHrEmployeesIndex = () => {
     e.preventDefault();
     if (!formData.first_name.trim() || !formData.employee_code.trim()) return;
 
+    if (!/^\d{10}$/.test(formData.phone || '')) {
+      setFormError('Phone Number must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (formData.staff_type === 'Teaching' && !formData.department_id) {
+      setFormError('Please select a Department for Teaching / Faculty staff.');
+      return;
+    }
     if (existingStaffCode) {
       setFormError(`Staff member with Employee Code '${formData.employee_code}' already exists.`);
       return;
@@ -439,6 +451,7 @@ const OrgHrEmployeesIndex = () => {
         firstName: formData.first_name.trim(),
         lastName: formData.last_name.trim() || 'Staff',
         email: formData.email.trim() || `${formData.employee_code.toLowerCase()}@apex.edu`,
+        phone: formData.phone.trim(),
         departmentId: formData.department_id || undefined,
         designation: formData.designation_name,
         basicSalary: parseFloat(formData.base_salary) || 50000,
@@ -453,6 +466,7 @@ const OrgHrEmployeesIndex = () => {
         first_name: '',
         last_name: '',
         email: '',
+        phone: '',
         employee_code: '',
         department_id: departments[0]?.id || '',
         designation_name: 'Assistant Professor',
@@ -711,15 +725,46 @@ const OrgHrEmployeesIndex = () => {
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
+                  Phone Number <span style={{ color: '#ef4444' }}>*</span> <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>(10 digits only)</span>
+                </label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  required
+                  value={formData.phone}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    setFormData(p => ({ ...p, phone: digits }));
+                  }}
+                  placeholder="e.g. 9876543210"
+                  className="form-control"
+                  style={{
+                    width: '100%',
+                    height: '38px',
+                    borderRadius: '8px',
+                    border: formData.phone && formData.phone.length < 10 ? '1.5px solid #F59E0B' : undefined
+                  }}
+                />
+                {formData.phone && formData.phone.length < 10 && (
+                  <div style={{ color: '#D97706', fontSize: '11px', marginTop: '4px', fontWeight: '600' }}>
+                    {10 - formData.phone.length} more digit(s) required ({formData.phone.length}/10)
+                  </div>
+                )}
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '14px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
                   Department {formData.staff_type === 'Non-Teaching' ? <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>(Optional for Administrative Staff)</span> : <span style={{ color: '#ef4444' }}>*</span>}
                 </label>
                 <select
+                  required={formData.staff_type === 'Teaching'}
                   value={formData.department_id}
                   onChange={(e) => setFormData(p => ({ ...p, department_id: e.target.value }))}
                   className="form-control"
                   style={{ width: '100%', height: '38px', borderRadius: '8px' }}
                 >
-                  <option value="">Central Administration / General Operations</option>
+                  <option value="">{formData.staff_type === 'Teaching' ? 'Select Faculty Department...' : 'Central Administration / General Operations'}</option>
                   {departments.map(d => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}

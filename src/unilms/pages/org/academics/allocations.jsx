@@ -46,9 +46,20 @@ const OrgFacultyAllocations = () => {
   const loadData = async () => {
     setLoading(true);
     try {
+      const userRole = (localStorage.getItem('org_user_role') || localStorage.getItem('user_role') || '').toLowerCase();
+      const privs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const hodDeptId = userRole === 'faculty' && privs?.isHOD ? privs?.departmentId : null;
+
       const [allocRes, staffRes, subRes, cohortRes, semRes] = await Promise.allSettled([
-        facultyService.getAllocations(),
-        staffService.getStaff(),
+        facultyService.getAllocations(hodDeptId ? { scope: 'hod', departmentId: hodDeptId } : undefined),
+        staffService.getStaff(hodDeptId ? { departmentId: hodDeptId } : undefined),
         academicsService.getSubjects(),
         academicsService.getCohorts(),
         academicsService.getSemesters(),
@@ -71,13 +82,15 @@ const OrgFacultyAllocations = () => {
 
       let facultyList = [];
       if (staffRes.status === 'fulfilled' && Array.isArray(staffRes.value) && staffRes.value.length > 0) {
-        facultyList = staffRes.value.map((s) => ({
-          id: s.id,
-          name: `${s.firstName} ${s.lastName || ''}`.trim(),
-          code: s.employeeCode,
-          dept: s.department?.code || 'ACAD',
-          departmentId: s.departmentId,
-        }));
+        facultyList = staffRes.value
+          .filter((s) => !hodDeptId || !s.departmentId || s.departmentId === hodDeptId)
+          .map((s) => ({
+            id: s.id,
+            name: `${s.firstName} ${s.lastName || ''}`.trim(),
+            code: s.employeeCode,
+            dept: s.department?.code || 'ACAD',
+            departmentId: s.departmentId,
+          }));
         setAvailableFaculty(facultyList);
       } else {
         setAvailableFaculty([]);
@@ -85,20 +98,26 @@ const OrgFacultyAllocations = () => {
 
       let subjectList = [];
       if (subRes.status === 'fulfilled' && Array.isArray(subRes.value)) {
-        subjectList = subRes.value.map((s) => ({
-          id: s.id,
-          code: s.code,
-          name: s.name,
-          departmentId: s.departmentId,
-          departmentName: s.department?.name || '',
-          departmentCode: s.department?.code || '',
-        }));
+        subjectList = subRes.value
+          .filter((s) => !hodDeptId || !s.departmentId || s.departmentId === hodDeptId)
+          .map((s) => ({
+            id: s.id,
+            code: s.code,
+            name: s.name,
+            departmentId: s.departmentId,
+            departmentName: s.department?.name || '',
+            departmentCode: s.department?.code || '',
+          }));
         setAvailableSubjects(subjectList);
       }
 
       let cohortList = [];
       if (cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value)) {
-        cohortList = cohortRes.value;
+        cohortList = hodDeptId
+          ? cohortRes.value.filter(
+              (c) => !c.program?.departmentId || c.program.departmentId === hodDeptId
+            )
+          : cohortRes.value;
         setAvailableCohorts(cohortList);
       }
 

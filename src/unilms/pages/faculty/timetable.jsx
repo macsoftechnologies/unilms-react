@@ -5,10 +5,19 @@ import { facultyService } from '../../services/faculty.service';
 
 const FacultyTimetable = () => {
   const [activeTab, setActiveTab] = useState('schedule');
+  const [activePersona, setActivePersona] = useState(() => localStorage.getItem('faculty_persona') || 'faculty');
   const [scheduleSlots, setScheduleSlots] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dayFilter, setDayFilter] = useState('All');
   const [toastMsg, setToastMsg] = useState(null);
+
+  useEffect(() => {
+    const onPersonaChange = () => {
+      setActivePersona(localStorage.getItem('faculty_persona') || 'faculty');
+    };
+    window.addEventListener('faculty_persona_changed', onPersonaChange);
+    return () => window.removeEventListener('faculty_persona_changed', onPersonaChange);
+  }, []);
 
   const [templates, setTemplates] = useState([
     {
@@ -33,7 +42,9 @@ const FacultyTimetable = () => {
   const loadTimetable = useCallback(async (isPolling = false) => {
     if (!isPolling) setLoading(true);
     try {
-      const res = await facultyService.getTimetable();
+      const res = await facultyService.getTimetable(
+        activePersona === 'hod' ? { scope: 'department' } : undefined
+      );
       const list = Array.isArray(res) ? res : (res?.data || []);
       setScheduleSlots(list);
     } catch (e) {
@@ -42,7 +53,7 @@ const FacultyTimetable = () => {
     } finally {
       if (!isPolling) setLoading(false);
     }
-  }, []);
+  }, [activePersona]);
 
   useEffect(() => {
     loadTimetable();
