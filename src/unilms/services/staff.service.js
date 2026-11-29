@@ -21,6 +21,11 @@ class StaffService {
     return res.data || res;
   }
 
+  async bulkImportStaff(data) {
+    const res = await apiClient.post('/staff/bulk-import', data);
+    return res.data || res;
+  }
+
   async updateStaff(id, data) {
     const res = await apiClient.put(`/staff/${id}`, data);
     return res.data || res;

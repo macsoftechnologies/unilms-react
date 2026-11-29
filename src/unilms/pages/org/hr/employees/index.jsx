@@ -1,8 +1,144 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../../components';
 import staffService from '../../../../services/staff.service';
 import academicsService from '../../../../services/academics.service';
+
+const SAMPLE_BULK_STAFF = [
+  {
+    'Staff Code': 'FO-001',
+    'First Name': 'Sunita',
+    'Last Name': 'Rawat',
+    'Official Email': 'frontdesk@lms.com',
+    'Phone Number': '9876543201',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Front Desk Executive',
+    'Base Salary': 28000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'ADM-001',
+    'First Name': 'Manoj',
+    'Last Name': 'Verma',
+    'Official Email': 'admissions@lms.com',
+    'Phone Number': '9876543202',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Admissions Counselor',
+    'Base Salary': 40000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'ACC-001',
+    'First Name': 'Rakesh',
+    'Last Name': 'Gupta',
+    'Official Email': 'accounts@lms.com',
+    'Phone Number': '9876543203',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Accounts Officer / Fee Cashier',
+    'Base Salary': 45000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'EXAM-001',
+    'First Name': 'Neha',
+    'Last Name': 'Kulkarni',
+    'Official Email': 'exams@lms.com',
+    'Phone Number': '9876543204',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Examinations Assistant',
+    'Base Salary': 38000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'LIB-001',
+    'First Name': 'Suresh',
+    'Last Name': 'Joshi',
+    'Official Email': 'library@lms.com',
+    'Phone Number': '9876543205',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Librarian Assistant',
+    'Base Salary': 32000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'HST-001',
+    'First Name': 'Ramesh',
+    'Last Name': 'Yadav',
+    'Official Email': 'hostel@lms.com',
+    'Phone Number': '9876543206',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Hostel Warden',
+    'Base Salary': 35000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'TRN-001',
+    'First Name': 'Baldev',
+    'Last Name': 'Singh',
+    'Official Email': 'transport@lms.com',
+    'Phone Number': '9876543207',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Transport Supervisor',
+    'Base Salary': 32000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'TPO-001',
+    'First Name': 'Ananya',
+    'Last Name': 'Sen',
+    'Official Email': 'tpo@lms.com',
+    'Phone Number': '9876543208',
+    'Department': 'Central Administration / General Operations',
+    'Staff Type': 'Non-Teaching',
+    'Designation': 'Placement Officer (TPO)',
+    'Base Salary': 55000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'FAC-101',
+    'First Name': 'Dr. Rajesh',
+    'Last Name': 'Sharma',
+    'Official Email': 'rajesh.faculty@lms.com',
+    'Phone Number': '9876543209',
+    'Department': 'Computer Science & Engineering',
+    'Staff Type': 'Teaching',
+    'Designation': 'Assistant Professor',
+    'Base Salary': 65000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'FAC-102',
+    'First Name': 'Prof. Sneha',
+    'Last Name': 'Iyer',
+    'Official Email': 'sneha.faculty@lms.com',
+    'Phone Number': '9876543210',
+    'Department': 'Computer Science & Engineering',
+    'Staff Type': 'Teaching',
+    'Designation': 'Associate Professor',
+    'Base Salary': 75000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  },
+  {
+    'Staff Code': 'HOD-001',
+    'First Name': 'Dr. Vikram',
+    'Last Name': 'Malhotra',
+    'Official Email': 'hod.cse@lms.com',
+    'Phone Number': '9876543211',
+    'Department': 'Computer Science & Engineering',
+    'Staff Type': 'Teaching',
+    'Designation': 'Professor & HOD',
+    'Base Salary': 110000,
+    'Joining Date': new Date().toISOString().split('T')[0]
+  }
+];
 
 const OrgHrEmployeesIndex = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -38,6 +174,182 @@ const OrgHrEmployeesIndex = () => {
     if (!email) return null;
     return employees.find(e => (e.email || '').toLowerCase() === email);
   }, [formData.email, employees]);
+
+  // Bulk Excel Import State
+  const fileInputRef = useRef(null);
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
+  const [bulkFileName, setBulkFileName] = useState('');
+  const [parsedRows, setParsedRows] = useState([]);
+  const [bulkImporting, setBulkImporting] = useState(false);
+  const [bulkReport, setBulkReport] = useState(null);
+
+  const handleDownloadSampleExcel = (format = 'xlsx') => {
+    try {
+      const ws = XLSX.utils.json_to_sheet(SAMPLE_BULK_STAFF);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Staff_Onboarding');
+      if (format === 'csv') {
+        XLSX.writeFile(wb, 'UniLMS_Staff_Bulk_Onboarding_Template.csv', { bookType: 'csv' });
+      } else {
+        XLSX.writeFile(wb, 'UniLMS_Staff_Bulk_Onboarding_Template.xlsx', { bookType: 'xlsx' });
+      }
+      showToast(`Sample onboarding template (${format.toUpperCase()}) downloaded!`);
+    } catch (e) {
+      console.error('Download sample error:', e);
+      showToast('Failed to download template: ' + e.message, 'error');
+    }
+  };
+
+  const handleExportRoster = (format = 'xlsx') => {
+    try {
+      const exportData = employees.map(e => ({
+        'Staff Code': e.employee_code,
+        'Full Name': e.full_name,
+        'Official Email': e.email,
+        'Department': e.department_name,
+        'Designation': e.designation_name,
+        'Staff Type': e.employment_type === 'Academic Faculty' ? 'Teaching' : 'Non-Teaching',
+        'Base Salary': e.base_salary,
+        'Joining Date': e.joining_date,
+        'Status': e.status
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Active_Staff_Roster');
+      XLSX.writeFile(wb, `UniLMS_Active_Staff_Roster.${format}`, { bookType: format });
+      showToast(`Active staff roster exported as ${format.toUpperCase()}!`);
+    } catch (e) {
+      console.error('Export error:', e);
+      showToast('Failed to export roster: ' + e.message, 'error');
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBulkFileName(file.name);
+    setBulkReport(null);
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const buffer = evt.target.result;
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+        const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+        if (!json || json.length === 0) {
+          showToast('Uploaded sheet is empty or contains no data rows.', 'error');
+          return;
+        }
+
+        const seenCodes = new Set();
+        const seenEmails = new Set();
+
+        const validated = json.map((row, idx) => {
+          const normalizedRow = {};
+          Object.keys(row).forEach(k => {
+            normalizedRow[k.trim().toLowerCase()] = row[k];
+          });
+
+          const code = (normalizedRow['staff code'] || normalizedRow['staffcode'] || normalizedRow['employee_code'] || normalizedRow['employee code'] || normalizedRow['code'] || '').toString().trim();
+          const firstName = (normalizedRow['first name'] || normalizedRow['firstname'] || normalizedRow['first_name'] || normalizedRow['name'] || '').toString().trim();
+          const lastName = (normalizedRow['last name'] || normalizedRow['lastname'] || normalizedRow['last_name'] || '').toString().trim();
+          const email = (normalizedRow['official email'] || normalizedRow['email'] || normalizedRow['email address'] || '').toString().trim().toLowerCase();
+          const phone = (normalizedRow['phone number'] || normalizedRow['phone'] || normalizedRow['mobile'] || '').toString().trim();
+          const dept = (normalizedRow['department'] || normalizedRow['department_name'] || 'Central Administration / General Operations').toString().trim();
+          const staffType = (normalizedRow['staff type'] || normalizedRow['staff_type'] || 'Non-Teaching').toString().trim();
+          const des = (normalizedRow['designation'] || normalizedRow['designation / role'] || normalizedRow['role'] || 'Staff').toString().trim();
+          const salary = parseFloat(normalizedRow['base salary'] || normalizedRow['base_salary'] || normalizedRow['salary'] || 45000);
+          const joiningDate = (normalizedRow['joining date'] || normalizedRow['joining_date'] || new Date().toISOString().split('T')[0]).toString().trim();
+
+          let isValid = true;
+          let conflictReason = '';
+
+          if (!code || !firstName || !email) {
+            isValid = false;
+            conflictReason = 'Missing required field: Code, First Name, or Email.';
+          } else {
+            const codeUpper = code.toUpperCase();
+            if (seenCodes.has(codeUpper)) {
+              isValid = false;
+              conflictReason = `Duplicate Staff Code '${code}' in this uploaded sheet.`;
+            } else if (seenEmails.has(email)) {
+              isValid = false;
+              conflictReason = `Duplicate Email '${email}' in this uploaded sheet.`;
+            } else {
+              const dbCodeConflict = employees.find(emp => (emp.employee_code || '').toUpperCase() === codeUpper);
+              const dbEmailConflict = employees.find(emp => (emp.email || '').toLowerCase() === email);
+
+              if (dbCodeConflict) {
+                isValid = false;
+                conflictReason = `Staff Code '${code}' already exists in database (${dbCodeConflict.full_name}).`;
+              } else if (dbEmailConflict) {
+                isValid = false;
+                conflictReason = `Email '${email}' already registered to ${dbEmailConflict.full_name} (${dbEmailConflict.employee_code}).`;
+              }
+            }
+          }
+
+          if (isValid) {
+            seenCodes.add(code.toUpperCase());
+            seenEmails.add(email);
+          }
+
+          return {
+            rowNumber: idx + 1,
+            employee_code: code,
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            phone,
+            department: dept,
+            staff_type: staffType,
+            designation: des,
+            base_salary: salary,
+            joining_date: joiningDate,
+            isValid,
+            conflictReason
+          };
+        });
+
+        setParsedRows(validated);
+      } catch (err) {
+        console.error('File parsing error:', err);
+        showToast('Failed to parse file: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const handleBulkSubmit = async () => {
+    const validRows = parsedRows.filter(r => r.isValid);
+    if (validRows.length === 0) {
+      showToast('No valid staff records found to import.', 'error');
+      return;
+    }
+
+    try {
+      setBulkImporting(true);
+      const res = await staffService.bulkImportStaff(validRows);
+      setBulkReport(res);
+      await fetchData();
+      showToast(`Successfully onboarded ${res.imported || validRows.length} staff members!`);
+      if (!res.failed || res.failed === 0) {
+        setTimeout(() => {
+          setIsBulkModalOpen(false);
+          setParsedRows([]);
+          setBulkFileName('');
+        }, 1800);
+      }
+    } catch (err) {
+      console.error('Bulk import error:', err);
+      showToast('Import failed: ' + (err.response?.data?.message || err.message), 'error');
+    } finally {
+      setBulkImporting(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -255,6 +567,33 @@ const OrgHrEmployeesIndex = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setIsBulkModalOpen(true);
+                setParsedRows([]);
+                setBulkFileName('');
+                setBulkReport(null);
+              }}
+              className="btn btn-outline"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontWeight: '700',
+                fontSize: '13px',
+                padding: '10px 18px',
+                borderRadius: '10px',
+                border: '1.5px solid #10B981',
+                background: 'rgba(16, 185, 129, 0.08)',
+                color: '#059669',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <i className="fa-solid fa-file-excel"></i>
+              <span>Bulk Excel Onboard</span>
+            </button>
             <Link
               to="/unilms/org/staff/directory"
               className="btn btn-outline"
@@ -555,6 +894,402 @@ const OrgHrEmployeesIndex = () => {
           </div>
 
         </div>
+
+        {/* Institutional Bulk Excel / CSV Onboarding Modal */}
+        {isBulkModalOpen && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.65)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 9999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px'
+            }}
+          >
+            <div
+              style={{
+                background: '#ffffff',
+                borderRadius: '16px',
+                maxWidth: '960px',
+                width: '100%',
+                maxHeight: '90vh',
+                display: 'flex',
+                flexDirection: 'column',
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                overflow: 'hidden',
+                border: '1px solid #E2E8F0'
+              }}
+            >
+              {/* Modal Header */}
+              <div
+                style={{
+                  padding: '20px 24px',
+                  borderBottom: '1px solid #E2E8F0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#F8FAFC'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '10px',
+                      background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#fff',
+                      fontSize: '20px',
+                      boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)'
+                    }}
+                  >
+                    <i className="fa-solid fa-file-excel"></i>
+                  </div>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+                      Institutional Bulk Staff Onboarding
+                    </h3>
+                    <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: '#64748B' }}>
+                      Upload staff rosters in Excel (.xlsx) or CSV format with real-time duplicate checking.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsBulkModalOpen(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '20px',
+                    color: '#94A3B8',
+                    cursor: 'pointer',
+                    padding: '6px'
+                  }}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                
+                {/* Step 1: Download Templates */}
+                <div
+                  style={{
+                    background: '#F1F5F9',
+                    borderRadius: '12px',
+                    padding: '16px 20px',
+                    border: '1px solid #E2E8F0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '14px'
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <i className="fa-solid fa-cloud-arrow-down" style={{ color: '#059669' }}></i>
+                      <span>Step 1: Download Pre-Formatted Template</span>
+                    </div>
+                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#64748B' }}>
+                      Includes standard column headers pre-filled with all 11 institutional roles.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadSampleExcel('xlsx')}
+                      className="btn btn-outline"
+                      style={{
+                        padding: '8px 14px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        borderRadius: '8px',
+                        background: '#fff',
+                        border: '1.5px solid #10B981',
+                        color: '#059669',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <i className="fa-solid fa-file-excel"></i>
+                      <span>Download Sample Excel (.xlsx)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadSampleExcel('csv')}
+                      className="btn btn-outline"
+                      style={{
+                        padding: '8px 14px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        borderRadius: '8px',
+                        background: '#fff',
+                        border: '1.5px solid #CBD5E1',
+                        color: '#475569',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <i className="fa-solid fa-file-csv"></i>
+                      <span>Download CSV</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportRoster('xlsx')}
+                      className="btn btn-outline"
+                      style={{
+                        padding: '8px 14px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        borderRadius: '8px',
+                        background: '#fff',
+                        border: '1.5px solid #8B5CF6',
+                        color: '#7C3AED',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <i className="fa-solid fa-download"></i>
+                      <span>Export Current Roster</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 2: Upload Area */}
+                <div>
+                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <i className="fa-solid fa-cloud-arrow-up" style={{ color: '#059669' }}></i>
+                    <span>Step 2: Upload Updated Excel (.xlsx) or CSV</span>
+                  </div>
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    style={{
+                      border: '2px dashed #CBD5E1',
+                      borderRadius: '12px',
+                      padding: '24px 20px',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      background: bulkFileName ? '#F0FDF4' : '#FAFAFA',
+                      borderColor: bulkFileName ? '#10B981' : '#CBD5E1',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx, .xls, .csv"
+                      onChange={handleFileUpload}
+                      style={{ display: 'none' }}
+                    />
+                    <i className={`fa-solid ${bulkFileName ? 'fa-circle-check' : 'fa-file-excel'}`} style={{ fontSize: '32px', color: bulkFileName ? '#059669' : '#94A3B8', marginBottom: '8px' }}></i>
+                    {bulkFileName ? (
+                      <div>
+                        <div style={{ fontWeight: '700', color: '#059669', fontSize: '14px' }}>
+                          {bulkFileName}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                          Loaded {parsedRows.length} rows. Click to choose another file.
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <div style={{ fontWeight: '700', color: '#334155', fontSize: '14px' }}>
+                          Click or drag &amp; drop your Excel (.xlsx) or CSV file here
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                          Supports Microsoft Excel (.xlsx, .xls) and CSV (.csv) files
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Step 3: Live Validation Preview */}
+                {parsedRows.length > 0 && (
+                  <div>
+                    {/* Validation Summary Badges */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <i className="fa-solid fa-list-check" style={{ color: '#059669' }}></i>
+                        <span>Step 3: Verification &amp; Duplicate Audit Preview</span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#F1F5F9', color: '#475569', fontWeight: '700' }}>
+                          Total: {parsedRows.length}
+                        </span>
+                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#DCFCE7', color: '#166534', fontWeight: '700' }}>
+                          Valid: {parsedRows.filter(r => r.isValid).length}
+                        </span>
+                        {parsedRows.some(r => !r.isValid) && (
+                          <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#FEE2E2', color: '#991B1B', fontWeight: '700' }}>
+                            Conflicts: {parsedRows.filter(r => !r.isValid).length}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {parsedRows.some(r => !r.isValid) && (
+                      <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: '12.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <i className="fa-solid fa-triangle-exclamation"></i>
+                        <span>Some rows have existing staff codes or emails. Only the valid rows will be imported.</span>
+                      </div>
+                    )}
+
+                    {/* Preview Table */}
+                    <div style={{ border: '1px solid #E2E8F0', borderRadius: '10px', overflowX: 'auto', maxHeight: '280px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                        <thead style={{ background: '#F8FAFC', position: 'sticky', top: 0, zIndex: 1 }}>
+                          <tr>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>#</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Status</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Code</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Name</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Email</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Department</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Designation</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Salary</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {parsedRows.map((r, i) => (
+                            <tr
+                              key={i}
+                              style={{
+                                borderBottom: '1px solid #F1F5F9',
+                                background: r.isValid ? 'transparent' : '#FFF5F5'
+                              }}
+                            >
+                              <td style={{ padding: '10px 12px', color: '#64748B' }}>{r.rowNumber}</td>
+                              <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                                {r.isValid ? (
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: '700' }}>
+                                    <i className="fa-solid fa-circle-check"></i> Ready
+                                  </span>
+                                ) : (
+                                  <span
+                                    title={r.conflictReason}
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#FEE2E2', color: '#B91C1C', fontSize: '11px', fontWeight: '700', cursor: 'help' }}
+                                  >
+                                    <i className="fa-solid fa-circle-exclamation"></i> Duplicate
+                                  </span>
+                                )}
+                              </td>
+                              <td style={{ padding: '10px 12px', fontWeight: '700', color: r.isValid ? '#1E293B' : '#991B1B' }}>
+                                {r.employee_code}
+                              </td>
+                              <td style={{ padding: '10px 12px', fontWeight: '600' }}>
+                                {r.first_name} {r.last_name || ''}
+                              </td>
+                              <td style={{ padding: '10px 12px', color: '#64748B' }}>
+                                {r.email}
+                              </td>
+                              <td style={{ padding: '10px 12px', color: '#475569' }}>
+                                {r.department}
+                              </td>
+                              <td style={{ padding: '10px 12px', color: '#475569' }}>
+                                {r.designation}
+                              </td>
+                              <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
+                                ₹{Number(r.base_salary).toLocaleString('en-IN')}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+
+              {/* Modal Footer */}
+              <div
+                style={{
+                  padding: '16px 24px',
+                  borderTop: '1px solid #E2E8F0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#F8FAFC'
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setIsBulkModalOpen(false)}
+                  className="btn btn-outline"
+                  style={{
+                    padding: '9px 18px',
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    background: '#fff',
+                    border: '1px solid #CBD5E1',
+                    color: '#475569'
+                  }}
+                >
+                  Cancel
+                </button>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  {parsedRows.filter(r => r.isValid).length > 0 && (
+                    <span style={{ fontSize: '13px', color: '#059669', fontWeight: '600' }}>
+                      {parsedRows.filter(r => r.isValid).length} ready to onboard
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={parsedRows.filter(r => r.isValid).length === 0 || bulkImporting}
+                    onClick={handleBulkSubmit}
+                    className="btn btn-primary"
+                    style={{
+                      padding: '10px 22px',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                      cursor: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'not-allowed' : 'pointer',
+                      background: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? '#94A3B8' : 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                      color: '#ffffff',
+                      border: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      boxShadow: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'none' : '0 4px 14px rgba(16, 185, 129, 0.3)'
+                    }}
+                  >
+                    {bulkImporting ? (
+                      <>
+                        <i className="fa-solid fa-spinner fa-spin"></i>
+                        <span>Importing Records...</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa-solid fa-users-gear"></i>
+                        <span>Import {parsedRows.filter(r => r.isValid).length} Valid Employees</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        )}
+
         <ConfirmDialog />
       </section>
     </>
