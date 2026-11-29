@@ -267,6 +267,24 @@ const OrgHrEmployeesIndex = () => {
           let isValid = true;
           let conflictReason = '';
 
+          // Check Department matching
+          let resolvedDept = dept;
+          let deptWarning = '';
+          const isGeneral = !dept || dept.toLowerCase() === 'central administration' || dept.toLowerCase().includes('general');
+          if (!isGeneral) {
+            const matchedDept = departments.find(d => 
+              d.name.toLowerCase() === dept.toLowerCase() || 
+              (d.code && d.code.toLowerCase() === dept.toLowerCase()) || 
+              d.name.toLowerCase().includes(dept.toLowerCase())
+            );
+            if (matchedDept) {
+              resolvedDept = matchedDept.name;
+            } else {
+              deptWarning = `"${dept}" not recognized → Assigned to Central Administration`;
+              resolvedDept = 'Central Administration';
+            }
+          }
+
           if (!code || !firstName || !email) {
             isValid = false;
             conflictReason = 'Missing required field: Code, First Name, or Email.';
@@ -284,7 +302,7 @@ const OrgHrEmployeesIndex = () => {
 
               if (dbCodeConflict) {
                 isValid = false;
-                conflictReason = `Staff Code '${code}' already exists in database (${dbCodeConflict.full_name}).`;
+                conflictReason = `Code '${code}' already belongs to ${dbCodeConflict.full_name}.`;
               } else if (dbEmailConflict) {
                 isValid = false;
                 conflictReason = `Email '${email}' already registered to ${dbEmailConflict.full_name} (${dbEmailConflict.employee_code}).`;
@@ -304,7 +322,9 @@ const OrgHrEmployeesIndex = () => {
             last_name: lastName,
             email,
             phone,
-            department: dept,
+            department: resolvedDept,
+            rawDepartment: dept,
+            deptWarning,
             staff_type: staffType,
             designation: des,
             base_salary: salary,
@@ -336,13 +356,6 @@ const OrgHrEmployeesIndex = () => {
       setBulkReport(res);
       await fetchData();
       showToast(`Successfully onboarded ${res.imported || validRows.length} staff members!`);
-      if (!res.failed || res.failed === 0) {
-        setTimeout(() => {
-          setIsBulkModalOpen(false);
-          setParsedRows([]);
-          setBulkFileName('');
-        }, 1800);
-      }
     } catch (err) {
       console.error('Bulk import error:', err);
       showToast('Import failed: ' + (err.response?.data?.message || err.message), 'error');
@@ -980,7 +993,77 @@ const OrgHrEmployeesIndex = () => {
               {/* Modal Body */}
               <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 
-                {/* Step 1: Download Templates */}
+                {bulkReport ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div style={{ textAlign: 'center', padding: '12px 0 8px' }}>
+                      <div style={{ width: '54px', height: '54px', borderRadius: '50%', background: '#DCFCE7', color: '#166534', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', marginBottom: '10px' }}>
+                        <i className="fa-solid fa-circle-check"></i>
+                      </div>
+                      <h4 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+                        Bulk Staff Onboarding Completed
+                      </h4>
+                      <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+                        Employee profiles have been created in HR and identity shells queued for IT provisioning.
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', textAlign: 'center' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748B' }}>Total Processed</div>
+                        <div style={{ fontSize: '22px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>{bulkReport.total || parsedRows.length}</div>
+                      </div>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: '#F0FDF4', border: '1px solid #BBF7D0', textAlign: 'center' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#166534' }}>Successfully Onboarded</div>
+                        <div style={{ fontSize: '22px', fontWeight: '800', color: '#15803D', marginTop: '2px' }}>{bulkReport.imported || 0}</div>
+                      </div>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#FEF2F2' : '#F8FAFC', border: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '1px solid #FECACA' : '1px solid #E2E8F0', textAlign: 'center' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#991B1B' : '#64748B' }}>Skipped / Conflicts</div>
+                        <div style={{ fontSize: '22px', fontWeight: '800', color: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#B91C1C' : '#0F172A', marginTop: '2px' }}>
+                          {(bulkReport.failed || 0) + (parsedRows.filter(r => !r.isValid).length)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Detailed list of what was skipped and why */}
+                    {((bulkReport.errors && bulkReport.errors.length > 0) || parsedRows.some(r => !r.isValid)) && (
+                      <div style={{ marginTop: '8px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '700', color: '#B91C1C', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <i className="fa-solid fa-triangle-exclamation"></i>
+                          <span>Audit of Skipped Rows &amp; Reasons:</span>
+                        </div>
+                        <div style={{ border: '1px solid #FECACA', borderRadius: '8px', overflowX: 'auto', maxHeight: '200px' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                            <thead style={{ background: '#FEF2F2', position: 'sticky', top: 0 }}>
+                              <tr>
+                                <th style={{ padding: '8px 12px', textAlign: 'left', color: '#991B1B', fontWeight: '700' }}>Row</th>
+                                <th style={{ padding: '8px 12px', textAlign: 'left', color: '#991B1B', fontWeight: '700' }}>Staff Code / Email</th>
+                                <th style={{ padding: '8px 12px', textAlign: 'left', color: '#991B1B', fontWeight: '700' }}>Reason Not Onboarded</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {parsedRows.filter(r => !r.isValid).map((r, i) => (
+                                <tr key={`sk-${i}`} style={{ borderBottom: '1px solid #FEE2E2', background: '#FFFDFD' }}>
+                                  <td style={{ padding: '8px 12px', fontWeight: '700' }}>#{r.rowNumber}</td>
+                                  <td style={{ padding: '8px 12px', fontWeight: '600' }}>{r.employee_code} ({r.email})</td>
+                                  <td style={{ padding: '8px 12px', color: '#B91C1C', fontWeight: '600' }}>{r.conflictReason}</td>
+                                </tr>
+                              ))}
+                              {(bulkReport.errors || []).map((err, i) => (
+                                <tr key={`be-${i}`} style={{ borderBottom: '1px solid #FEE2E2', background: '#FFFDFD' }}>
+                                  <td style={{ padding: '8px 12px', fontWeight: '700' }}>#{err.row || '—'}</td>
+                                  <td style={{ padding: '8px 12px', fontWeight: '600' }}>{err.code || err.email || '—'}</td>
+                                  <td style={{ padding: '8px 12px', color: '#B91C1C', fontWeight: '600' }}>{err.reason}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {/* Step 1: Download Templates */}
                 <div
                   style={{
                     background: '#F1F5F9',
@@ -1175,18 +1258,20 @@ const OrgHrEmployeesIndex = () => {
                               }}
                             >
                               <td style={{ padding: '10px 12px', color: '#64748B' }}>{r.rowNumber}</td>
-                              <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
+                              <td style={{ padding: '10px 12px' }}>
                                 {r.isValid ? (
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: '700' }}>
                                     <i className="fa-solid fa-circle-check"></i> Ready
                                   </span>
                                 ) : (
-                                  <span
-                                    title={r.conflictReason}
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#FEE2E2', color: '#B91C1C', fontSize: '11px', fontWeight: '700', cursor: 'help' }}
-                                  >
-                                    <i className="fa-solid fa-circle-exclamation"></i> Duplicate
-                                  </span>
+                                  <div>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#FEE2E2', color: '#B91C1C', fontSize: '11px', fontWeight: '700' }}>
+                                      <i className="fa-solid fa-circle-exclamation"></i> Skipped
+                                    </span>
+                                    <div style={{ fontSize: '11px', color: '#B91C1C', marginTop: '4px', fontWeight: '600', maxWidth: '240px', lineHeight: '1.3' }}>
+                                      {r.conflictReason}
+                                    </div>
+                                  </div>
                                 )}
                               </td>
                               <td style={{ padding: '10px 12px', fontWeight: '700', color: r.isValid ? '#1E293B' : '#991B1B' }}>
@@ -1199,7 +1284,13 @@ const OrgHrEmployeesIndex = () => {
                                 {r.email}
                               </td>
                               <td style={{ padding: '10px 12px', color: '#475569' }}>
-                                {r.department}
+                                <div style={{ fontWeight: '600' }}>{r.department}</div>
+                                {r.deptWarning && (
+                                  <div style={{ fontSize: '10.5px', color: '#B45309', background: '#FEF3C7', padding: '2px 6px', borderRadius: '4px', marginTop: '3px', display: 'inline-block' }}>
+                                    <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '4px' }}></i>
+                                    {r.deptWarning}
+                                  </div>
+                                )}
                               </td>
                               <td style={{ padding: '10px 12px', color: '#475569' }}>
                                 {r.designation}
@@ -1213,6 +1304,8 @@ const OrgHrEmployeesIndex = () => {
                       </table>
                     </div>
                   </div>
+                )}
+                </>
                 )}
 
               </div>
@@ -1228,62 +1321,96 @@ const OrgHrEmployeesIndex = () => {
                   background: '#F8FAFC'
                 }}
               >
-                <button
-                  type="button"
-                  onClick={() => setIsBulkModalOpen(false)}
-                  className="btn btn-outline"
-                  style={{
-                    padding: '9px 18px',
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    background: '#fff',
-                    border: '1px solid #CBD5E1',
-                    color: '#475569'
-                  }}
-                >
-                  Cancel
-                </button>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                  {parsedRows.filter(r => r.isValid).length > 0 && (
-                    <span style={{ fontSize: '13px', color: '#059669', fontWeight: '600' }}>
-                      {parsedRows.filter(r => r.isValid).length} ready to onboard
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    disabled={parsedRows.filter(r => r.isValid).length === 0 || bulkImporting}
-                    onClick={handleBulkSubmit}
-                    className="btn btn-primary"
-                    style={{
-                      padding: '10px 22px',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                      fontWeight: '700',
-                      cursor: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'not-allowed' : 'pointer',
-                      background: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? '#94A3B8' : 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                      color: '#ffffff',
-                      border: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      boxShadow: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'none' : '0 4px 14px rgba(16, 185, 129, 0.3)'
-                    }}
-                  >
-                    {bulkImporting ? (
-                      <>
-                        <i className="fa-solid fa-spinner fa-spin"></i>
-                        <span>Importing Records...</span>
-                      </>
-                    ) : (
-                      <>
-                        <i className="fa-solid fa-users-gear"></i>
-                        <span>Import {parsedRows.filter(r => r.isValid).length} Valid Employees</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                {bulkReport ? (
+                  <div style={{ display: 'flex', width: '100%', justifyContent: 'flex-end' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsBulkModalOpen(false);
+                        setParsedRows([]);
+                        setBulkFileName('');
+                        setBulkReport(null);
+                      }}
+                      className="btn btn-primary"
+                      style={{
+                        padding: '10px 24px',
+                        borderRadius: '8px',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                        color: '#ffffff',
+                        border: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
+                      }}
+                    >
+                      <i className="fa-solid fa-check"></i>
+                      <span>Done &amp; View Staff Roster</span>
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIsBulkModalOpen(false)}
+                      className="btn btn-outline"
+                      style={{
+                        padding: '9px 18px',
+                        borderRadius: '8px',
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                        background: '#fff',
+                        border: '1px solid #CBD5E1',
+                        color: '#475569'
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                      {parsedRows.filter(r => r.isValid).length > 0 && (
+                        <span style={{ fontSize: '13px', color: '#059669', fontWeight: '600' }}>
+                          {parsedRows.filter(r => r.isValid).length} ready to onboard
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={parsedRows.filter(r => r.isValid).length === 0 || bulkImporting}
+                        onClick={handleBulkSubmit}
+                        className="btn btn-primary"
+                        style={{
+                          padding: '10px 22px',
+                          borderRadius: '8px',
+                          fontSize: '13px',
+                          fontWeight: '700',
+                          cursor: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'not-allowed' : 'pointer',
+                          background: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? '#94A3B8' : 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                          color: '#ffffff',
+                          border: 'none',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          boxShadow: parsedRows.filter(r => r.isValid).length === 0 || bulkImporting ? 'none' : '0 4px 14px rgba(16, 185, 129, 0.3)'
+                        }}
+                      >
+                        {bulkImporting ? (
+                          <>
+                            <i className="fa-solid fa-spinner fa-spin"></i>
+                            <span>Importing Records...</span>
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-users-gear"></i>
+                            <span>Import {parsedRows.filter(r => r.isValid).length} Valid Employees</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
 
             </div>
