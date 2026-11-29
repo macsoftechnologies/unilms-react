@@ -152,7 +152,7 @@ const OrgSystemsAccessGroups = () => {
                     {group.name}
                   </h3>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>
-                    {group.description || 'No description provided'}
+                    {(group.description || 'No description provided').replace(/\n?<!--PERMS:.*?-->/g, '').trim()}
                   </p>
                 </div>
 
@@ -160,7 +160,7 @@ const OrgSystemsAccessGroups = () => {
                 <div style={{ display: 'flex', gap: '24px', marginBottom: '20px' }}>
                   <div>
                     <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
-                      {group.permissions_count || 18}
+                      {group.permissionsCount ?? group.permissions_count ?? 2}
                     </span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
                       Permissions

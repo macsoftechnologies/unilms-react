@@ -164,28 +164,57 @@ const OrgSystemsAccessGroupForm = () => {
         const found = list.find(g => String(g.id) === String(editId));
         if (found) {
           setName(found.name || '');
-          setDescription(found.description || '');
+          const cleanDesc = (found.description || '').replace(/\n?<!--PERMS:.*?-->/g, '').trim();
+          setDescription(cleanDesc);
 
-          if (found.name?.toLowerCase().includes('admin')) {
+          let parsedPerms = null;
+          if (found.description && found.description.includes('<!--PERMS:')) {
+            try {
+              const match = found.description.match(/<!--PERMS:(.*?)-->/);
+              if (match && match[1]) {
+                parsedPerms = JSON.parse(match[1]);
+              }
+            } catch (e) {
+              console.warn('Failed to parse embedded perms:', e);
+            }
+          }
+
+          if (!parsedPerms) {
+            try {
+              const saved = localStorage.getItem(`unilms_perms_${found.id}`) || localStorage.getItem(`unilms_perms_${found.name}`);
+              if (saved) parsedPerms = JSON.parse(saved);
+            } catch {}
+          }
+
+          const gNameLower = (found.name || '').toLowerCase();
+          if (parsedPerms && Array.isArray(parsedPerms) && parsedPerms.length > 0) {
+            setSelectedPerms(new Set(parsedPerms));
+          } else if (gNameLower.includes('college admin') || gNameLower === 'admin / college administrator') {
             setSelectedPerms(new Set(allPermIds));
-          } else if (found.name?.toLowerCase().includes('hod')) {
+          } else if (gNameLower.includes('it') || gNameLower.includes('security') || gNameLower.includes('helpdesk')) {
+            setSelectedPerms(new Set(['sys_users', 'sys_access_groups']));
+          } else if (gNameLower.includes('hod')) {
             const hodPerms = allPermIds.filter(id => 
               id.startsWith('acad_') || id.startsWith('exam_') || id.startsWith('lms_')
             );
             setSelectedPerms(new Set(hodPerms));
-          } else if (found.name?.toLowerCase().includes('faculty')) {
+          } else if (gNameLower.includes('faculty')) {
             const facPerms = [
               'acad_attendance', 'acad_syllabus', 'acad_obe',
               'exam_marks_entry',
               'lms_courses', 'lms_materials', 'lms_assignments', 'lms_quizzes', 'lms_progress'
             ];
             setSelectedPerms(new Set(facPerms));
+          } else if (gNameLower.includes('hr')) {
+            setSelectedPerms(new Set(['hr_employees', 'hr_attendance', 'hr_leaves', 'hr_payroll', 'hr_appraisals']));
+          } else if (gNameLower.includes('account') || gNameLower.includes('fee')) {
+            setSelectedPerms(new Set(['fee_collections', 'fee_invoices', 'fee_receipts', 'fee_dues', 'acc_daybook']));
           } else {
-            setSelectedPerms(new Set(allPermIds.slice(0, found.permissionsCount || 14)));
+            setSelectedPerms(new Set(['sys_users', 'sys_access_groups']));
           }
         }
       } else {
-        setSelectedPerms(new Set(['adm_view', 'acad_syllabus', 'exam_schedule', 'fo_visitors']));
+        setSelectedPerms(new Set(['sys_users', 'sys_access_groups']));
       }
     }).catch(err => {
       console.warn('Failed to load access groups:', err);
@@ -227,9 +256,29 @@ const OrgSystemsAccessGroupForm = () => {
     if (!groupName) return;
     const found = existingGroups.find(g => g.name === groupName);
     if (found) {
-      setDescription(found.description);
-      if (groupName.toLowerCase().includes('admin')) {
+      const cleanDesc = (found.description || '').replace(/\n?<!--PERMS:.*?-->/g, '').trim();
+      setDescription(cleanDesc);
+
+      let parsedPerms = null;
+      if (found.description && found.description.includes('<!--PERMS:')) {
+        try {
+          const match = found.description.match(/<!--PERMS:(.*?)-->/);
+          if (match && match[1]) parsedPerms = JSON.parse(match[1]);
+        } catch {}
+      }
+      if (!parsedPerms) {
+        try {
+          const saved = localStorage.getItem(`unilms_perms_${found.id}`) || localStorage.getItem(`unilms_perms_${found.name}`);
+          if (saved) parsedPerms = JSON.parse(saved);
+        } catch {}
+      }
+
+      if (parsedPerms && Array.isArray(parsedPerms)) {
+        setSelectedPerms(new Set(parsedPerms));
+      } else if (groupName.toLowerCase().includes('admin')) {
         setSelectedPerms(new Set(allPermIds));
+      } else if (groupName.toLowerCase().includes('it') || groupName.toLowerCase().includes('security')) {
+        setSelectedPerms(new Set(['sys_users', 'sys_access_groups']));
       } else if (groupName.toLowerCase().includes('hod')) {
         const hodPerms = allPermIds.filter(id => 
           id.startsWith('acad_') || id.startsWith('exam_') || id.startsWith('lms_')
@@ -251,19 +300,30 @@ const OrgSystemsAccessGroupForm = () => {
     if (!name.trim()) return;
 
     try {
+      const permsList = Array.from(selectedPerms);
+      const permsTag = `\n<!--PERMS:${JSON.stringify(permsList)}-->`;
+      const cleanDesc = description.replace(/\n?<!--PERMS:.*?-->/g, '').trim();
+      const finalDesc = cleanDesc ? `${cleanDesc}${permsTag}` : `Role-based permissions${permsTag}`;
+
       if (editId) {
         await academicsService.updateAccessGroup(editId, {
           name: name.trim(),
-          description: description.trim(),
+          description: finalDesc,
           permissionsCount: selectedPerms.size,
         });
+        localStorage.setItem(`unilms_perms_${editId}`, JSON.stringify(permsList));
+        localStorage.setItem(`unilms_perms_${name.trim()}`, JSON.stringify(permsList));
       } else {
-        await academicsService.createAccessGroup({
+        const created = await academicsService.createAccessGroup({
           name: name.trim(),
-          description: description.trim() || 'Role-based access privileges for institutional staff',
+          description: finalDesc,
           permissionsCount: selectedPerms.size,
           createdBy: 'Organization Admin',
         });
+        if (created?.id) {
+          localStorage.setItem(`unilms_perms_${created.id}`, JSON.stringify(permsList));
+        }
+        localStorage.setItem(`unilms_perms_${name.trim()}`, JSON.stringify(permsList));
       }
     } catch (err) {
       console.warn('Failed to save access group to database:', err);

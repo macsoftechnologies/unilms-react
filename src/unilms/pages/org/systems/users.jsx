@@ -200,8 +200,8 @@ const OrgSystemsUsers = () => {
       updated = [...current, groupName];
     }
     const hasAdmin = updated.some(g => {
-      const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
-      return str.includes('admin') || str.includes('administrator');
+      const str = (typeof g === 'string' ? g : g?.name || '').trim().toLowerCase();
+      return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
     });
     setFormData({
       ...formData,
@@ -820,8 +820,8 @@ const OrgSystemsUsers = () => {
                         }
                       } else {
                         newGroups = newGroups.filter(g => {
-                          const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
-                          return !str.includes('admin') && !str.includes('administrator');
+                          const str = (typeof g === 'string' ? g : g?.name || '').trim().toLowerCase();
+                          return str !== 'admin / college administrator' && str !== 'college administrator';
                         });
                       }
                       setFormData({
@@ -867,7 +867,9 @@ const OrgSystemsUsers = () => {
                       />
                       <div>
                         <div style={{ fontWeight: '600', fontSize: '13px', color: 'var(--text-primary)' }}>{ag.name}</div>
-                        <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{ag.description}</small>
+                        <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                          {(ag.description || '').replace(/\n?<!--PERMS:.*?-->/g, '').trim()}
+                        </small>
                       </div>
                     </label>
                   ))}

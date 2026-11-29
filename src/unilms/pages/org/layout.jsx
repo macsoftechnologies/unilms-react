@@ -512,7 +512,7 @@ const OrgLayout = () => {
     { id: 'front_office', label: 'Front Office', path: '/unilms/org/front_office', icon: 'fa-solid fa-headset', bg: '#F0F9FF', color: '#0284C7', groupKeywords: ['front office', 'visitor'] },
     { id: 'hostel', label: 'Hostel', path: '/unilms/org/hostel', icon: 'fa-solid fa-bed', bg: '#FEF3C7', color: '#D97706', groupKeywords: ['hostel', 'residential'] },
     { id: 'administration', label: 'Administration', path: '/unilms/org/administration', icon: 'fa-solid fa-building-user', bg: '#F1F5F9', color: '#475569', groupKeywords: ['campus administration', 'college details'] },
-    { id: 'systems', label: 'System Settings', path: '/unilms/org/systems/settings', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings'] },
+    { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk'] },
   ], []);
 
   // User's assigned access groups
@@ -535,11 +535,11 @@ const OrgLayout = () => {
     if (userRole === 'super_admin') return true;
     if (currentUser?.email?.toLowerCase().startsWith('vorg@')) return true;
 
-    // 2. If user has explicit access groups, they are Org Admin ONLY if one of the groups has 'admin'
+    // 2. If user has explicit access groups, they are Org Admin ONLY if one of the groups is full College Administrator
     if (userAccessGroups.length > 0) {
       return userAccessGroups.some(g => {
-        const str = (typeof g === 'string' ? g : g.name || '').toLowerCase();
-        return str.includes('admin') || str.includes('administrator');
+        const str = (typeof g === 'string' ? g : g.name || '').trim().toLowerCase();
+        return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
       });
     }
 
@@ -557,8 +557,8 @@ const OrgLayout = () => {
     // 2. Filter modules based on assigned Access Groups
     if (userAccessGroups.length > 0) {
       const hasFullAdmin = userAccessGroups.some(g => {
-        const str = (typeof g === 'string' ? g : g.name || '').toLowerCase();
-        return str.includes('admin') || str.includes('administrator');
+        const str = (typeof g === 'string' ? g : g.name || '').trim().toLowerCase();
+        return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
       });
       if (hasFullAdmin) return ALL_MODULES;
 
