@@ -5,37 +5,54 @@ import cbtService from '../../../services/cbt.service';
 
 const OrgQuizzesBuilder = () => {
   const [searchParams] = useSearchParams();
-  const quizTitle = searchParams.get('title') || 'Cloud Architecture & Distributed Microservices Assessment';
-  const quizSubject = searchParams.get('subject') || 'CS101: Operating Systems & Cloud Systems';
+  const quizId = searchParams.get('id');
 
   const [activeQuizId, setActiveQuizId] = useState(null);
+  const [quizTitle, setQuizTitle] = useState('');
+  const [quizSubject, setQuizSubject] = useState('');
   const [questions, setQuestions] = useState([]);
+  const [loadError, setLoadError] = useState(null);
 
+  // Load the quiz chosen in the Quizzes list (?id=...), with its questions and answer keys (staff only).
   useEffect(() => {
-    const loadQuizFromBackend = async () => {
+    const loadQuiz = async () => {
+      if (!quizId) {
+        setLoadError('No quiz selected. Open the Builder from the Quizzes list.');
+        return;
+      }
       try {
-        const quizzes = await cbtService.getQuizzes();
-        if (Array.isArray(quizzes) && quizzes.length > 0) {
-          const quiz = quizzes[0];
-          setActiveQuizId(quiz.id);
-          if (Array.isArray(quiz.questions) && quiz.questions.length > 0) {
-            const mapped = quiz.questions.map((q, idx) => ({
-              id: q.id || (idx + 1),
-              question_text: q.questionText,
-              points: Number(q.points) || 5,
-              options: typeof q.optionsJson === 'string' ? JSON.parse(q.optionsJson) : (q.options || []),
-              correct_option: q.correctOption ?? 0,
-              explanation: q.explanation || ''
-            }));
-            setQuestions(mapped);
-          }
-        }
+        const quiz = await cbtService.getQuiz(quizId);
+        setActiveQuizId(quiz.id);
+        setQuizTitle(quiz.title || '');
+        setQuizSubject(quiz.subject ? `${quiz.subject.code} - ${quiz.subject.name}` : 'No subject');
+        setIsPublished(Boolean(quiz.isPublished));
+        setQuestions((Array.isArray(quiz.questions) ? quiz.questions : []).map((q, idx) => ({
+          id: q.id || (idx + 1),
+          question_text: q.questionText,
+          points: Number(q.points) || 5,
+          options: typeof q.optionsJson === 'string' ? JSON.parse(q.optionsJson) : (q.options || []),
+          correct_option: q.correctOption ?? 0,
+          explanation: q.explanation || ''
+        })));
       } catch (e) {
-        console.warn('Backend quiz load fallback:', e);
+        setLoadError(e.message || 'Quiz could not be loaded.');
       }
     };
-    loadQuizFromBackend();
-  }, []);
+    loadQuiz();
+  }, [quizId]);
+
+  // Saves the full question list to the server; on failure the change is undone and the reason shown.
+  const saveQuestions = async (updated, previous) => {
+    setQuestions(updated);
+    try {
+      await cbtService.syncQuestions(activeQuizId, updated);
+      return true;
+    } catch (err) {
+      setQuestions(previous);
+      alert('Could not save questions: ' + err.message);
+      return false;
+    }
+  };
 
   const [newQuestionText, setNewQuestionText] = useState('');
   const [newPoints, setNewPoints] = useState(5);
@@ -47,7 +64,7 @@ const OrgQuizzesBuilder = () => {
     'Option D text'
   ]);
   const [correctOptionIdx, setCorrectOptionIdx] = useState(0);
-  const [isPublished, setIsPublished] = useState(true);
+  const [isPublished, setIsPublished] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
   // Enterprise Confirmation Dialog Hook
@@ -89,15 +106,9 @@ const OrgQuizzesBuilder = () => {
       explanation: newExplanation.trim() || 'Reference lecture syllabus notes.'
     };
 
-    const updated = [...questions, questionObj];
-    setQuestions(updated);
-    if (activeQuizId) {
-      try {
-        await cbtService.syncQuestions(activeQuizId, updated);
-      } catch (err) {
-        console.warn('Could not sync question addition to backend:', err);
-      }
-    }
+    if (!activeQuizId) return;
+    const saved = await saveQuestions([...questions, questionObj], questions);
+    if (!saved) return;
     setNewQuestionText('');
     setNewPoints(5);
     setNewExplanation('');
@@ -118,16 +129,9 @@ const OrgQuizzesBuilder = () => {
     });
     if (!confirmed) return;
 
-    const updated = questions.filter(q => q.id !== id);
-    setQuestions(updated);
-    if (activeQuizId) {
-      try {
-        await cbtService.syncQuestions(activeQuizId, updated);
-      } catch (err) {
-        console.warn('Could not sync question removal to backend:', err);
-      }
-    }
-    showToast('Question removed.');
+    if (!activeQuizId) return;
+    const saved = await saveQuestions(questions.filter(q => q.id !== id), questions);
+    if (saved) showToast('Question removed.');
   };
 
   const handleOptionChange = (idx, val) => {
@@ -164,14 +168,22 @@ const OrgQuizzesBuilder = () => {
         </div>
       )}
 
+      {loadError && (
+        <div role="alert" style={{ padding: '12px 16px', marginBottom: '16px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontWeight: 600, fontSize: '13.5px' }}>
+          <i className="fa-solid fa-circle-exclamation me-2"></i>{loadError}
+        </div>
+      )}
+
       {/* Breadcrumb Navigation */}
       <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Link to="/unilms/org/quizzes" style={{ color: '#7C3AED', textDecoration: 'none', fontSize: '14px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
           <i className="fa-solid fa-arrow-left"></i> Back to Quizzes Registry
         </Link>
-        <Link to="/unilms/lms/quizzes/exam" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px', fontSize: '13px', color: '#2563EB', borderColor: '#BFDBFE', fontWeight: '700', textDecoration: 'none' }}>
-          <i className="fa-solid fa-play"></i> Test Student CBT Player
-        </Link>
+        {activeQuizId && (
+          <Link to={`/unilms/org/quizzes/results?id=${activeQuizId}`} className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px', fontSize: '13px', color: '#2563EB', borderColor: '#BFDBFE', fontWeight: '700', textDecoration: 'none' }}>
+            <i className="fa-solid fa-square-poll-vertical"></i> View Results
+          </Link>
+        )}
       </div>
 
       {/* Header Banner */}
@@ -207,9 +219,20 @@ const OrgQuizzesBuilder = () => {
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }}>
           <button
             type="button"
-            onClick={() => {
-              setIsPublished(!isPublished);
-              showToast(isPublished ? 'Quiz set to Draft.' : 'Quiz Published to Students!');
+            disabled={!activeQuizId}
+            onClick={async () => {
+              const next = !isPublished;
+              if (next && questions.length === 0) {
+                alert('Add at least one question before publishing.');
+                return;
+              }
+              try {
+                await cbtService.updateQuiz(activeQuizId, { isPublished: next });
+                setIsPublished(next);
+                showToast(next ? 'Quiz published to students.' : 'Quiz set to Draft (hidden from students).');
+              } catch (err) {
+                alert('Could not change status: ' + err.message);
+              }
             }}
             className="btn btn-outline"
             style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap' }}

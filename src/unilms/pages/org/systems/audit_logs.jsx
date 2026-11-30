@@ -270,7 +270,6 @@ const OrgSystemsAuditLogs = () => {
       const roleLower = String(currentUser.role || '').toLowerCase();
       const isOrgAdmin =
         roleLower === 'super_admin' ||
-        currentUser.email?.toLowerCase().startsWith('vorg@') ||
         Boolean(currentUser.is_org_admin) ||
         (Array.isArray(currentUser.access_groups) &&
           currentUser.access_groups.some((g) => {

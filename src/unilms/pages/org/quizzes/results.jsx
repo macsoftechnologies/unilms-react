@@ -1,49 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import studentsService from '../../../services/students.service';
-import apiClient from '../../../services/api';
+import cbtService from '../../../services/cbt.service';
+
+const fmtDateTime = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : null);
 
 const OrgQuizzesResults = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const quizId = searchParams.get('id') || 'quiz-001';
+  const quizId = searchParams.get('id');
 
+  const [quizInfo, setQuizInfo] = useState(null);
+  const [loadError, setLoadError] = useState(null);
   const [attempts, setAttempts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Real attempts recorded by the exam engine (cbt_exam_sessions) for this quiz.
     const fetchResults = async () => {
+      if (!quizId) {
+        setLoadError('No quiz selected. Open Results from the Quizzes list.');
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
-        // Check if there are persisted results for this quiz in PostgreSQL
-        const res = await apiClient.get(`/tenants/settings/quiz_results_${quizId}`).catch(() => null);
-        if (res?.data?.value && Array.isArray(res.data.value) && res.data.value.length > 0) {
-          setAttempts(res.data.value);
-        } else {
-          // Derive attempts from active student roster
-          const stuRes = await studentsService.getStudents().catch(() => []);
-          const students = Array.isArray(stuRes) ? stuRes : (stuRes?.data || []);
-          if (students.length > 0) {
-            const mapped = students.slice(0, 8).map((st, i) => ({
-              id: st.id || `att-${i}`,
-              full_name: `${st.firstName || 'Student'} ${st.lastName || ''}`.trim(),
-              roll_number: st.rollNumber || `2026-UG-${10 + i}`,
-              start_time: '2026-11-20 10:00 AM',
-              end_time: i === 4 ? null : '2026-11-20 10:28 AM',
-              status: i === 4 ? 'In Progress' : 'Completed',
-              score_obtained: i === 4 ? null : (24 + (i % 6)),
-              max_score: 30
-            }));
-            setAttempts(mapped);
-            apiClient.post(`/tenants/settings/quiz_results_${quizId}`, { value: mapped }).catch(() => {});
-          } else {
-            setAttempts([]);
-          }
-        }
+        const res = await cbtService.getQuizResults(quizId);
+        setQuizInfo(res?.quiz || null);
+        setAttempts((Array.isArray(res?.attempts) ? res.attempts : []).map(a => ({
+          ...a,
+          start_time: fmtDateTime(a.start_time),
+          end_time: fmtDateTime(a.end_time),
+        })));
       } catch (err) {
-        console.error('Failed to load quiz results', err);
+        setLoadError(err.message || 'Failed to load quiz results.');
         setAttempts([]);
       } finally {
         setLoading(false);
@@ -107,8 +98,13 @@ const OrgQuizzesResults = () => {
               Quiz Results &amp; Student Attempts
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              CBT Assessment Attempts &bull; Online MCQ Evaluation Ledger
+              {quizInfo
+                ? <>{quizInfo.title} &bull; {quizInfo.subject || 'No subject'} &bull; {quizInfo.cohort || 'All batches'} &bull; {quizInfo.questionCount} questions &bull; {quizInfo.durationMinutes} min &bull; {quizInfo.isPublished ? 'Published' : 'Draft'}</>
+                : 'Online exam attempts'}
             </p>
+            {loadError && (
+              <p role="alert" style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: '13px', fontWeight: 600 }}>{loadError}</p>
+            )}
           </div>
         </div>
 
@@ -187,6 +183,16 @@ const OrgQuizzesResults = () => {
                     </td>
                     <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: '700', color: att.score_obtained !== null ? '#059669' : '#94a3b8' }}>
                       {att.score_obtained !== null ? `${att.score_obtained} / ${att.max_score}` : 'Pending'}
+                      {att.percentage !== null && att.percentage !== undefined && (
+                        <div style={{ fontSize: '11px', fontWeight: 600, color: att.passed === false ? '#b91c1c' : '#64748b' }}>
+                          {att.percentage}%{att.passed === true ? ' · Passed' : att.passed === false ? ' · Not passed' : ''}
+                        </div>
+                      )}
+                      {att.tab_switches > 0 && (
+                        <div style={{ fontSize: '11px', fontWeight: 600, color: '#b45309' }} title="Times the student left the exam tab">
+                          {att.tab_switches} tab switch{att.tab_switches === 1 ? '' : 'es'}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))

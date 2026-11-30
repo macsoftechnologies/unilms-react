@@ -101,6 +101,26 @@ apiClient.interceptors.response.use(
     }
 
     const resData = error.response?.data;
+
+    // Institution blocked (suspended, moved to trash, or subscription expired past grace):
+    // end the session once with a clear message instead of failing every page silently.
+    const LIFECYCLE_BLOCK_CODES = ['SUBSCRIPTION_EXPIRED', 'TENANT_SUSPENDED', 'TENANT_DELETED'];
+    const isLoginCall = String(originalRequest?.url || '').includes('/auth/login');
+    if (
+      error.response?.status === 403 &&
+      LIFECYCLE_BLOCK_CODES.includes(resData?.error) &&
+      !isLoginCall &&
+      typeof window !== 'undefined' &&
+      !window.__unilmsLifecycleRedirect
+    ) {
+      window.__unilmsLifecycleRedirect = true;
+      localStorage.removeItem('unilms_access_token');
+      localStorage.removeItem('unilms_refresh_token');
+      localStorage.removeItem('unilms_user');
+      window.alert(resData?.message || 'Your institution account is not active. Please contact the administrator.');
+      window.location.href = '/unilms';
+    }
+
     let errorMessage = 'An unexpected network error occurred.';
 
     if (resData?.message) {

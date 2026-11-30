@@ -17,8 +17,10 @@ const SuperAdminPayments = () => {
                 org_name: p.tenant?.name || 'Institutional Campus',
                 amount: Number(p.amount) || 0,
                 payment_date: p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-GB') : '—',
-                payment_method: p.method || 'Razorpay Online',
-                status: p.status || 'Paid'
+                // Field name must match the server (payments.paymentMethod). Reading the wrong
+                // field made every row fall back to a hard-coded gateway name.
+                payment_method: p.paymentMethod || 'Not recorded',
+                status: p.status === 'completed' ? 'Paid' : (p.status || 'Paid')
             })) : [];
             setPayments(formatted);
         } catch (err) {

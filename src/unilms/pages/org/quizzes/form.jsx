@@ -60,23 +60,21 @@ const OrgQuizzesForm = () => {
 
     setSubmitting(true);
     try {
+      // Field names match the server (cbt_quizzes). A new quiz starts as Draft:
+      // add questions in the Builder, then publish it there.
       const payload = {
         title: formData.title.trim(),
-        subject_id: formData.subject_id,
-        cohort_id: formData.cohort_id,
+        subjectId: formData.subject_id || null,
+        cohortId: formData.cohort_id || null,
         description: formData.description,
-        time_limit_minutes: Number(formData.time_limit_minutes) || 0,
-        max_attempts: Number(formData.max_attempts) || 1,
-        start_date: formData.start_date || null,
-        end_date: formData.end_date || null,
-        is_published: formData.is_published
+        durationMinutes: Number(formData.time_limit_minutes) || 30,
+        isPublished: false
       };
 
-      const res = await cbtService.createQuiz(payload).catch(() => ({ id: `quiz-${Date.now()}` }));
-      const newId = res?.id || `quiz-${Date.now()}`;
-      navigate(`/unilms/org/quizzes/builder?id=${newId}`);
+      const res = await cbtService.createQuiz(payload);
+      navigate(`/unilms/org/quizzes/builder?id=${res.id}`);
     } catch (err) {
-      console.error('Failed to create quiz', err);
+      alert('Failed to create quiz: ' + err.message);
     } finally {
       setSubmitting(false);
     }
@@ -174,10 +172,10 @@ const OrgQuizzesForm = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px', marginBottom: '18px' }}>
               <div className="form-group">
                 <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Time Limit (Minutes)</label>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>Set 0 for unlimited time.</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>The exam is submitted automatically when time runs out.</div>
                 <input
                   type="number"
-                  min="0"
+                  min="1"
                   className="form-control"
                   value={formData.time_limit_minutes}
                   onChange={(e) => setFormData({ ...formData, time_limit_minutes: e.target.value })}
@@ -185,53 +183,14 @@ const OrgQuizzesForm = () => {
               </div>
 
               <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Max Allowed Attempts</label>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>Number of attempts permitted per student.</div>
-                <input
-                  type="number"
-                  min="1"
-                  className="form-control"
-                  value={formData.max_attempts}
-                  onChange={(e) => setFormData({ ...formData, max_attempts: e.target.value })}
-                />
+                <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Attempts</label>
+                <div style={{ fontSize: '13px', color: 'var(--text-main)', padding: '10px 0' }}>One attempt per student.</div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
-              <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Start Schedule (Optional)</label>
-                <input
-                  type="datetime-local"
-                  className="form-control"
-                  value={formData.start_date}
-                  onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                />
-              </div>
-
-              <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>End Schedule (Optional)</label>
-                <input
-                  type="datetime-local"
-                  className="form-control"
-                  value={formData.end_date}
-                  onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="form-group" style={{ marginTop: '16px', marginBottom: '24px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={formData.is_published}
-                  onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  style={{ width: '18px', height: '18px' }}
-                />
-                <span style={{ fontWeight: '600', fontSize: '14px' }}>Publish Quiz (Visible to Enrolled Students)</span>
-              </label>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginLeft: '28px', marginTop: '4px' }}>
-                When unchecked, the quiz remains as an internal draft and students cannot access it.
-              </div>
+            <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '8px 0 24px', padding: '10px 12px', borderRadius: '8px', background: 'var(--bg-main, #f8fafc)', border: '1px solid var(--border-color)' }}>
+              <i className="fa-solid fa-circle-info me-1"></i>
+              The quiz is created as a <strong>Draft</strong>. Add questions in the Builder, then use <strong>Publish Quiz</strong> there to make it visible to the selected batch.
             </div>
 
             <hr style={{ border: 0, borderTop: '1px solid var(--border-color)', margin: '24px 0' }} />

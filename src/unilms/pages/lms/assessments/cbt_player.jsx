@@ -1,108 +1,101 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { cbtService } from '../../../services/cbt.service';
 
 const LmsAssessmentsCbtPlayer = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const studentId = searchParams.get('student_id') || localStorage.getItem('unilms_student_id') || '00000000-0000-0000-0000-000000000001';
+  const quizId = searchParams.get('quizId');
 
   const [session, setSession] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
-  const [remainingSeconds, setRemainingSeconds] = useState(3600);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [loading, setLoading] = useState(true);
   const [tabSwitches, setTabSwitches] = useState(0);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [finalScore, setFinalScore] = useState(null);
+  const [result, setResult] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
-  const secondsRef = useRef(remainingSeconds);
-  secondsRef.current = remainingSeconds;
+  const submittingRef = useRef(false);
 
-  // Initialize CBT session
+  const showResult = (r) => {
+    setIsSubmitted(true);
+    setResult(r);
+  };
+
+  // Start or resume this student's attempt at the selected quiz.
+  // Questions arrive WITHOUT correct answers; scoring happens on the server.
   useEffect(() => {
     const initSession = async () => {
       setLoading(true);
+      setLoadError(null);
+      if (!quizId) {
+        setLoadError('No exam selected. Please open the exam from your Quizzes page.');
+        setLoading(false);
+        return;
+      }
       try {
-        const [res, quizzes] = await Promise.allSettled([
-          cbtService.startOrResumeSession({
-            studentId,
-            title: 'CS401 - Cloud Architecture & DevOps Microservices CBT Mid-Term',
-            totalDurationMinutes: 60,
-          }),
-          cbtService.getQuizzes()
-        ]);
-
-        if (res.status === 'fulfilled' && res.value) {
-          const s = res.value;
-          setSession(s);
-          setRemainingSeconds(s.remainingSeconds || 3600);
-          setTabSwitches(s.tabSwitchCount || 0);
-
-          if (s.answersJson) {
-            try {
-              setAnswers(JSON.parse(s.answersJson));
-            } catch (e) {}
-          }
-
-          if (s.status === 'SUBMITTED' || s.status === 'TIMED_OUT') {
-            setIsSubmitted(true);
-            setFinalScore(s.score || 0);
-          }
+        const s = await cbtService.startOrResumeSession(quizId);
+        if (s?.alreadySubmitted) {
+          setSession({ id: s.sessionId, title: s.quizTitle });
+          showResult(s);
+          return;
         }
-
-        if (quizzes.status === 'fulfilled' && Array.isArray(quizzes.value) && quizzes.value.length > 0) {
-          const activeQuiz = quizzes.value[0];
-          if (Array.isArray(activeQuiz.questions) && activeQuiz.questions.length > 0) {
-            const mapped = activeQuiz.questions.map((q, idx) => {
-              let parsedOpts = [];
-              try {
-                const raw = typeof q.optionsJson === 'string' ? JSON.parse(q.optionsJson) : (q.options || []);
-                if (Array.isArray(raw)) {
-                  parsedOpts = raw.map((item, i) => {
-                    const letter = ['a', 'b', 'c', 'd'][i] || String(i);
-                    if (typeof item === 'object' && item !== null) {
-                      return { id: item.id || letter, text: item.text || item.label || String(item) };
-                    }
-                    return { id: letter, text: String(item) };
-                  });
-                }
-              } catch (e) {
-                parsedOpts = [];
-              }
-              return {
-                id: q.id || `q${idx + 1}`,
-                text: q.questionText || `Question ${idx + 1}`,
-                points: Number(q.points) || 5,
-                options: parsedOpts
-              };
-            });
-            setQuestions(mapped);
-          }
-        }
+        setSession({ id: s.sessionId || s.id, title: s.title });
+        setRemainingSeconds(Number(s.remainingSeconds) || 0);
+        setTabSwitches(s.tabSwitchCount || 0);
+        setAnswers(s.answers && typeof s.answers === 'object' ? s.answers : {});
+        setQuestions(
+          (Array.isArray(s.questions) ? s.questions : []).map((q, idx) => ({
+            id: q.id,
+            text: q.questionText || `Question ${idx + 1}`,
+            points: Number(q.points) || 0,
+            options: (Array.isArray(q.options) ? q.options : []).map((text, optIdx) => ({ id: optIdx, text })),
+          }))
+        );
       } catch (err) {
-        console.error('Failed to init CBT session:', err);
+        setLoadError(err.message || 'This exam could not be started.');
       } finally {
         setLoading(false);
       }
     };
 
     initSession();
-  }, [studentId]);
+  }, [quizId]);
 
-  // 1-sec countdown ticker
+  const submitAttempt = async ({ auto = false } = {}) => {
+    if (!session || submittingRef.current || isSubmitted) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    try {
+      const res = await cbtService.submitSession(session.id, { answers: answersRef.current });
+      showResult(res);
+      if (auto) {
+        setToastMsg('Time is up — your exam was submitted automatically.');
+        setTimeout(() => setToastMsg(null), 5000);
+      }
+    } catch (err) {
+      submittingRef.current = false;
+      alert(err.message || 'Failed to submit the exam. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // 1-sec countdown (display only — the server enforces the real deadline)
   useEffect(() => {
-    if (isSubmitted || loading) return;
+    if (isSubmitted || loading || !session) return;
 
     const ticker = setInterval(() => {
       setRemainingSeconds((prev) => {
         if (prev <= 1) {
           clearInterval(ticker);
-          handleSubmit();
+          submitAttempt({ auto: true });
           return 0;
         }
         return prev - 1;
@@ -110,18 +103,20 @@ const LmsAssessmentsCbtPlayer = () => {
     }, 1000);
 
     return () => clearInterval(ticker);
-  }, [isSubmitted, loading]);
+  }, [isSubmitted, loading, session]);
 
-  // 30-sec Polling Heartbeat (Autosave answers & proctor telemetry)
+  // 30-sec autosave heartbeat; also re-syncs the timer with the server
   useEffect(() => {
     if (isSubmitted || !session) return;
 
     const heartbeat = setInterval(async () => {
       try {
-        await cbtService.recordHeartbeat(session.id, {
-          remainingSeconds: secondsRef.current,
-          answers: answersRef.current,
-        });
+        const hb = await cbtService.recordHeartbeat(session.id, { answers: answersRef.current });
+        if (hb?.alreadySubmitted) {
+          showResult(hb);
+        } else if (typeof hb?.remainingSeconds === 'number') {
+          setRemainingSeconds(hb.remainingSeconds);
+        }
       } catch (e) {
         console.warn('Heartbeat autosave error:', e.message);
       }
@@ -130,23 +125,24 @@ const LmsAssessmentsCbtPlayer = () => {
     return () => clearInterval(heartbeat);
   }, [session, isSubmitted]);
 
-  // Anti-cheat tab switch detection
+  // Tab-switch detection (logged on the attempt for staff review)
   useEffect(() => {
     if (isSubmitted || !session) return;
 
     const handleVisibility = async () => {
       if (document.hidden) {
         setTabSwitches((prev) => prev + 1);
-        setToastMsg('Warning: Window tab switch detected and logged by CBT proctoring telemetry.');
+        setToastMsg('Warning: switching tabs is recorded on your exam attempt.');
         setTimeout(() => setToastMsg(null), 4000);
 
         try {
           await cbtService.recordHeartbeat(session.id, {
-            remainingSeconds: secondsRef.current,
             answers: answersRef.current,
             tabSwitched: true,
           });
-        } catch (e) {}
+        } catch {
+          // The next autosave will record it.
+        }
       }
     };
 
@@ -164,19 +160,12 @@ const LmsAssessmentsCbtPlayer = () => {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!session) return;
-
-    if (!window.confirm('Are you sure you want to finalize and submit your CBT Exam? Answers will be scored immediately.')) {
-      return;
-    }
-
-    try {
-      const res = await cbtService.submitSession(session.id, { answers });
-      setIsSubmitted(true);
-      setFinalScore(res.score || 85);
-    } catch (err) {
-      alert(err.message || 'Failed to submit CBT exam.');
-    }
+    const unanswered = questions.filter((q) => answers[q.id] === undefined).length;
+    const msg = unanswered > 0
+      ? `You have ${unanswered} unanswered question(s). Submit anyway? You cannot change answers after submitting.`
+      : 'Submit your exam? You cannot change answers after submitting.';
+    if (!window.confirm(msg)) return;
+    await submitAttempt();
   };
 
   const formatTimer = (totalSec) => {
@@ -221,11 +210,11 @@ const LmsAssessmentsCbtPlayer = () => {
       {/* Header */}
       <div style={{ marginBottom: '24px' }}>
         <Link
-          to="/unilms/lms/assignments"
+          to="/unilms/lms/quizzes"
           className="btn btn-sm btn-outline"
           style={{ marginBottom: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
         >
-          <i className="fa-solid fa-arrow-left"></i> Back to Assessments
+          <i className="fa-solid fa-arrow-left"></i> Back to Quizzes
         </Link>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
           <div>
@@ -239,7 +228,7 @@ const LmsAssessmentsCbtPlayer = () => {
               {session?.title || 'Computer Based Assessment'}
             </h2>
             <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0' }}>
-              Real-time answer synchronization every 30 seconds. Tab switches are logged: <strong>{tabSwitches} flagged</strong>.
+              Your answers are saved automatically every 30 seconds. Tab switches are recorded: <strong>{tabSwitches}</strong>.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -257,26 +246,41 @@ const LmsAssessmentsCbtPlayer = () => {
         </div>
       </div>
 
-      {isSubmitted ? (
+      {loadError ? (
+        <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+          <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '42px', color: '#f59e0b', marginBottom: '16px' }}></i>
+          <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1e293b', marginBottom: '6px' }}>Exam not available</h3>
+          <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 18px' }}>{loadError}</p>
+          <Link to="/unilms/lms/quizzes" className="btn btn-outline" style={{ textDecoration: 'none' }}>Back to Quizzes</Link>
+        </div>
+      ) : isSubmitted ? (
         <div style={{ textAlign: 'center', padding: '40px 24px', borderRadius: '20px', border: '1px solid #e2e8f0', background: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
           <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', margin: '0 auto 16px' }}>
             <i className="fa-solid fa-circle-check"></i>
           </div>
           <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#1e293b', marginBottom: '8px' }}>
-            CBT Online Exam Completed!
+            {result?.status === 'TIMED_OUT' ? 'Time Up — Exam Submitted' : 'Exam Submitted'}
           </h3>
           <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '20px' }}>
-            Your responses were successfully evaluated and recorded in the database.
+            {result?.submittedAt ? `Submitted on ${new Date(result.submittedAt).toLocaleString()}. ` : ''}Each exam can be attempted once.
           </p>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', background: '#f8fafc', padding: '12px 24px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', background: '#f8fafc', padding: '12px 24px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '24px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <span style={{ color: '#64748b', fontSize: '13px' }}>Your Score:</span>
             <span style={{ fontSize: '22px', fontWeight: '800', color: '#7C3AED' }}>
-              {finalScore}%
+              {result?.marksObtained ?? 0} / {result?.maxMarks ?? 0}
             </span>
+            <span style={{ fontSize: '15px', fontWeight: '700', color: '#475569' }}>
+              ({result?.score ?? 0}%)
+            </span>
+            {result?.passed !== null && result?.passed !== undefined && (
+              <span className="badge" style={{ background: result.passed ? '#dcfce7' : '#fee2e2', color: result.passed ? '#166534' : '#b91c1c', padding: '4px 10px', borderRadius: '6px', fontWeight: '700' }}>
+                {result.passed ? 'Passed' : 'Not Passed'}
+              </span>
+            )}
           </div>
           <div>
-            <Link to="/unilms/lms/assignments" className="btn btn-primary" style={{ padding: '10px 24px', background: '#7C3AED', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
-              Return to LMS Dashboard
+            <Link to="/unilms/lms/quizzes" className="btn btn-primary" style={{ padding: '10px 24px', background: '#7C3AED', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
+              Back to Quizzes
             </Link>
           </div>
         </div>
@@ -350,10 +354,11 @@ const LmsAssessmentsCbtPlayer = () => {
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
                 <button
                   type="submit"
+                  disabled={submitting}
                   className="btn btn-primary"
-                  style={{ padding: '12px 28px', background: '#7C3AED', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '14px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)' }}
+                  style={{ padding: '12px 28px', background: '#7C3AED', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '14px', cursor: submitting ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)' }}
                 >
-                  <i className="fa-solid fa-paper-plane me-2"></i> Submit CBT Assessment
+                  <i className={submitting ? 'fa-solid fa-spinner fa-spin me-2' : 'fa-solid fa-paper-plane me-2'}></i> {submitting ? 'Submitting...' : 'Submit Exam'}
                 </button>
               </div>
             )}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import obeService from '../../../services/obe.service';
+import apiClient from '../../../services/api';
 
 const DEFAULT_DEGREE_STREAMS = [
   { id: 'UG', code: 'UG', name: 'Undergraduate (UG)', examples: 'B.Pharm, B.Tech', defaultDuration: 4, active: true },
@@ -45,16 +46,10 @@ const OrgAcademicsPrograms = () => {
 
   const [programs, setPrograms] = useState([]);
   const [departments, setDepartments] = useState([]);
-  const [degreeStreams, setDegreeStreams] = useState(() => {
-    try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('unilms_masterdata_degree_streams_v1') : null;
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return DEFAULT_DEGREE_STREAMS;
-  });
+  // Degree streams are platform master data published by the Super Admin
+  // (Super Admin → Settings → Master Data), read from the database.
+  // Built-in defaults are used only until the Super Admin has published a list.
+  const [degreeStreams, setDegreeStreams] = useState(DEFAULT_DEGREE_STREAMS);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [deptId, setDeptId] = useState('');
@@ -114,17 +109,26 @@ const OrgAcademicsPrograms = () => {
     totalItems
   } = useTablePagination(programs, 10);
 
-  const reloadMasterStreams = () => {
+  const fetchMasterStreams = async () => {
     try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('unilms_masterdata_degree_streams_v1') : null;
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setDegreeStreams(parsed);
-          return parsed;
-        }
+      const list = await apiClient.get('/tenants/master-data/degree_streams');
+      if (Array.isArray(list) && list.length > 0) {
+        setDegreeStreams(list);
+        return list;
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Could not load degree streams master data:', e.message);
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    fetchMasterStreams();
+  }, []);
+
+  const reloadMasterStreams = () => {
+    // Refresh in the background so newly published streams appear; use current list now.
+    fetchMasterStreams();
     return degreeStreams;
   };
 

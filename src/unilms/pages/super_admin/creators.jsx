@@ -159,7 +159,8 @@ const SuperAdminCreators = () => {
 
     return (
         <>
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+                __html: `
                 @keyframes unilmsFadeIn {
                     from { opacity: 0; }
                     to { opacity: 1; }
@@ -298,18 +299,18 @@ const SuperAdminCreators = () => {
                                             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{creator.email}</div>
                                         </td>
                                         <td style={{ padding: '16px 20px' }}>
-                                            {creator.orgName === 'Global' ? (
+                                            {(!creator.tenant && (!creator.orgName || creator.orgName === 'Global')) ? (
                                                 <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '600', padding: '4px 10px', borderRadius: '6px' }}>
                                                     <i className="fa-solid fa-globe" style={{ marginRight: '4px' }}></i> Global (All Orgs)
                                                 </span>
                                             ) : (
                                                 <span className="badge badge-primary" style={{ padding: '4px 10px', borderRadius: '6px' }}>
-                                                    <i className="fa-solid fa-building" style={{ marginRight: '4px' }}></i> {creator.orgName}
+                                                    <i className="fa-solid fa-building" style={{ marginRight: '4px' }}></i> {creator.tenant ? `${creator.tenant.name} (${creator.tenant.code})` : (creator.orgName || 'Assigned Institution')}
                                                 </span>
                                             )}
                                         </td>
                                         <td style={{ padding: '16px 20px' }}>
-                                            <span style={{ fontWeight: '700' }}>{creator.courseCount}</span> courses
+                                            <span style={{ fontWeight: '700' }}>{creator.courseCount ?? 0}</span> courses
                                         </td>
                                         <td style={{ padding: '16px 20px' }}>
                                             {creator.status === 'active' ? (
@@ -321,17 +322,17 @@ const SuperAdminCreators = () => {
                                         <td style={{ padding: '16px 20px', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>{creator.createdAt}</td>
                                         <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                                             <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px', justifyContent: 'center' }}>
-                                                <button 
+                                                <button
                                                     type="button"
-                                                    className="btn-icon text-primary" 
+                                                    className="btn-icon text-primary"
                                                     onClick={() => handleOpenEdit(creator)}
                                                     title="Edit Creator"
                                                 >
                                                     <i className="fa-solid fa-pen"></i>
                                                 </button>
-                                                <button 
-                                                    type="button" 
-                                                    className="btn-icon text-danger" 
+                                                <button
+                                                    type="button"
+                                                    className="btn-icon text-danger"
                                                     onClick={() => handleOpenDelete(creator)}
                                                     title="Delete Creator"
                                                 >
@@ -359,8 +360,8 @@ const SuperAdminCreators = () => {
 
             {/* Slide-Over Drawer: Add/Edit Creator */}
             {showCreatorModal && (
-                <div 
-                    className="modal-overlay active" 
+                <div
+                    className="modal-overlay active"
                     id="modal-creator"
                     onClick={(e) => {
                         if (e.target.id === 'modal-creator') setShowCreatorModal(false);
@@ -377,8 +378,8 @@ const SuperAdminCreators = () => {
                         animation: 'unilmsFadeIn 0.2s ease'
                     }}
                 >
-                    <div 
-                        className="drawer-panel" 
+                    <div
+                        className="drawer-panel"
                         style={{
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
@@ -426,8 +427,8 @@ const SuperAdminCreators = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     onClick={() => setShowCreatorModal(false)}
                                     style={{
                                         background: 'rgba(0, 0, 0, 0.05)',
@@ -458,12 +459,12 @@ const SuperAdminCreators = () => {
                             }}>
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Full Name *</label>
-                                    <input 
-                                        type="text" 
-                                        name="name" 
-                                        className="form-control" 
-                                        placeholder="e.g. Prof. Rajesh Sharma" 
-                                        required 
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        className="form-control"
+                                        placeholder="e.g. Prof. Rajesh Sharma"
+                                        required
                                         value={form.name}
                                         onChange={e => setForm({ ...form, name: e.target.value })}
                                         style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', boxSizing: 'border-box' }}
@@ -472,18 +473,18 @@ const SuperAdminCreators = () => {
 
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Email Address *</label>
-                                    <input 
-                                        type="email" 
-                                        name="email" 
-                                        className="form-control" 
-                                        placeholder="rajesh@ait.edu" 
-                                        required 
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        className="form-control"
+                                        placeholder="rajesh@ait.edu"
+                                        required
                                         value={form.email}
                                         onChange={e => setForm({ ...form, email: e.target.value })}
                                         style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', boxSizing: 'border-box' }}
                                     />
                                 </div>
-                                
+
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Password {modalMode === 'add' ? '*' : ''}</label>
@@ -491,10 +492,10 @@ const SuperAdminCreators = () => {
                                             <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Leave blank to keep existing password</span>
                                         )}
                                     </div>
-                                    <input 
-                                        type="password" 
-                                        name="password" 
-                                        className="form-control" 
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        className="form-control"
                                         placeholder={modalMode === 'add' ? 'Enter secure password' : 'Enter new password (optional)'}
                                         required={modalMode === 'add'}
                                         value={form.password}
@@ -505,9 +506,9 @@ const SuperAdminCreators = () => {
 
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Assigned Institution / Scope *</label>
-                                    <select 
-                                        name="org_id" 
-                                        className="form-control" 
+                                    <select
+                                        name="org_id"
+                                        className="form-control"
                                         value={form.tenantId || 'Global'}
                                         onChange={e => {
                                             const val = e.target.value;
@@ -529,9 +530,9 @@ const SuperAdminCreators = () => {
 
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Account Status</label>
-                                    <select 
-                                        name="status" 
-                                        className="form-control" 
+                                    <select
+                                        name="status"
+                                        className="form-control"
                                         value={form.status}
                                         onChange={e => setForm({ ...form, status: e.target.value })}
                                         style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '13.5px', background: 'var(--bg-card)', color: 'var(--text-main)', boxSizing: 'border-box' }}
@@ -541,7 +542,7 @@ const SuperAdminCreators = () => {
                                     </select>
                                 </div>
                             </div>
-                            
+
                             {/* Drawer Fixed Footer */}
                             <div style={{
                                 padding: '16px 24px',
@@ -565,7 +566,7 @@ const SuperAdminCreators = () => {
 
             {/* Drawer: Delete Confirmation (Right-Side Slide-Over) */}
             {showDeleteModal && (
-                <div 
+                <div
                     className="modal-overlay active"
                     onClick={() => setShowDeleteModal(false)}
                     style={{
@@ -580,8 +581,8 @@ const SuperAdminCreators = () => {
                         animation: 'unilmsFadeIn 0.2s ease'
                     }}
                 >
-                    <div 
-                        className="modal-content" 
+                    <div
+                        className="modal-content"
                         onClick={(e) => e.stopPropagation()}
                         style={{
                             width: 'min(480px, 100vw)',

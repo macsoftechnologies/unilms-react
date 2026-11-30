@@ -12,7 +12,6 @@ const OrgSystemsSettings = () => {
   // Protect Global Settings: only full Organization Administrators can access
   const isFullOrgAdmin = Boolean(
     user?.role === 'super_admin' ||
-    user?.email?.toLowerCase().startsWith('vorg@') ||
     user?.is_org_admin ||
     (Array.isArray(user?.access_groups) && user.access_groups.some(g => {
       const s = (typeof g === 'string' ? g : g?.name || '').toLowerCase();

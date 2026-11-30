@@ -4,26 +4,36 @@ import cbtService from '../../../services/cbt.service';
 
 const mapQuizList = (list) => {
   if (!Array.isArray(list) || list.length === 0) return [];
-  return list.map((q, idx) => ({
-    id: q.id || idx + 1,
-    code: q.subject?.code || `CBT${101 + idx}`,
-    courseName: q.subject?.name || 'Academic Assessment',
-    title: q.title || 'Course Objective Evaluation',
-    description: q.description || 'Proctored computer-based test evaluating subject concepts and curriculum learning outcomes.',
-    timeLimit: `${q.durationMinutes || 45} mins`,
-    attempts: '0 / 1',
-    status: 'pending',
-    score: null,
-    percentage: null,
-    grade: null,
-    accentColor: idx % 2 === 0 ? '#4F46E5' : '#0284C7',
-    badgeBg: idx % 2 === 0 ? 'rgba(79, 70, 229, 0.1)' : 'rgba(2, 132, 199, 0.1)',
-    tags: ['Proctored CBT', 'MCQs', 'Curriculum Gate'],
-    questionsCount: `${q.questions?.length || 20} MCQs`,
-    actionText: 'Start Exam',
-    actionLink: `/unilms/lms/assessments/cbt_player?quizId=${q.id}`,
-    feedback: null
-  }));
+  return list.map((q, idx) => {
+    // myAttempt comes from the server: this student's own result for this quiz (if any)
+    const attempt = q.myAttempt || null;
+    const finished = attempt && attempt.status && attempt.status !== 'IN_PROGRESS';
+    const inProgress = attempt && attempt.status === 'IN_PROGRESS';
+    const pct = finished && attempt.score !== null && attempt.score !== undefined ? Number(attempt.score) : null;
+    const passLabel = finished && attempt.passed !== null && attempt.passed !== undefined
+      ? (attempt.passed ? 'Result Passed' : 'Result Not-Passed')
+      : 'Result —';
+    return {
+      id: q.id,
+      code: q.subject?.code || 'QUIZ',
+      courseName: q.subject?.name || 'Assessment',
+      title: q.title,
+      description: q.description || 'Timed online multiple-choice exam.',
+      timeLimit: `${q.durationMinutes} mins`,
+      attempts: finished || inProgress ? '1 / 1' : '0 / 1',
+      status: finished ? 'completed' : 'pending',
+      score: finished ? `${attempt.marksObtained ?? 0} / ${attempt.maxMarks ?? 0}` : null,
+      percentage: pct,
+      grade: passLabel,
+      accentColor: idx % 2 === 0 ? '#4F46E5' : '#0284C7',
+      badgeBg: idx % 2 === 0 ? 'rgba(79, 70, 229, 0.1)' : 'rgba(2, 132, 199, 0.1)',
+      tags: ['Timed', 'MCQs', 'One attempt'],
+      questionsCount: `${q.questionCount ?? 0} MCQs`,
+      actionText: finished ? 'View Result' : inProgress ? 'Resume Exam' : 'Start Exam',
+      actionLink: `/unilms/lms/assessments/cbt_player?quizId=${q.id}`,
+      feedback: null
+    };
+  });
 };
 
 const LmsQuizzesIndex = () => {
@@ -615,7 +625,7 @@ const LmsQuizzesIndex = () => {
                         borderRadius: '4px'
                       }}
                     >
-                      {q.percentage} • {q.grade.split(' ')[1]}
+                      {q.percentage !== null ? `${q.percentage}%` : '—'} • {q.grade.split(' ')[1]}
                     </span>
                   </div>
                 ) : (
@@ -806,7 +816,7 @@ const LmsQuizzesIndex = () => {
                 <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed var(--border, #E2E8F0)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <span style={{ fontSize: '11px', color: '#059669', fontWeight: '800' }}>OBTAINED EVALUATION:</span>
-                    <strong style={{ fontSize: '13px', color: '#059669' }}>{selectedQuizModal.score} ({selectedQuizModal.percentage})</strong>
+                    <strong style={{ fontSize: '13px', color: '#059669' }}>{selectedQuizModal.score} ({selectedQuizModal.percentage}%)</strong>
                   </div>
                   {selectedQuizModal.feedback && (
                     <span style={{ fontSize: '12px', color: 'var(--text-main, #0F172A)', lineHeight: '1.4', display: 'block' }}>

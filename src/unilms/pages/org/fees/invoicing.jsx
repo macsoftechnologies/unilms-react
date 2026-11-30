@@ -242,6 +242,7 @@ const OrgFeesInvoicing = () => {
     }
 
     const prog = programs.find(p => p.id === bulkProgramId);
+    const struct = structures.find(s => s.programId === bulkProgramId);
 
     const confirmed = await confirm({
       title: 'Confirm Batch Invoice Generation',

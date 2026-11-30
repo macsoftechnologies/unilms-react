@@ -234,6 +234,7 @@ const OrgFeesMatrix = () => {
     }
 
     const sem1 = semesterRows[0];
+    const fourYearCumulativeTotal = semesterRows.reduce((sum, row) => sum + (Number(row.totalDemand) || 0), 0);
 
     const confirmed = await confirm({
       title: 'Confirm Save Fee Matrix Package',

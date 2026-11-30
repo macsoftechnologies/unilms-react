@@ -94,7 +94,7 @@ const LmsMaterialsWatchCourse = () => {
 
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <span className="badge" style={{ background: "var(--surface)", color: "var(--text-muted)", border: "1px solid var(--border)", fontSize: "12px", fontWeight: "600", padding: "6px 12px", borderRadius: "8px" }}>
-            <i className="fa-solid fa-clock me-1 text-primary"></i> {courseData.duration} mins total
+            <i className="fa-solid fa-clock me-1 text-primary"></i> {course.duration} mins total
           </span>
           <span className="badge" style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", border: "1px solid rgba(16, 185, 129, 0.2)", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "8px" }}>
             <i className="fa-solid fa-circle-check me-1"></i> {completed.length} Completed

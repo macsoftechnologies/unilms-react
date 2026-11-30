@@ -122,7 +122,8 @@ const SuperAdminSettings = () => {
     timezone: 'Asia/Kolkata (IST)',
     maintenance_mode: '0',
     org_registration: 'enabled',
-    session_timeout: '60'
+    session_timeout: '60',
+    subscription_grace_days: '7'
   });
 
   // Payment Gateways State (loaded from PostgreSQL PlatformSetting)
@@ -174,7 +175,6 @@ const SuperAdminSettings = () => {
   const [expandedGateway, setExpandedGateway] = useState('razorpay');
   const [showSecrets, setShowSecrets] = useState({});
   const [copiedKey, setCopiedKey] = useState(null);
-  const [testStatus, setTestStatus] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [savedToast, setSavedToast] = useState(null);
@@ -323,42 +323,6 @@ const SuperAdminSettings = () => {
     navigator.clipboard.writeText(text);
     setCopiedKey(keyLabel);
     setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  // Test Handshake / Ping simulator
-  const handleTestHandshake = (gw) => {
-    setTestStatus(prev => ({ ...prev, [gw.id]: 'testing' }));
-    
-    setTimeout(() => {
-      const activeKey = gw.mode === 'live' ? gw.liveKeyId : gw.testKeyId;
-      const activeSecret = gw.mode === 'live' ? gw.liveKeySecret : gw.testKeySecret;
-
-      if (!activeKey || !activeSecret) {
-        setTestStatus(prev => ({
-          ...prev,
-          [gw.id]: {
-            success: false,
-            message: `Missing ${gw.mode.toUpperCase()} Key ID or Secret Key. Please enter both keys first.`
-          }
-        }));
-      } else {
-        setTestStatus(prev => ({
-          ...prev,
-          [gw.id]: {
-            success: true,
-            message: `Handshake Verified (200 OK): Successfully authenticated with ${gw.name} in ${gw.mode.toUpperCase()} mode!`
-          }
-        }));
-      }
-
-      setTimeout(() => {
-        setTestStatus(prev => {
-          const next = { ...prev };
-          delete next[gw.id];
-          return next;
-        });
-      }, 5000);
-    }, 700);
   };
 
   // Filtered Gateways List
@@ -727,6 +691,52 @@ const SuperAdminSettings = () => {
           </button>
         </div>
 
+        {/* Honest status: which settings the platform actually uses today */}
+        {['gateways', 'smtp', 'sms', 'security', 'general'].includes(activeTab) && (
+          <div
+            role="note"
+            style={{
+              margin: '0 0 16px',
+              padding: '12px 16px',
+              borderRadius: '10px',
+              border: '1px solid #fcd34d',
+              background: '#fffbeb',
+              color: '#92400e',
+              fontSize: '12.5px',
+              lineHeight: 1.55,
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'flex-start'
+            }}
+          >
+            <i className="fa-solid fa-circle-info" style={{ marginTop: '3px' }}></i>
+            <div>
+              {activeTab === 'general' ? (
+                <>
+                  <strong>Partially connected.</strong> Only <strong>Subscription Grace Period</strong> is applied by the server today. Site name, support email, currency, timezone and maintenance mode are saved to the database but not yet used by the platform.
+                </>
+              ) : (
+                <>
+                  <strong>Saved only — not connected yet.</strong>{' '}
+                  {activeTab === 'gateways' && 'No payment gateway is integrated yet: keys are stored but no online payments are processed, and subscription payments are recorded manually by Super Admins (Renew).'}
+                  {activeTab === 'smtp' && 'The platform does not send emails yet. These SMTP details are stored for the upcoming email integration (expiry reminders are currently delivered as in-app notifications).'}
+                  {activeTab === 'sms' && 'The platform does not send SMS yet. These SMS/DLT details are stored for the upcoming SMS integration.'}
+                  {activeTab === 'security' && 'These policies (session timeout, login attempt limit, 2FA) are stored but not yet enforced by the login system.'}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+        {activeTab === 'masterdata' && (
+          <div
+            role="note"
+            style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: '10px', border: '1px solid #a7f3d0', background: '#ecfdf5', color: '#065f46', fontSize: '12.5px', lineHeight: 1.55 }}
+          >
+            <i className="fa-solid fa-circle-check me-1"></i>
+            <strong>Connected.</strong> Degree streams saved here are published to every institution (College Admin → Academics → Programs).
+          </div>
+        )}
+
         {/* ========================================================
             TAB 1: PAYMENT GATEWAYS & API KEYS (RAZORPAY, STRIPE, ETC)
             ======================================================== */}
@@ -986,7 +996,6 @@ const SuperAdminSettings = () => {
               {filteredGateways.map(gw => {
                 const isExpanded = expandedGateway === gw.id;
                 const isLive = gw.mode === 'live';
-                const currentTestMsg = testStatus[gw.id];
 
                 return (
                   <div
@@ -1207,67 +1216,6 @@ const SuperAdminSettings = () => {
                             </button>
                           </div>
                         </div>
-
-                        {/* Handshake Result Alert */}
-                        {currentTestMsg === 'testing' && (
-                          <div
-                            style={{
-                              padding: '12px 16px',
-                              marginBottom: '18px',
-                              borderRadius: '10px',
-                              background: '#eff6ff',
-                              border: '1px solid #bfdbfe',
-                              color: '#1d4ed8',
-                              fontSize: '13px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '10px'
-                            }}
-                          >
-                            <i className="fa-solid fa-circle-notch fa-spin"></i>
-                            <span>Contacting {gw.name} API gateway servers to verify credentials...</span>
-                          </div>
-                        )}
-
-                        {currentTestMsg && currentTestMsg.success && (
-                          <div
-                            style={{
-                              padding: '12px 16px',
-                              marginBottom: '18px',
-                              borderRadius: '10px',
-                              background: '#ecfdf5',
-                              border: '1px solid #a7f3d0',
-                              color: '#065f46',
-                              fontSize: '13px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '10px'
-                            }}
-                          >
-                            <i className="fa-solid fa-circle-check" style={{ color: '#10b981', fontSize: '16px' }}></i>
-                            <span>{currentTestMsg.message}</span>
-                          </div>
-                        )}
-
-                        {currentTestMsg && currentTestMsg.success === false && (
-                          <div
-                            style={{
-                              padding: '12px 16px',
-                              marginBottom: '18px',
-                              borderRadius: '10px',
-                              background: '#fef2f2',
-                              border: '1px solid #fecaca',
-                              color: '#991b1b',
-                              fontSize: '13px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '10px'
-                            }}
-                          >
-                            <i className="fa-solid fa-triangle-exclamation" style={{ color: '#ef4444', fontSize: '16px' }}></i>
-                            <span>{currentTestMsg.message}</span>
-                          </div>
-                        )}
 
                         {/* Two Columns: Test Keys & Live Keys */}
                         <div
@@ -1636,28 +1584,6 @@ const SuperAdminSettings = () => {
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             <button
                               type="button"
-                              onClick={() => handleTestHandshake(gw)}
-                              className="btn btn-outline"
-                              style={{
-                                padding: '8px 16px',
-                                borderRadius: '8px',
-                                fontSize: '12.5px',
-                                fontWeight: '700',
-                                border: '1px solid #cbd5e1',
-                                background: '#ffffff',
-                                color: '#1e293b',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <i className="fa-solid fa-plug-circle-check" style={{ color: '#059669' }}></i>
-                              <span>Test Handshake / Ping</span>
-                            </button>
-
-                            <button
-                              type="button"
                               onClick={() => handleClearKeys(gw.id)}
                               className="btn btn-outline"
                               style={{
@@ -1826,9 +1752,28 @@ const SuperAdminSettings = () => {
                 </div>
               </div>
 
+              <div className="form-group" style={{ marginBottom: '16px', padding: '12px', borderRadius: '8px', border: '1px solid #a7f3d0', background: '#ecfdf5' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                  Subscription Grace Period (days) <span style={{ color: '#047857', fontWeight: 800 }}>· Active</span>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="90"
+                  name="subscription_grace_days"
+                  className="form-control"
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                  value={settings.subscription_grace_days ?? '7'}
+                  onChange={(e) => setSettings({ ...settings, subscription_grace_days: e.target.value })}
+                />
+                <div style={{ fontSize: '11.5px', color: '#065f46', marginTop: '6px' }}>
+                  After an institution's subscription end date, its users can keep working for this many days (with a renewal warning). After that, login is blocked until renewed. Applied by the server immediately on save (0–90).
+                </div>
+              </div>
+
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
-                  Platform Maintenance Mode
+                  Platform Maintenance Mode <span style={{ color: '#b45309', fontWeight: 700 }}>· Saved only – not enforced yet</span>
                 </label>
                 <select
                   name="maintenance_mode"

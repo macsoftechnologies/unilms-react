@@ -2,9 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
-import apiClient from '../../../services/api';
+import cbtService from '../../../services/cbt.service';
 
-const initialQuizzesFallback = [];
+// Maps a quiz from the database (cbt_quizzes) to the fields this table displays.
+const toRow = (q, subjects, cohorts, programs) => {
+  const sub = q.subject || subjects.find(s => s.id === q.subjectId) || null;
+  const coh = q.cohort || cohorts.find(c => c.id === q.cohortId) || null;
+  const prog = coh ? programs.find(p => p.id === coh.programId) : null;
+  return {
+    id: q.id,
+    title: q.title,
+    subject_id: q.subjectId || '',
+    subject_code: sub?.code || '—',
+    subject_name: sub?.name || 'No subject',
+    department_id: sub?.departmentId || '',
+    program_id: coh?.programId || '',
+    program_name: prog?.name || '',
+    cohort_id: q.cohortId || '',
+    cohort_name: coh?.name || 'All batches',
+    faculty_name: `${q.attemptCount ?? 0} attempt(s)`,
+    duration: q.durationMinutes,
+    total_questions: Array.isArray(q.questions) ? q.questions.length : 0,
+    status: q.isPublished ? 'Published' : 'Draft',
+  };
+};
 
 const OrgQuizzesIndex = () => {
   // Enterprise Confirmation Dialog Hook
@@ -37,11 +58,9 @@ const OrgQuizzesIndex = () => {
   const [modalSubjectId, setModalSubjectId] = useState('');
   const [modalDuration, setModalDuration] = useState(30);
 
-  const persistQuizzes = (updated) => {
-    setQuizzes(updated);
-    apiClient.post('/tenants/settings/unilms_quizzes_registry', { value: updated }).catch((err) => {
-      console.error('Failed to sync quizzes to PostgreSQL', err);
-    });
+  const reloadQuizzes = async (subjectList = subjects, cohortList = cohorts, programList = programs) => {
+    const list = await cbtService.getQuizzes();
+    setQuizzes((Array.isArray(list) ? list : []).map(q => toRow(q, subjectList, cohortList, programList)));
   };
 
   const showToast = (msg) => {
@@ -52,12 +71,11 @@ const OrgQuizzesIndex = () => {
   const loadMasterData = async () => {
     setLoading(true);
     try {
-      const [deptRes, progRes, cohortRes, subRes, remoteQuizzes] = await Promise.allSettled([
+      const [deptRes, progRes, cohortRes, subRes] = await Promise.allSettled([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
-        academicsService.getSubjects(),
-        apiClient.get('/tenants/settings/unilms_quizzes_registry')
+        academicsService.getSubjects()
       ]);
 
       const dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
@@ -70,12 +88,7 @@ const OrgQuizzesIndex = () => {
       setCohorts(cList);
       setSubjects(sList);
 
-      if (remoteQuizzes.status === 'fulfilled' && remoteQuizzes.value?.data?.value && Array.isArray(remoteQuizzes.value.data.value)) {
-        setQuizzes(remoteQuizzes.value.data.value);
-      } else {
-        setQuizzes(initialQuizzesFallback);
-        apiClient.post('/tenants/settings/unilms_quizzes_registry', { value: initialQuizzesFallback }).catch(() => {});
-      }
+      await reloadQuizzes(sList, cList, pList);
     } catch (e) {
       console.warn('Failed to load master data:', e);
     } finally {
@@ -155,9 +168,13 @@ const OrgQuizzesIndex = () => {
     });
     if (!confirmed) return;
 
-    const updated = quizzes.filter(q => q.id !== id);
-    persistQuizzes(updated);
-    showToast('Quiz deleted.');
+    try {
+      await cbtService.deleteQuiz(id);
+      await reloadQuizzes();
+      showToast('Quiz deleted.');
+    } catch (err) {
+      alert('Failed to delete quiz: ' + err.message);
+    }
   };
 
   const toggleStatus = async (id) => {
@@ -176,9 +193,17 @@ const OrgQuizzesIndex = () => {
     });
     if (!confirmed) return;
 
-    const updated = quizzes.map(q => q.id === id ? { ...q, status: nextStatus } : q);
-    persistQuizzes(updated);
-    showToast(`Quiz status changed to ${nextStatus}.`);
+    if (nextStatus === 'Published' && !quiz?.total_questions) {
+      alert('Add questions in the Builder before publishing this quiz.');
+      return;
+    }
+    try {
+      await cbtService.updateQuiz(id, { isPublished: nextStatus === 'Published' });
+      await reloadQuizzes();
+      showToast(`Quiz status changed to ${nextStatus}.`);
+    } catch (err) {
+      alert('Failed to change status: ' + err.message);
+    }
   };
 
   const handleCreateQuiz = async (e) => {
@@ -188,46 +213,38 @@ const OrgQuizzesIndex = () => {
       return;
     }
 
-    const sub = subjects.find(s => s.id === modalSubjectId) || subjects[0] || { id: 's-os', code: 'CS101', name: 'Operating Systems' };
-    const coh = cohorts.find(c => c.id === modalCohortId) || cohorts[0] || { id: 'c-2026', name: 'Batch 2026' };
-    const dept = departments.find(d => d.id === modalDeptId) || departments[0] || { id: 'd-cse', name: 'Computer Science' };
-    const prog = programs.find(p => p.id === modalProgramId) || programs[0] || { id: 'p-cse', name: 'B.Tech CSE' };
+    const sub = subjects.find(s => s.id === modalSubjectId) || null;
+    const coh = cohorts.find(c => c.id === modalCohortId) || null;
 
     const confirmed = await confirm({
       title: 'Confirm Create Quiz',
       message: `Create new CBT Quiz "${modalTitle.trim()}"?`,
       details: [
-        `Course Subject: ${sub.code} - ${sub.name}`,
-        `Target Cohort: ${coh.name}`,
-        `Time Limit: ${modalDuration} Minutes`
+        `Course Subject: ${sub ? `${sub.code} - ${sub.name}` : 'None'}`,
+        `Target Batch: ${coh ? coh.name : 'All batches'}`,
+        `Time Limit: ${modalDuration} Minutes`,
+        'It will be created as a Draft. Add questions in the Builder, then publish it.'
       ],
       confirmText: 'Yes, Create Quiz',
       variant: 'primary'
     });
     if (!confirmed) return;
 
-    const newQuiz = {
-      id: `quiz-${Date.now()}`,
-      title: modalTitle.trim(),
-      subject_code: sub.code,
-      subject_name: sub.name,
-      subject_id: sub.id,
-      department_id: dept.id,
-      department_name: dept.name,
-      program_id: prog.id,
-      program_name: prog.name,
-      cohort_id: coh.id,
-      cohort_name: coh.name,
-      faculty_name: 'Academic Faculty User',
-      duration: Number(modalDuration) || 30,
-      total_questions: 10,
-      status: 'Published'
-    };
-
-    persistQuizzes([newQuiz, ...quizzes]);
-    setIsModalOpen(false);
-    setModalTitle('');
-    showToast(`Quiz "${newQuiz.title}" created! Ready for question building.`);
+    try {
+      const created = await cbtService.createQuiz({
+        title: modalTitle.trim(),
+        subjectId: sub?.id || null,
+        cohortId: coh?.id || null,
+        durationMinutes: Number(modalDuration) || 30,
+        isPublished: false
+      });
+      await reloadQuizzes();
+      setIsModalOpen(false);
+      setModalTitle('');
+      showToast(`Quiz "${created?.title || modalTitle.trim()}" created as Draft. Open the Builder to add questions.`);
+    } catch (err) {
+      alert('Failed to create quiz: ' + err.message);
+    }
   };
 
   return (
@@ -295,13 +312,6 @@ const OrgQuizzesIndex = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <Link
-            to="/unilms/lms/quizzes/exam"
-            className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', color: '#2563EB', borderColor: '#BFDBFE', textDecoration: 'none' }}
-          >
-            <i className="fa-solid fa-play"></i> Test Student CBT Player
-          </Link>
           <button
             type="button"
             onClick={() => {
@@ -627,7 +637,7 @@ const OrgQuizzesIndex = () => {
                   <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: '6px' }}>
                       <Link
-                        to={`/unilms/org/quizzes/builder?title=${encodeURIComponent(q.title)}&subject=${encodeURIComponent(q.subject_code + ' - ' + q.subject_name)}`}
+                        to={`/unilms/org/quizzes/builder?id=${q.id}`}
                         className="btn btn-outline"
                         style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700' }}
                         title="Open Question Builder"
@@ -635,12 +645,12 @@ const OrgQuizzesIndex = () => {
                         <i className="fa-solid fa-pen-ruler"></i> Builder
                       </Link>
                       <Link
-                        to="/unilms/lms/quizzes/exam"
+                        to={`/unilms/org/quizzes/results?id=${q.id}`}
                         className="btn btn-outline"
                         style={{ padding: '6px 10px', fontSize: '12px', borderRadius: '6px', color: '#2563EB', borderColor: '#BFDBFE', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        title="Test CBT Exam Player"
+                        title="Student attempts and scores"
                       >
-                        <i className="fa-solid fa-play"></i> Player
+                        <i className="fa-solid fa-square-poll-vertical"></i> Results
                       </Link>
                       <button
                         type="button"

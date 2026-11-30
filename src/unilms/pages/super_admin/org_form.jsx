@@ -1,30 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import superAdminService from '../../services/superAdmin.service';
-
-const defaultPlans = [
-    {
-        id: 1,
-        name: 'Starter',
-        price: 1999.00,
-        durationMonths: 1,
-        features: 'Basic LMS Module, Up to 500 Students, Standard Reports'
-    },
-    {
-        id: 2,
-        name: 'Professional',
-        price: 4999.00,
-        durationMonths: 6,
-        features: 'Full LMS & CMS Modules, Up to 2500 Students, OBE Attainment System'
-    },
-    {
-        id: 3,
-        name: 'Enterprise',
-        price: 14999.00,
-        durationMonths: 12,
-        features: 'Unlimited Students & Storage, Multi-Campus Management, Dedicated Database'
-    }
-];
+import superAdminService, { PAYMENT_METHODS, DEFAULT_PAYMENT_METHOD } from '../../services/superAdmin.service';
 
 const SuperAdminOrgForm = () => {
     const navigate = useNavigate();
@@ -32,7 +8,7 @@ const SuperAdminOrgForm = () => {
     const editId = searchParams.get('id');
     const isEdit = Boolean(editId);
 
-    const [plans, setPlans] = useState(defaultPlans);
+    const [plans, setPlans] = useState([]);
     const [name, setName] = useState('');
     const [code, setCode] = useState('');
     const [domain, setDomain] = useState('');
@@ -41,8 +17,9 @@ const SuperAdminOrgForm = () => {
     const [cmsEnabled, setCmsEnabled] = useState(true);
     const [lmsEnabled, setLmsEnabled] = useState(true);
     const [obeEnabled, setObeEnabled] = useState(true);
-    const [selectedPlanId, setSelectedPlanId] = useState(2);
+    const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [confirmPayment, setConfirmPayment] = useState(true);
+    const [paymentMethod, setPaymentMethod] = useState(DEFAULT_PAYMENT_METHOD);
     const [logoFile, setLogoFile] = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -53,6 +30,8 @@ const SuperAdminOrgForm = () => {
         superAdminService.getPlans().then(res => {
             if (Array.isArray(res) && res.length > 0) {
                 setPlans(res);
+                // New organization: pre-select the first real plan from the database
+                setSelectedPlanId(prev => prev ?? res[0].id);
             }
         }).catch(err => console.warn('Could not load plans from backend:', err));
     }, []);
@@ -67,7 +46,7 @@ const SuperAdminOrgForm = () => {
                         setCode(org.code || '');
                         setDomain(org.domain || '');
                         setAdminEmail(org.adminEmail || '');
-                        setSelectedPlanId(org.planId || 2);
+                        setSelectedPlanId(org.planId ?? null);
                         setCmsEnabled(org.cmsEnabled ?? true);
                         setLmsEnabled(org.lmsEnabled ?? true);
                         setObeEnabled(org.obeEnabled ?? false);
@@ -99,11 +78,15 @@ const SuperAdminOrgForm = () => {
         setLogoPreview(null);
     };
 
-    const selectedPlan = plans.find(p => p.id === selectedPlanId) || plans[1] || plans[0];
+    const selectedPlan = plans.find(p => p.id === selectedPlanId) || plans[0] || { name: 'No plan', price: 0, durationMonths: 0 };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError(null);
+        if (!selectedPlanId) {
+            setError('Please create a subscription plan first (Super Admin → Plans), then select it here.');
+            return;
+        }
         setLoading(true);
 
         try {
@@ -130,6 +113,7 @@ const SuperAdminOrgForm = () => {
                     lms_enabled: lmsEnabled,
                     obe_enabled: obeEnabled,
                     confirmPayment,
+                    paymentMethod,
                 });
                 alert(`Organization "${name}" (${code.toUpperCase()}) was successfully provisioned in PostgreSQL with the ${selectedPlan.name} plan!`);
             }
@@ -540,6 +524,23 @@ const SuperAdminOrgForm = () => {
                                             Record this as an active paid subscription in Payment History.
                                         </span>
                                     </label>
+                                    {confirmPayment && <div style={{ marginTop: '12px' }}>
+                                        <label htmlFor="new_org_payment_method" style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-main, #334155)' }}>
+                                            How was it paid?
+                                        </label>
+                                        <select
+                                            id="new_org_payment_method"
+                                            value={paymentMethod}
+                                            onChange={(e) => setPaymentMethod(e.target.value)}
+                                            className="form-control"
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                        >
+                                            {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
+                                        </select>
+                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                            Payments are recorded by hand — no payment gateway is connected yet.
+                                        </div>
+                                    </div>}
                                 </div>
                                 
                                 <button 

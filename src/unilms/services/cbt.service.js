@@ -11,9 +11,13 @@ export const cbtService = {
   getCachedQuizzes: () => _cachedQuizzes,
   hasCachedQuizzes: () => Boolean(_cachedQuizzes && Array.isArray(_cachedQuizzes) && _cachedQuizzes.length > 0),
 
-  // Session / Exam Player
-  startOrResumeSession: async (data) => {
-    return apiClient.post('/cbt/start', data);
+  // Session / Exam Player — start or resume the logged-in student's attempt at one quiz
+  startOrResumeSession: async (quizId) => {
+    return apiClient.post('/cbt/start', { quizId });
+  },
+
+  getQuizResults: async (quizId) => {
+    return apiClient.get(`/cbt/quizzes/${quizId}/results`);
   },
 
   getSession: async (id) => {
@@ -33,9 +37,14 @@ export const cbtService = {
     try {
       const res = await apiClient.get('/cbt/quizzes');
       const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
-      _cachedQuizzes = list;
+      // Cache only list metadata — never question content or answer keys.
+      const safeList = list.map(({ questions, ...meta }) => ({
+        ...meta,
+        questionCount: meta.questionCount ?? (Array.isArray(questions) ? questions.length : 0),
+      }));
+      _cachedQuizzes = safeList;
       try {
-        sessionStorage.setItem('unilms_swr_cbt_quizzes', JSON.stringify(list));
+        sessionStorage.setItem('unilms_swr_cbt_quizzes', JSON.stringify(safeList));
       } catch (e) {}
       return list;
     } catch (e) {

@@ -28,7 +28,7 @@ const SuperAdminDashboard = () => {
                     plan: o.plan?.name || 'Professional',
                     planColor: o.plan?.name === 'Enterprise' ? '#6366f1' : o.plan?.name === 'Professional' ? '#10b981' : '#64748b',
                     planBg: o.plan?.name === 'Enterprise' ? 'rgba(99, 102, 241, 0.12)' : o.plan?.name === 'Professional' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(100, 116, 139, 0.12)',
-                    status: (o.status || 'Active').toLowerCase() === 'active' ? 'Active' : 'Suspended',
+                    status: (o.status || 'ACTIVE').toUpperCase() === 'ACTIVE' ? 'Active' : (o.status || '').toUpperCase() === 'EXPIRED' ? 'Expired' : 'Suspended',
                     joinedDate: new Date(o.createdAt).toLocaleDateString()
                 }));
                 setOrgs(formatted);
@@ -161,8 +161,13 @@ const SuperAdminDashboard = () => {
                         <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '3px', lineHeight: '1.2' }}>
                             {stats?.activeTenants ?? orgs.filter(o => o.status === 'Active').length} Active
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
-                            <i className="fa-solid fa-circle-check me-1"></i> Up-to-date Renewals
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                            <Link to="/unilms/superadmin/expiring" style={{ color: '#d97706', fontWeight: '700', textDecoration: 'none' }} title="Ending within 30 days">
+                                <i className="fa-solid fa-hourglass-half me-1"></i>{stats?.expiringSoon ?? 0} expiring
+                            </Link>
+                            <span style={{ color: '#b45309' }} title="Ended, still within grace period"><i className="fa-solid fa-hourglass-end me-1"></i>{stats?.inGracePeriod ?? 0} in grace</span>
+                            <span style={{ color: 'var(--danger, #ef4444)' }} title="Access blocked until renewed"><i className="fa-solid fa-lock me-1"></i>{stats?.expiredTenants ?? 0} expired</span>
+                            <span title="Suspended manually"><i className="fa-solid fa-ban me-1"></i>{stats?.suspendedTenants ?? 0} suspended</span>
                         </div>
                     </div>
 
@@ -204,13 +209,13 @@ const SuperAdminDashboard = () => {
                         }}
                     >
                         <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                            Total Revenue
+                            Total Revenue (All Time)
                         </div>
                         <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
                             ₹{(stats?.totalRevenue ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
-                            Real-time Platform Billing
+                            This month: ₹{(stats?.revenueThisMonth ?? 0).toLocaleString('en-IN')} · This year: ₹{(stats?.revenueThisYear ?? 0).toLocaleString('en-IN')}
                         </div>
                     </div>
                 </div>

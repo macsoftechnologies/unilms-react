@@ -1,35 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
-import superAdminService from '../../services/superAdmin.service';
-
-const defaultPlans = [
-    { id: 1, name: 'Starter', price: 1999, durationMonths: 1, features: 'Basic LMS Module, Up to 500 Students' },
-    { id: 2, name: 'Professional', price: 4999, durationMonths: 6, features: 'Full LMS & CMS Modules, Up to 2500 Students' },
-    { id: 3, name: 'Enterprise', price: 14999, durationMonths: 12, features: 'Unlimited Students & Storage, Dedicated Database' }
-];
+import superAdminService, { PAYMENT_METHODS, DEFAULT_PAYMENT_METHOD } from '../../services/superAdmin.service';
 
 const SuperAdminOrganizations = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const [orgs, setOrgs] = useState([]);
-    const [plans, setPlans] = useState(defaultPlans);
+    const [plans, setPlans] = useState([]);
     const [showRenewModal, setShowRenewModal] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [orgToDelete, setOrgToDelete] = useState(null);
     const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteMode, setDeleteMode] = useState('trash'); // 'trash' = soft delete, 'purge' = permanent
+    const [confirmCodeInput, setConfirmCodeInput] = useState('');
+    const [viewTrash, setViewTrash] = useState(false);
     const [selectedOrg, setSelectedOrg] = useState(null);
     const [selectedPlanId, setSelectedPlanId] = useState(2);
     const [renewAmount, setRenewAmount] = useState('4999');
+    const [paymentMethod, setPaymentMethod] = useState(DEFAULT_PAYMENT_METHOD);
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
 
-    const loadTenants = async () => {
+    const loadTenants = async (trash = viewTrash) => {
         setLoading(true);
         try {
-            const data = await superAdminService.getOrganizations();
+            const data = await superAdminService.getOrganizations({ deleted: trash });
             const formatted = Array.isArray(data) ? data.map(org => ({
                 id: org.id,
                 name: org.name,
@@ -39,7 +37,11 @@ const SuperAdminOrganizations = () => {
                 cms_enabled: org.cmsEnabled ?? org.cms_enabled ?? true,
                 lms_enabled: org.lmsEnabled ?? org.lms_enabled ?? true,
                 subscription_end_date: org.subscriptionEndDate ? new Date(org.subscriptionEndDate).toLocaleDateString() : 'N/A',
-                status: (org.status || 'active').toLowerCase()
+                status: (org.status || 'active').toLowerCase(),
+                in_grace: Boolean(org.lifecycle?.inGracePeriod),
+                days_remaining: org.lifecycle?.daysRemaining ?? null,
+                access_blocked: org.lifecycle ? !org.lifecycle.allowed : false,
+                deleted_at: org.deletedAt ? new Date(org.deletedAt).toLocaleDateString() : null
             })) : [];
             setOrgs(formatted);
         } catch (err) {
@@ -64,9 +66,25 @@ const SuperAdminOrganizations = () => {
     };
 
     useEffect(() => {
-        loadTenants();
+        loadTenants(false);
         loadPlans();
     }, []);
+
+    const switchView = (trash) => {
+        setViewTrash(trash);
+        setStatusFilter('all');
+        loadTenants(trash);
+    };
+
+    const handleRestore = async (org) => {
+        if (!window.confirm(`Restore "${org.name}" from Trash? Its users will be able to log in again (if the subscription is still valid).`)) return;
+        try {
+            await superAdminService.restoreOrganization(org.id);
+            await loadTenants(true);
+        } catch (err) {
+            alert('Failed to restore organization: ' + (err.response?.data?.message || err.message));
+        }
+    };
 
     useEffect(() => {
         if (searchParams.get('action') === 'add') {
@@ -79,7 +97,7 @@ const SuperAdminOrganizations = () => {
             const newStatus = await superAdminService.toggleOrganizationStatus(id);
             setOrgs(prev => prev.map(org => {
                 if (org.id === id || org.code === id) {
-                    return { ...org, status: (newStatus || 'active').toLowerCase() };
+                    return { ...org, status: (typeof newStatus === 'string' ? newStatus : 'active').toLowerCase() };
                 }
                 return org;
             }));
@@ -88,19 +106,28 @@ const SuperAdminOrganizations = () => {
         }
     };
 
-    const handleOpenDelete = (org) => {
+    const handleOpenDelete = (org, mode = 'trash') => {
         setOrgToDelete(org);
+        setDeleteMode(mode);
+        setConfirmCodeInput('');
         setShowDeleteModal(true);
     };
 
+    const confirmCodeMatches = Boolean(orgToDelete) && confirmCodeInput.trim().toUpperCase() === String(orgToDelete?.code || '').toUpperCase();
+
     const handleConfirmDelete = async (e) => {
         if (e) e.preventDefault();
-        if (!orgToDelete) return;
+        if (!orgToDelete || !confirmCodeMatches) return;
         setDeleteLoading(true);
         try {
-            await superAdminService.deleteOrganization(orgToDelete.id);
+            if (deleteMode === 'purge') {
+                await superAdminService.purgeOrganization(orgToDelete.id, confirmCodeInput.trim());
+            } else {
+                await superAdminService.deleteOrganization(orgToDelete.id, confirmCodeInput.trim());
+            }
             setShowDeleteModal(false);
             setOrgToDelete(null);
+            setConfirmCodeInput('');
             await loadTenants();
         } catch (err) {
             alert('Failed to delete organization: ' + (err.response?.data?.message || err.message));
@@ -152,7 +179,7 @@ const SuperAdminOrganizations = () => {
             await superAdminService.renewOrganization(selectedOrg.id, {
                 planId: selectedPlanId,
                 amount: Number(renewAmount),
-                paymentMethod: 'Online Renewal'
+                paymentMethod
             });
             alert(`Successfully renewed subscription for ${selectedOrg.name}!`);
             setShowRenewModal(false);
@@ -304,7 +331,7 @@ const SuperAdminOrganizations = () => {
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {['all', 'active', 'suspended'].map(status => (
+                        {!viewTrash && ['all', 'active', 'suspended', 'expired'].map(status => (
                             <button
                                 key={status}
                                 type="button"
@@ -326,6 +353,26 @@ const SuperAdminOrganizations = () => {
                                 {status === 'all' ? 'All Statuses' : status}
                             </button>
                         ))}
+                        <button
+                            type="button"
+                            onClick={() => switchView(!viewTrash)}
+                            title={viewTrash ? 'Back to active institutions' : 'Institutions moved to Trash (restorable)'}
+                            style={{
+                                padding: '7px 14px',
+                                borderRadius: '20px',
+                                fontSize: '12.5px',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                border: '1px solid',
+                                borderColor: viewTrash ? 'var(--danger, #ef4444)' : 'var(--border-color, #e2e8f0)',
+                                background: viewTrash ? 'var(--danger, #ef4444)' : 'var(--bg-card, #ffffff)',
+                                color: viewTrash ? '#ffffff' : 'var(--text-muted, #64748b)',
+                                transition: 'all 0.2s ease'
+                            }}
+                        >
+                            <i className={viewTrash ? 'fa-solid fa-arrow-left me-1' : 'fa-solid fa-trash-can me-1'}></i>
+                            {viewTrash ? 'Back to Institutions' : 'Trash'}
+                        </button>
                     </div>
                 </div>
 
@@ -397,11 +444,29 @@ const SuperAdminOrganizations = () => {
                                             {org.subscription_end_date}
                                         </td>
                                         <td style={{ padding: '14px 20px' }}>
-                                            <span className={`badge ${org.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
-                                                {org.status === 'active' ? 'Active' : 'Suspended'}
-                                            </span>
+                                            {viewTrash ? (
+                                                <span className="badge badge-danger">In Trash{org.deleted_at ? ` · ${org.deleted_at}` : ''}</span>
+                                            ) : org.status === 'active' && org.access_blocked ? (
+                                                <span className="badge badge-danger" title="Grace period over – access blocked until renewal">Expired</span>
+                                            ) : org.status === 'active' && org.in_grace ? (
+                                                <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#b45309' }} title="Subscription ended – still accessible during grace period">Grace Period</span>
+                                            ) : (
+                                                <span className={`badge ${org.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
+                                                    {org.status === 'active' ? 'Active' : org.status === 'expired' ? 'Expired' : 'Suspended'}
+                                                </span>
+                                            )}
                                         </td>
                                         <td style={{ padding: '14px 20px', textAlign: 'center' }}>
+                                            {viewTrash ? (
+                                            <div className="action-buttons" style={{ display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'center' }}>
+                                                <button type="button" className="btn-icon text-success" onClick={() => handleRestore(org)} title="Restore from Trash">
+                                                    <i className="fa-solid fa-rotate-left"></i>
+                                                </button>
+                                                <button type="button" className="btn-icon text-danger" onClick={() => handleOpenDelete(org, 'purge')} title="Delete Permanently">
+                                                    <i className="fa-solid fa-skull-crossbones"></i>
+                                                </button>
+                                            </div>
+                                            ) : (
                                             <div className="action-buttons" style={{ display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'center' }}>
                                                 <Link to={`/unilms/superadmin/view_organization?id=${org.id}`} className="btn-icon text-info" title="View Details">
                                                     <i className="fa-solid fa-eye"></i>
@@ -416,15 +481,16 @@ const SuperAdminOrganizations = () => {
                                                     <button type="button" className="btn-icon text-danger btn-toggle-status" onClick={() => handleToggleStatus(org.id)} title="Suspend">
                                                         <i className="fa-solid fa-ban"></i>
                                                     </button>
-                                                ) : (
+                                                ) : org.status === 'suspended' ? (
                                                     <button type="button" className="btn-icon text-success btn-toggle-status" onClick={() => handleToggleStatus(org.id)} title="Activate">
                                                         <i className="fa-solid fa-check"></i>
                                                     </button>
-                                                )}
-                                                <button type="button" className="btn-icon text-danger" onClick={() => handleOpenDelete(org)} title="Delete Organization">
+                                                ) : null}
+                                                <button type="button" className="btn-icon text-danger" onClick={() => handleOpenDelete(org, 'trash')} title="Move to Trash">
                                                     <i className="fa-solid fa-trash"></i>
                                                 </button>
                                             </div>
+                                            )}
                                         </td>
                                     </tr>
                                 ))
@@ -552,7 +618,7 @@ const SuperAdminOrganizations = () => {
                                         Select a Plan to Renew / Upgrade
                                     </label>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
-                                        {(plans.length > 0 ? plans : defaultPlans).map(p => (
+                                        {plans.map(p => (
                                             <div
                                                 key={p.id}
                                                 onClick={() => { setSelectedPlanId(p.id); setRenewAmount(p.price ? p.price.toString() : '0'); }}
@@ -597,8 +663,25 @@ const SuperAdminOrganizations = () => {
                                         style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '14px' }}
                                     />
                                 </div>
-                                <p style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', margin: 0 }}>
-                                    This will log a new completed payment invoice in Payment History and update subscription validity in PostgreSQL.
+                                <div style={{ marginTop: '12px' }}>
+                                        <label htmlFor="renew_payment_method" style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-main, #334155)' }}>
+                                            How was it paid?
+                                        </label>
+                                        <select
+                                            id="renew_payment_method"
+                                            value={paymentMethod}
+                                            onChange={(e) => setPaymentMethod(e.target.value)}
+                                            className="form-control"
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                        >
+                                            {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
+                                        </select>
+                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                            Payments are recorded by hand — no payment gateway is connected yet.
+                                        </div>
+                                    </div>
+                                <p style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', margin: '12px 0 0' }}>
+                                    This records a completed payment in Payment History and extends the subscription end date.
                                 </p>
                             </div>
 
@@ -666,8 +749,8 @@ const SuperAdminOrganizations = () => {
                                         <i className="fa-solid fa-triangle-exclamation"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Delete Organization</h3>
-                                        <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Irreversible institutional removal</p>
+                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>{deleteMode === 'purge' ? 'Delete Permanently' : 'Move to Trash'}</h3>
+                                        <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{deleteMode === 'purge' ? 'Irreversible – all data will be erased' : 'Access is blocked; data is kept and restorable'}</p>
                                     </div>
                                 </div>
                                 <button 
@@ -683,15 +766,32 @@ const SuperAdminOrganizations = () => {
                             <div className="modal-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', padding: '16px' }}>
                                     <p style={{ margin: '0 0 10px', fontSize: '15px', lineHeight: '1.5', fontWeight: '600' }}>
-                                        Are you sure you want to permanently delete <span style={{ color: 'var(--danger, #ef4444)' }}>"{orgToDelete?.name}"</span>?
+                                        {deleteMode === 'purge' ? 'Permanently delete' : 'Move'} <span style={{ color: 'var(--danger, #ef4444)' }}>"{orgToDelete?.name}"</span>{deleteMode === 'purge' ? ' and ALL of its data?' : ' to Trash?'}
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
                                         Institution Code: <strong>{orgToDelete?.code}</strong> · Plan: <strong>{orgToDelete?.plan_name}</strong>
                                     </p>
                                 </div>
                                 <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.6' }}>
-                                    This will cascade-delete the tenant database entry, revoke campus admin access, and disable student and faculty logins associated with this institution.
+                                    {deleteMode === 'purge'
+                                        ? 'This erases the institution and every record that belongs to it (students, staff, marks, fees, attendance, files). This cannot be undone.'
+                                        : 'All admin, faculty, student and parent logins for this institution stop working immediately. No data is deleted — you can restore it from Trash at any time.'}
                                 </p>
+                                <div>
+                                    <label htmlFor="confirm-org-code" style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
+                                        Type the institution code <strong>{orgToDelete?.code}</strong> to confirm
+                                    </label>
+                                    <input
+                                        id="confirm-org-code"
+                                        type="text"
+                                        autoComplete="off"
+                                        value={confirmCodeInput}
+                                        onChange={(e) => setConfirmCodeInput(e.target.value)}
+                                        placeholder={orgToDelete?.code || ''}
+                                        className="form-control"
+                                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', fontFamily: 'monospace', textTransform: 'uppercase' }}
+                                    />
+                                </div>
                             </div>
 
                             <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
@@ -704,12 +804,12 @@ const SuperAdminOrganizations = () => {
                                 </button>
                                 <button 
                                     type="submit" 
-                                    disabled={deleteLoading}
+                                    disabled={deleteLoading || !confirmCodeMatches}
                                     className="btn btn-primary" 
                                     style={{ backgroundColor: 'var(--danger, #ef4444)', borderColor: 'var(--danger, #ef4444)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                                 >
                                     <i className={deleteLoading ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-trash-can"}></i>
-                                    <span>{deleteLoading ? 'Deleting...' : 'Delete Organization'}</span>
+                                    <span>{deleteLoading ? 'Working...' : (deleteMode === 'purge' ? 'Delete Permanently' : 'Move to Trash')}</span>
                                 </button>
                             </div>
                         </form>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
-import { superAdminService } from '../../services/superAdmin.service';
+import { superAdminService, PAYMENT_METHODS, DEFAULT_PAYMENT_METHOD } from '../../services/superAdmin.service';
 
 const defaultExpiringOrgs = [];
 
@@ -11,8 +11,11 @@ const SuperAdminExpiring = () => {
     const [selectedOrg, setSelectedOrg] = useState(null);
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [renewAmount, setRenewAmount] = useState('4999');
+    const [paymentMethod, setPaymentMethod] = useState(DEFAULT_PAYMENT_METHOD);
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [checking, setChecking] = useState(false);
+    const [graceDays, setGraceDays] = useState(null);
 
     const loadExpiring = async () => {
         setLoading(true);
@@ -39,10 +42,17 @@ const SuperAdminExpiring = () => {
                             plan_id: o.planId,
                             subscription_end_date: new Date(o.subscriptionEndDate).toLocaleDateString('en-GB'),
                             days_remaining: diff,
+                            status: (o.status || 'ACTIVE').toUpperCase(),
+                            in_grace: Boolean(o.lifecycle?.inGracePeriod),
+                            access_blocked: o.lifecycle ? !o.lifecycle.allowed : false,
+                            grace_ends: o.lifecycle?.graceEndsAt ? new Date(o.lifecycle.graceEndsAt).toLocaleDateString('en-GB') : null,
                         };
                     })
-                    .filter(o => o.days_remaining <= 30);
+                    .filter(o => o.days_remaining <= 30 && o.status !== 'SUSPENDED')
+                    .sort((a, b) => a.days_remaining - b.days_remaining);
                 setExpiringOrgs(expiring);
+                const firstWithLifecycle = orgs.find(o => o.lifecycle);
+                if (firstWithLifecycle) setGraceDays(firstWithLifecycle.lifecycle.graceDays);
             }
         } catch (err) {
             console.error('Failed to load expiring organizations:', err);
@@ -55,6 +65,21 @@ const SuperAdminExpiring = () => {
     useEffect(() => {
         loadExpiring();
     }, []);
+
+    // Runs the same job the server runs every 6 hours: sends 30/15/7/3/1-day reminders,
+    // grace-period notices, and marks institutions EXPIRED after the grace period.
+    const handleRunCheck = async () => {
+        setChecking(true);
+        try {
+            const r = await superAdminService.runSubscriptionCheck();
+            alert(`Expiry check complete.\n\nInstitutions checked: ${r?.checked ?? 0}\nReminders sent: ${r?.reminders ?? 0}\nGrace-period notices: ${r?.graceNotices ?? 0}\nMarked expired: ${r?.expired ?? 0}`);
+            await loadExpiring();
+        } catch (err) {
+            alert('Expiry check failed: ' + (err.response?.data?.message || err.message));
+        } finally {
+            setChecking(false);
+        }
+    };
 
     const {
         currentPage,
@@ -82,7 +107,7 @@ const SuperAdminExpiring = () => {
             await superAdminService.renewOrganization(selectedOrg.id, {
                 planId: selectedPlanId,
                 amount: Number(renewAmount),
-                paymentMethod: 'Expiring Portal Renewal'
+                paymentMethod
             });
             alert(`Subscription for "${selectedOrg.name}" successfully renewed in PostgreSQL!`);
             setShowRenewModal(false);
@@ -151,7 +176,7 @@ const SuperAdminExpiring = () => {
                                 Expiring Soon
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Organizations with licenses and subscriptions expiring within the next 20 days.
+                                Subscriptions ending within 30 days, in grace period, or expired. Admins get automatic in-app reminders at 30, 15, 7, 3 and 1 day(s) before expiry{graceDays !== null ? `; access is blocked ${graceDays} day(s) after the end date unless renewed` : ''}.
                             </p>
                         </div>
                     </div>
@@ -170,6 +195,17 @@ const SuperAdminExpiring = () => {
                         }}>
                             <i className="fa-solid fa-triangle-exclamation"></i> Critical Renewal Window
                         </span>
+                        <button
+                            type="button"
+                            className="btn btn-outline"
+                            onClick={handleRunCheck}
+                            disabled={checking}
+                            title="Send due reminders and mark expired institutions now (also runs automatically every 6 hours)"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', padding: '7px 14px' }}
+                        >
+                            <i className={checking ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-bell'}></i>
+                            {checking ? 'Checking...' : 'Run Expiry Check Now'}
+                        </button>
                     </div>
                 </div>
 
@@ -217,8 +253,16 @@ const SuperAdminExpiring = () => {
                                                 {org.subscription_end_date}
                                             </span>
                                         </td>
-                                        <td style={{ padding: '14px 20px', color: 'var(--warning, #d97706)', fontWeight: '700', fontSize: '14px' }}>
-                                            <i className="fa-solid fa-clock me-1"></i> {org.days_remaining} days
+                                        <td style={{ padding: '14px 20px', color: org.days_remaining < 0 ? 'var(--danger, #ef4444)' : 'var(--warning, #d97706)', fontWeight: '700', fontSize: '14px' }}>
+                                            {org.access_blocked || org.status === 'EXPIRED' ? (
+                                                <span><i className="fa-solid fa-lock me-1"></i> Expired – access blocked</span>
+                                            ) : org.in_grace ? (
+                                                <span title={org.grace_ends ? `Access continues until ${org.grace_ends}` : ''}>
+                                                    <i className="fa-solid fa-hourglass-end me-1"></i> Ended {Math.abs(org.days_remaining)} day(s) ago · grace{org.grace_ends ? ` until ${org.grace_ends}` : ''}
+                                                </span>
+                                            ) : (
+                                                <span><i className="fa-solid fa-clock me-1"></i> {org.days_remaining} days</span>
+                                            )}
                                         </td>
                                         <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                                             <button 
@@ -406,8 +450,26 @@ const SuperAdminExpiring = () => {
                                     />
                                 </div>
 
-                                <p style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', margin: 0 }}>
-                                    This will record a completed transaction in PostgreSQL and extend the institution's license end date.
+                                <div style={{ marginTop: '12px' }}>
+                                        <label htmlFor="expiring_payment_method" style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-main, #334155)' }}>
+                                            How was it paid?
+                                        </label>
+                                        <select
+                                            id="expiring_payment_method"
+                                            value={paymentMethod}
+                                            onChange={(e) => setPaymentMethod(e.target.value)}
+                                            className="form-control"
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                        >
+                                            {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
+                                        </select>
+                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                            Payments are recorded by hand — no payment gateway is connected yet.
+                                        </div>
+                                    </div>
+
+                                <p style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', margin: '12px 0 0' }}>
+                                    This records a completed payment and extends the institution's subscription end date.
                                 </p>
                             </div>
 

@@ -420,7 +420,7 @@ const OrgMarksFacultyMarksEntry = () => {
 
         <div style={{ padding: '18px 24px', background: 'var(--bg-main, #f8fafc)', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Showing <strong>{defaultStudents.length}</strong> students in cohort <strong>{selectedCohort}</strong>
+            Showing <strong>{displayStudents.length}</strong> students in cohort <strong>{selectedCohort}</strong>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button 

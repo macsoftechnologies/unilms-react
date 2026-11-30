@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
 import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from '../../components/ErrorBoundary';
+import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { facultyService } from '../../services/faculty.service';
 import apiClient from '../../services/api';
 
@@ -540,7 +541,6 @@ const OrgLayout = () => {
   const isOrgAdmin = useMemo(() => {
     // 1. Super Admin or Primary Tenant root is always full Org Admin
     if (userRole === 'super_admin') return true;
-    if (currentUser?.email?.toLowerCase().startsWith('vorg@')) return true;
 
     // 2. If user has explicit access groups, they are Org Admin ONLY if one of the groups is full College Administrator
     if (userAccessGroups.length > 0) {
@@ -1844,6 +1844,7 @@ const OrgLayout = () => {
 
           {/* Page Child Content via Outlet with Error Boundary Recovery */}
           <div className="content-body" style={{ padding: '0 16px 20px' }}>
+            <SubscriptionBanner />
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>

@@ -1,5 +1,20 @@
 import apiClient from './api';
 
+/**
+ * How a subscription payment was received. Subscription payments are recorded by hand
+ * by a Super Admin — no payment gateway is connected — so these describe real-world
+ * methods rather than any online gateway.
+ */
+export const PAYMENT_METHODS = [
+  'Bank Transfer / NEFT',
+  'UPI',
+  'Cheque',
+  'Cash',
+  'Demand Draft',
+  'Other',
+];
+export const DEFAULT_PAYMENT_METHOD = 'Bank Transfer / NEFT';
+
 class SuperAdminService {
   // --- DASHBOARD TELEMETRY ---
   async getDashboardStats() {
@@ -8,8 +23,8 @@ class SuperAdminService {
   }
 
   // --- ORGANIZATIONS (TENANTS) ---
-  async getOrganizations() {
-    const res = await apiClient.get('/superadmin/tenants');
+  async getOrganizations({ deleted = false } = {}) {
+    const res = await apiClient.get('/superadmin/tenants', { params: deleted ? { deleted: 'true' } : {} });
     const list = res.data || res;
     return Array.isArray(list) ? list : [];
   }
@@ -27,13 +42,13 @@ class SuperAdminService {
       domain: orgData.domain || `${code.toLowerCase()}.unilms.in`,
       adminEmail: orgData.adminEmail || `admin@${code.toLowerCase()}.edu`,
       adminPassword: orgData.adminPassword || 'Password@123',
-      planId: Number(orgData.planId) || 2,
+      planId: Number(orgData.planId),
       cmsEnabled: orgData.cmsEnabled ?? orgData.cms_enabled ?? true,
       lmsEnabled: orgData.lmsEnabled ?? orgData.lms_enabled ?? true,
       obeEnabled: orgData.obeEnabled ?? orgData.obe_enabled ?? false,
       primaryColor: orgData.primaryColor || '#7C3AED',
       confirmPayment: orgData.confirmPayment ?? true,
-      paymentMethod: orgData.paymentMethod || 'Razorpay Online',
+      paymentMethod: orgData.paymentMethod || DEFAULT_PAYMENT_METHOD,
     };
 
     const res = await apiClient.post('/superadmin/tenants', payload);
@@ -57,8 +72,25 @@ class SuperAdminService {
     return res.data || res;
   }
 
-  async deleteOrganization(id) {
-    const res = await apiClient.delete(`/superadmin/tenants/${id}`);
+  // Soft delete (moves to Trash). confirmCode must equal the institution code.
+  async deleteOrganization(id, confirmCode) {
+    const res = await apiClient.delete(`/superadmin/tenants/${id}`, { data: { confirmCode } });
+    return res.data || res;
+  }
+
+  async restoreOrganization(id) {
+    const res = await apiClient.post(`/superadmin/tenants/${id}/restore`);
+    return res.data || res;
+  }
+
+  // PERMANENT delete — only works for institutions already in Trash.
+  async purgeOrganization(id, confirmCode) {
+    const res = await apiClient.delete(`/superadmin/tenants/${id}/purge`, { data: { confirmCode } });
+    return res.data || res;
+  }
+
+  async runSubscriptionCheck() {
+    const res = await apiClient.post('/superadmin/subscriptions/run-check');
     return res.data || res;
   }
 
@@ -72,7 +104,7 @@ class SuperAdminService {
     const payload = {
       planId: renewData.planId ? Number(renewData.planId) : undefined,
       amount: renewData.amount ? Number(renewData.amount) : undefined,
-      paymentMethod: renewData.paymentMethod || 'Renewal / Offline',
+      paymentMethod: renewData.paymentMethod || DEFAULT_PAYMENT_METHOD,
     };
     const res = await apiClient.post(`/superadmin/tenants/${id}/renew`, payload);
     return res.data || res;
