@@ -3,9 +3,25 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 
+const STANDARD_PERIODS = [
+  { id: 'p-1', periodNumber: 1, name: 'Period 1', startTime: '09:00 AM', endTime: '09:50 AM', isBreak: false },
+  { id: 'p-2', periodNumber: 2, name: 'Period 2', startTime: '09:50 AM', endTime: '10:40 AM', isBreak: false },
+  { id: 'p-tea', periodNumber: null, name: 'Tea Interval', startTime: '10:40 AM', endTime: '10:55 AM', isBreak: true },
+  { id: 'p-3', periodNumber: 3, name: 'Period 3', startTime: '10:55 AM', endTime: '11:45 AM', isBreak: false },
+  { id: 'p-4', periodNumber: 4, name: 'Period 4', startTime: '11:45 AM', endTime: '12:35 PM', isBreak: false },
+  { id: 'p-lunch', periodNumber: null, name: 'Lunch Break', startTime: '12:35 PM', endTime: '01:25 PM', isBreak: true },
+  { id: 'p-5', periodNumber: 5, name: 'Period 5', startTime: '01:25 PM', endTime: '02:15 PM', isBreak: false },
+  { id: 'p-6', periodNumber: 6, name: 'Period 6', startTime: '02:15 PM', endTime: '03:05 PM', isBreak: false },
+  { id: 'p-7', periodNumber: 7, name: 'Period 7', startTime: '03:05 PM', endTime: '03:55 PM', isBreak: false },
+];
+
+const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 const FacultyTimetable = () => {
   const [activeTab, setActiveTab] = useState('schedule');
   const [activePersona, setActivePersona] = useState(() => localStorage.getItem('faculty_persona') || 'faculty');
+  const [viewMode, setViewMode] = useState(() => (localStorage.getItem('faculty_persona') === 'hod' ? 'grid' : 'list'));
+  const [selectedCohort, setSelectedCohort] = useState('All');
   const [scheduleSlots, setScheduleSlots] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dayFilter, setDayFilter] = useState('All');
@@ -13,7 +29,11 @@ const FacultyTimetable = () => {
 
   useEffect(() => {
     const onPersonaChange = () => {
-      setActivePersona(localStorage.getItem('faculty_persona') || 'faculty');
+      const p = localStorage.getItem('faculty_persona') || 'faculty';
+      setActivePersona(p);
+      if (p === 'hod') {
+        setViewMode('grid');
+      }
     };
     window.addEventListener('faculty_persona_changed', onPersonaChange);
     return () => window.removeEventListener('faculty_persona_changed', onPersonaChange);
@@ -83,15 +103,31 @@ const FacultyTimetable = () => {
     showToast(`Template "${newT.name}" registered successfully!`);
   };
 
+  // Distinct cohorts in the current department timetable
+  const availableCohorts = useMemo(() => {
+    const cSet = new Set();
+    scheduleSlots.forEach((s) => {
+      if (s.cohort_name) cSet.add(s.cohort_name);
+    });
+    return Array.from(cSet);
+  }, [scheduleSlots]);
+
+  // Filter slots by cohort
+  const cohortFilteredSlots = useMemo(() => {
+    if (selectedCohort === 'All') return scheduleSlots;
+    return scheduleSlots.filter((s) => s.cohort_name === selectedCohort);
+  }, [scheduleSlots, selectedCohort]);
+
+  // Filter slots by day for list view
   const filteredSlots = useMemo(() => {
-    if (dayFilter === 'All') return scheduleSlots;
+    if (dayFilter === 'All') return cohortFilteredSlots;
     const filterPrefix = dayFilter.substring(0, 3).toLowerCase();
-    return scheduleSlots.filter(
+    return cohortFilteredSlots.filter(
       (s) => (s.day || '').toLowerCase().startsWith(filterPrefix)
     );
-  }, [scheduleSlots, dayFilter]);
+  }, [cohortFilteredSlots, dayFilter]);
 
-  const days = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const days = ['All', ...WEEK_DAYS];
 
   return (
     <>
@@ -146,28 +182,74 @@ const FacultyTimetable = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                background:
+                  activePersona === 'hod'
+                    ? 'linear-gradient(135deg, #4F46E5, #3730A3)'
+                    : 'linear-gradient(135deg, #7C3AED, #4F46E5)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: '22px',
-                boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)',
+                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
               }}
             >
               <i className="fa-solid fa-calendar-week"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #1e293b)', letterSpacing: '-0.3px' }}>
-                Faculty Timetable &amp; Bell Schedule
-              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #1e293b)', letterSpacing: '-0.3px' }}>
+                  {activePersona === 'hod'
+                    ? 'Department Timetable & Bell Schedule'
+                    : 'Faculty Timetable & Bell Schedule'}
+                </h2>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background:
+                      activePersona === 'hod'
+                        ? 'rgba(79, 70, 229, 0.12)'
+                        : 'rgba(59, 130, 246, 0.12)',
+                    color: activePersona === 'hod' ? '#4F46E5' : '#2563EB',
+                  }}
+                >
+                  {activePersona === 'hod' ? 'HOD Department Matrix' : 'Course Faculty View'}
+                </span>
+              </div>
               <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary, #64748b)' }}>
-                Weekly lecture periods, practical laboratory slots, and active teaching timetable
+                {activePersona === 'hod'
+                  ? 'Weekly cross-faculty teaching schedule, cohort period matrix, and laboratory venue audit'
+                  : 'Weekly lecture periods, practical laboratory slots, and active teaching timetable'}
               </p>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {activePersona === 'hod' && (
+              <Link
+                to="/unilms/org/timetable/builder"
+                className="btn btn-outline"
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: '10px',
+                  fontWeight: '700',
+                  fontSize: '12.5px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  textDecoration: 'none',
+                  color: '#4F46E5',
+                  borderColor: '#c7d2fe',
+                  background: '#f5f3ff',
+                }}
+              >
+                <i className="fa-solid fa-sliders"></i> Timetable Builder
+              </Link>
+            )}
+
             <div style={{ display: 'inline-flex', background: 'var(--bg-main, #f1f5f9)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color, #cbd5e1)', gap: '4px' }}>
               <button
                 type="button"
@@ -179,7 +261,7 @@ const FacultyTimetable = () => {
                   fontSize: '12.5px',
                   fontWeight: '700',
                   cursor: 'pointer',
-                  background: activeTab === 'schedule' ? '#7C3AED' : 'transparent',
+                  background: activeTab === 'schedule' ? '#4F46E5' : 'transparent',
                   color: activeTab === 'schedule' ? '#fff' : 'var(--text-secondary, #64748b)',
                 }}
               >
@@ -195,7 +277,7 @@ const FacultyTimetable = () => {
                   fontSize: '12.5px',
                   fontWeight: '700',
                   cursor: 'pointer',
-                  background: activeTab === 'master' ? '#7C3AED' : 'transparent',
+                  background: activeTab === 'master' ? '#4F46E5' : 'transparent',
                   color: activeTab === 'master' ? '#fff' : 'var(--text-secondary, #64748b)',
                 }}
               >
@@ -236,7 +318,7 @@ const FacultyTimetable = () => {
               <div className="faculty-metric-label">Weekly Slots</div>
               <div className="faculty-metric-value">{scheduleSlots.length} Periods</div>
               <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
-                <span>Across 5 Working Days</span>
+                <span>Across 6 Working Days</span>
               </div>
             </div>
           </div>
@@ -247,7 +329,9 @@ const FacultyTimetable = () => {
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Teaching Workload</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>18 Hours / Wk</div>
+              <div className="faculty-metric-value" style={{ color: '#059669' }}>
+                {activePersona === 'hod' ? `${scheduleSlots.length * 1} Periods / Wk` : '18 Hours / Wk'}
+              </div>
               <div className="faculty-metric-sub" style={{ color: '#059669' }}>
                 <i className="fa-solid fa-check"></i>
                 <span>Complies with AICTE Norms</span>
@@ -262,10 +346,14 @@ const FacultyTimetable = () => {
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Assigned Cohorts</div>
               <div className="faculty-metric-value" style={{ color: '#2563EB' }}>
-                {scheduleSlots.length > 0 ? (scheduleSlots[0]?.cohort_name || 'Active Cohort') : '0 Cohorts'}
+                {availableCohorts.length > 0 ? `${availableCohorts.length} Section(s)` : '0 Cohorts'}
               </div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
-                <span>{scheduleSlots.length > 0 ? `${new Set(scheduleSlots.map(s => s.cohort_name || s.cohortId).filter(Boolean)).size} Teaching Section(s)` : 'No active teaching cohorts'}</span>
+                <span>
+                  {availableCohorts.length > 0
+                    ? availableCohorts[0]
+                    : 'No active teaching cohorts'}
+                </span>
               </div>
             </div>
           </div>
@@ -279,7 +367,7 @@ const FacultyTimetable = () => {
               <div className="faculty-metric-value" style={{ color: '#D97706' }}>100% Conflict-Free</div>
               <div className="faculty-metric-sub" style={{ color: '#059669' }}>
                 <i className="fa-solid fa-shield-halved"></i>
-                <span>Rooms &amp; Faculty Audited</span>
+                <span>Faculty &amp; Labs Audited</span>
               </div>
             </div>
           </div>
@@ -287,149 +375,420 @@ const FacultyTimetable = () => {
 
         {activeTab === 'schedule' && (
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '24px' }}>
+            {/* View Mode & Filter Controls Bar */}
             <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--border-color, #e2e8f0)', background: 'var(--bg-main, #fafafa)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              {/* Day filter pills */}
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {days.map((d) => (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                {/* View Mode Toggle: Grid Calendar vs List */}
+                <div style={{ display: 'inline-flex', background: '#e2e8f0', padding: '3px', borderRadius: '8px', gap: '3px' }}>
                   <button
-                    key={d}
                     type="button"
-                    onClick={() => setDayFilter(d)}
+                    onClick={() => setViewMode('grid')}
                     style={{
                       padding: '5px 12px',
                       borderRadius: '6px',
+                      border: 'none',
                       fontSize: '12px',
                       fontWeight: '700',
-                      border: 'none',
                       cursor: 'pointer',
-                      background: dayFilter === d ? '#4F46E5' : '#e2e8f0',
-                      color: dayFilter === d ? '#ffffff' : '#475569',
-                      transition: 'all 0.15s ease',
+                      background: viewMode === 'grid' ? '#4F46E5' : 'transparent',
+                      color: viewMode === 'grid' ? '#ffffff' : '#475569',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
                     }}
                   >
-                    {d}
+                    <i className="fa-solid fa-table-cells"></i> Calendar Grid
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    style={{
+                      padding: '5px 12px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      background: viewMode === 'list' ? '#4F46E5' : 'transparent',
+                      color: viewMode === 'list' ? '#ffffff' : '#475569',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <i className="fa-solid fa-list"></i> Table List
+                  </button>
+                </div>
+
+                {/* Cohort Selector (Especially useful for HOD cross-cohort view) */}
+                {availableCohorts.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Cohort:</span>
+                    <select
+                      value={selectedCohort}
+                      onChange={(e) => setSelectedCohort(e.target.value)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '6px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        color: '#1e293b',
+                        background: '#ffffff',
+                        outline: 'none',
+                        maxWidth: '280px',
+                      }}
+                    >
+                      <option value="All">All Cohorts &amp; Sections</option>
+                      {availableCohorts.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
-              <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '11.5px', padding: '4px 10px', borderRadius: '6px' }}>
-                {filteredSlots.length} Active Slots
+              {/* Day filter pills only relevant in list mode */}
+              {viewMode === 'list' && (
+                <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                  {days.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDayFilter(d)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        border: 'none',
+                        cursor: 'pointer',
+                        background: dayFilter === d ? '#4F46E5' : '#e2e8f0',
+                        color: dayFilter === d ? '#ffffff' : '#475569',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '11.5px', padding: '4px 10px', borderRadius: '6px' }}>
+                {cohortFilteredSlots.length} Active Slots
               </span>
             </div>
 
-            <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto' }}>
-              <table className="data-table" style={{ margin: 0, width: '100%', minWidth: '720px' }}>
-                <thead>
-                  <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
-                    <th style={{ padding: '14px 22px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Day of Week</th>
-                    <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Period / Time Slot</th>
-                    <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Subject Course</th>
-                    <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Allocated Cohort</th>
-                    <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Room / Lab</th>
-                    <th style={{ textAlign: 'right', padding: '14px 22px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Quick Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <TableSkeletonLoader columns={6} rows={5} />
-                  ) : filteredSlots.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                        No schedule slots found for the selected day filter.
-                      </td>
+            {/* View 1: Calendar Grid Matrix View (Standard & Recommended for HOD) */}
+            {viewMode === 'grid' ? (
+              <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', padding: '16px' }}>
+                <table style={{ width: '100%', minWidth: '980px', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
+                  <thead>
+                    <tr style={{ background: '#f8fafc' }}>
+                      <th style={{ width: '110px', minWidth: '110px', padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '11.5px', borderRight: '1px solid #e2e8f0', borderBottom: '2px solid #e2e8f0', color: '#1e293b' }}>
+                        DAY
+                      </th>
+                      {STANDARD_PERIODS.map((p) => (
+                        <th
+                          key={p.name}
+                          style={{
+                            width: p.isBreak ? '120px' : '170px',
+                            minWidth: p.isBreak ? '120px' : '170px',
+                            padding: '10px 6px',
+                            textAlign: 'center',
+                            borderRight: '1px solid #e2e8f0',
+                            borderBottom: '2px solid #e2e8f0',
+                            background: p.isBreak ? '#fef3c7' : '#f8fafc',
+                            verticalAlign: 'top',
+                          }}
+                        >
+                          <div style={{ fontWeight: '800', fontSize: '11.5px', color: p.isBreak ? '#b45309' : '#1e293b' }}>
+                            {p.name}
+                          </div>
+                          <div style={{ fontSize: '10.5px', color: p.isBreak ? '#92400e' : '#64748b', marginTop: '2px', fontWeight: '600' }}>
+                            {p.startTime} – {p.endTime}
+                          </div>
+                        </th>
+                      ))}
                     </tr>
-                  ) : (
-                    filteredSlots.map((slot) => (
-                      <tr key={slot.id} style={{ borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
-                        <td style={{ padding: '14px 22px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                          <span
-                            className="badge"
-                            style={{
-                              background: 'rgba(99, 102, 241, 0.1)',
-                              color: '#4F46E5',
-                              fontSize: '12px',
-                              fontWeight: '800',
-                              textTransform: 'uppercase',
-                              padding: '4px 10px',
-                              borderRadius: '6px',
-                            }}
-                          >
-                            {slot.day}
-                          </span>
+                  </thead>
+                  <tbody>
+                    {WEEK_DAYS.map((day) => {
+                      const daySlots = cohortFilteredSlots.filter(
+                        (s) => (s.day || '').toLowerCase().startsWith(day.substring(0, 3).toLowerCase())
+                      );
+                      return (
+                        <tr key={day} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                          <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '12.5px', color: '#1e293b', background: '#f8fafc', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', verticalAlign: 'middle' }}>
+                            {day}
+                          </td>
+                          {STANDARD_PERIODS.map((period) => {
+                            if (period.isBreak) {
+                              const isLunch = period.name.toLowerCase().includes('lunch');
+                              return (
+                                <td
+                                  key={period.name}
+                                  style={{
+                                    background: '#fffbeb',
+                                    textAlign: 'center',
+                                    borderRight: '1px solid #e2e8f0',
+                                    borderBottom: '1px solid #e2e8f0',
+                                    color: '#d97706',
+                                    verticalAlign: 'middle',
+                                    padding: '8px 4px',
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
+                                    <i className={isLunch ? 'fa-solid fa-utensils' : 'fa-solid fa-mug-hot'} style={{ fontSize: '13px' }}></i>
+                                    <span style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: '800' }}>
+                                      {isLunch ? 'Lunch' : 'Interval'}
+                                    </span>
+                                  </div>
+                                </td>
+                              );
+                            }
+
+                            // Match slot by periodNumber or name
+                            const matchingSlot = daySlots.find(
+                              (s) =>
+                                s.periodNumber === period.periodNumber ||
+                                (s.period_name && s.period_name.toLowerCase().includes(period.periodNumber?.toString()))
+                            );
+
+                            return (
+                              <td
+                                key={period.name}
+                                style={{
+                                  padding: '6px',
+                                  borderRight: '1px solid #e2e8f0',
+                                  borderBottom: '1px solid #e2e8f0',
+                                  verticalAlign: 'top',
+                                  height: '84px',
+                                  background: matchingSlot ? '#faf5ff' : '#ffffff',
+                                }}
+                              >
+                                {matchingSlot ? (
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      justifyContent: 'space-between',
+                                      height: '100%',
+                                      minHeight: '72px',
+                                      background: '#ffffff',
+                                      border: '1.5px solid #c084fc',
+                                      borderRadius: '8px',
+                                      padding: '6px 8px',
+                                      boxShadow: '0 1px 4px rgba(124, 58, 237, 0.05)',
+                                    }}
+                                  >
+                                    <div>
+                                      <div style={{ fontWeight: '800', fontSize: '11.5px', color: '#6D28D9', lineHeight: '1.25' }}>
+                                        {matchingSlot.subject_code} - {matchingSlot.subject_name}
+                                      </div>
+                                      {matchingSlot.staff_name && (
+                                        <div style={{ fontSize: '10.5px', color: '#64748b', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                          <i className="fa-solid fa-user-tie" style={{ color: '#8b5cf6', fontSize: '10px' }}></i>
+                                          <span>{matchingSlot.staff_name}</span>
+                                        </div>
+                                      )}
+                                      {selectedCohort === 'All' && matchingSlot.cohort_name && (
+                                        <div style={{ fontSize: '9.5px', color: '#94a3b8', marginTop: '1px' }}>
+                                          {matchingSlot.cohort_name}
+                                        </div>
+                                      )}
+                                    </div>
+
+                                    {/* Hall / Room: ONLY displayed if it is an actual Lab / Practical */}
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                                      {matchingSlot.room &&
+                                      (matchingSlot.room.toLowerCase().includes('lab') ||
+                                        matchingSlot.subject_name?.toLowerCase().includes('lab') ||
+                                        matchingSlot.subject_type?.toLowerCase().includes('lab') ||
+                                        matchingSlot.subject_type?.toLowerCase().includes('practical')) ? (
+                                        <span
+                                          style={{
+                                            background: '#f0fdf4',
+                                            border: '1px solid #bbf7d0',
+                                            padding: '1px 6px',
+                                            borderRadius: '4px',
+                                            fontSize: '9.5px',
+                                            color: '#15803d',
+                                            fontWeight: '700',
+                                            whiteSpace: 'nowrap',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '3px',
+                                          }}
+                                        >
+                                          <i className="fa-solid fa-flask" style={{ fontSize: '9px' }}></i>
+                                          {matchingSlot.room}
+                                        </span>
+                                      ) : (
+                                        <span style={{ fontSize: '9.5px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                          Theory
+                                        </span>
+                                      )}
+                                      <Link
+                                        to="/unilms/faculty/attendance"
+                                        title="Take Attendance"
+                                        style={{ color: '#7c3aed', fontSize: '10px' }}
+                                      >
+                                        <i className="fa-solid fa-clipboard-user"></i>
+                                      </Link>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div
+                                    style={{
+                                      height: '100%',
+                                      minHeight: '72px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      border: '1px dashed #f1f5f9',
+                                      borderRadius: '6px',
+                                      color: '#cbd5e1',
+                                      fontSize: '12px',
+                                    }}
+                                  >
+                                    —
+                                  </div>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              // View 2: Detailed Table List View
+              <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto' }}>
+                <table className="data-table" style={{ margin: 0, width: '100%', minWidth: '720px' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
+                      <th style={{ padding: '14px 22px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Day of Week</th>
+                      <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Period / Time Slot</th>
+                      <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Subject Course</th>
+                      <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Allocated Cohort</th>
+                      <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Venue / Mode</th>
+                      <th style={{ textAlign: 'right', padding: '14px 22px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Quick Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <TableSkeletonLoader columns={6} rows={5} />
+                    ) : filteredSlots.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                          No schedule slots found for the selected filter.
                         </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
-                            {slot.period_name || `Period ${slot.periodNumber}`}
-                          </div>
-                          <small style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
-                            <i className="fa-regular fa-clock me-1"></i> {slot.time}
-                          </small>
-                        </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
-                            <span style={{ color: '#7C3AED', marginRight: '6px' }}>{slot.subject_code}</span>
-                            {slot.subject_name}
-                          </div>
-                          {slot.staff_name && (
-                            <div style={{ fontSize: '11.5px', color: '#64748B' }}>
-                              Faculty: {slot.staff_name}
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-                            {slot.cohort_name}
-                          </span>
-                        </td>
-                        <td style={{ padding: '14px 18px' }}>
-                          {slot.room ? (
+                      </tr>
+                    ) : (
+                      filteredSlots.map((slot) => (
+                        <tr key={slot.id} style={{ borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
+                          <td style={{ padding: '14px 22px', fontWeight: '700', color: 'var(--text-primary)' }}>
                             <span
+                              className="badge"
                               style={{
+                                background: 'rgba(99, 102, 241, 0.1)',
+                                color: '#4F46E5',
+                                fontSize: '12px',
+                                fontWeight: '800',
+                                textTransform: 'uppercase',
+                                padding: '4px 10px',
+                                borderRadius: '6px',
+                              }}
+                            >
+                              {slot.day}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
+                              {slot.period_name || `Period ${slot.periodNumber}`}
+                            </div>
+                            <small style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
+                              <i className="fa-regular fa-clock me-1"></i> {slot.time}
+                            </small>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
+                              <span style={{ color: '#7C3AED', marginRight: '6px' }}>{slot.subject_code}</span>
+                              {slot.subject_name}
+                            </div>
+                            {slot.staff_name && (
+                              <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                                Faculty: {slot.staff_name}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                              {slot.cohort_name}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            {slot.room &&
+                            (slot.room.toLowerCase().includes('lab') ||
+                              slot.subject_name?.toLowerCase().includes('lab') ||
+                              slot.subject_type?.toLowerCase().includes('lab') ||
+                              slot.subject_type?.toLowerCase().includes('practical')) ? (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  background: '#f0fdf4',
+                                  border: '1px solid #bbf7d0',
+                                  padding: '3px 8px',
+                                  borderRadius: '6px',
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  color: '#15803d',
+                                }}
+                              >
+                                <i className="fa-solid fa-flask" style={{ color: '#16a34a' }}></i>
+                                {slot.room}
+                              </span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                Theory (Classroom)
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ textAlign: 'right', padding: '14px 22px' }}>
+                            <Link
+                              to="/unilms/faculty/attendance"
+                              className="btn btn-primary"
+                              style={{
+                                padding: '6px 14px',
+                                fontSize: '12px',
+                                borderRadius: '8px',
+                                background: '#7C3AED',
+                                border: 'none',
+                                color: '#fff',
+                                textDecoration: 'none',
+                                fontWeight: '700',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                background: 'var(--bg-main, #f1f5f9)',
-                                padding: '4px 10px',
-                                borderRadius: '6px',
-                                fontSize: '12px',
-                                fontWeight: '700',
-                                color: 'var(--text-primary)',
                               }}
                             >
-                              <i className="fa-solid fa-location-dot" style={{ color: '#7C3AED' }}></i>
-                              {slot.room}
-                            </span>
-                          ) : (
-                            <span style={{ fontSize: '12px', color: '#94a3b8' }}>Classroom (Standard)</span>
-                          )}
-                        </td>
-                        <td style={{ textAlign: 'right', padding: '14px 22px' }}>
-                          <Link
-                            to="/unilms/faculty/attendance"
-                            className="btn btn-primary"
-                            style={{
-                              padding: '6px 14px',
-                              fontSize: '12px',
-                              borderRadius: '8px',
-                              background: '#7C3AED',
-                              border: 'none',
-                              color: '#fff',
-                              textDecoration: 'none',
-                              fontWeight: '700',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                            }}
-                          >
-                            <i className="fa-solid fa-clipboard-user"></i> Take Attendance
-                          </Link>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                              <i className="fa-solid fa-clipboard-user"></i> Take Attendance
+                            </Link>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

@@ -143,7 +143,7 @@ const OrgTimetableBuilder = () => {
         periodName: period.name,
         subjectId: subjects.length > 0 ? subjects[0].id : '',
         staffId: staffList.length > 0 ? staffList[0].id : '',
-        room: 'LH-101',
+        room: '',
       });
     }
     setIsDrawerOpen(true);
@@ -156,16 +156,25 @@ const OrgTimetableBuilder = () => {
     const sub = subjects.find(s => s.id === drawerSlot.subjectId);
     const faculty = staffList.find(s => s.id === drawerSlot.staffId);
     const per = periods.find(p => p.id === drawerSlot.periodId);
+    const isLab = (sub?.type || '').toLowerCase().includes('lab') ||
+                  (sub?.type || '').toLowerCase().includes('practical') ||
+                  (sub?.name || '').toLowerCase().includes('lab') ||
+                  (sub?.name || '').toLowerCase().includes('practical');
+    const finalRoom = isLab ? (drawerSlot.room || 'Laboratory') : null;
+
+    const details = [
+      `Day & Period: ${drawerSlot.day} • ${per?.name || 'Slot'} (${per?.startTime || ''} - ${per?.endTime || ''})`,
+      `Subject: ${sub?.code} - ${sub?.name} (${isLab ? 'Practical / Lab' : 'Theory'})`,
+      `Instructor: ${faculty ? `${faculty.firstName || ''} ${faculty.lastName || ''}`.trim() : (faculty?.name || 'Assigned Faculty')}`,
+    ];
+    if (isLab) {
+      details.push(`Lab Venue: ${finalRoom}`);
+    }
 
     const confirmed = await confirm({
       title: 'Confirm Save Timetable Slot',
       message: `Schedule ${sub?.code || 'Course'} for ${drawerSlot.day} (${per?.name || 'Period'})?`,
-      details: [
-        `Day & Period: ${drawerSlot.day} • ${per?.name || 'Slot'} (${per?.startTime || ''} - ${per?.endTime || ''})`,
-        `Subject: ${sub?.code} - ${sub?.name}`,
-        `Instructor: ${faculty ? `${faculty.firstName || ''} ${faculty.lastName || ''}`.trim() : (faculty?.name || 'Dr. Rajesh Kumar')}`,
-        `Room / Hall: ${drawerSlot.room || 'General Classroom'}`
-      ],
+      details,
       confirmText: 'Yes, Save Slot',
       variant: 'primary',
       icon: 'fa-solid fa-calendar-check'
@@ -181,7 +190,7 @@ const OrgTimetableBuilder = () => {
         sectionId: selectedSectionId || null,
         subjectId: drawerSlot.subjectId,
         staffId: drawerSlot.staffId || null,
-        room: drawerSlot.room || null,
+        room: finalRoom,
       });
 
       showToast(`Slot for ${drawerSlot.day} saved successfully.`);
@@ -616,20 +625,27 @@ const OrgTimetableBuilder = () => {
                                 )}
                               </div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                                <span
-                                  style={{
-                                    background: '#f3e8ff',
-                                    border: '1px solid #ddd6fe',
-                                    padding: '1px 6px',
-                                    borderRadius: '4px',
-                                    fontSize: '10px',
-                                    color: '#7c3aed',
-                                    fontWeight: '700',
-                                    whiteSpace: 'nowrap'
-                                  }}
-                                >
-                                  {slot.room || 'LH-101'}
-                                </span>
+                                {slot.room ? (
+                                  <span
+                                    style={{
+                                      background: '#f0fdf4',
+                                      border: '1px solid #bbf7d0',
+                                      padding: '1px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      color: '#15803d',
+                                      fontWeight: '700',
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-flask me-1"></i>
+                                    {slot.room}
+                                  </span>
+                                ) : (
+                                  <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '500' }}>
+                                    Theory
+                                  </span>
+                                )}
                                 <i className="fa-solid fa-pen" style={{ fontSize: '10px', color: '#a855f7' }}></i>
                               </div>
                             </div>
@@ -750,18 +766,30 @@ const OrgTimetableBuilder = () => {
                     </select>
                   </div>
 
-                  <div className="form-group" style={{ margin: 0 }}>
-                    <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                      Classroom / Lab Venue
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. Lecture Hall 101, Lab 402"
-                      value={drawerSlot.room}
-                      onChange={(e) => setDrawerSlot({ ...drawerSlot, room: e.target.value })}
-                    />
-                  </div>
+                  {(() => {
+                    const selSub = subjects.find((s) => s.id === drawerSlot.subjectId);
+                    const isLab = (selSub?.type || '').toLowerCase().includes('lab') ||
+                                  (selSub?.type || '').toLowerCase().includes('practical') ||
+                                  (selSub?.name || '').toLowerCase().includes('lab') ||
+                                  (selSub?.name || '').toLowerCase().includes('practical');
+                    if (!isLab) return null;
+                    return (
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                          <i className="fa-solid fa-flask text-emerald me-1" style={{ color: '#059669' }}></i>
+                          Laboratory / Practical Venue <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="e.g. Computer Lab 201, Electronics Lab"
+                          value={drawerSlot.room || ''}
+                          onChange={(e) => setDrawerSlot({ ...drawerSlot, room: e.target.value })}
+                          required
+                        />
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
