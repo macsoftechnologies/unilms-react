@@ -91,8 +91,10 @@ const FacultySubjects = () => {
         }))
       );
 
-      const deptSubs = privs?.departmentId
-        ? subs.filter((s) => !s.departmentId || s.departmentId === privs.departmentId)
+      const hodDeptId = privs?.departmentId;
+      const hodDeptName = (privs?.department || '').toLowerCase();
+      const deptSubs = (hodDeptId || hodDeptName)
+        ? subs.filter((s) => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName))
         : subs;
 
       setHodSubjects(
@@ -254,12 +256,12 @@ const FacultySubjects = () => {
           </div>
           <h1 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 4px', color: '#ffffff', letterSpacing: '-0.2px', lineHeight: 1.3 }}>
             {activePersona === 'hod' && 'Department Curriculum & Faculty Allocation Matrix'}
-            {activePersona === 'class_teacher' && (batchCourses.length > 0 && batchCourses[0]?.cohort_name ? `Class Teacher Batch Curriculum — ${batchCourses[0].cohort_name}` : 'Class Teacher Batch Curriculum')}
+            {activePersona === 'class_teacher' && (batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `Class Teacher Batch Curriculum — ${batchSubjects[0].cohort_name}` : 'Class Teacher Batch Curriculum')}
             {activePersona === 'faculty' && 'My Allocated Teaching Courses & Coursework Workbench'}
           </h1>
           <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.4 }}>
             {activePersona === 'hod' && 'Department Faculty Matrix • Cross-faculty syllabus completion audit and AICTE teaching workloads'}
-            {activePersona === 'class_teacher' && (batchCourses.length > 0 && batchCourses[0]?.cohort_name ? `Proctoring desk for ${batchCourses[0].cohort_name} • Review semester subjects, faculty in-charge, and batch attendance health` : 'Proctoring desk • Review semester subjects, faculty in-charge, and batch attendance health')}
+            {activePersona === 'class_teacher' && (batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `Proctoring desk for ${batchSubjects[0].cohort_name} • Review semester subjects, faculty in-charge, and batch attendance health` : 'Proctoring desk • Review semester subjects, faculty in-charge, and batch attendance health')}
             {activePersona === 'faculty' && 'Operational teaching suite • Take lecture attendance, enter continuous evaluation marks, assign tasks, and map course outcomes'}
           </div>
         </div>
@@ -310,7 +312,7 @@ const FacultySubjects = () => {
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">WEEKLY TEACHING CREDITS</div>
                 <div className="faculty-metric-value" style={{ color: '#059669' }}>
-                  {subjects.reduce((acc, s) => acc + (Number(s.credits) || 0), 0).toFixed(1)} Credits
+                  {facultySubjects.reduce((acc, s) => acc + (Number(s.credits) || 0), 0).toFixed(1)} Credits
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>Complies with AICTE Norms</div>
               </div>
@@ -323,10 +325,10 @@ const FacultySubjects = () => {
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">TARGET COHORTS</div>
                 <div className="faculty-metric-value" style={{ color: '#2563EB' }}>
-                  {subjects.length > 0 ? `${new Set(subjects.map(s => s.cohort_name || s.semester_name).filter(Boolean)).size} Cohort(s)` : '0 Cohorts'}
+                  {facultySubjects.length > 0 ? `${new Set(facultySubjects.map(s => s.cohort_name || s.semester_name).filter(Boolean)).size} Cohort(s)` : '0 Cohorts'}
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
-                  {subjects.length > 0 ? `${subjects.reduce((acc, s) => acc + (Number(s.enrolled_count) || 0), 0)} Enrolled Students` : 'No allocated teaching sections'}
+                  {facultySubjects.length > 0 ? `${facultySubjects.reduce((acc, s) => acc + (Number(s.enrolled_count) || 0), 0)} Enrolled Students` : 'No allocated teaching sections'}
                 </div>
               </div>
             </div>
@@ -337,11 +339,11 @@ const FacultySubjects = () => {
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">OBE COURSE OUTCOMES</div>
-                <div className="faculty-metric-value" style={{ color: subjects.length > 0 ? '#059669' : '#94A3B8' }}>
-                  {subjects.length > 0 ? 'Active' : '—'}
+                <div className="faculty-metric-value" style={{ color: facultySubjects.length > 0 ? '#059669' : '#94A3B8' }}>
+                  {facultySubjects.length > 0 ? 'Active' : '—'}
                 </div>
-                <div className="faculty-metric-sub" style={{ color: subjects.length > 0 ? '#059669' : 'var(--text-secondary, #64748b)' }}>
-                  {subjects.length > 0 ? <><i className="fa-solid fa-circle-check"></i> OBE Framework Active</> : 'Awaiting Course Allocations'}
+                <div className="faculty-metric-sub" style={{ color: facultySubjects.length > 0 ? '#059669' : 'var(--text-secondary, #64748b)' }}>
+                  {facultySubjects.length > 0 ? <><i className="fa-solid fa-circle-check"></i> OBE Framework Active</> : 'Awaiting Course Allocations'}
                 </div>
               </div>
             </div>
@@ -680,7 +682,7 @@ const FacultySubjects = () => {
 
           <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-book-open" style={{ color: '#059669' }}></i> {batchCourses.length > 0 && batchCourses[0]?.cohort_name ? `${batchCourses[0].cohort_name} Semester Curriculum & Teaching Faculty` : 'Batch Semester Curriculum & Teaching Faculty'}
+              <i className="fa-solid fa-book-open" style={{ color: '#059669' }}></i> {batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `${batchSubjects[0].cohort_name} Semester Curriculum & Teaching Faculty` : 'Batch Semester Curriculum & Teaching Faculty'}
             </h3>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button

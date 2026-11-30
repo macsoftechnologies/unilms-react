@@ -16,6 +16,7 @@ const OrgFacultyDashboard = () => {
   const [defaulterStudents, setDefaulterStudents] = useState([]);
   const [deptFacultyWorkload, setDeptFacultyWorkload] = useState([]);
   const [facultyAllocations, setFacultyAllocations] = useState([]);
+  const [todaySchedule, setTodaySchedule] = useState([]);
   const [stats, setStats] = useState({
     totalAllocations: 0,
     totalSessions: 0,
@@ -37,7 +38,8 @@ const OrgFacultyDashboard = () => {
         }
       })();
       const isHodView = activePersona === 'hod';
-      const [defaulterRes, allocRes, statsRes] = await Promise.allSettled([
+      const todayDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+      const [defaulterRes, allocRes, statsRes, ttRes] = await Promise.allSettled([
         facultyService.getCohortDefaulters('all', activePersona === 'class_teacher' ? 'class_teacher' : undefined),
         facultyService.getAllocations(
           isHodView
@@ -47,6 +49,7 @@ const OrgFacultyDashboard = () => {
               : undefined
         ),
         facultyService.getStats(isHodView ? { scope: 'hod' } : undefined),
+        facultyService.getTimetable({ day: todayDay, scope: isHodView ? 'department' : undefined }),
       ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value) {
@@ -63,6 +66,10 @@ const OrgFacultyDashboard = () => {
 
       if (allocRes.status === 'fulfilled' && Array.isArray(allocRes.value)) {
         setFacultyAllocations(allocRes.value);
+      }
+
+      if (ttRes.status === 'fulfilled' && Array.isArray(ttRes.value)) {
+        setTodaySchedule(ttRes.value);
       }
 
       if (defaulterRes.status === 'fulfilled' && Array.isArray(defaulterRes.value)) {
@@ -622,9 +629,12 @@ const OrgFacultyDashboard = () => {
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">SYLLABUS DELIVERY</div>
                 <div className="faculty-metric-value" style={{ color: '#D97706' }}>{stats.syllabusDeliveryPct}% Met</div>
-                <div className="faculty-metric-sub" style={{ color: '#059669' }}>
-                  <i className="fa-solid fa-circle-check"></i>
-                  <span>NBA Target On Track</span>
+                <div className="faculty-metric-sub" style={{ color: stats.syllabusDeliveryPct > 0 ? '#059669' : 'var(--text-muted, #64748b)' }}>
+                  {stats.syllabusDeliveryPct > 0 ? (
+                    <><i className="fa-solid fa-circle-check"></i> <span>NBA Target On Track</span></>
+                  ) : (
+                    <span>Awaiting Session Data</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -722,7 +732,7 @@ const OrgFacultyDashboard = () => {
               <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
                   <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
-                    <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }}></i> Today's Schedule (Wednesday)
+                    <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }}></i> Today's Schedule ({new Date().toLocaleDateString('en-US', { weekday: 'long' })})
                   </h2>
                   <Link to="/unilms/faculty/timetable" style={{ fontSize: '12.5px', color: '#4F46E5', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     Weekly Timetable <i className="fa-solid fa-arrow-right"></i>
@@ -730,15 +740,33 @@ const OrgFacultyDashboard = () => {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {facultyAllocations.length > 0 ? (
+                  {todaySchedule.length > 0 ? (
+                    todaySchedule.map((slot, idx) => (
+                      <div key={slot.id || idx} className="schedule-item" style={{ background: '#f8fafc' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', color: '#4f46e5' }}>
+                          <span>Period {slot.periodNumber || (idx + 1)} ({slot.time || '10:00 AM - 11:00 AM'})</span>
+                          <span style={{ color: '#64748b', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> {slot.room || 'Classroom'}</span>
+                        </div>
+                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#1f2937', marginTop: '4px' }}>
+                          {slot.subject_code ? `${slot.subject_code} - ${slot.subject_name}` : (slot.subject_name || 'Academic Course')}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{slot.cohort_name || 'Active Cohort'}</span>
+                          <Link to="/unilms/faculty/attendance" className="btn btn-primary" style={{ fontSize: '11px', padding: '5px 12px', borderRadius: '8px', background: '#4F46E5', color: '#ffffff', textDecoration: 'none', fontWeight: '600' }}>
+                            <i className="fa-solid fa-clipboard-user me-1"></i> Mark Attendance
+                          </Link>
+                        </div>
+                      </div>
+                    ))
+                  ) : facultyAllocations.length > 0 ? (
                     facultyAllocations.slice(0, 2).map((alloc, idx) => (
                       <div key={alloc.id || idx} className="schedule-item" style={{ background: '#f8fafc' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', color: '#4f46e5' }}>
                           <span>Period {idx + 1} ({idx === 0 ? '10:00 AM - 11:00 AM' : '02:00 PM - 03:00 PM'})</span>
-                          <span style={{ color: '#64748b', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> Lecture Hall {101 + idx}</span>
+                          <span style={{ color: '#64748b', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> Classroom</span>
                         </div>
                         <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#1f2937', marginTop: '4px' }}>
-                          {alloc.subject?.name || alloc.subject?.title || 'Academic Course'}
+                          {alloc.subject?.code ? `${alloc.subject.code} - ${alloc.subject.name}` : (alloc.subject?.name || alloc.subject?.title || 'Academic Course')}
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{alloc.cohortName || alloc.semester_name || 'Active Cohort'}</span>

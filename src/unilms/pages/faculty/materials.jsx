@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import academicsService from '../../services/academics.service';
+import facultyService from '../../services/faculty.service';
 
 const FacultyMaterials = ({ defaultView = 'list' }) => {
   const [searchParams] = useSearchParams();
@@ -54,24 +55,80 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [deptRes, progRes, cohortRes, subRes, matRes] = await Promise.allSettled([
+      const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+      const storedPrivs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : null;
+        } catch {
+          return null;
+        }
+      })();
+
+      const [deptRes, progRes, cohortRes, subRes, matRes, allocRes] = await Promise.allSettled([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
         academicsService.getSubjects(),
         academicsService.getStudyMaterials(),
+        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
       ]);
 
-      const dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
-      const pList = progRes.status === 'fulfilled' && Array.isArray(progRes.value) ? progRes.value : [];
-      const cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
-      const sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      let dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
+      let pList = progRes.status === 'fulfilled' && Array.isArray(progRes.value) ? progRes.value : [];
+      let cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
+      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
       const mList = matRes.status === 'fulfilled' && Array.isArray(matRes.value) ? matRes.value : [];
+      const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+
+      // Scoping based on Persona and Allocations
+      if (activePersona === 'hod') {
+        const hodDeptId = storedPrivs?.departmentId;
+        const hodDeptName = (storedPrivs?.department || '').toLowerCase();
+        if (hodDeptId || hodDeptName) {
+          dList = dList.filter(d => (hodDeptId && d.id === hodDeptId) || (hodDeptName && d.name.toLowerCase() === hodDeptName));
+          const allowedDeptIds = new Set(dList.map(d => d.id));
+          pList = pList.filter(p => allowedDeptIds.has(p.departmentId));
+          const allowedProgIds = new Set(pList.map(p => p.id));
+          cList = cList.filter(c => allowedProgIds.has(c.programId));
+          sList = sList.filter(s => allowedDeptIds.has(s.departmentId));
+        }
+      } else if (activePersona === 'class_teacher') {
+        const assigned = (storedPrivs?.assignedSections || []).map(s => s.toLowerCase());
+        if (assigned.length > 0) {
+          cList = cList.filter(c => assigned.some(sec => (c.name || '').toLowerCase().includes(sec) || sec.includes((c.name || '').toLowerCase())));
+        }
+      } else {
+        // Faculty View: Scope strictly to faculty's allocated subjects and cohorts
+        if (allocList.length > 0) {
+          const allocatedSubIds = new Set(allocList.map(a => a.subjectId || a.subject?.id).filter(Boolean));
+          const allocatedCohorts = new Set(allocList.map(a => a.cohortName || a.semesterName).filter(Boolean));
+
+          sList = sList.filter(s => allocatedSubIds.has(s.id));
+          if (allocatedCohorts.size > 0) {
+            cList = cList.filter(c => allocatedCohorts.has(c.name));
+          }
+
+          const facDeptId = storedPrivs?.departmentId || (allocList[0]?.subject?.departmentId);
+          const facDeptName = (storedPrivs?.department || '').toLowerCase();
+          if (facDeptId || facDeptName) {
+            const filteredD = dList.filter(d => (facDeptId && d.id === facDeptId) || (facDeptName && d.name.toLowerCase().includes(facDeptName)));
+            if (filteredD.length > 0) dList = filteredD;
+          }
+        }
+      }
 
       setDepartments(dList);
       setPrograms(pList);
       setCohorts(cList);
       setSubjects(sList);
+
+      if (dList.length === 1 && selectedDeptId === 'ALL') {
+        setSelectedDeptId(dList[0].id);
+      }
+      if (sList.length === 1 && selectedSubjectId === 'ALL') {
+        setSelectedSubjectId(sList[0].id);
+      }
 
       const combined = mList.map((m) => {
         const sub = m.subject || sList.find(s => s.id === m.subjectId) || {};

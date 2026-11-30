@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import obeService from '../../services/obe.service';
 import academicsService from '../../services/academics.service';
+import facultyService from '../../services/faculty.service';
 import { getCurrentAcademicYear, getAcademicYearOptions } from '../../utils/date';
 
 const FacultyAttainment = () => {
@@ -18,13 +19,44 @@ const FacultyAttainment = () => {
     const fetchMasterData = async () => {
       setLoading(true);
       try {
-        const [subList, yearsList] = await Promise.all([
+        const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+        const storedPrivs = (() => {
+          try {
+            const cached = localStorage.getItem('unilms_privileges');
+            return cached ? JSON.parse(cached) : null;
+          } catch {
+            return null;
+          }
+        })();
+
+        const [subList, yearsList, allocRes] = await Promise.all([
           academicsService.getSubjects().catch(() => []),
-          academicsService.getAcademicYears().catch(() => [])
+          academicsService.getAcademicYears().catch(() => []),
+          facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined).catch(() => []),
         ]);
-        setSubjects(subList || []);
-        if (subList && subList.length > 0) {
-          setSelectedSubjectId(subList[0].id);
+
+        let filteredSubs = Array.isArray(subList) ? subList : (subList?.data || []);
+        const allocList = Array.isArray(allocRes) ? allocRes : (allocRes?.data || []);
+
+        if (activePersona === 'hod') {
+          const hodDeptId = storedPrivs?.departmentId;
+          const hodDeptName = (storedPrivs?.department || '').toLowerCase();
+          if (hodDeptId || hodDeptName) {
+            filteredSubs = filteredSubs.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
+          }
+        } else {
+          if (allocList.length > 0) {
+            const subMap = new Map();
+            allocList.forEach(a => {
+              if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
+            });
+            if (subMap.size > 0) filteredSubs = Array.from(subMap.values());
+          }
+        }
+
+        setSubjects(filteredSubs);
+        if (filteredSubs.length > 0) {
+          setSelectedSubjectId(filteredSubs[0].id);
         }
         const validYears = Array.isArray(yearsList) ? yearsList : (yearsList?.data || []);
         setAcademicYears(validYears);

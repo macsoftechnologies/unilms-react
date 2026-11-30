@@ -29,16 +29,44 @@ const FacultyMarks = () => {
   const loadInitialData = async () => {
     setLoading(true);
     try {
-      const [subRes, stRes] = await Promise.allSettled([
+      const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+      const storedPrivs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : null;
+        } catch {
+          return null;
+        }
+      })();
+
+      const [subRes, stRes, allocRes] = await Promise.allSettled([
         academicsService.getSubjects(),
         studentsService.getStudents(),
+        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
       ]);
 
-      if (subRes.status === 'fulfilled' && Array.isArray(subRes.value)) {
-        setSubjects(subRes.value);
-        if (subRes.value.length > 0 && !selectedSubject) {
-          setSelectedSubject(subRes.value[0].id);
+      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+
+      if (activePersona === 'hod') {
+        const hodDeptId = storedPrivs?.departmentId;
+        const hodDeptName = (storedPrivs?.department || '').toLowerCase();
+        if (hodDeptId || hodDeptName) {
+          sList = sList.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
         }
+      } else {
+        if (allocList.length > 0) {
+          const subMap = new Map();
+          allocList.forEach(a => {
+            if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
+          });
+          if (subMap.size > 0) sList = Array.from(subMap.values());
+        }
+      }
+
+      setSubjects(sList);
+      if (sList.length > 0 && !selectedSubject) {
+        setSelectedSubject(sList[0].id);
       }
 
       if (stRes.status === 'fulfilled' && Array.isArray(stRes.value)) {

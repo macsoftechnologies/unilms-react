@@ -85,12 +85,13 @@ const FacultyTimetable = () => {
 
   const filteredSlots = useMemo(() => {
     if (dayFilter === 'All') return scheduleSlots;
+    const filterPrefix = dayFilter.substring(0, 3).toLowerCase();
     return scheduleSlots.filter(
-      (s) => s.day?.toLowerCase() === dayFilter.toLowerCase()
+      (s) => (s.day || '').toLowerCase().startsWith(filterPrefix)
     );
   }, [scheduleSlots, dayFilter]);
 
-  const days = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const days = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   return (
     <>
@@ -381,22 +382,26 @@ const FacultyTimetable = () => {
                           </span>
                         </td>
                         <td style={{ padding: '14px 18px' }}>
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              background: 'var(--bg-main, #f1f5f9)',
-                              padding: '4px 10px',
-                              borderRadius: '6px',
-                              fontSize: '12px',
-                              fontWeight: '700',
-                              color: 'var(--text-primary)',
-                            }}
-                          >
-                            <i className="fa-solid fa-location-dot" style={{ color: '#7C3AED' }}></i>
-                            {slot.room}
-                          </span>
+                          {slot.room ? (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                background: 'var(--bg-main, #f1f5f9)',
+                                padding: '4px 10px',
+                                borderRadius: '6px',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                color: 'var(--text-primary)',
+                              }}
+                            >
+                              <i className="fa-solid fa-location-dot" style={{ color: '#7C3AED' }}></i>
+                              {slot.room}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: '12px', color: '#94a3b8' }}>Classroom (Standard)</span>
+                          )}
                         </td>
                         <td style={{ textAlign: 'right', padding: '14px 22px' }}>
                           <Link

@@ -83,7 +83,10 @@ const OrgFacultyAllocations = () => {
       let facultyList = [];
       if (staffRes.status === 'fulfilled' && Array.isArray(staffRes.value) && staffRes.value.length > 0) {
         facultyList = staffRes.value
-          .filter((s) => !hodDeptId || !s.departmentId || s.departmentId === hodDeptId)
+          .filter((s) => {
+            const isTeaching = (s.staffType || '').toLowerCase() === 'teaching' || (s.staffType || '').toLowerCase() === 'faculty' || (s.designation || '').toLowerCase().includes('prof');
+            return isTeaching && (!hodDeptId || !s.departmentId || s.departmentId === hodDeptId);
+          })
           .map((s) => ({
             id: s.id,
             name: `${s.firstName} ${s.lastName || ''}`.trim(),
@@ -748,33 +751,7 @@ const OrgFacultyAllocations = () => {
                 </div>
               </div>
 
-              <div
-                style={{
-                  background: 'var(--hover-bg, #f8fafc)',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '12px',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  id="isClassTeacherCheck"
-                  checked={formData.isClassTeacher}
-                  onChange={(e) => setFormData({ ...formData, isClassTeacher: e.target.checked })}
-                  style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#7C3AED', marginTop: '2px' }}
-                />
-                <div>
-                  <label htmlFor="isClassTeacherCheck" style={{ fontSize: '13px', fontWeight: '700', color: '#1e293b', cursor: 'pointer', margin: 0, display: 'block' }}>
-                    Designate as Class Teacher / Cohort Proctor for this Section
-                  </label>
-                  <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '2px' }}>
-                    Grants attendance monitoring, student leave approval, and academic performance tracking for this section.
-                  </span>
-                </div>
-              </div>
+
             </div>
 
             {/* Drawer Footer */}

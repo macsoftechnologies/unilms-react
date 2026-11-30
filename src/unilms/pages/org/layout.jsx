@@ -748,77 +748,85 @@ const OrgLayout = () => {
           <nav className="sidebar-nav">
             {isFaculty ? (
               <>
-                {currPersona === 'class_teacher' && (
+                {currPersona === 'class_teacher' ? (
                   <>
                     <div className="sidebar-section-title" style={{ color: '#6EE7B7' }}><i className="fa-solid fa-users-rectangle me-1"></i> Class Teacher Desk</div>
-                    <Link to="/unilms/faculty/dashboard" className={`nav-item ${currPersona === 'class_teacher' && (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) ? 'active' : ''}`}>
+                    <Link to="/unilms/faculty/dashboard" className={`nav-item ${path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chart-pie"></i> <span>Batch 360° Overview</span>
                     </Link>
                     <Link to="/unilms/faculty/class_teacher_monitor" className={`nav-item ${path.includes('class_teacher_monitor') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clipboard-check"></i> <span>Proctor &amp; Defaulter Desk</span>
                     </Link>
-                    <Link to="/unilms/faculty/subjects" className={`nav-item ${currPersona === 'class_teacher' && path.includes('/faculty/subjects') ? 'active' : ''}`}>
+                    <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('/faculty/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-users"></i> <span>Batch Curriculum</span>
                     </Link>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
+                    <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
+                    </Link>
                   </>
-                )}
-
-                {currPersona === 'hod' && (
+                ) : currPersona === 'hod' ? (
                   <>
                     <div className="sidebar-section-title" style={{ color: '#A5B4FC' }}><i className="fa-solid fa-landmark me-1"></i> HOD Department Desk</div>
-                    <Link to="/unilms/faculty/dashboard" className={`nav-item ${currPersona === 'hod' && (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) ? 'active' : ''}`}>
+                    <Link to="/unilms/faculty/dashboard" className={`nav-item ${path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard') ? 'active' : ''}`}>
                       <i className="fa-solid fa-landmark"></i> <span>Department Overview</span>
                     </Link>
                     <Link to="/unilms/faculty/allocations" className={`nav-item ${path.includes('allocations') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-tie"></i> <span>Subject Allocations</span>
                     </Link>
-                    <Link to="/unilms/faculty/subjects" className={`nav-item ${currPersona === 'hod' && path.includes('subjects') ? 'active' : ''}`}>
+                    <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-network-wired"></i> <span>Syllabus &amp; Workload</span>
                     </Link>
-                    <Link to="/unilms/faculty/timetable" className={`nav-item ${currPersona === 'hod' && path.includes('timetable') ? 'active' : ''}`}>
+                    <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('timetable') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-days"></i> <span>Department Timetable</span>
+                    </Link>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
+                    <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-chalkboard-user me-1"></i> Academic Instruction</div>
+                    <Link to="/unilms/faculty/dashboard" className={`nav-item ${path === '/unilms/faculty/dashboard' || path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-table-cells-large"></i> <span>Faculty Dashboard</span>
+                    </Link>
+                    <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('/faculty/subjects') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-book-open"></i> <span>My Subjects</span>
+                    </Link>
+                    <Link to="/unilms/faculty/attendance" className={`nav-item ${path.includes('/attendance') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-clipboard-user"></i> <span>Session Attendance</span>
+                    </Link>
+                    <Link to="/unilms/faculty/assignments" className={`nav-item ${path.includes('/faculty/assignments') || path.includes('/org/assignments') || path.includes('/org/assessments') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-list-check"></i> <span>Assignments &amp; Tasks</span>
+                    </Link>
+                    <Link to="/unilms/faculty/materials" className={`nav-item ${path.includes('/faculty/materials') || path.includes('/org/materials') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-book-open-reader"></i> <span>Study Materials</span>
+                    </Link>
+                    <Link to="/unilms/faculty/marks" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-pen"></i> <span>Enter Marks</span>
+                    </Link>
+                    <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('/faculty/timetable') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
+                    </Link>
+
+                    <div className="sidebar-section-title"><i className="fa-solid fa-award me-1"></i> OBE &amp; Quality</div>
+                    <Link to="/unilms/faculty/po_setup" className={`nav-item ${path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup') || path.includes('/org/obe/admin_po_setup') || path.includes('/org/obe/po-setup') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-award"></i> <span>POs &amp; PSOs Setup</span>
+                    </Link>
+                    <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-table-cells"></i> <span>CO-PO Matrix</span>
+                    </Link>
+                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') || path.includes('/org/obe/attainment') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
+                    </Link>
+
+                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
+                    <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
                     </Link>
                   </>
                 )}
-
-                <div className="sidebar-section-title"><i className="fa-solid fa-chalkboard-user me-1"></i> Academic Instruction</div>
-                <Link to="/unilms/faculty/dashboard" className={`nav-item ${currPersona === 'faculty' && (path === '/unilms/faculty/dashboard' || path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) ? 'active' : ''}`}>
-                  <i className="fa-solid fa-table-cells-large"></i> <span>Faculty Dashboard</span>
-                </Link>
-                <Link to="/unilms/faculty/subjects" className={`nav-item ${currPersona !== 'hod' && path.includes('/faculty/subjects') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-book-open"></i> <span>My Subjects</span>
-                </Link>
-                <Link to="/unilms/faculty/attendance" className={`nav-item ${path.includes('/attendance') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-clipboard-user"></i> <span>Session Attendance</span>
-                </Link>
-                <Link to="/unilms/faculty/assignments" className={`nav-item ${path.includes('/faculty/assignments') || path.includes('/org/assignments') || path.includes('/org/assessments') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-list-check"></i> <span>Assignments &amp; Tasks</span>
-                </Link>
-                <Link to="/unilms/faculty/materials" className={`nav-item ${path.includes('/faculty/materials') || path.includes('/org/materials') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-book-open-reader"></i> <span>Study Materials</span>
-                </Link>
-                <Link to="/unilms/faculty/marks" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-file-pen"></i> <span>Enter Marks</span>
-                </Link>
-                <Link to="/unilms/faculty/timetable" className={`nav-item ${currPersona !== 'hod' && path.includes('/faculty/timetable') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
-                </Link>
-
-                <div className="sidebar-section-title"><i className="fa-solid fa-award me-1"></i> OBE &amp; Quality</div>
-                <Link to="/unilms/faculty/po_setup" className={`nav-item ${path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup') || path.includes('/org/obe/admin_po_setup') || path.includes('/org/obe/po-setup') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-award"></i> <span>POs &amp; PSOs Setup</span>
-                </Link>
-                <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-table-cells"></i> <span>CO-PO Matrix</span>
-                </Link>
-                <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') || path.includes('/org/obe/attainment') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
-                </Link>
-
-                <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
-                <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
-                </Link>
               </>
             ) : (
               <>

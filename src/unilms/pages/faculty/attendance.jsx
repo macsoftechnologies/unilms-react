@@ -25,11 +25,22 @@ const FacultyAttendance = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [sessRes, cohortRes, subRes, stRes] = await Promise.allSettled([
+      const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+      const storedPrivs = (() => {
+        try {
+          const cached = localStorage.getItem('unilms_privileges');
+          return cached ? JSON.parse(cached) : null;
+        } catch {
+          return null;
+        }
+      })();
+
+      const [sessRes, cohortRes, subRes, stRes, allocRes] = await Promise.allSettled([
         facultyService.getSessions(),
         academicsService.getCohorts(),
         academicsService.getSubjects(),
         studentsService.getStudents(),
+        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
       ]);
 
       if (sessRes.status === 'fulfilled' && Array.isArray(sessRes.value)) {
@@ -48,18 +59,44 @@ const FacultyAttendance = () => {
         );
       }
 
-      if (cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value)) {
-        setCohorts(cohortRes.value);
-        if (cohortRes.value.length > 0 && !cohort) {
-          setCohort(cohortRes.value[0].name);
+      let cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
+      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+
+      if (activePersona === 'hod') {
+        const hodDeptId = storedPrivs?.departmentId;
+        const hodDeptName = (storedPrivs?.department || '').toLowerCase();
+        if (hodDeptId || hodDeptName) {
+          sList = sList.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
+        }
+      } else if (activePersona === 'class_teacher') {
+        const assigned = (storedPrivs?.assignedSections || []).map(s => s.toLowerCase());
+        if (assigned.length > 0) {
+          cList = cList.filter(c => assigned.some(sec => (c.name || '').toLowerCase().includes(sec) || sec.includes((c.name || '').toLowerCase())));
+        }
+      } else {
+        // Faculty View: Scope cohorts and subjects strictly to allocated courses
+        if (allocList.length > 0) {
+          const subMap = new Map();
+          const cohortNames = new Set();
+          allocList.forEach(a => {
+            if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
+            if (a.cohortName) cohortNames.add(a.cohortName);
+            if (a.semesterName) cohortNames.add(a.semesterName);
+          });
+          if (subMap.size > 0) sList = Array.from(subMap.values());
+          if (cohortNames.size > 0) cList = Array.from(cohortNames).map(name => ({ id: name, name }));
         }
       }
 
-      if (subRes.status === 'fulfilled' && Array.isArray(subRes.value)) {
-        setSubjects(subRes.value);
-        if (subRes.value.length > 0 && !subjectId) {
-          setSubjectId(subRes.value[0].id);
-        }
+      setCohorts(cList);
+      if (cList.length > 0 && !cohort) {
+        setCohort(cList[0].name);
+      }
+
+      setSubjects(sList);
+      if (sList.length > 0 && !subjectId) {
+        setSubjectId(sList[0].id);
       }
 
       if (stRes.status === 'fulfilled' && Array.isArray(stRes.value)) {
