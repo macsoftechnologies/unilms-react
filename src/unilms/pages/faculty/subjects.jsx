@@ -38,13 +38,15 @@ const FacultySubjects = () => {
         }
       })();
 
-      const [allocRes, subRes] = await Promise.allSettled([
+      const [allocRes, subRes, sessRes] = await Promise.allSettled([
         facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
         academicsService.getSubjects(),
+        facultyService.getSessions(),
       ]);
 
       const allocs = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
       const subs = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      const sessions = sessRes.status === 'fulfilled' && Array.isArray(sessRes.value) ? sessRes.value : (sessRes.value?.data || []);
 
       const ownAllocs = privs?.staffId
         ? allocs.filter((a) => a.staffId === privs.staffId)
@@ -78,17 +80,30 @@ const FacultySubjects = () => {
           : [];
 
       setBatchSubjects(
-        ctAllocs.map((a) => ({
-          id: a.id,
-          code: a.subject?.code || 'SUB',
-          name: a.subject?.name || 'Course',
-          cohort_name: a.cohortName || assignedList[0] || 'Active Batch',
-          faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Unassigned',
-          employee_code: a.staff?.employeeCode || 'N/A',
-          subject_type: a.subject?.type || 'Theory',
-          credits: Number(a.subject?.credits) || 3.0,
-          attendance_avg: '91.2%',
-        }))
+        ctAllocs.map((a) => {
+          const subSessions = sessions.filter(
+            (s) => s.subjectId === a.subjectId || s.course_code === a.subject?.code
+          );
+          let attAvg = '—';
+          if (subSessions.length > 0) {
+            const sum = subSessions.reduce(
+              (acc, s) => acc + (Number(s.attendancePercentage || s.attendance_avg || s.attendance) || 0),
+              0
+            );
+            attAvg = `${(sum / subSessions.length).toFixed(1)}%`;
+          }
+          return {
+            id: a.id,
+            code: a.subject?.code || 'SUB',
+            name: a.subject?.name || 'Course',
+            cohort_name: a.cohortName || assignedList[0] || 'Active Batch',
+            faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Unassigned',
+            employee_code: a.staff?.employeeCode || 'N/A',
+            subject_type: a.subject?.type || 'Theory',
+            credits: Number(a.subject?.credits) || 3.0,
+            attendance_avg: attAvg,
+          };
+        })
       );
 
       const hodDeptId = privs?.departmentId;
@@ -830,9 +845,15 @@ const FacultySubjects = () => {
                         {bSub.credits} cr
                       </td>
                       <td style={{ padding: '9px 12px', textAlign: 'right' }}>
-                        <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>
-                          {bSub.attendance_avg} Batch Att.
-                        </span>
+                        {bSub.attendance_avg && bSub.attendance_avg !== '—' ? (
+                          <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>
+                            {bSub.attendance_avg} Batch Att.
+                          </span>
+                        ) : (
+                          <span style={{ background: '#f1f5f9', color: '#64748b', fontWeight: '600', fontSize: '11px', padding: '3px 8px', borderRadius: '8px' }}>
+                            No Sessions Yet
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))

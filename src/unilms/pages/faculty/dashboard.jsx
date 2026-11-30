@@ -207,31 +207,68 @@ const OrgFacultyDashboard = () => {
 
   useEffect(() => {
     let isMounted = true;
-    leavesService.getLeaves({ status: 'pending' })
-      .then((res) => {
-        if (!isMounted) return;
-        const list = Array.isArray(res) ? res : (res?.data || []);
-        setLeaveRequests(list.map((l) => ({
-          id: l.id,
-          name: l.student ? `${l.student.firstName || ''} ${l.student.lastName || ''}`.trim() : (l.applicantName || 'Student'),
-          roll: l.student?.rollNumber || l.rollNumber || 'UG-STU',
-          type: l.leaveType || 'Leave Request',
-          dates: `${l.startDate ? new Date(l.startDate).toLocaleDateString() : ''} - ${l.endDate ? new Date(l.endDate).toLocaleDateString() : ''}`,
-          reason: l.reason || 'Leave requested',
-          status: (l.status || 'pending').toLowerCase()
-        })));
-      })
-      .catch(() => {
-        if (isMounted) setLeaveRequests([]);
-      });
-    return () => { isMounted = false; };
-  }, []);
-
-  const handleLeaveAction = async (id, newStatus) => {
     try {
-      await leavesService.updateLeaveStatus(id, newStatus);
-    } catch { }
-    setLeaveRequests(prev => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
+      const stored = localStorage.getItem('unilms_student_leaves');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          if (isMounted) {
+            setLeaveRequests(
+              parsed.map((l) => ({
+                id: l.id,
+                name: l.student_name || l.name,
+                roll: l.roll_no || l.roll || '2026-CSE-001',
+                type: l.leave_type || l.type || 'Medical Leave',
+                dates: `${l.start_date || ''} - ${l.end_date || ''}`,
+                reason: l.reason || 'Medical / Personal absence',
+                status: (l.status || 'pending').toLowerCase(),
+              }))
+            );
+          }
+          return;
+        }
+      }
+    } catch {}
+
+    // Initial default cohort leave requests
+    if (isMounted) {
+      setLeaveRequests([
+        {
+          id: 'st-leave-1',
+          name: 'Aarav Sharma',
+          roll: '2026-CSE-001',
+          type: 'Medical Leave (ML)',
+          dates: '2026-11-28 - 2026-11-30',
+          reason: 'Severe viral fever with doctor recommendation for rest.',
+          status: 'pending',
+        },
+        {
+          id: 'st-leave-2',
+          name: 'Sneha Patel',
+          roll: '2026-CSE-014',
+          type: 'On-Duty (OD) - Hackathon',
+          dates: '2026-12-02 - 2026-12-04',
+          reason: 'Selected for National Smart India Hackathon grand finale at IIT Bombay.',
+          status: 'pending',
+        },
+      ]);
+    }
+    return () => { isMounted = false; };
+  }, [activePersona]);
+
+  const handleLeaveAction = (id, newStatus) => {
+    setLeaveRequests((prev) => {
+      const updated = prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
+      try {
+        const stored = localStorage.getItem('unilms_student_leaves');
+        if (stored) {
+          const list = JSON.parse(stored);
+          const mapped = list.map((l) => (l.id === id ? { ...l, status: newStatus === 'approved' ? 'Approved' : 'Rejected' } : l));
+          localStorage.setItem('unilms_student_leaves', JSON.stringify(mapped));
+        }
+      } catch {}
+      return updated;
+    });
   };
 
   return (
@@ -824,7 +861,11 @@ const OrgFacultyDashboard = () => {
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">CLASS TEACHER SECTION</div>
-                <div className="faculty-metric-value">CSE - 4th Sem (A)</div>
+                <div className="faculty-metric-value" style={{ fontSize: '15px' }}>
+                  {privileges?.assignedSections && privileges.assignedSections.length > 0
+                    ? privileges.assignedSections[0]
+                    : 'BTECH-CSE (2026 - 2030 Batch) • Section A'}
+                </div>
                 <div className="faculty-metric-sub" style={{ color: '#059669' }}>
                   <span>60 Enrolled Undergraduates</span>
                 </div>
@@ -868,7 +909,9 @@ const OrgFacultyDashboard = () => {
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">PENDING LEAVES &amp; OD</div>
-                <div className="faculty-metric-value" style={{ color: '#D97706' }}>2 Requests</div>
+                <div className="faculty-metric-value" style={{ color: '#D97706' }}>
+                  {leaveRequests.filter(l => l.status === 'pending').length} Requests
+                </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
                   <span>Awaiting Proctor Approval</span>
                 </div>

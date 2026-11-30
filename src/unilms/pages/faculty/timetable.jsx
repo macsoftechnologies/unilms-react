@@ -2,6 +2,19 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../components';
 import { facultyService } from '../../services/faculty.service';
+import { academicsService } from '../../services/academics.service';
+
+const parseTimeToMinutes = (t) => {
+  if (!t) return 0;
+  const match = t.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (!match) return 0;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const meridiem = match[3] ? match[3].toUpperCase() : null;
+  if (meridiem === 'PM' && hours < 12) hours += 12;
+  if (meridiem === 'AM' && hours === 12) hours = 0;
+  return hours * 60 + minutes;
+};
 
 const STANDARD_PERIODS = [
   { id: 'p-1', periodNumber: 1, name: 'Period 1', startTime: '09:00 AM', endTime: '09:50 AM', isBreak: false },
@@ -23,6 +36,7 @@ const FacultyTimetable = () => {
   const [viewMode, setViewMode] = useState(() => (localStorage.getItem('faculty_persona') === 'hod' ? 'grid' : 'list'));
   const [selectedCohort, setSelectedCohort] = useState('All');
   const [scheduleSlots, setScheduleSlots] = useState([]);
+  const [periods, setPeriods] = useState(STANDARD_PERIODS);
   const [loading, setLoading] = useState(false);
   const [dayFilter, setDayFilter] = useState('All');
   const [toastMsg, setToastMsg] = useState(null);
@@ -62,11 +76,35 @@ const FacultyTimetable = () => {
   const loadTimetable = useCallback(async (isPolling = false) => {
     if (!isPolling) setLoading(true);
     try {
-      const res = await facultyService.getTimetable(
-        activePersona === 'hod' ? { scope: 'department' } : undefined
-      );
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      setScheduleSlots(list);
+      const [res, periodsRes] = await Promise.allSettled([
+        facultyService.getTimetable(activePersona === 'hod' ? { scope: 'department' } : undefined),
+        academicsService.getTimetablePeriods(),
+      ]);
+
+      if (res.status === 'fulfilled') {
+        const list = Array.isArray(res.value) ? res.value : (res.value?.data || []);
+        setScheduleSlots(list);
+      }
+
+      if (periodsRes.status === 'fulfilled') {
+        const rawP = Array.isArray(periodsRes.value) ? periodsRes.value : (periodsRes.value?.data || []);
+        if (rawP.length > 0) {
+          const sorted = [...rawP].sort((a, b) => {
+            const timeA = parseTimeToMinutes(a.startTime || a.start_time);
+            const timeB = parseTimeToMinutes(b.startTime || b.start_time);
+            if (timeA !== timeB) return timeA - timeB;
+            return (a.periodNumber || a.period_number || 0) - (b.periodNumber || b.period_number || 0);
+          }).map((p) => ({
+            id: p.id,
+            periodNumber: p.periodNumber || p.period_number,
+            name: p.name || p.title,
+            startTime: p.startTime || p.start_time,
+            endTime: p.endTime || p.end_time,
+            isBreak: Boolean(p.isBreak ?? p.is_interval),
+          }));
+          setPeriods(sorted);
+        }
+      }
     } catch (e) {
       console.error('Failed to load faculty timetable:', e);
       if (!isPolling) showToast('Failed to load timetable from server.');
@@ -490,9 +528,9 @@ const FacultyTimetable = () => {
                       <th style={{ width: '110px', minWidth: '110px', padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '11.5px', borderRight: '1px solid #e2e8f0', borderBottom: '2px solid #e2e8f0', color: '#1e293b' }}>
                         DAY
                       </th>
-                      {STANDARD_PERIODS.map((p) => (
+                      {periods.map((p) => (
                         <th
-                          key={p.name}
+                          key={p.id || p.name}
                           style={{
                             width: p.isBreak ? '120px' : '170px',
                             minWidth: p.isBreak ? '120px' : '170px',
@@ -524,12 +562,12 @@ const FacultyTimetable = () => {
                           <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '12.5px', color: '#1e293b', background: '#f8fafc', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', verticalAlign: 'middle' }}>
                             {day}
                           </td>
-                          {STANDARD_PERIODS.map((period) => {
+                          {periods.map((period) => {
                             if (period.isBreak) {
                               const isLunch = period.name.toLowerCase().includes('lunch');
                               return (
                                 <td
-                                  key={period.name}
+                                  key={period.id || period.name}
                                   style={{
                                     background: '#fffbeb',
                                     textAlign: 'center',
@@ -550,16 +588,18 @@ const FacultyTimetable = () => {
                               );
                             }
 
-                            // Match slot by periodNumber or name
+                            // Match slot by periodNumber, period_id, or name
                             const matchingSlot = daySlots.find(
                               (s) =>
-                                s.periodNumber === period.periodNumber ||
-                                (s.period_name && s.period_name.toLowerCase().includes(period.periodNumber?.toString()))
+                                (period.periodNumber && s.periodNumber === period.periodNumber) ||
+                                (s.period_id && period.id && s.period_id === period.id) ||
+                                (period.periodNumber && s.period_name && s.period_name.toLowerCase().includes(period.periodNumber?.toString())) ||
+                                (s.period_name && period.name && s.period_name.toLowerCase().trim() === period.name.toLowerCase().trim())
                             );
 
                             return (
                               <td
-                                key={period.name}
+                                key={period.id || period.name}
                                 style={{
                                   padding: '6px',
                                   borderRight: '1px solid #e2e8f0',

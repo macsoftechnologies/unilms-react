@@ -16,6 +16,18 @@ const formatTimeTo12Hour = (timeStr) => {
   return `${formattedH}:${m} ${ampm}`;
 };
 
+const parseTimeToMinutes = (timeStr) => {
+  if (!timeStr) return 0;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (!match) return 0;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const ampm = match[3] ? match[3].toUpperCase() : null;
+  if (ampm === 'PM' && hours < 12) hours += 12;
+  if (ampm === 'AM' && hours === 12) hours = 0;
+  return hours * 60 + minutes;
+};
+
 const defaultPeriods = [
   { period_name: 'Period 1', start_time: '09:00 AM', end_time: '09:50 AM', is_break: false, periodNumber: 1 },
   { period_name: 'Period 2', start_time: '09:50 AM', end_time: '10:40 AM', is_break: false, periodNumber: 2 },
@@ -40,17 +52,30 @@ const OrgTimetablePeriods = () => {
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
 
+  // Edit period state
+  const [editingPeriod, setEditingPeriod] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
   const loadPeriods = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
       const data = await academicsService.getTimetablePeriods();
       if (Array.isArray(data) && data.length > 0) {
-        setPeriods(data.map(p => ({
+        // Sort chronologically by start time and periodNumber
+        const sorted = [...data].sort((a, b) => {
+          if (a.periodNumber !== undefined && b.periodNumber !== undefined && a.periodNumber !== b.periodNumber) {
+            return Number(a.periodNumber) - Number(b.periodNumber);
+          }
+          return parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime);
+        });
+
+        setPeriods(sorted.map((p, idx) => ({
           ...p,
           period_name: p.name,
           start_time: p.startTime,
           end_time: p.endTime,
           is_break: p.isBreak,
+          sequence: idx + 1,
         })));
       } else {
         setPeriods([]);
@@ -112,6 +137,102 @@ const OrgTimetablePeriods = () => {
       await loadPeriods();
     } catch (err) {
       alert('Error creating period: ' + err.message);
+    }
+  };
+
+  const handleOpenEdit = (p) => {
+    setEditingPeriod({
+      id: p.id,
+      name: p.period_name || p.name,
+      startTime: p.start_time || p.startTime,
+      endTime: p.end_time || p.endTime,
+      isBreak: Boolean(p.is_break ?? p.isBreak),
+      periodNumber: p.periodNumber || p.sequence || 1,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingPeriod?.name.trim()) return;
+
+    const formattedStart = formatTimeTo12Hour(editingPeriod.startTime);
+    const formattedEnd = formatTimeTo12Hour(editingPeriod.endTime);
+
+    try {
+      await academicsService.updateTimetablePeriod(editingPeriod.id, {
+        name: editingPeriod.name.trim(),
+        startTime: formattedStart,
+        endTime: formattedEnd,
+        isBreak: editingPeriod.isBreak,
+        periodNumber: Number(editingPeriod.periodNumber) || 1,
+      });
+      setIsEditModalOpen(false);
+      setEditingPeriod(null);
+      showToast('Period updated successfully.');
+      await loadPeriods();
+    } catch (err) {
+      alert('Error updating period: ' + err.message);
+    }
+  };
+
+  // Move period up or down in order
+  const handleShift = async (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= periods.length) return;
+
+    const currentPeriod = periods[index];
+    const targetPeriod = periods[targetIndex];
+
+    const currentOrder = currentPeriod.periodNumber || index + 1;
+    const targetOrder = targetPeriod.periodNumber || targetIndex + 1;
+
+    try {
+      // Swap period numbers in backend
+      await Promise.all([
+        academicsService.updateTimetablePeriod(currentPeriod.id, { periodNumber: targetOrder }),
+        academicsService.updateTimetablePeriod(targetPeriod.id, { periodNumber: currentOrder }),
+      ]);
+      showToast(`Reordered "${currentPeriod.period_name}".`);
+      await loadPeriods();
+    } catch (e) {
+      console.error('Failed to shift period:', e);
+      showToast('Failed to reorder period.');
+    }
+  };
+
+  // Re-sequence all periods chronologically by start time
+  const handleSortChronologically = async () => {
+    const confirmed = await confirm({
+      title: 'Re-sequence Periods Chronologically?',
+      message: 'Automatically sort all periods by their start time and reassign sequence numbers (Period 1, 2, 3...)?',
+      details: [
+        'Slots will be ordered strictly by start time (Morning to Afternoon).',
+        'Intervals and breaks will be correctly placed in time sequence.'
+      ],
+      confirmText: 'Yes, Sort by Time',
+      variant: 'primary',
+      icon: 'fa-solid fa-arrow-down-short-wide'
+    });
+    if (!confirmed) return;
+
+    try {
+      const sorted = [...periods].sort(
+        (a, b) => parseTimeToMinutes(a.start_time || a.startTime) - parseTimeToMinutes(b.start_time || b.startTime)
+      );
+
+      // Update each with sequential periodNumber
+      for (let i = 0; i < sorted.length; i++) {
+        await academicsService.updateTimetablePeriod(sorted[i].id, {
+          periodNumber: i + 1,
+        });
+      }
+
+      showToast('Periods re-sequenced chronologically by start time!');
+      await loadPeriods();
+    } catch (e) {
+      console.error('Failed to sort periods:', e);
+      showToast('Failed to auto-sort periods.');
     }
   };
 
@@ -194,7 +315,7 @@ const OrgTimetablePeriods = () => {
     setPageSize,
     paginatedItems,
     totalItems
-  } = useTablePagination(periods, 12);
+  } = useTablePagination(periods, 15);
 
   return (
     <>
@@ -265,6 +386,16 @@ const OrgTimetablePeriods = () => {
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <button 
             type="button" 
+            className="btn btn-outline" 
+            onClick={handleSortChronologically}
+            style={{ padding: '9px 15px', borderRadius: '10px', fontWeight: '700', fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4F46E5', borderColor: '#c7d2fe', background: '#f5f3ff', cursor: 'pointer' }}
+            title="Auto-sort slots chronologically by time"
+          >
+            <i className="fa-solid fa-arrow-down-short-wide"></i>
+            <span>Sort by Time</span>
+          </button>
+          <button 
+            type="button" 
             className="btn btn-primary" 
             onClick={() => setIsModalOpen(true)} 
             style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)', color: '#fff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', whiteSpace: 'nowrap', cursor: 'pointer' }}
@@ -286,35 +417,85 @@ const OrgTimetablePeriods = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
         {/* Configured Periods Table Card */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
             <h3 style={{ margin: '0', fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Configured Daily Periods ({periods.length} Slots)
             </h3>
+            <span style={{ fontSize: '12px', color: '#64748b' }}>
+              Use <i className="fa-solid fa-arrow-up text-primary"></i> <i className="fa-solid fa-arrow-down text-primary"></i> to shift order
+            </span>
           </div>
 
           <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
+                  <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', width: '60px', textAlign: 'center' }}>Shift</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Period / Break Name</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Time Slot</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>Slot Category</th>
-                  <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>Action</th>
+                  <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonLoader columns={4} rows={pageSize || 5} />
+                  <TableSkeletonLoader columns={5} rows={pageSize || 5} />
                 ) : paginatedItems.length === 0 ? (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                    <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
                       No period slots added yet.
                     </td>
                   </tr>
                 ) : (
-                  paginatedItems.map((p) => (
+                  paginatedItems.map((p, idx) => (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '12px 16px', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                        <div style={{ display: 'inline-flex', flexDirection: 'column', gap: '2px' }}>
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => handleShift(idx, -1)}
+                            style={{
+                              border: 'none',
+                              background: idx === 0 ? '#f1f5f9' : '#e0e7ff',
+                              color: idx === 0 ? '#cbd5e1' : '#4F46E5',
+                              width: '24px',
+                              height: '20px',
+                              borderRadius: '4px',
+                              cursor: idx === 0 ? 'not-allowed' : 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '10px',
+                            }}
+                            title="Shift Up"
+                          >
+                            <i className="fa-solid fa-chevron-up"></i>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === periods.length - 1}
+                            onClick={() => handleShift(idx, 1)}
+                            style={{
+                              border: 'none',
+                              background: idx === periods.length - 1 ? '#f1f5f9' : '#e0e7ff',
+                              color: idx === periods.length - 1 ? '#cbd5e1' : '#4F46E5',
+                              width: '24px',
+                              height: '20px',
+                              borderRadius: '4px',
+                              cursor: idx === periods.length - 1 ? 'not-allowed' : 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '10px',
+                            }}
+                            title="Shift Down"
+                          >
+                            <i className="fa-solid fa-chevron-down"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px 16px', fontWeight: '700', color: 'var(--text-primary)' }}>
                         {p.period_name}
                       </td>
                       <td style={{ padding: '12px 16px', fontWeight: '600', fontSize: '13px', color: 'var(--text-primary)' }}>
@@ -332,15 +513,26 @@ const OrgTimetablePeriods = () => {
                         )}
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                        <button 
-                          type="button" 
-                          onClick={() => handleDelete(p.id, p.period_name)}
-                          className="btn-icon text-danger" 
-                          style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#DC2626', cursor: 'pointer' }} 
-                          title="Delete Slot"
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
+                        <div style={{ display: 'inline-flex', gap: '6px' }}>
+                          <button 
+                            type="button" 
+                            onClick={() => handleOpenEdit(p)}
+                            className="btn-icon" 
+                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#4F46E5', cursor: 'pointer' }} 
+                            title="Edit Period Slot"
+                          >
+                            <i className="fa-solid fa-pen-to-square"></i>
+                          </button>
+                          <button 
+                            type="button" 
+                            onClick={() => handleDelete(p.id, p.period_name)}
+                            className="btn-icon text-danger" 
+                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#DC2626', cursor: 'pointer' }} 
+                            title="Delete Slot"
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -434,6 +626,147 @@ const OrgTimetablePeriods = () => {
           </div>
         </div>
       </div>
+
+      {/* Edit Period Modal / Drawer */}
+      {isEditModalOpen && editingPeriod && (
+        <div 
+          className="drawer-overlay active"
+          onClick={(e) => {
+            if (e.target.classList.contains('drawer-overlay')) {
+              setIsEditModalOpen(false);
+              setEditingPeriod(null);
+            }
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            zIndex: 1050,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div 
+            style={{ 
+              background: '#fff', 
+              borderRadius: '16px', 
+              maxWidth: '460px', 
+              width: '100%', 
+              overflow: 'hidden',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
+            }}
+          >
+            <div style={{ background: 'linear-gradient(135deg, #4F46E5, #3730A3)', color: '#fff', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-pen-to-square"></i> Edit Period Slot
+              </h3>
+              <button 
+                type="button" 
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setEditingPeriod(null);
+                }} 
+                style={{ color: '#fff', background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} style={{ padding: '20px' }}>
+              <div className="form-group" style={{ marginBottom: '14px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                  Period Title / Name <span className="text-danger">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  value={editingPeriod.name}
+                  onChange={(e) => setEditingPeriod({ ...editingPeriod, name: e.target.value })}
+                  className="form-control" 
+                  required 
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 12px' }} 
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
+                <div className="form-group">
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                    Start Time <span className="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    value={editingPeriod.startTime}
+                    onChange={(e) => setEditingPeriod({ ...editingPeriod, startTime: e.target.value })}
+                    className="form-control" 
+                    required 
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px' }} 
+                  />
+                </div>
+                <div className="form-group">
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                    End Time <span className="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    value={editingPeriod.endTime}
+                    onChange={(e) => setEditingPeriod({ ...editingPeriod, endTime: e.target.value })}
+                    className="form-control" 
+                    required 
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px' }} 
+                  />
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                  Sequence Order Number
+                </label>
+                <input 
+                  type="number" 
+                  min="1"
+                  value={editingPeriod.periodNumber}
+                  onChange={(e) => setEditingPeriod({ ...editingPeriod, periodNumber: e.target.value })}
+                  className="form-control" 
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px' }} 
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '20px' }}>
+                <label style={{ fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={editingPeriod.isBreak}
+                    onChange={(e) => setEditingPeriod({ ...editingPeriod, isBreak: e.target.checked })}
+                  />
+                  This slot is an Interval / Lunch Break
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    setIsEditModalOpen(false);
+                    setEditingPeriod(null);
+                  }}
+                  className="btn btn-outline"
+                  style={{ padding: '8px 16px', borderRadius: '8px', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn btn-primary"
+                  style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Auto Gen Drawer */}
       <div 

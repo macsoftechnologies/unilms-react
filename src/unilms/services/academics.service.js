@@ -273,6 +273,11 @@ class AcademicsService {
     return res.data || res;
   }
 
+  async updateTimetablePeriod(id, data) {
+    const res = await apiClient.put(`/academics/timetable/periods/${id}`, data);
+    return res.data || res;
+  }
+
   async deleteTimetablePeriod(id) {
     const res = await apiClient.delete(`/academics/timetable/periods/${id}`);
     return res.data || res;
