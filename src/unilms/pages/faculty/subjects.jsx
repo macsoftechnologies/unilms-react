@@ -100,6 +100,8 @@ const FacultySubjects = () => {
       setHodSubjects(
         deptSubs.map((s) => {
           const matchedAlloc = allocs.find((a) => a.subjectId === s.id);
+          const rawSem = matchedAlloc?.semesterName || s.semesterName || s.semester || (s.semesterNumber ? `Semester ${s.semesterNumber}` : null);
+          const semesterName = rawSem ? (rawSem.toString().toLowerCase().includes('semester') ? rawSem : `Semester ${rawSem}`) : 'Semester 1';
           return {
             id: s.id,
             code: s.code,
@@ -108,7 +110,7 @@ const FacultySubjects = () => {
               ? `${matchedAlloc.staff.firstName} ${matchedAlloc.staff.lastName || ''}`.trim()
               : 'Unassigned',
             employee_code: matchedAlloc?.staff?.employeeCode || s.department?.code || 'DEP',
-            semester_name: matchedAlloc?.semesterName || 'Semester 4',
+            semester_name: semesterName,
             credits: Number(s.credits) || 3.0,
             syllabus_progress: 80,
           };
@@ -216,6 +218,19 @@ const FacultySubjects = () => {
   }, [batchSubjects, batchSearchQuery, batchFilterType]);
 
   const batchPagination = useTablePagination(filteredBatchSubjects, 10);
+
+  const availableHodSemesters = useMemo(() => {
+    const semSet = new Set();
+    for (let i = 1; i <= 8; i++) {
+      semSet.add(`Semester ${i}`);
+    }
+    hodSubjects.forEach((sub) => {
+      if (sub.semester_name) {
+        semSet.add(sub.semester_name);
+      }
+    });
+    return Array.from(semSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }, [hodSubjects]);
 
   const filteredHodSubjects = useMemo(() => {
     return hodSubjects.filter(sub => {
@@ -972,9 +987,9 @@ const FacultySubjects = () => {
                 }}
               >
                 <option value="">All Semesters</option>
-                <option value="Semester 4">Semester 4</option>
-                <option value="Semester 6">Semester 6</option>
-                <option value="Semester 8">Semester 8</option>
+                {availableHodSemesters.map((sem) => (
+                  <option key={sem} value={sem}>{sem}</option>
+                ))}
               </select>
             </div>
           </div>

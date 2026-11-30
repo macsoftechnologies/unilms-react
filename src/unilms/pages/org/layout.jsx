@@ -373,7 +373,13 @@ const OrgLayout = () => {
     if (path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup')) return 'POs & PSOs Setup';
     if (path.includes('/faculty/co_po_matrix')) return 'CO-PO Articulation Matrix';
     if (path.includes('/faculty/attainment')) return 'OBE Attainment Report';
-    if (path.includes('/faculty/leaves')) return 'Faculty Leave Management';
+    if (path.includes('/faculty/leaves')) {
+      return currPersona === 'hod'
+        ? 'Faculty Leaves & OD Approvals'
+        : currPersona === 'class_teacher'
+        ? 'Student Leaves & Absence Approvals'
+        : 'My Leaves & Leave Applications';
+    }
     if (path.includes('/admissions/joining_analytics') || path.includes('/admissions/joining-analytics') || path.includes('/admissions/funnel')) return 'Admission ➔ Joining Analytics & Funnel';
     if (path.includes('/academics/student_analysis') || path.includes('/academics/student-analysis') || path.includes('/students/analysis')) return 'Student 360° Analysis & Early Warning';
     if (path.includes('/mis/dashboard') || path === '/unilms/org/mis') return 'Institutional MIS & Executive Cockpit';
@@ -760,9 +766,8 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('/faculty/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-users"></i> <span>Batch Curriculum</span>
                     </Link>
-                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
+                      <i className="fa-solid fa-calendar-check"></i> <span>Student Leaves Approval</span>
                     </Link>
                   </>
                 ) : currPersona === 'hod' ? (
@@ -780,9 +785,8 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('timetable') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-days"></i> <span>Department Timetable</span>
                     </Link>
-                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
+                      <i className="fa-solid fa-calendar-check"></i> <span>Faculty Leaves Approval</span>
                     </Link>
                   </>
                 ) : (

@@ -1,11 +1,74 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 
+const INITIAL_STUDENT_LEAVES = [
+  {
+    id: 'st-leave-1',
+    roll_no: '2026-CSE-001',
+    student_name: 'Aarav Sharma',
+    section: 'BTECH-CSE (2026 - 2030) • Section A',
+    leave_type: 'Medical Leave (ML)',
+    start_date: '2026-11-28',
+    end_date: '2026-11-30',
+    days: 3,
+    reason: 'Severe viral fever with doctor recommendation for rest.',
+    status: 'Pending',
+    remarks: 'Medical certificate attached',
+  },
+  {
+    id: 'st-leave-2',
+    roll_no: '2026-CSE-014',
+    student_name: 'Sneha Patel',
+    section: 'BTECH-CSE (2026 - 2030) • Section A',
+    leave_type: 'On-Duty (OD) - Hackathon',
+    start_date: '2026-12-02',
+    end_date: '2026-12-04',
+    days: 3,
+    reason: 'Selected for National Smart India Hackathon grand finale at IIT Bombay.',
+    status: 'Pending',
+    remarks: 'Approved by Dean R&D for institute representation',
+  },
+  {
+    id: 'st-leave-3',
+    roll_no: '2026-CSE-028',
+    student_name: 'Rohan Verma',
+    section: 'BTECH-CSE (2026 - 2030) • Section A',
+    leave_type: 'Casual Absence',
+    start_date: '2026-11-25',
+    end_date: '2026-11-26',
+    days: 2,
+    reason: 'Attending elder sister wedding ceremony in hometown.',
+    status: 'Approved',
+    remarks: 'Parent letter acknowledged',
+  },
+  {
+    id: 'st-leave-4',
+    roll_no: '2026-CSE-045',
+    student_name: 'Pooja Nair',
+    section: 'BTECH-CSE (2026 - 2030) • Section A',
+    leave_type: 'Sports / Cultural OD',
+    start_date: '2026-11-20',
+    end_date: '2026-11-22',
+    days: 3,
+    reason: 'Inter-University badminton championship representation.',
+    status: 'Approved',
+    remarks: 'Physical education department endorsed',
+  },
+];
+
 const FacultyLeaves = () => {
   const { confirmAction, ConfirmModal } = useConfirmDialog();
+  const [currPersona, setCurrPersona] = useState(() => localStorage.getItem('faculty_persona') || 'faculty');
   const [leaves, setLeaves] = useState([]);
+  const [studentLeaves, setStudentLeaves] = useState(() => {
+    try {
+      const stored = localStorage.getItem('unilms_student_leaves');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return INITIAL_STUDENT_LEAVES;
+  });
+
   const [toastMsg, setToastMsg] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -19,15 +82,25 @@ const FacultyLeaves = () => {
     reason: '',
   });
 
+  useEffect(() => {
+    const handlePersonaChange = () => {
+      setCurrPersona(localStorage.getItem('faculty_persona') || 'faculty');
+    };
+    window.addEventListener('faculty_persona_changed', handlePersonaChange);
+    return () => window.removeEventListener('faculty_persona_changed', handlePersonaChange);
+  }, []);
+
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3500);
   };
 
   const loadLeaves = useCallback(async (isPolling = false) => {
+    if (currPersona === 'class_teacher') return;
     if (!isPolling) setLoading(true);
     try {
-      const res = await facultyService.getLeaves();
+      const params = currPersona === 'hod' ? { all: 'true' } : {};
+      const res = await facultyService.getLeaves(params);
       const list = Array.isArray(res) ? res : (res?.data || []);
       setLeaves(list);
     } catch (e) {
@@ -36,19 +109,20 @@ const FacultyLeaves = () => {
     } finally {
       if (!isPolling) setLoading(false);
     }
-  }, []);
+  }, [currPersona]);
 
   useEffect(() => {
     loadLeaves();
-  }, [loadLeaves]);
+  }, [loadLeaves, currPersona]);
 
-  // 30s Background Sync Polling
+  // 30s Background Sync Polling for faculty & hod
   useEffect(() => {
+    if (currPersona === 'class_teacher') return;
     const timer = setInterval(() => {
       loadLeaves(true);
     }, 30000);
     return () => clearInterval(timer);
-  }, [loadLeaves]);
+  }, [loadLeaves, currPersona]);
 
   const handleApply = async (e) => {
     e.preventDefault();
@@ -85,7 +159,7 @@ const FacultyLeaves = () => {
       confirmVariant: newStatus === 'Approved' ? 'primary' : 'danger',
       onConfirm: async () => {
         try {
-          await facultyService.updateLeaveStatus(id, newStatus);
+          await facultyService.updateLeaveStatus(id, newStatus, 'Approved by HOD');
           showToast(`Leave application marked as ${newStatus}.`);
           await loadLeaves();
         } catch (e) {
@@ -115,6 +189,26 @@ const FacultyLeaves = () => {
     });
   };
 
+  // Student Leave handlers for Class Teacher
+  const handleStudentLeaveStatus = (id, newStatus) => {
+    const actionLabel = newStatus === 'Approved' ? 'Approve' : 'Decline';
+    confirmAction({
+      title: `${actionLabel} Student Absence / Leave?`,
+      message: `Are you sure you want to ${actionLabel.toLowerCase()} this student leave request for your class cohort?`,
+      confirmLabel: `${actionLabel} Request`,
+      confirmVariant: newStatus === 'Approved' ? 'primary' : 'danger',
+      onConfirm: () => {
+        const updated = studentLeaves.map((s) => (s.id === id ? { ...s, status: newStatus, remarks: `Processed by Class Teacher (${newStatus})` } : s));
+        setStudentLeaves(updated);
+        try {
+          localStorage.setItem('unilms_student_leaves', JSON.stringify(updated));
+        } catch {}
+        showToast(`Student leave marked as ${newStatus}.`);
+      },
+    });
+  };
+
+  // Filtered faculty leaves
   const filteredLeaves = useMemo(() => {
     return leaves.filter((l) => {
       const q = searchQuery.toLowerCase();
@@ -129,6 +223,24 @@ const FacultyLeaves = () => {
     });
   }, [leaves, searchQuery, statusFilter]);
 
+  // Filtered student leaves for Class Teacher
+  const filteredStudentLeaves = useMemo(() => {
+    return studentLeaves.filter((l) => {
+      const q = searchQuery.toLowerCase();
+      const matchSearch =
+        !q ||
+        l.student_name?.toLowerCase().includes(q) ||
+        l.roll_no?.toLowerCase().includes(q) ||
+        l.section?.toLowerCase().includes(q) ||
+        l.leave_type?.toLowerCase().includes(q) ||
+        l.reason?.toLowerCase().includes(q);
+      const matchStatus = statusFilter === 'All' || l.status?.toLowerCase() === statusFilter.toLowerCase();
+      return matchSearch && matchStatus;
+    });
+  }, [studentLeaves, searchQuery, statusFilter]);
+
+  const activeRecords = currPersona === 'class_teacher' ? filteredStudentLeaves : filteredLeaves;
+
   const {
     currentPage,
     setCurrentPage,
@@ -136,7 +248,7 @@ const FacultyLeaves = () => {
     setPageSize,
     paginatedItems: paginatedLeaves,
     totalItems,
-  } = useTablePagination(filteredLeaves, 10);
+  } = useTablePagination(activeRecords, 10);
 
   return (
     <>
@@ -169,19 +281,72 @@ const FacultyLeaves = () => {
           </div>
         )}
 
+        {/* Dynamic Persona-Aware Page Header */}
         <div className="module-header d-flex justify-content-between align-items-center mb-3">
           <div>
-            <h1 className="h4 font-weight-bold mb-1" style={{ fontSize: '20px', fontWeight: '800' }}>
-              <i className="fa-solid fa-plane-departure text-primary me-2"></i> Faculty Leaves &amp; On-Duty Approvals
-            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <h1 className="h4 font-weight-bold mb-0" style={{ fontSize: '20px', fontWeight: '800' }}>
+                {currPersona === 'hod' ? (
+                  <>
+                    <i className="fa-solid fa-calendar-check text-indigo me-2"></i> Faculty Leaves &amp; On-Duty Approvals
+                  </>
+                ) : currPersona === 'class_teacher' ? (
+                  <>
+                    <i className="fa-solid fa-user-graduate text-emerald me-2" style={{ color: '#059669' }}></i> Student Leaves &amp; Absence Approvals
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-plane-departure text-primary me-2"></i> My Leaves &amp; Leave Applications
+                  </>
+                )}
+              </h1>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  padding: '2px 8px',
+                  borderRadius: '6px',
+                  background:
+                    currPersona === 'hod'
+                      ? 'rgba(79, 70, 229, 0.12)'
+                      : currPersona === 'class_teacher'
+                      ? 'rgba(16, 185, 129, 0.12)'
+                      : 'rgba(59, 130, 246, 0.12)',
+                  color:
+                    currPersona === 'hod'
+                      ? '#4F46E5'
+                      : currPersona === 'class_teacher'
+                      ? '#059669'
+                      : '#2563EB',
+                }}
+              >
+                {currPersona === 'hod'
+                  ? 'HOD Approval Desk'
+                  : currPersona === 'class_teacher'
+                  ? 'Class Teacher Proctor Desk'
+                  : 'Faculty Personal Desk'}
+              </span>
+            </div>
             <p className="text-muted small mb-0" style={{ fontSize: '12.5px' }}>
-              Submit casual, medical, and duty leave applications &amp; audit departmental faculty attendance
+              {currPersona === 'hod'
+                ? 'Review, approve, or reject leave and duty applications submitted by department teaching faculty'
+                : currPersona === 'class_teacher'
+                ? 'Review, approve, or reject leave and absence requests for students in your assigned class section cohort'
+                : 'Apply for institutional casual, medical, and on-duty leaves & monitor approval workflow'}
             </p>
           </div>
 
           <div className="d-flex align-items-center gap-2">
             <button
-              onClick={() => loadLeaves()}
+              onClick={() => {
+                if (currPersona === 'class_teacher') {
+                  const stored = localStorage.getItem('unilms_student_leaves');
+                  setStudentLeaves(stored ? JSON.parse(stored) : INITIAL_STUDENT_LEAVES);
+                  showToast('Student leave records refreshed.');
+                } else {
+                  loadLeaves();
+                }
+              }}
               className="btn btn-outline"
               style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
               title="Refresh Data"
@@ -191,124 +356,126 @@ const FacultyLeaves = () => {
           </div>
         </div>
 
-        {/* Quick Leave Application Form Card */}
-        <div
-          style={{
-            background: 'var(--card-bg, #ffffff)',
-            borderRadius: '12px',
-            border: '1px solid var(--border-color, #e2e8f0)',
-            padding: '18px 22px',
-            marginBottom: '20px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div style={{ fontSize: '14px', fontWeight: '800', marginBottom: '12px', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-pen-to-square text-indigo"></i> Apply for Institutional Leave / On-Duty (OD)
-          </div>
-
-          <form
-            onSubmit={handleApply}
+        {/* Quick Leave Application Form Card (Only visible in Faculty Persona) */}
+        {currPersona === 'faculty' && (
+          <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '12px',
-              alignItems: 'flex-end',
+              background: 'var(--card-bg, #ffffff)',
+              borderRadius: '12px',
+              border: '1px solid var(--border-color, #e2e8f0)',
+              padding: '18px 22px',
+              marginBottom: '20px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             }}
           >
-            <div>
-              <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                Leave Type
-              </label>
-              <select
-                value={applyForm.leave_type}
-                onChange={(e) => setApplyForm({ ...applyForm, leave_type: e.target.value })}
-                className="form-control"
-                style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-              >
-                <option value="Casual Leave (CL)">Casual Leave (CL)</option>
-                <option value="Duty Leave (DL)">Duty Leave (DL) - Conference / Exam</option>
-                <option value="Sick Leave (SL)">Sick Leave (SL) / Medical</option>
-                <option value="Earned Leave (EL)">Earned Leave (EL)</option>
-                <option value="Compensatory Off (CO)">Compensatory Off (CO)</option>
-              </select>
+            <div style={{ fontSize: '14px', fontWeight: '800', marginBottom: '12px', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-pen-to-square text-indigo"></i> Apply for Institutional Leave / On-Duty (OD)
             </div>
 
-            <div>
-              <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                From Date
-              </label>
-              <input
-                type="date"
-                value={applyForm.start_date}
-                onChange={(e) => setApplyForm({ ...applyForm, start_date: e.target.value })}
-                className="form-control"
-                required
-                style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-              />
-            </div>
+            <form
+              onSubmit={handleApply}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: '12px',
+                alignItems: 'flex-end',
+              }}
+            >
+              <div>
+                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                  Leave Type
+                </label>
+                <select
+                  value={applyForm.leave_type}
+                  onChange={(e) => setApplyForm({ ...applyForm, leave_type: e.target.value })}
+                  className="form-control"
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                >
+                  <option value="Casual Leave (CL)">Casual Leave (CL)</option>
+                  <option value="Duty Leave (DL)">Duty Leave (DL) - Conference / Exam</option>
+                  <option value="Sick Leave (SL)">Sick Leave (SL) / Medical</option>
+                  <option value="Earned Leave (EL)">Earned Leave (EL)</option>
+                  <option value="Compensatory Off (CO)">Compensatory Off (CO)</option>
+                </select>
+              </div>
 
-            <div>
-              <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                To Date
-              </label>
-              <input
-                type="date"
-                value={applyForm.end_date}
-                onChange={(e) => setApplyForm({ ...applyForm, end_date: e.target.value })}
-                className="form-control"
-                required
-                style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-              />
-            </div>
+              <div>
+                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                  From Date
+                </label>
+                <input
+                  type="date"
+                  value={applyForm.start_date}
+                  onChange={(e) => setApplyForm({ ...applyForm, start_date: e.target.value })}
+                  className="form-control"
+                  required
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                />
+              </div>
 
-            <div>
-              <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                Reason / Remarks
-              </label>
-              <input
-                type="text"
-                placeholder="Reason or paper presentation topic..."
-                value={applyForm.reason}
-                onChange={(e) => setApplyForm({ ...applyForm, reason: e.target.value })}
-                className="form-control"
-                required
-                style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-              />
-            </div>
+              <div>
+                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                  To Date
+                </label>
+                <input
+                  type="date"
+                  value={applyForm.end_date}
+                  onChange={(e) => setApplyForm({ ...applyForm, end_date: e.target.value })}
+                  className="form-control"
+                  required
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                />
+              </div>
 
-            <div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn btn-primary"
-                style={{
-                  width: '100%',
-                  height: '38px',
-                  background: '#4F46E5',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontWeight: '700',
-                  cursor: submitting ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                }}
-              >
-                {submitting ? (
-                  <>
-                    <i className="fa-solid fa-spinner fa-spin"></i> Submitting...
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-paper-plane"></i> Submit Request
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
+              <div>
+                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                  Reason / Remarks
+                </label>
+                <input
+                  type="text"
+                  placeholder="Reason or paper presentation topic..."
+                  value={applyForm.reason}
+                  onChange={(e) => setApplyForm({ ...applyForm, reason: e.target.value })}
+                  className="form-control"
+                  required
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                />
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn btn-primary"
+                  style={{
+                    width: '100%',
+                    height: '38px',
+                    background: '#4F46E5',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontWeight: '700',
+                    cursor: submitting ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  {submitting ? (
+                    <>
+                      <i className="fa-solid fa-spinner fa-spin"></i> Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa-solid fa-paper-plane"></i> Submit Request
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Table & Filter Card */}
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
@@ -316,11 +483,15 @@ const FacultyLeaves = () => {
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
               <input
                 type="text"
-                placeholder="Search staff, code, leave type..."
+                placeholder={
+                  currPersona === 'class_teacher'
+                    ? 'Search student name, roll no, type...'
+                    : 'Search staff, code, leave type...'
+                }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-control"
-                style={{ width: '260px', maxWidth: '100%', height: '36px', borderRadius: '6px', fontSize: '13px' }}
+                style={{ width: '280px', maxWidth: '100%', height: '36px', borderRadius: '6px', fontSize: '13px' }}
               />
               <select
                 className="form-control"
@@ -335,128 +506,240 @@ const FacultyLeaves = () => {
               </select>
             </div>
             <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>
-              Showing {filteredLeaves.length} records
+              Showing {activeRecords.length} records
             </span>
           </div>
 
           <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto' }}>
-            <table className="data-table" style={{ width: '100%', minWidth: '720px', margin: 0 }}>
-              <thead>
-                <tr style={{ background: '#f8fafc' }}>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Employee Code</th>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Staff Name</th>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Leave Category</th>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Duration (From - To)</th>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Reason</th>
-                  <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Status</th>
-                  <th style={{ textAlign: 'right', padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <TableSkeletonLoader columns={7} rows={pageSize || 5} />
-                ) : paginatedLeaves.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                      No leave applications found matching your criteria.
-                    </td>
+            {currPersona === 'class_teacher' ? (
+              // Class Teacher: Student Leaves Table
+              <table className="data-table" style={{ width: '100%', minWidth: '720px', margin: 0 }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc' }}>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Roll No / USN</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Student Name &amp; Section</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Leave Category</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Duration (From - To)</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Reason / Remarks</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Status</th>
+                    <th style={{ textAlign: 'right', padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Approval Actions</th>
                   </tr>
-                ) : (
-                  paginatedLeaves.map((l) => (
-                    <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '14px 18px', fontWeight: '700', color: '#4F46E5', fontFamily: 'monospace' }}>
-                        {l.employee_code}
-                      </td>
-                      <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
-                        {l.full_name}
-                        <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>{l.department}</div>
-                      </td>
-                      <td style={{ padding: '14px 18px', fontSize: '13px' }}>
-                        {l.leave_type}
-                      </td>
-                      <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
-                        {l.start_date} &bull; {l.end_date}
-                        <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
-                      </td>
-                      <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
-                        {l.reason}
-                        {l.remarks && (
-                          <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
-                            {l.remarks}
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ padding: '14px 18px' }}>
-                        <span
-                          className="badge"
-                          style={{
-                            background:
-                              l.status === 'Approved'
-                                ? 'rgba(5, 150, 105, 0.1)'
-                                : l.status === 'Pending'
-                                ? 'rgba(217, 119, 6, 0.1)'
-                                : 'rgba(239, 68, 68, 0.1)',
-                            color:
-                              l.status === 'Approved'
-                                ? '#059669'
-                                : l.status === 'Pending'
-                                ? '#D97706'
-                                : '#EF4444',
-                            fontWeight: '700',
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                          }}
-                        >
-                          {l.status}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'right', padding: '14px 18px' }}>
-                        <div style={{ display: 'inline-flex', gap: '6px' }}>
-                          {l.status === 'Pending' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => handleStatusChange(l.id, 'Approved')}
-                                className="btn btn-outline"
-                                style={{ padding: '4px 10px', fontSize: '12px', color: '#059669', borderColor: '#86efac' }}
-                                title="Sanction Leave"
-                              >
-                                <i className="fa-solid fa-check"></i>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleStatusChange(l.id, 'Rejected')}
-                                className="btn btn-outline"
-                                style={{ padding: '4px 10px', fontSize: '12px', color: '#EF4444', borderColor: '#fca5a5' }}
-                                title="Decline Leave"
-                              >
-                                <i className="fa-solid fa-xmark"></i>
-                              </button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(l.id)}
-                            className="btn btn-outline text-danger"
-                            style={{ padding: '4px 10px', fontSize: '12px', borderColor: '#fee2e2' }}
-                            title="Cancel / Delete Record"
-                          >
-                            <i className="fa-solid fa-trash-can"></i>
-                          </button>
-                        </div>
+                </thead>
+                <tbody>
+                  {paginatedLeaves.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                        No student leave requests found for your proctored class.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    paginatedLeaves.map((l) => (
+                      <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#059669', fontFamily: 'monospace' }}>
+                          {l.roll_no}
+                        </td>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
+                          {l.student_name}
+                          <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>{l.section}</div>
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '13px' }}>
+                          <span style={{ background: '#EEF2FF', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
+                            {l.leave_type}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
+                          {l.start_date} &bull; {l.end_date}
+                          <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
+                          {l.reason}
+                          {l.remarks && (
+                            <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                              {l.remarks}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          <span
+                            className="badge"
+                            style={{
+                              background:
+                                l.status === 'Approved'
+                                  ? 'rgba(5, 150, 105, 0.1)'
+                                  : l.status === 'Pending'
+                                  ? 'rgba(217, 119, 6, 0.1)'
+                                  : 'rgba(239, 68, 68, 0.1)',
+                              color:
+                                l.status === 'Approved'
+                                  ? '#059669'
+                                  : l.status === 'Pending'
+                                  ? '#D97706'
+                                  : '#EF4444',
+                              fontWeight: '700',
+                              padding: '4px 10px',
+                              borderRadius: '6px',
+                            }}
+                          >
+                            {l.status}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right', padding: '14px 18px' }}>
+                          {l.status === 'Pending' ? (
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleStudentLeaveStatus(l.id, 'Approved')}
+                                className="btn btn-outline"
+                                style={{ padding: '5px 12px', fontSize: '12px', color: '#059669', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
+                                title="Approve Student Absence"
+                              >
+                                <i className="fa-solid fa-check me-1"></i> Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStudentLeaveStatus(l.id, 'Rejected')}
+                                className="btn btn-outline"
+                                style={{ padding: '5px 12px', fontSize: '12px', color: '#EF4444', borderColor: '#fca5a5', background: '#fef2f2', fontWeight: '700', borderRadius: '6px' }}
+                                title="Decline Request"
+                              >
+                                <i className="fa-solid fa-xmark me-1"></i> Decline
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+                              Processed
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            ) : (
+              // Faculty or HOD: Faculty Leaves Table
+              <table className="data-table" style={{ width: '100%', minWidth: '720px', margin: 0 }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc' }}>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Employee Code</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Staff Name</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Leave Category</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Duration (From - To)</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Reason</th>
+                    <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Status</th>
+                    <th style={{ textAlign: 'right', padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
+                      {currPersona === 'hod' ? 'Approval Actions' : 'Actions'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <TableSkeletonLoader columns={7} rows={pageSize || 5} />
+                  ) : paginatedLeaves.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                        No leave applications found matching your criteria.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedLeaves.map((l) => (
+                      <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#4F46E5', fontFamily: 'monospace' }}>
+                          {l.employee_code}
+                        </td>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
+                          {l.full_name}
+                          <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>{l.department}</div>
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '13px' }}>
+                          {l.leave_type}
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
+                          {l.start_date} &bull; {l.end_date}
+                          <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
+                          {l.reason}
+                          {l.remarks && (
+                            <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                              {l.remarks}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          <span
+                            className="badge"
+                            style={{
+                              background:
+                                l.status === 'Approved'
+                                  ? 'rgba(5, 150, 105, 0.1)'
+                                  : l.status === 'Pending'
+                                  ? 'rgba(217, 119, 6, 0.1)'
+                                  : 'rgba(239, 68, 68, 0.1)',
+                              color:
+                                l.status === 'Approved'
+                                  ? '#059669'
+                                  : l.status === 'Pending'
+                                  ? '#D97706'
+                                  : '#EF4444',
+                              fontWeight: '700',
+                              padding: '4px 10px',
+                              borderRadius: '6px',
+                            }}
+                          >
+                            {l.status}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right', padding: '14px 18px' }}>
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            {currPersona === 'hod' && l.status === 'Pending' && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(l.id, 'Approved')}
+                                  className="btn btn-outline"
+                                  style={{ padding: '5px 10px', fontSize: '12px', color: '#059669', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
+                                  title="Approve Leave"
+                                >
+                                  <i className="fa-solid fa-check me-1"></i> Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(l.id, 'Rejected')}
+                                  className="btn btn-outline"
+                                  style={{ padding: '5px 10px', fontSize: '12px', color: '#EF4444', borderColor: '#fca5a5', background: '#fef2f2', fontWeight: '700', borderRadius: '6px' }}
+                                  title="Decline Leave"
+                                >
+                                  <i className="fa-solid fa-xmark me-1"></i> Decline
+                                </button>
+                              </>
+                            )}
+                            {(currPersona === 'faculty' || currPersona === 'hod') && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(l.id)}
+                                className="btn btn-outline text-danger"
+                                style={{ padding: '5px 10px', fontSize: '12px', borderColor: '#fee2e2', borderRadius: '6px' }}
+                                title={currPersona === 'faculty' ? 'Cancel Leave Application' : 'Delete Record'}
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            )}
             <TablePagination
               currentPage={currentPage}
               totalItems={totalItems}
               pageSize={pageSize}
               onPageChange={setCurrentPage}
               onPageSizeChange={setPageSize}
-              itemName="leave applications"
+              itemName={currPersona === 'class_teacher' ? 'student leave requests' : 'leave applications'}
             />
           </div>
         </div>

@@ -193,11 +193,14 @@ const OrgAcademicsSubjects = () => {
           : 'Pending Allocation';
         const empCode = matchingAlloc?.staff?.employeeCode || 'UNASSIGNED';
 
+        const rawSem = matchingAlloc?.semesterName || s.semesterName || s.semester || (s.semesterNumber ? `Semester ${s.semesterNumber}` : null);
+        const semesterName = rawSem ? (rawSem.toString().toLowerCase().includes('semester') ? rawSem : `Semester ${rawSem}`) : 'Semester 1';
+
         return {
           id: s.id,
           code: s.code,
           name: s.name,
-          semester_name: 'Semester 1',
+          semester_name: semesterName,
           faculty_name: assignedProf,
           employee_code: empCode,
           allocated_faculty: assignedProf,
@@ -484,6 +487,19 @@ const OrgAcademicsSubjects = () => {
   // Persona 3: HOD search, filter & pagination
   const [hodSearchQuery, setHodSearchQuery] = useState('');
   const [hodFilterSemester, setHodFilterSemester] = useState('');
+
+  const availableHodSemesters = useMemo(() => {
+    const semSet = new Set();
+    for (let i = 1; i <= 8; i++) {
+      semSet.add(`Semester ${i}`);
+    }
+    hodSubjectsList.forEach((sub) => {
+      if (sub.semester_name) {
+        semSet.add(sub.semester_name);
+      }
+    });
+    return Array.from(semSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }, [hodSubjectsList]);
 
   const filteredHodSubjects = useMemo(() => {
     return hodSubjectsList.filter((sub) => {
@@ -835,8 +851,21 @@ const OrgAcademicsSubjects = () => {
                           {currentProgram?.code}
                         </span>
                       </div>
-                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                        {currentProgram?.department_name} &bull; {currentProgramSubjects.length} Course Subjects &bull; {currentProgramSubjects.reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0)} Total Credits
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span>{currentProgram?.department_name}</span>
+                        <span>&bull;</span>
+                        <span>{currentProgramSubjects.length} Course Subjects</span>
+                        <span>&bull;</span>
+                        {(() => {
+                          const allocated = currentProgramSubjects.reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0);
+                          const target = Number(currentProgram?.total_credits || currentProgram?.totalCredits) || ((currentProgram?.durationYears || 4) * 40) || 160;
+                          const left = Math.max(0, target - allocated);
+                          return (
+                            <span style={{ fontWeight: '700', color: left > 0 ? '#4F46E5' : '#059669', background: left > 0 ? 'rgba(79, 70, 229, 0.08)' : 'rgba(5, 150, 105, 0.08)', padding: '2px 8px', borderRadius: '6px' }}>
+                              {allocated} / {target} Total Credits ({left} Left)
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
 
@@ -1660,9 +1689,9 @@ const OrgAcademicsSubjects = () => {
                   }}
                 >
                   <option value="">All Semesters</option>
-                  <option value="Semester 4">Semester 4</option>
-                  <option value="Semester 6">Semester 6</option>
-                  <option value="Semester 8">Semester 8</option>
+                  {availableHodSemesters.map((sem) => (
+                    <option key={sem} value={sem}>{sem}</option>
+                  ))}
                 </select>
               </div>
             </div>
