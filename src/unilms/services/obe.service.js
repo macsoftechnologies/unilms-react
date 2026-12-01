@@ -89,6 +89,16 @@ class ObeService {
       return { attainments: [], poAttainments: {} };
     }
   }
+
+  async getPoAttainment(programId, academicYear) {
+    const res = await apiClient.get('/obe/po-attainment', {
+      params: {
+        ...(programId ? { programId } : {}),
+        ...(academicYear ? { academicYear } : {}),
+      },
+    });
+    return res.data || res;
+  }
 }
 
 export const obeService = new ObeService();

@@ -41,6 +41,21 @@ class StaffService {
     return res.data || res;
   }
 
+  async getAppraisals(query = {}) {
+    const res = await apiClient.get('/staff/appraisals', { params: query });
+    return res.data || res;
+  }
+
+  async createAppraisal(data) {
+    const res = await apiClient.post('/staff/appraisals', data);
+    return res.data || res;
+  }
+
+  async updateAppraisal(id, data) {
+    const res = await apiClient.patch(`/staff/appraisals/${id}`, data);
+    return res.data || res;
+  }
+
   // Duties & Workload
   async getDuties(query = {}) {
     try {

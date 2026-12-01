@@ -1,639 +1,293 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../../components';
 import staffService from '../../../../services/staff.service';
-import apiClient from '../../../../services/api';
 
-const defaultAppraisals = [];
+const NEXT_STATUS = {
+  Draft: 'Submitted',
+  Submitted: 'Reviewed',
+  Reviewed: 'Closed',
+};
 
 const OrgHrAppraisalsIndex = () => {
-  const [appraisals, setAppraisals] = useState(defaultAppraisals);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [toastMsg, setToastMsg] = useState(null);
+  const [appraisals, setAppraisals] = useState([]);
   const [liveStaff, setLiveStaff] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
 
-  // Fetch appraisals from PostgreSQL
-  useEffect(() => {
-    let isMounted = true;
-    const fetchAppraisals = async () => {
-      try {
-        const res = await apiClient.get('/tenants/settings/org_hr_appraisals');
-        const list = Array.isArray(res) ? res : (res?.data && Array.isArray(res.data) ? res.data : []);
-        if (isMounted && list.length >= 0) {
-          setAppraisals(list);
-        }
-      } catch (err) {
-        console.warn('Could not load appraisals from database:', err);
-      }
-    };
-    fetchAppraisals();
-    return () => { isMounted = false; };
-  }, []);
-
-  const persistAppraisals = async (updatedList) => {
-    setAppraisals(updatedList);
-    try {
-      await apiClient.post('/tenants/settings/org_hr_appraisals', updatedList);
-    } catch (err) {
-      console.error('Failed to persist appraisals to PostgreSQL:', err);
-    }
-  };
-
-  const fetchStaffMembers = async () => {
-    try {
-      const data = await staffService.getStaff();
-      const list = (Array.isArray(data) ? data : []).map(s => ({
-        id: s.id,
-        name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
-        code: s.employeeCode || '—',
-        desig: s.designation || 'Faculty',
-        dept: s.department?.name || 'Department'
-      }));
-      setLiveStaff(list);
-      if (list.length > 0 && !formData.employee_id) {
-        setFormData(prev => ({ ...prev, employee_id: list[0].id }));
-      }
-    } catch (e) {
-      console.warn('Failed to fetch staff for appraisals:', e);
-    }
-  };
-
-  useEffect(() => {
-    fetchStaffMembers();
-    const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        fetchStaffMembers();
-      }
-    }, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  const currentAcademicYear = `AY ${new Date().getFullYear()}-${(new Date().getFullYear() + 1).toString().slice(-2)}`;
-
+  const defaultCycle = `${new Date().getFullYear()}-${String(new Date().getFullYear() + 1).slice(-2)}`;
   const [formData, setFormData] = useState({
-    employee_id: '',
-    appraisal_period: `${currentAcademicYear} (Annual)`,
-    recommendation: 'Salary Increment (10%)',
-    self_rating: 8.0,
-    hod_rating: 8.5,
-    final_score: 8.2,
+    staffId: '',
+    cycle: defaultCycle,
+    selfScore: '8.0',
+    reviewerScore: '8.5',
+    finalRating: 'Meets Expectations',
     strengths: '',
-    areas_for_improvement: ''
+    improvements: '',
   });
 
   const showToast = (msg) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+    setTimeout(() => setToastMsg(''), 3000);
   };
 
-  const openAddModal = () => {
+  const loadData = async () => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const [appData, staffData] = await Promise.all([
+        staffService.getAppraisals(),
+        staffService.getStaff(),
+      ]);
+      const appList = Array.isArray(appData) ? appData : (appData?.data || []);
+      setAppraisals(appList);
+
+      const staffList = (Array.isArray(staffData) ? staffData : []).map((s) => ({
+        id: s.id,
+        name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
+        code: s.employeeCode || '—',
+        desig: s.designation || 'Faculty',
+      }));
+      setLiveStaff(staffList);
+      if (staffList.length > 0 && !formData.staffId) {
+        setFormData((prev) => ({ ...prev, staffId: staffList[0].id }));
+      }
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to load staff appraisals.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return appraisals.filter((a) => {
+      if (statusFilter !== 'All' && a.status !== statusFilter) return false;
+      if (!q) return true;
+      const name = `${a.staff?.firstName || ''} ${a.staff?.lastName || ''}`.toLowerCase();
+      return (
+        name.includes(q) ||
+        (a.staff?.employeeCode || '').toLowerCase().includes(q) ||
+        (a.cycle || '').toLowerCase().includes(q)
+      );
+    });
+  }, [appraisals, searchQuery, statusFilter]);
+
+  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(filtered, 10);
+
+  const openCreateModal = () => {
+    setEditingItem(null);
     setFormData({
-      employee_id: '',
-      appraisal_period: `${currentAcademicYear} (Annual)`,
-      recommendation: 'Salary Increment (10%)',
-      self_rating: 8.0,
-      hod_rating: 8.5,
-      final_score: 8.2,
+      staffId: liveStaff[0]?.id || '',
+      cycle: defaultCycle,
+      selfScore: '8.0',
+      reviewerScore: '8.5',
+      finalRating: 'Meets Expectations',
       strengths: '',
-      areas_for_improvement: ''
+      improvements: '',
     });
     setIsModalOpen(true);
   };
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    if (!formData.employee_id) return;
-
-    const matchedStaff = liveStaff.find(s => String(s.id) === String(formData.employee_id));
-    if (!matchedStaff) return;
-
-    const newAppraisal = {
-      id: Date.now(),
-      employee_name: matchedStaff.name,
-      employee_code: matchedStaff.code,
-      designation_name: matchedStaff.desig,
-      department_name: matchedStaff.dept,
-      appraisal_period: formData.appraisal_period,
-      self_rating: parseFloat(formData.self_rating) || 8.0,
-      hod_rating: parseFloat(formData.hod_rating) || 8.5,
-      final_score: parseFloat(formData.final_score) || 8.2,
-      recommendation: formData.recommendation,
-      reviewer_name: 'Academic Council Committee',
-      review_date: new Date().toISOString().split('T')[0],
-      status: 'Approved'
-    };
-
-    const updated = [newAppraisal, ...appraisals];
-    persistAppraisals(updated);
-    showToast(`Appraisal for ${newAppraisal.employee_name} recorded successfully.`);
-    setIsModalOpen(false);
+  const openEditModal = (item) => {
+    setEditingItem(item);
+    setFormData({
+      staffId: item.staffId,
+      cycle: item.cycle,
+      selfScore: item.selfScore ?? '',
+      reviewerScore: item.reviewerScore ?? '',
+      finalRating: item.finalRating || '',
+      strengths: item.strengths || '',
+      improvements: item.improvements || '',
+    });
+    setIsModalOpen(true);
   };
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Delete appraisal record for "${name}"?`)) {
-      const updated = appraisals.filter(a => a.id !== id);
-      persistAppraisals(updated);
-      showToast(`Appraisal record deleted.`);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    try {
+      if (editingItem) {
+        await staffService.updateAppraisal(editingItem.id, {
+          selfScore: formData.selfScore,
+          reviewerScore: formData.reviewerScore,
+          finalRating: formData.finalRating,
+          strengths: formData.strengths,
+          improvements: formData.improvements,
+        });
+        showToast('Appraisal updated.');
+      } else {
+        await staffService.createAppraisal(formData);
+        showToast('Appraisal created.');
+      }
+      setIsModalOpen(false);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to save appraisal.');
     }
   };
 
-  const filteredAppraisals = appraisals.filter(a =>
-    a.employee_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    a.department_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    a.employee_code.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredAppraisals, 10);
-
-  const avgFinalScore = appraisals.length 
-    ? (appraisals.reduce((acc, curr) => acc + curr.final_score, 0) / appraisals.length).toFixed(1) 
-    : '0.0';
+  const handleAdvanceStatus = async (item) => {
+    const next = NEXT_STATUS[item.status];
+    if (!next) return;
+    setErrorMsg('');
+    try {
+      await staffService.updateAppraisal(item.id, { status: next });
+      showToast(`Appraisal moved to ${next}.`);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to update appraisal status.');
+    }
+  };
 
   return (
-    <>
-      <section className="view-section active">
-        {toastMsg && (
-          <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
-              <i className="fa-solid fa-circle-check"></i>
-              {toastMsg}
-            </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
-              <i className="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-        )}
-
-        {/* Top Header Card matching Reference UI (Image 1 & 2) */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '16px',
-            padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
-            marginBottom: '20px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '16px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                minWidth: '46px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #EC4899, #DB2777)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-                boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
-              }}
-            >
-              <i className="fa-solid fa-chart-line"></i>
-            </div>
-            <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Staff Performance Appraisals
-              </h2>
-              <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage faculty self-assessments, HOD evaluations, ratings &amp; promotion recommendations
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button 
-              type="button" 
-              className="btn btn-primary" 
-              onClick={openAddModal}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #EC4899 0%, #DB2777 100%)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(219, 39, 119, 0.25)', whiteSpace: 'nowrap' }}
-            >
-              <i className="fa-solid fa-plus"></i>
-              <span>New Appraisal</span>
-            </button>
-            <Link 
-              to="/unilms/org/hr/employees" 
-              className="btn btn-outline"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
-            >
-              <i className="fa-solid fa-users" style={{ color: '#DB2777' }}></i>
-              <span>Staff Directory</span>
-            </Link>
-          </div>
+    <section className="view-section active">
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
+          {errorMsg}
         </div>
-
-        {/* Statistical KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-          
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Completed Appraisals
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>
-                {appraisals.length} Reviews
-              </div>
-              <div style={{ fontSize: '12px', color: appraisals.length > 0 ? '#10B981' : 'var(--text-muted, #64748b)', marginTop: '4px', fontWeight: '600' }}>
-                {appraisals.length > 0 ? '100% Committee Ratified' : 'Awaiting Submissions'}
-              </div>
-            </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-              <i className="fa-solid fa-chart-line"></i>
-            </div>
-          </div>
-
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Average Final Score
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>
-                {avgFinalScore} / 10
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                Faculty Performance Benchmark
-              </div>
-            </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-              <i className="fa-solid fa-star"></i>
-            </div>
-          </div>
-
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Promotion & Increments
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
-                {appraisals.filter(a => String(a.recommendation || '').toLowerCase().includes('increment') || String(a.recommendation || '').toLowerCase().includes('promotion')).length} Recommended
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                {appraisals.length > 0 ? 'Positive Growth Rating' : 'Awaiting Recommendations'}
-              </div>
-            </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-              <i className="fa-solid fa-arrow-trend-up"></i>
-            </div>
-          </div>
-
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-            <div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Current Review Cycle
-              </div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: appraisals.length > 0 ? '#7C3AED' : '#94A3B8', marginTop: '4px' }}>
-                {appraisals.length > 0 ? (appraisals[0].appraisal_period || 'Active Cycle') : 'Not Scheduled'}
-              </div>
-              <div style={{ fontSize: '12px', color: appraisals.length > 0 ? '#059669' : 'var(--text-muted, #64748b)', marginTop: '4px', fontWeight: '600' }}>
-                {appraisals.length > 0 ? 'Cycle Active' : 'Awaiting Review Cycle'}
-              </div>
-            </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-              <i className="fa-solid fa-calendar-check"></i>
-            </div>
-          </div>
-
+      )}
+      {toastMsg && (
+        <div style={{ background: '#10B981', color: '#fff', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 700 }}>
+          {toastMsg}
         </div>
+      )}
 
-        {/* Filter and Table */}
-        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, #e2e8f0)' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', background: '#fff' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#1E293B' }}>
-                Performance Records
-              </h3>
-              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
-                {filteredAppraisals.length} Recorded
-              </span>
-            </div>
+      <div className="card" style={{ padding: '20px 24px', borderRadius: 16, border: '1px solid var(--border-color)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Staff Performance Appraisals</h2>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+            Cycle-based reviews (Draft → Submitted → Reviewed → Closed)
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className="btn btn-primary" onClick={openCreateModal} style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: 8, fontWeight: 700 }}>
+            <i className="fa-solid fa-plus me-1"></i> New Appraisal
+          </button>
+          <Link to="/unilms/org/staff/directory" className="btn btn-outline" style={{ padding: '9px 16px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
+            Staff Directory
+          </Link>
+        </div>
+      </div>
 
-            <div style={{ minWidth: '260px' }}>
-              <input 
-                type="text" 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="form-control" 
-                placeholder="Search staff name or department..." 
-                style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }} 
-              />
-            </div>
-          </div>
+      <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', marginBottom: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <input type="text" placeholder="Search staff name, code, cycle..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={{ flex: 1, minWidth: 220, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }} />
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <option value="All">All Statuses</option>
+          <option value="Draft">Draft</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Reviewed">Reviewed</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
 
-          <div className="table-responsive" style={{ overflowX: 'auto' }}>
-            <table className="data-table" style={{ width: '100%', margin: '0' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Employee & Dept</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Period</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Self Score</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>HOD Score</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Final Score</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Recommendation</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Reviewed By</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <TableSkeletonLoader columns={9} rows={pageSize || 5} />
-                ) : paginatedItems.length > 0 ? (
-                  paginatedItems.map((a) => (
-                    <tr key={a.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                      <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#1E293B' }}>{a.employee_name}</strong>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
-                          {a.designation_name} • {a.department_name}
-                        </div>
-                      </td>
-                      <td style={{ padding: '14px 20px', fontWeight: '600' }}>
-                        {a.appraisal_period}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        {a.self_rating} / 10
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        {a.hod_rating} / 10
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#4F46E5', fontSize: '15px' }}>{a.final_score}</strong> / 10
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669', fontWeight: '600', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
-                          <i className="fa-solid fa-circle-arrow-up me-1"></i> {a.recommendation}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div>{a.reviewer_name}</div>
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>{a.review_date}</span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '600', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
-                          {a.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                        <button 
-                          type="button" 
-                          className="btn btn-outline text-danger" 
-                          onClick={() => handleDelete(a.id, a.employee_name)}
-                          style={{ padding: '6px 12px', fontSize: '12px', color: '#DC2626', borderColor: 'rgba(220, 38, 38, 0.2)', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '6px', cursor: 'pointer' }}
-                        >
-                          <i className="fa-solid fa-trash"></i> Delete
+      <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <th style={{ padding: 12, fontSize: 12 }}>Staff Member</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Cycle</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Self / Reviewer</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Final Rating</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Status</th>
+              <th style={{ padding: 12, fontSize: 12, textAlign: 'right' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <TableSkeletonLoader columns={6} rows={5} />
+            ) : paginatedItems.length > 0 ? (
+              paginatedItems.map((a) => (
+                <tr key={a.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: 12 }}>
+                    <div style={{ fontWeight: 700 }}>{`${a.staff?.firstName || ''} ${a.staff?.lastName || ''}`.trim()}</div>
+                    <div style={{ fontSize: 11, color: '#64748B' }}>{a.staff?.employeeCode} • {a.staff?.designation}</div>
+                  </td>
+                  <td style={{ padding: 12, fontWeight: 600 }}>{a.cycle}</td>
+                  <td style={{ padding: 12 }}>{a.selfScore ?? '—'} / {a.reviewerScore ?? '—'}</td>
+                  <td style={{ padding: 12 }}>{a.finalRating || '—'}</td>
+                  <td style={{ padding: 12 }}>
+                    <span style={{ padding: '3px 9px', borderRadius: 6, fontSize: 11, fontWeight: 700, background: a.status === 'Closed' ? '#E2E8F0' : '#EEF2FF', color: a.status === 'Closed' ? '#334155' : '#4338CA' }}>
+                      {a.status}
+                    </span>
+                  </td>
+                  <td style={{ padding: 12, textAlign: 'right', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                    {a.status !== 'Closed' && (
+                      <>
+                        <button type="button" className="btn btn-outline" onClick={() => openEditModal(a)} style={{ padding: '4px 10px', fontSize: 11, borderRadius: 6 }}>
+                          Edit
                         </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
-                      No appraisal records match your search.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                        {NEXT_STATUS[a.status] && (
+                          <button type="button" className="btn btn-primary" onClick={() => handleAdvanceStatus(a)} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
+                            Move to {NEXT_STATUS[a.status]}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr><td colSpan="6" style={{ textAlign: 'center', padding: 32, color: '#64748B' }}>No staff appraisals recorded yet.</td></tr>
+            )}
+          </tbody>
+        </table>
+        <TablePagination currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} itemName="appraisals" />
+      </div>
 
-          <TablePagination
-            currentPage={currentPage}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-            itemName="performance appraisals"
-          />
+      {isModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <form onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>{editingItem ? 'Edit Appraisal' : 'New Staff Appraisal'}</h3>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Staff Member *</label>
+              <select disabled={Boolean(editingItem)} required value={formData.staffId} onChange={(e) => setFormData({ ...formData, staffId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                {liveStaff.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 12 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Cycle *</label>
+                <input disabled={Boolean(editingItem)} required value={formData.cycle} onChange={(e) => setFormData({ ...formData, cycle: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Self Score</label>
+                <input type="number" step="0.1" min="0" max="10" value={formData.selfScore} onChange={(e) => setFormData({ ...formData, selfScore: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Reviewer Score</label>
+                <input type="number" step="0.1" min="0" max="10" value={formData.reviewerScore} onChange={(e) => setFormData({ ...formData, reviewerScore: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+              </div>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Final Rating</label>
+              <input value={formData.finalRating} onChange={(e) => setFormData({ ...formData, finalRating: e.target.value })} placeholder="e.g., Exceeds Expectations" style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Strengths</label>
+              <textarea rows={2} value={formData.strengths} onChange={(e) => setFormData({ ...formData, strengths: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+            </div>
+            <div style={{ marginBottom: 14 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Areas for Improvement</label>
+              <textarea rows={2} value={formData.improvements} onChange={(e) => setFormData({ ...formData, improvements: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save</button>
+            </div>
+          </form>
         </div>
-
-        {/* Add Appraisal Modal */}
-        <div 
-          id="appraisalModal" 
-          className="drawer-overlay" 
-          style={{ 
-            display: isModalOpen ? 'flex' : 'none',
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 99999,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '20px'
-          }}
-          onClick={(e) => {
-            if (e.target.id === 'appraisalModal') setIsModalOpen(false);
-          }}
-        >
-          <div 
-            className="drawer-content" 
-            style={{ 
-              maxWidth: '560px', 
-              width: '100%', 
-              background: '#fff', 
-              borderRadius: '16px', 
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', 
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
-          >
-            <form onSubmit={handleSave} style={{ margin: 0 }}>
-              <div 
-                className="drawer-header" 
-                style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
-                  alignItems: 'center', 
-                  padding: '20px 24px', 
-                  background: 'linear-gradient(135deg, #4F46E5 0%, #3730A3 100%)', 
-                  color: '#fff' 
-                }}
-              >
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <i className="fa-solid fa-chart-line"></i>
-                  Record Performance Appraisal
-                </h3>
-                <button 
-                  type="button" 
-                  className="btn-close" 
-                  onClick={() => setIsModalOpen(false)} 
-                  style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'rgba(255,255,255,0.85)', lineHeight: 1 }}
-                >
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
-              </div>
-
-              <div className="drawer-body" style={{ padding: '24px', maxHeight: '75vh', overflowY: 'auto' }}>
-                <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                    Select Staff / Faculty Member <span style={{ color: '#DC2626' }}>*</span>
-                  </label>
-                  <select 
-                    name="employee_id" 
-                    className="form-control" 
-                    required
-                    value={formData.employee_id}
-                    onChange={(e) => setFormData({ ...formData, employee_id: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                  >
-                    <option value="">-- Choose Employee --</option>
-                    {liveStaff.map(s => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.code}) - {s.dept}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Appraisal Period
-                    </label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      value={formData.appraisal_period}
-                      onChange={(e) => setFormData({ ...formData, appraisal_period: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Recommendation
-                    </label>
-                    <select 
-                      className="form-control"
-                      value={formData.recommendation}
-                      onChange={(e) => setFormData({ ...formData, recommendation: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    >
-                      <option value="Promotion to Higher Grade">Promotion to Higher Grade</option>
-                      <option value="Salary Increment (10%)">Salary Increment (10%)</option>
-                      <option value="Salary Increment (8%)">Salary Increment (8%)</option>
-                      <option value="Performance Bonus">Performance Bonus</option>
-                      <option value="Retain Current Scale">Retain Current Scale</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px', marginBottom: '16px' }}>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Self (0-10)
-                    </label>
-                    <input 
-                      type="number" 
-                      step="0.1" 
-                      max="10" 
-                      min="0" 
-                      className="form-control" 
-                      value={formData.self_rating}
-                      onChange={(e) => setFormData({ ...formData, self_rating: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      HOD (0-10)
-                    </label>
-                    <input 
-                      type="number" 
-                      step="0.1" 
-                      max="10" 
-                      min="0" 
-                      className="form-control" 
-                      value={formData.hod_rating}
-                      onChange={(e) => setFormData({ ...formData, hod_rating: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Final (0-10)
-                    </label>
-                    <input 
-                      type="number" 
-                      step="0.1" 
-                      max="10" 
-                      min="0" 
-                      className="form-control" 
-                      value={formData.final_score}
-                      onChange={(e) => setFormData({ ...formData, final_score: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group" style={{ marginBottom: '14px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                    Key Strengths & Research Highlights
-                  </label>
-                  <textarea 
-                    className="form-control" 
-                    rows="2" 
-                    placeholder="Research publications, student feedback rating, curriculum innovation..."
-                    value={formData.strengths}
-                    onChange={(e) => setFormData({ ...formData, strengths: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                  ></textarea>
-                </div>
-              </div>
-
-              <div 
-                className="drawer-footer" 
-                style={{ 
-                  padding: '16px 24px', 
-                  borderTop: '1px solid var(--border-color, #e2e8f0)', 
-                  display: 'flex', 
-                  justifyContent: 'flex-end', 
-                  gap: '12px',
-                  background: '#f8fafc'
-                }}
-              >
-                <button 
-                  type="button" 
-                  className="btn btn-outline" 
-                  onClick={() => setIsModalOpen(false)}
-                  style={{ padding: '10px 18px', fontWeight: '600', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  Cancel
-                </button>
-                <button 
-                  type="submit" 
-                  className="btn btn-primary"
-                  style={{ padding: '10px 22px', fontWeight: '700', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
-                >
-                  <i className="fa-solid fa-check"></i> Save Appraisal
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-      </section>
-    </>
+      )}
+    </section>
   );
 };
 
