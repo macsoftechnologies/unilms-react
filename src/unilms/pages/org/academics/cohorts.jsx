@@ -22,6 +22,8 @@ const OrgAcademicsCohorts = () => {
   // Form states
   const [programId, setProgramId] = useState('');
   const [academicYearId, setAcademicYearId] = useState('');
+  const [regulationId, setRegulationId] = useState('');
+  const [regulations, setRegulations] = useState([]);
   const [cohortName, setCohortName] = useState('');
   const [semesterName, setSemesterName] = useState('Semester 1');
 
@@ -65,11 +67,12 @@ const OrgAcademicsCohorts = () => {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [cohortsData, progsData, aysData, semsData] = await Promise.all([
+      const [cohortsData, progsData, aysData, semsData, regsData] = await Promise.all([
         academicsService.getCohorts(),
         academicsService.getPrograms(),
         academicsService.getAcademicYears(),
         academicsService.getSemesters(),
+        academicsService.getRegulations().catch(() => []),
       ]);
 
       setCohorts(Array.isArray(cohortsData) ? cohortsData : []);
@@ -81,6 +84,10 @@ const OrgAcademicsCohorts = () => {
       if (Array.isArray(aysData)) {
         setAcademicYears(aysData);
         if (aysData.length > 0 && !academicYearId) setAcademicYearId(aysData[0].id);
+      }
+      if (Array.isArray(regsData)) {
+        setRegulations(regsData);
+        if (regsData.length > 0 && !regulationId) setRegulationId(regsData[0].id);
       }
       if (Array.isArray(semsData)) {
         setSemesters(semsData);
@@ -102,6 +109,7 @@ const OrgAcademicsCohorts = () => {
     setCohortName('');
     if (programs.length > 0) setProgramId(programs[0].id);
     if (academicYears.length > 0) setAcademicYearId(academicYears[0].id);
+    if (regulations.length > 0) setRegulationId(regulations[0].id);
     setIsAddModalOpen(true);
   };
 
@@ -110,6 +118,7 @@ const OrgAcademicsCohorts = () => {
     setCohortName(c.name);
     setProgramId(c.programId || c.program?.id || '');
     setAcademicYearId(c.academicYearId || c.academicYear?.id || '');
+    setRegulationId(c.regulationId || c.regulation?.id || (regulations.length === 1 ? regulations[0].id : ''));
     setSemesterName(c.semesterName || 'Semester 1');
     setIsAddModalOpen(true);
   };
@@ -164,6 +173,7 @@ const OrgAcademicsCohorts = () => {
           name: cohortName.trim(),
           programId,
           academicYearId,
+          regulationId: regulationId || null,
           semesterName,
         });
       } else {
@@ -171,6 +181,7 @@ const OrgAcademicsCohorts = () => {
           name: cohortName.trim(),
           programId: programId || (programs[0] ? programs[0].id : undefined),
           academicYearId: academicYearId || (academicYears[0] ? academicYears[0].id : undefined),
+          regulationId: regulationId || (regulations[0] ? regulations[0].id : undefined),
           semesterName,
         });
       }
@@ -637,6 +648,26 @@ const OrgAcademicsCohorts = () => {
                     {academicYears.length === 0 && (
                       <option value="">No academic years available</option>
                     )}
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Curriculum Regulation
+                  </label>
+                  <select
+                    name="regulation_id"
+                    id="form_regulation_id"
+                    className="form-control"
+                    value={regulationId}
+                    onChange={(e) => setRegulationId(e.target.value)}
+                  >
+                    <option value="">-- Select Regulation --</option>
+                    {regulations.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.code} — {r.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

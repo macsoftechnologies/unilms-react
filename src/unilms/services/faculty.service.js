@@ -105,6 +105,19 @@ export const facultyService = {
     return apiClient.delete(`/faculty/leaves/${id}`);
   },
 
+  // 7B. Student Leave Desk (Class Teacher / HOD)
+  getStudentLeaves: async (params) => {
+    return apiClient.get('/faculty/student-leaves', { params });
+  },
+
+  getStudentLeavesOnDate: async (date) => {
+    return apiClient.get('/faculty/student-leaves/on-date', { params: { date } });
+  },
+
+  decideStudentLeave: async (id, data) => {
+    return apiClient.patch(`/faculty/student-leaves/${id}/decide`, data);
+  },
+
   // 8. Faculty Directory Profiles
   getProfiles: async (params) => {
     return apiClient.get('/faculty/profiles', { params });

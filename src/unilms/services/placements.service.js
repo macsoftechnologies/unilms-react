@@ -1,6 +1,21 @@
 import apiClient from './api';
 
 class PlacementsService {
+  // --- SETTINGS ---
+  async getSettings() {
+    try {
+      const res = await apiClient.get('/placements/settings');
+      return res.data || res;
+    } catch {
+      return { oneOfferRule: true };
+    }
+  }
+
+  async updateSettings(data) {
+    const res = await apiClient.patch('/placements/settings', data);
+    return res.data || res;
+  }
+
   // --- COMPANIES ---
   async getCompanies() {
     try {
@@ -76,6 +91,25 @@ class PlacementsService {
     return res.data || res;
   }
 
+  async respondToOffer(id, decision) {
+    const res = await apiClient.patch(`/placements/applications/${id}/respond`, { decision });
+    return res.data || res;
+  }
+
+  async exportShortlist(driveId) {
+    const res = await apiClient.get(`/placements/drives/${driveId}/export-shortlist`, {
+      responseType: 'blob',
+    });
+    const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.setAttribute('download', `shortlist-${driveId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  }
+
   async deleteApplication(id) {
     const res = await apiClient.delete(`/placements/applications/${id}`);
     return res.data || res;
@@ -130,6 +164,34 @@ class PlacementsService {
 
   async deleteInternship(id) {
     const res = await apiClient.delete(`/placements/internships/${id}`);
+    return res.data || res;
+  }
+
+  async applyForInternship(postingId, note) {
+    const res = await apiClient.post(`/placements/internships/${postingId}/apply`, { note });
+    return res.data || res;
+  }
+
+  async getInternshipWorkspace() {
+    const res = await apiClient.get('/placements/internships/workspace');
+    return res.data || res;
+  }
+
+  async submitInternshipMilestone(milestoneId, { fileId, note }) {
+    const res = await apiClient.post(`/placements/internships/milestones/${milestoneId}/submit`, { fileId, note });
+    return res.data || res;
+  }
+
+  async getSupervisorPortal(token) {
+    const res = await apiClient.get(`/placements/supervisor/portal?token=${encodeURIComponent(token)}`);
+    return res.data || res;
+  }
+
+  async scoreMilestoneAsSupervisor(token, submissionId, { score, feedback }) {
+    const res = await apiClient.patch(
+      `/placements/supervisor/milestones/${submissionId}?token=${encodeURIComponent(token)}`,
+      { score, feedback },
+    );
     return res.data || res;
   }
 }

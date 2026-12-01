@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import { getStoredCompanies, saveStoredCompanies } from './placementsData';
 import placementsService from '../../../services/placements.service';
 
 const OrgPlacementsCompanies = () => {
@@ -212,7 +211,6 @@ const OrgPlacementsCompanies = () => {
         updatedList = [newCompany, ...companies];
       }
       setCompanies(updatedList);
-      saveStoredCompanies(updatedList);
     }
     handleCloseModal();
   };
@@ -235,7 +233,6 @@ const OrgPlacementsCompanies = () => {
       console.error('Failed to delete partner from db:', err);
       const updatedList = companies.filter(c => c.id !== id);
       setCompanies(updatedList);
-      saveStoredCompanies(updatedList);
     }
   };
 

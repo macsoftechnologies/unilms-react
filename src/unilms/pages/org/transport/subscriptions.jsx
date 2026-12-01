@@ -9,6 +9,7 @@ import { getCurrentAcademicYear } from '../../../utils/date';
 const OrgTransportSubscriptions = () => {
   const { currentTenant } = useTenant();
   const [subscriptions, setSubscriptions] = useState([]);
+  const [transportRequests, setTransportRequests] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [halts, setHalts] = useState([]);
   const [students, setStudents] = useState([]);
@@ -47,12 +48,14 @@ const OrgTransportSubscriptions = () => {
     else setIsSyncing(true);
 
     try {
-      const [subsData, routesData, stopsData, studentsData] = await Promise.all([
+      const [subsData, routesData, stopsData, studentsData, reqData] = await Promise.all([
         transportService.getSubscriptions(),
         transportService.getRoutes(),
         transportService.getStops(),
-        studentsService.getStudents()
+        studentsService.getStudents(),
+        transportService.getRequests().catch(() => [])
       ]);
+      setTransportRequests(Array.isArray(reqData) ? reqData : []);
 
       const mappedSubs = (subsData || []).map(s => ({
         id: s.id,
@@ -489,6 +492,72 @@ const OrgTransportSubscriptions = () => {
             </select>
           </div>
         </div>
+
+        {transportRequests.filter(r => r.status === 'Pending').length > 0 && (
+          <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
+            <h4 style={{ margin: '0 0 12px 0', fontSize: '14.5px', fontWeight: '800', color: '#B45309' }}>
+              <i className="fa-solid fa-inbox me-2"></i> Pending Student Transport Requests ({transportRequests.filter(r => r.status === 'Pending').length})
+            </h4>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid #FDE68A', textAlign: 'left' }}>
+                  <th style={{ padding: '8px' }}>Student</th>
+                  <th style={{ padding: '8px' }}>Route &amp; Fee</th>
+                  <th style={{ padding: '8px' }}>Reason / Halt</th>
+                  <th style={{ padding: '8px', textAlign: 'right' }}>Decision</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transportRequests.filter(r => r.status === 'Pending').map((req) => (
+                  <tr key={req.id} style={{ borderBottom: '1px solid #FEF3C7' }}>
+                    <td style={{ padding: '8px' }}>
+                      <strong>{req.student ? `${req.student.firstName} ${req.student.lastName || ''}`.trim() : 'Student'}</strong>
+                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{req.student?.rollNumber}</div>
+                    </td>
+                    <td style={{ padding: '8px' }}>
+                      Route {req.route?.routeNumber}: {req.route?.routeName} (₹{Number(req.route?.annualFee || 0)})
+                    </td>
+                    <td style={{ padding: '8px', color: '#64748B' }}>{req.reason || '—'}</td>
+                    <td style={{ padding: '8px', textAlign: 'right' }}>
+                      <div style={{ display: 'inline-flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await transportService.decideRequest(req.id, { decision: 'Approved' });
+                              await loadData(false);
+                            } catch (err) {
+                              alert(err?.response?.data?.message || err.message || 'Failed to approve.');
+                            }
+                          }}
+                          style={{ padding: '5px 10px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Approve &amp; Issue Pass
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const rejectReason = window.prompt('Enter rejection reason:');
+                            if (!rejectReason || !rejectReason.trim()) return;
+                            try {
+                              await transportService.decideRequest(req.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
+                              await loadData(false);
+                            } catch (err) {
+                              alert(err?.response?.data?.message || err.message || 'Failed to reject.');
+                            }
+                          }}
+                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>

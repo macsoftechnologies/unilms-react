@@ -12,11 +12,7 @@ const ParentFees = () => {
   const [loading, setLoading] = useState(true);
   const [isPolling, setIsPolling] = useState(false);
   const [lastSynced, setLastSynced] = useState(null);
-  const [payingInvoice, setPayingInvoice] = useState(null);
-  const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentMode, setPaymentMode] = useState('UPI');
-  const [isPayModalOpen, setIsPayModalOpen] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
+  // Legacy state kept minimal; online pay removed in favor of institutional accounts-desk payment instructions
   const pollTimerRef = useRef(null);
 
   // Load Parent's Registered Wards
@@ -100,51 +96,9 @@ const ParentFees = () => {
     totalItems: totalPayments
   } = useTablePagination(allPayments, 5);
 
-  // Open Online Payment Flow
-  const handleOpenPay = (inv) => {
-    setPayingInvoice(inv);
-    setPaymentAmount(inv.balanceAmount || inv.totalAmount);
-    setPaymentMode('UPI');
-    setIsPayModalOpen(true);
-  };
-
-  // Submit Online Payment with Confirmation Dialog
-  const handleConfirmPayment = async (e) => {
-    e.preventDefault();
-    if (!payingInvoice || !paymentAmount) return;
-
-    const confirmed = await confirm({
-      title: 'Confirm Institutional Online Fee Payment',
-      message: `Authorize payment of ₹${Number(paymentAmount).toLocaleString('en-IN')} for invoice ${payingInvoice.invoiceNumber}?`,
-      details: [
-        `Invoice: ${payingInvoice.invoiceNumber} (${payingInvoice.title})`,
-        `Payment Mode: ${paymentMode}`,
-        `Amount to Pay: ₹${Number(paymentAmount).toLocaleString('en-IN')}`,
-        `Pending Balance Remaining: ₹${Math.max(0, payingInvoice.balanceAmount - Number(paymentAmount)).toLocaleString('en-IN')}`,
-      ],
-      confirmText: 'Authorize & Pay Now',
-      type: 'primary',
-    });
-
-    if (!confirmed) return;
-
-    try {
-      setPaymentProcessing(true);
-      await parentService.payFee(activeChildId, payingInvoice.id, {
-        amount: Number(paymentAmount),
-        paymentMode,
-        transactionRef: `UPI-APP-${Date.now()}`
-      });
-
-      setIsPayModalOpen(false);
-      setPayingInvoice(null);
-      await fetchFees(false);
-    } catch (err) {
-      console.error('Payment failure:', err);
-      alert(err.message || 'Payment processing failed. Please verify funds.');
-    } finally {
-      setPaymentProcessing(false);
-    }
+  const paymentInstructions = feesData?.paymentInstructions || {
+    message: 'Pay at the accounts office or transfer to the institutional bank account and collect your receipt from the accounts desk.',
+    bankAccounts: [],
   };
 
   return (
@@ -343,26 +297,9 @@ const ParentFees = () => {
                               <i className="fa-solid fa-check me-1"></i> Cleared
                             </span>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenPay(inv)}
-                              style={{
-                                background: '#4F46E5',
-                                color: '#fff',
-                                border: 'none',
-                                borderRadius: '8px',
-                                padding: '6px 14px',
-                                fontSize: '12.5px',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                boxShadow: '0 2px 6px rgba(79, 70, 229, 0.25)'
-                              }}
-                            >
-                              <i className="fa-solid fa-credit-card"></i> Pay Online
-                            </button>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                              <i className="fa-solid fa-building-columns me-1"></i> Pay at Accounts Office
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -443,115 +380,27 @@ const ParentFees = () => {
         )}
       </div>
 
-      {/* Online Pay Modal */}
-      {isPayModalOpen && payingInvoice && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(15, 23, 42, 0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1100,
-          padding: '16px'
-        }}>
-          <div style={{
-            background: '#fff',
-            borderRadius: '16px',
-            width: '100%',
-            maxWidth: '480px',
-            padding: '24px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#1E293B' }}>
-                <i className="fa-solid fa-credit-card text-primary me-2"></i> Institutional Online Fee Pay
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsPayModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
-              >
-                &times;
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmPayment}>
-              <div style={{ marginBottom: '14px', background: '#F8FAFC', padding: '12px 16px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '12px', color: '#64748B' }}>Invoice: <strong>{payingInvoice.invoiceNumber}</strong></div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B', marginTop: '2px' }}>{payingInvoice.title}</div>
-                <div style={{ fontSize: '13px', color: '#D97706', fontWeight: '800', marginTop: '4px' }}>
-                  Current Outstanding Due: ₹{payingInvoice.balanceAmount?.toLocaleString('en-IN')}
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Amount to Pay (₹)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max={payingInvoice.balanceAmount}
-                  value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
-                  required
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '16px', fontWeight: '800' }}
-                />
-              </div>
-
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '8px', textTransform: 'uppercase' }}>
-                  Payment Method
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-                  {['UPI', 'NetBanking', 'Card'].map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setPaymentMode(mode)}
-                      style={{
-                        padding: '10px',
-                        borderRadius: '8px',
-                        border: paymentMode === mode ? '2px solid #4F46E5' : '1px solid #CBD5E1',
-                        background: paymentMode === mode ? '#EEF2FF' : '#fff',
-                        color: paymentMode === mode ? '#4F46E5' : '#475569',
-                        fontWeight: '700',
-                        fontSize: '13px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {mode === 'UPI' && <i className="fa-solid fa-mobile-screen-button me-1"></i>}
-                      {mode === 'NetBanking' && <i className="fa-solid fa-building-columns me-1"></i>}
-                      {mode === 'Card' && <i className="fa-solid fa-credit-card me-1"></i>}
-                      {mode}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsPayModalOpen(false)}
-                  style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: '#475569' }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={paymentProcessing}
-                  style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: '#4F46E5', color: '#fff', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.35)' }}
-                >
-                  {paymentProcessing ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-lock"></i>}
-                  Proceed to Confirm
-                </button>
-              </div>
-            </form>
-          </div>
+      {/* How to Pay Fees */}
+      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderLeft: '4px solid #4F46E5', borderRadius: '14px', padding: '18px 20px', marginTop: '20px' }}>
+        <div style={{ fontWeight: '800', fontSize: '14.5px', color: '#1E293B', marginBottom: '6px' }}>
+          <i className="fa-solid fa-building-columns me-2" style={{ color: '#4F46E5' }}></i>
+          How to Pay Fees
         </div>
-      )}
+        <p style={{ margin: '0 0 10px 0', fontSize: '13px', color: '#64748B' }}>
+          {paymentInstructions.message}
+        </p>
+        {Array.isArray(paymentInstructions.bankAccounts) && paymentInstructions.bankAccounts.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+            {paymentInstructions.bankAccounts.map((b) => (
+              <div key={b.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 14px', fontSize: '12.5px' }}>
+                <div style={{ fontWeight: '800', color: '#1E293B' }}>{b.accountName}</div>
+                <div style={{ color: '#475569' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
+                {b.branch && <div style={{ color: '#64748B', fontSize: '11.5px' }}>{b.branch}</div>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

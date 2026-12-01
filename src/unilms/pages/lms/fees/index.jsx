@@ -63,6 +63,10 @@ const LmsFeesIndex = () => {
     totalBalance: 0,
     status: 'NO_DUES'
   });
+  const [paymentInstructions, setPaymentInstructions] = useState(() => cachedData?.paymentInstructions || {
+    message: 'Pay at the accounts office or transfer to the institutional bank account and collect your receipt from the accounts desk.',
+    bankAccounts: [],
+  });
 
   useEffect(() => {
     const fetchFees = async () => {
@@ -72,6 +76,9 @@ const LmsFeesIndex = () => {
         if (data) {
           if (data.summary) {
             setSummary(data.summary);
+          }
+          if (data.paymentInstructions) {
+            setPaymentInstructions(data.paymentInstructions);
           }
           if (Array.isArray(data.invoices)) {
             setInvoices(formatInvoices(data.invoices));
@@ -227,6 +234,28 @@ const LmsFeesIndex = () => {
               : Number(summary.totalBalance || 0) === 0 ? 'No Dues Certificate Active' : 'Fee Clearance Pending'}
           </div>
         </div>
+      </div>
+
+      {/* How to Pay Instructions */}
+      <div className="card" style={{ marginBottom: '24px', borderLeft: '4px solid var(--primary, #4F46E5)', padding: '16px 20px' }}>
+        <div style={{ fontWeight: '800', fontSize: '14px', color: 'var(--text-main, #0F172A)', marginBottom: '6px' }}>
+          <i className="fa-solid fa-building-columns me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i>
+          How to Pay Fees
+        </div>
+        <p style={{ margin: '0 0 8px 0', fontSize: '13px', color: 'var(--text-muted, #64748B)' }}>
+          {paymentInstructions.message}
+        </p>
+        {Array.isArray(paymentInstructions.bankAccounts) && paymentInstructions.bankAccounts.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
+            {paymentInstructions.bankAccounts.map((b) => (
+              <div key={b.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px' }}>
+                <div style={{ fontWeight: '800', color: '#1E293B' }}>{b.accountName}</div>
+                <div style={{ color: '#475569' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
+                {b.branch && <div style={{ color: '#64748B', fontSize: '11.5px' }}>{b.branch}</div>}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Fee Invoices Breakdown */}

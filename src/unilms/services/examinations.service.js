@@ -97,6 +97,16 @@ class ExaminationsService {
     }
   }
 
+  async getApplications(params = {}) {
+    const res = await apiClient.get('/examinations/applications', { params });
+    return Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+  }
+
+  async decideApplication(id, data) {
+    const res = await apiClient.patch(`/examinations/applications/${id}/decide`, data);
+    return res.data || res;
+  }
+
   async createBacklog(data) {
     const res = await apiClient.post('/examinations/backlogs', data);
     return res.data || res;

@@ -1,7 +1,21 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../../components';
-import lmsStudentService from '../../../services/lmsStudent.service';
+import apiClient from '../../../services/api';
+
+const formatIstDateTime = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) + ' IST';
+};
 
 const LmsAssignmentsIndex = () => {
   const [loading, setLoading] = useState(true);
@@ -9,39 +23,47 @@ const LmsAssignmentsIndex = () => {
   const [search, setSearch] = useState('');
   const [selectedAssessmentModal, setSelectedAssessmentModal] = useState(null);
   const [assignments, setAssignments] = useState([]);
+  const [setupIssue, setSetupIssue] = useState(null);
 
   useEffect(() => {
     const fetchAssignments = async () => {
       setLoading(true);
       try {
-        const res = await lmsStudentService.getAssignments();
-        if (res && Array.isArray(res.assignments)) {
-          const mapped = res.assignments.map((item) => {
-            const isGraded = item.submissionStatus === 'GRADED';
-            const isPending = item.submissionStatus === 'PENDING';
-            const due = item.dueDate ? new Date(item.dueDate) : null;
-            const isOverdue = due ? due < new Date() && isPending : false;
+        const res = await apiClient.get('/students/me/assignments');
+        const payload = res?.data?.data || res?.data || res || {};
+        setSetupIssue(payload.setupIssue || null);
+        const list = Array.isArray(payload.assignments) ? payload.assignments : [];
+        const mapped = list.map((item) => {
+          const sub = item.submission || null;
+          const isGraded = sub?.status === 'GRADED';
+          const isPending = !sub;
+          const due = item.dueAt ? new Date(item.dueAt) : null;
+          const isOverdue = due ? due < new Date() && isPending : false;
+          const subStatus = isGraded ? 'graded' : isPending ? 'pending' : 'submitted';
 
-            return {
-              id: item.id,
-              courseCode: item.courseCode || 'CS111',
-              subject: item.courseName || 'Operating system',
-              title: item.title,
-              type: 'file_upload',
-              typeName: 'Coursework Assignment',
-              maxMarks: `${item.maxScore || 50} Pts`,
-              weightage: `${item.weightage || 20}% Grade`,
-              dueDate: due ? due.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
-              isOverdue,
-              status: isGraded ? 'graded' : isPending ? 'pending' : 'submitted',
-              score: item.score !== null ? `${item.score} / ${item.maxScore}` : 'Pending Evaluation',
-              feedback: item.remarks || (isGraded ? 'Evaluated by faculty. Good work!' : 'Submission received and awaiting grading.'),
-              actionText: isGraded ? 'Review Evaluation' : isPending ? 'Submit Assignment' : 'View Submission',
-              actionLink: '/unilms/lms/assessments/file_submit'
-            };
-          });
-          setAssignments(mapped);
-        }
+          return {
+            id: item.id,
+            courseCode: item.subject?.code || 'SUB',
+            subject: item.subject?.name || 'Subject',
+            title: item.name,
+            description: item.description || '',
+            type: item.submissionType === 'TEXT' ? 'essay' : 'file_upload',
+            typeName: item.submissionType === 'TEXT' ? 'Text / Essay' : item.submissionType === 'FILE' ? 'File Upload' : 'Text or File',
+            maxMarks: `${item.maxMarks || 50} Pts`,
+            weightage: item.allowLateSubmission ? 'Late Allowed' : 'Strict Deadline',
+            dueDate: formatIstDateTime(item.dueAt),
+            isOverdue,
+            isLate: Boolean(sub?.isLate),
+            status: subStatus,
+            score: isGraded && sub?.score !== null ? `${sub.score} / ${item.maxMarks}` : 'Pending Evaluation',
+            feedback: sub?.feedback || (isGraded ? 'Evaluated by faculty.' : isPending ? 'Not submitted yet.' : (sub?.isLate ? 'Submitted late — awaiting grading.' : 'Submitted — awaiting grading.')),
+            actionText: isGraded ? 'View Grade' : isPending ? 'Submit Assignment' : 'View / Update Submission',
+            actionLink: item.submissionType === 'TEXT'
+              ? `/unilms/lms/assessments/essay_editor/${item.id}`
+              : `/unilms/lms/assessments/file_submit/${item.id}`,
+          };
+        });
+        setAssignments(mapped);
       } catch (err) {
         console.warn('Failed to load live student assignments:', err);
       } finally {

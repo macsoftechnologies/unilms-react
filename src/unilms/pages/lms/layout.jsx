@@ -8,7 +8,7 @@ import './lms.css';
 const LmsLayout = () => {
   const { currentTenant, tenant } = useTenant();
   const activeTenant = currentTenant || tenant;
-  const isLmsEnabled = activeTenant ? (activeTenant.lmsEnabled !== false && activeTenant.lms_enabled !== false) : true;
+  const isLmsEnabled = Boolean(activeTenant && (activeTenant.lmsEnabled === true || activeTenant.lms_enabled === true));
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
@@ -160,6 +160,7 @@ const LmsLayout = () => {
     if (path.includes('self_service')) return 'Self Service Desk';
     if (path.includes('certificate_requests')) return 'Certificates Desk';
     if (path.includes('exam_applications')) return 'Exam Registration';
+    if (path.includes('leaves')) return 'Leave Applications';
     if (path.includes('diary')) return 'Academic Diary';
     if (path.includes('hostel')) return 'Hostel Accommodation';
     if (path.includes('transport')) return 'Campus Transport';
@@ -287,6 +288,10 @@ const LmsLayout = () => {
               <Link to="/unilms/lms/portal/exam_applications" className={`sidebar-nav-link ${path.includes('exam_applications') ? 'active' : ''}`}>
                 <i className="fa-solid fa-file-signature nav-icon"></i>
                 <span>Exam Applications</span>
+              </Link>
+              <Link to="/unilms/lms/portal/leaves" className={`sidebar-nav-link ${path.includes('/portal/leaves') ? 'active' : ''}`}>
+                <i className="fa-solid fa-calendar-minus nav-icon"></i>
+                <span>Leave Applications</span>
               </Link>
               <Link to="/unilms/lms/portal/diary" className={`sidebar-nav-link ${path.includes('diary') ? 'active' : ''}`}>
                 <i className="fa-solid fa-book-bookmark nav-icon" style={{ color: "#14B8A6" }}></i>
@@ -494,7 +499,16 @@ const LmsLayout = () => {
                   <div style={{ width: '28px', height: '28px', border: '2.5px solid rgba(99,102,241,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'unilmsSpin 0.75s linear infinite' }} />
                 </div>
               }>
-                <Outlet />
+                {!isLmsEnabled && (path.includes('/lms/learn') || path.includes('/lms/career')) ? (
+                  <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)', textAlign: 'center' }}>
+                    <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
+                    <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
+                      The LMS &amp; Career Suite is not enabled for your institution. Contact your campus administrator to upgrade.
+                    </p>
+                  </div>
+                ) : (
+                  <Outlet />
+                )}
               </React.Suspense>
             </main>
           </div>

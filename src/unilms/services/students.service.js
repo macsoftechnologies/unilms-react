@@ -72,13 +72,24 @@ class StudentsService {
     return res.data || res;
   }
 
-  async getCertificateRequests(studentId) {
-    const res = await apiClient.get('/students/portal/certificate-requests', { params: { studentId } });
+  async getCertificateRequests(paramsOrStudentId) {
+    const params = typeof paramsOrStudentId === 'string' ? { studentId: paramsOrStudentId } : (paramsOrStudentId || {});
+    const res = await apiClient.get('/students/portal/certificate-requests', { params });
     return res.data || res;
   }
 
   async createCertificateRequest(data) {
     const res = await apiClient.post('/students/portal/certificate-requests', data);
+    return res.data || res;
+  }
+
+  async cancelCertificateRequest(id) {
+    const res = await apiClient.patch(`/students/portal/certificate-requests/${id}/cancel`);
+    return res.data || res;
+  }
+
+  async decideCertificateRequest(id, data) {
+    const res = await apiClient.patch(`/students/portal/certificate-requests/${id}/decide`, data);
     return res.data || res;
   }
 
@@ -124,6 +135,31 @@ class StudentsService {
 
   async createExamRegistration(data) {
     const res = await apiClient.post('/students/portal/exam-registrations', data);
+    return res.data || res;
+  }
+
+  async cancelExamRegistration(id) {
+    const res = await apiClient.patch(`/students/portal/exam-registrations/${id}/cancel`);
+    return res.data || res;
+  }
+
+  async getMyLeaves() {
+    const res = await apiClient.get('/students/me/leaves');
+    return res.data || res;
+  }
+
+  async createMyLeave(data) {
+    const res = await apiClient.post('/students/me/leaves', data);
+    return res.data || res;
+  }
+
+  async cancelMyLeave(id) {
+    const res = await apiClient.patch(`/students/me/leaves/${id}/cancel`);
+    return res.data || res;
+  }
+
+  async getMyTeachers() {
+    const res = await apiClient.get('/students/me/teachers');
     return res.data || res;
   }
 }

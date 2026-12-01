@@ -143,19 +143,6 @@ const LmsCareerIndex = () => {
           <div className="module-cta">Launch Builder <i className="fa-solid fa-arrow-right"></i></div>
         </Link>
 
-        {/* Module 2: Mock Interview */}
-        <Link to="/unilms/lms/career/mock_interview" className="career-module-card">
-          <div className="module-icon-circle m2"><i className="fa-solid fa-microphone-lines"></i></div>
-          <div className="module-title">AI Mock Interview Simulator</div>
-          <div className="module-desc">Practice technical & HR interviews with AI-powered feedback, scoring, and company-specific question banks.</div>
-          <div className="module-tags">
-            <span className="module-tag">Technical</span>
-            <span className="module-tag">HR Round</span>
-            <span className="module-tag">AI Feedback</span>
-          </div>
-          <div className="module-cta">Start Practice <i className="fa-solid fa-arrow-right"></i></div>
-        </Link>
-
         {/* Module 3: Portfolio */}
         <Link to="/unilms/lms/career/portfolio" className="career-module-card">
           <div className="module-icon-circle m5"><i className="fa-solid fa-globe"></i></div>

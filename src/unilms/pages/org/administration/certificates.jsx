@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import studentsService from '../../../services/students.service';
+import filesService from '../../../services/files.service';
 
 const OrgAdministrationCertificates = () => {
   const [certificates, setCertificates] = useState([]);
@@ -17,13 +18,18 @@ const OrgAdministrationCertificates = () => {
     try {
       const data = await studentsService.getCertificateRequests();
       const list = Array.isArray(data) ? data : (data?.data || []);
-      setCertificates(list.map((c, i) => ({
+      setCertificates(list.map((c) => ({
         id: c.id,
         certificate_name: c.certificateType || 'Bonafide Student Certificate',
-        code: `CRT-0${(i + 1)}`,
-        created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
-        issued_count: 1,
-        template: `<p>This is to certify that student is awarded ${c.certificateType}...</p>`
+        student_name: c.student ? `${c.student.firstName || ''} ${c.student.lastName || ''}`.trim() : 'Student',
+        roll_number: c.student?.rollNumber || 'N/A',
+        code: c.certificateNumber || 'PENDING',
+        created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : '',
+        issued_count: c.status === 'Approved' ? 1 : 0,
+        status: c.status || 'Pending',
+        reason: c.reason || '',
+        fileId: c.fileId || null,
+        rejectReason: c.rejectReason || '',
       })));
     } catch (err) {
       console.warn('Failed to load certificates:', err);
@@ -224,6 +230,7 @@ const OrgAdministrationCertificates = () => {
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{c.certificate_name}</strong>
+                      <div style={{ fontSize: '12px', color: '#64748B' }}>{c.student_name} ({c.roll_number})</div>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       <span style={{ background: 'rgba(99, 102, 241, 0.08)', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
@@ -234,27 +241,65 @@ const OrgAdministrationCertificates = () => {
                       {c.created_at}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px' }}>
-                      <strong style={{ color: '#059669' }}>{c.issued_count}</strong> students
+                      <span style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        background: c.status === 'Approved' ? '#DCFCE7' : c.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7',
+                        color: c.status === 'Approved' ? '#16A34A' : c.status === 'Rejected' ? '#DC2626' : '#D97706',
+                      }}>
+                        {c.status}
+                      </span>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                       <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px' }}>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => handleOpenEdit(c)}
-                          style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer' }}
-                        >
-                          <i className="fa-solid fa-pen me-1"></i> Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-icon text-danger"
-                          onClick={() => handleDelete(c.id)}
-                          style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', fontSize: '13px' }}
-                          title="Delete"
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
+                        {c.status === 'Pending' && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={async () => {
+                                try {
+                                  await studentsService.decideCertificateRequest(c.id, { decision: 'Approved' });
+                                  await fetchCertificates();
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to issue certificate.');
+                                }
+                              }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#16A34A', borderColor: '#BBF7D0', fontWeight: 700 }}
+                            >
+                              Issue PDF
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={async () => {
+                                const rejectReason = window.prompt('Enter rejection reason:');
+                                if (!rejectReason || !rejectReason.trim()) return;
+                                try {
+                                  await studentsService.decideCertificateRequest(c.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
+                                  await fetchCertificates();
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to reject request.');
+                                }
+                              }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#DC2626', borderColor: '#FECACA', fontWeight: 700 }}
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                        {c.status === 'Approved' && c.fileId && (
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => filesService.downloadFile(c.fileId, `${c.code || 'certificate'}.pdf`)}
+                            style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#4F46E5' }}
+                          >
+                            <i className="fa-solid fa-file-pdf me-1"></i> PDF
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

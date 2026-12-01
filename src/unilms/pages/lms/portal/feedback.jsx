@@ -32,26 +32,26 @@ const LmsPortalFeedback = () => {
 
   const loadDropdowns = async () => {
     try {
-      const [subs, stf] = await Promise.all([
-        academicsService.getSubjects ? academicsService.getSubjects() : Promise.resolve([]),
-        staffService.getStaff ? staffService.getStaff() : Promise.resolve([])
-      ]);
-      let sArr = Array.isArray(subs) ? [...subs] : [];
-      let fArr = Array.isArray(stf) ? [...stf] : [];
-
-      if (!sArr.some(s => s.code === 'CS111' || s.name?.toLowerCase().includes('operating'))) {
-        sArr.unshift({ id: 'CS111', code: 'CS111', name: 'Operating system' });
+      const res = await studentsService.getMyTeachers();
+      const teachers = Array.isArray(res?.teachers) ? res.teachers : [];
+      const subMap = new Map();
+      const facMap = new Map();
+      for (const t of teachers) {
+        if (t.subjectId && !subMap.has(t.subjectId)) {
+          subMap.set(t.subjectId, { id: t.subjectId, code: t.subjectCode, name: t.subjectName });
+        }
+        if (t.staffId && !facMap.has(t.staffId)) {
+          facMap.set(t.staffId, { id: t.staffId, name: t.facultyName, designation: t.designation });
+        }
       }
-      if (!fArr.some(f => (f.name || f.firstName || '').toLowerCase().includes('vikram'))) {
-        fArr.unshift({ id: 'fac-vikram', name: 'Dr. Vikram Sengupta', designation: 'Associate Professor' });
-      }
-
+      const sArr = Array.from(subMap.values());
+      const fArr = Array.from(facMap.values());
       setSubjectList(sArr);
       setFacultyList(fArr);
       if (sArr.length > 0) setSubjectId(sArr[0].id);
       if (fArr.length > 0) setFacultyId(fArr[0].id);
     } catch (e) {
-      console.error('Failed to load subjects or faculty:', e);
+      console.error('Failed to load assigned teachers:', e);
       setSubjectList([]);
       setFacultyList([]);
     }
@@ -264,7 +264,7 @@ const LmsPortalFeedback = () => {
                   <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
                 ))}
                 {subjectList.length === 0 && (
-                  <option value="">CS111 - Operating system</option>
+                  <option value="">No subjects assigned</option>
                 )}
               </select>
             </div>
@@ -276,7 +276,7 @@ const LmsPortalFeedback = () => {
                   <option key={f.id} value={f.id}>{f.firstName || f.name} {f.lastName || ''} ({f.designation || 'Faculty'})</option>
                 ))}
                 {facultyList.length === 0 && (
-                  <option value="">Dr. Vikram Sengupta (Associate Professor)</option>
+                  <option value="">No faculty assigned</option>
                 )}
               </select>
             </div>

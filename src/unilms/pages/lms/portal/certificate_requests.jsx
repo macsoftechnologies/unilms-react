@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { useTenant } from '../../../context/TenantContext';
 import { studentsService } from '../../../services/students.service';
+import filesService from '../../../services/files.service';
 
 const LmsPortalCertificateRequests = () => {
   const { currentTenant } = useTenant();
@@ -89,7 +90,24 @@ const LmsPortalCertificateRequests = () => {
       setReason('');
       await loadRequests();
     } catch (err) {
-      alert('Failed to submit certificate request: ' + err.message);
+      alert('Failed to submit certificate request: ' + (err?.response?.data?.message || err.message));
+    }
+  };
+
+  const handleCancel = async (req) => {
+    const ok = await confirm({
+      title: 'Cancel Certificate Request',
+      message: `Cancel your pending request for "${req.certificateType}"?`,
+      confirmText: 'Yes, Cancel Request',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await studentsService.cancelCertificateRequest(req.id);
+      showToast('Certificate request cancelled.');
+      await loadRequests();
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to cancel request.');
     }
   };
 
@@ -244,17 +262,38 @@ const LmsPortalCertificateRequests = () => {
                       </td>
                       <td style={{ padding: "12px", textAlign: "right" }}>
                         {req.status === "Issued" || req.status === "Approved" ? (
+                          <div style={{ display: "inline-flex", gap: "6px" }}>
+                            {req.fileId && (
+                              <button
+                                type="button"
+                                onClick={() => filesService.downloadFile(req.fileId, `${req.certificateNumber || 'certificate'}.pdf`)}
+                                className="btn btn-sm btn-primary"
+                                style={{ fontSize: "11px", padding: "4px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                              >
+                                <i className="fa-solid fa-file-pdf"></i> Download PDF
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setPreviewCert(req)}
+                              className="btn btn-sm btn-outline"
+                              style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                            >
+                              <i className="fa-solid fa-eye"></i> Preview
+                            </button>
+                          </div>
+                        ) : req.status === "Pending" ? (
                           <button
                             type="button"
-                            onClick={() => setPreviewCert(req)}
+                            onClick={() => handleCancel(req)}
                             className="btn btn-sm btn-outline"
-                            style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                            style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", color: "#DC2626", borderColor: "#FCA5A5", fontWeight: "700" }}
                           >
-                            <i className="fa-solid fa-file-arrow-down"></i> View &amp; Print
+                            Cancel
                           </button>
                         ) : (
-                          <span style={{ fontSize: "11px", color: "var(--text-muted)", fontStyle: "italic" }}>
-                            In Review
+                          <span style={{ fontSize: "11px", color: req.status === "Rejected" ? "#DC2626" : "var(--text-muted)", fontStyle: "italic" }}>
+                            {req.rejectReason || req.status}
                           </span>
                         )}
                       </td>

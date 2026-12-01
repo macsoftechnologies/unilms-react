@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
+import filesService from '../../services/files.service';
 
 const FacultyMaterials = ({ defaultView = 'list' }) => {
   const [searchParams] = useSearchParams();
@@ -16,6 +17,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   const [programs, setPrograms] = useState([]);
   const [cohorts, setCohorts] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [allocations, setAllocations] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,16 +34,20 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
 
   const emptyFormState = {
     dept_id: '',
     program_id: '',
     cohort_id: '',
+    section_id: '',
     subject_id: '',
     title: '',
     description: '',
     type: 'file',
     url: '',
+    file_id: '',
     file_name: '',
     is_active: true
   };
@@ -80,6 +86,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
       let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
       const mList = matRes.status === 'fulfilled' && Array.isArray(matRes.value) ? matRes.value : [];
       const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+      setAllocations(allocList);
 
       // Scoping based on Persona and Allocations
       if (activePersona === 'hod') {
@@ -148,10 +155,13 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
           program_id: prog.id || '',
           program_name: prog.name || 'B.Tech CSE',
           cohort_id: m.cohortId || coh.id || '',
-          cohort_name: coh.name || 'General Degree Batch',
+          section_id: m.sectionId || '',
+          section_name: m.section?.name || '',
+          cohort_name: m.section?.name ? `${coh.name || ''} • ${m.section.name}` : (coh.name || 'General Degree Batch'),
           type: m.type === 'file' ? 'PDF Document' : (m.type === 'youtube' ? 'YouTube Video' : 'External Link'),
           raw_type: m.type || 'file',
-          file_name: m.fileName || 'Material.pdf',
+          file_id: m.fileId || m.file?.id || '',
+          file_name: m.file?.originalName || m.fileName || '',
           url: m.fileUrl || '',
           uploaded_by: m.uploadedBy || 'Course Faculty User',
           is_active: m.status === 'active',
@@ -299,36 +309,40 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
     });
     if (!confirmed) return;
 
-    if (editingMaterial) {
-      const updatedFields = {
-        title: formData.title.trim(),
-        description: formData.description.trim(),
-        subject_id: sub.id,
-        subject_code: sub.code,
-        subject_name: sub.name,
-        department_id: dept.id,
-        department_name: dept.name,
-        program_id: prog.id,
-        program_name: prog.name,
-        cohort_id: coh.id,
-        cohort_name: coh.name,
-        type: typeLabel,
-        raw_type: formData.type,
-        file_name: formData.file_name || editingMaterial.file_name || 'Document.pdf',
-        url: formData.url,
-        is_active: formData.is_active,
-        status: formData.is_active ? 'Visible' : 'Hidden'
-      };
+    if (formData.type === 'file' && !selectedFile && !formData.file_id && !formData.url) {
+      alert('Please choose a file to upload (PDF, DOCX, PPTX, XLSX, JPG, PNG, ZIP).');
+      return;
+    }
 
+    let uploadedFileId = formData.file_id || null;
+    let uploadedFileName = formData.file_name || null;
+
+    if (formData.type === 'file' && selectedFile) {
+      try {
+        setUploadingFile(true);
+        const uploaded = await filesService.uploadFile(selectedFile, 'material');
+        uploadedFileId = uploaded.id;
+        uploadedFileName = uploaded.originalName;
+      } catch (err) {
+        alert('File upload failed: ' + (err.response?.data?.message || err.message));
+        return;
+      } finally {
+        setUploadingFile(false);
+      }
+    }
+
+    if (editingMaterial) {
       try {
         await academicsService.updateStudyMaterial(editingMaterial.id, {
           subjectId: sub.id,
           cohortId: coh.id || null,
+          sectionId: formData.section_id || null,
           title: formData.title.trim(),
           description: formData.description.trim(),
           type: formData.type,
-          fileUrl: formData.url || (formData.type === 'file' ? `https://storage.unilms.edu/${formData.file_name || 'document.pdf'}` : ''),
-          fileName: formData.file_name || (formData.type === 'file' ? 'Course_Notes.pdf' : 'Resource_Link'),
+          ...(formData.type === 'file'
+            ? { fileId: uploadedFileId, fileName: uploadedFileName, fileUrl: null }
+            : { fileId: null, fileUrl: formData.url, fileName: formData.file_name || 'Resource_Link' }),
           status: formData.is_active ? 'active' : 'hidden',
         });
         showToast(`Study material "${formData.title}" updated successfully!`);
@@ -339,15 +353,23 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
       await loadData();
     } else {
       try {
+        const matchedAlloc = allocations.find(
+          (a) =>
+            a.subjectId === sub.id &&
+            (!formData.section_id || a.sectionId === formData.section_id) &&
+            (!coh.id || a.cohortId === coh.id),
+        );
         await academicsService.createStudyMaterial({
+          allocationId: matchedAlloc?.id,
           subjectId: sub.id,
-          cohortId: coh.id || null,
+          cohortId: matchedAlloc?.cohortId || coh.id || null,
+          sectionId: matchedAlloc?.sectionId || formData.section_id || null,
           title: formData.title.trim(),
           description: formData.description.trim(),
           type: formData.type,
-          fileUrl: formData.url || (formData.type === 'file' ? `https://storage.unilms.edu/${formData.file_name || 'document.pdf'}` : ''),
-          fileName: formData.file_name || (formData.type === 'file' ? 'Course_Notes.pdf' : 'Resource_Link'),
-          uploadedBy: 'Course Faculty User',
+          ...(formData.type === 'file'
+            ? { fileId: uploadedFileId, fileName: uploadedFileName }
+            : { fileUrl: formData.url, fileName: formData.file_name || 'Resource_Link' }),
           status: formData.is_active ? 'active' : 'hidden',
         });
         showToast(`Study material "${formData.title}" uploaded to learning repository!`);
@@ -360,6 +382,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
     setViewMode('list');
     setEditingMaterial(null);
+    setSelectedFile(null);
     setFormData(emptyFormState);
   };
 
@@ -496,7 +519,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   </label>
                   <select
                     value={formData.cohort_id}
-                    onChange={(e) => setFormData({ ...formData, cohort_id: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, cohort_id: e.target.value, section_id: '' })}
                     className="form-control"
                     style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
                     required
@@ -504,6 +527,23 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                     <option value="">-- Select Cohort --</option>
                     {cohorts.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    Section (Optional)
+                  </label>
+                  <select
+                    value={formData.section_id}
+                    onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
+                    className="form-control"
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                  >
+                    <option value="">All Sections in Batch</option>
+                    {(cohorts.find(c => c.id === formData.cohort_id)?.sections || []).map(sec => (
+                      <option key={sec.id} value={sec.id}>{sec.name}</option>
                     ))}
                   </select>
                 </div>
@@ -598,20 +638,26 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               {formData.type === 'file' ? (
                 <div className="form-group" style={{ marginBottom: '22px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                    Upload File Attachment (Max 25MB)
+                    Upload File Attachment (Max 20MB — PDF, DOCX, PPTX, XLSX, JPG, PNG, ZIP)
                   </label>
                   <input
                     type="file"
-                    accept=".pdf,.doc,.docx,.ppt,.pptx,.zip"
+                    accept=".pdf,.docx,.pptx,.xlsx,.jpg,.jpeg,.png,.zip"
                     onChange={(e) => {
                       const file = e.target.files[0];
                       if (file) {
+                        setSelectedFile(file);
                         setFormData({ ...formData, file_name: file.name });
                       }
                     }}
                     className="form-control"
                     style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff' }}
                   />
+                  {uploadingFile && (
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: '#4F46E5', fontWeight: '600' }}>
+                      Uploading file...
+                    </div>
+                  )}
                   {formData.file_name && (
                     <div style={{ marginTop: '6px', fontSize: '12px', color: '#059669', fontWeight: '600' }}>
                       <i className="fa-solid fa-check"></i> Selected file: {formData.file_name}
@@ -1002,6 +1048,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                         <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
                           <i className="fa-solid fa-clock"></i> {m.created_at || 'Recently added'}
                         </div>
+                        {m.raw_type === 'file' && !m.file_id && !m.url && (
+                          <div style={{ fontSize: '11.5px', color: '#DC2626', fontWeight: '700', marginTop: '4px' }}>
+                            <i className="fa-solid fa-triangle-exclamation me-1"></i> File missing — re-upload
+                          </div>
+                        )}
                       </td>
 
                       <td style={{ padding: '14px 16px' }}>

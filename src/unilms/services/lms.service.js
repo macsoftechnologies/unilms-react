@@ -44,16 +44,23 @@ export const lmsService = {
     return apiClient.post(`/lms/modules/${moduleId}/lessons`, data);
   },
 
-  enrollCourse: async (courseId, studentId) => {
-    return apiClient.post(`/lms/courses/${courseId}/enroll`, { studentId });
+  enrollCourse: async (courseId) => {
+    return apiClient.post(`/lms/courses/${courseId}/enroll`, {});
   },
 
-  getMyCourses: async (studentId) => {
-    return apiClient.get('/lms/my-courses', { params: { studentId } });
+  getMyCourses: async () => {
+    return apiClient.get('/lms/my-courses');
   },
 
-  updateProgress: async (courseId, studentId, progressPct) => {
-    return apiClient.patch(`/lms/courses/${courseId}/progress`, { studentId, progressPct });
+  recordLessonProgress: async (lessonId, deltaSeconds, positionSeconds = 0) => {
+    return apiClient.post(`/lms/lessons/${lessonId}/progress`, {
+      deltaSeconds,
+      positionSeconds,
+    });
+  },
+
+  licenseCourse: async (courseId, tenantId) => {
+    return apiClient.post(`/lms/courses/${courseId}/license`, { tenantId });
   },
 };
 

@@ -30,7 +30,6 @@ const LmsAssignmentsView = lazy(() => import('./pages/lms/assignments/view.jsx')
 const LmsAttendanceIndex = lazy(() => import('./pages/lms/attendance/index.jsx'));
 const LmsCareerIndex = lazy(() => import('./pages/lms/career/index.jsx'));
 const LmsCareerLayout = lazy(() => import('./pages/lms/career/layout.jsx'));
-const LmsCareerMockInterview = lazy(() => import('./pages/lms/career/mock_interview.jsx'));
 const LmsCareerPortfolio = lazy(() => import('./pages/lms/career/portfolio.jsx'));
 const LmsCareerResume = lazy(() => import('./pages/lms/career/resume.jsx'));
 const LmsDashboard = lazy(() => import('./pages/lms/dashboard.jsx'));
@@ -52,6 +51,7 @@ const LmsPortalExamApplications = lazy(() => import('./pages/lms/portal/exam_app
 const LmsPortalFeedback = lazy(() => import('./pages/lms/portal/feedback.jsx'));
 const LmsPortalGradeCard = lazy(() => import('./pages/lms/portal/grade_card.jsx'));
 const LmsPortalHostel = lazy(() => import('./pages/lms/portal/hostel.jsx'));
+const LmsPortalLeaves = lazy(() => import('./pages/lms/portal/leaves.jsx'));
 const LmsPortalSelfService = lazy(() => import('./pages/lms/portal/self_service.jsx'));
 const LmsPortalTransport = lazy(() => import('./pages/lms/portal/transport.jsx'));
 const LmsQuizzesExam = lazy(() => import('./pages/lms/quizzes/exam.jsx'));
@@ -380,13 +380,14 @@ const AppRoutes = () => {
           <Route element={<LmsCareerLayout />}>
             <Route path="/unilms/lms/learn" element={<LmsLearnIndex />} />
             <Route path="/unilms/lms/career" element={<LmsCareerIndex />} />
-            <Route path="/unilms/lms/career/mock_interview" element={<LmsCareerMockInterview />} />
             <Route path="/unilms/lms/career/portfolio" element={<LmsCareerPortfolio />} />
             <Route path="/unilms/lms/career/resume" element={<LmsCareerResume />} />
           </Route>
           <Route element={<LmsLayout />}>
             <Route path="/unilms/lms/assessments/cbt_player" element={<LmsAssessmentsCbtPlayer />} />
+            <Route path="/unilms/lms/assessments/essay_editor/:id" element={<LmsAssessmentsEssayEditor />} />
             <Route path="/unilms/lms/assessments/essay_editor" element={<LmsAssessmentsEssayEditor />} />
+            <Route path="/unilms/lms/assessments/file_submit/:id" element={<LmsAssessmentsFileSubmit />} />
             <Route path="/unilms/lms/assessments/file_submit" element={<LmsAssessmentsFileSubmit />} />
             <Route path="/unilms/lms/assessments" element={<LmsAssessmentsIndex />} />
             <Route path="/unilms/lms/assessments/video_player" element={<LmsAssessmentsVideoPlayer />} />
@@ -409,6 +410,7 @@ const AppRoutes = () => {
             <Route path="/unilms/lms/portal/feedback" element={<LmsPortalFeedback />} />
             <Route path="/unilms/lms/portal/grade_card" element={<LmsPortalGradeCard />} />
             <Route path="/unilms/lms/portal/hostel" element={<LmsPortalHostel />} />
+            <Route path="/unilms/lms/portal/leaves" element={<LmsPortalLeaves />} />
             <Route path="/unilms/lms/portal/self_service" element={<LmsPortalSelfService />} />
             <Route path="/unilms/lms/portal/transport" element={<LmsPortalTransport />} />
             <Route path="/unilms/lms/quizzes/exam" element={<LmsQuizzesExam />} />

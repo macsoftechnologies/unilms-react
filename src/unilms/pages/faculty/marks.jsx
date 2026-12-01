@@ -7,6 +7,7 @@ import { studentsService } from '../../services/students.service';
 
 const FacultyMarks = () => {
   const [searchParams] = useSearchParams();
+  const [allocations, setAllocations] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(searchParams.get('subject_id') || '');
   const [assessments, setAssessments] = useState([]);
@@ -47,6 +48,7 @@ const FacultyMarks = () => {
 
       let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
       const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+      setAllocations(allocList);
 
       if (activePersona === 'hod') {
         const hodDeptId = storedPrivs?.departmentId;
@@ -196,20 +198,22 @@ const FacultyMarks = () => {
     }
 
     try {
+      const matchedAlloc = allocations.find((a) => a.subjectId === selectedSubject);
       const created = await facultyService.createAssessment({
+        allocationId: matchedAlloc?.id,
         subjectId: selectedSubject,
         name: newAssessForm.name,
         examType: newAssessForm.examType,
         maxMarks: Number(newAssessForm.maxMarks),
         weightage: Number(newAssessForm.weightage),
-        cohortName: newAssessForm.cohortName,
+        cohortName: matchedAlloc?.cohortName || newAssessForm.cohortName,
       });
 
       setIsCreateModalOpen(false);
       showToast(`Created assessment "${created.name}" successfully!`);
       loadAssessments(selectedSubject);
     } catch (err) {
-      alert(err.message || 'Failed to create assessment.');
+      alert(err.response?.data?.message || err.message || 'Failed to create assessment.');
     }
   };
 

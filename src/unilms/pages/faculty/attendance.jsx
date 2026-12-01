@@ -134,7 +134,7 @@ const FacultyAttendance = () => {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleCreateSession = (e) => {
+  const handleCreateSession = async (e) => {
     e.preventDefault();
     const selSub = subjects.find((s) => s.id === subjectId) || subjects[0];
     if (!selSub) {
@@ -155,10 +155,17 @@ const FacultyAttendance = () => {
       status: 'In Progress',
     };
 
+    let onLeaveSet = new Set();
+    try {
+      const leaveRes = await facultyService.getStudentLeavesOnDate(sessionDate);
+      const leaveRows = Array.isArray(leaveRes) ? leaveRes : (leaveRes?.data || []);
+      onLeaveSet = new Set(leaveRows.map((r) => r.studentId));
+    } catch {}
+
     setCurrentStudents(
       students.map((st) => ({
         ...st,
-        status: 'Present',
+        status: onLeaveSet.has(st.id) ? 'On leave' : 'Present',
       }))
     );
     setActiveSessionForRoll(newSession);
@@ -173,7 +180,7 @@ const FacultyAttendance = () => {
             id: a.student?.id || a.studentId,
             roll: a.student?.rollNumber || 'N/A',
             name: a.student ? `${a.student.firstName} ${a.student.lastName || ''}`.trim() : 'Student',
-            status: a.status === 'PRESENT' ? 'Present' : a.status === 'LATE' ? 'Late' : 'Absent',
+            status: a.status === 'PRESENT' ? 'Present' : a.status === 'LATE' ? 'Late' : a.status === 'ON_LEAVE' ? 'On leave' : 'Absent',
           }))
         );
       } else {

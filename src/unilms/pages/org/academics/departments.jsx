@@ -1,23 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import staffService from '../../../services/staff.service';
 
 const OrgAcademicsDepartments = () => {
   // Enterprise Confirmation Dialog Hook
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [departments, setDepartments] = useState([]);
+  const [staffList, setStaffList] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [headStaffId, setHeadStaffId] = useState('');
   const [loading, setLoading] = useState(true);
 
   const loadDepartments = async () => {
     setLoading(true);
     try {
-      const data = await academicsService.getDepartments();
+      const [data, staff] = await Promise.all([
+        academicsService.getDepartments(),
+        staffService.getStaff().catch(() => []),
+      ]);
       setDepartments(Array.isArray(data) ? data : []);
+      setStaffList(Array.isArray(staff) ? staff : (staff?.data || []));
     } catch (e) {
       console.warn('Backend fetch failed for departments:', e.message);
       setDepartments([]);
@@ -43,6 +50,7 @@ const OrgAcademicsDepartments = () => {
     setEditingId(null);
     setCode('');
     setName('');
+    setHeadStaffId('');
     setIsModalOpen(true);
   };
 
@@ -50,6 +58,7 @@ const OrgAcademicsDepartments = () => {
     setEditingId(dept.id);
     setCode(dept.code);
     setName(dept.name);
+    setHeadStaffId(dept.headStaffId || '');
     setIsModalOpen(true);
   };
 
@@ -58,6 +67,7 @@ const OrgAcademicsDepartments = () => {
     setEditingId(null);
     setCode('');
     setName('');
+    setHeadStaffId('');
   };
 
   const handleSubmit = async (e) => {
@@ -79,10 +89,15 @@ const OrgAcademicsDepartments = () => {
     if (!confirmed) return;
 
     try {
+      const payload = {
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        headStaffId: headStaffId || null,
+      };
       if (editingId) {
-        await academicsService.updateDepartment(editingId, { code: code.trim().toUpperCase(), name: name.trim() });
+        await academicsService.updateDepartment(editingId, payload);
       } else {
-        await academicsService.createDepartment({ code: code.trim().toUpperCase(), name: name.trim() });
+        await academicsService.createDepartment(payload);
       }
       await loadDepartments();
       closeModal();
@@ -193,12 +208,13 @@ const OrgAcademicsDepartments = () => {
               <tr>
                 <th style={{ width: '120px' }}>Code</th>
                 <th>Department Name</th>
+                <th>Head of Department</th>
                 <th style={{ width: '120px', textAlign: 'center' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={3} rows={pageSize || 5} />
+                <TableSkeletonLoader columns={4} rows={pageSize || 5} />
               ) : paginatedDepartments.length > 0 ? (
                 paginatedDepartments.map((dept) => (
                   <tr key={dept.id}>
@@ -207,6 +223,9 @@ const OrgAcademicsDepartments = () => {
                     </td>
                     <td>
                       <strong>{dept.name}</strong>
+                    </td>
+                    <td>
+                      {dept.headOfDepartment || <span style={{ color: 'var(--text-muted)' }}>Not set</span>}
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px' }}>
@@ -293,6 +312,26 @@ const OrgAcademicsDepartments = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
+              </div>
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>Head of Department</label>
+                <select
+                  name="headStaffId"
+                  id="form_head_staff_id"
+                  className="form-control"
+                  value={headStaffId}
+                  onChange={(e) => setHeadStaffId(e.target.value)}
+                >
+                  <option value="">Not set</option>
+                  {(editingId && staffList.some((s) => s.departmentId === editingId)
+                    ? staffList.filter((s) => s.departmentId === editingId)
+                    : staffList
+                  ).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {`${s.firstName || ''} ${s.lastName || ''}`.trim() || s.name} ({s.employeeCode || s.email || 'Staff'})
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="drawer-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

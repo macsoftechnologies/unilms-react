@@ -59,11 +59,11 @@ const FacultySubjects = () => {
           name: a.subject?.name || 'Course Name',
           short_name: a.subject?.shortName || a.subject?.code || '',
           cohort_name: a.cohortName || 'General Cohort',
-          enrolled_count: 60,
+          enrolled_count: Number(a.enrolledCount ?? a.section?._count?.students ?? 0),
           type: a.subject?.type || 'Theory',
           credits: Number(a.subject?.credits) || 3.0,
           sessions: a.subject?.sessions || 45,
-          syllabus_delivered: 75,
+          syllabus_delivered: Number(a.syllabusDelivered ?? 0),
         }))
       );
 

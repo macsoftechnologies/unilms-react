@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { studentsService } from '../../../services/students.service';
+import examinationsService from '../../../services/examinations.service';
 
 const LmsPortalExamApplications = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
@@ -20,9 +21,27 @@ const LmsPortalExamApplications = () => {
   const loadApplications = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const res = await studentsService.getExamRegistrations();
-      const list = res?.data || res || [];
-      setApplications(Array.isArray(list) ? list : []);
+      const [regRes, examsRes] = await Promise.all([
+        studentsService.getExamRegistrations(),
+        examinationsService.getExams(),
+      ]);
+      const list = Array.isArray(regRes) ? regRes : (regRes?.data || []);
+      setApplications(list);
+
+      const examList = Array.isArray(examsRes) ? examsRes : (examsRes?.data || []);
+      const appliedExamIds = new Set(list.filter((r) => r.status !== 'Cancelled' && r.status !== 'Rejected').map((r) => r.examId).filter(Boolean));
+      const appliedNames = new Set(list.filter((r) => r.status !== 'Cancelled' && r.status !== 'Rejected').map((r) => r.examName));
+      setAvailableExams(
+        examList
+          .filter((ex) => !appliedExamIds.has(ex.id) && !appliedNames.has(ex.title))
+          .map((ex) => ({
+            id: ex.id,
+            name: ex.title,
+            type: `${ex.examType || 'REGULAR'} • Sem ${ex.semester || 1} (${ex.academicYear || '2026-2027'})`,
+            fee: Number(ex.examFee || 0) > 0 ? `₹${ex.examFee}` : 'Free',
+            examFee: Number(ex.examFee || 0),
+          }))
+      );
     } catch (err) {
       console.warn('Failed to load exam registrations from PostgreSQL:', err);
     } finally {
@@ -72,16 +91,31 @@ const LmsPortalExamApplications = () => {
 
     try {
       await studentsService.createExamRegistration({
+        examId: exam.id,
         examName: exam.name,
         examType: exam.type,
-        feeStatus: `Paid (${exam.fee})`,
-        status: 'Registered & Hall Ticket Issued'
       });
-      setAvailableExams(prev => prev.filter(e => e.id !== exam.id));
-      showToast(`Successfully enrolled in ${exam.name}! Hall ticket generated in database.`);
+      showToast(`Application for ${exam.name} submitted! Pending Examinations desk approval.`);
       await loadApplications();
     } catch (err) {
-      alert('Failed to enroll in exam: ' + err.message);
+      alert('Failed to apply for exam: ' + (err?.response?.data?.message || err.message));
+    }
+  };
+
+  const handleCancel = async (app) => {
+    const confirmed = await confirm({
+      title: 'Cancel Exam Application',
+      message: `Cancel your pending application for "${app.examName}"?`,
+      confirmText: 'Yes, Cancel Application',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    try {
+      await studentsService.cancelExamRegistration(app.id);
+      showToast('Exam application cancelled.');
+      await loadApplications();
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to cancel application.');
     }
   };
 
@@ -220,23 +254,36 @@ const LmsPortalExamApplications = () => {
                         <div>{app.examName || app.exam_name}</div>
                         <span style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: "500" }}>{app.examType || app.type}</span>
                       </td>
-                      <td style={{ padding: "12px", fontSize: "12px", fontFamily: "monospace", fontWeight: "700", color: "#4F46E5" }}>
-                        {app.hallTicketNumber || app.hall_ticket}
+                      <td style={{ padding: "12px", fontSize: "12px", fontFamily: "monospace", fontWeight: "700", color: app.hallTicketNumber ? "#4F46E5" : "var(--text-muted)" }}>
+                        {app.hallTicketNumber || (app.status === 'Pending' ? 'Pending Approval' : '—')}
                       </td>
                       <td style={{ padding: "12px" }}>
-                        <span className="badge" style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--success)", fontSize: "11px", padding: "3px 8px", borderRadius: "8px", fontWeight: "700" }}>
-                          {app.feeStatus || app.fee_status}
+                        <span className="badge" style={{ background: app.status === 'Approved' ? "rgba(16, 185, 129, 0.12)" : app.status === 'Rejected' ? "rgba(239, 68, 68, 0.12)" : "rgba(245, 158, 11, 0.12)", color: app.status === 'Approved' ? "var(--success)" : app.status === 'Rejected' ? "#DC2626" : "#D97706", fontSize: "11px", padding: "3px 8px", borderRadius: "8px", fontWeight: "700" }}>
+                          {app.status} {app.feeStatus ? `• ${app.feeStatus}` : ''}
                         </span>
                       </td>
                       <td style={{ padding: "12px", textAlign: "right" }}>
-                        <button
-                          type="button"
-                          onClick={() => setPreviewTicket(app)}
-                          className="btn btn-sm btn-outline"
-                          style={{ fontSize: "11.5px", padding: "5px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: "700" }}
-                        >
-                          <i className="fa-solid fa-download"></i> Download Hall Ticket
-                        </button>
+                        {app.status === 'Approved' && app.hallTicketNumber ? (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewTicket(app)}
+                            className="btn btn-sm btn-outline"
+                            style={{ fontSize: "11.5px", padding: "5px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: "700" }}
+                          >
+                            <i className="fa-solid fa-download"></i> Hall Ticket
+                          </button>
+                        ) : app.status === 'Pending' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleCancel(app)}
+                            className="btn btn-sm btn-outline"
+                            style={{ fontSize: "11.5px", padding: "5px 10px", borderRadius: "6px", color: "#DC2626", borderColor: "#FCA5A5", fontWeight: "700" }}
+                          >
+                            Cancel
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>{app.rejectReason || app.status}</span>
+                        )}
                       </td>
                     </tr>
                   ))

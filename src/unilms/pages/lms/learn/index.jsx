@@ -747,16 +747,6 @@ const LmsLearnIndex = () => {
           </div>
         </Link>
 
-        <Link to="/unilms/lms/career/mock_interview" className="suite-quick-card">
-          <div className="sqc-icon" style={{ background: "linear-gradient(135deg, #db2777, #ec4899)" }}>
-            <i className="fa-solid fa-microphone-lines"></i>
-          </div>
-          <div>
-            <div className="sqc-title">Mock Interviews</div>
-            <div className="sqc-desc">Role-specific behavioral & technical questions with AI scoring.</div>
-          </div>
-        </Link>
-
         <Link to="/unilms/lms/career/portfolio" className="suite-quick-card">
           <div className="sqc-icon" style={{ background: "linear-gradient(135deg, #0891b2, #06b6d4)" }}>
             <i className="fa-solid fa-globe"></i>

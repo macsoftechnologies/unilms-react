@@ -1,12 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import {
-  getStoredOffers,
-  saveStoredOffers,
-  getStoredCompanies,
-  initialStudents
-} from './placementsData';
 import placementsService from '../../../services/placements.service';
 import studentsService from '../../../services/students.service';
 
@@ -287,7 +281,6 @@ const OrgPlacementsOffers = () => {
         updatedList = [newOffer, ...offers];
       }
       setOffers(updatedList);
-      saveStoredOffers(updatedList);
     }
     handleCloseModal();
   };
@@ -310,7 +303,6 @@ const OrgPlacementsOffers = () => {
       console.error('Failed to delete offer from db:', err);
       const updatedList = offers.filter(o => o.id !== id);
       setOffers(updatedList);
-      saveStoredOffers(updatedList);
     }
   };
 

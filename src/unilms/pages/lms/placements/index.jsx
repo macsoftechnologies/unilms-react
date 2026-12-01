@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import placementsService from '../../../services/placements.service';
+import filesService from '../../../services/files.service';
 
 const LmsPlacementsIndex = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
@@ -14,6 +15,8 @@ const LmsPlacementsIndex = () => {
   const [selectedDrive, setSelectedDrive] = useState(null);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [resumeFileName, setResumeFileName] = useState('');
+  const [resumeFileObj, setResumeFileObj] = useState(null);
+  const [submittingApp, setSubmittingApp] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
   const [myApplications, setMyApplications] = useState([]);
   const [drives, setDrives] = useState([]);
@@ -35,12 +38,14 @@ const LmsPlacementsIndex = () => {
               id: d.id,
               title: d.title || 'Campus Placement Drive',
               company: d.company?.name || d.companyName || 'Corporate Partner',
-              ctc: d.ctc ? `₹${Number(d.ctc).toLocaleString('en-IN')} LPA` : (d.package || '₹18.0 LPA'),
+              ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'As per policy'),
               description: d.description || 'Campus recruitment and engineering evaluation drive.',
               driveDate: d.driveDate ? new Date(d.driveDate).toLocaleDateString('en-GB') : 'Open',
               location: d.location || 'Pan-India',
-              deadline: d.deadline ? new Date(d.deadline).toLocaleDateString('en-GB') : 'Rolling',
-              minCgpa: d.minCgpa || '7.00'
+              deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Rolling',
+              minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : '6.5',
+              maxBacklogs: d.maxBacklogs !== undefined ? d.maxBacklogs : 0,
+              eligibility: d.eligibility || { eligible: true, reasonSummary: 'Eligible', cgpa: 0, activeBacklogs: 0 },
             }));
             setDrives(mappedDrives);
           } else {
@@ -54,10 +59,10 @@ const LmsPlacementsIndex = () => {
               driveId: a.driveId || a.drive?.id,
               company: a.drive?.company?.name || a.companyName || 'Corporate Partner',
               role: a.drive?.title || a.role || 'Software Engineer',
-              currentRound: a.stage || 'In Review',
-              remarks: a.notes || 'Application submitted for campus drive screening.',
+              currentRound: a.currentRound || a.status || 'Applied',
+              remarks: a.remarks || '',
               appliedOn: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : 'Recent',
-              status: a.status || 'In Review'
+              status: a.status || 'Applied',
             })) : [];
             setMyApplications(liveApps);
             setAppliedDrives(liveApps.map((a) => a.driveId).filter(Boolean));
@@ -88,6 +93,7 @@ const LmsPlacementsIndex = () => {
   const handleOpenApplyModal = (drive) => {
     setSelectedDrive(drive);
     setResumeFileName('');
+    setResumeFileObj(null);
     setShowApplyModal(true);
   };
 
@@ -95,42 +101,68 @@ const LmsPlacementsIndex = () => {
     setShowApplyModal(false);
     setSelectedDrive(null);
     setResumeFileName('');
+    setResumeFileObj(null);
   };
 
   const handleSubmitApplication = async (e) => {
     e.preventDefault();
     if (!selectedDrive) return;
 
+    setSubmittingApp(true);
     try {
+      let resumeFileId = null;
+      if (resumeFileObj) {
+        const uploaded = await filesService.uploadFile(resumeFileObj, 'resume');
+        resumeFileId = uploaded?.id || null;
+      }
       await placementsService.createApplication({
         driveId: selectedDrive.id,
-        stage: 'APPLIED',
-        remarks: 'Direct student self-application via Student LMS Portal'
+        resumeFileId,
+        remarks: 'Direct student self-application via Student LMS Portal',
       });
+
+      const [drivesRes, appsRes] = await Promise.all([
+        placementsService.getDrives(),
+        placementsService.getApplications(),
+      ]);
+      if (Array.isArray(appsRes)) {
+        const liveApps = appsRes.map((a, idx) => ({
+          id: a.id || idx + 1,
+          driveId: a.driveId || a.drive?.id,
+          company: a.drive?.company?.name || 'Corporate Partner',
+          role: a.drive?.title || 'Software Engineer',
+          currentRound: a.currentRound || a.status || 'Applied',
+          remarks: a.remarks || '',
+          appliedOn: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : 'Recent',
+          status: a.status || 'Applied',
+        }));
+        setMyApplications(liveApps);
+        setAppliedDrives(liveApps.map((a) => a.driveId).filter(Boolean));
+      }
+      if (Array.isArray(drivesRes)) {
+        setDrives(drivesRes.map((d) => ({
+          id: d.id,
+          title: d.title || 'Campus Placement Drive',
+          company: d.company?.name || 'Corporate Partner',
+          ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'As per policy'),
+          description: d.description || 'Campus recruitment and engineering evaluation drive.',
+          driveDate: d.driveDate ? new Date(d.driveDate).toLocaleDateString('en-GB') : 'Open',
+          location: d.location || 'Pan-India',
+          deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Rolling',
+          minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : '6.5',
+          maxBacklogs: d.maxBacklogs !== undefined ? d.maxBacklogs : 0,
+          eligibility: d.eligibility || { eligible: true, reasonSummary: 'Eligible', cgpa: 0, activeBacklogs: 0 },
+        })));
+      }
+      setShowApplyModal(false);
+      setSelectedDrive(null);
+      setFeedbackMsg(`Application successfully submitted for ${selectedDrive.company}!`);
+      setTimeout(() => setFeedbackMsg(null), 5000);
     } catch (err) {
-      console.warn('Persisting application to DB note:', err.message);
+      alert(err?.response?.data?.message || err.message || 'Failed to submit application.');
+    } finally {
+      setSubmittingApp(false);
     }
-
-    if (!appliedDrives.includes(selectedDrive.id)) {
-      setAppliedDrives([...appliedDrives, selectedDrive.id]);
-    }
-
-    const newApp = {
-      id: Date.now(),
-      driveId: selectedDrive.id,
-      company: selectedDrive.company,
-      role: selectedDrive.title,
-      currentRound: 'Application Screening',
-      remarks: 'Application received & verified by TPO. Screening round in progress.',
-      appliedOn: 'Today',
-      status: 'In Review'
-    };
-
-    setMyApplications((prev) => [newApp, ...prev.filter(a => a.driveId !== selectedDrive.id)]);
-    setShowApplyModal(false);
-    setSelectedDrive(null);
-    setFeedbackMsg(`Application successfully submitted for ${selectedDrive.company}!`);
-    setTimeout(() => setFeedbackMsg(null), 5000);
   };
 
   const handleWithdrawApplication = async (driveId, companyName) => {
@@ -319,13 +351,13 @@ const LmsPlacementsIndex = () => {
           }}
         >
           <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-            TPO Clearance
+            Academic Eligibility
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            100% Eligible
+            CGPA {drives[0]?.eligibility?.cgpa !== undefined ? Number(drives[0].eligibility.cgpa).toFixed(2) : '—'}
           </div>
           <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
-            0 Active Backlogs (Cleared)
+            {drives[0]?.eligibility?.activeBacklogs ?? 0} Active Backlog(s)
           </div>
         </div>
       </div>
@@ -416,25 +448,61 @@ const LmsPlacementsIndex = () => {
                       {app.appliedOn}
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
                         <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', padding: '4px 12px', borderRadius: '12px', fontSize: '11px', fontWeight: '800' }}>
                           <i className="fa-solid fa-circle-check me-1"></i> {app.status}
                         </span>
-                        <button
-                          type="button"
-                          title="Withdraw Application"
-                          onClick={() => handleWithdrawApplication(app.driveId, app.company)}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                            color: 'var(--text-muted, #94A3B8)',
-                            fontSize: '12px',
-                            padding: '2px 4px'
-                          }}
-                        >
-                          <i className="fa-solid fa-trash-can"></i>
-                        </button>
+                        {app.status === 'Offer issued' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await placementsService.respondToOffer(app.id, 'Accepted');
+                                  setMyApplications((prev) => prev.map((x) => x.id === app.id ? { ...x, status: 'Accepted', currentRound: 'Accepted' } : x));
+                                  setFeedbackMsg(`Offer accepted for ${app.company}!`);
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to accept offer.');
+                                }
+                              }}
+                              style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Accept Offer
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await placementsService.respondToOffer(app.id, 'Declined');
+                                  setMyApplications((prev) => prev.map((x) => x.id === app.id ? { ...x, status: 'Declined', currentRound: 'Declined' } : x));
+                                  setFeedbackMsg(`Offer declined for ${app.company}.`);
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to decline offer.');
+                                }
+                              }}
+                              style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Decline
+                            </button>
+                          </>
+                        )}
+                        {app.status === 'Applied' && (
+                          <button
+                            type="button"
+                            title="Withdraw Application"
+                            onClick={() => handleWithdrawApplication(app.driveId, app.company)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              cursor: 'pointer',
+                              color: 'var(--text-muted, #94A3B8)',
+                              fontSize: '12px',
+                              padding: '2px 4px'
+                            }}
+                          >
+                            <i className="fa-solid fa-trash-can"></i>
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -511,6 +579,20 @@ const LmsPlacementsIndex = () => {
                   </div>
                 </div>
 
+                <div style={{ marginBottom: '12px' }}>
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '4px 10px',
+                    borderRadius: '8px',
+                    fontSize: '11.5px',
+                    fontWeight: '700',
+                    background: d.eligibility?.eligible ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                    color: d.eligibility?.eligible ? '#059669' : '#DC2626',
+                  }}>
+                    {d.eligibility?.eligible ? 'Eligible to Apply' : `Ineligible: ${d.eligibility?.reasonSummary}`}
+                  </span>
+                </div>
+
                 <div>
                   {isApplied ? (
                     <button
@@ -534,6 +616,7 @@ const LmsPlacementsIndex = () => {
                   ) : (
                     <button
                       type="button"
+                      disabled={!d.eligibility?.eligible}
                       className="btn btn-primary"
                       style={{
                         width: '100%',
@@ -541,11 +624,13 @@ const LmsPlacementsIndex = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '6px'
+                        gap: '6px',
+                        opacity: d.eligibility?.eligible ? 1 : 0.5,
+                        cursor: d.eligibility?.eligible ? 'pointer' : 'not-allowed',
                       }}
                       onClick={() => handleOpenApplyModal(d)}
                     >
-                      <i className="fa-solid fa-paper-plane"></i> Submit Campus Application
+                      <i className="fa-solid fa-paper-plane"></i> {d.eligibility?.eligible ? 'Submit Campus Application' : 'Not Eligible'}
                     </button>
                   )}
                 </div>
@@ -648,7 +733,11 @@ const LmsPlacementsIndex = () => {
                     type="file"
                     accept=".pdf,.doc,.docx"
                     required
-                    onChange={(e) => setResumeFileName(e.target.files?.[0]?.name || '')}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      setResumeFileObj(f);
+                      setResumeFileName(f?.name || '');
+                    }}
                     style={{
                       position: 'absolute',
                       inset: 0,
@@ -671,7 +760,9 @@ const LmsPlacementsIndex = () => {
               <div style={{ marginBottom: '22px', background: 'rgba(16, 185, 129, 0.08)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
                 <div style={{ fontSize: '12px', color: '#065F46', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fa-solid fa-circle-check" style={{ color: '#10B981', fontSize: '14px' }}></i>
-                  <span>TPO Automated Verification: Verified 0 Backlogs & 8.5 CGPA</span>
+                  <span>
+                    Server Verification: CGPA {Number(selectedDrive.eligibility?.cgpa || 0).toFixed(2)} • {selectedDrive.eligibility?.activeBacklogs ?? 0} Active Backlog(s)
+                  </span>
                 </div>
               </div>
 

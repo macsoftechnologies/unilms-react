@@ -38,15 +38,17 @@ const LmsAssessmentsIndex = () => {
               tags: [item.courseCode || 'Course', 'Assessment'],
               maxMarks: `${item.maxScore || 50}.00 Pts`,
               weightage: `${item.weightage || 20}% Grade`,
-              dueDate: due ? due.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'End of Term',
+              dueDate: due ? due.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST' : 'End of Term',
               relativeDue: due ? 'Scheduled' : 'Term Work',
               isOverdue,
               status: isGraded ? 'submitted' : isPending ? 'pending' : 'submitted',
-              score: item.score !== null ? `${item.score}.00 / ${item.maxScore || 50}.00` : null,
+              score: item.score !== null ? `${item.score} / ${item.maxScore || 50}` : null,
               grade: isGraded ? 'Graded' : null,
               feedback: item.remarks || null,
               actionText: isGraded ? 'Review Submission' : 'Submit Work',
-              actionLink: '/unilms/lms/assessments/file_submit'
+              actionLink: item.submissionType === 'TEXT'
+                ? `/unilms/lms/assessments/essay_editor/${item.id}`
+                : `/unilms/lms/assessments/file_submit/${item.id}`
             };
           });
           setAssessmentsData(mapped);

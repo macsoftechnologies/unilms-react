@@ -63,40 +63,28 @@ const OrgExaminationsApplications = () => {
       if (stus.length > 0 && !formStudentId) setFormStudentId(stus[0].id);
       if (exms.length > 0 && !formExamId) setFormExamId(exms[0].id);
 
-      // Load initial application records from PostgreSQL or derive from active enrolled students
-      try {
-        const remoteApps = await apiClient.get('/tenants/settings/exam_applications_live');
-        if (remoteApps?.data?.value && Array.isArray(remoteApps.data.value) && remoteApps.data.value.length > 0) {
-          setApplications(remoteApps.data.value);
-          return;
-        }
-      } catch (e) {
-        // Fallback to initial derivation from real students
-      }
-
-      // Generate initial baseline applications for enrolled students
-      const initial = stus.slice(0, 15).map((st, i) => {
-        const targetExam = exms[i % (exms.length || 1)] || { id: 'exam-1', title: 'Winter 2026 Terminal Examination' };
-        return {
-          id: `app-${st.id}-${i}`,
-          student_id: st.id,
-          first_name: st.firstName || 'Candidate',
-          last_name: st.lastName || '',
-          roll_number: st.rollNumber || st.enrollmentNumber || `2026-UG-${50 + i}`,
-          program_id: st.programId || (progs[0]?.id),
-          program_name: st.program?.name || progs[0]?.name || 'B.Tech CSE',
-          cohort_id: st.cohortId || (cohs[0]?.id),
-          cohort_name: st.cohort?.name || cohs[0]?.name || '2026-2030',
-          exam_id: targetExam.id,
-          exam_name: targetExam.title || targetExam.name || 'Terminal Examination',
-          created_at: '2026-11-15',
-          fee_paid: i % 4 !== 0,
-          status: i % 5 === 0 ? 'Applied' : 'Approved'
-        };
-      });
-
-      setApplications(initial);
-      apiClient.post('/tenants/settings/exam_applications_live', { value: initial }).catch(() => {});
+      // Load real exam applications from student_exam_registrations table
+      const remoteApps = await examinationsService.getApplications();
+      const mapped = (Array.isArray(remoteApps) ? remoteApps : []).map((a) => ({
+        id: a.id,
+        student_id: a.studentId,
+        first_name: a.student?.firstName || 'Student',
+        last_name: a.student?.lastName || '',
+        roll_number: a.student?.rollNumber || 'N/A',
+        program_id: a.student?.programId || a.student?.program?.id,
+        program_name: a.student?.program?.name || 'Program',
+        cohort_id: a.student?.cohortId || a.student?.cohort?.id,
+        cohort_name: a.student?.cohort?.name || 'Batch',
+        exam_id: a.examId,
+        exam_name: a.examName,
+        hall_ticket_number: a.hallTicketNumber,
+        created_at: a.createdAt ? String(a.createdAt).slice(0, 10) : '',
+        fee_paid: a.feeStatus === 'Paid' || a.feeStatus === 'Free',
+        fee_status: a.feeStatus,
+        status: a.status || 'Pending',
+        reject_reason: a.rejectReason,
+      }));
+      setApplications(mapped);
     } catch (err) {
       console.error('Failed to load exam applications master data:', err);
       showToast('Error loading application records from server', 'danger');
@@ -179,10 +167,25 @@ const OrgExaminationsApplications = () => {
     setIsRegisterModalOpen(false);
   };
 
-  const handleStatusUpdate = (id, newStatus) => {
-    const updated = applications.map(a => a.id === id ? { ...a, status: newStatus } : a);
-    persistApps(updated);
-    showToast(`Application updated to ${newStatus}.`);
+  const handleStatusUpdate = async (id, newStatus) => {
+    try {
+      let rejectReason;
+      if (newStatus === 'Rejected') {
+        rejectReason = window.prompt('Enter rejection reason:');
+        if (!rejectReason || !rejectReason.trim()) {
+          showToast('Rejection reason is required.', 'danger');
+          return;
+        }
+      }
+      await examinationsService.decideApplication(id, {
+        decision: newStatus,
+        rejectReason: rejectReason?.trim(),
+      });
+      showToast(`Application ${newStatus}.`);
+      await loadData();
+    } catch (err) {
+      showToast(err?.response?.data?.message || err.message || 'Failed to decide application.', 'danger');
+    }
   };
 
   const handleToggleFee = (id) => {
@@ -472,7 +475,7 @@ const OrgExaminationsApplications = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '6px' }}>
-                        {app.status !== 'Approved' && (
+                        {app.status === 'Pending' && (
                           <button
                             type="button"
                             onClick={() => handleStatusUpdate(app.id, 'Approved')}
@@ -482,7 +485,7 @@ const OrgExaminationsApplications = () => {
                             Approve
                           </button>
                         )}
-                        {app.status !== 'Rejected' && (
+                        {app.status === 'Pending' && (
                           <button
                             type="button"
                             onClick={() => handleStatusUpdate(app.id, 'Rejected')}

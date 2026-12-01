@@ -11,6 +11,7 @@ const OrgPlacementsDrives = () => {
   const [drives, setDrives] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [oneOfferRule, setOneOfferRule] = useState(true);
 
   const fetchDrivesAndCompanies = async () => {
     setLoading(true);
@@ -63,6 +64,9 @@ const OrgPlacementsDrives = () => {
 
   useEffect(() => {
     fetchDrivesAndCompanies();
+    placementsService.getSettings().then((s) => {
+      if (s && typeof s.oneOfferRule === 'boolean') setOneOfferRule(s.oneOfferRule);
+    });
   }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -328,6 +332,20 @@ const OrgPlacementsDrives = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, padding: '8px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#F8FAFC', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={oneOfferRule}
+              onChange={async (e) => {
+                const next = e.target.checked;
+                setOneOfferRule(next);
+                try {
+                  await placementsService.updateSettings({ oneOfferRule: next });
+                } catch {}
+              }}
+            />
+            <span>One-Offer Policy</span>
+          </label>
           <button
             type="button"
             className="btn btn-primary"

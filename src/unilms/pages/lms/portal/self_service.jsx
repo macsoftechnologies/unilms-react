@@ -488,7 +488,7 @@ const LmsPortalSelfService = () => {
 
                   <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: '1.4' }}>
                     <div><strong>Program:</strong> {digitalId?.program || summary.studentProfile?.program || 'Degree Program'}</div>
-                    <div><strong>Cohort / Section:</strong> {digitalId?.cohort || 'Batch 2026-2030'} ({digitalId?.section || 'Section A'})</div>
+                    <div><strong>Cohort / Section:</strong> {digitalId?.cohort || 'Not set'} ({digitalId?.section || 'Not set'})</div>
                     <div><strong>Current Term:</strong> Semester {digitalId?.currentSemester || 1}</div>
                     <div><strong>Blood Group:</strong> {digitalId?.bloodGroup || 'O+ Positive'}</div>
                   </div>

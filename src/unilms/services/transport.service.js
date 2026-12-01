@@ -105,6 +105,31 @@ class TransportService {
     return res?.data?.data || res?.data || res;
   }
 
+  async getMyRequests() {
+    const res = await apiClient.get('/transport/my-requests');
+    return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+  }
+
+  async createRequest(data) {
+    const res = await apiClient.post('/transport/requests', data);
+    return res?.data?.data || res?.data || res;
+  }
+
+  async cancelRequest(id) {
+    const res = await apiClient.patch(`/transport/requests/${id}/cancel`);
+    return res?.data?.data || res?.data || res;
+  }
+
+  async getRequests(params = {}) {
+    const res = await apiClient.get('/transport/requests', { params });
+    return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+  }
+
+  async decideRequest(id, data) {
+    const res = await apiClient.patch(`/transport/requests/${id}/decide`, data);
+    return res?.data?.data || res?.data || res;
+  }
+
   // --- Fleet Maintenance & Fuel Logbook ---
   async getLogs(vehicleId) {
     try {

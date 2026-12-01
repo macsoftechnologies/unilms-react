@@ -6,7 +6,7 @@ import '../../../career.css';
 const LmsCareerLayout = () => {
   const { currentTenant, tenant } = useTenant();
   const activeTenant = currentTenant || tenant;
-  const isLmsEnabled = activeTenant ? (activeTenant.lmsEnabled !== false && activeTenant.lms_enabled !== false) : true;
+  const isLmsEnabled = Boolean(activeTenant && (activeTenant.lmsEnabled === true || activeTenant.lms_enabled === true));
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
@@ -75,9 +75,9 @@ const LmsCareerLayout = () => {
           <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#fef2f2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '28px' }}>
             <i className="fa-solid fa-lock"></i>
           </div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#1e293b', marginBottom: '8px' }}>LMS Feature Restricted</h2>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#1e293b', marginBottom: '8px' }}>Not included in your plan</h2>
           <p style={{ color: '#64748b', fontSize: '14px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Next-Gen LMS Cloud is currently not enabled for <strong>{activeTenant?.name || 'this institution'}</strong>. Please contact your campus IT administrator to activate the LMS license.
+            Next-Gen LMS Cloud is currently not included in your plan for <strong>{activeTenant?.name || 'this institution'}</strong>. Please contact your campus IT administrator to activate the LMS license.
           </p>
           <Link to="/unilms/lms/dashboard" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none' }}>
             <i className="fa-solid fa-arrow-left"></i> Return to Student Portal
@@ -221,28 +221,6 @@ const LmsCareerLayout = () => {
             >
               <i className="fa-solid fa-file-lines"></i>
               <span>Resume</span>
-            </Link>
-
-            <Link
-              to="/unilms/lms/career/mock_interview"
-              className={`ct-nav-link ${path.includes('/mock_interview') ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path.includes('/mock_interview') ? '#ffffff' : '#94a3b8',
-                background: path.includes('/mock_interview') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path.includes('/mock_interview') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-microphone-lines"></i>
-              <span>Interviews</span>
             </Link>
 
             <Link
@@ -488,7 +466,6 @@ const LmsCareerLayout = () => {
         }}>
           <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/learn" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-play-circle me-2"></i> Masterclasses</Link>
           <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/resume" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-file-lines me-2"></i> Resume Builder</Link>
-          <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/mock_interview" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-microphone-lines me-2"></i> Mock Interviews</Link>
           <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/portfolio" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-globe me-2"></i> Digital Portfolio</Link>
           <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-th-large me-2"></i> Career Hub</Link>
         </div>

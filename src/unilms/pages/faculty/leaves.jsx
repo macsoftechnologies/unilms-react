@@ -2,72 +2,11 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 
-const INITIAL_STUDENT_LEAVES = [
-  {
-    id: 'st-leave-1',
-    roll_no: '2026-CSE-001',
-    student_name: 'Aarav Sharma',
-    section: 'BTECH-CSE (2026 - 2030) • Section A',
-    leave_type: 'Medical Leave (ML)',
-    start_date: '2026-11-28',
-    end_date: '2026-11-30',
-    days: 3,
-    reason: 'Severe viral fever with doctor recommendation for rest.',
-    status: 'Pending',
-    remarks: 'Medical certificate attached',
-  },
-  {
-    id: 'st-leave-2',
-    roll_no: '2026-CSE-014',
-    student_name: 'Sneha Patel',
-    section: 'BTECH-CSE (2026 - 2030) • Section A',
-    leave_type: 'On-Duty (OD) - Hackathon',
-    start_date: '2026-12-02',
-    end_date: '2026-12-04',
-    days: 3,
-    reason: 'Selected for National Smart India Hackathon grand finale at IIT Bombay.',
-    status: 'Pending',
-    remarks: 'Approved by Dean R&D for institute representation',
-  },
-  {
-    id: 'st-leave-3',
-    roll_no: '2026-CSE-028',
-    student_name: 'Rohan Verma',
-    section: 'BTECH-CSE (2026 - 2030) • Section A',
-    leave_type: 'Casual Absence',
-    start_date: '2026-11-25',
-    end_date: '2026-11-26',
-    days: 2,
-    reason: 'Attending elder sister wedding ceremony in hometown.',
-    status: 'Approved',
-    remarks: 'Parent letter acknowledged',
-  },
-  {
-    id: 'st-leave-4',
-    roll_no: '2026-CSE-045',
-    student_name: 'Pooja Nair',
-    section: 'BTECH-CSE (2026 - 2030) • Section A',
-    leave_type: 'Sports / Cultural OD',
-    start_date: '2026-11-20',
-    end_date: '2026-11-22',
-    days: 3,
-    reason: 'Inter-University badminton championship representation.',
-    status: 'Approved',
-    remarks: 'Physical education department endorsed',
-  },
-];
-
 const FacultyLeaves = () => {
   const { confirmAction, ConfirmModal } = useConfirmDialog();
   const [currPersona, setCurrPersona] = useState(() => localStorage.getItem('faculty_persona') || 'faculty');
   const [leaves, setLeaves] = useState([]);
-  const [studentLeaves, setStudentLeaves] = useState(() => {
-    try {
-      const stored = localStorage.getItem('unilms_student_leaves');
-      if (stored) return JSON.parse(stored);
-    } catch {}
-    return INITIAL_STUDENT_LEAVES;
-  });
+  const [studentLeaves, setStudentLeaves] = useState([]);
 
   const [toastMsg, setToastMsg] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,15 +35,48 @@ const FacultyLeaves = () => {
   };
 
   const loadLeaves = useCallback(async (isPolling = false) => {
-    if (currPersona === 'class_teacher') return;
     if (!isPolling) setLoading(true);
     try {
+      if (currPersona === 'class_teacher') {
+        const res = await facultyService.getStudentLeaves();
+        const list = Array.isArray(res) ? res : (res?.data || []);
+        setStudentLeaves(
+          list.map((l) => {
+            const fromStr = String(l.fromDate || '').slice(0, 10);
+            const toStr = String(l.toDate || '').slice(0, 10);
+            const days =
+              fromStr && toStr
+                ? Math.max(1, Math.round((new Date(toStr) - new Date(fromStr)) / 86400000) + 1)
+                : 1;
+            const stuName = l.student
+              ? `${l.student.firstName || ''} ${l.student.lastName || ''}`.trim()
+              : 'Student';
+            const secLabel = [l.student?.cohort?.name, l.student?.section?.name ? `Section ${l.student.section.name}` : '']
+              .filter(Boolean)
+              .join(' • ');
+            return {
+              id: l.id,
+              roll_no: l.student?.rollNumber || 'N/A',
+              student_name: stuName,
+              section: secLabel || 'Assigned Section',
+              leave_type: l.sessions || 'FULL',
+              start_date: fromStr,
+              end_date: toStr,
+              days,
+              reason: l.reason,
+              status: l.status || 'Pending',
+              remarks: l.decisionNote || '',
+            };
+          })
+        );
+        return;
+      }
       const params = currPersona === 'hod' ? { all: 'true' } : {};
       const res = await facultyService.getLeaves(params);
       const list = Array.isArray(res) ? res : (res?.data || []);
       setLeaves(list);
     } catch (e) {
-      console.error('Failed to load faculty leaves:', e);
+      console.error('Failed to load leaves:', e);
       if (!isPolling) showToast('Failed to sync leaves from server.');
     } finally {
       if (!isPolling) setLoading(false);
@@ -197,13 +169,25 @@ const FacultyLeaves = () => {
       message: `Are you sure you want to ${actionLabel.toLowerCase()} this student leave request for your class cohort?`,
       confirmLabel: `${actionLabel} Request`,
       confirmVariant: newStatus === 'Approved' ? 'primary' : 'danger',
-      onConfirm: () => {
-        const updated = studentLeaves.map((s) => (s.id === id ? { ...s, status: newStatus, remarks: `Processed by Class Teacher (${newStatus})` } : s));
-        setStudentLeaves(updated);
+      onConfirm: async () => {
         try {
-          localStorage.setItem('unilms_student_leaves', JSON.stringify(updated));
-        } catch {}
-        showToast(`Student leave marked as ${newStatus}.`);
+          let rejectReason;
+          if (newStatus === 'Rejected') {
+            rejectReason = window.prompt('Enter rejection reason:');
+            if (!rejectReason || !rejectReason.trim()) {
+              showToast('Rejection reason is required.');
+              return;
+            }
+          }
+          await facultyService.decideStudentLeave(id, {
+            decision: newStatus,
+            rejectReason: rejectReason?.trim(),
+          });
+          showToast(`Student leave marked as ${newStatus}.`);
+          await loadLeaves();
+        } catch (err) {
+          showToast(err?.response?.data?.message || err.message || 'Failed to update student leave.');
+        }
       },
     });
   };

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import { getStoredInternships, saveStoredInternships } from './placementsData';
 import placementsService from '../../../services/placements.service';
 
 const OrgPlacementsInternships = () => {
@@ -26,18 +25,15 @@ const OrgPlacementsInternships = () => {
             company_name: i.companyName || i.company_name,
             role_title: i.roleTitle || i.role_title,
             work_mode: i.workMode || i.work_mode || 'Hybrid',
-            location: i.location || 'Bangalore Campus & Remote',
+            location: i.location || '—',
             stipend_amount: Number(i.stipendAmount || i.stipend_amount || 0),
             total_seats: Number(i.totalSeats || i.total_seats || 5),
             available_seats: Number(i.availableSeats || i.available_seats || 5),
-            start_date: i.startDate ? i.startDate.split('T')[0] : (i.start_date || '2026-06-01'),
-            end_date: i.endDate ? i.endDate.split('T')[0] : (i.end_date || '2026-08-31'),
+            start_date: i.startDate ? i.startDate.split('T')[0] : (i.start_date || ''),
+            end_date: i.endDate ? i.endDate.split('T')[0] : (i.end_date || ''),
             status: i.status || 'Published',
-            applicant_count: i.applicant_count || 12,
-            milestones: milestones.length > 0 ? milestones : [
-              'Mid-term Technical Presentation & Distributed Tracing Prototype',
-              'Final Production Pull Request Merge & Peer Review'
-            ]
+            applicant_count: Number(i.applicant_count ?? i._count?.applications ?? 0),
+            milestones: milestones.length > 0 ? milestones : []
           };
         });
         setInternships(norm);
@@ -244,7 +240,6 @@ const OrgPlacementsInternships = () => {
         updatedList = [newInternship, ...internships];
       }
       setInternships(updatedList);
-      saveStoredInternships(updatedList);
     }
     handleCloseModal();
   };
@@ -267,7 +262,6 @@ const OrgPlacementsInternships = () => {
       console.error('Failed to delete internship from db:', err);
       const updatedList = internships.filter(i => i.id !== id);
       setInternships(updatedList);
-      saveStoredInternships(updatedList);
     }
   };
 

@@ -8,6 +8,9 @@ const OrgHostelRegistrations = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [allocations, setAllocations] = useState([]);
+  const [hostelRequests, setHostelRequests] = useState([]);
+  const [selectedRoomByReq, setSelectedRoomByReq] = useState({});
+  const [selectedBedByReq, setSelectedBedByReq] = useState({});
   const [hostels, setHostels] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [students, setStudents] = useState([]);
@@ -34,12 +37,14 @@ const OrgHostelRegistrations = () => {
     else setIsPolling(true);
 
     try {
-      const [aList, hList, rList, sList] = await Promise.all([
+      const [aList, hList, rList, sList, reqList] = await Promise.all([
         hostelService.getAllocations(),
         hostelService.getHostels(),
         hostelService.getRooms(),
         studentsService.getStudents(),
+        hostelService.getRequests().catch(() => []),
       ]);
+      setHostelRequests(Array.isArray(reqList) ? reqList : []);
 
       const normalizedAllocations = (Array.isArray(aList) ? aList : []).map(a => ({
         id: a.id,
@@ -337,6 +342,126 @@ const OrgHostelRegistrations = () => {
         </div>
 
         {/* Allocations Table Card */}
+        {hostelRequests.filter(r => r.status === 'Pending').length > 0 && (
+          <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #FDE68A', padding: '20px 24px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <h3 style={{ margin: '0 0 14px 0', fontSize: '15.5px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px', color: '#B45309' }}>
+              <i className="fa-solid fa-inbox"></i> Pending Student Hostel Requests ({hostelRequests.filter(r => r.status === 'Pending').length})
+            </h3>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                <thead>
+                  <tr style={{ background: '#FFFBEB', borderBottom: '1px solid #FDE68A' }}>
+                    <th style={{ padding: '10px 12px', fontWeight: 700 }}>Student</th>
+                    <th style={{ padding: '10px 12px', fontWeight: 700 }}>Preference &amp; Move-in</th>
+                    <th style={{ padding: '10px 12px', fontWeight: 700 }}>Allot Room</th>
+                    <th style={{ padding: '10px 12px', fontWeight: 700, textAlign: 'right' }}>Decision</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hostelRequests.filter(r => r.status === 'Pending').map((req) => {
+                    const freeRooms = rooms.filter((rm) => Number(rm.occupied || 0) < Number(rm.capacity || 0));
+                    const chosenRoomId = selectedRoomByReq[req.id] || freeRooms[0]?.id || '';
+                    const chosenRoom = freeRooms.find((rm) => rm.id === chosenRoomId);
+                    const takenBeds = new Set(
+                      allocations
+                        .filter((a) => a.room_id === chosenRoomId && String(a.status || '').toUpperCase() === 'ACTIVE')
+                        .map((a) => String(a.bed_no || '').trim().toLowerCase())
+                    );
+                    const freeBeds = chosenRoom
+                      ? Array.from({ length: Number(chosenRoom.capacity || 0) }, (_, idx) => `Bed-${idx + 1}`).filter(
+                          (b) => !takenBeds.has(b.toLowerCase())
+                        )
+                      : [];
+                    const chosenBed = selectedBedByReq[req.id] && freeBeds.includes(selectedBedByReq[req.id])
+                      ? selectedBedByReq[req.id]
+                      : (freeBeds[0] || '');
+                    return (
+                      <tr key={req.id} style={{ borderBottom: '1px solid #FEF3C7' }}>
+                        <td style={{ padding: '10px 12px' }}>
+                          <div style={{ fontWeight: 700 }}>{req.student ? `${req.student.firstName} ${req.student.lastName || ''}`.trim() : 'Student'}</div>
+                          <div style={{ fontSize: '11.5px', color: '#64748B' }}>{req.student?.rollNumber}</div>
+                        </td>
+                        <td style={{ padding: '10px 12px' }}>
+                          <div style={{ fontWeight: 600 }}>{req.roomType || 'Standard'}</div>
+                          <div style={{ fontSize: '11.5px', color: '#64748B' }}>From {String(req.fromDate || '').slice(0, 10)} {req.reason ? `• ${req.reason}` : ''}</div>
+                        </td>
+                        <td style={{ padding: '10px 12px' }}>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <select
+                              value={chosenRoomId}
+                              onChange={(e) => setSelectedRoomByReq((prev) => ({ ...prev, [req.id]: e.target.value }))}
+                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                            >
+                              {freeRooms.length === 0 ? (
+                                <option value="">No rooms with free beds</option>
+                              ) : (
+                                freeRooms.map((rm) => (
+                                  <option key={rm.id} value={rm.id}>
+                                    {rm.hostel?.name || 'Hostel'} - Room {rm.roomNumber} ({rm.capacity - rm.occupied} free • ₹{rm.monthlyFee || 0})
+                                  </option>
+                                ))
+                              )}
+                            </select>
+                            <select
+                              value={chosenBed}
+                              onChange={(e) => setSelectedBedByReq((prev) => ({ ...prev, [req.id]: e.target.value }))}
+                              disabled={freeBeds.length === 0}
+                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                            >
+                              {freeBeds.length === 0 ? (
+                                <option value="">No free beds</option>
+                              ) : (
+                                freeBeds.map((b) => (
+                                  <option key={b} value={b}>{b}</option>
+                                ))
+                              )}
+                            </select>
+                          </div>
+                        </td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            <button
+                              type="button"
+                              disabled={!chosenRoomId || !chosenBed}
+                              onClick={async () => {
+                                try {
+                                  await hostelService.decideRequest(req.id, { decision: 'Approved', roomId: chosenRoomId, bedNumber: chosenBed });
+                                  await loadData(false);
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to allot room.');
+                                }
+                              }}
+                              style={{ padding: '5px 10px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Approve &amp; Allot
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const rejectReason = window.prompt('Enter rejection reason:');
+                                if (!rejectReason || !rejectReason.trim()) return;
+                                try {
+                                  await hostelService.decideRequest(req.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
+                                  await loadData(false);
+                                } catch (err) {
+                                  alert(err?.response?.data?.message || err.message || 'Failed to reject request.');
+                                }
+                              }}
+                              style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-id-card-clip" style={{ color: '#D97706' }}></i> Enrolled Resident Ledger ({totalItems})

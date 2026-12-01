@@ -97,6 +97,31 @@ class HostelService {
     return res?.data || res;
   }
 
+  async getMyRequests() {
+    const res = await apiClient.get('/hostel/my-requests');
+    return Array.isArray(res) ? res : (res?.data || []);
+  }
+
+  async createRequest(data) {
+    const res = await apiClient.post('/hostel/requests', data);
+    return res?.data || res;
+  }
+
+  async cancelRequest(id) {
+    const res = await apiClient.patch(`/hostel/requests/${id}/cancel`);
+    return res?.data || res;
+  }
+
+  async getRequests(params = {}) {
+    const res = await apiClient.get('/hostel/requests', { params });
+    return Array.isArray(res) ? res : (res?.data || []);
+  }
+
+  async decideRequest(id, data) {
+    const res = await apiClient.patch(`/hostel/requests/${id}/decide`, data);
+    return res?.data || res;
+  }
+
   async deleteOuting(id) {
     const res = await apiClient.delete(`/hostel/outings/${id}`);
     return res?.data || res;

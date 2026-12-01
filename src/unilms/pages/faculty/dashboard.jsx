@@ -91,7 +91,7 @@ const OrgFacultyDashboard = () => {
             name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Faculty',
             course: `${a.subject?.code || 'SUB'} - ${a.subject?.name || 'Course'}`,
             batch: a.cohortName || 'General Cohort',
-            covered: '75% (In Progress)',
+            covered: a.subject?.sessions ? `${a.subject.sessions} sessions` : 'Active',
             color: '#059669',
           }))
         );

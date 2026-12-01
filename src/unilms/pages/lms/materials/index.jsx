@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import apiClient from '../../../services/api';
 import lmsService from '../../../services/lms.service';
-import academicsService from '../../../services/academics.service';
+import filesService from '../../../services/files.service';
 
 const mapMaterialsCourses = (raw) => {
   const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
@@ -31,8 +32,10 @@ const mapGroupedMaterials = (raw) => {
       date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-IN') : 'Recent',
       description: m.description || 'Official lecture notes and syllabus resources.',
       type: (m.type || 'pdf').toLowerCase(),
-      fileUrl: m.fileUrl || '#',
-      size: m.fileName || 'Resource Document'
+      fileId: m.file?.id || m.fileId || null,
+      fileName: m.file?.originalName || m.fileName || m.title,
+      fileUrl: m.fileUrl && !String(m.fileUrl).startsWith('https://storage.unilms.edu/') ? m.fileUrl : null,
+      size: m.file?.originalName || m.fileName || 'Resource Document'
     });
   });
   return Object.keys(grouped).map(subject => ({
@@ -43,16 +46,15 @@ const mapGroupedMaterials = (raw) => {
 
 const LmsMaterialsIndex = () => {
   const cachedCourses = lmsService.getCachedCourses();
-  const cachedMats = academicsService.getCachedStudyMaterials();
   const [coursesList, setCoursesList] = useState(() => mapMaterialsCourses(cachedCourses));
-  const [subjectMaterialsList, setSubjectMaterialsList] = useState(() => mapGroupedMaterials(cachedMats));
-  const [loading, setLoading] = useState(() => !cachedCourses && !cachedMats);
+  const [subjectMaterialsList, setSubjectMaterialsList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
     Promise.allSettled([
       lmsService.getCourses({ isPublished: true }),
-      academicsService.getStudyMaterials()
+      apiClient.get('/students/me/materials')
     ]).then(([coursesRes, matsRes]) => {
       if (!isMounted) return;
 
@@ -60,8 +62,9 @@ const LmsMaterialsIndex = () => {
       const rawCourses = coursesRes.status === 'fulfilled' ? (coursesRes.value?.data || coursesRes.value || []) : [];
       setCoursesList(mapMaterialsCourses(rawCourses));
 
-      // 2. Live Subject Study Materials uploaded in Academics / Faculty desk
-      const rawMats = matsRes.status === 'fulfilled' ? (matsRes.value?.data || matsRes.value || []) : [];
+      // 2. Live Subject Study Materials scoped to this student's current subjects & section
+      const matsPayload = matsRes.status === 'fulfilled' ? (matsRes.value?.data?.data || matsRes.value?.data || {}) : {};
+      const rawMats = Array.isArray(matsPayload?.materials) ? matsPayload.materials : (Array.isArray(matsPayload) ? matsPayload : []);
       setSubjectMaterialsList(mapGroupedMaterials(rawMats));
     }).catch((e) => {
       console.warn('Materials fetch note:', e.message);
@@ -178,10 +181,32 @@ const LmsMaterialsIndex = () => {
                 </p>
 
                 <div style={{ marginTop: "auto", paddingTop: "12px", borderTop: "1px solid var(--border)" }}>
-                  <button type="button" onClick={() => alert(`Accessing ${m.title}`)} className="btn btn-outline" style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px" }}>
-                    <i className={`fa-solid ${m.type === 'pdf' ? 'fa-download' : 'fa-arrow-up-right-from-square'} me-1`}></i>
-                    {m.type === 'pdf' ? 'Download Resource' : 'Open Resource'}
-                  </button>
+                  {m.fileId ? (
+                    <button
+                      type="button"
+                      onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => alert(err.response?.data?.message || 'Unable to download file.'))}
+                      className="btn btn-outline"
+                      style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px" }}
+                    >
+                      <i className="fa-solid fa-download me-1"></i>
+                      Download Resource
+                    </button>
+                  ) : m.fileUrl ? (
+                    <a
+                      href={m.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline"
+                      style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                    >
+                      <i className="fa-solid fa-arrow-up-right-from-square me-1"></i>
+                      Open Resource
+                    </a>
+                  ) : (
+                    <div style={{ fontSize: "12px", color: "#DC2626", fontWeight: "700", textAlign: "center", padding: "6px" }}>
+                      File missing — re-upload
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

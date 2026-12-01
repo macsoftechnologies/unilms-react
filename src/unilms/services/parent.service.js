@@ -17,10 +17,6 @@ export const parentService = {
     return apiClient.get(`/parent/student/${studentId}/fees`);
   },
 
-  payFee: async (studentId, invoiceId, data) => {
-    return apiClient.post(`/parent/student/${studentId}/fees/${invoiceId}/pay`, data);
-  },
-
   getMarks: async (studentId) => {
     return apiClient.get(`/parent/student/${studentId}/marks`);
   },

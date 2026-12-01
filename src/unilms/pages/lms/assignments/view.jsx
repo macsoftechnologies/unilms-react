@@ -1,23 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import lmsStudentService from '../../../services/lmsStudent.service';
-
-const defaultAssignment = {
-  id: 'midterm-1',
-  title: 'Mid-Term Continuous Internal Evaluation (CIE-1)',
-  courseCode: 'CS111',
-  courseName: 'Operating System',
-  maxMarks: 50,
-  dueDate: '2026-11-20T23:59:59',
-  description: 'Comprehensive mid-term evaluation covering process synchronization, semaphores, deadlock avoidance (Banker’s algorithm), and virtual memory paging techniques. Submit your detailed analysis and design solutions.',
-  attachmentUrl: null,
-  submission: {
-    submittedAt: '2026-11-19T14:30:00',
-    marksObtained: 48.5,
-    feedback: 'Exceptional analysis of deadlock prevention invariants and clean implementation logic. Keep up the high standard.',
-    submissionText: 'Process synchronization was implemented using counting semaphores. All critical section constraints (mutual exclusion, progress, bounded waiting) are strictly proven in the attached report.'
-  }
-};
+import apiClient from '../../../services/api';
 
 const LmsAssignmentsView = () => {
   const navigate = useNavigate();
@@ -25,36 +8,36 @@ const LmsAssignmentsView = () => {
   const [searchParams] = useSearchParams();
   const assignmentId = id || searchParams.get('id');
 
-  const [assignment, setAssignment] = useState(defaultAssignment);
+  const [assignment, setAssignment] = useState(null);
   const [submissionText, setSubmissionText] = useState('');
   const [submittedFile, setSubmittedFile] = useState(null);
-  const [isSubmitted, setIsSubmitted] = useState(true);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
 
   useEffect(() => {
     const fetchAssignmentData = async () => {
       try {
-        const student = await lmsStudentService.getStudentProfile();
-        const list = await lmsStudentService.getAssignments(student?.id);
+        const res = await apiClient.get('/students/me/assignments');
+        const list = res?.data?.data?.assignments || res?.data?.assignments || [];
         if (Array.isArray(list) && list.length > 0) {
           const match = assignmentId ? list.find(a => String(a.id) === String(assignmentId)) : list[0];
           if (match) {
             setAssignment({
               id: match.id,
-              title: match.title,
-              courseCode: match.subject?.code || 'CS111',
-              courseName: match.subject?.name || 'Operating System',
+              title: match.name,
+              courseCode: match.subject?.code || 'SUB',
+              courseName: match.subject?.name || 'Subject',
               maxMarks: match.maxMarks || 50,
-              dueDate: match.dueDate || '2026-11-25',
-              description: match.description || defaultAssignment.description,
-              attachmentUrl: match.attachmentUrl || null,
-              submission: match.submission || defaultAssignment.submission
+              dueDate: match.dueAt || null,
+              description: match.description || 'No additional instructions provided.',
+              attachmentUrl: null,
+              submission: match.submission || null
             });
             setIsSubmitted(Boolean(match.submission));
           }
         }
       } catch (err) {
-        console.warn('Could not load assignment details from server, using verified default:', err);
+        console.warn('Could not load assignment details from server:', err);
       }
     };
     fetchAssignmentData();

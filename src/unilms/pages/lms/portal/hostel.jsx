@@ -9,6 +9,7 @@ const LmsPortalHostel = () => {
 
   const [loading, setLoading] = useState(true);
   const [allocations, setAllocations] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [preferredType, setPreferredType] = useState('Double Sharing AC (Attached Bath)');
   const [moveInDate, setMoveInDate] = useState('2026-12-01');
   const [emergencyContact, setEmergencyContact] = useState('+91 98765 43210');
@@ -19,11 +20,16 @@ const LmsPortalHostel = () => {
   const loadAllocations = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const res = await hostelService.getAllocations();
-      const list = res?.data || res || [];
+      const [allocRes, reqRes] = await Promise.all([
+        hostelService.getAllocations(),
+        hostelService.getMyRequests(),
+      ]);
+      const list = allocRes?.data || allocRes || [];
       setAllocations(Array.isArray(list) ? list : []);
+      const reqList = reqRes?.data || reqRes || [];
+      setRequests(Array.isArray(reqList) ? reqList : []);
     } catch (err) {
-      console.warn('Failed to load hostel allocations from PostgreSQL:', err);
+      console.warn('Failed to load hostel data from PostgreSQL:', err);
     } finally {
       if (!isBackground) setLoading(false);
     }
@@ -73,23 +79,33 @@ const LmsPortalHostel = () => {
     if (!confirmed) return;
 
     try {
-      // Find room or create allocation request in database
-      const roomsRes = await hostelService.getRooms();
-      const rooms = roomsRes?.data || roomsRes || [];
-      const targetRoom = rooms[0] || { id: 'default-room' };
-
-      await hostelService.createAllocation({
-        roomId: targetRoom.id,
-        bedNumber: `${preferredType} (Waitlist #04)`,
-        allocatedFrom: moveInDate,
-        emergencyContact,
-        status: 'Verification Pending',
+      await hostelService.createRequest({
+        roomType: preferredType,
+        fromDate: moveInDate,
+        reason: emergencyContact,
       });
 
-      showToast('Accommodation application submitted! The Chief Warden desk is reviewing room availability.');
+      showToast('Accommodation request submitted! The Hostel Warden desk is reviewing room availability.');
       await loadAllocations();
     } catch (err) {
-      alert('Error submitting room application: ' + err.message);
+      alert('Error submitting room application: ' + (err?.response?.data?.message || err.message));
+    }
+  };
+
+  const handleCancelRequest = async (req) => {
+    const ok = await confirm({
+      title: 'Cancel Hostel Request',
+      message: 'Cancel your pending hostel accommodation request?',
+      confirmText: 'Yes, Cancel Request',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await hostelService.cancelRequest(req.id);
+      showToast('Hostel request cancelled.');
+      await loadAllocations();
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to cancel hostel request.');
     }
   };
 
@@ -217,9 +233,35 @@ const LmsPortalHostel = () => {
               <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: "var(--primary)" }}></i> Accommodation Dossier &amp; Keys
             </h3>
             <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", padding: "3px 8px", borderRadius: "10px", fontWeight: "700" }}>
-              {totalItems} Allotments
+              {totalItems} Allotments • {requests.length} Requests
             </span>
           </div>
+
+          {requests.length > 0 && (
+            <div style={{ marginBottom: "18px", padding: "12px", borderRadius: "10px", background: "var(--bg-canvas)", border: "1px solid var(--border)" }}>
+              <div style={{ fontSize: "12.5px", fontWeight: "800", marginBottom: "8px", color: "var(--text-main)" }}>My Hostel Requests</div>
+              {requests.map((r) => (
+                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border)", fontSize: "12.5px" }}>
+                  <div>
+                    <div style={{ fontWeight: "700" }}>{r.roomType || 'Hostel Room'}</div>
+                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                      From {String(r.fromDate || '').slice(0, 10)} {r.decisionNote ? `• ${r.decisionNote}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: r.status === 'Approved' ? '#DCFCE7' : r.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7', color: r.status === 'Approved' ? '#16A34A' : r.status === 'Rejected' ? '#DC2626' : '#D97706' }}>
+                      {r.status}
+                    </span>
+                    {r.status === 'Pending' && (
+                      <button type="button" onClick={() => handleCancelRequest(r)} style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}>
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div style={{ overflowX: "auto", width: "100%", WebkitOverflowScrolling: "touch" }}>
             <table className="data-table" style={{ width: "100%", minWidth: "480px", borderCollapse: "collapse" }}>

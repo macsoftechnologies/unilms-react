@@ -12,6 +12,7 @@ const LmsPortalTransport = () => {
   const [loading, setLoading] = useState(true);
   const [routes, setRoutes] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [routeId, setRouteId] = useState('');
   const [halt, setHalt] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
@@ -22,16 +23,19 @@ const LmsPortalTransport = () => {
   const loadTransportData = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const [routesRes, subsRes] = await Promise.all([
+      const [routesRes, subsRes, reqRes] = await Promise.all([
         transportService.getRoutes(),
         transportService.getSubscriptions(),
+        transportService.getMyRequests().catch(() => []),
       ]);
 
       let rList = routesRes?.data || routesRes || [];
       const sList = subsRes?.data || subsRes || [];
+      const reqList = reqRes?.data || reqRes || [];
 
       setRoutes(Array.isArray(rList) ? rList : []);
       setSubscriptions(Array.isArray(sList) ? sList : []);
+      setRequests(Array.isArray(reqList) ? reqList : []);
 
       if (Array.isArray(rList) && rList.length > 0 && !routeId) {
         setRouteId(rList[0].id);
@@ -93,21 +97,21 @@ const LmsPortalTransport = () => {
     if (!confirmed) return;
 
     try {
-      // Find stop or create default stop
       const stops = selectedRouteObj?.stops || [];
-      const stopId = stops[0]?.id || selectedRouteObj?.id;
+      const stopId = stops[0]?.id || undefined;
 
-      await transportService.createSubscription({
-        routeId,
+      await transportService.createRequest({
+        routeId: selectedRouteObj.id,
         stopId,
         academicYear: getCurrentAcademicYear(),
+        reason: boardingHalt,
       });
 
-      showToast(`Bus Pass subscription registered for ${routeName}!`);
+      showToast('Transport pass request submitted! Pending Transport desk approval.');
       setHalt('');
       await loadTransportData();
     } catch (err) {
-      alert('Error creating bus pass: ' + err.message);
+      alert('Failed to submit transport request: ' + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -238,9 +242,45 @@ const LmsPortalTransport = () => {
               <i className="fa-solid fa-id-card-clip me-2" style={{ color: "var(--primary)" }}></i> Registered Bus Passes &amp; QR
             </h3>
             <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
-              {totalItems} Subscriptions
+              {totalItems} Subscriptions • {requests.length} Requests
             </span>
           </div>
+
+          {requests.length > 0 && (
+            <div style={{ marginBottom: "16px", padding: "12px", borderRadius: "10px", background: "var(--bg-canvas)", border: "1px solid var(--border)" }}>
+              <div style={{ fontSize: "12.5px", fontWeight: "800", marginBottom: "8px" }}>My Transport Requests</div>
+              {requests.map((r) => (
+                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border)", fontSize: "12.5px" }}>
+                  <div>
+                    <div style={{ fontWeight: "700" }}>Route {r.route?.routeNumber}: {r.route?.routeName}</div>
+                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>{r.reason || ''} {r.decisionNote ? `• ${r.decisionNote}` : ''}</div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: r.status === 'Approved' ? '#DCFCE7' : r.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7', color: r.status === 'Approved' ? '#16A34A' : r.status === 'Rejected' ? '#DC2626' : '#D97706' }}>
+                      {r.status}
+                    </span>
+                    {r.status === 'Pending' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await transportService.cancelRequest(r.id);
+                            showToast('Transport request cancelled.');
+                            await loadTransportData();
+                          } catch (err) {
+                            alert(err?.response?.data?.message || err.message);
+                          }
+                        }}
+                        style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="table-responsive" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <table className="data-table" style={{ width: "100%", borderCollapse: "collapse" }}>

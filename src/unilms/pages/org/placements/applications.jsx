@@ -25,7 +25,7 @@ const OrgPlacementsApplications = () => {
     try {
       const [dbDrives, dbApps] = await Promise.all([
         placementsService.getDrives(),
-        placementsService.getApplications()
+        placementsService.getApplications(id)
       ]);
 
       if (Array.isArray(dbDrives) && dbDrives.length > 0) {
@@ -38,6 +38,7 @@ const OrgPlacementsApplications = () => {
           job_role: found.jobRole || found.job_role || 'Open Position',
           ctc_details: found.ctcDetails || (found.ctcNumeric ? `₹${found.ctcNumeric} LPA` : 'As per policy'),
           ctc_numeric: found.ctcNumeric || 0,
+          rounds_count: found.roundsCount || 2,
           drive_date: found.driveDate ? found.driveDate.split('T')[0] : '—'
         });
       } else {
@@ -52,9 +53,13 @@ const OrgPlacementsApplications = () => {
           last_name: a.student?.lastName || '',
           roll_number: a.student?.rollNumber || 'N/A',
           cohort_name: a.student?.program?.name || 'Enrolled Program',
-          cgpa: a.cgpa || 8.0,
-          current_round: a.currentRound || 'Round 1: Screening',
-          status: a.status || 'In Progress',
+          cgpa: a.eligibility?.cgpa ?? 0,
+          active_backlogs: a.eligibility?.activeBacklogs ?? 0,
+          eligibility_reason: a.eligibility?.reasonSummary || 'Eligible',
+          eligible: a.eligibility?.eligible ?? true,
+          current_round: a.currentRound || a.status || 'Applied',
+          round_number: a.roundNumber || 0,
+          status: a.status || 'Applied',
           remarks: a.remarks || '',
           resume_url: a.resumeUrl || ''
         }));
@@ -113,11 +118,27 @@ const OrgPlacementsApplications = () => {
     return () => clearTimeout(timer);
   }, [searchQuery, statusFilter, setCurrentPage]);
 
+  const getAllowedNextStages = (app) => {
+    if (!app) return [];
+    const cur = app.status;
+    const maxRounds = drive?.rounds_count || 2;
+    if (cur === 'Applied') return ['Shortlisted', 'Rejected'];
+    if (cur === 'Shortlisted') return ['Round 1', 'Rejected'];
+    if (cur && cur.startsWith('Round ')) {
+      const k = app.round_number || parseInt(cur.replace('Round ', ''), 10) || 1;
+      return k < maxRounds ? [`Round ${k + 1}`, 'Rejected'] : ['Selected', 'Rejected'];
+    }
+    if (cur === 'Selected') return ['Offer issued', 'Rejected'];
+    if (cur === 'Offer issued') return ['Accepted', 'Declined'];
+    return [];
+  };
+
   const handleOpenEval = (app) => {
+    const nextOptions = getAllowedNextStages(app);
     setEvalApp(app);
     setEvalData({
-      current_round: app.current_round,
-      status: app.status,
+      current_round: nextOptions[0] || app.current_round,
+      status: nextOptions[0] || app.status,
       remarks: app.remarks || ''
     });
     setIsEvalModalOpen(true);
@@ -149,20 +170,13 @@ const OrgPlacementsApplications = () => {
 
     try {
       await placementsService.updateApplicationStage(evalApp.id, {
-        currentRound: evalData.current_round,
+        currentRound: evalData.status,
         status: evalData.status,
         remarks: evalData.remarks
       });
       await fetchApplicationsData();
     } catch (err) {
-      console.error('Failed to update stage in db:', err);
-      const updated = applications.map(a =>
-        a.id === evalApp.id
-          ? { ...a, ...evalData }
-          : a
-      );
-      setApplications(updated);
-      saveStoredApplications(updated);
+      alert(err?.response?.data?.message || err.message || 'Failed to update stage.');
     }
     handleCloseEval();
   };
@@ -282,6 +296,28 @@ const OrgPlacementsApplications = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {drive?.id && (
+            <button
+              type="button"
+              onClick={() => placementsService.exportShortlist(drive.id)}
+              className="btn btn-outline"
+              style={{
+                background: '#EEF2FF',
+                color: '#4F46E5',
+                fontWeight: '700',
+                border: '1px solid #C7D2FE',
+                padding: '10px 16px',
+                borderRadius: '10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              <i className="fa-solid fa-file-csv"></i>
+              <span>Export Shortlist</span>
+            </button>
+          )}
           <Link
             to="/unilms/org/placements/drives"
             className="btn btn-outline"
@@ -428,7 +464,10 @@ const OrgPlacementsApplications = () => {
                       {a.roll_number}
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: '#64748B' }}>
-                      {a.cohort_name}
+                      <div>{a.cohort_name}</div>
+                      <div style={{ fontSize: '11.5px', color: a.eligible ? '#059669' : '#DC2626', fontWeight: 600 }}>
+                        CGPA {Number(a.cgpa || 0).toFixed(2)} • {a.active_backlogs} BL • {a.eligibility_reason}
+                      </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <span style={{ background: '#E0F2FE', color: '#0369A1', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '600' }}>
@@ -602,11 +641,9 @@ const OrgPlacementsApplications = () => {
                       value={evalData.status}
                       onChange={e => setEvalData({ ...evalData, status: e.target.value })}
                     >
-                      <option value="Applied">Applied</option>
-                      <option value="Shortlisted">Shortlisted</option>
-                      <option value="In Progress">In Progress</option>
-                      <option value="Selected">Selected</option>
-                      <option value="Rejected">Rejected</option>
+                      {getAllowedNextStages(evalApp).map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
                     </select>
                   </div>
 

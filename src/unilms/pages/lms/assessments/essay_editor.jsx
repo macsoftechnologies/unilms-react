@@ -1,55 +1,68 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
-
-const defaultEssayData = {
-  title: 'Microservices vs Monolith: Architectural Trade-Off Analysis',
-  courseName: 'CS111: Operating Systems & Cloud Architecture',
-  maxMarks: 25,
-  minWordCount: 150,
-  maxWordCount: 800,
-  description: 'Discuss the fundamental trade-offs between monolithic and event-driven microservices architectures. In your essay, analyze: (1) Operational complexity, (2) Distributed transaction management (Saga pattern vs 2PC), and (3) Network latency in high-throughput campus ERP environments.',
-  submission: {
-    submittedAt: '2026-11-21T11:20:00',
-    essayWordCount: 420,
-    score: 23,
-    status: 'Graded',
-    submittedEssay: `In evaluating modern software architecture, the choice between a monolithic system and microservices represents a classic engineering trade-off between simplicity and horizontal scalability.\n\nA monolith provides strong transactional consistency via atomic database commits (ACID) and simple deployment pipelines. However, as the engineering organization scales past hundreds of developers, deployment velocity degrades and codebase coupling increases.\n\nMicroservices decouple failure domains and allow independent scaling of compute-intensive modules. Nonetheless, they introduce distributed systems challenges, specifically asynchronous communication overhead and data consistency complexities. The Saga pattern addresses distributed transactions via compensating events, replacing heavyweight two-phase commit (2PC) locks.\n\nIn conclusion, a modular monolith remains the optimal baseline for institutional ERPs until individual domains experience genuine scaling divergences.`,
-    facultyFeedback: 'Rigorous and articulate analysis of the Saga pattern and ACID trade-offs. Clean technical prose.'
-  }
-};
 
 const LmsAssessmentsEssayEditor = () => {
   const navigate = useNavigate();
-  const [assessment, setAssessment] = useState(defaultEssayData);
-  const [essayText, setEssayText] = useState(defaultEssayData.submission.submittedEssay);
-  const [isEditing, setIsEditing] = useState(false);
+  const { id: paramId } = useParams();
+  const [searchParams] = useSearchParams();
+  const assessmentId = paramId || searchParams.get('id');
+
+  const [assessment, setAssessment] = useState({
+    title: 'Assignment',
+    courseName: '',
+    maxMarks: 25,
+    minWordCount: 1,
+    maxWordCount: 5000,
+    description: '',
+    submission: {
+      submittedAt: null,
+      essayWordCount: 0,
+      score: null,
+      status: 'Pending',
+      submittedEssay: '',
+      facultyFeedback: '',
+    },
+  });
+  const [essayText, setEssayText] = useState('');
+  const [isEditing, setIsEditing] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
 
   useEffect(() => {
+    if (!assessmentId) return;
     let isMounted = true;
-    apiClient.get('/academics/assessments/essay-assignment-1/my-submission')
-      .then(res => {
-        if (isMounted && res) {
-          const sub = res.submission || res;
-          if (sub?.essayText) {
-            setEssayText(sub.essayText);
-            setAssessment(prev => ({
-              ...prev,
-              submission: {
-                ...prev.submission,
-                submittedAt: sub.submittedAt || prev.submission.submittedAt,
-                essayWordCount: sub.essayText.trim().split(/\s+/).length,
-                submittedEssay: sub.essayText,
-                score: sub.score !== undefined ? sub.score : prev.submission.score
-              }
-            }));
-          }
-        }
+    apiClient.get(`/academics/assessments/${assessmentId}/my-submission`)
+      .then((res) => {
+        if (!isMounted) return;
+        const payload = res?.data?.data || res?.data || res || {};
+        const assess = payload.assessment || {};
+        const sub = payload.submission || null;
+        const textVal = sub?.text || '';
+        setEssayText(textVal);
+        setIsEditing(!sub || sub.status !== 'GRADED');
+        setAssessment({
+          title: assess.name || 'Assignment',
+          courseName: assess.subject ? `${assess.subject.code}: ${assess.subject.name}` : '',
+          maxMarks: Number(assess.maxMarks || 25),
+          minWordCount: 1,
+          maxWordCount: 5000,
+          description: assess.description || '',
+          submission: {
+            submittedAt: sub?.submittedAt || null,
+            essayWordCount: textVal.trim() ? textVal.trim().split(/\s+/).length : 0,
+            score: sub?.score ?? null,
+            status: sub?.status || 'Pending',
+            submittedEssay: textVal,
+            facultyFeedback: sub?.feedback || '',
+          },
+        });
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (isMounted) setErrorMsg(err.response?.data?.message || 'Unable to load assignment.');
+      });
     return () => { isMounted = false; };
-  }, []);
+  }, [assessmentId]);
 
   const wordCount = essayText.trim() ? essayText.trim().split(/\s+/).length : 0;
   const isWithinLimits = wordCount >= assessment.minWordCount && wordCount <= assessment.maxWordCount;
@@ -63,30 +76,36 @@ const LmsAssessmentsEssayEditor = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setErrorMsg(null);
+    if (!assessmentId) {
+      setErrorMsg('No assignment selected.');
+      return;
+    }
     if (!isWithinLimits) {
       alert(`Word count must be between ${assessment.minWordCount} and ${assessment.maxWordCount} words (currently ${wordCount} words).`);
       return;
     }
     try {
-      await apiClient.post('/academics/assessments/essay-assignment-1/submit', {
-        essayText,
-        remarks: 'Essay assignment submitted'
+      const res = await apiClient.post(`/academics/assessments/${assessmentId}/submit`, {
+        text: essayText,
       });
+      const sub = res?.data?.data?.submission || res?.data?.submission || {};
+      setAssessment((prev) => ({
+        ...prev,
+        submission: {
+          ...prev.submission,
+          submittedAt: sub.submittedAt || new Date().toISOString(),
+          essayWordCount: wordCount,
+          submittedEssay: essayText,
+          status: sub.status || 'SUBMITTED',
+        },
+      }));
+      setIsEditing(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3500);
     } catch (err) {
-      console.warn('Backend essay submission note:', err.message);
+      setErrorMsg(err.response?.data?.message || err.message || 'Submission failed.');
     }
-    setAssessment(prev => ({
-      ...prev,
-      submission: {
-        ...prev.submission,
-        submittedAt: new Date().toISOString(),
-        essayWordCount: wordCount,
-        submittedEssay: essayText
-      }
-    }));
-    setIsEditing(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3500);
   };
 
   return (

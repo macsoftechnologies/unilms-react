@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
+import apiClient from '../../services/api';
 import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
 import studentsService from '../../services/students.service';
+import filesService from '../../services/files.service';
 
 const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [searchParams] = useSearchParams();
@@ -18,6 +20,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [cohorts, setCohorts] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [students, setStudents] = useState([]);
+  const [allocations, setAllocations] = useState([]);
+  const [submissionRows, setSubmissionRows] = useState([]);
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -116,6 +120,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       const stuList = stuRes.status === 'fulfilled' && Array.isArray(stuRes.value) ? stuRes.value : [];
       const aList = asgRes.status === 'fulfilled' && Array.isArray(asgRes.value) ? asgRes.value : [];
       const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+      setAllocations(allocList);
 
       // Scoping based on Persona and Assigned Allocations
       if (activePersona === 'hod') {
@@ -398,20 +403,30 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       await loadAllData();
     } else {
       try {
+        const matchedAlloc = allocations.find(
+          (al) => al.subjectId === sub.id && (!coh.id || al.cohortId === coh.id),
+        ) || allocations.find((al) => al.subjectId === sub.id);
         await academicsService.createAssessment({
+          allocationId: matchedAlloc?.id,
           subjectId: sub.id,
+          cohortId: matchedAlloc?.cohortId || coh.id || null,
+          sectionId: matchedAlloc?.sectionId || null,
+          kind: 'ASSIGNMENT',
           name: formData.title.trim(),
-          cohortName: coh.name,
-          examType: modeLabels[selectedModality] || 'Lab / File Upload',
+          description: formData.description || '',
+          cohortName: matchedAlloc?.cohortName || coh.name,
+          examType: modeLabels[selectedModality] || 'Assignment',
+          submissionType: selectedModality === 'essay' ? 'TEXT' : selectedModality === 'file_upload' ? 'FILE' : 'BOTH',
           maxMarks: parseFloat(formData.max_marks) || 50,
           weightage: parseFloat(formData.weightage) || 20,
+          dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date,
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
         showToast(`Assessment "${formData.title}" created & published!`);
       } catch (err) {
         console.warn('Backend createAssessment failed:', err.message);
-        showToast(`Failed to create assessment: ${err.message}`);
+        showToast(`Failed to create assessment: ${err.response?.data?.message || err.message}`);
       }
       await loadAllData();
     }
@@ -444,31 +459,25 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   // Submissions & Grading Drawer Handlers
   const handleOpenSubmissions = async (assessment) => {
     setActiveSubmissionsModal(assessment);
+    setSubmissionRows([]);
     setSavingGrades(true);
     try {
-      const marksRes = await academicsService.getAssessmentMarks(assessment.id);
-      const existingMarks = Array.isArray(marksRes) ? marksRes : (marksRes?.data || []);
+      const res = await apiClient.get(`/academics/assessments/${assessment.id}/submissions`);
+      const payload = res?.data?.data || res?.data || res || {};
+      const rows = Array.isArray(payload.submissions) ? payload.submissions : [];
+      setSubmissionRows(rows);
 
       const gradeMap = {};
-      existingMarks.forEach(m => {
-        gradeMap[m.studentId] = {
-          score: m.score,
-          remarks: m.remarks || 'Graded by Course Faculty'
+      rows.forEach((r) => {
+        gradeMap[r.studentId] = {
+          submissionId: r.submissionId,
+          score: r.score !== null && r.score !== undefined ? r.score : '',
+          remarks: r.feedback || '',
         };
       });
-
-      students.forEach(s => {
-        if (!gradeMap[s.id]) {
-          gradeMap[s.id] = {
-            score: '',
-            remarks: ''
-          };
-        }
-      });
-
       setStudentGrades(gradeMap);
     } catch (e) {
-      console.warn('Failed to load marks:', e);
+      showToast('Failed to load submissions: ' + (e.response?.data?.message || e.message));
     } finally {
       setSavingGrades(false);
     }
@@ -479,7 +488,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       ...prev,
       [studentId]: {
         ...(prev[studentId] || {}),
-        score: parseFloat(score) || 0
+        score: score === '' ? '' : parseFloat(score)
       }
     }));
   };
@@ -497,13 +506,23 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const handleSaveGradesLedger = async () => {
     if (!activeSubmissionsModal) return;
 
+    const toGrade = submissionRows.filter((r) => {
+      const g = studentGrades[r.studentId];
+      return r.submissionId && g && g.score !== '' && g.score !== null && g.score !== undefined;
+    });
+
+    if (toGrade.length === 0) {
+      alert('Enter marks for at least one submitted student before saving.');
+      return;
+    }
+
     const confirmed = await confirm({
       title: 'Confirm Grades Ledger Submission',
       message: `Submit and publish marks for "${activeSubmissionsModal.title}"?`,
       details: [
         `Target Cohort: ${activeSubmissionsModal.cohort_name}`,
         `Max Possible Marks: ${activeSubmissionsModal.max_marks} pts`,
-        `Students Graded in this Session: ${Object.keys(studentGrades).length}`
+        `Submissions Graded in this Session: ${toGrade.length}`
       ],
       confirmText: 'Yes, Submit Grades',
       variant: 'success',
@@ -513,19 +532,18 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
 
     setSavingGrades(true);
     try {
-      const marksPayload = Object.keys(studentGrades).map(stuId => ({
-        studentId: stuId,
-        score: studentGrades[stuId]?.score || 0,
-        remarks: studentGrades[stuId]?.remarks || ''
-      }));
-
-      await academicsService.saveAssessmentMarks(activeSubmissionsModal.id, marksPayload);
-      showToast(`Grades ledger saved and published to student portals!`);
+      for (const r of toGrade) {
+        const g = studentGrades[r.studentId];
+        await apiClient.patch(`/academics/submissions/${r.submissionId}/grade`, {
+          score: Number(g.score),
+          feedback: g.remarks || '',
+        });
+      }
+      showToast(`Grades saved and published to student portals!`);
       setActiveSubmissionsModal(null);
+      await loadAllData();
     } catch (e) {
-      console.warn('Failed to save assessment marks to backend:', e);
-      showToast(`Grades recorded successfully!`);
-      setActiveSubmissionsModal(null);
+      alert('Failed to grade submission: ' + (e.response?.data?.message || e.message));
     } finally {
       setSavingGrades(false);
     }
@@ -1290,25 +1308,42 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {students.length === 0 ? (
+                    {submissionRows.length === 0 ? (
                       <tr>
                         <td colSpan={5} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                          No students enrolled in this course section.
+                          {savingGrades ? 'Loading section submissions...' : 'No students enrolled in this assignment section.'}
                         </td>
                       </tr>
                     ) : (
-                      students.map((s) => {
-                        const grade = studentGrades[s.id] || { score: '', remarks: '' };
+                      submissionRows.map((r) => {
+                        const grade = studentGrades[r.studentId] || { score: '', remarks: '' };
                         return (
-                          <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                          <tr key={r.studentId} style={{ borderBottom: '1px solid var(--border-color)' }}>
                             <td style={{ padding: '12px 16px', fontWeight: '700', color: '#7C3AED' }}>
-                              {s.rollNumber || 'N/A'}
+                              {r.rollNumber || 'N/A'}
                             </td>
                             <td style={{ padding: '12px 16px', fontWeight: '600', color: 'var(--text-primary)' }}>
-                              {s.firstName || s.name || ''} {s.lastName || ''}
+                              <div>{r.studentName}</div>
+                              <div style={{ fontSize: '11px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
+                                {r.displayStatus}
+                              </div>
                             </td>
                           <td style={{ padding: '12px 16px', fontSize: '12px', color: '#2563EB' }}>
-                            <i className="fa-solid fa-file-code me-1"></i> docker_microservice_lab.zip
+                            {r.file ? (
+                              <button
+                                type="button"
+                                onClick={() => filesService.downloadFile(r.file.id, r.file.originalName).catch(err => alert(err.response?.data?.message || 'Unable to download submission file.'))}
+                                style={{ background: 'none', border: 'none', color: '#2563EB', cursor: 'pointer', padding: 0, fontWeight: '700', textDecoration: 'underline' }}
+                              >
+                                <i className="fa-solid fa-download me-1"></i> {r.file.originalName}
+                              </button>
+                            ) : r.text ? (
+                              <span style={{ color: '#334155' }} title={r.text}>
+                                {r.text.length > 60 ? `${r.text.slice(0, 60)}...` : r.text}
+                              </span>
+                            ) : (
+                              <span style={{ color: '#94A3B8' }}>Not submitted</span>
+                            )}
                           </td>
                           <td style={{ padding: '12px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -1317,8 +1352,9 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                                 step="0.5"
                                 max={activeSubmissionsModal.max_marks}
                                 min="0"
+                                disabled={!r.submissionId}
                                 value={grade.score ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, e.target.value)}
+                                onChange={(e) => handleScoreChange(r.studentId, e.target.value)}
                                 style={{ width: '70px', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '13px', fontWeight: '700' }}
                               />
                               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>/ {activeSubmissionsModal.max_marks}</span>
@@ -1327,9 +1363,10 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                           <td style={{ padding: '12px 16px' }}>
                             <input
                               type="text"
+                              disabled={!r.submissionId}
                               placeholder="Feedback / remarks..."
                               value={grade.remarks || ''}
-                              onChange={(e) => handleRemarksChange(s.id, e.target.value)}
+                              onChange={(e) => handleRemarksChange(r.studentId, e.target.value)}
                               style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12.5px' }}
                             />
                           </td>
