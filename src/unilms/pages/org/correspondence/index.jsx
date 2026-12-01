@@ -2,19 +2,19 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import notificationsService from '../../../services/notifications.service';
-import { 
-  getStoredNotifications, 
-  toggleNotificationStatus, 
-  markAllNotificationsRead, 
-  addBroadcastNotification,
-  getStoredTemplates,
-  getStoredFestivals
+import academicsService from '../../../services/academics.service';
+import {
+  loadTemplates,
+  loadFestivals
 } from './correspondenceData';
 
 const OrgCorrespondenceIndex = () => {
   const [notifications, setNotifications] = useState([]);
-  const [templates] = useState(getStoredTemplates());
-  const [festivals] = useState(getStoredFestivals());
+  const [templates, setTemplates] = useState([]);
+  const [festivals, setFestivals] = useState([]);
+  const [sections, setSections] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
 
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -22,11 +22,13 @@ const OrgCorrespondenceIndex = () => {
 
   // Quick Broadcast Drawer State
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   const [broadcastForm, setBroadcastForm] = useState({
-    recipient_name: 'All University Students & Faculty',
+    audience: 'ALL_STUDENTS',
+    sectionId: '',
+    cohortId: '',
     title: '',
     message: '',
-    channel: 'In-App Notification'
   });
 
   // Log Detail Modal State
@@ -41,34 +43,43 @@ const OrgCorrespondenceIndex = () => {
 
   const [loading, setLoading] = useState(true);
 
-  // Load from backend notifications service
+  const loadAll = async () => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const [notifRes, secRes, cohRes, tplList, festList] = await Promise.all([
+        notificationsService.getNotifications(),
+        academicsService.getSections(),
+        academicsService.getCohorts(),
+        loadTemplates().catch(() => []),
+        loadFestivals().catch(() => []),
+      ]);
+      const list = Array.isArray(notifRes?.data) ? notifRes.data : (Array.isArray(notifRes) ? notifRes : []);
+      setNotifications(
+        list.map((n) => ({
+          id: n.id,
+          recipient_name: n.userId ? `User ${String(n.userId).slice(0, 8)}` : 'Campus Member',
+          title: n.title,
+          message: n.message,
+          created_at: n.createdAt ? n.createdAt.replace('T', ' ').slice(0, 19) : '',
+          is_read: n.isRead ? 1 : 0,
+          channel: 'In-App',
+        })),
+      );
+      setSections(Array.isArray(secRes) ? secRes : []);
+      setCohorts(Array.isArray(cohRes) ? cohRes : []);
+      setTemplates(Array.isArray(tplList) ? tplList : []);
+      setFestivals(Array.isArray(festList) ? festList : []);
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to load correspondence history.');
+      setNotifications([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchNotifications = async () => {
-      try {
-        setLoading(true);
-        const res = await notificationsService.getNotifications().catch(() => null);
-        const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
-        if (list.length > 0) {
-          const norm = list.map(n => ({
-            id: n.id,
-            recipient_name: n.recipient || 'All University Students & Faculty',
-            title: n.title,
-            message: n.message,
-            created_at: n.createdAt ? n.createdAt.replace('T', ' ').slice(0, 19) : '2026-11-20 10:00:00',
-            is_read: n.isRead ? 1 : 0,
-            channel: n.channel || 'In-App Notification'
-          }));
-          setNotifications(norm);
-        } else {
-          setNotifications(getStoredNotifications());
-        }
-      } catch {
-        setNotifications(getStoredNotifications());
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchNotifications();
+    loadAll();
   }, []);
 
   // Filtered Notifications
@@ -107,47 +118,64 @@ const OrgCorrespondenceIndex = () => {
     return () => clearTimeout(timer);
   }, [searchQuery, statusFilter, setCurrentPage]);
 
-  const handleToggleStatus = (id) => {
-    const updated = toggleNotificationStatus(id);
-    setNotifications(updated);
+  const handleToggleStatus = async (id) => {
+    try {
+      await notificationsService.markAsRead(id);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: 1 } : n)));
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to update notification status.');
+    }
   };
 
-  const handleMarkAllRead = () => {
-    const updated = markAllNotificationsRead();
-    setNotifications(updated);
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationsService.markAllRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to mark notifications as read.');
+    }
   };
 
   const handleSendBroadcast = async (e) => {
     e.preventDefault();
     if (!broadcastForm.title.trim() || !broadcastForm.message.trim()) {
-      alert('Please fill in both Subject/Title and Message Body.');
+      setErrorMsg('Please fill in both Subject/Title and Message Body.');
+      return;
+    }
+    if (broadcastForm.audience === 'SECTION' && !broadcastForm.sectionId) {
+      setErrorMsg('Please select a target section.');
+      return;
+    }
+    if (broadcastForm.audience === 'COHORT' && !broadcastForm.cohortId) {
+      setErrorMsg('Please select a target cohort.');
       return;
     }
 
+    setSending(true);
+    setErrorMsg('');
     try {
       await notificationsService.createNotification({
         title: broadcastForm.title.trim(),
         message: broadcastForm.message.trim(),
-        recipient: broadcastForm.recipient_name,
-        channel: broadcastForm.channel
-      }).catch(() => {});
-    } catch {}
-
-    const updated = addBroadcastNotification({
-      recipient_name: broadcastForm.recipient_name,
-      title: broadcastForm.title,
-      message: broadcastForm.message,
-      channel: broadcastForm.channel
-    });
-
-    setNotifications(updated);
-    setIsBroadcastModalOpen(false);
-    setBroadcastForm({
-      recipient_name: 'All University Students & Faculty',
-      title: '',
-      message: '',
-      channel: 'In-App Notification'
-    });
+        audience: broadcastForm.audience,
+        ...(broadcastForm.audience === 'SECTION' ? { sectionId: broadcastForm.sectionId } : {}),
+        ...(broadcastForm.audience === 'COHORT' ? { cohortId: broadcastForm.cohortId } : {}),
+        type: 'info',
+      });
+      setIsBroadcastModalOpen(false);
+      setBroadcastForm({
+        audience: 'ALL_STUDENTS',
+        sectionId: '',
+        cohortId: '',
+        title: '',
+        message: '',
+      });
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to send in-app announcement.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -206,7 +234,7 @@ const OrgCorrespondenceIndex = () => {
               Correspondence &amp; Circulars Hub
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Monitor university circulars, SMS broadcasts, email dispatches &amp; in-app announcements
+              Monitor university circulars &amp; in-app announcements
             </p>
           </div>
         </div>
@@ -524,41 +552,81 @@ const OrgCorrespondenceIndex = () => {
             </div>
 
             <div className="drawer-body" style={{ padding: '24px' }}>
+              {errorMsg && (
+                <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12.5px', fontWeight: '600' }}>
+                  {errorMsg}
+                </div>
+              )}
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Target Recipients <span style={{ color: '#EF4444' }}>*</span>
+                  Target Audience <span style={{ color: '#EF4444' }}>*</span>
                 </label>
-                <select 
+                <select
                   className="form-control"
-                  value={broadcastForm.recipient_name}
-                  onChange={(e) => setBroadcastForm({ ...broadcastForm, recipient_name: e.target.value })}
+                  value={broadcastForm.audience}
+                  onChange={(e) => setBroadcastForm({ ...broadcastForm, audience: e.target.value })}
                   required
                   style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
                 >
-                  <option value="All University Students & Faculty">All University Students & Faculty</option>
-                  <option value="All Faculty Members">All Faculty Members</option>
-                  <option value="Final Year B.Tech Students">Final Year B.Tech Students</option>
-                  <option value="B.Tech 1st Year Cohort">B.Tech 1st Year Cohort</option>
-                  <option value="Parents & Guardians">Parents & Guardians</option>
-                  <option value="Hostel Residents">Hostel Residents</option>
+                  <option value="ALL_STUDENTS">All Students</option>
+                  <option value="SECTION">Specific Section</option>
+                  <option value="COHORT">Specific Cohort</option>
+                  <option value="STAFF">All Staff &amp; Faculty</option>
+                  <option value="PARENTS">All Parents &amp; Guardians</option>
                 </select>
               </div>
 
+              {broadcastForm.audience === 'SECTION' && (
+                <div className="form-group" style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
+                    Section <span style={{ color: '#EF4444' }}>*</span>
+                  </label>
+                  <select
+                    className="form-control"
+                    value={broadcastForm.sectionId}
+                    onChange={(e) => setBroadcastForm({ ...broadcastForm, sectionId: e.target.value })}
+                    required
+                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
+                  >
+                    <option value="">Select section...</option>
+                    {sections.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {broadcastForm.audience === 'COHORT' && (
+                <div className="form-group" style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
+                    Cohort <span style={{ color: '#EF4444' }}>*</span>
+                  </label>
+                  <select
+                    className="form-control"
+                    value={broadcastForm.cohortId}
+                    onChange={(e) => setBroadcastForm({ ...broadcastForm, cohortId: e.target.value })}
+                    required
+                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
+                  >
+                    <option value="">Select cohort...</option>
+                    {cohorts.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Broadcast Channel
+                  Channel
                 </label>
-                <select 
+                <input
+                  type="text"
+                  readOnly
+                  value="In-App Notification"
                   className="form-control"
-                  value={broadcastForm.channel}
-                  onChange={(e) => setBroadcastForm({ ...broadcastForm, channel: e.target.value })}
-                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
-                >
-                  <option value="In-App Notification">In-App Notification</option>
-                  <option value="In-App & SMS">In-App & SMS Alert</option>
-                  <option value="Email Circular">Official Email Circular</option>
-                  <option value="Broadcast Circular">All Channels (App + SMS + Email)</option>
-                </select>
+                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', background: '#F8FAFC', color: '#475569' }}
+                />
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>

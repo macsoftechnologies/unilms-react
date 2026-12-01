@@ -166,7 +166,7 @@ const OrgTransportSubscriptions = () => {
       valid_till: '2027-05-31',
       annual_fee: defHalt ? Number(defHalt.stopFee || defHalt.annual_fee || 15000) : 15000,
       fee_status: 'Paid',
-      rfid_card_no: `RFID-${Math.floor(100000 + Math.random() * 900000)}`,
+      rfid_card_no: '',
       status: 'Active'
     });
     setIsModalOpen(true);

@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import { 
-  getStoredFestivals, 
-  getStoredTemplates, 
-  saveFestivalCampaign 
+import {
+  loadFestivals,
+  loadTemplates,
+  saveFestivalCampaign
 } from './correspondenceData';
 
 const OrgCorrespondenceFestivals = () => {
-  const [festivals, setFestivals] = useState(getStoredFestivals());
-  const [templates] = useState(getStoredTemplates());
+  const [festivals, setFestivals] = useState([]);
+  const [templates, setTemplates] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [audienceFilter, setAudienceFilter] = useState('All');
 
@@ -35,12 +36,22 @@ const OrgCorrespondenceFestivals = () => {
 
   const [loading, setLoading] = useState(true);
 
-  // Initial simulated load - renders skeleton loader in table body only
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 350);
-    return () => clearTimeout(timer);
+    let active = true;
+    setLoading(true);
+    Promise.all([loadFestivals(), loadTemplates()])
+      .then(([festList, tplList]) => {
+        if (!active) return;
+        setFestivals(festList);
+        setTemplates(tplList);
+      })
+      .catch((err) => {
+        if (active) setErrorMsg(err?.response?.data?.message || 'Failed to load festival campaigns.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   // Filtered Festivals
@@ -91,16 +102,20 @@ const OrgCorrespondenceFestivals = () => {
     setIsModalOpen(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.festival_name.trim() || !formData.template_id) {
-      alert('Please provide Festival Name and select a Message Template.');
+      setErrorMsg('Please provide Festival Name and select a Message Template.');
       return;
     }
-
-    const updated = saveFestivalCampaign(formData);
-    setFestivals(updated);
-    closeModal();
+    setErrorMsg('');
+    try {
+      const updated = await saveFestivalCampaign(formData, festivals, templates);
+      setFestivals(updated);
+      closeModal();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to save festival campaign.');
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -121,6 +136,11 @@ const OrgCorrespondenceFestivals = () => {
 
   return (
     <>
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          {errorMsg}
+        </div>
+      )}
       {/* Header Banner */}
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
       <div

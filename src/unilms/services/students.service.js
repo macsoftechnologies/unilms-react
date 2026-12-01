@@ -197,6 +197,28 @@ class StudentsService {
     const res = await apiClient.get('/students/me/materials');
     return res?.data !== undefined && !Array.isArray(res) ? res.data : res;
   }
+
+  async getParents(studentId) {
+    const res = await apiClient.get('/students/parents', {
+      params: studentId ? { studentId } : undefined,
+    });
+    return res.data || res;
+  }
+
+  async createParentForStudent(studentId, payload) {
+    const res = await apiClient.post(`/students/${studentId}/parent`, payload);
+    return res.data || res;
+  }
+
+  async resetStudentPassword(studentId) {
+    const res = await apiClient.post(`/students/${studentId}/reset-password`, {});
+    return res.data || res;
+  }
+
+  async resetParentPassword(parentId) {
+    const res = await apiClient.post(`/students/parents/${parentId}/reset-password`, {});
+    return res.data || res;
+  }
 }
 
 export const studentsService = new StudentsService();

@@ -23,17 +23,34 @@ const OrgExaminationsExternalRegistrations = () => {
 
   const [loading, setLoading] = useState(true);
 
+  const loadRegistrations = async () => {
+    const regRes = await apiClient.get('/examinations/external-registrations');
+    const rows = Array.isArray(regRes?.data) ? regRes.data : (Array.isArray(regRes) ? regRes : []);
+    setRegistrations(
+      rows.map((r) => {
+        const parts = String(r.studentName || 'Student').split(' ');
+        return {
+          id: r.id,
+          first_name: parts[0] || '',
+          last_name: parts.slice(1).join(' '),
+          roll_number: r.rollNumber || 'N/A',
+          registration_no: r.regNumber,
+          exam_name: r.examName,
+          registration_date: r.createdAt ? String(r.createdAt).split('T')[0] : '',
+          fee_paid: r.paymentStatus === 'Paid',
+        };
+      }),
+    );
+  };
+
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     Promise.allSettled([
-      apiClient.get('/tenants/settings/org_external_registrations'),
+      loadRegistrations(),
       studentsService.getStudents()
-    ]).then(([regRes, stuRes]) => {
+    ]).then(([, stuRes]) => {
       if (!isMounted) return;
-      if (regRes.status === 'fulfilled' && regRes.value?.data?.value && Array.isArray(regRes.value.data.value)) {
-        setRegistrations(regRes.value.data.value);
-      }
       if (stuRes.status === 'fulfilled') {
         const sList = Array.isArray(stuRes.value) ? stuRes.value : (stuRes.value?.data || []);
         setStudents(sList.map(s => ({
@@ -72,47 +89,51 @@ const OrgExaminationsExternalRegistrations = () => {
     setCurrentPage(1);
   }, [searchQuery, feeFilter, setCurrentPage]);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const st = students.find(s => String(s.id) === String(formData.student_id)) || (students[0] || { name: 'Student', roll: 'N/A' });
-    const [firstName, ...rest] = (st.name || 'Student').split(' ');
-    const lastName = rest.join(' ');
-
-    const newReg = {
-      id: Date.now(),
-      first_name: firstName,
-      last_name: lastName,
-      roll_number: st.roll,
-      exam_name: formData.exam_name,
-      registration_no: formData.registration_no || `REG-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      registration_date: formData.registration_date,
-      fee_paid: formData.fee_paid
-    };
-
-    const updated = [newReg, ...registrations];
-    setRegistrations(updated);
-    apiClient.post('/tenants/settings/org_external_registrations', { value: updated }).catch(() => {});
-    setIsModalOpen(false);
-    setFormData({
-      student_id: students[0]?.id || '',
-      exam_name: '',
-      registration_no: '',
-      registration_date: new Date().toISOString().split('T')[0],
-      fee_paid: true
-    });
+    try {
+      await apiClient.post('/examinations/external-registrations', {
+        studentName: st.name,
+        rollNumber: st.roll,
+        examName: formData.exam_name,
+        paymentStatus: formData.fee_paid ? 'Paid' : 'Pending',
+      });
+      await loadRegistrations();
+      setIsModalOpen(false);
+      setFormData({
+        student_id: students[0]?.id || '',
+        exam_name: '',
+        registration_no: '',
+        registration_date: new Date().toISOString().split('T')[0],
+        fee_paid: true
+      });
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save external registration.');
+    }
   };
 
-  const toggleFee = (id) => {
-    const updated = registrations.map(r => r.id === id ? { ...r, fee_paid: !r.fee_paid } : r);
-    setRegistrations(updated);
-    apiClient.post('/tenants/settings/org_external_registrations', { value: updated }).catch(() => {});
+  const toggleFee = async (id) => {
+    const cur = registrations.find((r) => r.id === id);
+    if (!cur) return;
+    try {
+      await apiClient.patch(`/examinations/external-registrations/${id}`, {
+        paymentStatus: cur.fee_paid ? 'Pending' : 'Paid',
+      });
+      await loadRegistrations();
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to update fee status.');
+    }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm('Remove this external registration record?')) {
-      const updated = registrations.filter(r => r.id !== id);
-      setRegistrations(updated);
-      apiClient.post('/tenants/settings/org_external_registrations', { value: updated }).catch(() => {});
+      try {
+        await apiClient.delete(`/examinations/external-registrations/${id}`);
+        await loadRegistrations();
+      } catch (err) {
+        alert(err?.response?.data?.message || 'Failed to delete registration.');
+      }
     }
   };
 

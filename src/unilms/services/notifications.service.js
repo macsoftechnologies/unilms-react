@@ -9,10 +9,13 @@ export const notificationsService = {
     return apiClient.patch(`/notifications/${id}/read`);
   },
 
+  markAllRead: async () => {
+    return apiClient.patch('/notifications/mark-all-read');
+  },
+
   createNotification: async (data) => {
     return apiClient.post('/notifications', data);
   },
 };
 
 export default notificationsService;
-

@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import apiClient from '../../../services/api';
-
-const initialCourses = [];
+import lmsService from '../../../services/lms.service';
 
 const OrgLmsCourses = () => {
-  const [courses, setCourses] = useState(initialCourses);
+  const [courses, setCourses] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [loading, setLoading] = useState(false);
@@ -19,21 +17,34 @@ const OrgLmsCourses = () => {
     credits: 4
   });
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadCourses = async () => {
     setLoading(true);
-    apiClient.get('/tenants/settings/org_lms_courses')
-      .then(res => {
-        if (isMounted && res?.data?.value && Array.isArray(res.data.value)) {
-          setCourses(res.data.value);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-    return () => { isMounted = false; };
-  }, [searchQuery, deptFilter]);
+    try {
+      const res = await lmsService.getCourses();
+      const raw = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+      setCourses(
+        raw.map((c) => ({
+          id: c.id,
+          title: c.title || 'Untitled Course',
+          code: c.slug || c.code || 'LMS',
+          department: c.category || 'General',
+          instructor: c.creator?.name || c.instructorName || 'Campus / Studio',
+          enrolled_students: Number(c._count?.enrollments ?? 0),
+          modules_count: Array.isArray(c.modules) ? c.modules.length : Number(c._count?.modules ?? 0),
+          status: c.status || (c.isPublished ? 'Published' : 'Draft'),
+          credits: Number(c.credits ?? 0),
+        })),
+      );
+    } catch {
+      setCourses([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCourses();
+  }, []);
 
   const filteredCourses = useMemo(() => {
     return courses.filter(c => {
@@ -55,30 +66,27 @@ const OrgLmsCourses = () => {
     totalItems
   } = useTablePagination(filteredCourses, 10);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newCourse = {
-      id: Date.now(),
-      title: formData.title,
-      code: formData.code,
-      department: formData.department,
-      instructor: formData.instructor,
-      enrolled_students: 0,
-      modules_count: 1,
-      status: 'Published',
-      credits: Number(formData.credits)
-    };
-    const updated = [newCourse, ...courses];
-    setCourses(updated);
-    apiClient.post('/tenants/settings/org_lms_courses', { value: updated }).catch(() => {});
-    setIsModalOpen(false);
-    setFormData({
-      title: '',
-      code: '',
-      department: 'Computer Science',
-      instructor: 'Prof. Ananya Iyer',
-      credits: 4
-    });
+    try {
+      await lmsService.createCourse({
+        title: formData.title,
+        description: `${formData.title} (${formData.department})`,
+        category: formData.department || 'General',
+        isPublished: true,
+      });
+      setIsModalOpen(false);
+      setFormData({
+        title: '',
+        code: '',
+        department: 'General',
+        instructor: '',
+        credits: 4
+      });
+      await loadCourses();
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to create course.');
+    }
   };
 
   return (

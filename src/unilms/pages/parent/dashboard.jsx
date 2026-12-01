@@ -232,7 +232,9 @@ const ParentDashboard = () => {
           </div>
           <div style={{ fontSize: '12px', fontWeight: '700', color: metrics.attendancePct === null || metrics.attendancePct === undefined ? '#64748B' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? '#059669' : '#DC2626', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
             <i className={`fa-solid ${metrics.attendancePct === null || metrics.attendancePct === undefined ? 'fa-circle-info' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
-            {metrics.attendancePct === null || metrics.attendancePct === undefined
+            {metrics.attendanceSetupIssue === 'NO_ACTIVE_ACADEMIC_YEAR'
+              ? 'Attendance will appear once the college sets an active academic year'
+              : metrics.attendancePct === null || metrics.attendancePct === undefined
               ? 'No classes recorded yet'
               : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75)
               ? `Requirement satisfied (≥ ${metrics.attendanceThresholdPct || 75}%)`

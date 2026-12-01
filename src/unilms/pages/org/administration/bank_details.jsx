@@ -7,6 +7,7 @@ const OrgAdministrationBankDetails = () => {
   const [banks, setBanks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchBanks = async () => {
     setLoading(true);
@@ -79,6 +80,7 @@ const OrgAdministrationBankDetails = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg('');
     try {
       const payload = {
         name: formData.account_name || `${formData.bank_name} Account`,
@@ -99,13 +101,7 @@ const OrgAdministrationBankDetails = () => {
       await fetchBanks();
       handleReset();
     } catch (err) {
-      console.warn('Failed to save bank account to database:', err);
-      // Optimistic update fallback
-      const updated = editingId
-        ? banks.map(b => b.id === editingId ? { ...b, ...formData } : b)
-        : [...banks, { id: `bank-${Date.now()}`, ...formData }];
-      setBanks(updated);
-      handleReset();
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to save bank account.');
     } finally {
       setLoading(false);
     }
@@ -114,21 +110,27 @@ const OrgAdministrationBankDetails = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Delete this bank account?')) {
       setLoading(true);
+      setErrorMsg('');
       try {
         await accountsService.deleteBank(id);
         await fetchBanks();
+        if (editingId === id) handleReset();
       } catch (err) {
-        console.warn('Failed to delete bank:', err);
-        setBanks(prev => prev.filter(b => b.id !== id));
+        setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to delete bank account.');
       } finally {
         setLoading(false);
       }
-      if (editingId === id) handleReset();
     }
   };
 
   return (
     <>
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-circle-exclamation me-2"></i>
+          {errorMsg}
+        </div>
+      )}
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
       <div
         style={{

@@ -163,10 +163,12 @@ const OrgExaminationsMarksEntry = () => {
     if (!selectedScheduleId) return;
     const loadScale = async () => {
       try {
-        const res = await apiClient.get(`/tenants/settings/unilms_grading_scale_${selectedScheduleId}`);
-        if (res?.data?.value) {
-          setCustomScale(res.data.value);
-          setActiveScaleKey(res.data.value.key || 'CUSTOM');
+        const res = await apiClient.get(`/examinations/grading-scales?scheduleId=${selectedScheduleId}`);
+        const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+        const rec = list[0];
+        if (rec && Array.isArray(rec.bandsJson) && rec.bandsJson.length > 0) {
+          setCustomScale({ key: 'CUSTOM', name: rec.name || 'Custom Scale', bands: rec.bandsJson });
+          setActiveScaleKey('CUSTOM');
           return;
         }
       } catch (e) {
@@ -396,7 +398,11 @@ const OrgExaminationsMarksEntry = () => {
     if (!confirmed) return;
 
     if (selectedScheduleId) {
-      apiClient.post(`/tenants/settings/unilms_grading_scale_${selectedScheduleId}`, { value: customScale }).catch(() => {});
+      apiClient.post('/examinations/grading-scales', {
+        name: customScale.name || 'Institutional Grading Scale',
+        scheduleId: selectedScheduleId,
+        bandsJson: customScale.bands,
+      }).catch(() => {});
     }
     applyScaleToRows(customScale);
     showToast(`Applied ${customScale.name} to active grade ledger!`);

@@ -124,8 +124,7 @@ const OrgMarksFacultyMarksEntry = () => {
         await facultyService.saveAssessmentMarks(selectedComponent, marksPayload);
         showToast('Marks saved successfully!');
       } else {
-        await apiClient.post('/tenants/settings/unilms_marks_scores', { value: studentScores }).catch(() => {});
-        showToast('Marks draft recorded to database successfully.');
+        alert('Please select a saved assessment component before saving marks.');
       }
     } catch (err) {
       alert('Error saving marks: ' + err.message);

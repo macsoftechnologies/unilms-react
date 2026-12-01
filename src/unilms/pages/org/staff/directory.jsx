@@ -4,7 +4,6 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import staffService from '../../../services/staff.service';
 import academicsService from '../../../services/academics.service';
 import {
-  staffDepartments,
   staffRoles
 } from './staffData';
 
@@ -16,6 +15,7 @@ const OrgStaffDirectory = () => {
   const [certificates, setCertificates] = useState([]);
   const [checklists, setChecklists] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [oneTimeCreds, setOneTimeCreds] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('All');
@@ -88,7 +88,7 @@ const OrgStaffDirectory = () => {
     email: '',
     role: 'Faculty',
     designation: 'Assistant Professor',
-    department: staffDepartments[0] || 'Computer Science & Engineering',
+    department: '',
     phone: '',
     qualification: '',
     experience_years: '5',
@@ -148,7 +148,7 @@ const OrgStaffDirectory = () => {
       email: '',
       role: 'Faculty',
       designation: 'Assistant Professor',
-      department: staffDepartments[0] || 'Computer Science & Engineering',
+      department: departmentsList[0]?.name || '',
       phone: '',
       qualification: 'M.Tech / Ph.D.',
       experience_years: '4',
@@ -167,7 +167,7 @@ const OrgStaffDirectory = () => {
       email: s.email || '',
       role: s.role || 'Faculty',
       designation: s.designation || 'Assistant Professor',
-      department: s.department || staffDepartments[0],
+      department: s.department || departmentsList[0]?.name || '',
       phone: s.phone || '',
       qualification: s.qualification || '',
       experience_years: s.experience_years || '0',
@@ -237,10 +237,18 @@ const OrgStaffDirectory = () => {
         await staffService.updateStaff(editingStaff.id, payload);
       } else {
         const nextCode = `FAC-${String(staff.length + 43).padStart(3, '0')}`;
-        await staffService.createStaff({
+        const created = await staffService.createStaff({
           employeeCode: nextCode,
           ...payload
         });
+        if (created?.temporaryPassword) {
+          setOneTimeCreds({
+            name: formData.full_name.trim(),
+            email: formData.email,
+            employeeCode: created.employeeCode || nextCode,
+            temporaryPassword: created.temporaryPassword,
+          });
+        }
       }
 
       handleCloseFormModal();
@@ -248,6 +256,30 @@ const OrgStaffDirectory = () => {
     } catch (err) {
       console.error('Save staff error:', err);
       alert(err.response?.data?.message || err.message || 'Operation failed');
+    }
+  };
+
+  const handleResetPassword = async (s) => {
+    const ok = await confirm({
+      title: 'Reset Staff Login Password',
+      message: `Issue a new one-time password for ${s.full_name} (${s.email})? They will be required to change it on next sign-in.`,
+      confirmText: 'Reset Password',
+      cancelText: 'Cancel',
+      type: 'primary',
+    });
+    if (!ok) return;
+    try {
+      const res = await staffService.resetStaffPassword(s.id);
+      if (res?.temporaryPassword) {
+        setOneTimeCreds({
+          name: s.full_name,
+          email: res.email || s.email,
+          employeeCode: res.employeeCode || s.employee_code,
+          temporaryPassword: res.temporaryPassword,
+        });
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to reset password.');
     }
   };
 
@@ -651,6 +683,24 @@ const OrgStaffDirectory = () => {
                           }}
                         >
                           <i className="fa-solid fa-id-card-clip me-1"></i> Profile
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleResetPassword(s)}
+                          title="Reset Login Password"
+                          className="btn btn-outline"
+                          style={{
+                            padding: '5px 10px',
+                            fontSize: '12px',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            color: '#0284C7',
+                            borderColor: '#BAE6FD',
+                            background: '#F0F9FF',
+                            fontWeight: '600'
+                          }}
+                        >
+                          <i className="fa-solid fa-key me-1"></i> Reset Password
                         </button>
                         <button
                           type="button"
@@ -1343,6 +1393,48 @@ const OrgStaffDirectory = () => {
                 }}
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {oneTimeCreds && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div style={{ background: '#fff', borderRadius: '14px', maxWidth: '460px', width: '100%', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: '#0F172A' }}>
+              One-Time Staff Credentials
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+              Share this temporary password with <strong>{oneTimeCreds.name}</strong> ({oneTimeCreds.employeeCode}). They will be forced to change it on first login.
+            </p>
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '14px', marginBottom: '16px', fontSize: '13px' }}>
+              <div style={{ marginBottom: '6px' }}><strong>Email:</strong> {oneTimeCreds.email}</div>
+              <div>
+                <strong>One-Time Password:</strong>{' '}
+                <code style={{ background: '#EEF2FF', color: '#3730A3', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '14px' }}>
+                  {oneTimeCreds.temporaryPassword}
+                </code>
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setOneTimeCreds(null)}
+                style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
+              >
+                Done
               </button>
             </div>
           </div>

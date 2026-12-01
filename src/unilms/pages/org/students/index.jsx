@@ -21,6 +21,7 @@ const OrgStudentsIndex = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editStudentId, setEditStudentId] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
+  const [credentialsModal, setCredentialsModal] = useState(null);
 
   const formatDateDisplay = (dateStr) => {
     if (!dateStr || dateStr === '—' || dateStr === '-') return '—';
@@ -269,28 +270,6 @@ const OrgStudentsIndex = () => {
     }));
   };
 
-  const fillSampleData = () => {
-    const sampleNames = [
-      { first: 'Suresh', last: 'Reddy', gender: 'Male', email: 'suresh.reddy@college.edu', parent: 'Venkat Reddy', poly: 'Govt Polytechnic College Hyderabad', percent: '82.4%', ref: 'ECET-LAT-2026-089' },
-      { first: 'Pooja', last: 'Sharma', gender: 'Female', email: 'pooja.s@college.edu', parent: 'Manoj Sharma', poly: 'V.K. Polytechnic Institute', percent: '85.2%', ref: 'SBTET/LAT/2026/012' },
-      { first: 'Rahul', last: 'Kulkarni', gender: 'Male', email: 'rahul.k@college.edu', parent: 'Anand Kulkarni', poly: 'Dr. B.R. Ambedkar Polytechnic', percent: '79.8%', ref: 'TRANSFER-UNIV-2026-44' }
-    ];
-    const pick = sampleNames[Math.floor(Math.random() * sampleNames.length)];
-    setFormData(prev => ({
-      ...prev,
-      first_name: pick.first,
-      last_name: pick.last,
-      gender: pick.gender,
-      email: pick.email,
-      phone: '+91 98765 ' + Math.floor(10000 + Math.random() * 90000),
-      parent_name: pick.parent,
-      parent_phone: '+91 98765 ' + Math.floor(10000 + Math.random() * 90000),
-      previous_institute: pick.poly,
-      previous_marks_percentage: pick.percent,
-      transfer_order_ref: pick.ref
-    }));
-  };
-
   const handleSaveStudent = async (e) => {
     e.preventDefault();
     if (!formData.roll_number.trim() || !formData.first_name.trim()) return;
@@ -333,7 +312,7 @@ const OrgStudentsIndex = () => {
         });
         showToast(`Student record for ${formData.first_name} ${formData.last_name} updated successfully!`);
       } else {
-        await studentsService.createStudent({
+        const createdRes = await studentsService.createStudent({
           rollNumber: formData.roll_number,
           firstName: formData.first_name,
           lastName: formData.last_name,
@@ -349,13 +328,45 @@ const OrgStudentsIndex = () => {
           dob: formData.dob || null,
           status: formData.status
         });
-        showToast(`Student ${formData.first_name} ${formData.last_name} (${formData.roll_number}) registered successfully!`);
+        showToast(`Student ${formData.first_name} ${formData.last_name} (${formData.roll_number}) registered!`);
+        if (createdRes?.temporaryPassword) {
+          setCredentialsModal({
+            title: 'Student Login Created (Shown Once)',
+            rollNumber: formData.roll_number,
+            name: `${formData.first_name} ${formData.last_name || ''}`.trim(),
+            email: formData.email || null,
+            temporaryPassword: createdRes.temporaryPassword,
+          });
+        }
       }
       setIsDrawerOpen(false);
       loadData();
     } catch (err) {
       console.error('Save student error:', err);
       alert(err.response?.data?.message || err.message || 'Operation failed');
+    }
+  };
+
+  const handleResetPassword = async (st) => {
+    const confirmed = await confirm({
+      title: 'Reset Student Password',
+      message: `Generate a new one-time password for "${st.first_name} ${st.last_name || ''}" (${st.roll_number})?`,
+      details: 'They will be required to change this password on their next login.',
+      confirmText: 'Reset Password',
+      variant: 'primary',
+    });
+    if (!confirmed) return;
+    try {
+      const res = await studentsService.resetStudentPassword(st.id);
+      setCredentialsModal({
+        title: 'One-Time Password Reset (Shown Once)',
+        rollNumber: res?.rollNumber || st.roll_number,
+        name: `${st.first_name} ${st.last_name || ''}`.trim(),
+        email: st.email || null,
+        temporaryPassword: res?.temporaryPassword,
+      });
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to reset password');
     }
   };
 
@@ -411,6 +422,35 @@ const OrgStudentsIndex = () => {
     <>
       {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
+
+      {credentialsModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '16px' }}>
+          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '24px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>{credentialsModal.title}</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+              Copy this one-time password now — it will not be shown again. The student must change it on first login.
+            </p>
+            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', fontSize: '13.5px', display: 'grid', gap: '6px', marginBottom: '16px' }}>
+              <div><strong>Student:</strong> {credentialsModal.name}</div>
+              <div><strong>Roll Number:</strong> <code>{credentialsModal.rollNumber}</code></div>
+              {credentialsModal.email && <div><strong>Email:</strong> <code>{credentialsModal.email}</code></div>}
+              <div><strong>One-Time Password:</strong> <code style={{ fontSize: '15px', fontWeight: 800, color: '#4f46e5' }}>{credentialsModal.temporaryPassword}</code></div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => navigator.clipboard?.writeText(credentialsModal.temporaryPassword || '')}
+              >
+                Copy Password
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setCredentialsModal(null)}>
+                Done / Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="view-section active">
         {toastMsg && (
@@ -667,6 +707,15 @@ const OrgStudentsIndex = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => handleResetPassword(st)}
+                            className="btn-icon"
+                            title="Reset Password"
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.12)', border: 'none', color: '#D97706', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          >
+                            <i className="fa-solid fa-key" style={{ fontSize: '12px' }}></i>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleDelete(st.id, st.first_name)}
                             className="btn-icon"
                             title="Delete Student"
@@ -787,19 +836,6 @@ const OrgStudentsIndex = () => {
 
             {/* Drawer Body */}
             <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: '1' }}>
-              {!editStudentId && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '14px' }}>
-                  <button 
-                    type="button" 
-                    onClick={fillSampleData} 
-                    className="btn btn-outline"
-                    style={{ fontSize: '12px', padding: '5px 12px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', borderColor: '#7c3aed', color: '#7c3aed' }}
-                  >
-                    <i className="fa-solid fa-wand-magic-sparkles"></i> Auto-fill Lateral Sample
-                  </button>
-                </div>
-              )}
-
               {/* Section 1: Academic & Admission Track */}
               <div style={{ marginBottom: '22px' }}>
                 <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>

@@ -36,6 +36,11 @@ class StaffService {
     return res.data || res;
   }
 
+  async resetStaffPassword(id) {
+    const res = await apiClient.post(`/staff/${id}/reset-password`);
+    return res.data || res;
+  }
+
   // Duties & Workload
   async getDuties(query = {}) {
     try {

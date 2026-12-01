@@ -69,9 +69,6 @@ const OrgAcademicsRegulations = lazy(() => import('./pages/org/academics/regulat
 const OrgAcademicsSections = lazy(() => import('./pages/org/academics/sections.jsx'));
 const OrgAcademicsSemesters = lazy(() => import('./pages/org/academics/semesters.jsx'));
 const OrgAcademicsSubjects = lazy(() => import('./pages/org/academics/subjects.jsx'));
-const OrgAcademicsTimetableBuilder = lazy(() => import('./pages/org/academics/timetable_builder.jsx'));
-const OrgAcademicsTimetableSchedules = lazy(() => import('./pages/org/academics/timetable_schedules.jsx'));
-const OrgAcademicsTimetableTemplates = lazy(() => import('./pages/org/academics/timetable_templates.jsx'));
 const OrgAccountsBanks = lazy(() => import('./pages/org/accounts/banks.jsx'));
 const OrgAccountsDaybook = lazy(() => import('./pages/org/accounts/daybook.jsx'));
 const OrgAccountsHeads = lazy(() => import('./pages/org/accounts/heads.jsx'));
@@ -499,9 +496,9 @@ const AppRoutes = () => {
           <Route path="/unilms/org/academice/faculty/allocations" element={<OrgFacultyAllocations />} />
           <Route path="/unilms/org/academics/allocations" element={<OrgFacultyAllocations />} />
           <Route path="/unilms/org/academics/faculty_allocations" element={<OrgFacultyAllocations />} />
-          <Route path="/unilms/org/academics/timetable_builder" element={<OrgTimetableBuilder />} />
-          <Route path="/unilms/org/academics/timetable_schedules" element={<OrgTimetableIndex />} />
-          <Route path="/unilms/org/academics/timetable_templates" element={<OrgTimetablePeriods />} />
+          <Route path="/unilms/org/academics/timetable_builder" element={<Navigate to="/unilms/org/timetable/builder" replace />} />
+          <Route path="/unilms/org/academics/timetable_schedules" element={<Navigate to="/unilms/org/timetable/builder" replace />} />
+          <Route path="/unilms/org/academics/timetable_templates" element={<Navigate to="/unilms/org/timetable/builder" replace />} />
           <Route path="/unilms/org/accounts/banks" element={<OrgAccountsBanks />} />
           <Route path="/unilms/org/accounts/daybook" element={<OrgAccountsDaybook />} />
           <Route path="/unilms/org/accounts/heads" element={<OrgAccountsHeads />} />

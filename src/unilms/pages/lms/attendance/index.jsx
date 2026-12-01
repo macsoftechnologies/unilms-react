@@ -103,7 +103,12 @@ const LmsAttendanceIndex = () => {
   // Overall attendance statistics
   const overall = {
     percentage: totalSessions > 0 ? attendanceRate : 0,
-    statusText: totalSessions === 0 ? 'No Sessions Recorded' : (attendanceRate >= 75 ? 'Safe Zone (Good Standing)' : 'Detention Risk (<75%)'),
+    statusText:
+      summary.setupIssue === 'NO_ACTIVE_ACADEMIC_YEAR'
+        ? 'Attendance will appear once the college sets an active academic year'
+        : totalSessions === 0
+          ? 'No Sessions Recorded'
+          : (attendanceRate >= 75 ? 'Safe Zone (Good Standing)' : 'Detention Risk (<75%)'),
     present: presentCount,
     late: lateCount,
     absent: absentCount,

@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import { 
-  getStoredTemplates, 
-  saveTemplate, 
-  deleteTemplate 
+import {
+  loadTemplates,
+  saveTemplate,
+  deleteTemplate
 } from './correspondenceData';
 
 const OrgCorrespondenceTemplates = () => {
-  const [templates, setTemplates] = useState(getStoredTemplates());
+  const [templates, setTemplates] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All'); // 'All' | 'Festival' | 'Birthday' | 'General'
 
@@ -33,12 +34,20 @@ const OrgCorrespondenceTemplates = () => {
 
   const [loading, setLoading] = useState(true);
 
-  // Initial simulated load - renders skeleton loader in table body only
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 350);
-    return () => clearTimeout(timer);
+    let active = true;
+    setLoading(true);
+    loadTemplates()
+      .then((list) => {
+        if (active) setTemplates(list);
+      })
+      .catch((err) => {
+        if (active) setErrorMsg(err?.response?.data?.message || 'Failed to load templates.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   // Filtered Templates
@@ -100,27 +109,41 @@ const OrgCorrespondenceTemplates = () => {
     setEditingTemplate(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.body_text.trim()) {
-      alert('Please fill out Template Name and Message Body.');
+      setErrorMsg('Please fill out Template Name and Message Body.');
       return;
     }
-
-    const updated = saveTemplate(formData);
-    setTemplates(updated);
-    closeModal();
+    setErrorMsg('');
+    try {
+      const updated = await saveTemplate(formData, templates);
+      setTemplates(updated);
+      closeModal();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to save template.');
+    }
   };
 
-  const handleDelete = (id, name) => {
+  const handleDelete = async (id, name) => {
     if (window.confirm(`Are you sure you want to delete template "${name}"?`)) {
-      const updated = deleteTemplate(id);
-      setTemplates(updated);
+      setErrorMsg('');
+      try {
+        const updated = await deleteTemplate(id, templates);
+        setTemplates(updated);
+      } catch (err) {
+        setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to delete template.');
+      }
     }
   };
 
   return (
     <>
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          {errorMsg}
+        </div>
+      )}
       {/* Header Banner */}
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
       <div
@@ -161,7 +184,7 @@ const OrgCorrespondenceTemplates = () => {
               Communication &amp; Circular Templates
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Standardized SMS, email, and notice board templates for institutional correspondence
+              Standardized in-app notice templates for institutional correspondence
             </p>
           </div>
         </div>

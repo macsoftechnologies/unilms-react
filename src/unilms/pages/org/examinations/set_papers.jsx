@@ -10,6 +10,7 @@ const initialPapers = [];
 const OrgExaminationsSetPapers = () => {
   const [papers, setPapers] = useState(initialPapers);
   const [facultyOptions, setFacultyOptions] = useState([]);
+  const [facultyList, setFacultyList] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -26,18 +27,31 @@ const OrgExaminationsSetPapers = () => {
 
   const [loading, setLoading] = useState(true);
 
+  const loadPapers = async () => {
+    const papRes = await apiClient.get('/examinations/papers');
+    const rows = Array.isArray(papRes?.data) ? papRes.data : (Array.isArray(papRes) ? papRes : []);
+    setPapers(
+      rows.map((p) => ({
+        id: p.id,
+        exam_name: p.examName,
+        subject_name: `${p.subjectCode ? `${p.subjectCode} ` : ''}${p.subjectName || ''}`.trim(),
+        faculty_name: p.facultyName || '',
+        paper_type: p.setLabel || 'Set A',
+        deadline: p.updatedAt ? String(p.updatedAt).split('T')[0] : '',
+        status: p.status || 'Draft',
+      })),
+    );
+  };
+
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     Promise.allSettled([
-      apiClient.get('/tenants/settings/org_examination_papers'),
+      loadPapers(),
       academicsService.getSubjects(),
       staffService.getStaff()
-    ]).then(([papRes, subRes, stfRes]) => {
+    ]).then(([, subRes, stfRes]) => {
       if (!isMounted) return;
-      if (papRes.status === 'fulfilled' && papRes.value?.data?.value && Array.isArray(papRes.value.data.value)) {
-        setPapers(papRes.value.data.value);
-      }
       if (subRes.status === 'fulfilled') {
         const sList = Array.isArray(subRes.value) ? subRes.value : (subRes.value?.data || []);
         const names = sList.map(s => `${s.code ? `${s.code} ` : ''}${s.name || s.title || ''}`.trim()).filter(Boolean);
@@ -48,7 +62,14 @@ const OrgExaminationsSetPapers = () => {
       }
       if (stfRes.status === 'fulfilled') {
         const fList = Array.isArray(stfRes.value) ? stfRes.value : (stfRes.value?.data || []);
-        const names = fList.map(f => `${f.firstName || f.first_name || ''} ${f.lastName || f.last_name || ''}`.trim() || f.name).filter(Boolean);
+        const mapped = fList
+          .map(f => ({
+            name: `${f.firstName || f.first_name || ''} ${f.lastName || f.last_name || ''}`.trim() || f.name,
+            userId: f.userId || null,
+          }))
+          .filter(x => x.name);
+        setFacultyList(mapped);
+        const names = mapped.map(x => x.name);
         setFacultyOptions(names);
         if (names.length > 0) {
           setFormData(prev => ({ ...prev, faculty_name: prev.faculty_name || names[0] }));
@@ -83,40 +104,49 @@ const OrgExaminationsSetPapers = () => {
     setCurrentPage(1);
   }, [searchQuery, statusFilter, setCurrentPage]);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    const newPaper = {
-      id: Date.now(),
-      exam_name: formData.exam_name,
-      subject_name: formData.subject_name,
-      faculty_name: formData.faculty_name,
-      paper_type: formData.paper_type,
-      deadline: formData.deadline,
-      status: formData.status
-    };
-    const updated = [newPaper, ...papers];
-    setPapers(updated);
-    apiClient.post('/tenants/settings/org_examination_papers', { value: updated }).catch(() => {});
-    setIsModalOpen(false);
+    try {
+      const parts = String(formData.subject_name || '').trim().split(' ');
+      const subjectCode = parts[0] || 'SUB';
+      const subjectName = parts.slice(1).join(' ') || subjectCode;
+      const matchedFaculty = facultyList.find(f => f.name === formData.faculty_name);
+      await apiClient.post('/examinations/papers', {
+        examName: formData.exam_name,
+        subjectCode,
+        subjectName,
+        setLabel: formData.paper_type || 'Set A',
+        facultyName: formData.faculty_name,
+        setterUserId: matchedFaculty?.userId || null,
+        status: formData.status || 'Pending',
+      });
+      await loadPapers();
+      setIsModalOpen(false);
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save question paper.');
+    }
   };
 
-  const toggleStatus = (id) => {
-    const updated = papers.map(p => {
-      if (p.id === id) {
-        const next = p.status === 'Pending' ? 'Submitted' : p.status === 'Submitted' ? 'Approved' : 'Pending';
-        return { ...p, status: next };
-      }
-      return p;
-    });
-    setPapers(updated);
-    apiClient.post('/tenants/settings/org_examination_papers', { value: updated }).catch(() => {});
+  const toggleStatus = async (id) => {
+    const cur = papers.find((p) => p.id === id);
+    if (!cur) return;
+    const next = cur.status === 'Pending' ? 'Submitted' : cur.status === 'Submitted' ? 'Approved' : 'Pending';
+    try {
+      await apiClient.patch(`/examinations/papers/${id}`, { status: next });
+      await loadPapers();
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to update status.');
+    }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm('Delete this paper setting assignment?')) {
-      const updated = papers.filter(p => p.id !== id);
-      setPapers(updated);
-      apiClient.post('/tenants/settings/org_examination_papers', { value: updated }).catch(() => {});
+      try {
+        await apiClient.delete(`/examinations/papers/${id}`);
+        await loadPapers();
+      } catch (err) {
+        alert(err?.response?.data?.message || 'Failed to delete paper.');
+      }
     }
   };
 

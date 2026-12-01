@@ -27,68 +27,98 @@ const OrgExaminationsFinance = () => {
     description: ''
   });
 
+  const fetchFinance = async () => {
+    try {
+      setLoading(true);
+      const res = await apiClient.get('/examinations/finance');
+      const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+      setGrants(
+        rows
+          .filter((r) => r.category === 'Grant')
+          .map((r) => ({
+            id: r.id,
+            grant_type: r.examName,
+            source: r.payeeName,
+            amount: Number(r.amount || 0),
+            received_date: r.recordDate ? String(r.recordDate).split('T')[0] : '',
+            purpose: r.remarks || '',
+          })),
+      );
+      setExpenditures(
+        rows
+          .filter((r) => r.category !== 'Grant')
+          .map((r) => ({
+            id: r.id,
+            head: r.category,
+            exam_name: r.examName,
+            amount: Number(r.amount || 0),
+            date: r.recordDate ? String(r.recordDate).split('T')[0] : '',
+            description: r.remarks || r.payeeName || '',
+            status: r.status || 'Pending',
+          })),
+      );
+    } catch {
+      setGrants([]);
+      setExpenditures([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchFinance = async () => {
-      try {
-        setLoading(true);
-        const res = await apiClient.get('/tenants/settings/exam_finance').catch(() => null);
-        if (res?.data?.value && typeof res.data.value === 'object') {
-          setGrants(Array.isArray(res.data.value.grants) ? res.data.value.grants : []);
-          setExpenditures(Array.isArray(res.data.value.expenditures) ? res.data.value.expenditures : []);
-        } else {
-          setGrants([]);
-          setExpenditures([]);
-        }
-      } catch {
-        setGrants([]);
-        setExpenditures([]);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchFinance();
   }, []);
 
-  const syncFinance = (newGrants, newExp) => {
-    apiClient.post('/tenants/settings/exam_finance', {
-      value: { grants: newGrants, expenditures: newExp }
-    }).catch((err) => console.error('Failed to sync exam finance to PostgreSQL', err));
-  };
-
-  const handleAddGrant = (e) => {
+  const handleAddGrant = async (e) => {
     e.preventDefault();
     if (!grantForm.grant_type || !grantForm.amount) return;
-    const newGrant = {
-      id: Date.now(),
-      grant_type: grantForm.grant_type,
-      source: grantForm.source,
-      amount: Number(grantForm.amount),
-      received_date: grantForm.received_date,
-      purpose: grantForm.purpose
-    };
-    const updated = [newGrant, ...grants];
-    setGrants(updated);
-    syncFinance(updated, expenditures);
-    setIsGrantModalOpen(false);
-    setGrantForm({ grant_type: '', source: '', amount: '', received_date: new Date().toISOString().split('T')[0], purpose: '' });
+    try {
+      await apiClient.post('/examinations/finance', {
+        examName: grantForm.grant_type,
+        category: 'Grant',
+        payeeName: grantForm.source || 'University Grant',
+        amount: Number(grantForm.amount),
+        recordDate: grantForm.received_date,
+        remarks: grantForm.purpose,
+        status: 'Received',
+      });
+      await fetchFinance();
+      setIsGrantModalOpen(false);
+      setGrantForm({ grant_type: '', source: '', amount: '', received_date: new Date().toISOString().split('T')[0], purpose: '' });
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save grant.');
+    }
   };
 
-  const handleAddExp = (e) => {
+  const handleAddExp = async (e) => {
     e.preventDefault();
     if (!expForm.head || !expForm.amount) return;
-    const newExp = {
-      id: Date.now(),
-      head: expForm.head,
-      exam_name: expForm.exam_name,
-      amount: Number(expForm.amount),
-      date: expForm.date,
-      description: expForm.description
-    };
-    const updated = [newExp, ...expenditures];
-    setExpenditures(updated);
-    syncFinance(grants, updated);
-    setIsExpModalOpen(false);
-    setExpForm({ head: '', exam_name: 'End Sem Finals', amount: '', date: new Date().toISOString().split('T')[0], description: '' });
+    try {
+      await apiClient.post('/examinations/finance', {
+        examName: expForm.exam_name || 'Examination',
+        category: expForm.head,
+        payeeName: expForm.description || expForm.head,
+        amount: Number(expForm.amount),
+        recordDate: expForm.date,
+        remarks: expForm.description,
+        status: 'Pending',
+      });
+      await fetchFinance();
+      setIsExpModalOpen(false);
+      setExpForm({ head: '', exam_name: 'End Sem Finals', amount: '', date: new Date().toISOString().split('T')[0], description: '' });
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save expenditure.');
+    }
+  };
+
+  const handleToggleExpStatus = async (item) => {
+    const nextStatus = item.status === 'Paid' ? 'Pending' : 'Paid';
+    try {
+      await apiClient.patch(`/examinations/finance/${item.id}`, { status: nextStatus });
+      await fetchFinance();
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to update payment status.');
+    }
   };
 
   const totalGrantsAmount = grants.reduce((sum, g) => sum + Number(g.amount || 0), 0);
@@ -295,22 +325,42 @@ const OrgExaminationsFinance = () => {
                 <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
                   <th style={{ padding: '10px 12px' }}>Disbursement Head</th>
                   <th style={{ padding: '10px 12px' }}>Cycle</th>
+                  <th style={{ padding: '10px 12px' }}>Status</th>
                   <th style={{ padding: '10px 12px', textAlign: 'right' }}>Amount</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonLoader rows={3} columns={3} />
+                  <TableSkeletonLoader rows={3} columns={4} />
                 ) : paginatedExp.length > 0 ? (
                   paginatedExp.map((e) => (
                     <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '10px 12px', fontWeight: '600' }}>{e.head}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{e.exam_name}</td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleExpStatus(e)}
+                          title="Click to toggle Pending / Paid"
+                          style={{
+                            border: 'none',
+                            borderRadius: '6px',
+                            padding: '3px 9px',
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            background: e.status === 'Paid' ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)',
+                            color: e.status === 'Paid' ? '#059669' : '#D97706',
+                          }}
+                        >
+                          {e.status}
+                        </button>
+                      </td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#DC2626' }}>₹{Number(e.amount).toLocaleString('en-IN')}</td>
                     </tr>
                   ))
                 ) : (
-                  <tr><td colSpan="3" style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>No expenditures logged yet.</td></tr>
+                  <tr><td colSpan="4" style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>No expenditures logged yet.</td></tr>
                 )}
               </tbody>
             </table>

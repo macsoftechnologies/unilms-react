@@ -7,8 +7,10 @@ import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/d
 const OrgAdministrationSettings = () => {
   const [academicYears, setAcademicYears] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [savingGeneral, setSavingGeneral] = useState(false);
+  const [savingRules, setSavingRules] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState('');
+  const [saveError, setSaveError] = useState('');
 
   const [formData, setFormData] = useState({
     default_academic_year: getCurrentAcademicYear(),
@@ -18,14 +20,24 @@ const OrgAdministrationSettings = () => {
     attendance_grace_period_mins: '15',
     hall_ticket_auto_release: true
   });
+  const [acadRules, setAcadRules] = useState({
+    attendanceThresholdPct: 75,
+    attendanceBasis: 'SUBJECT',
+    condonationMinPct: 65,
+    onDutyCapPct: 10,
+    hallTicketOnShortage: 'BLOCK',
+    internalAssessment: { maxMarks: 30, weightage: 40 },
+    assignment: { maxMarks: 20, weightage: 20, maxFileSizeMb: 10 },
+  });
 
   useEffect(() => {
     const loadSettings = async () => {
       try {
         setLoading(true);
-        const [yearsRes, settingsRes] = await Promise.all([
+        const [yearsRes, settingsRes, acadRulesRes] = await Promise.all([
           academicsService.getAcademicYears().catch(() => ({ data: [] })),
-          apiClient.get('/tenants/settings/org_general_settings').catch(() => null)
+          apiClient.get('/tenants/settings/org_general_settings').catch(() => null),
+          apiClient.get('/tenants/settings/acad_rules').catch(() => null),
         ]);
 
         const years = Array.isArray(yearsRes?.data) ? yearsRes.data : (Array.isArray(yearsRes) ? yearsRes : []);
@@ -37,6 +49,18 @@ const OrgAdministrationSettings = () => {
           const activeYear = years.find((y) => y.status === 'Active' || y.isCurrent) || years[0];
           setFormData((prev) => ({ ...prev, default_academic_year: activeYear.name || activeYear.year || getCurrentAcademicYear() }));
         }
+        const acadPayload = acadRulesRes?.data?.value || acadRulesRes?.data || acadRulesRes;
+        if (acadPayload && typeof acadPayload === 'object') {
+          setAcadRules((prev) => ({
+            attendanceThresholdPct: Number(acadPayload.attendanceThresholdPct ?? prev.attendanceThresholdPct),
+            attendanceBasis: acadPayload.attendanceBasis === 'OVERALL' ? 'OVERALL' : 'SUBJECT',
+            condonationMinPct: Number(acadPayload.condonationMinPct ?? prev.condonationMinPct),
+            onDutyCapPct: Number(acadPayload.onDutyCapPct ?? prev.onDutyCapPct),
+            hallTicketOnShortage: acadPayload.hallTicketOnShortage === 'PROVISIONAL' ? 'PROVISIONAL' : 'BLOCK',
+            internalAssessment: { ...prev.internalAssessment, ...(acadPayload.internalAssessment || {}) },
+            assignment: { ...prev.assignment, ...(acadPayload.assignment || {}) },
+          }));
+        }
       } catch (err) {
         console.error('Failed to load administration settings', err);
       } finally {
@@ -47,17 +71,35 @@ const OrgAdministrationSettings = () => {
     loadSettings();
   }, []);
 
-  const handleSubmit = async (e) => {
+  const handleSaveGeneral = async (e) => {
     e.preventDefault();
-    setSaving(true);
+    setSavingGeneral(true);
+    setSaveError('');
+    setSaveSuccess('');
     try {
       await apiClient.post('/tenants/settings/org_general_settings', { value: formData });
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      setSaveSuccess('General administration settings saved.');
+      setTimeout(() => setSaveSuccess(''), 3000);
     } catch (err) {
-      console.error('Failed to persist settings', err);
+      setSaveError(err?.response?.data?.message || 'Failed to save general settings.');
     } finally {
-      setSaving(false);
+      setSavingGeneral(false);
+    }
+  };
+
+  const handleSaveAcademicRules = async (e) => {
+    e.preventDefault();
+    setSavingRules(true);
+    setSaveError('');
+    setSaveSuccess('');
+    try {
+      await apiClient.post('/tenants/settings/acad_rules', acadRules);
+      setSaveSuccess('Academic rules saved.');
+      setTimeout(() => setSaveSuccess(''), 3000);
+    } catch (err) {
+      setSaveError(err?.response?.data?.message || 'Failed to save academic rules.');
+    } finally {
+      setSavingRules(false);
     }
   };
 
@@ -170,7 +212,14 @@ const OrgAdministrationSettings = () => {
           {saveSuccess && (
             <div style={{ background: '#DCFCE7', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-circle-check"></i>
-              Institutional administrative settings saved successfully!
+              {saveSuccess}
+            </div>
+          )}
+
+          {saveError && (
+            <div style={{ background: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-circle-exclamation"></i>
+              {saveError}
             </div>
           )}
 
@@ -180,8 +229,9 @@ const OrgAdministrationSettings = () => {
               <p>Loading administrative configuration...</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+            <div style={{ display: 'grid', gap: '28px' }}>
+              <form onSubmit={handleSaveGeneral}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Default Academic Year *</label>
                   <select
@@ -264,16 +314,165 @@ const OrgAdministrationSettings = () => {
                     onChange={(e) => setFormData({ ...formData, pg_api_key: e.target.value })}
                   />
                 </div>
+                </div>
+                <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                  <Link to="/unilms/org/administration" className="btn btn-outline">Cancel</Link>
+                  <button
+                    type="submit"
+                    disabled={savingGeneral}
+                    className="btn btn-primary"
+                    style={{
+                      background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                      border: 'none',
+                      padding: '10px 24px',
+                      borderRadius: '8px',
+                      color: 'white',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    {savingGeneral ? 'Saving...' : 'Save General Settings'}
+                  </button>
+                </div>
+              </form>
+
+              <form onSubmit={handleSaveAcademicRules} style={{ paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
+                <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 14px', color: 'var(--text-primary)' }}>
+                  Academic Rules (Attendance Threshold &amp; Default Marks)
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Minimum Attendance Threshold (%)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    className="form-control"
+                    value={acadRules.attendanceThresholdPct}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, attendanceThresholdPct: Number(e.target.value) || 75 }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Attendance Shortage Basis</label>
+                  <select
+                    className="form-control"
+                    value={acadRules.attendanceBasis}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, attendanceBasis: e.target.value }))}
+                  >
+                    <option value="SUBJECT">Subject-wise (default)</option>
+                    <option value="OVERALL">Overall aggregate</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Condonation Minimum (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={acadRules.condonationMinPct}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, condonationMinPct: Number(e.target.value) || 0 }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>On-Duty (OD) Cap per Subject (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={acadRules.onDutyCapPct}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, onDutyCapPct: Number(e.target.value) || 0 }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Hall Ticket on Attendance Shortage</label>
+                  <select
+                    className="form-control"
+                    value={acadRules.hallTicketOnShortage}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, hallTicketOnShortage: e.target.value }))}
+                  >
+                    <option value="BLOCK">Block hall ticket</option>
+                    <option value="PROVISIONAL">Issue marked Provisional</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Internal Assessment Default Max Marks</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000"
+                    className="form-control"
+                    value={acadRules.internalAssessment.maxMarks}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, internalAssessment: { ...r.internalAssessment, maxMarks: Number(e.target.value) || 30 } }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Internal Assessment Weightage (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={acadRules.internalAssessment.weightage}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, internalAssessment: { ...r.internalAssessment, weightage: Number(e.target.value) || 0 } }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Assignment Default Max Marks</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000"
+                    className="form-control"
+                    value={acadRules.assignment.maxMarks}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, assignment: { ...r.assignment, maxMarks: Number(e.target.value) || 20 } }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Assignment Weightage (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={acadRules.assignment.weightage}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, assignment: { ...r.assignment, weightage: Number(e.target.value) || 0 } }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Assignment Max Upload Size (MB)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    className="form-control"
+                    value={acadRules.assignment.maxFileSizeMb}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, assignment: { ...r.assignment, maxFileSizeMb: Number(e.target.value) || 10 } }))}
+                  />
+                </div>
               </div>
 
-              <div style={{ marginTop: '28px', textAlign: 'right', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <Link to="/unilms/org/administration" className="btn btn-outline">Cancel</Link>
+              <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={savingRules}
                   className="btn btn-primary"
                   style={{
-                    background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                    background: 'linear-gradient(135deg, #059669, #047857)',
                     border: 'none',
                     padding: '10px 24px',
                     borderRadius: '8px',
@@ -285,20 +484,11 @@ const OrgAdministrationSettings = () => {
                     gap: '8px'
                   }}
                 >
-                  {saving ? (
-                    <>
-                      <i className="fa-solid fa-spinner fa-spin"></i>
-                      <span>Saving to DB...</span>
-                    </>
-                  ) : (
-                    <>
-                      <i className="fa-solid fa-save"></i>
-                      <span>Save Settings</span>
-                    </>
-                  )}
+                  {savingRules ? 'Saving...' : 'Save Academic Rules'}
                 </button>
               </div>
             </form>
+            </div>
           )}
         </div>
       </div>

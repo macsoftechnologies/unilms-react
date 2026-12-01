@@ -1,334 +1,381 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import studentsService from '../../../services/students.service';
+import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import attendanceService from '../../../services/attendance.service';
+import academicsService from '../../../services/academics.service';
+import studentsService from '../../../services/students.service';
 
 const OrgAttendanceAdminDashboard = () => {
-  const { confirm, ConfirmDialog } = useConfirmDialog();
+  const [items, setItems] = useState([]);
+  const [setupIssue, setSetupIssue] = useState(null);
+  const [totalStudentsChecked, setTotalStudentsChecked] = useState(0);
+  const [rules, setRules] = useState({ attendanceThresholdPct: 75, condonationMinPct: 65, onDutyCapPct: 10 });
+  const [sections, setSections] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [allStudents, setAllStudents] = useState([]);
 
-  const [students, setStudents] = useState([]);
-  const [threshold, setThreshold] = useState(75);
+  const [sectionId, setSectionId] = useState('ALL');
+  const [subjectId, setSubjectId] = useState('ALL');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
-  const [toastMsg, setToastMsg] = useState(null);
+  const [toast, setToast] = useState(null);
 
-  const loadData = async (isBackground = false) => {
-    if (!isBackground) setLoading(true);
+  // Condone Modal
+  const [condoneTarget, setCondoneTarget] = useState(null);
+  const [condoneReason, setCondoneReason] = useState('');
+
+  // On-Duty Modal
+  const [isOdOpen, setIsOdOpen] = useState(false);
+  const [odForm, setOdForm] = useState({
+    studentId: '',
+    subjectId: '',
+    fromDate: new Date().toISOString().split('T')[0],
+    toDate: new Date().toISOString().split('T')[0],
+    reason: '',
+  });
+
+  // Correct Period Modal
+  const [isCorrectOpen, setIsCorrectOpen] = useState(false);
+  const [periodRows, setPeriodRows] = useState([]);
+  const [correctForm, setCorrectForm] = useState({ periodId: '', status: 'PRESENT', reason: '' });
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const loadMeta = useCallback(async () => {
     try {
-      const [studentsRes, attendanceRes] = await Promise.all([
+      const [secRes, subRes, stuRes] = await Promise.allSettled([
+        academicsService.getSections(),
+        academicsService.getSubjects(),
         studentsService.getStudents(),
-        attendanceService.getRecords(),
       ]);
+      if (secRes.status === 'fulfilled') setSections(Array.isArray(secRes.value) ? secRes.value : []);
+      if (subRes.status === 'fulfilled') setSubjects(Array.isArray(subRes.value) ? subRes.value : []);
+      if (stuRes.status === 'fulfilled') setAllStudents(Array.isArray(stuRes.value) ? stuRes.value : []);
+    } catch {}
+  }, []);
 
-      const rawStudents = Array.isArray(studentsRes) ? studentsRes : [];
-      const rawRecords = Array.isArray(attendanceRes) ? attendanceRes : [];
-
-      const mapped = rawStudents.map((s, idx) => {
-        const studentRecords = rawRecords.filter(r => r.studentId === s.id);
-        const total = studentRecords.length;
-        const attended = studentRecords.filter(r => r.status?.toUpperCase() === 'PRESENT').length;
-        const percentage = total > 0 ? Number(((attended / total) * 100).toFixed(1)) : 100.0;
-
-        return {
-          id: s.id || idx,
-          roll_number: s.rollNumber || s.admissionNumber || `STU-${1000 + idx}`,
-          first_name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || s.user?.name || s.name || 'Student',
-          last_name: '',
-          total_sessions: total,
-          attended_sessions: attended,
-          percentage,
-        };
+  const loadShortage = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await attendanceService.getShortage({
+        ...(sectionId !== 'ALL' ? { sectionId } : {}),
+        ...(subjectId !== 'ALL' ? { subjectId } : {}),
       });
-
-      setStudents(mapped);
+      if (res?.rules) setRules(res.rules);
+      setSetupIssue(res?.setupIssue || null);
+      setTotalStudentsChecked(Number(res?.totalStudentsChecked ?? 0));
+      setItems(Array.isArray(res?.items) ? res.items : []);
     } catch (err) {
-      console.error('Failed to load students for attendance intelligence:', err);
-      setStudents([]);
+      setItems([]);
+      showToast(err?.response?.data?.message || 'Failed to load shortage telemetry.', 'danger');
     } finally {
-      if (!isBackground) setLoading(false);
+      setLoading(false);
+    }
+  }, [sectionId, subjectId]);
+
+  useEffect(() => { loadMeta(); }, [loadMeta]);
+  useEffect(() => { loadShortage(); }, [loadShortage]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (i) =>
+        (i.studentName || '').toLowerCase().includes(q) ||
+        (i.rollNumber || '').toLowerCase().includes(q) ||
+        (i.subjectCode || '').toLowerCase().includes(q) ||
+        (i.subjectName || '').toLowerCase().includes(q)
+    );
+  }, [items, search]);
+
+  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(filtered, 10);
+
+  const openCorrectModal = async (studentIdFilter) => {
+    setIsCorrectOpen(true);
+    try {
+      const rows = await attendanceService.getPeriods(studentIdFilter ? { studentId: studentIdFilter } : {});
+      const list = Array.isArray(rows) ? rows : [];
+      setPeriodRows(list);
+      setCorrectForm({ periodId: list[0]?.id || '', status: list[0]?.status || 'PRESENT', reason: '' });
+    } catch {
+      setPeriodRows([]);
     }
   };
 
-  useEffect(() => {
-    loadData();
-    const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        loadData(true);
-      }
-    }, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
-  };
-
-  const handleSaveThreshold = async (e) => {
+  const handleCorrectSubmit = async (e) => {
     e.preventDefault();
-
-    const confirmed = await confirm({
-      title: 'Confirm Update Attendance Threshold',
-      message: `Set minimum academic attendance compliance threshold to ${threshold}%?`,
-      details: [
-        `Target Threshold: ${threshold}%`,
-        'Evaluation: Evaluates all student records against live timetable sessions.',
-        'Impact: Dynamically recalculates condonation eligibility and flags defaulters.'
-      ],
-      confirmText: 'Yes, Apply Threshold',
-      variant: 'primary',
-      icon: 'fa-solid fa-triangle-exclamation'
-    });
-    if (!confirmed) return;
-
-    showToast(`Threshold updated to ${threshold}%. Shortage list recalculated from database.`);
+    if (!correctForm.periodId || !correctForm.reason.trim()) return;
+    try {
+      await attendanceService.correctPeriod(correctForm.periodId, {
+        status: correctForm.status,
+        reason: correctForm.reason.trim(),
+      });
+      setIsCorrectOpen(false);
+      showToast('Period attendance corrected and audited.');
+      await loadShortage();
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Correction failed.', 'danger');
+    }
   };
 
-  const filteredDefaulters = useMemo(() => {
-    return students.filter(d => {
-      const matchesThreshold = d.total_sessions > 0 && d.percentage < threshold;
-      const q = search.toLowerCase();
-      const matchesSearch = !q ||
-        d.first_name.toLowerCase().includes(q) ||
-        d.roll_number.toLowerCase().includes(q);
-      return matchesThreshold && matchesSearch;
-    });
-  }, [students, threshold, search]);
-
-  const handleEmailDefaulters = async () => {
-    const count = filteredDefaulters.length;
-    const confirmed = await confirm({
-      title: 'Dispatch Attendance Warning Notices',
-      message: `Send automated attendance shortage warning notifications to ${count} students & parents?`,
-      details: [
-        `Recipients: ${count} Defaulters below ${threshold}%`,
-        'Channels: Registered Email & SMS Gateway',
-        'Compliance Notice: Warning of exam hall-ticket debarment if condonation is not resolved.'
-      ],
-      confirmText: 'Yes, Dispatch Warnings',
-      variant: 'warning',
-      icon: 'fa-solid fa-paper-plane'
-    });
-    if (!confirmed) return;
-
-    showToast('Automated warning notices dispatched to defaulters.');
+  const handleOdSubmit = async (e) => {
+    e.preventDefault();
+    if (!odForm.studentId || !odForm.reason.trim()) return;
+    try {
+      const res = await attendanceService.markOnDuty({
+        studentIds: [odForm.studentId],
+        fromDate: odForm.fromDate,
+        toDate: odForm.toDate,
+        subjectId: odForm.subjectId || undefined,
+        reason: odForm.reason.trim(),
+      });
+      setIsOdOpen(false);
+      showToast(`Marked ON_DUTY on ${res?.updatedCount ?? 0} period record(s).`);
+      await loadShortage();
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'On-duty update failed.', 'danger');
+    }
   };
 
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredDefaulters, 5);
+  const handleCondoneSubmit = async (e) => {
+    e.preventDefault();
+    if (!condoneTarget || !condoneReason.trim()) return;
+    try {
+      await attendanceService.approveCondonation({
+        studentId: condoneTarget.studentId,
+        subjectId: condoneTarget.subjectId,
+        reason: condoneReason.trim(),
+      });
+      setCondoneTarget(null);
+      setCondoneReason('');
+      showToast(`Condonation approved for ${condoneTarget.studentName}.`);
+      await loadShortage();
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Condonation rejected.', 'danger');
+    }
+  };
+
+  const uncondonedCount = items.filter((i) => i.shortage && !i.condoned).length;
+  const condonableCount = items.filter((i) => i.condonable).length;
+  const condonedCount = items.filter((i) => i.condoned).length;
 
   return (
-    <>
-      <ConfirmDialog />
-
-      {toastMsg && (
-        <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
-          <i className="fa-solid fa-circle-check"></i>
-          {toastMsg}
+    <section className="view-section active">
+      {toast && (
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 99999, padding: '12px 18px', borderRadius: 10, background: toast.type === 'danger' ? '#DC2626' : '#059669', color: '#fff', fontWeight: 700, fontSize: 13 }}>
+          {toast.msg}
         </div>
       )}
 
-      <section className="view-section active">
-        {/* Top Header Card */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '16px',
-            padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
-            marginBottom: '20px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '16px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                minWidth: '46px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #10B981, #059669)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
-              }}
-            >
-              <i className="fa-solid fa-clipboard-user"></i>
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Campus Attendance Intelligence &amp; Defaulters
-                </h2>
-              </div>
-              <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Track attendance shortages, condonation eligibility &amp; student alerts
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <Link to="/unilms/org/attendance" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', fontWeight: '700', color: 'var(--text-primary)', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', whiteSpace: 'nowrap' }}>
-              <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
-              <span>Attendance Hub</span>
-            </Link>
-          </div>
+      <div className="card" style={{ padding: '20px 24px', borderRadius: 16, border: '1px solid var(--border-color)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Attendance Shortage &amp; Governance</h2>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+            Single source: Faculty Period Attendance • Checked {totalStudentsChecked} students • Threshold: {rules.attendanceThresholdPct}% • Condonable from {rules.condonationMinPct}% • OD Cap: {rules.onDutyCapPct}%
+          </p>
         </div>
-
-        {/* Attendance Sub-Navigation Tabs */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
-          <Link to="/unilms/org/attendance" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: 'var(--card-bg, #fff)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-chart-pie"></i> Attendance Hub
-          </Link>
-          <Link to="/unilms/org/attendance/mark_session" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: 'var(--card-bg, #fff)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-check-double"></i> Mark Session Register
-          </Link>
-          <Link to="/unilms/org/attendance/admin_dashboard" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: '#0284C7', color: '#fff', border: '1px solid #0284C7', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-triangle-exclamation"></i> Campus Attendance Intelligence &amp; Defaulters
-          </Link>
-          <Link to="/unilms/org/attendance/report" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: 'var(--card-bg, #fff)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-file-excel"></i> Monthly Attendance Register &amp; Reports
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-outline" onClick={() => openCorrectModal()} style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700 }}>
+            <i className="fa-solid fa-pen-to-square me-1"></i> Correct Period
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => setIsOdOpen(true)} style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 8, fontWeight: 700 }}>
+            <i className="fa-solid fa-medal me-1"></i> Mark On-Duty
+          </button>
+          <Link to="/org/attendance/report" className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
+            Detailed Report
           </Link>
         </div>
+      </div>
 
-        {/* Rule Card */}
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: '24px' }}>
-          <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', flex: 1, minWidth: '300px' }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '700' }}>
-              <i className="fa-solid fa-gear" style={{ color: '#10B981', marginRight: '8px' }}></i> Attendance Shortage Threshold
-            </h3>
-            <form onSubmit={handleSaveThreshold} style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
-              <div className="form-group" style={{ margin: 0, flex: 1 }}>
-                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Minimum Threshold (%)</label>
-                <input 
-                  type="number" 
-                  min="1" 
-                  max="100" 
-                  value={threshold} 
-                  onChange={(e) => setThreshold(Number(e.target.value))} 
-                  className="form-control" 
-                  required 
-                  style={{ height: '38px', borderRadius: '8px', padding: '0 12px' }}
-                />
-              </div>
-              <button type="submit" className="btn btn-primary" style={{ height: '38px', padding: '0 18px', background: '#10B981', border: 'none', borderRadius: '8px', color: '#fff', fontWeight: '700', cursor: 'pointer' }}>
-                Save Rule
-              </button>
-            </form>
-          </div>
-
-          <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', flex: 1, minWidth: '300px' }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '700' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: '#10B981', marginRight: '8px' }}></i> Search Defaulters
-            </h3>
-            <input 
-              type="text" 
-              placeholder="Search by student name or roll number..." 
-              value={search} 
-              onChange={(e) => setSearch(e.target.value)} 
-              className="form-control"
-              style={{ height: '38px', borderRadius: '8px', padding: '0 12px' }}
-            />
-          </div>
+      {setupIssue === 'NO_ACTIVE_ACADEMIC_YEAR' && (
+        <div style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', fontSize: 13, fontWeight: 600 }}>
+          Attendance will appear once the college sets an active academic year.
         </div>
+      )}
 
-        {/* Defaulters Table Card */}
-        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main, #f8fafc)' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>
-              Students Below {threshold}% ({filteredDefaulters.length} Cases)
-            </h3>
-            <button 
-              type="button" 
-              className="btn btn-outline" 
-              onClick={handleEmailDefaulters}
-              style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600' }}
-            >
-              <i className="fa-regular fa-envelope me-1"></i> Email Defaulters
-            </button>
-          </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
+        <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Uncondoned Shortages</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#DC2626' }}>{uncondonedCount}</div>
+        </div>
+        <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Condonable ({rules.condonationMinPct}–{rules.attendanceThresholdPct}%)</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#D97706' }}>{condonableCount}</div>
+        </div>
+        <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Condoned</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#059669' }}>{condonedCount}</div>
+        </div>
+      </div>
 
-          <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Roll Number</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Student Name</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>Total Sessions</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>Attended</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Percentage</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>Status</th>
+      <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', marginBottom: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <option value="ALL">All Sections</option>
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+        <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <option value="ALL">All Subjects</option>
+          {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+        </select>
+        <input type="text" placeholder="Search roll no, student, subject..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, minWidth: 200, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }} />
+      </div>
+
+      <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <th style={{ padding: 12, fontSize: 12 }}>Roll No</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Student</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Subject</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Held / Present (OD)</th>
+              <th style={{ padding: 12, fontSize: 12 }}>%</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Status</th>
+              <th style={{ padding: 12, fontSize: 12, textAlign: 'right' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <TableSkeletonLoader columns={7} rows={5} />
+            ) : paginatedItems.length > 0 ? (
+              paginatedItems.map((row) => (
+                <tr key={`${row.studentId}-${row.subjectId}`} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: 12, fontFamily: 'monospace', fontWeight: 700 }}>{row.rollNumber}</td>
+                  <td style={{ padding: 12 }}>
+                    <div style={{ fontWeight: 700 }}>{row.studentName}</div>
+                    <div style={{ fontSize: 11, color: '#64748B' }}>{row.sectionName}</div>
+                  </td>
+                  <td style={{ padding: 12 }}>{row.subjectCode} {row.subjectName}</td>
+                  <td style={{ padding: 12 }}>{row.present} / {row.classesHeld} {row.onDutyCredited > 0 ? `(OD +${row.onDutyCredited})` : ''}</td>
+                  <td style={{ padding: 12, fontWeight: 800, color: row.condoned ? '#059669' : '#DC2626' }}>{row.percentage}%</td>
+                  <td style={{ padding: 12 }}>
+                    {row.condoned ? (
+                      <span style={{ background: 'rgba(16,185,129,0.14)', color: '#059669', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condoned</span>
+                    ) : row.condonationLapsed ? (
+                      <span style={{ background: 'rgba(220,38,38,0.14)', color: '#DC2626', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condonation lapsed</span>
+                    ) : row.condonable ? (
+                      <span style={{ background: 'rgba(245,158,11,0.14)', color: '#D97706', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condonable</span>
+                    ) : (
+                      <span style={{ background: 'rgba(220,38,38,0.14)', color: '#DC2626', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Detained (&lt;{rules.condonationMinPct}%)</span>
+                    )}
+                  </td>
+                  <td style={{ padding: 12, textAlign: 'right', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                    <button type="button" className="btn btn-outline" onClick={() => openCorrectModal(row.studentId)} style={{ padding: '4px 10px', fontSize: 11, borderRadius: 6 }}>
+                      Correct
+                    </button>
+                    {row.condonable && !row.condoned && (
+                      <button type="button" className="btn btn-primary" onClick={() => { setCondoneTarget(row); setCondoneReason(''); }} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
+                        Condone
+                      </button>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <TableSkeletonLoader columns={6} rows={pageSize || 5} />
-                ) : paginatedItems.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                      No defaulters found below {threshold}%. All students are maintaining compliant attendance.
-                    </td>
-                  </tr>
-                ) : (
-                  paginatedItems.map((d) => (
-                    <tr key={d.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '14px 18px' }}>
-                        <span style={{ fontWeight: '700', color: '#7C3AED', background: 'rgba(124, 58, 237, 0.08)', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace' }}>
-                          {d.roll_number}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                        {d.first_name}
-                      </td>
-                      <td style={{ padding: '14px 18px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                        {d.total_sessions}
-                      </td>
-                      <td style={{ padding: '14px 18px', textAlign: 'center', fontWeight: '600' }}>
-                        {d.attended_sessions}
-                      </td>
-                      <td style={{ padding: '14px 18px' }}>
-                        <strong style={{ color: '#DC2626', fontSize: '14px' }}>
-                          {d.percentage}%
-                        </strong>
-                      </td>
-                      <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                        <span className="badge" style={{ background: '#fee2e2', color: '#991b1b', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                          Defaulter
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+              ))
+            ) : (
+              <tr><td colSpan="7" style={{ textAlign: 'center', padding: 32, color: '#64748B' }}>No attendance shortages found for the selected filter.</td></tr>
+            )}
+          </tbody>
+        </table>
+        <TablePagination currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} itemName="shortage records" />
+      </div>
 
-          <TablePagination
-            currentPage={currentPage}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-            itemName="defaulter students"
-          />
+      {/* Condone Modal */}
+      {condoneTarget && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <form onSubmit={handleCondoneSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 460, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 800 }}>Approve Attendance Condonation</h3>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
+              {condoneTarget.studentName} ({condoneTarget.rollNumber}) • {condoneTarget.subjectCode} • Current: <strong>{condoneTarget.percentage}%</strong>
+            </p>
+            <textarea required rows={3} placeholder="Reason / medical or academic justification *" value={condoneReason} onChange={(e) => setCondoneReason(e.target.value)} style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid var(--border-color)', marginBottom: 14 }} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn btn-outline" onClick={() => setCondoneTarget(null)}>Cancel</button>
+              <button type="submit" className="btn btn-primary" style={{ background: '#059669', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Approve Condonation</button>
+            </div>
+          </form>
         </div>
-      </section>
-    </>
+      )}
+
+      {/* On-Duty Modal */}
+      {isOdOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <form onSubmit={handleOdSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 480, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>Mark Student On-Duty (OD)</h3>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Student *</label>
+              <select required value={odForm.studentId} onChange={(e) => setOdForm({ ...odForm, studentId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <option value="">Select student...</option>
+                {allStudents.map((s) => <option key={s.id} value={s.id}>{s.rollNumber} — {s.firstName} {s.lastName}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>From Date *</label>
+                <input type="date" required value={odForm.fromDate} onChange={(e) => setOdForm({ ...odForm, fromDate: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>To Date *</label>
+                <input type="date" required value={odForm.toDate} onChange={(e) => setOdForm({ ...odForm, toDate: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+              </div>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Subject (optional)</label>
+              <select value={odForm.subjectId} onChange={(e) => setOdForm({ ...odForm, subjectId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <option value="">All subjects in date range</option>
+                {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+              </select>
+            </div>
+            <div style={{ marginBottom: 14 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Reason (NCC/NSS, Sports, Event) *</label>
+              <input type="text" required value={odForm.reason} onChange={(e) => setOdForm({ ...odForm, reason: e.target.value })} placeholder="e.g., Inter-University Hackathon" style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIsOdOpen(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary" style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Apply On-Duty</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Correct Period Modal */}
+      {isCorrectOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <form onSubmit={handleCorrectSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>Correct Period Attendance</h3>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Period Record *</label>
+              <select required value={correctForm.periodId} onChange={(e) => setCorrectForm({ ...correctForm, periodId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                {periodRows.length === 0 ? <option value="">No period records found</option> : periodRows.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.student?.rollNumber} • {p.session?.subject?.code} P{p.session?.periodNumber} ({String(p.session?.sessionDate || '').split('T')[0]}) — {p.status}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>New Status *</label>
+              <select value={correctForm.status} onChange={(e) => setCorrectForm({ ...correctForm, status: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <option value="PRESENT">PRESENT</option>
+                <option value="ABSENT">ABSENT</option>
+                <option value="LATE">LATE</option>
+                <option value="ON_LEAVE">ON_LEAVE</option>
+                <option value="ON_DUTY">ON_DUTY</option>
+              </select>
+            </div>
+            <div style={{ marginBottom: 14 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Correction Reason *</label>
+              <input type="text" required value={correctForm.reason} onChange={(e) => setCorrectForm({ ...correctForm, reason: e.target.value })} placeholder="Required audit reason..." style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIsCorrectOpen(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary" disabled={!correctForm.periodId} style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save Correction</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </section>
   );
 };
 

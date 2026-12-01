@@ -1,41 +1,85 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
-
-const defaultSubmissions = [];
+import { facultyService } from '../../../services/faculty.service';
 
 const OrgAssessmentsSubmissions = () => {
-  const navigate = useNavigate();
-  const [submissions, setSubmissions] = useState(defaultSubmissions);
+  const [assessments, setAssessments] = useState([]);
+  const [selectedAssessmentId, setSelectedAssessmentId] = useState('');
+  const [selectedAssessment, setSelectedAssessment] = useState(null);
+  const [submissions, setSubmissions] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [gradingItem, setGradingItem] = useState(null);
   const [awardMarks, setAwardMarks] = useState('');
-
+  const [feedback, setFeedback] = useState('');
+  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    let isMounted = true;
-    setLoading(true);
-    apiClient.get('/tenants/settings/org_assessment_submissions')
-      .then(res => {
-        if (isMounted && res?.data?.value && Array.isArray(res.data.value)) {
-          setSubmissions(res.data.value);
+    let active = true;
+    (async () => {
+      try {
+        const list = await facultyService.getAssessments();
+        const rows = Array.isArray(list) ? list : (list?.data || []);
+        const assignments = rows.filter((a) => String(a.kind || '').toUpperCase() === 'ASSIGNMENT' || /assignment/i.test(a.examType || ''));
+        const usable = assignments.length > 0 ? assignments : rows;
+        if (!active) return;
+        setAssessments(usable);
+        if (usable.length > 0) {
+          setSelectedAssessmentId(usable[0].id);
+        } else {
+          setLoading(false);
         }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-    return () => { isMounted = false; };
-  }, [searchQuery, statusFilter]);
+      } catch (err) {
+        if (active) {
+          setErrorMsg(err?.response?.data?.message || 'Unable to load assessments.');
+          setLoading(false);
+        }
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
-  const filtered = submissions.filter(s => {
+  const loadSubmissions = useCallback(async (assessmentId) => {
+    if (!assessmentId) {
+      setSubmissions([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await apiClient.get(`/academics/assessments/${assessmentId}/submissions`);
+      const payload = res?.data || res;
+      setSelectedAssessment(payload?.assessment || null);
+      setSubmissions(Array.isArray(payload?.rows) ? payload.rows : []);
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || 'Unable to load submissions for this assessment.');
+      setSubmissions([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedAssessmentId) {
+      loadSubmissions(selectedAssessmentId);
+    }
+  }, [selectedAssessmentId, loadSubmissions]);
+
+  const filtered = submissions.filter((s) => {
     const q = searchQuery.toLowerCase();
-    const fullName = `${s.first_name} ${s.last_name}`.toLowerCase();
-    const matchSearch = fullName.includes(q) || s.roll_number.toLowerCase().includes(q);
-    const matchStatus = statusFilter === 'All' ? true : s.status === statusFilter;
+    const matchSearch =
+      !q ||
+      (s.studentName || '').toLowerCase().includes(q) ||
+      (s.rollNumber || '').toLowerCase().includes(q);
+    const matchStatus =
+      statusFilter === 'All'
+        ? true
+        : String(s.status || '').toLowerCase() === statusFilter.toLowerCase();
     return matchSearch && matchStatus;
   });
 
@@ -45,277 +89,233 @@ const OrgAssessmentsSubmissions = () => {
     pageSize,
     setPageSize,
     paginatedItems: paginatedSubmissions,
-    totalItems
+    totalItems,
   } = useTablePagination(filtered, 10);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, setCurrentPage]);
+  }, [searchQuery, statusFilter, selectedAssessmentId, setCurrentPage]);
 
   const handleOpenGrade = (s) => {
     setGradingItem(s);
-    setAwardMarks(s.final_marks !== null ? String(s.final_marks) : String(s.auto_score || ''));
+    setAwardMarks(s.score !== null && s.score !== undefined ? String(s.score) : '');
+    setFeedback(s.feedback || '');
   };
 
-  const handleSaveGrade = (e) => {
+  const handleSaveGrade = async (e) => {
     e.preventDefault();
-    if (!gradingItem) return;
-    setSubmissions(submissions.map(s => {
-      if (s.id === gradingItem.id) {
-        return {
-          ...s,
-          status: 'graded',
-          final_marks: Number(awardMarks)
-        };
-      }
-      return s;
-    }));
-    setGradingItem(null);
+    if (!gradingItem?.submissionId) return;
+    setSaving(true);
+    try {
+      await apiClient.patch(`/academics/submissions/${gradingItem.submissionId}/grade`, {
+        score: Number(awardMarks),
+        feedback: feedback.trim() || undefined,
+      });
+      setGradingItem(null);
+      await loadSubmissions(selectedAssessmentId);
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save grade.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <>
-      <section className="view-section active">
-        {/* Header */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '16px',
-            padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
-            marginBottom: '20px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '16px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                minWidth: '46px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #0EA5E9, #0284C7)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
-              }}
-            >
-              <i className="fa-solid fa-list-check"></i>
-            </div>
-            <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Assessment Submissions &amp; Evaluation
-              </h2>
-              <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Online Assessment: Comprehensive Objective &amp; Descriptive &bull; Max: 50 Marks
-              </p>
-            </div>
-          </div>
+    <section className="view-section active">
+      <div
+        style={{
+          background: 'var(--card-bg, #fff)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '16px',
+          padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
+          marginBottom: '20px',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '14px',
+        }}
+      >
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px', color: 'var(--text-primary)' }}>
+            Assignment Submissions &amp; Grading
+          </h2>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
+            Live student submissions and grades stored in database tables.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <select
+            className="form-control"
+            value={selectedAssessmentId}
+            onChange={(e) => setSelectedAssessmentId(e.target.value)}
+            style={{ minWidth: '260px' }}
+          >
+            {assessments.length === 0 ? (
+              <option value="">No assignments created yet</option>
+            ) : (
+              assessments.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} ({a.subject?.code || 'SUB'})
+                </option>
+              ))
+            )}
+          </select>
+          <Link to="/unilms/org/assessments" className="btn btn-outline">
+            <i className="fa-solid fa-arrow-left"></i> Back
+          </Link>
+        </div>
+      </div>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="btn btn-outline"
-              style={{
-                background: 'var(--card-bg, #fff)',
-                color: 'var(--text-primary)',
-                fontWeight: '700',
-                border: '1px solid var(--border-color)',
-                padding: '10px 18px',
-                borderRadius: '10px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                whiteSpace: 'nowrap',
-                cursor: 'pointer'
-              }}
-            >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#0284C7' }}></i>
-              <span>Back to Assessments</span>
-            </button>
-          </div>
+      {errorMsg && (
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#fef2f2', color: '#991b1b', fontSize: '13px' }}>
+          {errorMsg}
+        </div>
+      )}
+
+      <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 20px' }}>
+        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search by student name or roll number..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ maxWidth: '320px' }}
+          />
+          <select
+            className="form-control"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            style={{ maxWidth: '200px' }}
+          >
+            <option value="All">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="GRADED">Graded</option>
+            <option value="NOT_SUBMITTED">Not Submitted</option>
+          </select>
         </div>
 
-        {/* Filter bar */}
-        <div className="card" style={{ padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
-            <div style={{ position: 'relative', minWidth: '240px' }}>
-              <input
-                type="text"
-                placeholder="Search candidate name or roll..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{ padding: '8px 12px 8px 32px', borderRadius: '6px', border: '1px solid var(--border-color)', width: '100%', fontSize: '13px' }}
-              />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94a3b8', fontSize: '12px' }}></i>
-            </div>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
-            >
-              <option value="All">All Statuses</option>
-              <option value="graded">Graded</option>
-              <option value="pending">Pending Evaluation</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="table-container card" style={{ padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)', overflowX: 'auto' }}>
-          <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-responsive">
+          <table className="table">
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Student Candidate</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Submitted At</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Evaluation Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Auto Score</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Final Marks</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)', textAlign: 'right' }}>Actions</th>
+              <tr>
+                <th>Roll Number</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Submitted File / Text</th>
+                <th>Marks {selectedAssessment?.maxMarks ? `(/${selectedAssessment.maxMarks})` : ''}</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={6} rows={pageSize || 5} />
-              ) : paginatedSubmissions.length > 0 ? (
-                paginatedSubmissions.map(sub => (
-                  <tr key={sub.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>{sub.first_name} {sub.last_name}</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        <span style={{ fontFamily: 'monospace', fontWeight: '700' }}>{sub.roll_number}</span> &bull; {sub.email}
-                      </div>
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontSize: '13px' }}>{sub.submitted_at}</div>
-                      {sub.is_late ? (
-                        <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#dc2626', fontSize: '10.5px', fontWeight: '700', padding: '2px 6px', borderRadius: '4px' }}>
-                          Late Submission
-                        </span>
-                      ) : (
-                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669', fontSize: '10.5px', fontWeight: '700', padding: '2px 6px', borderRadius: '4px' }}>
-                          On Time
-                        </span>
-                      )}
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      <span 
-                        className="badge" 
-                        style={{
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: '700',
-                          background: sub.status === 'graded' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-                          color: sub.status === 'graded' ? '#059669' : '#d97706'
-                        }}
-                      >
-                        {sub.status === 'graded' ? 'Graded' : 'Pending Evaluation'}
+                <TableSkeletonLoader rows={5} cols={6} />
+              ) : paginatedSubmissions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                    No submissions found for this assessment.
+                  </td>
+                </tr>
+              ) : (
+                paginatedSubmissions.map((s) => (
+                  <tr key={s.studentId}>
+                    <td><strong>{s.rollNumber}</strong></td>
+                    <td>{s.studentName}</td>
+                    <td>
+                      <span className="badge" style={{ background: s.status === 'GRADED' ? '#dcfce7' : s.submissionId ? '#dbeafe' : '#f1f5f9', color: s.status === 'GRADED' ? '#166534' : s.submissionId ? '#1e40af' : '#475569' }}>
+                        {s.displayStatus}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600' }}>
-                      {sub.auto_score !== null ? `${sub.auto_score} / 50` : '-'}
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      {sub.final_marks !== null ? (
-                        <strong style={{ fontSize: '14px', color: '#0284C7' }}>{sub.final_marks} <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 'normal' }}>/ 50</span></strong>
+                    <td>
+                      {s.file ? (
+                        <a href={`/api/files/${s.file.id}`} target="_blank" rel="noreferrer">
+                          {s.file.originalName}
+                        </a>
+                      ) : s.text ? (
+                        <span title={s.text}>{s.text.slice(0, 60)}{s.text.length > 60 ? '...' : ''}</span>
                       ) : (
-                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Unassigned</span>
+                        '—'
                       )}
                     </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                      <button 
-                        type="button" 
-                        onClick={() => handleOpenGrade(sub)} 
-                        className="btn btn-primary" 
-                        style={{ padding: '5px 12px', fontSize: '12px', background: '#0284C7', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', cursor: 'pointer' }}
-                      >
-                        <i className="fa-solid fa-marker me-1"></i> {sub.status === 'graded' ? 'Review Grade' : 'Grade'}
-                      </button>
+                    <td>{s.score !== null && s.score !== undefined ? s.score : '—'}</td>
+                    <td>
+                      {s.submissionId ? (
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button type="button" className="btn btn-sm btn-primary" onClick={() => handleOpenGrade(s)}>
+                            {s.status === 'GRADED' ? 'Update Grade' : 'Grade'}
+                          </button>
+                          <Link
+                            to={`/unilms/org/assessments/grade?assessmentId=${selectedAssessmentId}&submissionId=${s.submissionId}`}
+                            className="btn btn-sm btn-outline"
+                          >
+                            Rubric View
+                          </Link>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Awaiting submission</span>
+                      )}
                     </td>
                   </tr>
                 ))
-              ) : (
-                <tr><td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>No submissions found.</td></tr>
               )}
             </tbody>
           </table>
-
-          <TablePagination
-            currentPage={currentPage}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-            itemName="submissions"
-          />
         </div>
-      </section>
 
-      {/* Grade Modal */}
+        <TablePagination
+          currentPage={currentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemName="submissions"
+        />
+      </div>
+
       {gradingItem && (
-        <div 
-          className="drawer-overlay active" 
-          onClick={(e) => {
-            if (e.target.classList.contains('drawer-overlay')) setGradingItem(null);
-          }}
-          style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
-        >
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '480px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-            <form onSubmit={handleSaveGrade}>
-              <div style={{ background: 'linear-gradient(135deg, #0EA5E9, #0284C7)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Evaluate Assessment Submission</h3>
-                <button type="button" onClick={() => setGradingItem(null)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800 }}>
+              Grade Submission — {gradingItem.studentName} ({gradingItem.rollNumber})
+            </h3>
+            <form onSubmit={handleSaveGrade} style={{ display: 'grid', gap: '12px', marginTop: '14px' }}>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                  Score {selectedAssessment?.maxMarks ? `(0 - ${selectedAssessment.maxMarks})` : ''} *
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={selectedAssessment?.maxMarks || 1000}
+                  step="0.5"
+                  className="form-control"
+                  value={awardMarks}
+                  onChange={(e) => setAwardMarks(e.target.value)}
+                  required
+                />
               </div>
-              <div style={{ padding: '24px' }}>
-                <div style={{ marginBottom: '16px' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Student Candidate</span>
-                  <div style={{ fontSize: '16px', fontWeight: '700', marginTop: '2px', color: 'var(--text-primary)' }}>
-                    {gradingItem.first_name} {gradingItem.last_name} ({gradingItem.roll_number})
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: '16px' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Auto-Evaluated Score</span>
-                  <div style={{ fontSize: '14px', fontWeight: '600', marginTop: '2px' }}>
-                    {gradingItem.auto_score !== null ? `${gradingItem.auto_score} / 50` : 'N/A'}
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Final Awarded Marks (out of 50) *</label>
-                  <input 
-                    type="number" 
-                    min="0" 
-                    max="50" 
-                    step="0.5" 
-                    required 
-                    value={awardMarks} 
-                    onChange={e => setAwardMarks(e.target.value)} 
-                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', fontSize: '14px', fontWeight: '700' }} 
-                  />
-                </div>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Feedback</label>
+                <textarea
+                  rows={3}
+                  className="form-control"
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                />
               </div>
-              <div style={{ padding: '16px 24px', background: '#F8FAFC', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setGradingItem(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '8px', fontWeight: '700' }}>Confirm Marks</button>
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Grade'}
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </>
+    </section>
   );
 };
 

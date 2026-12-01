@@ -4,15 +4,6 @@ import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../
 import academicsService from '../../../../services/academics.service';
 import apiClient from '../../../../services/api';
 
-const initialDepartments = [
-  { id: 1, name: 'Computer Science & Engineering', description: 'Core Computing, AI, Data Science & Software Systems' },
-  { id: 2, name: 'Electronics & Communication', description: 'VLSI, Embedded Systems & Signal Processing' },
-  { id: 3, name: 'Mechanical Engineering', description: 'Thermal, Robotics & CAD/CAM Design' },
-  { id: 4, name: 'Civil Engineering', description: 'Structural, Geotechnical & Urban Infrastructure' },
-  { id: 5, name: 'Applied Sciences & Humanities', description: 'Physics, Mathematics, Chemistry & Communication' },
-  { id: 6, name: 'Management Studies', description: 'MBA, FinTech, Marketing & Business Analytics' }
-];
-
 const initialDesignations = [
   { id: 1, name: 'Professor & Head of Department' },
   { id: 2, name: 'Professor' },
@@ -39,10 +30,10 @@ const initialLeavePolicies = [
 ];
 
 const OrgHrSettingsIndex = () => {
-  const [departments, setDepartments] = useState(initialDepartments);
-  const [designations, setDesignations] = useState(initialDesignations);
-  const [employmentTypes, setEmploymentTypes] = useState(initialEmploymentTypes);
-  const [leavePolicies, setLeavePolicies] = useState(initialLeavePolicies);
+  const [departments, setDepartments] = useState([]);
+  const [designations, setDesignations] = useState([]);
+  const [employmentTypes, setEmploymentTypes] = useState([]);
+  const [leavePolicies, setLeavePolicies] = useState([]);
 
   const [deptName, setDeptName] = useState('');
   const [deptDesc, setDeptDesc] = useState('');
@@ -54,6 +45,7 @@ const OrgHrSettingsIndex = () => {
 
   const [loading, setLoading] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const loadData = async () => {
     setLoading(true);
@@ -63,13 +55,15 @@ const OrgHrSettingsIndex = () => {
         apiClient.get('/tenants/settings/org_hr_settings').catch(() => null)
       ]);
 
-      if (Array.isArray(depts) && depts.length > 0) {
-        setDepartments(depts.map(d => ({
-          id: d.id,
-          name: d.name,
-          description: d.code ? `Code: ${d.code}` : 'Academic Department'
-        })));
-      }
+      setDepartments(
+        Array.isArray(depts)
+          ? depts.map(d => ({
+              id: d.id,
+              name: d.name,
+              description: d.code ? `Code: ${d.code}` : 'Academic Department'
+            }))
+          : []
+      );
 
       if (hrSettingsRes?.data) {
         const s = hrSettingsRes.data;
@@ -78,7 +72,7 @@ const OrgHrSettingsIndex = () => {
         if (Array.isArray(s.leavePolicies) && s.leavePolicies.length > 0) setLeavePolicies(s.leavePolicies);
       }
     } catch (err) {
-      console.warn('Error loading HR settings:', err);
+      setErrorMsg(err?.response?.data?.message || 'Failed to load HR settings.');
     } finally {
       setLoading(false);
     }
@@ -95,94 +89,121 @@ const OrgHrSettingsIndex = () => {
       leavePolicies,
       ...overrides
     };
-    try {
-      await apiClient.post('/tenants/settings/org_hr_settings', payload);
-    } catch (err) {
-      console.error('Failed to persist HR settings to PostgreSQL:', err);
-    }
+    await apiClient.post('/tenants/settings/org_hr_settings', payload);
   };
 
   const showToast = (msg) => {
+    setErrorMsg('');
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  const showError = (err, fallback) => {
+    setToastMsg(null);
+    setErrorMsg(err?.response?.data?.message || err?.message || fallback);
   };
 
   const handleAddDept = async (e) => {
     e.preventDefault();
     if (!deptName.trim()) return;
+    setErrorMsg('');
     try {
       const code = deptName.trim().slice(0, 4).toUpperCase();
       const created = await academicsService.createDepartment({ name: deptName.trim(), code });
-      setDepartments([...departments, { id: created?.id || Date.now(), name: deptName.trim(), description: `Code: ${code}` }]);
+      setDepartments([...departments, { id: created.id, name: created.name || deptName.trim(), description: created.code ? `Code: ${created.code}` : `Code: ${code}` }]);
       setDeptName('');
       setDeptDesc('');
       showToast('Department added successfully.');
     } catch (err) {
-      setDepartments([...departments, { id: Date.now(), name: deptName.trim(), description: deptDesc.trim() || 'Academic Department' }]);
-      setDeptName('');
-      setDeptDesc('');
-      showToast('Department added.');
+      showError(err, 'Failed to add department.');
     }
   };
 
   const handleDeleteDept = async (id) => {
+    setErrorMsg('');
     try {
       await academicsService.deleteDepartment(id);
-    } catch {}
-    setDepartments(departments.filter(d => d.id !== id));
-    showToast('Department removed.');
+      setDepartments(departments.filter(d => d.id !== id));
+      showToast('Department removed.');
+    } catch (err) {
+      showError(err, 'Failed to delete department.');
+    }
   };
 
-  const handleAddDesig = (e) => {
+  const handleAddDesig = async (e) => {
     e.preventDefault();
     if (!desigName.trim()) return;
     const updated = [...designations, { id: Date.now(), name: desigName.trim() }];
-    setDesignations(updated);
-    persistHrSettings({ designations: updated });
-    setDesigName('');
-    showToast('Designation added successfully.');
+    try {
+      await persistHrSettings({ designations: updated });
+      setDesignations(updated);
+      setDesigName('');
+      showToast('Designation added successfully.');
+    } catch (err) {
+      showError(err, 'Failed to save designation.');
+    }
   };
 
-  const handleDeleteDesig = (id) => {
+  const handleDeleteDesig = async (id) => {
     const updated = designations.filter(d => d.id !== id);
-    setDesignations(updated);
-    persistHrSettings({ designations: updated });
-    showToast('Designation deleted.');
+    try {
+      await persistHrSettings({ designations: updated });
+      setDesignations(updated);
+      showToast('Designation deleted.');
+    } catch (err) {
+      showError(err, 'Failed to delete designation.');
+    }
   };
 
-  const handleAddEmpType = (e) => {
+  const handleAddEmpType = async (e) => {
     e.preventDefault();
     if (!empTypeName.trim()) return;
     const updated = [...employmentTypes, { id: Date.now(), name: empTypeName.trim() }];
-    setEmploymentTypes(updated);
-    persistHrSettings({ employmentTypes: updated });
-    setEmpTypeName('');
-    showToast('Employment type added successfully.');
+    try {
+      await persistHrSettings({ employmentTypes: updated });
+      setEmploymentTypes(updated);
+      setEmpTypeName('');
+      showToast('Employment type added successfully.');
+    } catch (err) {
+      showError(err, 'Failed to save employment type.');
+    }
   };
 
-  const handleDeleteEmpType = (id) => {
+  const handleDeleteEmpType = async (id) => {
     const updated = employmentTypes.filter(e => e.id !== id);
-    setEmploymentTypes(updated);
-    persistHrSettings({ employmentTypes: updated });
-    showToast('Employment type deleted.');
+    try {
+      await persistHrSettings({ employmentTypes: updated });
+      setEmploymentTypes(updated);
+      showToast('Employment type deleted.');
+    } catch (err) {
+      showError(err, 'Failed to delete employment type.');
+    }
   };
 
-  const handleAddLeavePolicy = (e) => {
+  const handleAddLeavePolicy = async (e) => {
     e.preventDefault();
     if (!lpLeaveType.trim() || !lpQuota) return;
     const updated = [...leavePolicies, { id: Date.now(), empType: lpEmpType, leaveType: lpLeaveType.trim(), annualQuota: Number(lpQuota) }];
-    setLeavePolicies(updated);
-    persistHrSettings({ leavePolicies: updated });
-    setLpLeaveType('');
-    setLpQuota('');
-    showToast('Leave policy added successfully.');
+    try {
+      await persistHrSettings({ leavePolicies: updated });
+      setLeavePolicies(updated);
+      setLpLeaveType('');
+      setLpQuota('');
+      showToast('Leave policy added successfully.');
+    } catch (err) {
+      showError(err, 'Failed to save leave policy.');
+    }
   };
 
-  const handleDeleteLeavePolicy = (id) => {
+  const handleDeleteLeavePolicy = async (id) => {
     const updated = leavePolicies.filter(l => l.id !== id);
-    setLeavePolicies(updated);
-    persistHrSettings({ leavePolicies: updated });
-    showToast('Leave policy deleted.');
+    try {
+      await persistHrSettings({ leavePolicies: updated });
+      setLeavePolicies(updated);
+      showToast('Leave policy deleted.');
+    } catch (err) {
+      showError(err, 'Failed to delete leave policy.');
+    }
   };
 
   // Pagination for all 4 tables
@@ -193,6 +214,12 @@ const OrgHrSettingsIndex = () => {
 
   return (
     <>
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
+          <i className="fa-solid fa-circle-exclamation"></i>
+          {errorMsg}
+        </div>
+      )}
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
           <i className="fa-solid fa-circle-check"></i>

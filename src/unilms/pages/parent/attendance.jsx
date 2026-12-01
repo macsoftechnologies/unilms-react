@@ -173,6 +173,12 @@ const ParentAttendance = () => {
       )}
 
       {/* KPI Cards Grid */}
+      {summary.setupIssue === 'NO_ACTIVE_ACADEMIC_YEAR' && (
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-circle-info me-2"></i>
+          Attendance will appear once the college sets an active academic year.
+        </div>
+      )}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',

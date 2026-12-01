@@ -1,90 +1,50 @@
-// Central Data Store for Correspondence Module (Notifications, Message Templates & Festival Greetings)
+// Central Data Store for Correspondence Module (In-App Templates & Festival Campaigns)
 import apiClient from '../../../services/api';
+import notificationsService from '../../../services/notifications.service';
 
-export const initialNotifications = [];
 export const initialTemplates = [];
 export const initialFestivals = [];
 
-// Clean in-memory caches synced with PostgreSQL PlatformSetting
-let _cachedNotifications = null;
 let _cachedTemplates = null;
 let _cachedFestivals = null;
 
-export const getStoredNotifications = () => {
-  return _cachedNotifications || initialNotifications;
+export const getStoredTemplates = () => _cachedTemplates || initialTemplates;
+export const getStoredFestivals = () => _cachedFestivals || initialFestivals;
+
+export const loadTemplates = async () => {
+  const res = await apiClient.get('/tenants/settings/unilms_correspondence_templates');
+  const val = res?.data?.value ?? res?.data ?? res;
+  const list = Array.isArray(val) ? val : [];
+  _cachedTemplates = list;
+  return list;
 };
 
-export const saveStoredNotifications = (notifications) => {
-  _cachedNotifications = notifications;
-  apiClient.post('/tenants/settings/unilms_correspondence_notifications', { value: notifications }).catch(() => {});
-};
-
-export const getStoredTemplates = () => {
-  return _cachedTemplates || initialTemplates;
-};
-
-export const saveStoredTemplates = (templates) => {
+export const saveStoredTemplates = async (templates) => {
+  await apiClient.post('/tenants/settings/unilms_correspondence_templates', { value: templates });
   _cachedTemplates = templates;
-  apiClient.post('/tenants/settings/unilms_correspondence_templates', { value: templates }).catch(() => {});
+  return templates;
 };
 
-export const getStoredFestivals = () => {
-  return _cachedFestivals || initialFestivals;
+export const loadFestivals = async () => {
+  const res = await apiClient.get('/tenants/settings/unilms_correspondence_festivals');
+  const val = res?.data?.value ?? res?.data ?? res;
+  const list = Array.isArray(val) ? val : [];
+  _cachedFestivals = list;
+  return list;
 };
 
-export const saveStoredFestivals = (festivals) => {
+export const saveStoredFestivals = async (festivals) => {
+  await apiClient.post('/tenants/settings/unilms_correspondence_festivals', { value: festivals });
   _cachedFestivals = festivals;
-  apiClient.post('/tenants/settings/unilms_correspondence_festivals', { value: festivals }).catch(() => {});
+  return festivals;
 };
 
-// Action Helpers
-export const markNotificationRead = (id) => {
-  const current = getStoredNotifications();
-  const updated = current.map(item => item.id === id ? { ...item, is_read: 1 } : item);
-  saveStoredNotifications(updated);
-  return updated;
-};
-
-export const toggleNotificationStatus = (id) => {
-  const current = getStoredNotifications();
-  const updated = current.map(item => item.id === id ? { ...item, is_read: item.is_read ? 0 : 1 } : item);
-  saveStoredNotifications(updated);
-  return updated;
-};
-
-export const markAllNotificationsRead = () => {
-  const current = getStoredNotifications();
-  const updated = current.map(item => ({ ...item, is_read: 1 }));
-  saveStoredNotifications(updated);
-  return updated;
-};
-
-export const addBroadcastNotification = ({ recipient_name, title, message, channel = 'In-App Notification' }) => {
-  const current = getStoredNotifications();
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  
-  const newNotification = {
-    id: Date.now(),
-    recipient_name: recipient_name || 'All Campus Users',
-    title: title || 'System Announcement',
-    message: message || '',
-    created_at: dateStr,
-    is_read: 0,
-    channel: channel
-  };
-
-  const updated = [newNotification, ...current];
-  saveStoredNotifications(updated);
-  return updated;
-};
-
-export const saveTemplate = (templateData) => {
-  const templates = getStoredTemplates();
+export const saveTemplate = async (templateData, currentTemplates = getStoredTemplates()) => {
   let updated;
   if (templateData.id) {
-    updated = templates.map(t => t.id === Number(templateData.id) ? { ...t, ...templateData, id: Number(templateData.id) } : t);
+    updated = currentTemplates.map((t) =>
+      t.id === Number(templateData.id) ? { ...t, ...templateData, id: Number(templateData.id) } : t,
+    );
   } else {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -94,39 +54,55 @@ export const saveTemplate = (templateData) => {
       name: templateData.name,
       type: templateData.type || 'Festival',
       body_text: templateData.body_text || '',
-      created_at: dateStr
+      created_at: dateStr,
     };
-    updated = [newTemplate, ...templates];
+    updated = [newTemplate, ...currentTemplates];
   }
-  saveStoredTemplates(updated);
+  await saveStoredTemplates(updated);
   return updated;
 };
 
-export const deleteTemplate = (id) => {
-  const templates = getStoredTemplates();
-  const updated = templates.filter(t => t.id !== Number(id));
-  saveStoredTemplates(updated);
+export const deleteTemplate = async (id, currentTemplates = getStoredTemplates()) => {
+  const updated = currentTemplates.filter((t) => t.id !== Number(id));
+  await saveStoredTemplates(updated);
   return updated;
 };
 
-export const saveFestivalCampaign = (campaignData) => {
-  const festivals = getStoredFestivals();
-  const templates = getStoredTemplates();
-  const selectedTemplate = templates.find(t => t.id === Number(campaignData.template_id));
+export const saveFestivalCampaign = async (
+  campaignData,
+  currentFestivals = getStoredFestivals(),
+  currentTemplates = getStoredTemplates(),
+) => {
+  const selectedTemplate = currentTemplates.find((t) => t.id === Number(campaignData.template_id));
   const templateName = selectedTemplate ? selectedTemplate.name : 'Custom Greeting';
 
   let updatedFestivals;
   if (campaignData.id) {
-    updatedFestivals = festivals.map(f => f.id === Number(campaignData.id) ? {
-      ...f,
-      ...campaignData,
-      id: Number(campaignData.id),
-      template_name: templateName
-    } : f);
+    updatedFestivals = currentFestivals.map((f) =>
+      f.id === Number(campaignData.id)
+        ? { ...f, ...campaignData, id: Number(campaignData.id), template_name: templateName }
+        : f,
+    );
   } else {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const audience =
+      campaignData.audience === 'Students'
+        ? 'ALL_STUDENTS'
+        : campaignData.audience === 'Staff'
+          ? 'STAFF'
+          : 'ALL_STUDENTS';
+    let sampleBody = selectedTemplate ? selectedTemplate.body_text : 'Best wishes from the institution.';
+    sampleBody = sampleBody.replace('{name}', 'Valued Member');
+
+    await notificationsService.createNotification({
+      audience,
+      title: `Happy ${campaignData.festival_name}!`,
+      message: sampleBody,
+      type: 'info',
+    });
+
     const newFestival = {
       id: Date.now(),
       festival_name: campaignData.festival_name,
@@ -135,22 +111,11 @@ export const saveFestivalCampaign = (campaignData) => {
       template_name: templateName,
       send_date: campaignData.send_date || dateStr.split(' ')[0],
       status: 'Sent',
-      created_at: dateStr
+      created_at: dateStr,
     };
-    updatedFestivals = [newFestival, ...festivals];
-
-    const audienceLabel = campaignData.audience === 'Students' ? 'Students Only' : campaignData.audience === 'Staff' ? 'Staff Only' : 'All Campus Members';
-    let sampleBody = selectedTemplate ? selectedTemplate.body_text : 'Best wishes from the university management.';
-    sampleBody = sampleBody.replace('{name}', 'Valued Member');
-
-    addBroadcastNotification({
-      recipient_name: audienceLabel,
-      title: `Happy ${campaignData.festival_name}!`,
-      message: sampleBody,
-      channel: 'Campaign Broadcast'
-    });
+    updatedFestivals = [newFestival, ...currentFestivals];
   }
 
-  saveStoredFestivals(updatedFestivals);
+  await saveStoredFestivals(updatedFestivals);
   return updatedFestivals;
 };

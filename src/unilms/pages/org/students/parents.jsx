@@ -4,77 +4,148 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import studentsService from '../../../services/students.service';
 
 const OrgStudentsParents = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [parents, setParents] = useState([]);
+  const [studentsList, setStudentsList] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
-  const { confirmAction, ConfirmModal } = useConfirmDialog();
+  const [errorMsg, setErrorMsg] = useState('');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [createdCreds, setCreatedCreds] = useState(null);
 
-  const loadParents = useCallback(async (isBackground = false) => {
+  const [form, setForm] = useState({
+    studentId: '',
+    fatherName: '',
+    motherName: '',
+    email: '',
+    phone: '',
+    relationship: 'Parent',
+    occupation: '',
+  });
+
+  const loadParents = useCallback(async () => {
     try {
-      if (!isBackground) setLoading(true);
-      else setIsSyncing(true);
-
-      const stList = await studentsService.getStudents();
-      const mapped = (Array.isArray(stList) ? stList : []).map(st => ({
-        id: st.id,
-        parent_name: st.parentName || `Mr. ${st.lastName || st.firstName} Guardian`,
-        parent_email: st.email ? `parent.${st.email}` : `parent.${(st.rollNumber || 'std').toLowerCase()}@campus.edu`,
-        parent_phone: st.parentPhone || st.phone || '+91 98200 99881',
-        student_name: `${st.firstName} ${st.lastName || ''}`.trim(),
-        roll_number: st.rollNumber || st.roll_number,
-        relationship: 'Father / Legal Guardian',
-        status: 'Active'
-      }));
-      setParents(mapped);
+      setLoading(true);
+      const [parentRows, studentsRes] = await Promise.all([
+        studentsService.getParents(),
+        studentsService.getStudents().catch(() => []),
+      ]);
+      const rows = Array.isArray(parentRows) ? parentRows : (parentRows?.data || []);
+      setParents(
+        rows.map((p) => ({
+          id: p.id,
+          parent_name: p.fatherName || 'Guardian',
+          mother_name: p.motherName || '',
+          parent_email: p.email || '—',
+          parent_phone: p.phone || '—',
+          student_name: p.student ? `${p.student.firstName} ${p.student.lastName || ''}`.trim() : '—',
+          roll_number: p.student?.rollNumber || '—',
+          relationship: p.relationship || 'Parent',
+          status: p.user?.status === 'active' ? 'Active' : p.user ? p.user.status : 'Linked',
+          mustChangePassword: Boolean(p.user?.mustChangePassword),
+        })),
+      );
+      const stList = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.data || []);
+      setStudentsList(stList);
     } catch (err) {
       console.error('Failed to load parents from DB:', err);
+      setParents([]);
     } finally {
       setLoading(false);
-      setIsSyncing(false);
     }
   }, []);
 
   useEffect(() => {
     loadParents();
-    const timer = setInterval(() => {
-      loadParents(true);
-    }, 30000);
-    return () => clearInterval(timer);
   }, [loadParents]);
-
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+    setTimeout(() => setToastMsg(null), 5000);
   };
 
-  const filteredParents = parents.filter(p => {
+  const handleResetParentPassword = async (p) => {
+    const confirmed = await confirm({
+      title: 'Reset Parent Password',
+      message: `Generate a new one-time password for "${p.parent_name}" (${p.parent_email})?`,
+      details: 'This parent login covers all linked children. An immediate reset will invalidate their current password until they sign in with the new one-time password.',
+      confirmText: 'Reset Password',
+      variant: 'primary',
+    });
+    if (!confirmed) return;
+    try {
+      const res = await studentsService.resetParentPassword(p.id);
+      setCreatedCreds({
+        email: res?.email || p.parent_email,
+        temporaryPassword: res?.temporaryPassword || null,
+      });
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message || 'Failed to reset parent password.');
+    }
+  };
+
+  const handleAddParent = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (!form.studentId || !form.fatherName.trim() || !form.email.trim() || !form.phone.trim()) {
+      setErrorMsg('Please select a student and enter parent name, email, and phone.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await studentsService.createParentForStudent(form.studentId, {
+        fatherName: form.fatherName.trim(),
+        motherName: form.motherName.trim() || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        relationship: form.relationship,
+        occupation: form.occupation.trim() || undefined,
+      });
+      setShowAddModal(false);
+      setCreatedCreds({
+        email: form.email.trim(),
+        temporaryPassword: res?.temporaryPassword || null,
+      });
+      setForm({
+        studentId: '',
+        fatherName: '',
+        motherName: '',
+        email: '',
+        phone: '',
+        relationship: 'Parent',
+        occupation: '',
+      });
+      showToast('Parent account created and linked to student.');
+      await loadParents();
+    } catch (err) {
+      setErrorMsg(err?.response?.data?.message || err.message || 'Failed to create parent account.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filteredParents = parents.filter((p) => {
     const q = search.toLowerCase();
-    return !q || 
+    return (
+      !q ||
       p.parent_name.toLowerCase().includes(q) ||
       p.student_name.toLowerCase().includes(q) ||
       p.roll_number.toLowerCase().includes(q) ||
-      p.parent_phone.includes(q);
+      p.parent_email.toLowerCase().includes(q) ||
+      p.parent_phone.includes(q)
+    );
   });
 
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredParents, 10);
+  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(
+    filteredParents,
+    10,
+  );
 
   return (
     <section className="view-section active">
+      <ConfirmDialog />
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
           <i className="fa-solid fa-circle-check"></i>
@@ -82,173 +153,233 @@ const OrgStudentsParents = () => {
         </div>
       )}
 
-      {/* Top Header Card matching Reference UI (Image 1 & 2) */}
+      {createdCreds && (
+        <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '14px 18px', borderRadius: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: '13.5px' }}>
+            <strong>Parent Login Ready (shown once):</strong> Email: <code>{createdCreds.email}</code>
+            {createdCreds.temporaryPassword ? (
+              <> &bull; One-Time Password: <code>{createdCreds.temporaryPassword}</code> (must change on first login)</>
+            ) : (
+              <> &bull; Linked to existing parent account</>
+            )}
+          </div>
+          <button type="button" className="btn btn-sm btn-outline" onClick={() => setCreatedCreds(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <div
         style={{
           background: 'var(--card-bg, #fff)',
           border: '1px solid var(--border-color)',
           borderRadius: '16px',
-          padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
+          padding: '20px 24px',
           marginBottom: '20px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '16px'
+          gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '46px',
-              height: '46px',
-              minWidth: '46px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '22px',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
-            }}
-          >
-            <i className="fa-solid fa-people-roof"></i>
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Parent Accounts &amp; Student Wards Directory
-              </h2>
-            </div>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage parent portal credentials, contact directory &amp; mapping to enrolled student wards
-            </p>
-          </div>
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px', color: 'var(--text-primary)' }}>
+            Parent &amp; Guardian Accounts
+          </h2>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
+            Create parent logins with one-time passwords and link them to enrolled students.
+          </p>
         </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button 
-            type="button" 
-            onClick={() => showToast('Parent invite & portal link notification dispatched via SMS & Email.')} 
-            className="btn btn-primary" 
-            style={{ background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#fff', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)', cursor: 'pointer', whiteSpace: 'nowrap' }}
-          >
-            <i className="fa-solid fa-envelope-open-text"></i>
-            <span>Send Portal Invites</span>
-          </button>
-          <Link 
-            to="/unilms/org/students" 
-            className="btn btn-outline" 
-            style={{ padding: '10px 18px', borderRadius: '10px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', whiteSpace: 'nowrap' }}
-          >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#2563EB' }}></i>
-            <span>Student Directory</span>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <Link to="/unilms/org/students" className="btn btn-outline">
+            <i className="fa-solid fa-arrow-left"></i> Students
           </Link>
+          <button type="button" className="btn btn-primary" onClick={() => { setErrorMsg(''); setShowAddModal(true); }}>
+            <i className="fa-solid fa-user-plus"></i> Add Parent / Guardian
+          </button>
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="card" style={{ padding: '14px 20px', marginBottom: '20px', borderRadius: '12px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-        <div style={{ position: 'relative' }}>
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}></i>
+      <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 20px' }}>
+        <div style={{ marginBottom: '14px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           <input
             type="text"
-            placeholder="Search parent name, student ward, roll number, or phone..."
+            className="form-control"
+            placeholder="Search by parent name, student name, roll number, email, or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="form-control"
-            style={{ height: '40px', paddingLeft: '40px', borderRadius: '8px' }}
+            style={{ maxWidth: '420px' }}
           />
+          <button type="button" className="btn btn-outline btn-sm" onClick={loadParents}>
+            <i className="fa-solid fa-rotate"></i> Refresh
+          </button>
         </div>
-      </div>
 
-      <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '0', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-        <div className="table-responsive" style={{ overflowX: 'auto' }}>
-          <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div className="table-responsive">
+          <table className="table">
             <thead>
-              <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Parent Name</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Contact Information</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Linked Student Ward</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Roll Number</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Relationship</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>Action</th>
+              <tr>
+                <th>Parent / Guardian</th>
+                <th>Email &amp; Phone</th>
+                <th>Linked Student</th>
+                <th>Relationship</th>
+                <th>Login Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={6} rows={pageSize || 5} />
-              ) : paginatedItems.length > 0 ? (
-                paginatedItems.map((p, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '13px' }}>
-                          {p.parent_name[0]}
-                        </div>
-                        <span>{p.parent_name}</span>
-                      </div>
+                <TableSkeletonLoader rows={5} cols={6} />
+              ) : paginatedItems.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                    No parent/guardian accounts linked yet. Click &ldquo;Add Parent / Guardian&rdquo; to create one.
+                  </td>
+                </tr>
+              ) : (
+                paginatedItems.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <div style={{ fontWeight: 700 }}>{p.parent_name}</div>
+                      {p.mother_name && <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Mother: {p.mother_name}</div>}
                     </td>
-                    <td style={{ padding: '14px 18px' }}>
-                      <div style={{ fontSize: '13px', color: 'var(--text-primary)' }}>
-                        <i className="fa-regular fa-envelope me-1" style={{ color: '#7C3AED', fontSize: '11px' }}></i> {p.parent_email}
-                      </div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        <i className="fa-solid fa-phone me-1" style={{ color: '#7C3AED', fontSize: '10px' }}></i> {p.parent_phone}
-                      </div>
+                    <td>
+                      <div>{p.parent_email}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p.parent_phone}</div>
                     </td>
-                    <td style={{ padding: '14px 18px', fontWeight: '600', color: 'var(--text-primary)' }}>
-                      {p.student_name}
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{p.student_name}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p.roll_number}</div>
                     </td>
-                    <td style={{ padding: '14px 18px' }}>
-                      <Link 
-                        to={`/unilms/org/students/profile?id=${p.id}`} 
-                        style={{ color: '#7C3AED', textDecoration: 'none', fontWeight: '700', background: 'rgba(124, 58, 237, 0.08)', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace' }}
-                      >
-                        {p.roll_number}
-                      </Link>
-                    </td>
-                    <td style={{ padding: '14px 18px' }}>
-                      <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                        {p.relationship}
+                    <td>{p.relationship}</td>
+                    <td>
+                      <span className="badge" style={{ background: '#ecfdf5', color: '#047857' }}>
+                        {p.status} {p.mustChangePassword ? '(OTP Pending)' : ''}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                      <button 
-                        type="button" 
-                        onClick={() => showToast(`Password reset link sent to ${p.parent_name}`)}
-                        className="btn btn-outline" 
-                        style={{ fontSize: '12px', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer' }}
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => handleResetParentPassword(p)}
+                        title="Reset Parent Password"
                       >
-                        <i className="fa-solid fa-key me-1"></i> Reset Access
+                        <i className="fa-solid fa-key"></i> Reset Password
                       </button>
                     </td>
                   </tr>
                 ))
-              ) : (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    No parent accounts found.
-                  </td>
-                </tr>
               )}
             </tbody>
           </table>
         </div>
+
         <TablePagination
           currentPage={currentPage}
           totalItems={totalItems}
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemName="parent accounts"
+          itemName="parents"
         />
       </div>
 
-      {/* Enterprise Confirmation Dialog */}
-      <ConfirmModal />
+      {showAddModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '520px', width: '100%', padding: '24px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>Add Parent / Guardian Account</h3>
+              <button type="button" onClick={() => setShowAddModal(false)} style={{ border: 'none', background: 'transparent', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+            </div>
+            {errorMsg && (
+              <div style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', color: '#991b1b', fontSize: '13px' }}>
+                {errorMsg}
+              </div>
+            )}
+            <form onSubmit={handleAddParent} style={{ display: 'grid', gap: '12px' }}>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Student *</label>
+                <select
+                  className="form-control"
+                  value={form.studentId}
+                  onChange={(e) => setForm((f) => ({ ...f, studentId: e.target.value }))}
+                  required
+                >
+                  <option value="">Select student...</option>
+                  {studentsList.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.rollNumber} — {s.firstName} {s.lastName || ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Parent / Guardian Name *</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={form.fatherName}
+                  onChange={(e) => setForm((f) => ({ ...f, fatherName: e.target.value }))}
+                  required
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Email *</label>
+                  <input
+                    type="email"
+                    className="form-control"
+                    value={form.email}
+                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Phone *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={form.phone}
+                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Relationship</label>
+                  <select
+                    className="form-control"
+                    value={form.relationship}
+                    onChange={(e) => setForm((f) => ({ ...f, relationship: e.target.value }))}
+                  >
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Guardian">Legal Guardian</option>
+                    <option value="Parent">Parent</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Occupation (Optional)</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={form.occupation}
+                    onChange={(e) => setForm((f) => ({ ...f, occupation: e.target.value }))}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setShowAddModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? 'Creating...' : 'Create Parent Login'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

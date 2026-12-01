@@ -48,7 +48,7 @@ const OrgExaminationsInvigilation = () => {
         examinationsService.getExams(),
         examinationsService.getSchedules(),
         staffService.getStaff(),
-        apiClient.get('/tenants/settings/exam_invigilation').catch(() => null)
+        apiClient.get('/examinations/invigilation').catch(() => null)
       ]);
 
       const depts = Array.isArray(deptRes) ? deptRes : (deptRes?.data || []);
@@ -75,11 +75,20 @@ const OrgExaminationsInvigilation = () => {
       }
 
       // Load saved duties from PostgreSQL
-      if (dutiesRes?.data && Array.isArray(dutiesRes.data)) {
-        setDuties(dutiesRes.data);
-      } else {
-        setDuties([]);
-      }
+      const rawDuties = Array.isArray(dutiesRes?.data) ? dutiesRes.data : (Array.isArray(dutiesRes) ? dutiesRes : []);
+      setDuties(
+        rawDuties.map((d) => ({
+          id: d.id,
+          exam_name: d.examName,
+          exam_date: d.examDate ? String(d.examDate).split('T')[0] : '',
+          hall: d.hallRoom,
+          invigilator_name: d.facultyName,
+          invigilator_role: d.role,
+          sessions: 1,
+          paid: d.status === 'Paid',
+          total_charge: 0,
+        })),
+      );
     } catch (err) {
       console.error('Failed to load invigilation data:', err);
       setDuties([]);
@@ -92,15 +101,6 @@ const OrgExaminationsInvigilation = () => {
   useEffect(() => {
     loadData();
   }, []);
-
-  const persistDuties = async (updated) => {
-    setDuties(updated);
-    try {
-      await apiClient.post('/tenants/settings/exam_invigilation', updated);
-    } catch (err) {
-      console.error('Failed to persist exam invigilation to PostgreSQL:', err);
-    }
-  };
 
   // Cascading filters
   const availablePrograms = selectedDeptId === 'ALL'
@@ -129,7 +129,7 @@ const OrgExaminationsInvigilation = () => {
     totalItems
   } = useTablePagination(filteredDuties, 10);
 
-  const handleCreateDuty = (e) => {
+  const handleCreateDuty = async (e) => {
     e.preventDefault();
     if (!formInvigilatorName.trim()) {
       showToast('Please enter faculty member name.', 'danger');
@@ -138,39 +138,48 @@ const OrgExaminationsInvigilation = () => {
 
     const sch = schedules.find(s => s.id === formScheduleId);
     const subTitle = sch?.subject?.name || 'Examination Session';
-    const dateStr = sch?.date ? new Date(sch.date).toLocaleDateString() : '2026-12-15';
+    const examDate = sch?.date || new Date().toISOString();
 
-    const newDuty = {
-      id: `duty-${Date.now()}`,
-      exam_schedule_id: formScheduleId,
-      exam_name: subTitle,
-      exam_date: dateStr,
-      hall: formHall,
-      invigilator_name: formInvigilatorName,
-      invigilator_role: formInvigilatorRole,
-      sessions: Number(formSessions),
-      charge_per_session: Number(formRate),
-      total_charge: Number(formSessions) * Number(formRate),
-      paid: formPaid,
-    };
-
-    persistDuties([newDuty, ...duties]);
-    showToast(`Assigned invigilation duty to ${formInvigilatorName}!`);
-    setIsModalOpen(false);
-    setFormInvigilatorName('');
+    try {
+      await apiClient.post('/examinations/invigilation', {
+        examName: subTitle,
+        examDate,
+        hallRoom: formHall,
+        facultyName: formInvigilatorName.trim(),
+        role: formInvigilatorRole,
+        status: formPaid ? 'Paid' : 'Assigned',
+      });
+      await loadData();
+      showToast(`Assigned invigilation duty to ${formInvigilatorName}!`);
+      setIsModalOpen(false);
+      setFormInvigilatorName('');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Failed to assign invigilation duty.', 'danger');
+    }
   };
 
-  const handleTogglePayment = (id) => {
-    const updated = duties.map(d => d.id === id ? { ...d, paid: !d.paid } : d);
-    persistDuties(updated);
-    showToast('Invigilation honorarium status updated.');
+  const handleTogglePayment = async (id) => {
+    const target = duties.find(d => d.id === id);
+    if (!target) return;
+    const nextStatus = target.paid ? 'Assigned' : 'Paid';
+    try {
+      await apiClient.patch(`/examinations/invigilation/${id}`, { status: nextStatus });
+      setDuties(prev => prev.map(d => d.id === id ? { ...d, paid: !d.paid } : d));
+      showToast('Invigilation honorarium status updated.');
+    } catch (err) {
+      showToast('Failed to update honorarium status.', 'danger');
+    }
   };
 
-  const handleDeleteDuty = (id, name) => {
+  const handleDeleteDuty = async (id, name) => {
     if (!window.confirm(`Remove invigilation allocation for ${name}?`)) return;
-    const updated = duties.filter(d => d.id !== id);
-    persistDuties(updated);
-    showToast('Duty allocation removed.');
+    try {
+      await apiClient.delete(`/examinations/invigilation/${id}`);
+      await loadData();
+      showToast('Duty allocation removed.');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Failed to delete duty.', 'danger');
+    }
   };
 
   // KPIs

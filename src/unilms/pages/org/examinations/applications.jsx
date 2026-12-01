@@ -99,9 +99,6 @@ const OrgExaminationsApplications = () => {
 
   const persistApps = (updated) => {
     setApplications(updated);
-    apiClient.post('/tenants/settings/exam_applications_live', { value: updated }).catch((err) => {
-      console.error('Failed to persist exam applications to PostgreSQL', err);
-    });
   };
 
   // Cascading filters

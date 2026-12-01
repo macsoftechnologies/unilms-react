@@ -282,6 +282,12 @@ const OrgFacultyClassTeacherMonitor = () => {
             </div>
           </div>
         </div>
+        {students.some((s) => s.setupIssue === 'NO_ACTIVE_ACADEMIC_YEAR') && (
+          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', fontSize: '12.5px', fontWeight: '600' }}>
+            <i className="fa-solid fa-circle-info me-2"></i>
+            Attendance will appear once the college sets an active academic year.
+          </div>
+        )}
       </div>
 
       {/* Cohort Selector Card */}
@@ -313,6 +319,12 @@ const OrgFacultyClassTeacherMonitor = () => {
             </span>
           </div>
         </div>
+        {students.some((s) => s.setupIssue === 'NO_ACTIVE_ACADEMIC_YEAR') && (
+          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', fontSize: '12.5px', fontWeight: '600' }}>
+            <i className="fa-solid fa-circle-info me-2"></i>
+            Attendance will appear once the college sets an active academic year.
+          </div>
+        )}
       </div>
 
       {/* Defaulter Table */}

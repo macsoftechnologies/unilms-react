@@ -47,6 +47,7 @@ const OrgStudentsImport = () => {
   const [parsedRows, setParsedRows] = useState([]);
   const [statusMsg, setStatusMsg] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [importResults, setImportResults] = useState([]);
 
   useEffect(() => {
     const fetchCohorts = async () => {
@@ -111,12 +112,16 @@ const OrgStudentsImport = () => {
 
   const handleImportSubmit = async (e) => {
     e.preventDefault();
+    if (parsedRows.length === 0) {
+      setStatusMsg({ type: 'error', text: 'Please select a CSV file with student rows before importing.' });
+      return;
+    }
     setImporting(true);
     setStatusMsg(null);
+    setImportResults([]);
 
     try {
-      const rowsToImport = parsedRows.length > 0 ? parsedRows : sampleBatch;
-      const payload = rowsToImport.map(s => ({
+      const payload = parsedRows.map(s => ({
         rollNumber: s.roll_number || s.rollnumber || s.roll_no || s.rollNumber,
         firstName: s.first_name || s.firstname || s.name?.split(' ')[0] || s.firstName,
         lastName: s.last_name || s.lastname || s.name?.split(' ').slice(1).join(' ') || s.lastName || '',
@@ -130,21 +135,37 @@ const OrgStudentsImport = () => {
       }));
 
       const res = await studentsService.bulkImport(payload);
-      const totalImported = res?.imported ?? payload.length;
+      const totalImported = res?.imported ?? 0;
       const totalExisting = res?.existing ?? 0;
+      const totalFailed = res?.failed ?? 0;
+      const details = Array.isArray(res?.details) ? res.details : [];
+      setImportResults(details);
 
       setStatusMsg({
-        type: 'success',
-        text: `Student Import Complete: ${totalImported} new students onboarded, ${totalExisting} already existed.`
+        type: totalFailed > 0 && totalImported === 0 ? 'error' : 'success',
+        text: `Student Import Complete: ${totalImported} new students onboarded, ${totalExisting} already existed${totalFailed ? `, ${totalFailed} failed` : ''}.`
       });
-
-      setTimeout(() => navigate('/unilms/org/students'), 1500);
     } catch (err) {
       console.error('Bulk import error:', err);
       setStatusMsg({ type: 'error', text: `Failed to import students: ${err.response?.data?.message || err.message}` });
     } finally {
       setImporting(false);
     }
+  };
+
+  const handleDownloadCredentialsCsv = () => {
+    const createdRows = importResults.filter((r) => r.status === 'created' && r.temporaryPassword);
+    if (createdRows.length === 0) return;
+    const header = 'roll_number,temporary_password,must_change_password\n';
+    const body = createdRows.map((r) => `${r.rollNumber},${r.temporaryPassword},true`).join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student_one_time_passwords_${Date.now()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   return (
@@ -202,9 +223,52 @@ const OrgStudentsImport = () => {
       </div>
 
       {statusMsg && (
-        <div style={{ background: statusMsg.type === 'success' ? '#10B981' : '#3B82F6', color: '#fff', padding: '14px 20px', borderRadius: '10px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', boxShadow: '0 4px 14px rgba(0,0,0,0.1)' }}>
-          <i className="fa-solid fa-circle-check" style={{ fontSize: '18px' }}></i>
+        <div style={{ background: statusMsg.type === 'success' ? '#10B981' : statusMsg.type === 'error' ? '#EF4444' : '#3B82F6', color: '#fff', padding: '14px 20px', borderRadius: '10px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', boxShadow: '0 4px 14px rgba(0,0,0,0.1)' }}>
+          <i className={`fa-solid ${statusMsg.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} style={{ fontSize: '18px' }}></i>
           {statusMsg.text}
+        </div>
+      )}
+
+      {importResults.some((r) => r.status === 'created' && r.temporaryPassword) && (
+        <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '14px', padding: '20px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+            <div>
+              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e3a8a' }}>
+                One-Time Student Passwords (Shown Once)
+              </h4>
+              <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#1e40af' }}>
+                Download or copy these credentials before leaving this page. Students must change their password on first login.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="btn btn-sm btn-primary" onClick={handleDownloadCredentialsCsv}>
+                <i className="fa-solid fa-download"></i> Download Passwords CSV
+              </button>
+              <button type="button" className="btn btn-sm btn-outline" onClick={() => navigate('/unilms/org/students')}>
+                Done — Go to Students
+              </button>
+            </div>
+          </div>
+          <div className="table-responsive" style={{ maxHeight: '260px', overflowY: 'auto', background: '#fff', borderRadius: '10px', border: '1px solid #dbeafe' }}>
+            <table className="table" style={{ margin: 0 }}>
+              <thead>
+                <tr>
+                  <th>Roll Number</th>
+                  <th>One-Time Password</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {importResults.map((r, i) => (
+                  <tr key={i}>
+                    <td><strong>{r.rollNumber}</strong></td>
+                    <td>{r.temporaryPassword ? <code>{r.temporaryPassword}</code> : '—'}</td>
+                    <td>{r.success ? r.status : `Failed: ${r.error}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

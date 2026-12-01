@@ -57,7 +57,7 @@ const OrgCertificatesGenerate = () => {
       setPreviewDoc({
         template: t,
         student: s,
-        certificateNumber: `CERT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        certificateNumber: `PREVIEW-${roll}`,
         studentName,
         roll,
         prog,

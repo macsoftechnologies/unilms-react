@@ -56,7 +56,7 @@ const OrgFrontOfficePostal = () => {
     setEditingRecord(null);
     setFormData({
       type: 'INWARD',
-      trackingNumber: `TRK-${Math.floor(1000 + Math.random() * 9000)}`,
+      trackingNumber: '',
       sender: '',
       recipient: '',
       department: 'Central Administration',

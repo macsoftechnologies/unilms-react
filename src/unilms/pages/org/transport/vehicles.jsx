@@ -109,7 +109,7 @@ const OrgTransportVehicles = () => {
       fuel_type: 'Diesel',
       driver_name: '',
       driver_phone: '',
-      gps_tracking_id: `GPS-BUS-${Math.floor(100 + Math.random() * 900)}`,
+      gps_tracking_id: '',
       status: 'In Service'
     });
     setIsModalOpen(true);
