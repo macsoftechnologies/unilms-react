@@ -1,123 +1,117 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import placementsService from '../../../services/placements.service';
+import filesService from '../../../services/files.service';
 
-const defaultPosting = {
-  roleTitle: 'Cloud Software Engineering Intern',
-  companyName: 'Infosys Center of AI & Cloud Innovation',
-  workMode: 'Hybrid (Bangalore Campus)',
-  stipend: '₹35,000 / month',
-  description: 'Join our Cloud Systems engineering group working on high-throughput microservices, containerization with Docker and Kubernetes, and automated CI/CD deployment pipelines. Prerequisites: Solid grasp of data structures, Node.js or Python, and basic cloud networking.'
-};
-
+// Apply to one internship posting (?id=<postingId>). Resume is optional; the note goes to the TPO.
 const LmsInternshipsApply = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const roleParam = searchParams.get('role');
-  const companyParam = searchParams.get('company');
+  const postingId = searchParams.get('id');
 
-  const [posting] = useState({
-    roleTitle: roleParam || defaultPosting.roleTitle,
-    companyName: companyParam || defaultPosting.companyName,
-    workMode: defaultPosting.workMode,
-    stipend: defaultPosting.stipend,
-    description: defaultPosting.description
-  });
-
+  const [posting, setPosting] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [resumeFile, setResumeFile] = useState(null);
-  const [coverLetter, setCoverLetter] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  useEffect(() => {
+    (async () => {
+      try {
+        const list = await placementsService.getInternships();
+        setPosting((Array.isArray(list) ? list : []).find((p) => p.id === postingId) || null);
+      } catch {
+        setPosting(null);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [postingId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!resumeFile) {
-      alert('Please upload your resume in PDF format.');
+    setError('');
+    if (resumeFile && resumeFile.type !== 'application/pdf') {
+      setError('Resume must be a PDF file.');
       return;
     }
-    setIsSubmitting(true);
+    setSubmitting(true);
     try {
-      await placementsService.createApplication({
-        roleTitle: posting.roleTitle,
-        companyName: posting.companyName,
-        coverLetter,
-        resumeFileName: resumeFile.name,
-        stage: 'APPLIED'
-      });
+      let resumeFileId;
+      if (resumeFile) {
+        const uploaded = await filesService.uploadFile(resumeFile, 'resume');
+        resumeFileId = uploaded?.id;
+      }
+      await placementsService.applyForInternship(postingId, { resumeFileId, remarks: note.trim() || undefined });
+      setDone(true);
+      setTimeout(() => navigate('/unilms/lms/internships'), 1500);
     } catch (err) {
-      console.warn('Backend application submission note:', err.message);
+      setError(err?.response?.data?.message || err?.message || 'Could not submit your application.');
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitted(true);
-    setIsSubmitting(false);
-    setTimeout(() => {
-      navigate('/unilms/lms/internships');
-    }, 2000);
   };
 
+  const card = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px' };
+
   return (
-    <div className="container-fluid p-0" style={{ maxWidth: '850px', margin: '0 auto', padding: '24px 16px' }}>
-      <div className="mb-4">
-        <Link to="/unilms/lms/internships" className="btn btn-sm btn-outline-secondary rounded-pill px-3 mb-2 d-inline-flex align-items-center gap-2">
-          <i className="fas fa-arrow-left"></i>
-          <span>Back to Internships</span>
-        </Link>
-        <h2 className="fw-bold mb-1" style={{ fontSize: '24px', color: '#0F172A' }}>
-          Apply for {posting.roleTitle}
-        </h2>
-        <p className="text-muted mb-0" style={{ fontSize: '14px' }}>
-          {posting.companyName} &bull; {posting.workMode} &bull; <strong style={{ color: '#059669' }}>{posting.stipend}</strong>
-        </p>
-      </div>
+    <div className="container-fluid p-0" style={{ maxWidth: '760px', margin: '0 auto', padding: '20px 16px' }}>
+      <Link to="/unilms/lms/internships" className="btn btn-sm btn-outline-secondary rounded-pill px-3 mb-3">
+        <i className="fas fa-arrow-left me-1"></i> Back to internships
+      </Link>
 
-      {submitted && (
-        <div style={{ background: '#10B981', color: '#fff', padding: '14px 20px', borderRadius: '12px', marginBottom: '20px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-circle-check"></i>
-          Application successfully transmitted to the campus corporate placement desk!
-        </div>
-      )}
-
-      <div className="card border-0 shadow-sm rounded-4 p-4 mb-4" style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '16px' }}>
-        <h5 className="fw-bold text-dark mb-3">
-          <i className="fas fa-info-circle text-primary me-2"></i> Role Description & Criteria
-        </h5>
-        <div className="p-3 bg-light rounded-3 border mb-4" style={{ fontSize: '14px', lineHeight: '1.65', color: '#334155' }}>
-          {posting.description}
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="form-label fw-bold">Upload Resume (PDF format) <span className="text-danger">*</span></label>
-            <input 
-              type="file" 
-              accept=".pdf" 
-              onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
-              className="form-control form-control-lg border-primary" 
-              required 
-            />
-            {resumeFile && (
-              <small className="text-success mt-1 d-block fw-semibold">
-                <i className="fa-solid fa-file-pdf me-1"></i> Selected: {resumeFile.name}
-              </small>
+      {loading ? (
+        <div style={card}>Loading…</div>
+      ) : !posting ? (
+        <div style={card}>This internship is not open for applications any more.</div>
+      ) : (
+        <>
+          <div style={{ ...card, marginBottom: '16px' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>{posting.roleTitle}</h2>
+            <div style={{ fontWeight: 600, color: '#334155' }}>{posting.companyName}</div>
+            <div style={{ fontSize: '13px', color: '#64748b', marginTop: '8px', lineHeight: 1.7 }}>
+              {posting.workMode}
+              {posting.location ? ` · ${posting.location}` : ''} ·{' '}
+              {Number(posting.stipendAmount) > 0 ? `₹${Number(posting.stipendAmount).toLocaleString('en-IN')}/month` : 'Unpaid'} · {posting.availableSeats} of {posting.totalSeats} seats left
+              <br />
+              {posting.startDate
+                ? `${new Date(posting.startDate).toLocaleDateString('en-GB')} – ${posting.endDate ? new Date(posting.endDate).toLocaleDateString('en-GB') : 'open'}`
+                : 'Dates to be announced'}
+            </div>
+            {Array.isArray(posting.milestones) && posting.milestones.length > 0 && (
+              <div style={{ marginTop: '10px', fontSize: '13px' }}>
+                <strong>Milestones:</strong>
+                <ol style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
+                  {posting.milestones.map((m) => (
+                    <li key={m.id}>{m.title}</li>
+                  ))}
+                </ol>
+              </div>
             )}
           </div>
 
-          <div className="mb-4">
-            <label className="form-label fw-semibold">Cover Letter / Why are you a great fit?</label>
-            <textarea 
-              value={coverLetter} 
-              onChange={(e) => setCoverLetter(e.target.value)}
-              className="form-control" 
-              rows="5" 
-              placeholder="Highlight your projects, relevant courses, technical skills, and motivation..."
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" style={{ background: 'var(--primary, #6366F1)', border: 'none', fontWeight: '700' }}>
-            <i className="fas fa-paper-plane me-2"></i> Submit Application
-          </button>
-        </form>
-      </div>
+          {done ? (
+            <div style={{ ...card, background: '#ECFDF5', color: '#047857', fontWeight: 700 }}>Application submitted. The placement office will review it.</div>
+          ) : (
+            <form onSubmit={handleSubmit} style={card}>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>Resume (PDF, optional)</label>
+                <input type="file" accept="application/pdf" onChange={(e) => setResumeFile(e.target.files?.[0] || null)} />
+              </div>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>Why are you a good fit? (optional)</label>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} maxLength={2000} className="form-control" style={{ width: '100%', borderRadius: '8px' }} />
+              </div>
+              {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontWeight: 600, fontSize: '13px', marginBottom: '12px' }}>{error}</div>}
+              <button type="submit" disabled={submitting} className="btn btn-primary" style={{ borderRadius: '8px', fontWeight: 700 }}>
+                {submitting ? 'Submitting…' : 'Submit application'}
+              </button>
+            </form>
+          )}
+        </>
+      )}
     </div>
   );
 };

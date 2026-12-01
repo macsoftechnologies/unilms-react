@@ -758,6 +758,9 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
                     </Link>
+                    <Link to="/unilms/creator/courses" className={`nav-item ${path.includes('/creator/') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-clapperboard"></i> <span>Course Studio</span>
+                    </Link>
                   </>
                 )}
               </>
@@ -1146,6 +1149,9 @@ const OrgLayout = () => {
                     <div className="sidebar-section-title">CMS — LMS</div>
                     <Link to="/unilms/org/lms/courses" className={`nav-item ${path.includes('/lms/courses') || path === '/unilms/org/lms' ? 'active' : ''}`}>
                       <i className="fa-solid fa-chalkboard-user"></i> <span>Courses</span>
+                    </Link>
+                    <Link to="/unilms/creator/courses" className={`nav-item ${path.includes('/creator/') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-clapperboard"></i> <span>Course Studio &amp; Reviews</span>
                     </Link>
                   </>
                 )}

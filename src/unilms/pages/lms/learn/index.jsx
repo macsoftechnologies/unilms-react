@@ -2,21 +2,26 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import lmsService from '../../../services/lms.service';
 import academicsService from '../../../services/academics.service';
+import studentsService from '../../../services/students.service';
 
 const mapLearnCourses = (raw) => {
   const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
   if (list.length === 0) return [];
-  return list.map((c, idx) => ({
-    id: c.id || idx + 1,
-    uuid: c.id,
-    title: c.title,
-    category: c.category || 'General',
-    duration: c.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0) * 15, 0) || 60,
-    chapter_count: c.modules?.length || 1,
-    lesson_count: c.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || (c._count?.modules || 0),
-    description: c.description || 'Comprehensive interactive course.',
-    badge: 'Accredited'
-  }));
+  return list.map((c) => {
+    const lessons = (c.modules || []).flatMap((m) => m.lessons || []);
+    const totalSec = lessons.reduce((acc, l) => acc + (Number(l.durationSec) || Number(l.durationMinutes || 0) * 60), 0);
+    return {
+      id: c.id,
+      uuid: c.id,
+      title: c.title,
+      category: c.category || '',
+      duration: Math.round(totalSec / 60),
+      chapter_count: c.modules?.length || 0,
+      lesson_count: lessons.length,
+      description: c.description || '',
+      badge: c.level || '',
+    };
+  });
 };
 
 const mapLearnNotes = (raw) => {
@@ -53,7 +58,7 @@ const LmsLearnIndex = () => {
     let isMounted = true;
     Promise.allSettled([
       lmsService.getCourses({ isPublished: true }),
-      academicsService.getStudyMaterials()
+      studentsService.getMyMaterials()
     ]).then(([coursesRes, matsRes]) => {
       if (!isMounted) return;
 
@@ -602,7 +607,7 @@ const LmsLearnIndex = () => {
             <span style={{ color: "#cbd5e1" }}>•</span>
             <span><i className="fa-solid fa-video" style={{ color: "#ec4899" }}></i> {topCourse ? topCourse.lesson_count : 0} Lessons</span>
           </div>
-          <Link to="/unilms/lms/materials/watch_course" className="btn-resume-play">
+          <Link to={topCourse ? `/unilms/lms/learn/course?courseId=${topCourse.uuid}` : '/unilms/lms/learn'} className="btn-resume-play">
             <i className="fa-solid fa-circle-play"></i>
             <span>Stream Masterclass</span>
           </Link>
@@ -655,7 +660,7 @@ const LmsLearnIndex = () => {
                 </div>
 
                 <div style={{ marginTop: "auto" }}>
-                  <Link to="/unilms/lms/materials/watch_course" className="btn-watch-course">
+                  <Link to={`/unilms/lms/learn/course?courseId=${course.uuid}`} className="btn-watch-course">
                     <i className="fa-solid fa-circle-play"></i>
                     <span>Start Masterclass</span>
                   </Link>

@@ -69,7 +69,7 @@ const LmsAssessmentsVideoPlayer = () => {
   };
 
   if (loading) {
-    return <div style={{ padding: '48px', textAlign: 'center', color: '#64748b' }}>Loading video lesson...</div>;
+    return <div style={{ padding: '48px', textAlign: 'center', color: '#64748b' }}>Loading lesson...</div>;
   }
 
   if (!lesson || error) {
@@ -96,7 +96,8 @@ const LmsAssessmentsVideoPlayer = () => {
     let total = 0;
     quizQuestions.forEach((q, idx) => {
       const qKey = q.id ?? idx;
-      if (selectedAnswers[qKey] === q.correctOption) {
+      const correct = q.correctIndex !== undefined ? q.correctIndex : q.correctOption;
+      if (selectedAnswers[qKey] === correct) {
         total += Number(q.marks || 1);
       }
     });
@@ -126,7 +127,10 @@ const LmsAssessmentsVideoPlayer = () => {
             {lesson.title}
           </h1>
           <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
-            {course?.title || 'LMS Course'} &bull; {lesson.durationMinutes || 10} mins
+            {course?.title || ''} &bull;{' '}
+            {lesson.durationSec
+              ? `${Math.floor(lesson.durationSec / 60)}:${String(lesson.durationSec % 60).padStart(2, '0')}`
+              : `${lesson.durationMinutes} min`}
           </p>
         </div>
       </div>
@@ -144,9 +148,12 @@ const LmsAssessmentsVideoPlayer = () => {
               />
             </div>
           ) : (
-            <div style={{ padding: '48px', color: '#e2e8f0', textAlign: 'center' }}>
-              {lesson.textContent || 'No video URL attached to this lesson.'}
+            <div style={{ padding: '32px', color: '#0F172A', background: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14.5px' }}>
+              {lesson.textContent || (hasQuiz ? 'Answer the quiz to complete this lesson.' : '')}
             </div>
+          )}
+          {lesson.videoUrl && lesson.textContent && (
+            <div style={{ padding: '18px 22px', color: '#0F172A', background: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14px' }}>{lesson.textContent}</div>
           )}
         </div>
 
@@ -157,7 +164,7 @@ const LmsAssessmentsVideoPlayer = () => {
             </h2>
             {quizSubmitted ? (
               <div style={{ padding: '16px', background: '#ecfdf5', borderRadius: '12px', color: '#065f46', fontWeight: 700 }}>
-                Quiz Score: {quizScore}
+                Quiz score: {quizScore} / {quizQuestions.reduce((t, q) => t + Number(q.marks || 1), 0)}
               </div>
             ) : (
               <>

@@ -68,6 +68,10 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => {
+    // File downloads need the whole response (body + Content-Disposition header).
+    if (response.config?.responseType === 'blob' || response.config?.responseType === 'arraybuffer') {
+      return response;
+    }
     if (response.data && response.data.success !== undefined && response.data.data !== undefined) {
       return response.data.data;
     }

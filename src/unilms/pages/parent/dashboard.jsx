@@ -228,11 +228,15 @@ const ParentDashboard = () => {
             </span>
           </div>
           <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '8px' }}>
-            {metrics.attendancePct ?? 100}%
+            {metrics.attendancePct === null || metrics.attendancePct === undefined ? '—' : `${metrics.attendancePct}%`}
           </div>
-          <div style={{ fontSize: '12px', fontWeight: '700', color: (metrics.attendancePct ?? 100) >= 75 ? '#059669' : '#DC2626', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <i className={`fa-solid ${(metrics.attendancePct ?? 100) >= 75 ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
-            {(metrics.attendancePct ?? 100) >= 75 ? 'Requirement Satisfied (≥ 75%)' : 'Attendance Shortage Alert'}
+          <div style={{ fontSize: '12px', fontWeight: '700', color: metrics.attendancePct === null || metrics.attendancePct === undefined ? '#64748B' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? '#059669' : '#DC2626', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <i className={`fa-solid ${metrics.attendancePct === null || metrics.attendancePct === undefined ? 'fa-circle-info' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
+            {metrics.attendancePct === null || metrics.attendancePct === undefined
+              ? 'No classes recorded yet'
+              : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75)
+              ? `Requirement satisfied (≥ ${metrics.attendanceThresholdPct || 75}%)`
+              : `Below required ${metrics.attendanceThresholdPct || 75}%`}
           </div>
         </div>
 

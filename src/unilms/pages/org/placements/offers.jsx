@@ -4,315 +4,281 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import placementsService from '../../../services/placements.service';
 import studentsService from '../../../services/students.service';
 
+// Offers follow the drive pipeline: a candidate moved to "Selected" on a drive is issued an offer here.
+// Off-campus offers can be recorded separately. An offer is never created as "Accepted": the student
+// accepts it from their portal, or the TPO records the student's reply.
+
+const STATUS_STYLE = {
+  'Offer issued': { bg: '#FEF3C7', fg: '#B45309' },
+  Accepted: { bg: '#D1FAE5', fg: '#047857' },
+  Declined: { bg: '#FEE2E2', fg: '#B91C1C' },
+};
+
+const emptyForm = {
+  mode: 'campus',
+  applicationId: '',
+  studentId: '',
+  companyId: '',
+  jobRole: '',
+  ctc: '',
+  offerDate: new Date().toISOString().slice(0, 10),
+  offerLetterRef: '',
+};
+
+const errMsg = (e, fallback) => e?.response?.data?.message || e?.message || fallback;
+
 const OrgPlacementsOffers = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const [offers, setOffers] = useState([]);
+  const [selectedApps, setSelectedApps] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
 
-  const fetchOffersData = async () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [departmentFilter, setDepartmentFilter] = useState('All');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingOffer, setEditingOffer] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  const showToast = (msg, kind = 'ok') => {
+    setToast({ msg, kind });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const loadData = async () => {
     setLoading(true);
     try {
-      const [dbOffers, dbComps, dbStudents] = await Promise.all([
+      const [dbOffers, dbApps, dbComps, dbStudents] = await Promise.all([
         placementsService.getOffers(),
+        placementsService.getApplications(),
         placementsService.getCompanies(),
-        studentsService.getStudents()
+        studentsService.getStudents().catch(() => []),
       ]);
-
-      if (Array.isArray(dbStudents) && dbStudents.length > 0) {
-        setStudents(dbStudents.map(s => ({
-          id: s.id,
-          first_name: s.firstName || 'Candidate',
-          last_name: s.lastName || '',
-          roll_number: s.rollNumber || 'N/A',
-          cohort_name: s.program?.name || 'Academic Degree Program'
-        })));
-      } else {
-        setStudents([]);
-      }
-
-      if (Array.isArray(dbComps) && dbComps.length > 0) {
-        setCompanies(dbComps.map(c => ({
-          id: c.id,
-          company_name: c.name || c.company_name
-        })));
-      } else {
-        setCompanies([]);
-      }
-
-      if (Array.isArray(dbOffers) && dbOffers.length > 0) {
-        const norm = dbOffers.map(o => ({
+      const offerList = Array.isArray(dbOffers) ? dbOffers : [];
+      setOffers(
+        offerList.map((o) => ({
           id: o.id,
-          student_id: o.studentId || o.student?.id,
-          first_name: o.student?.firstName || o.first_name || 'Student',
-          last_name: o.student?.lastName || o.last_name || '',
-          roll_number: o.student?.rollNumber || o.roll_number || 'N/A',
-          company_id: o.companyId || o.company?.id,
-          company_name: o.company?.name || o.company_name || 'Recruiting Partner',
-          job_role: o.jobRole || o.job_role,
-          ctc: Number(o.ctc) > 1000 ? Number(o.ctc) : Number(o.ctc) * 100000,
-          offer_date: o.offerDate ? o.offerDate.split('T')[0] : (o.offer_date || new Date().toISOString().split('T')[0]),
-          status: o.status || 'Accepted',
-          department: o.department || 'Academic Department',
-          offer_letter_ref: o.offerLetterRef || o.offer_letter_ref || 'OFFER-REF'
-        }));
-        setOffers(norm);
-      } else {
-        setOffers([]);
-      }
-    } catch {
+          application_id: o.applicationId || null,
+          is_campus: Boolean(o.applicationId),
+          student_name: `${o.student?.firstName || ''} ${o.student?.lastName || ''}`.trim(),
+          roll_number: o.student?.rollNumber || '',
+          company_name: o.company?.name || '',
+          job_role: o.jobRole || '',
+          ctc_lpa: Number(o.ctc) || 0,
+          offer_date: o.offerDate ? String(o.offerDate).slice(0, 10) : '',
+          status: o.status,
+          department: o.department || o.student?.program?.name || '',
+          offer_letter_ref: o.offerLetterRef || '',
+        })),
+      );
+      const apps = Array.isArray(dbApps) ? dbApps : [];
+      setSelectedApps(
+        apps
+          .filter((a) => a.status === 'Selected')
+          .map((a) => ({
+            id: a.id,
+            label: `${a.student?.rollNumber || ''} · ${`${a.student?.firstName || ''} ${a.student?.lastName || ''}`.trim()} — ${a.drive?.company?.name || ''} (${a.drive?.jobRole || ''})`,
+            jobRole: a.drive?.jobRole || '',
+            ctc: a.drive?.ctcNumeric !== undefined ? Number(a.drive.ctcNumeric) : '',
+          })),
+      );
+      setCompanies((Array.isArray(dbComps) ? dbComps : []).map((c) => ({ id: c.id, name: c.name })));
+      setStudents(
+        (Array.isArray(dbStudents) ? dbStudents : []).map((s) => ({
+          id: s.id,
+          label: `${s.rollNumber || ''} · ${`${s.firstName || ''} ${s.lastName || ''}`.trim()}`,
+        })),
+      );
+    } catch (e) {
+      showToast(errMsg(e, 'Could not load offers.'), 'err');
       setOffers([]);
-      setCompanies([]);
-      setStudents([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchOffersData();
+    loadData();
   }, []);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [departmentFilter, setDepartmentFilter] = useState('All');
+  const departments = useMemo(
+    () => Array.from(new Set(offers.map((o) => o.department).filter(Boolean))).sort(),
+    [offers],
+  );
 
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingOffer, setEditingOffer] = useState(null);
-
-  const [formData, setFormData] = useState({
-    id: '',
-    student_id: '',
-    first_name: '',
-    last_name: '',
-    roll_number: '',
-    company_id: '',
-    company_name: '',
-    job_role: '',
-    ctc: '',
-    offer_date: new Date().toISOString().split('T')[0],
-    status: 'Pending',
-    department: 'Computer Science & Engineering',
-    offer_letter_ref: ''
-  });
-
-  // KPI Calculations
-  const totalOffers = offers.length;
-  const acceptedOffers = offers.filter(o => o.status === 'Accepted').length;
-  const topOffer = offers.length > 0 ? offers.reduce((max, o) => (Number(o.ctc) > Number(max?.ctc || 0) ? o : max), offers[0]) : null;
-  const highestCtc = topOffer ? Number(topOffer.ctc || 0) : 0;
-  const dreamOffersCount = offers.filter(o => o.ctc >= 1000000).length;
-
-  // Filtered List
-  const filteredOffers = useMemo(() => {
-    return offers.filter(o => {
-      const matchesSearch = 
-        `${o.first_name} ${o.last_name}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.roll_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.job_role.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'All' || o.status === statusFilter;
-      const matchesDept = departmentFilter === 'All' || o.department === departmentFilter;
-
-      return matchesSearch && matchesStatus && matchesDept;
+  const filtered = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return offers.filter((o) => {
+      const matchQ =
+        !q ||
+        o.student_name.toLowerCase().includes(q) ||
+        o.roll_number.toLowerCase().includes(q) ||
+        o.company_name.toLowerCase().includes(q) ||
+        o.job_role.toLowerCase().includes(q);
+      const matchS = statusFilter === 'All' || o.status === statusFilter;
+      const matchD = departmentFilter === 'All' || o.department === departmentFilter;
+      return matchQ && matchS && matchD;
     });
   }, [offers, searchQuery, statusFilter, departmentFilter]);
 
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedOffers,
-    totalItems
-  } = useTablePagination(filteredOffers, 10);
+  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(filtered, 10);
 
-  useEffect(() => {
-    setCurrentPage(1);
-    setLoading(true);
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchQuery, statusFilter, departmentFilter, setCurrentPage]);
+  const accepted = offers.filter((o) => o.status === 'Accepted');
+  const pending = offers.filter((o) => o.status === 'Offer issued');
+  const highest = offers.reduce((m, o) => Math.max(m, o.ctc_lpa), 0);
+  const avgAccepted = accepted.length ? accepted.reduce((s, o) => s + o.ctc_lpa, 0) / accepted.length : 0;
 
-  const handleOpenAddModal = () => {
+  const openIssue = () => {
     setEditingOffer(null);
-    const defStudent = students[0];
-    const defComp = companies[0];
-    setFormData({
-      id: '',
-      student_id: defStudent ? defStudent.id : '',
-      first_name: defStudent ? defStudent.first_name : '',
-      last_name: defStudent ? defStudent.last_name : '',
-      roll_number: defStudent ? defStudent.roll_number : '',
-      company_id: defComp ? defComp.id : '',
-      company_name: defComp ? defComp.company_name : '',
-      job_role: '',
-      ctc: '850000',
-      offer_date: new Date().toISOString().split('T')[0],
-      status: 'Accepted',
-      department: defStudent ? defStudent.cohort_name.split('-')[0].trim() : 'Computer Science & Engineering',
-      offer_letter_ref: `OFFER-${Date.now().toString().slice(-4)}`
-    });
+    setFormError('');
+    const first = selectedApps[0];
+    setFormData({ ...emptyForm, applicationId: first?.id || '', jobRole: first?.jobRole || '', ctc: first?.ctc ?? '' });
     setIsModalOpen(true);
   };
 
-  const handleOpenEditModal = (o) => {
+  const openEdit = (o) => {
     setEditingOffer(o);
+    setFormError('');
     setFormData({
-      id: o.id,
-      student_id: o.student_id,
-      first_name: o.first_name,
-      last_name: o.last_name,
-      roll_number: o.roll_number,
-      company_id: o.company_id,
-      company_name: o.company_name,
-      job_role: o.job_role,
-      ctc: o.ctc,
-      offer_date: o.offer_date,
-      status: o.status,
-      department: o.department || 'Computer Science & Engineering',
-      offer_letter_ref: o.offer_letter_ref || ''
+      ...emptyForm,
+      jobRole: o.job_role,
+      ctc: o.ctc_lpa,
+      offerDate: o.offer_date || emptyForm.offerDate,
+      offerLetterRef: o.offer_letter_ref,
     });
     setIsModalOpen(true);
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingOffer(null);
-  };
-
-  const handleStudentChange = (e) => {
-    const sId = e.target.value;
-    const sel = students.find(s => String(s.id) === String(sId));
-    if (sel) {
-      setFormData({
-        ...formData,
-        student_id: sId,
-        first_name: sel.first_name,
-        last_name: sel.last_name,
-        roll_number: sel.roll_number,
-        department: sel.cohort_name?.includes('CSE') ? 'Computer Science & Engineering' :
-                    sel.cohort_name?.includes('IT') ? 'Information Technology' :
-                    sel.cohort_name?.includes('ECE') ? 'Electronics & Communication' : 'Mechanical Engineering'
-      });
-    }
-  };
-
-  const handleCompanyChange = (e) => {
-    const cId = e.target.value;
-    const sel = companies.find(c => String(c.id) === String(cId));
-    if (sel) {
-      setFormData({
-        ...formData,
-        company_id: cId,
-        company_name: sel.company_name
-      });
-    }
+  const onPickApplication = (id) => {
+    const app = selectedApps.find((a) => a.id === id);
+    setFormData((f) => ({ ...f, applicationId: id, jobRole: app?.jobRole || '', ctc: app?.ctc ?? '' }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.company_name || !formData.job_role || !formData.ctc) return;
-
-    const actionText = editingOffer ? 'Update' : 'Record New';
-    const confirmed = await confirm({
-      title: `${actionText} Placement Offer`,
-      message: `Do you want to ${actionText.toLowerCase()} placement offer for "${formData.first_name} ${formData.last_name}"?`,
-      details: [
-        `Candidate: ${formData.first_name} ${formData.last_name} (${formData.roll_number})`,
-        `Company: ${formData.company_name}`,
-        `Role: ${formData.job_role}`,
-        `Compensation: ₹${Number(formData.ctc).toLocaleString('en-IN')} Per Annum`,
-        `Status: ${formData.status}`
-      ],
-      confirmText: editingOffer ? 'Yes, Update Offer' : 'Yes, Record Offer',
-      variant: 'primary'
-    });
-    if (!confirmed) return;
-
-    const numericCtc = Number(formData.ctc);
-    const lpa = numericCtc > 1000 ? (numericCtc / 100000) : numericCtc;
-
+    setFormError('');
+    const ctc = Number(formData.ctc);
+    if (!formData.ctc || !Number.isFinite(ctc) || ctc <= 0) {
+      setFormError('Enter the CTC in lakhs per annum (LPA).');
+      return;
+    }
+    setSaving(true);
     try {
       if (editingOffer) {
         await placementsService.updateOffer(editingOffer.id, {
-          companyId: formData.company_id,
-          studentId: formData.student_id,
-          jobRole: formData.job_role,
-          ctc: lpa,
-          offerDate: formData.offer_date || null,
-          offerLetterRef: formData.offer_letter_ref,
-          status: formData.status,
-          department: formData.department
+          jobRole: formData.jobRole,
+          ctc,
+          offerDate: formData.offerDate,
+          offerLetterRef: formData.offerLetterRef,
         });
-      } else {
+        showToast('Offer details updated.');
+      } else if (formData.mode === 'campus') {
+        if (!formData.applicationId) {
+          setFormError('Choose a selected candidate.');
+          setSaving(false);
+          return;
+        }
         await placementsService.createOffer({
-          companyId: formData.company_id,
-          studentId: formData.student_id,
-          jobRole: formData.job_role,
-          ctc: lpa,
-          offerDate: formData.offer_date || null,
-          offerLetterRef: formData.offer_letter_ref,
-          status: formData.status,
-          department: formData.department
+          applicationId: formData.applicationId,
+          jobRole: formData.jobRole,
+          ctc,
+          offerDate: formData.offerDate,
+          offerLetterRef: formData.offerLetterRef,
         });
-      }
-      await fetchOffersData();
-    } catch (err) {
-      console.error('Failed to save offer in db:', err);
-      let updatedList;
-      if (editingOffer) {
-        updatedList = offers.map(o => 
-          o.id === editingOffer.id 
-            ? { ...o, ...formData, ctc: numericCtc }
-            : o
-        );
+        showToast('Offer issued. The student has been notified to accept or decline.');
       } else {
-        const newOffer = {
-          ...formData,
-          id: Date.now(),
-          ctc: numericCtc
-        };
-        updatedList = [newOffer, ...offers];
+        if (!formData.studentId || !formData.companyId || !formData.jobRole.trim()) {
+          setFormError('Student, recruiter and job role are required.');
+          setSaving(false);
+          return;
+        }
+        await placementsService.createOffer({
+          offCampus: true,
+          studentId: formData.studentId,
+          companyId: formData.companyId,
+          jobRole: formData.jobRole.trim(),
+          ctc,
+          offerDate: formData.offerDate,
+          offerLetterRef: formData.offerLetterRef,
+        });
+        showToast('Off-campus offer recorded.');
       }
-      setOffers(updatedList);
-    }
-    handleCloseModal();
-  };
-
-  const handleDelete = async (id) => {
-    const off = offers.find(o => o.id === id);
-    const confirmed = await confirm({
-      title: 'Confirm Delete Offer Record',
-      message: `Are you sure you want to delete the offer record for "${off?.first_name} ${off?.last_name}" with ${off?.company_name}?`,
-      details: 'This will revoke the offer credential from student placement ledger.',
-      confirmText: 'Yes, Delete Offer',
-      variant: 'danger'
-    });
-    if (!confirmed) return;
-
-    try {
-      await placementsService.deleteOffer(id);
-      await fetchOffersData();
+      setIsModalOpen(false);
+      await loadData();
     } catch (err) {
-      console.error('Failed to delete offer from db:', err);
-      const updatedList = offers.filter(o => o.id !== id);
-      setOffers(updatedList);
+      setFormError(errMsg(err, 'Could not save the offer.'));
+    } finally {
+      setSaving(false);
     }
   };
+
+  const recordReply = async (o, status) => {
+    const ok = await confirm({
+      title: `Record "${status}"?`,
+      message: `Record that ${o.student_name} has ${status.toLowerCase()} the ${o.company_name} offer? This cannot be changed afterwards.`,
+      confirmText: `Yes, ${status}`,
+      variant: status === 'Accepted' ? 'success' : 'danger',
+    });
+    if (!ok) return;
+    try {
+      await placementsService.updateOffer(o.id, { status });
+      showToast(`Offer marked ${status}.`);
+      await loadData();
+    } catch (err) {
+      showToast(errMsg(err, 'Could not update the offer.'), 'err');
+    }
+  };
+
+  const withdraw = async (o) => {
+    const ok = await confirm({
+      title: 'Withdraw offer?',
+      message: o.is_campus
+        ? `Withdraw the ${o.company_name} offer for ${o.student_name}? The application goes back to "Selected" so a corrected offer can be issued.`
+        : `Withdraw the off-campus ${o.company_name} offer for ${o.student_name}?`,
+      confirmText: 'Withdraw',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await placementsService.deleteOffer(o.id);
+      showToast('Offer withdrawn.');
+      await loadData();
+    } catch (err) {
+      showToast(errMsg(err, 'Could not withdraw the offer.'), 'err');
+    }
+  };
+
+  const card = { padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#fff' };
+  const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' };
+  const input = { width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' };
 
   return (
     <div className="placements-offers">
-      {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
 
-      {/* Header Banner */}
-      {/* Top Header Card matching Reference UI (Image 1 & 2) */}
+      {toast && (
+        <div
+          style={{
+            background: toast.kind === 'err' ? '#FEF2F2' : '#ECFDF5',
+            color: toast.kind === 'err' ? '#B91C1C' : '#047857',
+            border: `1px solid ${toast.kind === 'err' ? '#FECACA' : '#A7F3D0'}`,
+            padding: '12px 16px',
+            borderRadius: '10px',
+            marginBottom: '16px',
+            fontWeight: 600,
+            fontSize: '13px',
+          }}
+        >
+          {toast.msg}
+        </div>
+      )}
+
       <div
         style={{
           background: 'var(--card-bg, #fff)',
@@ -320,12 +286,11 @@ const OrgPlacementsOffers = () => {
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '16px'
+          gap: '16px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -333,7 +298,6 @@ const OrgPlacementsOffers = () => {
             style={{
               width: '46px',
               height: '46px',
-              minWidth: '46px',
               borderRadius: '12px',
               background: 'linear-gradient(135deg, #059669, #0D9488)',
               color: '#fff',
@@ -341,297 +305,156 @@ const OrgPlacementsOffers = () => {
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '22px',
-              boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
             }}
           >
             <i className="fa-solid fa-file-signature"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Campus Job Offers &amp; Letters
-            </h2>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Track placement offers, CTC packages, acceptance confirmations &amp; department metrics
+            <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>Job Offers</h2>
+            <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '13px' }}>
+              Issue offers to selected candidates, track replies and record off-campus offers
             </p>
           </div>
         </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button 
-            type="button" 
-            className="btn btn-primary" 
-            onClick={handleOpenAddModal}
-            style={{
-              background: 'linear-gradient(135deg, #059669 0%, #0D9488 100%)',
-              color: '#ffffff',
-              fontWeight: '700',
-              border: 'none',
-              padding: '10px 18px',
-              borderRadius: '10px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(5, 150, 105, 0.25)',
-              whiteSpace: 'nowrap'
-            }}
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={openIssue}
+            style={{ background: '#059669', color: '#fff', fontWeight: 700, border: 'none', padding: '10px 18px', borderRadius: '10px' }}
           >
-            <i className="fa-solid fa-plus"></i>
-            <span>Record Job Offer</span>
+            <i className="fa-solid fa-plus me-1"></i> Issue / Record Offer
           </button>
           <Link
-            to="/unilms/org/placements"
+            to="/unilms/org/placements/drives"
             className="btn btn-outline"
-            style={{
-              background: 'var(--card-bg, #fff)',
-              color: 'var(--text-primary)',
-              fontWeight: '700',
-              border: '1px solid var(--border-color)',
-              padding: '10px 18px',
-              borderRadius: '10px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              whiteSpace: 'nowrap',
-              textDecoration: 'none'
-            }}
+            style={{ fontWeight: 700, border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none' }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
-            <span>Placements Hub</span>
+            <i className="fa-solid fa-diagram-project me-1"></i> Drive pipeline
           </Link>
         </div>
       </div>
 
-      {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-            <i className="fa-solid fa-briefcase"></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Total Offers</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalOffers} Offers</div>
-            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600' }}>Issued by Partners</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+        <div style={card}>
+          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Offers issued</div>
+          <div style={{ fontSize: '24px', fontWeight: 800 }}>{offers.length}</div>
+          <div style={{ fontSize: '11.5px', color: '#B45309', fontWeight: 600 }}>{pending.length} awaiting student reply</div>
+        </div>
+        <div style={card}>
+          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Accepted</div>
+          <div style={{ fontSize: '24px', fontWeight: 800 }}>{accepted.length}</div>
+          <div style={{ fontSize: '11.5px', color: '#047857', fontWeight: 600 }}>
+            {new Set(accepted.map((o) => o.roll_number)).size} students placed
           </div>
         </div>
-
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-            <i className="fa-solid fa-check-double"></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Accepted Offers</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{acceptedOffers} Accepted</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>
-              {totalOffers > 0 ? ((acceptedOffers / totalOffers) * 100).toFixed(1) : 0}% Conversion
-            </div>
-          </div>
+        <div style={card}>
+          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Highest CTC</div>
+          <div style={{ fontSize: '24px', fontWeight: 800 }}>{highest ? `${highest.toFixed(2)} LPA` : '—'}</div>
         </div>
-
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEE2E2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-            <i className="fa-solid fa-trophy"></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Highest CTC</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{(highestCtc / 100000).toFixed(1)} LPA</div>
-            <div style={{ fontSize: '11px', color: topOffer ? '#DC2626' : '#64748B', fontWeight: '600' }}>
-              {topOffer ? `${topOffer.company_name} • ${topOffer.job_role || 'Selected Offer'}` : 'No offers recorded'}
-            </div>
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-            <i className="fa-solid fa-crown"></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Dream Offers (&gt;10L)</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{dreamOffersCount} Offers</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>High Value Selections</div>
-          </div>
+        <div style={card}>
+          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Average accepted CTC</div>
+          <div style={{ fontSize: '24px', fontWeight: 800 }}>{avgAccepted ? `${avgAccepted.toFixed(2)} LPA` : '—'}</div>
         </div>
       </div>
 
-      {/* Main Table with Filters */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              All Recorded Job Offers
-            </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
-              Showing {filteredOffers.length} of {offers.length} candidate offer records
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative' }}>
-              <input
-                type="text"
-                placeholder="Search student, roll no, company..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                style={{
-                  padding: '7px 12px 7px 32px',
-                  borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  width: '240px'
-                }}
-              />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
-            </div>
-
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '6px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                background: '#ffffff'
-              }}
-            >
-              <option value="All">All Statuses</option>
-              <option value="Accepted">Accepted</option>
-              <option value="Pending">Decision Pending</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-
-            <select
-              value={departmentFilter}
-              onChange={e => setDepartmentFilter(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '6px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                background: '#ffffff'
-              }}
-            >
-              <option value="All">All Departments</option>
-              <option value="Computer Science & Engineering">CSE</option>
-              <option value="Information Technology">IT</option>
-              <option value="Electronics & Communication">ECE</option>
-              <option value="Mechanical Engineering">Mechanical</option>
-            </select>
-          </div>
+      <div className="card" style={{ borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
+          <input
+            type="text"
+            placeholder="Search student, roll no, company or role…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ ...input, width: '300px', maxWidth: '100%' }}
+          />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ ...input, width: '180px' }}>
+            <option value="All">All statuses</option>
+            <option value="Offer issued">Offer issued</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Declined">Declined</option>
+          </select>
+          <select value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)} style={{ ...input, width: '220px' }}>
+            <option value="All">All programs</option>
+            {departments.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
-          <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: '900px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Offer Date</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Student Candidate</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Hiring Company</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Designation / Role</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Annual CTC</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Ref / Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+                <th style={{ padding: '10px 14px' }}>Student</th>
+                <th style={{ padding: '10px 14px' }}>Company &amp; role</th>
+                <th style={{ padding: '10px 14px' }}>CTC</th>
+                <th style={{ padding: '10px 14px' }}>Offer date / ref</th>
+                <th style={{ padding: '10px 14px' }}>Status</th>
+                <th style={{ padding: '10px 14px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={7} rows={pageSize || 5} />
-              ) : paginatedOffers.length > 0 ? (
-                paginatedOffers.map(o => (
-                  <tr key={o.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap', fontSize: '13px', color: '#64748B' }}>
-                      {o.offer_date}
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '14px' }}>
-                        {o.first_name} {o.last_name}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
-                        Roll: <strong>{o.roll_number}</strong> • {o.department}
-                      </div>
-                    </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '600', color: '#4F46E5', fontSize: '13px' }}>
-                      {o.company_name}
-                    </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#334155' }}>
-                      {o.job_role}
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '800', color: '#059669', fontSize: '14px' }}>
-                        ₹{(o.ctc / 100000).toFixed(2)} LPA
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#94A3B8' }}>
-                        ₹{(o.ctc / 12).toFixed(0)} / mo gross
-                      </div>
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ marginBottom: '4px' }}>
-                        {o.status === 'Accepted' && (
-                          <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
-                            <i className="fa-solid fa-check me-1"></i> ACCEPTED
-                          </span>
-                        )}
-                        {o.status === 'Pending' && (
-                          <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
-                            <i className="fa-solid fa-clock me-1"></i> PENDING
-                          </span>
-                        )}
-                        {o.status === 'Rejected' && (
-                          <span style={{ background: '#FEE2E2', color: '#991B1B', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
-                            <i className="fa-solid fa-xmark me-1"></i> REJECTED
-                          </span>
-                        )}
-                      </div>
-                      {o.offer_letter_ref && (
-                        <div style={{ fontSize: '10px', color: '#64748B', fontFamily: 'monospace' }}>
-                          Ref: {o.offer_letter_ref}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '6px' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditModal(o)}
-                          className="btn-icon"
-                          style={{
-                            background: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '6px',
-                            padding: '5px 8px',
-                            cursor: 'pointer',
-                            color: '#475569'
-                          }}
-                          title="Edit Offer"
-                        >
-                          <i className="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(o.id)}
-                          className="btn-icon"
-                          style={{
-                            background: '#FEE2E2',
-                            border: '1px solid #FECACA',
-                            borderRadius: '6px',
-                            padding: '5px 8px',
-                            cursor: 'pointer',
-                            color: '#DC2626'
-                          }}
-                          title="Delete Offer"
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
+                <TableSkeletonLoader columns={6} rows={5} />
+              ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
-                    No job offers found matching criteria.
+                  <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+                    No offers yet. Move a candidate to "Selected" on a drive, then issue the offer here.
                   </td>
                 </tr>
+              ) : (
+                paginatedItems.map((o) => {
+                  const st = STATUS_STYLE[o.status] || { bg: '#F1F5F9', fg: '#475569' };
+                  return (
+                    <tr key={o.id} style={{ borderTop: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '12px 14px' }}>
+                        <div style={{ fontWeight: 700 }}>{o.student_name}</div>
+                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                          {o.roll_number}
+                          {o.department ? ` · ${o.department}` : ''}
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <div style={{ fontWeight: 600 }}>{o.company_name}</div>
+                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                          {o.job_role} · {o.is_campus ? 'Campus drive' : 'Off-campus'}
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{o.ctc_lpa.toFixed(2)} LPA</td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <div>{o.offer_date || '—'}</div>
+                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>{o.offer_letter_ref || 'No reference'}</div>
+                      </td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <span style={{ background: st.bg, color: st.fg, padding: '3px 9px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>
+                          {o.status}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {o.status === 'Offer issued' ? (
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Accepted')} title="Record student's acceptance" style={{ padding: '5px 9px', fontSize: '12px', color: '#047857' }}>
+                              Accepted
+                            </button>
+                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Declined')} title="Record student's decline" style={{ padding: '5px 9px', fontSize: '12px', color: '#B91C1C' }}>
+                              Declined
+                            </button>
+                            <button type="button" className="btn btn-outline" onClick={() => openEdit(o)} title="Edit offer details" style={{ padding: '5px 9px', fontSize: '12px' }}>
+                              <i className="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" className="btn btn-outline" onClick={() => withdraw(o)} title="Withdraw offer" style={{ padding: '5px 9px', fontSize: '12px', color: '#B91C1C' }}>
+                              <i className="fa-solid fa-ban"></i>
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '12px', color: '#94a3b8' }}>Final</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -642,197 +465,129 @@ const OrgPlacementsOffers = () => {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemName="job offers"
+          itemName="offers"
         />
       </div>
 
-      {/* Modal for Recording / Editing Job Offer */}
       {isModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100vw',
-          height: '100vh',
-          background: 'rgba(15, 23, 42, 0.6)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 9999,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '20px'
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '16px',
-            maxWidth: '600px',
-            width: '100%',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-            overflow: 'hidden'
-          }}>
-            <div style={{
-              padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              background: '#F8FAFC'
-            }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-briefcase me-2" style={{ color: '#4F46E5' }}></i>
-                  {editingOffer ? 'Edit Placement Offer' : 'Record Placement Job Offer'}
-                </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
-                  Assign job offer to eligible student, set package compensation, and track confirmation status.
-                </p>
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}
+          onClick={() => !saving && setIsModalOpen(false)}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSubmit}
+            style={{ background: '#fff', borderRadius: '14px', width: '560px', maxWidth: '100%', padding: '22px', maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <h3 style={{ margin: '0 0 14px', fontSize: '17px', fontWeight: 800 }}>
+              {editingOffer ? `Edit offer — ${editingOffer.student_name}` : 'Issue or record an offer'}
+            </h3>
+
+            {!editingOffer && (
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                {[
+                  ['campus', 'Campus drive offer'],
+                  ['off', 'Off-campus offer'],
+                ].map(([v, t]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setFormData((f) => ({ ...f, mode: v }))}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      fontWeight: 700,
+                      fontSize: '12.5px',
+                      background: formData.mode === v ? '#059669' : '#fff',
+                      color: formData.mode === v ? '#fff' : '#334155',
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
               </div>
-              <button 
-                type="button" 
-                onClick={handleCloseModal}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
+            )}
 
-            <form onSubmit={handleSubmit}>
-              <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  
-                  <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Selected Student *
-                    </label>
-                    <select
-                      className="form-control"
-                      required
-                      value={formData.student_id}
-                      onChange={handleStudentChange}
-                    >
-                      <option value="">-- Choose Candidate Student --</option>
-                      {students.map(s => (
-                        <option key={s.id} value={s.id}>
-                          {s.first_name} {s.last_name} ({s.roll_number}) - {s.cohort_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Hiring Partner *
-                    </label>
-                    <select
-                      className="form-control"
-                      required
-                      value={formData.company_id}
-                      onChange={handleCompanyChange}
-                    >
-                      <option value="">-- Select Company --</option>
-                      {companies.map(c => (
-                        <option key={c.id} value={c.id}>{c.company_name} ({c.tier})</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Designation / Role *
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      required
-                      placeholder="e.g. Software Development Engineer"
-                      value={formData.job_role}
-                      onChange={e => setFormData({ ...formData, job_role: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      CTC (₹ Total Annual Package) *
-                    </label>
-                    <input
-                      type="number"
-                      className="form-control"
-                      required
-                      placeholder="e.g. 1200000"
-                      value={formData.ctc}
-                      onChange={e => setFormData({ ...formData, ctc: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Offer Letter Date *
-                    </label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      required
-                      value={formData.offer_date}
-                      onChange={e => setFormData({ ...formData, offer_date: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Student Acceptance Status
-                    </label>
-                    <select
-                      className="form-control"
-                      value={formData.status}
-                      onChange={e => setFormData({ ...formData, status: e.target.value })}
-                    >
-                      <option value="Accepted">Accepted Offer</option>
-                      <option value="Pending">Decision Pending</option>
-                      <option value="Rejected">Rejected Offer</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Offer Letter Reference / ID
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. MSFT-2026-CS101"
-                      value={formData.offer_letter_ref}
-                      onChange={e => setFormData({ ...formData, offer_letter_ref: e.target.value })}
-                    />
-                  </div>
+            {!editingOffer && formData.mode === 'campus' && (
+              <div style={{ marginBottom: '14px' }}>
+                <label style={label}>Selected candidate *</label>
+                <select value={formData.applicationId} onChange={(e) => onPickApplication(e.target.value)} style={input}>
+                  <option value="">{selectedApps.length ? '-- Choose --' : 'No candidates in "Selected" yet'}</option>
+                  {selectedApps.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '6px' }}>
+                  Candidates appear here after they clear the final round and are moved to "Selected" on the drive.
                 </div>
               </div>
+            )}
 
-              <div style={{
-                padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '12px',
-                background: '#F8FAFC'
-              }}>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={handleCloseModal}
-                  style={{ padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ padding: '8px 20px', borderRadius: '6px', cursor: 'pointer' }}
-                >
-                  <i className="fa-solid fa-check me-1"></i> {editingOffer ? 'Update Offer' : 'Save Offer Record'}
-                </button>
+            {!editingOffer && formData.mode === 'off' && (
+              <>
+                <div style={{ marginBottom: '14px' }}>
+                  <label style={label}>Student *</label>
+                  <select value={formData.studentId} onChange={(e) => setFormData({ ...formData, studentId: e.target.value })} style={input}>
+                    <option value="">-- Choose --</option>
+                    {students.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ marginBottom: '14px' }}>
+                  <label style={label}>Recruiter *</label>
+                  <select value={formData.companyId} onChange={(e) => setFormData({ ...formData, companyId: e.target.value })} style={input}>
+                    <option value="">{companies.length ? '-- Choose --' : 'Add the recruiter under Companies first'}</option>
+                    {companies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              <div>
+                <label style={label}>Job role *</label>
+                <input type="text" value={formData.jobRole} onChange={(e) => setFormData({ ...formData, jobRole: e.target.value })} style={input} />
               </div>
-            </form>
-          </div>
+              <div>
+                <label style={label}>CTC (LPA) *</label>
+                <input type="number" min="0" step="0.01" value={formData.ctc} onChange={(e) => setFormData({ ...formData, ctc: e.target.value })} style={input} />
+              </div>
+              <div>
+                <label style={label}>Offer date</label>
+                <input type="date" value={formData.offerDate} onChange={(e) => setFormData({ ...formData, offerDate: e.target.value })} style={input} />
+              </div>
+              <div>
+                <label style={label}>Offer letter reference</label>
+                <input type="text" value={formData.offerLetterRef} onChange={(e) => setFormData({ ...formData, offerLetterRef: e.target.value })} style={input} />
+              </div>
+            </div>
+
+            {formError && (
+              <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 600, marginBottom: '12px' }}>
+                {formError}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)} disabled={saving} style={{ padding: '8px 16px', borderRadius: '8px' }}>
+                Cancel
+              </button>
+              <button type="submit" disabled={saving} className="btn btn-primary" style={{ padding: '8px 18px', borderRadius: '8px', background: '#059669', color: '#fff', border: 'none', fontWeight: 700 }}>
+                {saving ? 'Saving…' : editingOffer ? 'Save changes' : formData.mode === 'campus' ? 'Issue offer' : 'Record offer'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

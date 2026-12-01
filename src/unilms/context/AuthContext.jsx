@@ -1,6 +1,20 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import apiClient from '../services/api';
+import studentsService from '../services/students.service';
+import lmsStudentService from '../services/lmsStudent.service';
+import lmsService from '../services/lms.service';
 import { useTenant } from './TenantContext';
+
+function clearSessionCaches() {
+  try {
+    studentsService.clearCache?.();
+    lmsStudentService.clearCache?.();
+    lmsService.clearCache?.();
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith('unilms_swr_'))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch (e) {}
+}
 
 const AuthContext = createContext(null);
 
@@ -47,6 +61,24 @@ export const AuthProvider = ({ children }) => {
         return { success: true, user: authData.user };
       }
 
+      // 1b. Platform content creator login (no institution)
+      if (requestedRole === 'creator' && !orgCode) {
+        const res = await apiClient.post('/auth/creator/login', { email: identifier, password });
+        const authData = res.data || res;
+        ['unilms_privileges', 'faculty_persona', 'unilms_refresh_token', 'unilms_tenant_code', 'active_org_code', 'unilms_access_groups'].forEach((k) =>
+          localStorage.removeItem(k),
+        );
+        localStorage.setItem('unilms_access_token', authData.accessToken);
+        localStorage.setItem('unilms_user', JSON.stringify(authData.user));
+        localStorage.setItem('org_user_role', 'creator');
+        localStorage.setItem('user_role', 'creator');
+        localStorage.setItem('org_user_name', authData.user.name || '');
+        localStorage.setItem('org_user_email', authData.user.email || '');
+        setUser(authData.user);
+        setToken(authData.accessToken);
+        return { success: true, user: authData.user };
+      }
+
       // 2. Institutional Login (Campus Admin, Faculty, Student, Parent)
       const res = await apiClient.post('/auth/login', {
         orgCode: code,
@@ -55,6 +87,7 @@ export const AuthProvider = ({ children }) => {
       });
 
       const authData = res.data || res;
+      clearSessionCaches();
       localStorage.removeItem('unilms_privileges');
       localStorage.removeItem('faculty_persona');
       localStorage.setItem('unilms_access_token', authData.accessToken);
@@ -66,6 +99,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('org_user_name', authData.user.name || '');
       localStorage.setItem('org_user_email', authData.user.email || '');
       localStorage.setItem('unilms_tenant_code', code);
+      // Load the college's plan (LMS / OBE flags, branding) for this session.
+      if (typeof selectTenantByCode === 'function') selectTenantByCode(code);
       localStorage.setItem('active_org_code', code);
 
       setUser(authData.user);
@@ -102,6 +137,7 @@ export const AuthProvider = ({ children }) => {
       'active_org_code',
     ];
     keysToRemove.forEach((k) => localStorage.removeItem(k));
+    clearSessionCaches();
     setUser(null);
     setToken(null);
   };
@@ -114,7 +150,7 @@ export const AuthProvider = ({ children }) => {
     const current = (() => {
       try { return JSON.parse(localStorage.getItem('unilms_user') || 'null'); } catch { return null; }
     })();
-    if (!current || current.role === 'super_admin') return null;
+    if (!current || current.role === 'super_admin' || current.role === 'creator') return null;
     try {
       const res = await apiClient.get('/auth/me/access');
       const access = res?.data && res.data.permissions ? res.data : res;

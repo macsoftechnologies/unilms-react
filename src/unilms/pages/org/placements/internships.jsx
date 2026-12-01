@@ -5,6 +5,7 @@ import placementsService from '../../../services/placements.service';
 
 const OrgPlacementsInternships = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
+  const [saveError, setSaveError] = useState('');
   const [internships, setInternships] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [workModeFilter, setWorkModeFilter] = useState('All');
@@ -16,22 +17,20 @@ const OrgPlacementsInternships = () => {
       const dbInternships = await placementsService.getInternships();
       if (Array.isArray(dbInternships) && dbInternships.length > 0) {
         const norm = dbInternships.map(i => {
-          let milestones = [];
-          try {
-            milestones = i.milestonesJson ? JSON.parse(i.milestonesJson) : [];
-          } catch {}
+          // Milestones are real records (students submit against them).
+          const milestones = Array.isArray(i.milestones) ? i.milestones.map((m) => m.title) : [];
           return {
             id: i.id,
             company_name: i.companyName || i.company_name,
             role_title: i.roleTitle || i.role_title,
-            work_mode: i.workMode || i.work_mode || 'Hybrid',
+            work_mode: i.workMode || i.work_mode || '',
             location: i.location || '—',
-            stipend_amount: Number(i.stipendAmount || i.stipend_amount || 0),
-            total_seats: Number(i.totalSeats || i.total_seats || 5),
-            available_seats: Number(i.availableSeats || i.available_seats || 5),
+            stipend_amount: Number(i.stipendAmount || 0),
+            total_seats: Number(i.totalSeats || 0),
+            available_seats: Number(i.availableSeats ?? 0),
             start_date: i.startDate ? i.startDate.split('T')[0] : (i.start_date || ''),
             end_date: i.endDate ? i.endDate.split('T')[0] : (i.end_date || ''),
-            status: i.status || 'Published',
+            status: i.status || '',
             applicant_count: Number(i.applicant_count ?? i._count?.applications ?? 0),
             milestones: milestones.length > 0 ? milestones : []
           };
@@ -40,8 +39,9 @@ const OrgPlacementsInternships = () => {
       } else {
         setInternships([]);
       }
-    } catch {
+    } catch (e) {
       setInternships([]);
+      setSaveError(e?.response?.data?.message || 'Could not load internships.');
     } finally {
       setLoading(false);
     }
@@ -62,15 +62,15 @@ const OrgPlacementsInternships = () => {
     role_title: '',
     work_mode: 'Hybrid',
     location: '',
-    stipend_amount: '45000',
-    total_seats: '5',
-    available_seats: '5',
-    start_date: '2027-01-10',
-    end_date: '2027-06-30',
+    stipend_amount: '',
+    total_seats: '',
+    available_seats: '',
+    start_date: '',
+    end_date: '',
     status: 'Published',
-    milestone1: 'Milestone 1: Corporate Tooling & Security Clearance',
-    milestone2: 'Milestone 2: Sprint Feature Implementation & CI/CD Pipelines',
-    milestone3: 'Milestone 3: Final Industry Defense & PPO Conversion Review'
+    milestone1: '',
+    milestone2: '',
+    milestone3: ''
   });
 
   // KPI Calculations
@@ -112,33 +112,35 @@ const OrgPlacementsInternships = () => {
 
   const handleOpenAddModal = () => {
     setEditingInternship(null);
+    setSaveError('');
     setFormData({
       id: '',
       company_name: '',
       role_title: '',
       work_mode: 'Hybrid',
-      location: 'Bangalore / Pune',
-      stipend_amount: '50000',
-      total_seats: '5',
-      available_seats: '5',
-      start_date: '2027-01-10',
-      end_date: '2027-06-30',
+      location: '',
+      stipend_amount: '',
+      total_seats: '',
+      available_seats: '',
+      start_date: '',
+      end_date: '',
       status: 'Published',
-      milestone1: 'Milestone 1: Corporate Tooling & Security Clearance',
-      milestone2: 'Milestone 2: Sprint Feature Implementation & CI/CD Pipelines',
-      milestone3: 'Milestone 3: Final Industry Defense & PPO Conversion Review'
+      milestone1: '',
+      milestone2: '',
+      milestone3: ''
     });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (i) => {
     setEditingInternship(i);
+    setSaveError('');
     setFormData({
       id: i.id,
       company_name: i.company_name,
       role_title: i.role_title,
       work_mode: i.work_mode,
-      location: i.location || '',
+      location: i.location && i.location !== '—' ? i.location : '',
       stipend_amount: i.stipend_amount,
       total_seats: i.total_seats,
       available_seats: i.available_seats,
@@ -159,7 +161,11 @@ const OrgPlacementsInternships = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.company_name || !formData.role_title) return;
+    setSaveError('');
+    if (!formData.company_name.trim() || !formData.role_title.trim() || !formData.total_seats) {
+      setSaveError('Company, role and number of seats are required.');
+      return;
+    }
 
     const actionText = editingInternship ? 'Update' : 'Publish New';
     const confirmed = await confirm({
@@ -168,8 +174,8 @@ const OrgPlacementsInternships = () => {
       details: [
         `Partner: ${formData.company_name}`,
         `Role: ${formData.role_title} (${formData.work_mode || 'Hybrid'})`,
-        `Monthly Stipend: ₹${Number(formData.stipend_amount || 0).toLocaleString('en-IN')}`,
-        `Seats: ${formData.total_seats || 5} Total Seats`,
+        `Monthly Stipend: ${Number(formData.stipend_amount || 0) > 0 ? `₹${Number(formData.stipend_amount).toLocaleString('en-IN')}` : 'Unpaid'}`,
+        `Seats: ${formData.total_seats} Total Seats`,
         `Duration: ${formData.start_date || 'N/A'} to ${formData.end_date || 'N/A'}`
       ],
       confirmText: editingInternship ? 'Yes, Update Posting' : 'Yes, Publish Posting',
@@ -183,9 +189,8 @@ const OrgPlacementsInternships = () => {
       formData.milestone3
     ].filter(Boolean);
 
-    const numStipend = Number(formData.stipend_amount);
+    const numStipend = formData.stipend_amount === '' ? 0 : Number(formData.stipend_amount);
     const numTotal = Number(formData.total_seats);
-    const numAvail = Number(formData.available_seats);
 
     try {
       if (editingInternship) {
@@ -196,12 +201,16 @@ const OrgPlacementsInternships = () => {
           location: formData.location,
           stipendAmount: numStipend,
           totalSeats: numTotal,
-          availableSeats: numAvail,
-          startDate: formData.start_date || null,
-          endDate: formData.end_date || null,
+          startDate: formData.start_date || undefined,
+          endDate: formData.end_date || undefined,
           status: formData.status,
-          milestones
         });
+        // New milestone titles typed into empty slots are added as new milestones.
+        const existingCount = (editingInternship.milestones || []).length;
+        const added = milestones.slice(existingCount);
+        for (let k = 0; k < added.length; k++) {
+          await placementsService.createInternshipMilestone(editingInternship.id, { title: added[k], order: existingCount + k + 1 });
+        }
       } else {
         await placementsService.createInternship({
           companyName: formData.company_name,
@@ -210,38 +219,17 @@ const OrgPlacementsInternships = () => {
           location: formData.location,
           stipendAmount: numStipend,
           totalSeats: numTotal,
-          availableSeats: numAvail,
-          startDate: formData.start_date || null,
-          endDate: formData.end_date || null,
+          startDate: formData.start_date || undefined,
+          endDate: formData.end_date || undefined,
           status: formData.status,
           milestones
         });
       }
       await fetchInternships();
+      handleCloseModal();
     } catch (err) {
-      console.error("Failed to save internship to db:", err);
-      let updatedList;
-      if (editingInternship) {
-        updatedList = internships.map(i =>
-          i.id === editingInternship.id
-            ? { ...i, ...formData, stipend_amount: numStipend, total_seats: numTotal, available_seats: numAvail, milestones }
-            : i
-        );
-      } else {
-        const newInternship = {
-          ...formData,
-          id: Date.now(),
-          stipend_amount: numStipend,
-          total_seats: numTotal,
-          available_seats: numAvail,
-          applicant_count: 0,
-          milestones
-        };
-        updatedList = [newInternship, ...internships];
-      }
-      setInternships(updatedList);
+      setSaveError(err?.response?.data?.message || err?.message || 'Could not save the internship.');
     }
-    handleCloseModal();
   };
 
   const handleDelete = async (id) => {
@@ -259,9 +247,7 @@ const OrgPlacementsInternships = () => {
       await placementsService.deleteInternship(id);
       await fetchInternships();
     } catch (err) {
-      console.error('Failed to delete internship from db:', err);
-      const updatedList = internships.filter(i => i.id !== id);
-      setInternships(updatedList);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the internship.');
     }
   };
 
@@ -338,6 +324,14 @@ const OrgPlacementsInternships = () => {
             <i className="fa-solid fa-plus-circle"></i>
             <span>Post Internship</span>
           </button>
+          <Link
+            to="/unilms/org/internships/applications"
+            className="btn btn-outline"
+            style={{ fontWeight: '700', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+          >
+            <i className="fa-solid fa-users" style={{ color: '#7C3AED' }}></i>
+            <span>Applications &amp; Interns</span>
+          </Link>
           <Link
             to="/unilms/org/placements"
             className="btn btn-outline"
@@ -518,7 +512,7 @@ const OrgPlacementsInternships = () => {
                           cursor: 'pointer'
                         }}
                       >
-                        <i className="fa-solid fa-map-signs me-1"></i> {item.milestones ? item.milestones.length : 3} Milestones
+                        <i className="fa-solid fa-map-signs me-1"></i> {item.milestones ? item.milestones.length : 0} Milestones
                       </button>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
@@ -528,8 +522,9 @@ const OrgPlacementsInternships = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '6px' }}>
-                        <Link
-                          to={`/unilms/org/internships/create_posting?id=${item.id}`}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditModal(item)}
                           className="btn-icon"
                           style={{
                             background: '#F1F5F9',
@@ -545,7 +540,7 @@ const OrgPlacementsInternships = () => {
                           title="Edit Posting & Roadmap"
                         >
                           <i className="fa-solid fa-pencil"></i>
-                        </Link>
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(item.id)}
@@ -865,6 +860,7 @@ const OrgPlacementsInternships = () => {
                       className="form-control"
                       placeholder="e.g. Cloud Certification & Security Clearance"
                       value={formData.milestone1}
+                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[0])}
                       onChange={e => setFormData({ ...formData, milestone1: e.target.value })}
                     />
                   </div>
@@ -878,6 +874,7 @@ const OrgPlacementsInternships = () => {
                       className="form-control"
                       placeholder="e.g. Sprint Deliverables & Code Merge"
                       value={formData.milestone2}
+                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[1])}
                       onChange={e => setFormData({ ...formData, milestone2: e.target.value })}
                     />
                   </div>
@@ -891,6 +888,7 @@ const OrgPlacementsInternships = () => {
                       className="form-control"
                       placeholder="e.g. Industry Capstone Presentation & Offer Review"
                       value={formData.milestone3}
+                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[2])}
                       onChange={e => setFormData({ ...formData, milestone3: e.target.value })}
                     />
                   </div>
@@ -901,10 +899,16 @@ const OrgPlacementsInternships = () => {
                 padding: '16px 24px',
                 borderTop: '1px solid #E2E8F0',
                 display: 'flex',
+                flexWrap: 'wrap',
                 justifyContent: 'flex-end',
                 gap: '12px',
                 background: '#F8FAFC'
               }}>
+                {saveError && (
+                  <div style={{ flexBasis: '100%', background: '#FEF2F2', color: '#B91C1C', padding: '8px 12px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600 }}>
+                    {saveError}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-outline"

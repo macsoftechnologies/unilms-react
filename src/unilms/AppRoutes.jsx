@@ -9,6 +9,7 @@ const SuperAdminRedirect = () => {
 };
 const SuperAdminActivityLogs = lazy(() => import('./pages/super_admin/activity_logs.jsx'));
 const SuperAdminCreators = lazy(() => import('./pages/super_admin/creators.jsx'));
+const SuperAdminCourses = lazy(() => import('./pages/super_admin/courses.jsx'));
 const SuperAdminDashboard = lazy(() => import('./pages/super_admin/dashboard.jsx'));
 const SuperAdminExpiring = lazy(() => import('./pages/super_admin/expiring.jsx'));
 const SuperAdminLayout = lazy(() => import('./pages/super_admin/layout.jsx'));
@@ -25,6 +26,7 @@ const LmsAssessmentsEssayEditor = lazy(() => import('./pages/lms/assessments/ess
 const LmsAssessmentsFileSubmit = lazy(() => import('./pages/lms/assessments/file_submit.jsx'));
 const LmsAssessmentsIndex = lazy(() => import('./pages/lms/assessments/index.jsx'));
 const LmsAssessmentsVideoPlayer = lazy(() => import('./pages/lms/assessments/video_player.jsx'));
+const LmsLearnCourse = lazy(() => import('./pages/lms/learn/course.jsx'));
 const LmsAssignmentsIndex = lazy(() => import('./pages/lms/assignments/index.jsx'));
 const LmsAssignmentsView = lazy(() => import('./pages/lms/assignments/view.jsx'));
 const LmsAttendanceIndex = lazy(() => import('./pages/lms/attendance/index.jsx'));
@@ -349,6 +351,7 @@ const AppRoutes = () => {
           <Route element={<SuperAdminLayout />}>
             <Route path="/unilms/superadmin/activity_logs" element={<SuperAdminActivityLogs />} />
             <Route path="/unilms/superadmin/creators" element={<SuperAdminCreators />} />
+            <Route path="/unilms/superadmin/courses" element={<SuperAdminCourses />} />
             <Route path="/unilms/superadmin/dashboard" element={<SuperAdminDashboard />} />
             <Route path="/unilms/superadmin/expiring" element={<SuperAdminExpiring />} />
             <Route path="/unilms/superadmin/organizations" element={<SuperAdminOrganizations />} />
@@ -391,6 +394,7 @@ const AppRoutes = () => {
             <Route path="/unilms/lms/assessments/file_submit" element={<LmsAssessmentsFileSubmit />} />
             <Route path="/unilms/lms/assessments" element={<LmsAssessmentsIndex />} />
             <Route path="/unilms/lms/assessments/video_player" element={<LmsAssessmentsVideoPlayer />} />
+            <Route path="/unilms/lms/learn/course" element={<LmsLearnCourse />} />
             <Route path="/unilms/lms/assignments" element={<LmsAssignmentsIndex />} />
             <Route path="/unilms/lms/assignments/view" element={<LmsAssignmentsView />} />
             <Route path="/unilms/lms/attendance" element={<LmsAttendanceIndex />} />
@@ -715,7 +719,7 @@ const AppRoutes = () => {
           </Route>
         </Route>
         <Route path="/unilms/parent/login" element={<ParentLogin />} />
-        <Route element={<ProtectedRoute allowedRoles={['faculty', 'admin', 'campus_admin']} fallbackLogin="/unilms/creator/login" />}>
+        <Route element={<ProtectedRoute allowedRoles={['creator', 'faculty', 'admin', 'campus_admin', 'staff', 'super_admin']} fallbackLogin="/creator/login" />}>
           <Route element={<CreatorLayout />}>
             <Route path="/unilms/creator/builder" element={<CreatorBuilder />} />
             <Route path="/unilms/creator/courses" element={<CreatorCourses />} />

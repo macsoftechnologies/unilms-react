@@ -1,14 +1,42 @@
 import apiClient from './api';
 
-let _cachedSelfService = null;
-try {
-  const stored = sessionStorage.getItem('unilms_swr_self_service');
-  if (stored) _cachedSelfService = JSON.parse(stored);
-} catch (e) {}
+const _cachedSelfService = new Map();
+
+function getActiveStudentScopeKey(studentId) {
+  if (studentId) return String(studentId);
+  try {
+    const raw = localStorage.getItem('unilms_user');
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u?.studentId) return String(u.studentId);
+      if (u?.id) return String(u.id);
+    }
+  } catch (e) {}
+  return 'anon';
+}
 
 class StudentsService {
-  getCachedSelfServiceSummary() {
-    return _cachedSelfService;
+  clearCache() {
+    _cachedSelfService.clear();
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('unilms_swr_self_service'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    } catch (e) {}
+  }
+
+  getCachedSelfServiceSummary(studentId) {
+    const scopeKey = getActiveStudentScopeKey(studentId);
+    if (_cachedSelfService.has(scopeKey)) return _cachedSelfService.get(scopeKey);
+    try {
+      const stored = sessionStorage.getItem(`unilms_swr_self_service_${scopeKey}`);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        _cachedSelfService.set(scopeKey, parsed);
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
   }
   async getStudents(query = {}) {
     try {
@@ -52,18 +80,19 @@ class StudentsService {
 
   // --- STUDENT PORTAL & DIGITAL ID ---
   async getSelfServiceSummary(studentId) {
+    const scopeKey = getActiveStudentScopeKey(studentId);
     try {
       const res = await apiClient.get('/students/portal/self-service-summary', { params: { studentId } });
       const data = res.data || res;
       if (data) {
-        _cachedSelfService = data;
+        _cachedSelfService.set(scopeKey, data);
         try {
-          sessionStorage.setItem('unilms_swr_self_service', JSON.stringify(data));
+          sessionStorage.setItem(`unilms_swr_self_service_${scopeKey}`, JSON.stringify(data));
         } catch (e) {}
       }
       return data;
     } catch (e) {
-      return _cachedSelfService || null;
+      return this.getCachedSelfServiceSummary(studentId);
     }
   }
 
@@ -161,6 +190,12 @@ class StudentsService {
   async getMyTeachers() {
     const res = await apiClient.get('/students/me/teachers');
     return res.data || res;
+  }
+
+  // Signed-in student: study materials for their own subjects and section.
+  async getMyMaterials() {
+    const res = await apiClient.get('/students/me/materials');
+    return res?.data !== undefined && !Array.isArray(res) ? res.data : res;
   }
 }
 

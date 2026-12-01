@@ -162,12 +162,12 @@ const ParentAttendance = () => {
             fontWeight: '800',
             padding: '4px 12px',
             borderRadius: '20px',
-            background: (summary.attendanceRate || 0) >= 75 ? '#ECFDF5' : '#FEF2F2',
-            color: (summary.attendanceRate || 0) >= 75 ? '#059669' : '#DC2626',
-            border: `1px solid ${(summary.attendanceRate || 0) >= 75 ? '#A7F3D0' : '#FECACA'}`
+            background: (summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? '#ECFDF5' : '#FEF2F2',
+            color: (summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? '#059669' : '#DC2626',
+            border: `1px solid ${(summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? '#A7F3D0' : '#FECACA'}`
           }}>
-            <i className={`fa-solid ${(summary.attendanceRate || 0) >= 75 ? 'fa-circle-check' : 'fa-circle-xmark'} me-1`}></i>
-            {(summary.attendanceRate || 0) >= 75 ? 'ELIGIBLE (≥ 75% ATTENDANCE)' : 'CONDITIONAL / SHORTAGE'}
+            <i className={`fa-solid ${(summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? 'fa-circle-check' : 'fa-circle-xmark'} me-1`}></i>
+            {(summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? `ELIGIBLE (≥ ${summary.attendanceThresholdPct || 75}% ATTENDANCE)` : 'CONDITIONAL / SHORTAGE'}
           </div>
         </div>
       )}
@@ -186,7 +186,7 @@ const ParentAttendance = () => {
             {summary.attendanceRate ?? 100}%
           </div>
           <div style={{ fontSize: '11px', fontWeight: '700', color: (summary.attendanceRate ?? 100) >= 75 ? '#059669' : '#DC2626', marginTop: '3px' }}>
-            AICTE &amp; UGC Minimum: 75%
+            College minimum: {summary.attendanceThresholdPct || 75}%
           </div>
         </div>
 

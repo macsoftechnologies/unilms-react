@@ -192,25 +192,8 @@ const OrgPlacementsCompanies = () => {
       }
       await fetchCompanies();
     } catch (err) {
-      console.error('Failed to save partner to db:', err);
-      // Fallback local update
-      let updatedList;
-      if (editingCompany) {
-        updatedList = companies.map(c =>
-          c.id === editingCompany.id
-            ? { ...c, ...formData, mou_signed: formData.mou_signed ? 1 : 0 }
-            : c
-        );
-      } else {
-        const newCompany = {
-          ...formData,
-          id: Date.now(),
-          mou_signed: formData.mou_signed ? 1 : 0,
-          status: 'Active'
-        };
-        updatedList = [newCompany, ...companies];
-      }
-      setCompanies(updatedList);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not save the recruiter.');
+      return;
     }
     handleCloseModal();
   };
@@ -230,9 +213,7 @@ const OrgPlacementsCompanies = () => {
       await placementsService.deleteCompany(id);
       await fetchCompanies();
     } catch (err) {
-      console.error('Failed to delete partner from db:', err);
-      const updatedList = companies.filter(c => c.id !== id);
-      setCompanies(updatedList);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the recruiter.');
     }
   };
 

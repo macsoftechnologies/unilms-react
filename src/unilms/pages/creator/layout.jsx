@@ -1,11 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const CreatorLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const uri = location.pathname;
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const { logout } = useAuth();
+  const me = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('unilms_user') || 'null') || {};
+    } catch {
+      return {};
+    }
+  })();
+  const myRole = String(me.role || localStorage.getItem('org_user_role') || '').toLowerCase();
+  const isPlatformCreator = myRole === 'creator';
   
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const storedTheme = localStorage.getItem('theme') || localStorage.getItem('unilms_student_mode') || localStorage.getItem('org_theme_mode');
@@ -38,7 +49,9 @@ const CreatorLayout = () => {
     document.querySelector('.modal-backdrop')?.remove();
     document.body.classList.remove('modal-open');
     document.body.style = '';
-    navigate('/unilms/creator/login');
+    const wasCreator = isPlatformCreator;
+    logout();
+    navigate(wasCreator ? '/creator/login' : '/org/login');
   };
 
   return (
@@ -422,14 +435,14 @@ const CreatorLayout = () => {
             <div className="d-none d-sm-flex align-items-center">
               <div className="creator-user-pill">
                 <div className="creator-avatar">
-                  P
+                  {String(me.name || '?').trim().charAt(0).toUpperCase()}
                 </div>
                 <div className="text-start pe-1">
                   <div className="fw-bold mb-1" style={{ fontSize: '0.85rem', lineHeight: '1', color: 'var(--text-dark)' }}>
-                    Prof. Vikram Rao (Course Director)
+                    {me.name || ''}
                   </div>
                   <div style={{ fontSize: '0.65rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>
-                    Verified Creator
+                    {isPlatformCreator ? 'Content Creator' : 'College course author'}
                   </div>
                 </div>
               </div>

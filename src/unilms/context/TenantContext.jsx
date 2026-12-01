@@ -9,9 +9,10 @@ export const DEFAULT_TENANTS = [
     tagline: 'Multi-Tenant Unified Cloud Campus',
     domain: '',
     plan: 'Standard',
-    cms_enabled: true,
-    lms_enabled: true,
-    obe_enabled: true,
+    // Placeholder until the signed-in college loads: no plan modules are assumed.
+    cms_enabled: false,
+    lms_enabled: false,
+    obe_enabled: false,
     branding: {
       primaryColor: '#7C3AED',
       primaryHover: '#6D28D9',
@@ -29,32 +30,37 @@ export const TenantProvider = ({ children }) => {
   const [tenantList, setTenantList] = useState(DEFAULT_TENANTS);
   const [currentTenant, setCurrentTenant] = useState(DEFAULT_TENANTS[0]);
 
-  // Load live tenants from NestJS backend on mount
+  // Load only the college this browser is signed in to (by its code). The public lookup
+  // never lists every college.
   useEffect(() => {
-    async function fetchTenants() {
+    async function fetchActiveTenant() {
+      const activeCode = getActiveTenantIdentifier();
+      if (!activeCode) return;
       try {
-        const res = await apiClient.get('/tenants/lookup');
-        const liveTenants = res.data || res;
-        if (Array.isArray(liveTenants) && liveTenants.length > 0) {
-          setTenantList(liveTenants);
-          const activeCode = getActiveTenantIdentifier();
-          const matched = liveTenants.find(t => t.code === activeCode) || liveTenants[0];
+        const res = await apiClient.get('/tenants/lookup', { params: { q: activeCode } });
+        const list = Array.isArray(res) ? res : res?.data || [];
+        const matched = list.find((t) => String(t.code).toUpperCase() === String(activeCode).toUpperCase());
+        if (matched) {
+          setTenantList([matched]);
           setCurrentTenant(matched);
         }
       } catch (e) {
-        console.warn('Backend tenant lookup fallback to default:', e.message);
+        console.warn('Tenant lookup failed:', e.message);
       }
     }
-    fetchTenants();
+    fetchActiveTenant();
   }, []);
 
   // Dynamic CSS variables & page title injection
   useEffect(() => {
     if (!currentTenant) return;
 
-    localStorage.setItem('unilms_tenant_code', currentTenant.code);
-    localStorage.setItem('active_org_code', currentTenant.code);
-    localStorage.setItem('unilms_active_tenant_id', currentTenant.id);
+    // Only a real college is remembered; the placeholder must not wipe a stored code.
+    if (currentTenant.code) {
+      localStorage.setItem('unilms_tenant_code', currentTenant.code);
+      localStorage.setItem('active_org_code', currentTenant.code);
+      localStorage.setItem('unilms_active_tenant_id', currentTenant.id);
+    }
 
     const branding = currentTenant.branding || {};
     const root = document.documentElement;
@@ -69,11 +75,25 @@ export const TenantProvider = ({ children }) => {
     document.title = `${currentTenant.name} — UniLMS Platform`;
   }, [currentTenant]);
 
-  const selectTenantByCode = (code) => {
-    const target = tenantList.find((t) => t.code.toUpperCase() === code.toUpperCase());
-    if (target) {
-      setCurrentTenant(target);
-      return target;
+  const selectTenantByCode = async (code) => {
+    const wanted = String(code || '').trim().toUpperCase();
+    if (wanted.length < 2) return null;
+    const known = tenantList.find((t) => String(t.code).toUpperCase() === wanted);
+    if (known) {
+      setCurrentTenant(known);
+      return known;
+    }
+    try {
+      const res = await apiClient.get('/tenants/lookup', { params: { q: wanted } });
+      const list = Array.isArray(res) ? res : res?.data || [];
+      const target = list.find((t) => String(t.code).toUpperCase() === wanted);
+      if (target) {
+        setTenantList((prev) => [target, ...prev.filter((t) => t.code)]);
+        setCurrentTenant(target);
+        return target;
+      }
+    } catch {
+      /* ignore */
     }
     return null;
   };

@@ -3,17 +3,30 @@ import parentService from './parent.service';
 import studentsService from './students.service';
 import academicsService from './academics.service';
 
-// In-memory + sessionStorage SWR Cache to eliminate tab-switching layout jumps and flickering
+// In-memory + sessionStorage SWR Cache keyed by active studentId
 const _swrCache = new Map();
 
+function getActiveScopeKey() {
+  try {
+    const stored = localStorage.getItem('unilms_user');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed.studentId) return String(parsed.studentId);
+      if (parsed.id) return String(parsed.id);
+    }
+  } catch (e) {}
+  return 'anon';
+}
+
 function getCachedItem(key) {
-  const mem = _swrCache.get(key);
+  const scopedKey = `${getActiveScopeKey()}_${key}`;
+  const mem = _swrCache.get(scopedKey);
   if (mem) return mem.data;
   try {
-    const raw = sessionStorage.getItem(`unilms_swr_${key}`);
+    const raw = sessionStorage.getItem(`unilms_swr_${scopedKey}`);
     if (raw) {
       const parsed = JSON.parse(raw);
-      _swrCache.set(key, { data: parsed, time: Date.now() });
+      _swrCache.set(scopedKey, { data: parsed, time: Date.now() });
       return parsed;
     }
   } catch (e) {}
@@ -22,14 +35,23 @@ function getCachedItem(key) {
 
 function setCachedItem(key, data) {
   if (data !== undefined && data !== null) {
-    _swrCache.set(key, { data, time: Date.now() });
+    const scopedKey = `${getActiveScopeKey()}_${key}`;
+    _swrCache.set(scopedKey, { data, time: Date.now() });
     try {
-      sessionStorage.setItem(`unilms_swr_${key}`, JSON.stringify(data));
+      sessionStorage.setItem(`unilms_swr_${scopedKey}`, JSON.stringify(data));
     } catch (e) {}
   }
 }
 
 class LmsStudentService {
+  clearCache() {
+    _swrCache.clear();
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('unilms_swr_'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    } catch (e) {}
+  }
   /**
    * Resolve active student ID from session token context.
    */

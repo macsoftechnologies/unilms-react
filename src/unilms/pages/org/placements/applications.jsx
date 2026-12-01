@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import {
-  getStoredApplications,
-  saveStoredApplications,
-  getStoredDrives,
-  getStoredOffers,
-  saveStoredOffers
-} from './placementsData';
 import placementsService from '../../../services/placements.service';
 
 const OrgPlacementsApplications = () => {
@@ -181,67 +174,30 @@ const OrgPlacementsApplications = () => {
     handleCloseEval();
   };
 
+  // Offers are issued only to candidates in "Selected"; the server creates the offer through the
+  // normal stage change ("Offer issued") and notifies the student to accept or decline.
   const handleIssueOffer = async (app) => {
+    if (app.status !== 'Selected') return;
     const confirmed = await confirm({
-      title: 'Issue Formal Job Offer',
-      message: `Issue campus placement job offer for "${app.first_name} ${app.last_name}"?`,
+      title: 'Issue job offer',
+      message: `Issue the ${drive.company_name} offer to ${app.first_name} ${app.last_name}?`,
       details: [
         `Candidate: ${app.first_name} ${app.last_name} (${app.roll_number})`,
-        `Recruiter: ${drive.company_name}`,
         `Role: ${drive.job_role}`,
-        `Package: ${drive.ctc_details || '₹9.5 LPA'}`,
-        `Offer Letter Ref: OFFER-${drive.company_name.slice(0, 3).toUpperCase()}-${app.roll_number}`
+        `Package: ${drive.ctc_details || `${drive.ctc_numeric || 0} LPA`}`,
+        'The student will accept or decline it from their portal.',
       ],
-      confirmText: 'Yes, Issue Job Offer',
+      confirmText: 'Yes, issue offer',
       variant: 'success',
       icon: 'fa-solid fa-file-signature'
     });
     if (!confirmed) return;
 
     try {
-      await placementsService.updateApplicationStage(app.id, {
-        currentRound: 'Selected & Offer Issued',
-        status: 'Selected'
-      });
-      if (app.student_id && drive.company_id) {
-        await placementsService.createOffer({
-          studentId: app.student_id,
-          companyId: drive.company_id,
-          jobRole: drive.job_role || 'Software Development Engineer',
-          ctc: drive.ctc_numeric || 44.0,
-          status: 'Accepted',
-          offerLetterRef: `OFFER-${drive.company_name.slice(0, 3).toUpperCase()}-${app.roll_number}`,
-          department: app.cohort_name ? app.cohort_name.split('-')[0].trim() : 'CSE'
-        });
-      }
+      await placementsService.createOffer({ applicationId: app.id });
       await fetchApplicationsData();
     } catch (err) {
-      console.error('Failed to issue offer in db:', err);
-      // Mark as selected
-      const updatedApps = applications.map(a =>
-        a.id === app.id ? { ...a, status: 'Selected', current_round: 'Selected & Offer Issued' } : a
-      );
-      setApplications(updatedApps);
-      saveStoredApplications(updatedApps);
-
-      // Add to offers
-      const currentOffers = getStoredOffers();
-      const newOffer = {
-        id: Date.now(),
-        student_id: app.student_id,
-        first_name: app.first_name,
-        last_name: app.last_name,
-        roll_number: app.roll_number,
-        company_id: drive.company_id || 1,
-        company_name: drive.company_name,
-        job_role: drive.job_role,
-        ctc: drive.ctc_numeric || 950000,
-        offer_date: new Date().toISOString().split('T')[0],
-        status: 'Accepted',
-        department: app.cohort_name ? app.cohort_name.split('-')[0].trim() : 'CSE',
-        offer_letter_ref: `OFFER-${drive.company_name.slice(0, 3).toUpperCase()}-${app.roll_number}`
-      };
-      saveStoredOffers([newOffer, ...currentOffers]);
+      alert(err?.response?.data?.message || err?.message || 'Failed to issue the offer.');
     }
   };
 
@@ -522,7 +478,7 @@ const OrgPlacementsApplications = () => {
                         >
                           <i className="fa-solid fa-pen-to-square"></i>
                         </button>
-                        {a.status !== 'Selected' && (
+                        {a.status === 'Selected' && (
                           <button
                             type="button"
                             onClick={() => handleIssueOffer(a)}

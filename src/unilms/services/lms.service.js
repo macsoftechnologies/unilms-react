@@ -7,6 +7,13 @@ try {
 } catch (e) {}
 
 export const lmsService = {
+  clearCache: () => {
+    _cachedCourses = null;
+    try {
+      sessionStorage.removeItem('unilms_swr_courses');
+    } catch (e) {}
+  },
+
   getCachedCourses: () => _cachedCourses,
 
   getCourses: async (params) => {

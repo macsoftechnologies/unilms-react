@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
-import { getStoredDrives, saveStoredDrives, getStoredCompanies } from './placementsData';
+
 import placementsService from '../../../services/placements.service';
 import { getCurrentAcademicYear } from '../../../utils/date';
 
@@ -236,25 +236,8 @@ const OrgPlacementsDrives = () => {
       }
       await fetchDrivesAndCompanies();
     } catch (err) {
-      console.error('Failed to save drive to db:', err);
-      let updatedList;
-      if (editingDrive) {
-        updatedList = drives.map(d =>
-          d.id === editingDrive.id
-            ? { ...d, ...formData }
-            : d
-        );
-      } else {
-        const newDrive = {
-          ...formData,
-          id: Date.now(),
-          applicant_count: 0,
-          selected_count: 0
-        };
-        updatedList = [newDrive, ...drives];
-      }
-      setDrives(updatedList);
-      saveStoredDrives(updatedList);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not save the drive.');
+      return;
     }
     handleCloseModal();
   };
@@ -274,10 +257,7 @@ const OrgPlacementsDrives = () => {
       await placementsService.deleteDrive(id);
       await fetchDrivesAndCompanies();
     } catch (err) {
-      console.error('Failed to delete drive from db:', err);
-      const updatedList = drives.filter(d => d.id !== id);
-      setDrives(updatedList);
-      saveStoredDrives(updatedList);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the drive.');
     }
   };
 

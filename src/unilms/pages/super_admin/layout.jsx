@@ -79,6 +79,7 @@ const SuperAdminLayout = () => {
         else if (path.includes('payments')) setPageTitle('Payments');
         else if (path.includes('users')) setPageTitle('Admins');
         else if (path.includes('creators')) setPageTitle('Content Creators');
+        else if (path.includes('/superadmin/courses')) setPageTitle('Course Reviews & Licences');
         else if (path.includes('activity_logs')) setPageTitle('Activity Logs');
         else if (path.includes('settings')) setPageTitle('Settings');
         else setPageTitle('Dashboard');
@@ -355,6 +356,10 @@ const SuperAdminLayout = () => {
                                 <Link to="/unilms/superadmin/creators" className={`nav-item ${location.pathname.includes('creators') ? 'active' : ''}`}>
                                     <i className="fa-solid fa-chalkboard-user"></i>
                                     <span>Content Creators</span>
+                                </Link>
+                                <Link to="/unilms/superadmin/courses" className={`nav-item ${location.pathname.includes('/superadmin/courses') ? 'active' : ''}`}>
+                                    <i className="fa-solid fa-clapperboard"></i>
+                                    <span>Course Reviews &amp; Licences</span>
                                 </Link>
 
                                 <Link to="/unilms/superadmin/activity_logs" className={`nav-item ${location.pathname.includes('logs') ? 'active' : ''}`}>

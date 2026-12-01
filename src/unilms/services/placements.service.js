@@ -167,8 +167,9 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async applyForInternship(postingId, note) {
-    const res = await apiClient.post(`/placements/internships/${postingId}/apply`, { note });
+  async applyForInternship(postingId, body) {
+    const payload = typeof body === 'string' ? { remarks: body } : body || {};
+    const res = await apiClient.post(`/placements/internships/${postingId}/apply`, payload);
     return res.data || res;
   }
 
@@ -179,6 +180,48 @@ class PlacementsService {
 
   async submitInternshipMilestone(milestoneId, { fileId, note }) {
     const res = await apiClient.post(`/placements/internships/milestones/${milestoneId}/submit`, { fileId, note });
+    return res.data || res;
+  }
+
+  // --- Internship applications (TPO / mentor) ---
+  async getInternshipApplications() {
+    const res = await apiClient.get('/placements/internships/applications');
+    return res.data || res;
+  }
+
+  async updateInternshipApplication(id, data) {
+    const res = await apiClient.patch(`/placements/internships/applications/${id}`, data);
+    return res.data || res;
+  }
+
+  async createInternshipMilestone(postingId, data) {
+    const res = await apiClient.post(`/placements/internships/${postingId}/milestones`, data);
+    return res.data || res;
+  }
+
+  async reviewInternshipSubmission(submissionId, { score, feedback }) {
+    const res = await apiClient.patch(`/placements/internships/submissions/${submissionId}/review`, { score, feedback });
+    return res.data || res;
+  }
+
+  async createSupervisorLink(applicationId, data) {
+    const res = await apiClient.post(`/placements/internships/applications/${applicationId}/supervisor-token`, data);
+    return res.data || res;
+  }
+
+  async revokeSupervisorLink(tokenId) {
+    const res = await apiClient.patch(`/placements/internships/supervisor-tokens/${tokenId}/revoke`);
+    return res.data || res;
+  }
+
+  // --- Internships (student) ---
+  async getMyInternshipApplications() {
+    const res = await apiClient.get('/placements/internships/my-applications');
+    return res.data || res;
+  }
+
+  async respondToInternship(id, decision) {
+    const res = await apiClient.patch(`/placements/internships/applications/${id}/respond`, { decision });
     return res.data || res;
   }
 

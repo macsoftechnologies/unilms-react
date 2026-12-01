@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useTenant } from '../../context/TenantContext';
 
 const CreatorLogin = () => {
   const navigate = useNavigate();
   const { login, logout } = useAuth();
-  const { tenant } = useTenant();
-  const [orgCode, setOrgCode] = useState(tenant?.code || localStorage.getItem('unilms_tenant_code') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -52,7 +49,6 @@ const CreatorLogin = () => {
     setLoading(true);
     try {
       const res = await login({
-        orgCode: orgCode.trim().toUpperCase(),
         identifier: email,
         password,
         role: 'creator',
@@ -284,50 +280,9 @@ const CreatorLogin = () => {
         )}
 
         <form onSubmit={handleLogin} style={{ textAlign: 'left' }}>
-          {/* Organization Code Input */}
-          <div style={{ marginBottom: '18px' }}>
-            <label style={{
-              display: 'block',
-              marginBottom: '7px',
-              fontSize: '12px',
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              color: isDarkMode ? '#CBD5E1' : '#475569'
-            }}>
-              Campus / Organization Code
-            </label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              <i className="fa-solid fa-building-columns" style={{
-                position: 'absolute',
-                left: '14px',
-                color: isDarkMode ? '#64748B' : '#94A3B8',
-                fontSize: '14px'
-              }}></i>
-              <input 
-                type="text" 
-                name="org_code" 
-                value={orgCode}
-                onChange={(e) => setOrgCode(e.target.value.toUpperCase())}
-                required 
-                autoFocus 
-                placeholder="e.g. AIT, SXG"
-                style={{
-                  width: '100%',
-                  padding: '12px 14px 12px 40px',
-                  border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.16)' : '1px solid #CBD5E1',
-                  borderRadius: '10px',
-                  background: isDarkMode ? '#1B212E' : '#F8FAFC',
-                  color: isDarkMode ? '#F8FAFC' : '#0F172A',
-                  fontSize: '14px',
-                  fontWeight: '700',
-                  letterSpacing: '0.8px',
-                  boxSizing: 'border-box',
-                  outline: 'none',
-                  transition: 'all 0.2s ease'
-                }}
-              />
-            </div>
+          <div style={{ marginBottom: '16px', fontSize: '12.5px', color: isDarkMode ? '#94A3B8' : '#64748B', lineHeight: 1.5 }}>
+            Platform content creators sign in here with the account the UniLMS team created for you.
+            College faculty open the Course Studio from their faculty portal.
           </div>
 
           {/* Email Input */}
