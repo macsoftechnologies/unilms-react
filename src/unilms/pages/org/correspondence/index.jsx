@@ -48,7 +48,7 @@ const OrgCorrespondenceIndex = () => {
     setErrorMsg('');
     try {
       const [notifRes, secRes, cohRes, tplList, festList] = await Promise.all([
-        notificationsService.getNotifications(),
+        notificationsService.getBroadcasts(),
         academicsService.getSections(),
         academicsService.getCohorts(),
         loadTemplates().catch(() => []),
@@ -58,11 +58,11 @@ const OrgCorrespondenceIndex = () => {
       setNotifications(
         list.map((n) => ({
           id: n.id,
-          recipient_name: n.userId ? `User ${String(n.userId).slice(0, 8)}` : 'Campus Member',
+          recipient_name: `${n.targetLabel || n.audience || 'Campus'} (${n.sentCount ?? 0})`,
           title: n.title,
           message: n.message,
           created_at: n.createdAt ? n.createdAt.replace('T', ' ').slice(0, 19) : '',
-          is_read: n.isRead ? 1 : 0,
+          is_read: 1,
           channel: 'In-App',
         })),
       );

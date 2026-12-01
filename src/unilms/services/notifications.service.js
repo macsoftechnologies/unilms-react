@@ -5,6 +5,10 @@ export const notificationsService = {
     return apiClient.get('/notifications', { params });
   },
 
+  getBroadcasts: async () => {
+    return apiClient.get('/notifications/broadcasts');
+  },
+
   markAsRead: async (id) => {
     return apiClient.patch(`/notifications/${id}/read`);
   },
