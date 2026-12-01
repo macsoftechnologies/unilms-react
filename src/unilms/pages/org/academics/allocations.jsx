@@ -58,7 +58,7 @@ const OrgFacultyAllocations = () => {
       const hodDeptId = userRole === 'faculty' && privs?.isHOD ? privs?.departmentId : null;
 
       const [allocRes, staffRes, subRes, cohortRes, semRes] = await Promise.allSettled([
-        facultyService.getAllocations(hodDeptId ? { scope: 'hod', departmentId: hodDeptId } : undefined),
+        facultyService.getAllocations(hodDeptId ? { scope: 'hod' } : undefined),
         staffService.getStaff(hodDeptId ? { departmentId: hodDeptId } : undefined),
         academicsService.getSubjects(),
         academicsService.getCohorts(),
@@ -69,12 +69,12 @@ const OrgFacultyAllocations = () => {
         setAllocations(
           allocRes.value.map((a) => ({
             id: a.id,
-            faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Unknown Faculty',
+            faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Not assigned',
             employee_code: a.staff?.employeeCode || '',
             subject_code: a.subject?.code || '',
             subject_name: a.subject?.name || '',
-            cohort_name: a.cohortName || 'General',
-            semester_name: a.semesterName || 'Semester 1',
+            cohort_name: a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.cohortName || '',
+            semester_name: a.semesterName || '',
             isClassTeacher: a.isClassTeacher,
           }))
         );
@@ -251,19 +251,18 @@ const OrgFacultyAllocations = () => {
       return;
     }
 
-    const selectedCohort = availableCohorts.find((c) => c.id === formData.cohort_id) || availableCohorts[0];
-    const sectionName = formData.section_name || (selectedCohort?.sections?.[0]?.name) || 'Section A';
+    if (!formData.section_id) {
+      alert('Please select the batch and section this subject is taught to.');
+      return;
+    }
 
     try {
-      const fullCohortDisplay = `${selectedCohort ? selectedCohort.name : (formData.cohort_name || 'General')} • ${sectionName}`;
-
       const payload = {
         staffId: formData.staff_id,
         subjectId: formData.subject_id,
-        cohortId: formData.cohort_id || selectedCohort?.id || null,
-        sectionId: formData.section_id || (selectedCohort?.sections?.[0]?.id) || null,
-        cohortName: fullCohortDisplay,
-        semesterName: formData.semester_name || 'Semester 1',
+        cohortId: formData.cohort_id || null,
+        sectionId: formData.section_id,
+        semesterName: formData.semester_name || undefined,
         isClassTeacher: Boolean(formData.isClassTeacher),
       };
 

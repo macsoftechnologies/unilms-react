@@ -26,108 +26,98 @@ const FacultySubjects = () => {
   const [hodSearchQuery, setHodSearchQuery] = useState('');
   const [hodFilterSemester, setHodFilterSemester] = useState('');
 
+  // All lists come from the server already limited to what this user may see:
+  // faculty → own allocations, class teacher → own section(s), HOD → own department.
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const privs = (() => {
-        try {
-          const cached = localStorage.getItem('unilms_privileges');
-          return cached ? JSON.parse(cached) : privileges;
-        } catch {
-          return privileges;
-        }
-      })();
+      const sectionLabel = (a) =>
+        a.cohort?.name && a.section?.name
+          ? `${a.cohort.name} • ${a.section.name}`
+          : a.section?.name || a.cohortName || a.cohort?.name || '';
+      const staffName = (st) => (st ? `${st.firstName} ${st.lastName || ''}`.trim() : 'Not assigned');
 
-      const [allocRes, subRes, sessRes] = await Promise.allSettled([
-        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
-        academicsService.getSubjects(),
-        facultyService.getSessions(),
-      ]);
-
-      const allocs = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
-      const subs = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
-      const sessions = sessRes.status === 'fulfilled' && Array.isArray(sessRes.value) ? sessRes.value : (sessRes.value?.data || []);
-
-      const ownAllocs = privs?.staffId
-        ? allocs.filter((a) => a.staffId === privs.staffId)
-        : allocs;
-
-      setFacultySubjects(
-        ownAllocs.map((a) => ({
-          id: a.id,
-          code: a.subject?.code || 'SUB',
-          name: a.subject?.name || 'Course Name',
-          short_name: a.subject?.shortName || a.subject?.code || '',
-          cohort_name: a.cohortName || 'General Cohort',
-          enrolled_count: Number(a.enrolledCount ?? a.section?._count?.students ?? 0),
-          type: a.subject?.type || 'Theory',
-          credits: Number(a.subject?.credits) || 3.0,
-          sessions: a.subject?.sessions || 45,
-          syllabus_delivered: Number(a.syllabusDelivered ?? 0),
-        }))
-      );
-
-      const assignedList = Array.isArray(privs?.assignedSections) ? privs.assignedSections : [];
-      const ctAllocs =
-        assignedList.length > 0
-          ? allocs.filter((a) =>
-              assignedList.some((sec) => {
-                const secBase = String(sec).split('•')[0].trim().toLowerCase();
-                const allocCohort = (a.cohortName || '').toLowerCase();
-                return allocCohort.includes(String(sec).toLowerCase()) || (secBase && allocCohort.includes(secBase));
-              })
-            )
-          : [];
-
-      setBatchSubjects(
-        ctAllocs.map((a) => {
-          const subSessions = sessions.filter(
-            (s) => s.subjectId === a.subjectId || s.course_code === a.subject?.code
-          );
-          let attAvg = '—';
-          if (subSessions.length > 0) {
-            const sum = subSessions.reduce(
-              (acc, s) => acc + (Number(s.attendancePercentage || s.attendance_avg || s.attendance) || 0),
-              0
-            );
-            attAvg = `${(sum / subSessions.length).toFixed(1)}%`;
-          }
-          return {
+      if (activePersona === 'faculty') {
+        const res = await facultyService.getAllocations({ scope: 'faculty' });
+        const allocs = Array.isArray(res) ? res : res?.data || [];
+        setFacultySubjects(
+          allocs.map((a) => ({
             id: a.id,
-            code: a.subject?.code || 'SUB',
-            name: a.subject?.name || 'Course',
-            cohort_name: a.cohortName || assignedList[0] || 'Active Batch',
-            faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Unassigned',
-            employee_code: a.staff?.employeeCode || 'N/A',
-            subject_type: a.subject?.type || 'Theory',
-            credits: Number(a.subject?.credits) || 3.0,
-            attendance_avg: attAvg,
-          };
-        })
-      );
+            code: a.subject?.code || '',
+            name: a.subject?.name || '',
+            short_name: a.subject?.shortName || a.subject?.code || '',
+            cohort_name: sectionLabel(a),
+            enrolled_count: Number(a.section?.currentEnrolled ?? 0),
+            type: a.subject?.type || '',
+            credits: Number(a.subject?.credits ?? 0),
+            sessions: Number(a.subject?.sessions ?? 0),
+            sessions_taken: Number(a.sessionsTaken ?? 0),
+            syllabus_delivered: a.syllabusProgressPct ?? null,
+          }))
+        );
+        return;
+      }
 
-      const hodDeptId = privs?.departmentId;
-      const hodDeptName = (privs?.department || '').toLowerCase();
-      const deptSubs = (hodDeptId || hodDeptName)
-        ? subs.filter((s) => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName))
-        : subs;
+      if (activePersona === 'class_teacher') {
+        const [allocRes, sessRes] = await Promise.allSettled([
+          facultyService.getAllocations({ scope: 'class_teacher' }),
+          facultyService.getSessions({ scope: 'class_teacher' }),
+        ]);
+        const allocs = allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [];
+        const sessions = sessRes.status === 'fulfilled' ? (Array.isArray(sessRes.value) ? sessRes.value : sessRes.value?.data || []) : [];
+        setBatchSubjects(
+          allocs.map((a) => {
+            const mine = sessions.filter((s) => s.allocationId === a.id || (s.subjectId === a.subjectId && s.sectionId === a.sectionId));
+            const total = mine.reduce((acc, s) => acc + (Number(s.totalStudents) || 0), 0);
+            const present = mine.reduce((acc, s) => acc + (Number(s.presentStudents) || 0), 0);
+            return {
+              id: a.id,
+              code: a.subject?.code || '',
+              name: a.subject?.name || '',
+              cohort_name: sectionLabel(a),
+              faculty_name: staffName(a.staff),
+              employee_code: a.staff?.employeeCode || '',
+              subject_type: a.subject?.type || '',
+              credits: Number(a.subject?.credits ?? 0),
+              attendance_avg: total > 0 ? `${((present / total) * 100).toFixed(1)}%` : '—',
+              syllabus_progress: a.syllabusProgressPct ?? null,
+            };
+          })
+        );
+        return;
+      }
+
+      // HOD: every subject of the department, with its allocated faculty and real syllabus progress.
+      const [allocRes, subRes] = await Promise.allSettled([
+        facultyService.getAllocations({ scope: 'hod' }),
+        academicsService.getSubjects(),
+      ]);
+      const allocs = allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [];
+      const subs = subRes.status === 'fulfilled' ? (Array.isArray(subRes.value) ? subRes.value : subRes.value?.data || []) : [];
+      const hodDeptId = privileges?.departmentId;
+      const deptSubs = hodDeptId ? subs.filter((s) => s.departmentId === hodDeptId) : [];
 
       setHodSubjects(
         deptSubs.map((s) => {
-          const matchedAlloc = allocs.find((a) => a.subjectId === s.id);
-          const rawSem = matchedAlloc?.semesterName || s.semesterName || s.semester || (s.semesterNumber ? `Semester ${s.semesterNumber}` : null);
-          const semesterName = rawSem ? (rawSem.toString().toLowerCase().includes('semester') ? rawSem : `Semester ${rawSem}`) : 'Semester 1';
+          const subAllocs = allocs.filter((a) => a.subjectId === s.id);
+          const withPlan = subAllocs.filter((a) => a.syllabusProgressPct !== null && a.syllabusProgressPct !== undefined);
+          const progress = withPlan.length
+            ? Number((withPlan.reduce((acc, a) => acc + Number(a.syllabusProgressPct), 0) / withPlan.length).toFixed(1))
+            : null;
+          const rawSem = subAllocs[0]?.semesterName || (s.semester ? `Semester ${s.semester}` : '');
           return {
             id: s.id,
             code: s.code,
             name: s.name,
-            faculty_name: matchedAlloc?.staff
-              ? `${matchedAlloc.staff.firstName} ${matchedAlloc.staff.lastName || ''}`.trim()
-              : 'Unassigned',
-            employee_code: matchedAlloc?.staff?.employeeCode || s.department?.code || 'DEP',
-            semester_name: semesterName,
-            credits: Number(s.credits) || 3.0,
-            syllabus_progress: 80,
+            faculty_name: subAllocs.length
+              ? Array.from(new Set(subAllocs.map((a) => staffName(a.staff)))).join(', ')
+              : 'Not assigned',
+            employee_code: subAllocs.length
+              ? Array.from(new Set(subAllocs.map((a) => a.staff?.employeeCode).filter(Boolean))).join(', ')
+              : '',
+            semester_name: rawSem,
+            credits: Number(s.credits ?? 0),
+            syllabus_progress: progress,
           };
         })
       );
@@ -181,7 +171,8 @@ const FacultySubjects = () => {
 
   useEffect(() => {
     loadData();
-  }, [activePersona]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePersona, privileges?.departmentId]);
 
   useEffect(() => {
     const handleStorage = () => {
@@ -226,7 +217,7 @@ const FacultySubjects = () => {
         sub.code.toLowerCase().includes(q) ||
         sub.name.toLowerCase().includes(q) ||
         sub.faculty_name.toLowerCase().includes(q) ||
-        sub.employee_code.toLowerCase().includes(q);
+        (sub.employee_code || '').toLowerCase().includes(q);
       const matchType = !batchFilterType || sub.subject_type.toLowerCase() === batchFilterType.toLowerCase();
       return matchSearch && matchType;
     });
@@ -254,8 +245,8 @@ const FacultySubjects = () => {
         sub.code.toLowerCase().includes(q) ||
         sub.name.toLowerCase().includes(q) ||
         sub.faculty_name.toLowerCase().includes(q) ||
-        sub.employee_code.toLowerCase().includes(q);
-      const matchSem = !hodFilterSemester || sub.semester_name.toLowerCase().includes(hodFilterSemester.toLowerCase());
+        (sub.employee_code || '').toLowerCase().includes(q);
+      const matchSem = !hodFilterSemester || (sub.semester_name || '').toLowerCase().includes(hodFilterSemester.toLowerCase());
       return matchSearch && matchSem;
     });
   }, [hodSubjects, hodSearchQuery, hodFilterSemester]);
@@ -1062,9 +1053,9 @@ const FacultySubjects = () => {
                       <td style={{ padding: '9px 12px', textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                           <div style={{ width: '80px', height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
-                            <div style={{ width: `${hSub.syllabus_progress}%`, height: '100%', background: '#10b981' }}></div>
+                            <div style={{ width: `${hSub.syllabus_progress ?? 0}%`, height: '100%', background: '#10b981' }}></div>
                           </div>
-                          <span style={{ fontWeight: '700', fontSize: '12px', color: '#059669' }}>{hSub.syllabus_progress}%</span>
+                          <span style={{ fontWeight: '700', fontSize: '12px', color: '#059669' }}>{hSub.syllabus_progress === null ? 'No plan' : `${hSub.syllabus_progress}%`}</span>
                         </div>
                       </td>
                     </tr>

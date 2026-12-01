@@ -2,13 +2,16 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
-import { academicsService } from '../../services/academics.service';
 
 const OrgFacultyClassTeacherMonitor = () => {
-  const [cohorts, setCohorts] = useState([]);
-  const [selectedCohort, setSelectedCohort] = useState('all');
+  // Sections come from the class teacher's own allocations (HOD: department; admin: all) — server-scoped.
+  const [sections, setSections] = useState([]);
+  const [selectedSection, setSelectedSection] = useState('all');
   const [students, setStudents] = useState([]);
+  const [threshold, setThreshold] = useState(null);
   const [alertSuccess, setAlertSuccess] = useState('');
+  const [alertError, setAlertError] = useState('');
+  const [sendingId, setSendingId] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const [defaulterSearch, setDefaulterSearch] = useState('');
@@ -23,34 +26,39 @@ const OrgFacultyClassTeacherMonitor = () => {
     }
   }, []);
   const userRole = (localStorage.getItem('org_user_role') || localStorage.getItem('user_role') || '').toLowerCase();
+  const persona = localStorage.getItem('faculty_persona') || 'faculty';
+  const scope = persona === 'hod' ? 'hod' : 'class_teacher';
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [cohortRes, studentRes] = await Promise.allSettled([
-        academicsService.getCohorts(),
-        facultyService.getCohortDefaulters(selectedCohort, userRole === 'faculty' ? 'class_teacher' : undefined),
+      const [allocRes, studentRes, rulesRes] = await Promise.allSettled([
+        facultyService.getAllocations({ scope }),
+        facultyService.getCohortDefaulters(undefined, scope, selectedSection === 'all' ? undefined : selectedSection),
+        facultyService.getAcademicRules(),
       ]);
 
-      if (cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value)) {
-        const allCohorts = cohortRes.value;
-        const assigned = Array.isArray(privs.assignedSections) ? privs.assignedSections : [];
-        if (userRole === 'faculty' && assigned.length > 0) {
-          setCohorts(
-            allCohorts.filter((c) =>
-              assigned.some((sec) => {
-                const secBase = String(sec).split('•')[0].trim().toLowerCase();
-                return (c.name || '').toLowerCase().includes(secBase) || secBase.includes((c.name || '').toLowerCase());
-              })
-            )
-          );
-        } else {
-          setCohorts(allCohorts);
-        }
+      if (allocRes.status === 'fulfilled') {
+        const list = Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || [];
+        const map = new Map();
+        list.forEach((a) => {
+          if (a.sectionId && !map.has(a.sectionId)) {
+            map.set(a.sectionId, {
+              id: a.sectionId,
+              name: a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.section?.name || '',
+            });
+          }
+        });
+        setSections(Array.from(map.values()));
       }
-
-      if (studentRes.status === 'fulfilled' && Array.isArray(studentRes.value)) {
-        setStudents(studentRes.value);
+      if (studentRes.status === 'fulfilled') {
+        setStudents(Array.isArray(studentRes.value) ? studentRes.value : studentRes.value?.data || []);
+      } else {
+        setStudents([]);
+      }
+      if (rulesRes.status === 'fulfilled' && rulesRes.value) {
+        const r = rulesRes.value.data || rulesRes.value;
+        if (r?.attendanceThresholdPct) setThreshold(Number(r.attendanceThresholdPct));
       }
     } catch (err) {
       console.error('Failed to load class teacher monitor metrics:', err);
@@ -61,19 +69,35 @@ const OrgFacultyClassTeacherMonitor = () => {
 
   useEffect(() => {
     loadData();
-  }, [selectedCohort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSection]);
 
   const handleManualRefresh = () => {
     loadData();
   };
 
-  const handleSendAlert = (studentName) => {
-    setAlertSuccess(`Attendance warning notice dispatched to parent/guardian of ${studentName}.`);
-    setTimeout(() => setAlertSuccess(''), 4000);
+  const handleSendAlert = async (student) => {
+    setSendingId(student.id);
+    setAlertError('');
+    try {
+      const res = await facultyService.sendAttendanceWarning(student.id);
+      const r = res?.data || res;
+      setAlertSuccess(
+        `Attendance warning sent to ${student.name}${r?.parents ? ` and ${r.parents} parent account(s)` : ''}.`
+      );
+      setTimeout(() => setAlertSuccess(''), 4000);
+    } catch (err) {
+      setAlertError(err?.response?.data?.message || err?.message || 'Could not send the warning.');
+      setTimeout(() => setAlertError(''), 5000);
+    } finally {
+      setSendingId(null);
+    }
   };
 
+  const thresholdLabel = threshold ?? students[0]?.threshold_pct ?? '—';
+
   const defaultersList = useMemo(() => {
-    return students.filter((s) => s.isDefaulter || s.attendance_pct < 75.0);
+    return students.filter((s) => s.isDefaulter);
   }, [students]);
 
   const filteredDefaulters = useMemo(() => {
@@ -101,9 +125,10 @@ const OrgFacultyClassTeacherMonitor = () => {
   const studentsPagination = useTablePagination(filteredStudents, 10);
 
   const avgAttendance = useMemo(() => {
-    if (students.length === 0) return '0.0';
-    const sum = students.reduce((acc, s) => acc + (s.attendance_pct || 0), 0);
-    return (sum / students.length).toFixed(1);
+    const withData = students.filter((s) => s.attendance_pct !== null && s.attendance_pct !== undefined);
+    if (withData.length === 0) return '—';
+    const sum = withData.reduce((acc, s) => acc + Number(s.attendance_pct), 0);
+    return (sum / withData.length).toFixed(1);
   }, [students]);
 
   return (
@@ -177,6 +202,11 @@ const OrgFacultyClassTeacherMonitor = () => {
         </div>
       </div>
 
+      {alertError && (
+        <div style={{ background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontWeight: '600', fontSize: '13px' }}>
+          <i className="fa-solid fa-circle-exclamation me-2"></i> {alertError}
+        </div>
+      )}
       {alertSuccess && (
         <div
           style={{
@@ -232,7 +262,7 @@ const OrgFacultyClassTeacherMonitor = () => {
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Defaulters Flagged</div>
-            <div className="faculty-metric-value" style={{ color: '#EF4444' }}>{defaultersList.length} Below 75%</div>
+            <div className="faculty-metric-value" style={{ color: '#EF4444' }}>{defaultersList.length} Below {thresholdLabel}%</div>
             <div className="faculty-metric-sub" style={{ color: '#EF4444' }}>
               <i className="fa-solid fa-bell"></i>
               <span>Statutory Intervention</span>
@@ -262,13 +292,13 @@ const OrgFacultyClassTeacherMonitor = () => {
               Select In-charge Cohort Section
             </label>
             <select
-              value={selectedCohort}
-              onChange={(e) => setSelectedCohort(e.target.value)}
+              value={selectedSection}
+              onChange={(e) => setSelectedSection(e.target.value)}
               style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', outline: 'none' }}
             >
-              <option value="all">All Cohorts &amp; Sections</option>
-              {cohorts.map((c) => (
-                <option key={c.id} value={c.name}>
+              <option value="all">All my sections</option>
+              {sections.map((c) => (
+                <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
@@ -276,7 +306,7 @@ const OrgFacultyClassTeacherMonitor = () => {
           </div>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <span style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <i className="fa-solid fa-triangle-exclamation"></i> {defaultersList.length} Defaulters (&lt; 75% Attendance)
+              <i className="fa-solid fa-triangle-exclamation"></i> {defaultersList.length} Defaulters (&lt; {thresholdLabel}% Attendance)
             </span>
             <span style={{ background: '#e0e7ff', color: '#4338ca', border: '1px solid #c7d2fe', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <i className="fa-solid fa-graduation-cap"></i> {students.length} Total Students
@@ -293,7 +323,7 @@ const OrgFacultyClassTeacherMonitor = () => {
               <i className="fa-solid fa-triangle-exclamation me-2"></i> Attendance Defaulters Requiring Intervention
             </h3>
             <div style={{ fontSize: '12.5px', color: '#64748b' }}>
-              Students falling below statutory 75% attendance threshold. Automated alerts can be dispatched.
+              Students below the college attendance threshold of {thresholdLabel}%. Send an in-app warning to the student and their parents.
             </div>
           </div>
           <div style={{ position: 'relative', width: '240px' }}>
@@ -326,7 +356,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#166534', background: '#f0fdf4' }}>
                     <i className="fa-solid fa-circle-check" style={{ marginRight: '8px', fontSize: '16px' }}></i>
-                    Zero attendance defaulters! All cohort students are currently meeting the statutory 75% threshold.
+                    Zero attendance defaulters! All students with recorded attendance meet the {thresholdLabel}% threshold.
                   </td>
                 </tr>
               ) : (
@@ -345,11 +375,12 @@ const OrgFacultyClassTeacherMonitor = () => {
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <button
                         type="button"
-                        onClick={() => handleSendAlert(d.name)}
+                        onClick={() => handleSendAlert(d)}
+                        disabled={sendingId === d.id}
                         className="btn btn-outline"
                         style={{ border: '1px solid #fca5a5', color: '#dc2626', background: '#fff', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
                       >
-                        <i className="fa-solid fa-paper-plane me-1"></i> Send Parent Alert
+                        <i className="fa-solid fa-paper-plane me-1"></i> {sendingId === d.id ? 'Sending…' : 'Send Warning'}
                       </button>
                     </td>
                   </tr>
@@ -419,15 +450,15 @@ const OrgFacultyClassTeacherMonitor = () => {
                     <td style={{ padding: '12px 14px' }}>
                       <span
                         style={{
-                          background: st.attendance_pct >= 75 ? '#dcfce7' : '#fee2e2',
-                          color: st.attendance_pct >= 75 ? '#166534' : '#dc2626',
+                          background: st.attendance_pct === null ? '#f1f5f9' : st.isDefaulter ? '#fee2e2' : '#dcfce7',
+                          color: st.attendance_pct === null ? '#64748b' : st.isDefaulter ? '#dc2626' : '#166534',
                           padding: '3px 8px',
                           borderRadius: '6px',
                           fontWeight: '700',
                           fontSize: '12px',
                         }}
                       >
-                        {st.attendance_pct}%
+                        {st.attendance_pct === null ? 'No data' : `${st.attendance_pct}%`}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '12.5px', color: '#64748b' }}>

@@ -19,10 +19,10 @@ const OrgFacultyProfiles = () => {
     name: '',
     email: '',
     phone: '',
-    designation: 'Assistant Professor',
-    department: 'Computer Science & Engineering',
+    designation: '',
+    department: '',
     qualification: '',
-    experienceYears: 3,
+    experienceYears: '',
     status: 'Active',
   });
 
@@ -60,14 +60,14 @@ const OrgFacultyProfiles = () => {
   const handleOpenAdd = () => {
     setEditingProfile(null);
     setFormData({
-      code: `EMP-${Math.floor(100 + Math.random() * 900)}`,
+      code: '',
       name: '',
       email: '',
       phone: '',
-      designation: 'Assistant Professor',
-      department: 'Computer Science & Engineering',
-      qualification: 'M.Tech CSE',
-      experienceYears: 3,
+      designation: '',
+      department: '',
+      qualification: '',
+      experienceYears: '',
       status: 'Active',
     });
     setIsModalOpen(true);
@@ -80,8 +80,8 @@ const OrgFacultyProfiles = () => {
       name: p.name || '',
       email: p.email || '',
       phone: p.phone || '',
-      designation: p.designation || 'Assistant Professor',
-      department: p.department || 'Computer Science & Engineering',
+      designation: p.designation || '',
+      department: p.department || '',
       qualification: p.qualification || '',
       experienceYears: p.experienceYears || 0,
       status: p.status || 'Active',
@@ -91,8 +91,8 @@ const OrgFacultyProfiles = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim()) {
-      showToast('Name and email are required.');
+    if (!formData.code.trim() || !formData.name.trim() || !formData.email.trim()) {
+      showToast('Employee code, name and email are required.');
       return;
     }
 
@@ -268,9 +268,9 @@ const OrgFacultyProfiles = () => {
               style={{ height: '36px', borderRadius: '6px', fontSize: '13px' }}
             >
               <option value="All">All Departments</option>
-              <option value="Computer Science">Computer Science &amp; Engineering</option>
-              <option value="Artificial Intelligence">Artificial Intelligence</option>
-              <option value="Electronics">Electronics &amp; Communication</option>
+              {Array.from(new Set(profiles.map((p) => p.department).filter(Boolean))).sort().map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
             </select>
           </div>
           <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>

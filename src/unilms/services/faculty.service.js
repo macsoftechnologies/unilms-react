@@ -79,8 +79,22 @@ export const facultyService = {
   },
 
   // 5. Class Monitor & Defaulters
-  getCohortDefaulters: async (cohortName, scope) => {
-    return apiClient.get('/faculty/monitor/defaulters', { params: { cohortName, scope } });
+  getCohortDefaulters: async (cohortName, scope, sectionId) => {
+    return apiClient.get('/faculty/monitor/defaulters', { params: { cohortName, scope, sectionId } });
+  },
+
+  sendAttendanceWarning: async (studentId) => {
+    return apiClient.post('/faculty/monitor/attendance-warning', { studentId });
+  },
+
+  // Class teacher: every subject in a section, its faculty and syllabus progress
+  getSectionCurriculum: async (sectionId) => {
+    return apiClient.get('/faculty/class-teacher/curriculum', { params: { sectionId } });
+  },
+
+  // College academic rules (attendance threshold, default marks / weightage)
+  getAcademicRules: async () => {
+    return apiClient.get('/faculty/academic-rules');
   },
 
   // 6. Faculty Timetable
@@ -97,8 +111,8 @@ export const facultyService = {
     return apiClient.post('/faculty/leaves', data);
   },
 
-  updateLeaveStatus: async (id, status, approvedBy) => {
-    return apiClient.patch(`/faculty/leaves/${id}/status`, { status, approvedBy });
+  updateLeaveStatus: async (id, status) => {
+    return apiClient.patch(`/faculty/leaves/${id}/status`, { status });
   },
 
   deleteLeave: async (id) => {

@@ -148,25 +148,25 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
           title: m.title,
           description: m.description || '',
           subject_id: m.subjectId || sub.id,
-          subject_code: sub.code || 'CS101',
-          subject_name: sub.name || 'Course Subject',
+          subject_code: sub.code || '',
+          subject_name: sub.name || '',
           department_id: dept.id || '',
-          department_name: dept.name || 'Computer Science & Engineering',
+          department_name: dept.name || '',
           program_id: prog.id || '',
-          program_name: prog.name || 'B.Tech CSE',
+          program_name: prog.name || '',
           cohort_id: m.cohortId || coh.id || '',
           section_id: m.sectionId || '',
           section_name: m.section?.name || '',
-          cohort_name: m.section?.name ? `${coh.name || ''} • ${m.section.name}` : (coh.name || 'General Degree Batch'),
+          cohort_name: m.section?.name ? `${coh.name || ''} • ${m.section.name}` : (coh.name || 'All sections'),
           type: m.type === 'file' ? 'PDF Document' : (m.type === 'youtube' ? 'YouTube Video' : 'External Link'),
           raw_type: m.type || 'file',
           file_id: m.fileId || m.file?.id || '',
           file_name: m.file?.originalName || m.fileName || '',
           url: m.fileUrl || '',
-          uploaded_by: m.uploadedBy || 'Course Faculty User',
+          uploaded_by: m.createdBy ? `${m.createdBy.firstName} ${m.createdBy.lastName || ''}`.trim() : (m.uploadedBy || ''),
           is_active: m.status === 'active',
           status: m.status === 'active' ? 'Visible' : 'Hidden',
-          created_at: m.createdAt ? new Date(m.createdAt).toLocaleDateString() : '2026-09-15'
+          created_at: m.createdAt ? new Date(m.createdAt).toLocaleDateString() : ''
         };
       });
 
@@ -283,14 +283,12 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
       return;
     }
 
-    const sub = subjects.find(s => s.id === formData.subject_id || s.code === formData.subject_id) || subjects[0] || {
-      id: 'sub-gen',
-      code: 'CS101',
-      name: 'Operating Systems'
-    };
-    const coh = cohorts.find(c => c.id === formData.cohort_id) || cohorts[0] || { id: 'coh-gen', name: 'Batch 2026' };
-    const dept = departments.find(d => d.id === formData.dept_id) || departments[0] || { id: 'dept-gen', name: 'Computer Science' };
-    const prog = programs.find(p => p.id === formData.program_id) || programs[0] || { id: 'prog-gen', name: 'B.Tech CSE' };
+    const sub = subjects.find(s => s.id === formData.subject_id);
+    if (!sub) {
+      setErrorMsg('Please select one of your subjects.');
+      return;
+    }
+    const coh = cohorts.find(c => c.id === formData.cohort_id) || { id: '', name: 'All sections' };
 
     const typeLabel = formData.type === 'file'
       ? 'PDF Document'

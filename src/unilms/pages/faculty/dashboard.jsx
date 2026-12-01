@@ -17,6 +17,7 @@ const OrgFacultyDashboard = () => {
   const [deptFacultyWorkload, setDeptFacultyWorkload] = useState([]);
   const [facultyAllocations, setFacultyAllocations] = useState([]);
   const [todaySchedule, setTodaySchedule] = useState([]);
+  const [attendanceThreshold, setAttendanceThreshold] = useState(75);
   const [stats, setStats] = useState({
     totalAllocations: 0,
     totalSessions: 0,
@@ -29,28 +30,23 @@ const OrgFacultyDashboard = () => {
   const loadDashboardData = async () => {
     setLoading(true);
     try {
-      const storedPrivs = (() => {
-        try {
-          const cached = localStorage.getItem('unilms_privileges');
-          return cached ? JSON.parse(cached) : null;
-        } catch {
-          return null;
-        }
-      })();
       const isHodView = activePersona === 'hod';
       const todayDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-      const [defaulterRes, allocRes, statsRes, ttRes] = await Promise.allSettled([
-        facultyService.getCohortDefaulters('all', activePersona === 'class_teacher' ? 'class_teacher' : undefined),
-        facultyService.getAllocations(
-          isHodView
-            ? { scope: 'hod' }
-            : storedPrivs?.staffId
-              ? { staffId: storedPrivs.staffId }
-              : undefined
-        ),
+      const personaScope = isHodView ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty';
+      const [defaulterRes, allocRes, statsRes, ttRes, rulesRes] = await Promise.allSettled([
+        facultyService.getCohortDefaulters('all', personaScope === 'faculty' ? undefined : personaScope),
+        facultyService.getAllocations({ scope: personaScope }),
         facultyService.getStats(isHodView ? { scope: 'hod' } : undefined),
-        facultyService.getTimetable({ day: todayDay, scope: isHodView ? 'department' : undefined }),
+        facultyService.getTimetable({
+          day: todayDay,
+          scope: isHodView ? 'department' : activePersona === 'class_teacher' ? 'class_teacher' : undefined,
+        }),
+        facultyService.getAcademicRules(),
       ]);
+      if (rulesRes.status === 'fulfilled' && rulesRes.value) {
+        const r = rulesRes.value.data || rulesRes.value;
+        if (r?.attendanceThresholdPct) setAttendanceThreshold(Number(r.attendanceThresholdPct));
+      }
 
       if (statsRes.status === 'fulfilled' && statsRes.value) {
         const s = statsRes.value.data || statsRes.value;
@@ -74,7 +70,7 @@ const OrgFacultyDashboard = () => {
 
       if (defaulterRes.status === 'fulfilled' && Array.isArray(defaulterRes.value)) {
         const defaulters = defaulterRes.value
-          .filter((s) => s.isDefaulter || s.attendance_pct < 75)
+          .filter((s) => s.isDefaulter)
           .map((s) => ({
             id: s.id,
             roll: s.roll_number,
@@ -88,10 +84,16 @@ const OrgFacultyDashboard = () => {
         setDeptFacultyWorkload(
           allocRes.value.map((a) => ({
             id: a.id,
-            name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Faculty',
-            course: `${a.subject?.code || 'SUB'} - ${a.subject?.name || 'Course'}`,
-            batch: a.cohortName || 'General Cohort',
-            covered: a.subject?.sessions ? `${a.subject.sessions} sessions` : 'Active',
+            name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Not assigned',
+            course: `${a.subject?.code || ''} - ${a.subject?.name || ''}`,
+            batch:
+              a.cohort?.name && a.section?.name
+                ? `${a.cohort.name} • ${a.section.name}`
+                : a.section?.name || a.cohortName || '',
+            covered:
+              a.syllabusProgressPct !== null && a.syllabusProgressPct !== undefined
+                ? `${a.syllabusProgressPct}% syllabus · ${a.sessionsTaken || 0} sessions`
+                : `${a.sessionsTaken || 0} sessions · no lesson plan`,
             color: '#059669',
           }))
         );
@@ -133,7 +135,7 @@ const OrgFacultyDashboard = () => {
     totalItems: totalWorkload
   } = useTablePagination(deptFacultyWorkload, 5);
 
-  const facultyName = localStorage.getItem('org_user_name') || 'Faculty Member';
+  const facultyName = localStorage.getItem('org_user_name') || '';
   const facultyEmail = localStorage.getItem('org_user_email') || '';
 
   // Dynamic Verified Faculty Privileges (Class Teacher, HOD)
@@ -146,9 +148,9 @@ const OrgFacultyDashboard = () => {
       isFaculty: true,
       isClassTeacher: false,
       isHOD: false,
-      designation: 'Faculty Member',
-      department: 'Computer Science & Engineering',
-      employeeCode: 'FAC001',
+      designation: '',
+      department: '',
+      employeeCode: '',
       name: facultyName,
       assignedSections: []
     };
@@ -205,70 +207,50 @@ const OrgFacultyDashboard = () => {
   // Leave approval states for Class Teacher persona
   const [leaveRequests, setLeaveRequests] = useState([]);
 
-  useEffect(() => {
-    let isMounted = true;
-    try {
-      const stored = localStorage.getItem('unilms_student_leaves');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          if (isMounted) {
-            setLeaveRequests(
-              parsed.map((l) => ({
-                id: l.id,
-                name: l.student_name || l.name,
-                roll: l.roll_no || l.roll || '2026-CSE-001',
-                type: l.leave_type || l.type || 'Medical Leave',
-                dates: `${l.start_date || ''} - ${l.end_date || ''}`,
-                reason: l.reason || 'Medical / Personal absence',
-                status: (l.status || 'pending').toLowerCase(),
-              }))
-            );
-          }
-          return;
-        }
-      }
-    } catch {}
-
-    // Initial default cohort leave requests
-    if (isMounted) {
-      setLeaveRequests([
-        {
-          id: 'st-leave-1',
-          name: 'Aarav Sharma',
-          roll: '2026-CSE-001',
-          type: 'Medical Leave (ML)',
-          dates: '2026-11-28 - 2026-11-30',
-          reason: 'Severe viral fever with doctor recommendation for rest.',
-          status: 'pending',
-        },
-        {
-          id: 'st-leave-2',
-          name: 'Sneha Patel',
-          roll: '2026-CSE-014',
-          type: 'On-Duty (OD) - Hackathon',
-          dates: '2026-12-02 - 2026-12-04',
-          reason: 'Selected for National Smart India Hackathon grand finale at IIT Bombay.',
-          status: 'pending',
-        },
-      ]);
+  // Student leave requests for the class teacher's own section(s) — from the server.
+  const loadStudentLeaves = async () => {
+    if (activePersona !== 'class_teacher') {
+      setLeaveRequests([]);
+      return;
     }
-    return () => { isMounted = false; };
+    try {
+      const res = await facultyService.getStudentLeaves({ status: 'Pending' });
+      const list = Array.isArray(res) ? res : res?.data || [];
+      setLeaveRequests(
+        list.map((l) => ({
+          id: l.id,
+          name: l.student ? `${l.student.firstName || ''} ${l.student.lastName || ''}`.trim() : '',
+          roll: l.student?.rollNumber || '',
+          type: l.sessions || l.leaveType || '',
+          dates: `${String(l.fromDate || '').slice(0, 10)} - ${String(l.toDate || '').slice(0, 10)}`,
+          reason: l.reason || '',
+          status: String(l.status || 'pending').toLowerCase(),
+        }))
+      );
+    } catch (err) {
+      console.warn('Failed to load student leave requests:', err);
+      setLeaveRequests([]);
+    }
+  };
+
+  useEffect(() => {
+    loadStudentLeaves();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePersona]);
 
-  const handleLeaveAction = (id, newStatus) => {
-    setLeaveRequests((prev) => {
-      const updated = prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
-      try {
-        const stored = localStorage.getItem('unilms_student_leaves');
-        if (stored) {
-          const list = JSON.parse(stored);
-          const mapped = list.map((l) => (l.id === id ? { ...l, status: newStatus === 'approved' ? 'Approved' : 'Rejected' } : l));
-          localStorage.setItem('unilms_student_leaves', JSON.stringify(mapped));
-        }
-      } catch {}
-      return updated;
-    });
+  const handleLeaveAction = async (id, newStatus) => {
+    const decision = newStatus === 'approved' ? 'Approved' : 'Rejected';
+    let rejectReason;
+    if (decision === 'Rejected') {
+      rejectReason = window.prompt('Enter rejection reason:');
+      if (!rejectReason || !rejectReason.trim()) return;
+    }
+    try {
+      await facultyService.decideStudentLeave(id, { decision, rejectReason: rejectReason?.trim() });
+      await loadStudentLeaves();
+    } catch (err) {
+      window.alert(err?.response?.data?.message || err?.message || 'Failed to update the leave request.');
+    }
   };
 
   return (
@@ -580,7 +562,7 @@ const OrgFacultyDashboard = () => {
           <div className="persona-banner-details" style={{ fontSize: '12px', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span><i className="fa-solid fa-graduation-cap me-1"></i> {privileges.designation || 'Faculty Member'}</span>
             <span>&bull;</span>
-            <span><i className="fa-solid fa-building me-1"></i> {privileges.department || 'Computer Science & Engineering'}</span>
+            <span><i className="fa-solid fa-building me-1"></i> {privileges.department || 'Department not set'}</span>
             <span>&bull;</span>
             <span><i className="fa-solid fa-hashtag me-1"></i> ID: {privileges.employeeCode || 'FAC001'}</span>
           </div>
@@ -897,7 +879,7 @@ const OrgFacultyDashboard = () => {
                   {defaulterStudents.length} Students
                 </div>
                 <div className="faculty-metric-sub" style={{ color: defaulterStudents.length > 0 ? '#EF4444' : '#10B981' }}>
-                  <span>{defaulterStudents.length > 0 ? 'Below 75% Exam Eligibility' : 'No Attendance Defaulters'}</span>
+                  <span>{defaulterStudents.length > 0 ? `Below ${attendanceThreshold}% Exam Eligibility` : 'No Attendance Defaulters'}</span>
                 </div>
               </div>
             </div>
@@ -926,7 +908,7 @@ const OrgFacultyDashboard = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
                   <div>
                     <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <i className="fa-solid fa-triangle-exclamation"></i> Cumulative Attendance Defaulters (&lt; 75%)
+                      <i className="fa-solid fa-triangle-exclamation"></i> Cumulative Attendance Defaulters (&lt; {attendanceThreshold}%)
                     </h2>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Aggregate attendance across all 5 semester subjects</div>
                   </div>
@@ -1017,7 +999,7 @@ const OrgFacultyDashboard = () => {
                           </div>
                         ) : (
                           <div style={{ marginTop: '8px', fontSize: '12px', fontWeight: '700', color: req.status === 'approved' ? '#15803d' : '#b91c1c' }}>
-                            Status: {req.status === 'approved' ? '✓ Approved' : '✗ Declined'}
+                            Status: {req.status === 'approved' ? '✓ Approved' : '✗ Rejected'}
                           </div>
                         )}
                       </div>

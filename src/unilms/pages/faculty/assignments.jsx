@@ -21,6 +21,9 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [subjects, setSubjects] = useState([]);
   const [students, setStudents] = useState([]);
   const [allocations, setAllocations] = useState([]);
+  // The user's own subject + section allocations: the only places they can publish an assignment.
+  const [myAllocations, setMyAllocations] = useState([]);
+  const [rules, setRules] = useState(null);
   const [submissionRows, setSubmissionRows] = useState([]);
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,44 +49,30 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   // Studio Creation Form State
   const [selectedModality, setSelectedModality] = useState('file_upload');
   const [formData, setFormData] = useState({
+    allocation_id: '',
     dept_id: '',
     program_id: '',
     cohort_id: '',
     subject_id: '',
     title: '',
-    co_link: 'CO1 & CO2',
+    co_link: '',
     description: '',
-    max_marks: 50,
-    weightage: 20,
-    due_date: '2026-10-25T23:59',
-    time_limit_mins: 45,
+    max_marks: '',
+    weightage: '',
+    due_date: '',
+    time_limit_mins: '',
     max_attempts: '1',
     shuffle_questions: false,
-    allow_late: true,
+    allow_late: false,
     is_published: true,
-    allowed_extensions: '.pdf, .zip, .docx, .py',
-    max_file_size_mb: 25,
+    allowed_extensions: '.pdf, .zip, .docx',
+    max_file_size_mb: '',
     video_source_type: 'youtube',
     video_url: '',
-    min_word_count: 300,
-    max_word_count: 1500,
+    min_word_count: '',
+    max_word_count: '',
   });
 
-  const [questions, setQuestions] = useState([
-    {
-      id: 1,
-      question_text: 'What is the primary benefit of multi-stage Docker builds?',
-      points: 2.0,
-      timestamp_seconds: 30,
-      correct_option: 0,
-      options: [
-        'Drastically reduces final image size by discarding build tools',
-        'Accelerates kernel context switching',
-        'Enables automatic Kubernetes horizontal pod scaling',
-        'Eliminates need for container registries'
-      ]
-    }
-  ]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -103,15 +92,20 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         }
       })();
 
-      const [deptRes, progRes, cohortRes, subRes, stuRes, asgRes, allocRes] = await Promise.allSettled([
+      const [deptRes, progRes, cohortRes, subRes, stuRes, asgRes, allocRes, myAllocRes, rulesRes] = await Promise.allSettled([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
         academicsService.getSubjects(),
         studentsService.getStudents(),
-        academicsService.getAssessments(),
-        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
+        academicsService.getAssessments({ kind: 'ASSIGNMENT' }),
+        facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty' }),
+        facultyService.getAllocations({ scope: 'faculty' }),
+        facultyService.getAcademicRules(),
       ]);
+      const mine = myAllocRes.status === 'fulfilled' ? (Array.isArray(myAllocRes.value) ? myAllocRes.value : myAllocRes.value?.data || []) : [];
+      setMyAllocations(mine.filter((a) => a.sectionId));
+      if (rulesRes.status === 'fulfilled' && rulesRes.value) setRules(rulesRes.value.data || rulesRes.value);
 
       let dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
       let pList = progRes.status === 'fulfilled' && Array.isArray(progRes.value) ? progRes.value : [];
@@ -178,7 +172,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         const prog = pList.find(p => p.id === coh.programId) || {};
         const dept = dList.find(d => d.id === prog.departmentId || d.id === sub.departmentId) || {};
 
-        const dDate = a.assessmentDate ? new Date(a.assessmentDate) : new Date();
+        const dDate = (a.dueAt || a.assessmentDate) ? new Date(a.dueAt || a.assessmentDate) : new Date();
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const dueDisplay = `${months[dDate.getMonth()]} ${String(dDate.getDate()).padStart(2, '0')}, ${dDate.getFullYear()}`;
         let hours = dDate.getHours();
@@ -188,28 +182,28 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
 
         return {
           id: a.id,
-          title: a.name || 'Course Assignment',
-          description: a.description || 'Continuous Internal Assessment task',
+          title: a.name || '',
+          description: a.description || '',
           subject_id: a.subjectId || sub.id,
-          subject_code: sub.code || 'CS101',
-          subject_name: sub.name || 'Operating Systems',
+          subject_code: sub.code || '',
+          subject_name: sub.name || '',
           department_id: dept.id || '',
-          department_name: dept.name || 'Computer Science & Engineering',
+          department_name: dept.name || '',
           program_id: prog.id || '',
-          program_name: prog.name || 'B.Tech CSE',
+          program_name: prog.name || '',
           cohort_id: coh.id || '',
-          cohort_name: a.cohortName || coh.name || 'Batch 2026',
-          mode: a.examType || 'Lab / File Upload',
+          cohort_name: a.cohortName || coh.name || '',
+          mode: a.examType || '',
           type: a.examType === 'CBT Quiz' ? 'cbt_quiz' : 'file_upload',
-          max_marks: Number(a.maxMarks) || 50,
-          weightage: Number(a.weightage) || 20,
-          due_date: a.assessmentDate ? new Date(a.assessmentDate).toISOString() : new Date().toISOString(),
+          max_marks: Number(a.maxMarks),
+          weightage: Number(a.weightage),
+          due_date: (a.dueAt || a.assessmentDate) ? new Date(a.dueAt || a.assessmentDate).toISOString() : '',
           due_display: dueDisplay,
           due_time_display: dueTimeDisplay,
           submission_count: a._count?.marks || 0,
           status: a.status === 'ACTIVE' ? 'Published & Live' : 'Draft',
           is_published: a.status === 'ACTIVE',
-          co_link: 'CO1 & CO2',
+          co_link: '',
         };
       });
 
@@ -284,28 +278,40 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const handleOpenCreate = () => {
     setEditingAssessment(null);
     setSelectedModality('file_upload');
+    // Defaults come from the college's academic rules; nothing is pre-filled from sample data.
+    const ar = rules?.assignment || {};
     setFormData({
-      dept_id: departments[0]?.id || '',
-      program_id: programs[0]?.id || '',
-      cohort_id: cohorts[0]?.id || '',
-      subject_id: subjects[0]?.id || '',
+      ...{
+      allocation_id: '',
+      dept_id: '',
+      program_id: '',
+      cohort_id: '',
+      subject_id: '',
       title: '',
-      co_link: 'CO1 & CO2',
+      co_link: '',
       description: '',
-      max_marks: 50,
-      weightage: 20,
-      due_date: '2026-10-25T23:59',
-      time_limit_mins: 45,
+      max_marks: '',
+      weightage: '',
+      due_date: '',
+      time_limit_mins: '',
       max_attempts: '1',
       shuffle_questions: false,
-      allow_late: true,
+      allow_late: false,
       is_published: true,
-      allowed_extensions: '.pdf, .zip, .docx, .py',
-      max_file_size_mb: 25,
+      allowed_extensions: '.pdf, .zip, .docx',
+      max_file_size_mb: '',
       video_source_type: 'youtube',
       video_url: '',
-      min_word_count: 300,
-      max_word_count: 1500,
+      min_word_count: '',
+      max_word_count: '',
+    },
+      allocation_id: myAllocations[0]?.id || '',
+      max_marks: ar.maxMarks ?? '',
+      weightage: ar.weightage ?? '',
+      time_limit_mins: ar.timeLimitMins || '',
+      max_file_size_mb: ar.maxFileSizeMb ?? '',
+      min_word_count: ar.minWordCount || '',
+      max_word_count: ar.maxWordCount || '',
     });
     setViewMode('create');
   };
@@ -314,27 +320,42 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     setEditingAssessment(a);
     setSelectedModality(a.type || 'file_upload');
     setFormData({
-      dept_id: a.department_id || departments[0]?.id || '',
-      program_id: a.program_id || programs[0]?.id || '',
-      cohort_id: a.cohort_id || cohorts[0]?.id || '',
-      subject_id: a.subject_id || a.subject_code || subjects[0]?.id || '',
-      title: a.title,
-      co_link: a.co_link || 'CO1 & CO2',
-      description: a.description || '',
-      max_marks: a.max_marks || 50,
-      weightage: a.weightage || 20,
-      due_date: a.due_date || '2026-10-25T23:59',
-      time_limit_mins: a.time_limit_mins || 45,
+      ...{
+      allocation_id: '',
+      dept_id: '',
+      program_id: '',
+      cohort_id: '',
+      subject_id: '',
+      title: '',
+      co_link: '',
+      description: '',
+      max_marks: '',
+      weightage: '',
+      due_date: '',
+      time_limit_mins: '',
       max_attempts: '1',
       shuffle_questions: false,
-      allow_late: true,
-      is_published: a.is_published !== undefined ? a.is_published : true,
-      allowed_extensions: '.pdf, .zip, .docx, .py',
-      max_file_size_mb: 25,
+      allow_late: false,
+      is_published: true,
+      allowed_extensions: '.pdf, .zip, .docx',
+      max_file_size_mb: '',
       video_source_type: 'youtube',
       video_url: '',
-      min_word_count: 300,
-      max_word_count: 1500,
+      min_word_count: '',
+      max_word_count: '',
+    },
+      allocation_id: '',
+      dept_id: a.department_id || '',
+      program_id: a.program_id || '',
+      cohort_id: a.cohort_id || '',
+      subject_id: a.subject_id || '',
+      title: a.title,
+      co_link: a.co_link || '',
+      description: a.description || '',
+      max_marks: a.max_marks ?? '',
+      weightage: a.weightage ?? '',
+      due_date: a.due_date ? String(a.due_date).slice(0, 16) : '',
+      is_published: a.is_published !== undefined ? a.is_published : true,
     });
     setViewMode('create');
   };
@@ -346,14 +367,19 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       return;
     }
 
-    const sub = subjects.find(s => s.id === formData.subject_id || s.code === formData.subject_id) || subjects[0] || {
-      id: 'sub-os',
-      code: 'CS101',
-      name: 'Operating Systems'
-    };
-    const coh = cohorts.find(c => c.id === formData.cohort_id) || cohorts[0] || { id: 'coh-gen', name: 'Batch 2026' };
-    const dept = departments.find(d => d.id === formData.dept_id) || departments[0] || { id: 'dept-gen', name: 'Computer Science' };
-    const prog = programs.find(p => p.id === formData.program_id) || programs[0] || { id: 'prog-gen', name: 'B.Tech CSE' };
+    const chosenAlloc = editingAssessment ? null : myAllocations.find((al) => al.id === formData.allocation_id);
+    if (!editingAssessment && !chosenAlloc) {
+      alert('Select one of your allocated subjects and sections.');
+      return;
+    }
+    if (formData.max_marks === '' || Number(formData.max_marks) <= 0) {
+      alert('Enter maximum marks.');
+      return;
+    }
+    const sub = chosenAlloc?.subject || subjects.find((s) => s.id === formData.subject_id) || { code: editingAssessment?.subject_code || '', name: editingAssessment?.subject_name || '' };
+    const coh = chosenAlloc
+      ? { id: chosenAlloc.cohortId, name: chosenAlloc.cohort?.name && chosenAlloc.section?.name ? `${chosenAlloc.cohort.name} • ${chosenAlloc.section.name}` : chosenAlloc.section?.name || chosenAlloc.cohortName || '' }
+      : { id: editingAssessment?.cohort_id || '', name: editingAssessment?.cohort_name || '' };
 
     const modeLabels = {
       file_upload: 'Lab / File Upload',
@@ -390,8 +416,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           name: formData.title.trim(),
           cohortName: coh.name,
           examType: modeLabels[selectedModality] || 'Lab / File Upload',
-          maxMarks: parseFloat(formData.max_marks) || 50,
-          weightage: parseFloat(formData.weightage) || 20,
+          maxMarks: parseFloat(formData.max_marks),
+          weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueDate: formData.due_date,
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
@@ -403,9 +429,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       await loadAllData();
     } else {
       try {
-        const matchedAlloc = allocations.find(
-          (al) => al.subjectId === sub.id && (!coh.id || al.cohortId === coh.id),
-        ) || allocations.find((al) => al.subjectId === sub.id);
+        const matchedAlloc = chosenAlloc;
         await academicsService.createAssessment({
           allocationId: matchedAlloc?.id,
           subjectId: sub.id,
@@ -417,8 +441,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           cohortName: matchedAlloc?.cohortName || coh.name,
           examType: modeLabels[selectedModality] || 'Assignment',
           submissionType: selectedModality === 'essay' ? 'TEXT' : selectedModality === 'file_upload' ? 'FILE' : 'BOTH',
-          maxMarks: parseFloat(formData.max_marks) || 50,
-          weightage: parseFloat(formData.weightage) || 20,
+          maxMarks: parseFloat(formData.max_marks),
+          weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date,
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
@@ -892,7 +916,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                             Max Marks: <strong>{a.max_marks}</strong> &bull; Weightage: <strong>{a.weightage}%</strong>
                           </div>
                           <div style={{ fontSize: '11px', color: '#7C3AED', fontWeight: '600', marginTop: '4px' }}>
-                            <i className="fa-solid fa-bullseye me-1"></i> {a.co_link || 'CO1 & CO2 Linked'}
+                            <i className="fa-solid fa-bullseye me-1"></i> {a.co_link || 'No CO linked'}
                           </div>
                         </td>
 
@@ -1071,82 +1095,32 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                   </div>
                 </div>
 
-                {/* Cascading Department & Program */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                      1. Academic Department
-                    </label>
+                {/* Where it is published: one of the user's own subject + section allocations */}
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    Subject &amp; Section *
+                  </label>
+                  {editingAssessment ? (
+                    <div className="form-control" style={{ height: '42px', display: 'flex', alignItems: 'center', fontSize: '13px', background: '#f8fafc' }}>
+                      {editingAssessment.subject_code} - {editingAssessment.subject_name} ({editingAssessment.cohort_name})
+                    </div>
+                  ) : (
                     <select
-                      value={formData.dept_id}
-                      onChange={(e) => setFormData({ ...formData, dept_id: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
-                    >
-                      <option value="">-- Select Department --</option>
-                      {departments.map(d => (
-                        <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                      2. Degree Program
-                    </label>
-                    <select
-                      value={formData.program_id}
-                      onChange={(e) => setFormData({ ...formData, program_id: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
-                    >
-                      <option value="">-- Select Program --</option>
-                      {programs
-                        .filter(p => !formData.dept_id || p.departmentId === formData.dept_id || p.department?.id === formData.dept_id)
-                        .map(p => (
-                          <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
-                        ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Cascading Cohort & Subject */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                      3. Target Cohort / Batch
-                    </label>
-                    <select
-                      value={formData.cohort_id}
-                      onChange={(e) => setFormData({ ...formData, cohort_id: e.target.value })}
+                      value={formData.allocation_id}
+                      onChange={(e) => setFormData({ ...formData, allocation_id: e.target.value })}
                       className="form-control"
                       style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
                       required
                     >
-                      <option value="">-- Select Cohort --</option>
-                      {cohorts.map(c => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
+                      <option value="">{myAllocations.length ? '-- Select subject & section --' : 'No subject allocated to you'}</option>
+                      {myAllocations.map((al) => (
+                        <option key={al.id} value={al.id}>
+                          {al.subject?.code} - {al.subject?.name}
+                          {al.cohort?.name || al.section?.name ? ` (${[al.cohort?.name, al.section?.name].filter(Boolean).join(' • ')})` : ''}
+                        </option>
                       ))}
                     </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                      4. Curriculum Subject
-                    </label>
-                    <select
-                      value={formData.subject_id}
-                      onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
-                      required
-                    >
-                      <option value="">-- Select Subject --</option>
-                      {subjects.map(s => (
-                        <option key={s.id} value={s.id}>{s.code} - {s.name}</option>
-                      ))}
-                    </select>
-                  </div>
+                  )}
                 </div>
 
                 {/* Title & Description */}

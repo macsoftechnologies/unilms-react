@@ -16,17 +16,6 @@ const parseTimeToMinutes = (t) => {
   return hours * 60 + minutes;
 };
 
-const STANDARD_PERIODS = [
-  { id: 'p-1', periodNumber: 1, name: 'Period 1', startTime: '09:00 AM', endTime: '09:50 AM', isBreak: false },
-  { id: 'p-2', periodNumber: 2, name: 'Period 2', startTime: '09:50 AM', endTime: '10:40 AM', isBreak: false },
-  { id: 'p-tea', periodNumber: null, name: 'Tea Interval', startTime: '10:40 AM', endTime: '10:55 AM', isBreak: true },
-  { id: 'p-3', periodNumber: 3, name: 'Period 3', startTime: '10:55 AM', endTime: '11:45 AM', isBreak: false },
-  { id: 'p-4', periodNumber: 4, name: 'Period 4', startTime: '11:45 AM', endTime: '12:35 PM', isBreak: false },
-  { id: 'p-lunch', periodNumber: null, name: 'Lunch Break', startTime: '12:35 PM', endTime: '01:25 PM', isBreak: true },
-  { id: 'p-5', periodNumber: 5, name: 'Period 5', startTime: '01:25 PM', endTime: '02:15 PM', isBreak: false },
-  { id: 'p-6', periodNumber: 6, name: 'Period 6', startTime: '02:15 PM', endTime: '03:05 PM', isBreak: false },
-  { id: 'p-7', periodNumber: 7, name: 'Period 7', startTime: '03:05 PM', endTime: '03:55 PM', isBreak: false },
-];
 
 const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -36,7 +25,8 @@ const FacultyTimetable = () => {
   const [viewMode, setViewMode] = useState(() => (localStorage.getItem('faculty_persona') === 'hod' ? 'grid' : 'list'));
   const [selectedCohort, setSelectedCohort] = useState('All');
   const [scheduleSlots, setScheduleSlots] = useState([]);
-  const [periods, setPeriods] = useState(STANDARD_PERIODS);
+  // Periods come only from the college's timetable setup (Academics → Timetable periods).
+  const [periods, setPeriods] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dayFilter, setDayFilter] = useState('All');
   const [toastMsg, setToastMsg] = useState(null);
@@ -53,20 +43,6 @@ const FacultyTimetable = () => {
     return () => window.removeEventListener('faculty_persona_changed', onPersonaChange);
   }, []);
 
-  const [templates, setTemplates] = useState([
-    {
-      id: 1,
-      name: 'Standard B.Tech Engineering Timetable',
-      description: '6 Periods per day (60 min each) with morning interval and 1-hour lunch break.',
-    },
-    {
-      id: 2,
-      name: 'Laboratory & Practical Schedule',
-      description: 'Morning theory lecture blocks followed by 2-hour hands-on software/hardware labs.',
-    },
-  ]);
-  const [newTemplateName, setNewTemplateName] = useState('');
-  const [newTemplateDesc, setNewTemplateDesc] = useState('');
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -77,7 +53,9 @@ const FacultyTimetable = () => {
     if (!isPolling) setLoading(true);
     try {
       const [res, periodsRes] = await Promise.allSettled([
-        facultyService.getTimetable(activePersona === 'hod' ? { scope: 'department' } : undefined),
+        facultyService.getTimetable(
+          activePersona === 'hod' ? { scope: 'department' } : activePersona === 'class_teacher' ? { scope: 'class_teacher' } : undefined,
+        ),
         academicsService.getTimetablePeriods(),
       ]);
 
@@ -88,7 +66,7 @@ const FacultyTimetable = () => {
 
       if (periodsRes.status === 'fulfilled') {
         const rawP = Array.isArray(periodsRes.value) ? periodsRes.value : (periodsRes.value?.data || []);
-        if (rawP.length > 0) {
+        {
           const sorted = [...rawP].sort((a, b) => {
             const timeA = parseTimeToMinutes(a.startTime || a.start_time);
             const timeB = parseTimeToMinutes(b.startTime || b.start_time);
@@ -125,21 +103,6 @@ const FacultyTimetable = () => {
     return () => clearInterval(timer);
   }, [loadTimetable]);
 
-  const handleCreateTemplate = (e) => {
-    e.preventDefault();
-    if (!newTemplateName.trim()) return;
-
-    const newT = {
-      id: Date.now(),
-      name: newTemplateName.trim(),
-      description: newTemplateDesc.trim() || 'Custom academic department schedule model.',
-    };
-
-    setTemplates((prev) => [...prev, newT]);
-    setNewTemplateName('');
-    setNewTemplateDesc('');
-    showToast(`Template "${newT.name}" registered successfully!`);
-  };
 
   // Distinct cohorts in the current department timetable
   const availableCohorts = useMemo(() => {
@@ -304,22 +267,6 @@ const FacultyTimetable = () => {
                 }}
               >
                 <i className="fa-solid fa-calendar-days me-1"></i> Weekly Teaching Schedule
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('master')}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  cursor: 'pointer',
-                  background: activeTab === 'master' ? '#4F46E5' : 'transparent',
-                  color: activeTab === 'master' ? '#fff' : 'var(--text-secondary, #64748b)',
-                }}
-              >
-                <i className="fa-solid fa-sliders me-1"></i> Master Templates
               </button>
             </div>
 
@@ -520,7 +467,11 @@ const FacultyTimetable = () => {
             </div>
 
             {/* View 1: Calendar Grid Matrix View (Standard & Recommended for HOD) */}
-            {viewMode === 'grid' ? (
+            {viewMode === 'grid' && periods.length === 0 ? (
+              <div style={{ padding: '30px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
+                The college has not set up timetable periods yet. Ask the academic office to configure them under Academics → Timetable.
+              </div>
+            ) : viewMode === 'grid' ? (
               <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', padding: '16px' }}>
                 <table style={{ width: '100%', minWidth: '980px', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
                   <thead>
@@ -832,61 +783,6 @@ const FacultyTimetable = () => {
           </div>
         )}
 
-        {activeTab === 'master' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-            <div className="card" style={{ padding: '24px', borderRadius: '16px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '800' }}>
-                <i className="fa-solid fa-plus text-primary me-2"></i> Register Schedule Template
-              </h3>
-              <form onSubmit={handleCreateTemplate}>
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Template Title *</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    placeholder="e.g. 8-Period Day Shift Model"
-                    value={newTemplateName}
-                    onChange={(e) => setNewTemplateName(e.target.value)}
-                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                  />
-                </div>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Description &amp; Shift Timings</label>
-                  <textarea
-                    rows="3"
-                    className="form-control"
-                    placeholder="Describe periods, breaks, and laboratory adjustments..."
-                    value={newTemplateDesc}
-                    onChange={(e) => setNewTemplateDesc(e.target.value)}
-                    style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                  ></textarea>
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}
-                >
-                  <i className="fa-solid fa-floppy-disk me-1"></i> Save Master Template
-                </button>
-              </form>
-            </div>
-
-            <div className="card" style={{ padding: '24px', borderRadius: '16px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '800' }}>
-                <i className="fa-solid fa-list-check text-primary me-2"></i> Active Institutional Templates
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {templates.map((tpl) => (
-                  <div key={tpl.id} style={{ padding: '14px 16px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                    <div style={{ fontWeight: '700', fontSize: '14px', color: '#1e293b' }}>{tpl.name}</div>
-                    <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>{tpl.description}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </section>
     </>
   );

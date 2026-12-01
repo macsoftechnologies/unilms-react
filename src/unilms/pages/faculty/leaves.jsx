@@ -56,9 +56,9 @@ const FacultyLeaves = () => {
               .join(' • ');
             return {
               id: l.id,
-              roll_no: l.student?.rollNumber || 'N/A',
+              roll_no: l.student?.rollNumber || '—',
               student_name: stuName,
-              section: secLabel || 'Assigned Section',
+              section: secLabel || 'Not set',
               leave_type: l.sessions || 'FULL',
               start_date: fromStr,
               end_date: toStr,
@@ -77,7 +77,7 @@ const FacultyLeaves = () => {
       setLeaves(list);
     } catch (e) {
       console.error('Failed to load leaves:', e);
-      if (!isPolling) showToast('Failed to sync leaves from server.');
+      if (!isPolling) showToast(e?.response?.data?.message || 'Failed to load leaves.');
     } finally {
       if (!isPolling) setLoading(false);
     }
@@ -116,7 +116,7 @@ const FacultyLeaves = () => {
       await loadLeaves();
     } catch (err) {
       console.error('Failed to submit leave:', err);
-      showToast('Failed to submit leave application.');
+      showToast(err?.response?.data?.message || err?.message || 'Failed to submit leave application.');
     } finally {
       setSubmitting(false);
     }
@@ -131,12 +131,12 @@ const FacultyLeaves = () => {
       confirmVariant: newStatus === 'Approved' ? 'primary' : 'danger',
       onConfirm: async () => {
         try {
-          await facultyService.updateLeaveStatus(id, newStatus, 'Approved by HOD');
+          await facultyService.updateLeaveStatus(id, newStatus);
           showToast(`Leave application marked as ${newStatus}.`);
           await loadLeaves();
         } catch (e) {
           console.error('Failed to update leave status:', e);
-          showToast('Failed to update leave status on server.');
+          showToast(e?.response?.data?.message || e?.message || 'Failed to update leave status.');
         }
       },
     });
@@ -145,7 +145,7 @@ const FacultyLeaves = () => {
   const handleDelete = (id) => {
     confirmAction({
       title: 'Cancel Leave Application?',
-      message: 'Are you sure you want to cancel and delete this leave application permanently?',
+      message: 'Cancel this pending leave application? Your HOD will no longer see it.',
       confirmLabel: 'Yes, Cancel Leave',
       confirmVariant: 'danger',
       onConfirm: async () => {
@@ -155,7 +155,7 @@ const FacultyLeaves = () => {
           await loadLeaves();
         } catch (e) {
           console.error('Failed to cancel leave:', e);
-          showToast('Failed to cancel leave.');
+          showToast(e?.response?.data?.message || e?.message || 'Failed to cancel leave.');
         }
       },
     });
@@ -323,13 +323,7 @@ const FacultyLeaves = () => {
           <div className="d-flex align-items-center gap-2">
             <button
               onClick={() => {
-                if (currPersona === 'class_teacher') {
-                  const stored = localStorage.getItem('unilms_student_leaves');
-                  setStudentLeaves(stored ? JSON.parse(stored) : INITIAL_STUDENT_LEAVES);
-                  showToast('Student leave records refreshed.');
-                } else {
-                  loadLeaves();
-                }
+                loadLeaves();
               }}
               className="btn btn-outline"
               style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
@@ -698,13 +692,13 @@ const FacultyLeaves = () => {
                                 </button>
                               </>
                             )}
-                            {(currPersona === 'faculty' || currPersona === 'hod') && (
+                            {currPersona === 'faculty' && l.status === 'Pending' && (
                               <button
                                 type="button"
                                 onClick={() => handleDelete(l.id)}
                                 className="btn btn-outline text-danger"
                                 style={{ padding: '5px 10px', fontSize: '12px', borderColor: '#fee2e2', borderRadius: '6px' }}
-                                title={currPersona === 'faculty' ? 'Cancel Leave Application' : 'Delete Record'}
+                                title="Cancel Leave Application"
                               >
                                 <i className="fa-solid fa-trash-can"></i>
                               </button>

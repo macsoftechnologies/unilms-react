@@ -2,112 +2,63 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
-import { academicsService } from '../../services/academics.service';
 import { studentsService } from '../../services/students.service';
 
 const FacultyAttendance = () => {
   const [sessions, setSessions] = useState([]);
-  const [cohorts, setCohorts] = useState([]);
-  const [subjects, setSubjects] = useState([]);
-  const [students, setStudents] = useState([]);
+  const [allocations, setAllocations] = useState([]);
 
-  const [cohort, setCohort] = useState('');
-  const [subjectId, setSubjectId] = useState('');
+  const [allocationId, setAllocationId] = useState('');
   const [sessionDate, setSessionDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [periodNumber, setPeriodNumber] = useState('1');
   const [topicTaught, setTopicTaught] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Roll call modal state
   const [activeSessionForRoll, setActiveSessionForRoll] = useState(null);
   const [currentStudents, setCurrentStudents] = useState([]);
 
+  const allocLabel = (a) => {
+    const sec = a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.section?.name || a.cohortName || '';
+    return `${a.subject?.code || ''} - ${a.subject?.name || ''}${sec ? ` (${sec})` : ''}`;
+  };
+
+  // Sessions: the server returns only what this user may see (own; HOD → department; class teacher → own sections).
+  // Attendance can only be taken for the user's own subject + section allocations.
   const loadData = async () => {
     setLoading(true);
     try {
       const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
-      const storedPrivs = (() => {
-        try {
-          const cached = localStorage.getItem('unilms_privileges');
-          return cached ? JSON.parse(cached) : null;
-        } catch {
-          return null;
-        }
-      })();
-
-      const [sessRes, cohortRes, subRes, stRes, allocRes] = await Promise.allSettled([
-        facultyService.getSessions(),
-        academicsService.getCohorts(),
-        academicsService.getSubjects(),
-        studentsService.getStudents(),
-        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
+      const sessionScope = activePersona === 'hod' ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : undefined;
+      const [sessRes, allocRes] = await Promise.allSettled([
+        facultyService.getSessions(sessionScope ? { scope: sessionScope } : undefined),
+        facultyService.getAllocations({ scope: 'faculty' }),
       ]);
 
-      if (sessRes.status === 'fulfilled' && Array.isArray(sessRes.value)) {
-        setSessions(
-          sessRes.value.map((s) => ({
-            id: s.id,
-            date: new Date(s.sessionDate).toISOString().split('T')[0],
-            cohort_name: s.cohortName,
-            subject_code: s.subject?.code || 'SUB',
-            subject_name: s.subject?.name || 'Course',
-            topic_taught: s.topicTaught,
-            present: s.presentStudents,
-            total: s.totalStudents,
-            status: s.status,
-          }))
-        );
-      }
+      const sessList = sessRes.status === 'fulfilled' ? (Array.isArray(sessRes.value) ? sessRes.value : sessRes.value?.data || []) : [];
+      setSessions(
+        sessList.map((s) => ({
+          id: s.id,
+          date: new Date(s.sessionDate).toISOString().split('T')[0],
+          period: s.periodNumber,
+          cohort_name: s.cohortName,
+          subject_code: s.subject?.code || '',
+          subject_name: s.subject?.name || '',
+          faculty_name: s.staff ? `${s.staff.firstName} ${s.staff.lastName || ''}`.trim() : '',
+          topic_taught: s.topicTaught,
+          present: s.presentStudents,
+          total: s.totalStudents,
+          status: s.status,
+        }))
+      );
 
-      let cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
-      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
-      const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
-
-      if (activePersona === 'hod') {
-        const hodDeptId = storedPrivs?.departmentId;
-        const hodDeptName = (storedPrivs?.department || '').toLowerCase();
-        if (hodDeptId || hodDeptName) {
-          sList = sList.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
-        }
-      } else if (activePersona === 'class_teacher') {
-        const assigned = (storedPrivs?.assignedSections || []).map(s => s.toLowerCase());
-        if (assigned.length > 0) {
-          cList = cList.filter(c => assigned.some(sec => (c.name || '').toLowerCase().includes(sec) || sec.includes((c.name || '').toLowerCase())));
-        }
-      } else {
-        // Faculty View: Scope cohorts and subjects strictly to allocated courses
-        if (allocList.length > 0) {
-          const subMap = new Map();
-          const cohortNames = new Set();
-          allocList.forEach(a => {
-            if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
-            if (a.cohortName) cohortNames.add(a.cohortName);
-            if (a.semesterName) cohortNames.add(a.semesterName);
-          });
-          if (subMap.size > 0) sList = Array.from(subMap.values());
-          if (cohortNames.size > 0) cList = Array.from(cohortNames).map(name => ({ id: name, name }));
-        }
-      }
-
-      setCohorts(cList);
-      if (cList.length > 0 && !cohort) {
-        setCohort(cList[0].name);
-      }
-
-      setSubjects(sList);
-      if (sList.length > 0 && !subjectId) {
-        setSubjectId(sList[0].id);
-      }
-
-      if (stRes.status === 'fulfilled' && Array.isArray(stRes.value)) {
-        setStudents(
-          stRes.value.map((st) => ({
-            id: st.id,
-            roll: st.rollNumber,
-            name: `${st.firstName} ${st.lastName || ''}`.trim(),
-            status: 'Present',
-          }))
-        );
+      const allocList = allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [];
+      const usable = allocList.filter((a) => a.sectionId);
+      setAllocations(usable);
+      if (usable.length > 0 && !usable.some((a) => a.id === allocationId)) {
+        setAllocationId(usable[0].id);
       }
     } catch (err) {
       console.error('Error fetching attendance data:', err);
@@ -118,6 +69,10 @@ const FacultyAttendance = () => {
 
   useEffect(() => {
     loadData();
+    const onPersona = () => loadData();
+    window.addEventListener('faculty_persona_changed', onPersona);
+    return () => window.removeEventListener('faculty_persona_changed', onPersona);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const {
@@ -136,24 +91,28 @@ const FacultyAttendance = () => {
 
   const handleCreateSession = async (e) => {
     e.preventDefault();
-    const selSub = subjects.find((s) => s.id === subjectId) || subjects[0];
-    if (!selSub) {
-      alert('Please configure courses first.');
+    const alloc = allocations.find((a) => a.id === allocationId);
+    if (!alloc) {
+      showToast('No subject and section is allocated to you yet. Ask your HOD to allocate one.');
+      return;
+    }
+    if (!topicTaught.trim()) {
+      showToast('Enter the topic taught in this period.');
       return;
     }
 
-    const newSession = {
-      id: 'temp-' + Date.now(),
-      date: sessionDate,
-      cohort_name: cohort || 'General',
-      subject_id: selSub.id,
-      subject_code: selSub.code,
-      subject_name: selSub.name,
-      topic_taught: topicTaught.trim() || 'General Course Lecture',
-      present: students.length,
-      total: students.length,
-      status: 'In Progress',
-    };
+    let roster;
+    try {
+      const res = await studentsService.getStudents({ sectionId: alloc.sectionId });
+      roster = Array.isArray(res) ? res : res?.data || [];
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Could not load the students of this section.');
+      return;
+    }
+    if (roster.length === 0) {
+      showToast('No students are enrolled in this section yet.');
+      return;
+    }
 
     let onLeaveSet = new Set();
     try {
@@ -163,73 +122,80 @@ const FacultyAttendance = () => {
     } catch {}
 
     setCurrentStudents(
-      students.map((st) => ({
-        ...st,
+      roster.map((st) => ({
+        id: st.id,
+        roll: st.rollNumber,
+        name: `${st.firstName} ${st.lastName || ''}`.trim(),
         status: onLeaveSet.has(st.id) ? 'On leave' : 'Present',
       }))
     );
-    setActiveSessionForRoll(newSession);
+    setActiveSessionForRoll({
+      isNew: true,
+      allocation_id: alloc.id,
+      date: sessionDate,
+      period: Number(periodNumber),
+      cohort_name: alloc.cohort?.name && alloc.section?.name ? `${alloc.cohort.name} • ${alloc.section.name}` : alloc.section?.name || '',
+      subject_code: alloc.subject?.code || '',
+      subject_name: alloc.subject?.name || '',
+      topic_taught: topicTaught.trim(),
+    });
   };
 
+  const statusLabel = (code) =>
+    code === 'PRESENT' ? 'Present' : code === 'LATE' ? 'Late' : code === 'ON_LEAVE' ? 'On leave' : code === 'EXCUSED' ? 'Excused' : 'Absent';
+  const statusCode = (label) => String(label || '').toUpperCase().replace(/\s+/g, '_');
+
+  // Saved sessions open read-only: a recorded period cannot be overwritten from here.
   const handleOpenRollCall = async (session) => {
     try {
       const full = await facultyService.getSessionById(session.id);
-      if (full && full.attendances && full.attendances.length > 0) {
-        setCurrentStudents(
-          full.attendances.map((a) => ({
-            id: a.student?.id || a.studentId,
-            roll: a.student?.rollNumber || 'N/A',
-            name: a.student ? `${a.student.firstName} ${a.student.lastName || ''}`.trim() : 'Student',
-            status: a.status === 'PRESENT' ? 'Present' : a.status === 'LATE' ? 'Late' : a.status === 'ON_LEAVE' ? 'On leave' : 'Absent',
-          }))
-        );
-      } else {
-        setCurrentStudents(students);
-      }
-    } catch (e) {
-      setCurrentStudents(students);
+      const rows = full?.attendances || full?.data?.attendances || [];
+      setCurrentStudents(
+        rows.map((a) => ({
+          id: a.student?.id || a.studentId,
+          roll: a.student?.rollNumber || '—',
+          name: a.student ? `${a.student.firstName} ${a.student.lastName || ''}`.trim() : '',
+          status: statusLabel(a.status),
+        }))
+      );
+      setActiveSessionForRoll({ ...session, isNew: false });
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Could not open this session.');
     }
-    setActiveSessionForRoll(session);
   };
 
   const handleStatusChange = (stId, status) => {
+    if (!activeSessionForRoll?.isNew) return;
     setCurrentStudents((prev) => prev.map((s) => (s.id === stId ? { ...s, status } : s)));
   };
 
   const markAllStudents = (status) => {
-    setCurrentStudents((prev) => prev.map((s) => ({ ...s, status })));
+    if (!activeSessionForRoll?.isNew) return;
+    setCurrentStudents((prev) => prev.map((s) => (s.status === 'On leave' ? s : { ...s, status })));
   };
 
   const handleSaveRollCall = async (e) => {
     e.preventDefault();
-    if (!activeSessionForRoll) return;
+    if (!activeSessionForRoll?.isNew || saving) return;
 
+    setSaving(true);
     try {
-      const attendances = currentStudents.map((st) => ({
-        studentId: st.id,
-        status: st.status.toUpperCase(),
-      }));
-
-      // Get current staff profile ID or fallback
-      const staffRes = await facultyService.getAllocations();
-      const staffId = staffRes?.[0]?.staffId || activeSessionForRoll.staff_id;
-
       const payload = {
-        staffId: staffId || '00000000-0000-0000-0000-000000000000',
-        subjectId: activeSessionForRoll.subject_id || subjects[0]?.id,
-        cohortName: activeSessionForRoll.cohort_name,
+        allocationId: activeSessionForRoll.allocation_id,
         sessionDate: activeSessionForRoll.date,
+        periodNumber: activeSessionForRoll.period,
         topicTaught: activeSessionForRoll.topic_taught,
-        attendances,
+        attendances: currentStudents.map((st) => ({ studentId: st.id, status: statusCode(st.status) })),
       };
-
-      const saved = await facultyService.createSession(payload);
-      showToast(`Attendance ledger saved for ${activeSessionForRoll.subject_code}!`);
+      await facultyService.createSession(payload);
+      showToast(`Attendance saved for ${activeSessionForRoll.subject_code}.`);
       setActiveSessionForRoll(null);
       setTopicTaught('');
       loadData();
     } catch (err) {
-      alert(err.message || 'Failed to save attendance ledger.');
+      showToast(err?.response?.data?.message || err.message || 'Failed to save attendance.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -397,7 +363,7 @@ const FacultyAttendance = () => {
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Active Courses</div>
-              <div className="faculty-metric-value" style={{ color: '#2563EB' }}>{subjects.length} Subjects</div>
+              <div className="faculty-metric-value" style={{ color: '#2563EB' }}>{new Set(allocations.map((a) => a.subjectId)).size} Subjects</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>Allocated Teaching Load</span>
               </div>
@@ -411,10 +377,10 @@ const FacultyAttendance = () => {
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Enrolled Roster</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>{students.length} Students</div>
+              <div className="faculty-metric-value" style={{ color: '#D97706' }}>{allocations.reduce((acc, a) => acc + (Number(a.section?.currentEnrolled) || 0), 0)} Students</div>
               <div className="faculty-metric-sub" style={{ color: '#D97706' }}>
                 <i className="fa-solid fa-id-card"></i>
-                <span>Active Student Profiles</span>
+                <span>In your allocated sections</span>
               </div>
             </div>
           </div>
@@ -429,42 +395,33 @@ const FacultyAttendance = () => {
               </h2>
               <form onSubmit={handleCreateSession}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Class Cohort *</label>
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Subject &amp; Section *</label>
                   <select
                     className="form-control"
                     required
-                    value={cohort}
-                    onChange={(e) => setCohort(e.target.value)}
+                    value={allocationId}
+                    onChange={(e) => setAllocationId(e.target.value)}
                   >
-                    {cohorts.length > 0 ? (
-                      cohorts.map((c) => (
-                        <option key={c.id} value={c.name}>
-                          {c.name}
+                    {allocations.length > 0 ? (
+                      allocations.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {allocLabel(a)}
                         </option>
                       ))
                     ) : (
-                      <option value="General Batch">General Batch</option>
+                      <option value="">No subject allocated to you</option>
                     )}
                   </select>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Subject Course *</label>
-                  <select
-                    className="form-control"
-                    required
-                    value={subjectId}
-                    onChange={(e) => setSubjectId(e.target.value)}
-                  >
-                    {subjects.length > 0 ? (
-                      subjects.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.code} - {s.name}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="">No subjects configured</option>
-                    )}
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Period *</label>
+                  <select className="form-control" required value={periodNumber} onChange={(e) => setPeriodNumber(e.target.value)}>
+                    {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((p) => (
+                      <option key={p} value={p}>
+                        Period {p}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -475,14 +432,16 @@ const FacultyAttendance = () => {
                     className="form-control"
                     required
                     value={sessionDate}
+                    max={new Date().toISOString().split('T')[0]}
                     onChange={(e) => setSessionDate(e.target.value)}
                   />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '20px' }}>
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Topic Taught</label>
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Topic Taught *</label>
                   <input
                     type="text"
+                    required
                     className="form-control"
                     placeholder="e.g. Tree Traversal, Graph BFS..."
                     value={topicTaught}
@@ -647,7 +606,7 @@ const FacultyAttendance = () => {
                       {currentStudents.length === 0 ? (
                         <tr>
                           <td colSpan="3" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
-                            No students registered in this institution.
+                            No students in this section.
                           </td>
                         </tr>
                       ) : (
@@ -657,10 +616,11 @@ const FacultyAttendance = () => {
                             <td style={{ padding: '10px 14px', fontSize: '13px' }}>{st.name}</td>
                             <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                               <div style={{ display: 'inline-flex', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
-                                {['Present', 'Late', 'Absent'].map((mode) => (
+                                {(st.status === 'On leave' ? ['On leave'] : ['Present', 'Late', 'Absent']).map((mode) => (
                                   <button
                                     key={mode}
                                     type="button"
+                                    disabled={!activeSessionForRoll?.isNew}
                                     onClick={() => handleStatusChange(st.id, mode)}
                                     style={{
                                       border: 'none',
@@ -674,6 +634,8 @@ const FacultyAttendance = () => {
                                             ? '#059669'
                                             : mode === 'Late'
                                             ? '#D97706'
+                                            : mode === 'On leave'
+                                            ? '#2563EB'
                                             : '#DC2626'
                                           : '#fff',
                                       color: st.status === mode ? '#fff' : 'var(--text-secondary)',
@@ -700,13 +662,16 @@ const FacultyAttendance = () => {
                   >
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    style={{ padding: '8px 18px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}
-                  >
-                    Save Attendance Ledger
-                  </button>
+                  {activeSessionForRoll?.isNew && (
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="btn btn-primary"
+                      style={{ padding: '8px 18px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: saving ? 'not-allowed' : 'pointer' }}
+                    >
+                      {saving ? 'Saving…' : 'Save Attendance'}
+                    </button>
+                  )}
                 </div>
               </form>
             </div>

@@ -2,84 +2,52 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
-import { academicsService } from '../../services/academics.service';
 import { studentsService } from '../../services/students.service';
 
 const FacultyMarks = () => {
   const [searchParams] = useSearchParams();
   const [allocations, setAllocations] = useState([]);
-  const [subjects, setSubjects] = useState([]);
-  const [selectedSubject, setSelectedSubject] = useState(searchParams.get('subject_id') || '');
+  // One entry per subject + section the user may see (faculty: own; HOD: department).
+  const [selectedAllocId, setSelectedAllocId] = useState('');
   const [assessments, setAssessments] = useState([]);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState(searchParams.get('assessment_id') || '');
   const [students, setStudents] = useState([]);
   const [studentScores, setStudentScores] = useState({});
+  const [rules, setRules] = useState(null);
 
   const [isLocked, setIsLocked] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newAssessForm, setNewAssessForm] = useState({
-    name: 'Internal Assessment 1',
+    name: '',
     examType: 'Internal Assessment',
-    maxMarks: 25,
-    weightage: 20,
-    cohortName: 'General Cohort',
+    maxMarks: '',
+    weightage: '',
   });
+
+  const selectedAlloc = allocations.find((a) => a.id === selectedAllocId) || null;
+  const allocLabel = (a) => {
+    const sec = a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.section?.name || a.cohortName || '';
+    return `${a.subject?.code || ''} - ${a.subject?.name || ''}${sec ? ` (${sec})` : ''}`;
+  };
 
   const loadInitialData = async () => {
     setLoading(true);
     try {
       const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
-      const storedPrivs = (() => {
-        try {
-          const cached = localStorage.getItem('unilms_privileges');
-          return cached ? JSON.parse(cached) : null;
-        } catch {
-          return null;
-        }
-      })();
-
-      const [subRes, stRes, allocRes] = await Promise.allSettled([
-        academicsService.getSubjects(),
-        studentsService.getStudents(),
-        facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined),
+      const [allocRes, rulesRes] = await Promise.allSettled([
+        facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : 'faculty' }),
+        facultyService.getAcademicRules(),
       ]);
-
-      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
-      const allocList = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : [];
+      const allocList = (allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [])
+        .filter((a) => a.sectionId);
       setAllocations(allocList);
+      if (rulesRes.status === 'fulfilled' && rulesRes.value) setRules(rulesRes.value.data || rulesRes.value);
 
-      if (activePersona === 'hod') {
-        const hodDeptId = storedPrivs?.departmentId;
-        const hodDeptName = (storedPrivs?.department || '').toLowerCase();
-        if (hodDeptId || hodDeptName) {
-          sList = sList.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
-        }
-      } else {
-        if (allocList.length > 0) {
-          const subMap = new Map();
-          allocList.forEach(a => {
-            if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
-          });
-          if (subMap.size > 0) sList = Array.from(subMap.values());
-        }
-      }
-
-      setSubjects(sList);
-      if (sList.length > 0 && !selectedSubject) {
-        setSelectedSubject(sList[0].id);
-      }
-
-      if (stRes.status === 'fulfilled' && Array.isArray(stRes.value)) {
-        setStudents(
-          stRes.value.map((st) => ({
-            id: st.id,
-            roll_number: st.rollNumber,
-            name: `${st.firstName} ${st.lastName || ''}`.trim(),
-          }))
-        );
-      }
+      const wantedSubject = searchParams.get('subject_id');
+      const initial = allocList.find((a) => a.subjectId === wantedSubject) || allocList[0];
+      if (initial && !selectedAllocId) setSelectedAllocId(initial.id);
     } catch (err) {
       console.error('Error loading marks metadata:', err);
     } finally {
@@ -89,31 +57,44 @@ const FacultyMarks = () => {
 
   useEffect(() => {
     loadInitialData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadAssessments = async (subjId) => {
-    if (!subjId) return;
+  const loadAssessments = async (alloc) => {
+    if (!alloc) return;
     try {
-      const data = await facultyService.getAssessments({ subjectId: subjId });
-      if (Array.isArray(data)) {
-        setAssessments(data);
-        if (data.length > 0) {
-          setSelectedAssessmentId(data[0].id);
-        } else {
-          setSelectedAssessmentId('');
-          setStudentScores({});
-        }
+      const [data, roster] = await Promise.all([
+        facultyService.getAssessments({ subjectId: alloc.subjectId, sectionId: alloc.sectionId }),
+        studentsService.getStudents({ sectionId: alloc.sectionId }),
+      ]);
+      const list = Array.isArray(data) ? data : data?.data || [];
+      const rosterList = Array.isArray(roster) ? roster : roster?.data || [];
+      setStudents(
+        rosterList.map((st) => ({
+          id: st.id,
+          roll_number: st.rollNumber,
+          name: `${st.firstName} ${st.lastName || ''}`.trim(),
+        }))
+      );
+      const internals = list.filter((a) => a.kind !== 'ASSIGNMENT');
+      setAssessments(internals);
+      setStudentScores({});
+      const wanted = searchParams.get('assessment_id');
+      if (internals.length > 0) {
+        setSelectedAssessmentId(internals.some((a) => a.id === wanted) ? wanted : internals[0].id);
+      } else {
+        setSelectedAssessmentId('');
       }
     } catch (err) {
       console.error('Error loading assessments:', err);
+      showToast(err?.response?.data?.message || 'Could not load assessments.');
     }
   };
 
   useEffect(() => {
-    if (selectedSubject) {
-      loadAssessments(selectedSubject);
-    }
-  }, [selectedSubject]);
+    if (selectedAlloc) loadAssessments(selectedAlloc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedAllocId]);
 
   const loadAssessmentMarks = async (assessId) => {
     if (!assessId) return;
@@ -141,7 +122,7 @@ const FacultyMarks = () => {
   }, [selectedAssessmentId]);
 
   const activeAssessment = assessments.find((a) => a.id === selectedAssessmentId);
-  const maxMarks = activeAssessment ? Number(activeAssessment.maxMarks) : 25;
+  const maxMarks = activeAssessment ? Number(activeAssessment.maxMarks) : 0;
 
   const {
     currentPage,
@@ -178,40 +159,47 @@ const FacultyMarks = () => {
     }
 
     try {
-      const marksPayload = Object.entries(studentScores).map(([stId, score]) => ({
-        studentId: stId,
-        score: Number(score) || 0,
-      }));
+      const marksPayload = Object.entries(studentScores)
+        .filter(([, score]) => score !== '' && score !== null && score !== undefined && !Number.isNaN(Number(score)))
+        .map(([stId, score]) => ({ studentId: stId, score: Number(score) }));
+      if (marksPayload.length === 0) {
+        alert('Enter at least one score before saving.');
+        return;
+      }
 
       await facultyService.saveAssessmentMarks(selectedAssessmentId, marksPayload);
-      showToast('Continuous evaluation marks recorded successfully!');
+      showToast(`Marks saved for ${marksPayload.length} student(s).`);
     } catch (err) {
-      alert(err.message || 'Failed to save marks.');
+      alert(err?.response?.data?.message || err.message || 'Failed to save marks.');
     }
   };
 
   const handleCreateAssessment = async (e) => {
     e.preventDefault();
-    if (!selectedSubject) {
-      alert('Please select a subject first.');
+    if (!selectedAlloc) {
+      alert('Please select a subject and section first.');
+      return;
+    }
+    if (!newAssessForm.name.trim()) {
+      alert('Enter the assessment name.');
       return;
     }
 
     try {
-      const matchedAlloc = allocations.find((a) => a.subjectId === selectedSubject);
       const created = await facultyService.createAssessment({
-        allocationId: matchedAlloc?.id,
-        subjectId: selectedSubject,
-        name: newAssessForm.name,
+        allocationId: selectedAlloc.id,
+        kind: 'INTERNAL',
+        name: newAssessForm.name.trim(),
         examType: newAssessForm.examType,
-        maxMarks: Number(newAssessForm.maxMarks),
-        weightage: Number(newAssessForm.weightage),
-        cohortName: matchedAlloc?.cohortName || newAssessForm.cohortName,
+        // Blank → the college's academic rule defaults are applied by the server.
+        maxMarks: newAssessForm.maxMarks === '' ? undefined : Number(newAssessForm.maxMarks),
+        weightage: newAssessForm.weightage === '' ? undefined : Number(newAssessForm.weightage),
       });
 
       setIsCreateModalOpen(false);
-      showToast(`Created assessment "${created.name}" successfully!`);
-      loadAssessments(selectedSubject);
+      setNewAssessForm({ name: '', examType: 'Internal Assessment', maxMarks: '', weightage: '' });
+      showToast(`Created assessment "${(created?.data || created)?.name || ''}".`);
+      loadAssessments(selectedAlloc);
     } catch (err) {
       alert(err.response?.data?.message || err.message || 'Failed to create assessment.');
     }
@@ -340,16 +328,17 @@ const FacultyMarks = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
           <div>
             <label style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748b', display: 'block', marginBottom: '6px' }}>
-              Select Course Subject *
+              Subject &amp; Section *
             </label>
             <select
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
+              value={selectedAllocId}
+              onChange={(e) => setSelectedAllocId(e.target.value)}
               style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
             >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code} - {s.name}
+              {allocations.length === 0 && <option value="">No subject allocated</option>}
+              {allocations.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {allocLabel(a)}
                 </option>
               ))}
             </select>
@@ -427,7 +416,7 @@ const FacultyMarks = () => {
               ) : paginatedStudents.length === 0 ? (
                 <tr>
                   <td colSpan="4" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
-                    No students found. Please ensure students are registered in the institution.
+                    No students in this section.
                   </td>
                 </tr>
               ) : (
@@ -535,6 +524,8 @@ const FacultyMarks = () => {
                   <input
                     type="number"
                     value={newAssessForm.maxMarks}
+                    min="1"
+                    placeholder={rules?.internalAssessment?.maxMarks ? `College default: ${rules.internalAssessment.maxMarks}` : ''}
                     onChange={(e) => setNewAssessForm({ ...newAssessForm, maxMarks: e.target.value })}
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                   />
@@ -544,6 +535,9 @@ const FacultyMarks = () => {
                   <input
                     type="number"
                     value={newAssessForm.weightage}
+                    min="0"
+                    max="100"
+                    placeholder={rules?.internalAssessment?.weightage !== undefined ? `College default: ${rules.internalAssessment.weightage}` : ''}
                     onChange={(e) => setNewAssessForm({ ...newAssessForm, weightage: e.target.value })}
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                   />
