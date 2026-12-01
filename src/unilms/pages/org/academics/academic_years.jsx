@@ -47,7 +47,8 @@ const OrgAcademicsAcademicYears = () => {
     setName('');
     setStartDate('2026-06-01');
     setEndDate('2027-05-31');
-    setStatus('active');
+    // Only one year is active at a time; a new year starts inactive unless none is active yet.
+    setStatus(academicYears.some((ay) => String(ay.status).toLowerCase() === 'active') ? 'inactive' : 'active');
     setIsModalOpen(true);
   };
 
@@ -421,6 +422,11 @@ const OrgAcademicsAcademicYears = () => {
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
+                  {status === 'active' && (
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                      Only one academic year is active. Saving this as active makes the other years inactive.
+                    </div>
+                  )}
                 </div>
               </div>
 

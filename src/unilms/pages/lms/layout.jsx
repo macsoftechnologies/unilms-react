@@ -25,13 +25,13 @@ const LmsLayout = () => {
       const u = stored ? JSON.parse(stored) : {};
       const sem = prof?.currentSemester || u.semester || u.studentProfile?.currentSemester || u.currentSemester || '1';
       return {
-        name: prof?.name || u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Enrolled Student',
-        rollNumber: prof?.rollNumber || u.rollNumber || u.roll_number || 'STU-ONLINE',
-        program: (prof?.program && prof.program !== 'N/A') ? prof.program : (u.program || u.studentProfile?.program?.name || 'Degree Program'),
+        name: prof?.name || u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Student',
+        rollNumber: prof?.rollNumber || u.rollNumber || u.roll_number || '—',
+        program: (prof?.program && prof.program !== 'N/A') ? prof.program : (u.program || u.studentProfile?.program?.name || '—'),
         semester: String(sem).replace(/semester/i, '').trim() || '1'
       };
     } catch (e) {}
-    return { name: 'Enrolled Student', rollNumber: 'STU-ONLINE', program: 'Degree Program', semester: '1' };
+    return { name: 'Student', rollNumber: '—', program: '—', semester: '1' };
   });
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 
 const DEFAULT_TEMPLATES = [
   {
@@ -33,6 +34,8 @@ const OrgCertificatesTemplates = () => {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [usingStarters, setUsingStarters] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [showModal, setShowModal] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -50,33 +53,40 @@ const OrgCertificatesTemplates = () => {
   const fetchTemplates = async () => {
     try {
       setLoading(true);
-      const res = await apiClient.get('/tenants/settings/certificate_templates');
-      if (res?.data?.value && Array.isArray(res.data.value)) {
-        setTemplates(res.data.value);
+      const saved = settingValue(await apiClient.get('/tenants/settings/certificate_templates'));
+      if (Array.isArray(saved)) {
+        setTemplates(saved);
+        setUsingStarters(false);
       } else {
+        // Nothing saved yet: show the built-in starters; they are saved with the first change.
         setTemplates(DEFAULT_TEMPLATES);
-        apiClient.post('/tenants/settings/certificate_templates', { value: DEFAULT_TEMPLATES }).catch(() => {});
+        setUsingStarters(true);
       }
-    } catch {
-      setTemplates(DEFAULT_TEMPLATES);
+    } catch (err) {
+      setTemplates([]);
+      setLoadError(err?.response?.data?.message || err?.message || 'Could not load certificate templates.');
     } finally {
       setLoading(false);
     }
   };
 
   const syncTemplates = async (updated) => {
-    setTemplates(updated);
     setSaving(true);
+    setLoadError('');
     try {
       await apiClient.post('/tenants/settings/certificate_templates', { value: updated });
+      setTemplates(updated);
+      setUsingStarters(false);
+      return true;
     } catch (err) {
-      console.error('Failed to sync certificate templates', err);
+      setLoadError(err?.response?.data?.message || err?.message || 'Could not save certificate templates.');
+      return false;
     } finally {
       setSaving(false);
     }
   };
 
-  const handleCreateTemplate = (e) => {
+  const handleCreateTemplate = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
 
@@ -90,15 +100,15 @@ const OrgCertificatesTemplates = () => {
     };
 
     const updated = [created, ...templates];
-    syncTemplates(updated);
+    if (!(await syncTemplates(updated))) return;
     setFormData({ name: '', category: 'Student', page_size: 'A4', orientation: 'Portrait', html_content: '' });
     setShowModal(false);
   };
 
-  const handleDeleteTemplate = (id) => {
+  const handleDeleteTemplate = async (id) => {
     if (!window.confirm('Are you sure you want to delete this certificate template?')) return;
     const updated = templates.filter((t) => t.id !== id);
-    syncTemplates(updated);
+    await syncTemplates(updated);
   };
 
   const handleInsertTag = (tag) => {
@@ -141,6 +151,16 @@ const OrgCertificatesTemplates = () => {
           </Link>
         </div>
       </div>
+      {loadError && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
+          {loadError}
+        </div>
+      )}
+      {usingStarters && !loadError && (
+        <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px' }}>
+          These are built-in starter templates and are not saved yet. They are saved for your college when you add or delete a template.
+        </div>
+      )}
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>

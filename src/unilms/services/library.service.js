@@ -176,7 +176,7 @@ class LibraryService {
   // --- Stock Verification & Audits ---
   async getStockAudits() {
     try {
-      const res = await apiClient.get('/library/stock');
+      const res = await apiClient.get('/library/audits');
       return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
     } catch (e) {
       console.warn('Backend library stock audits fetch failed:', e.message);
@@ -185,17 +185,17 @@ class LibraryService {
   }
 
   async createStockAudit(data) {
-    const res = await apiClient.post('/library/stock', data);
+    const res = await apiClient.post('/library/audits', data);
     return res?.data?.data || res?.data || res;
   }
 
   async updateStockAudit(id, data) {
-    const res = await apiClient.put(`/library/stock/${id}`, data);
+    const res = await apiClient.put(`/library/audits/${id}`, data);
     return res?.data?.data || res?.data || res;
   }
 
   async deleteStockAudit(id) {
-    const res = await apiClient.delete(`/library/stock/${id}`);
+    const res = await apiClient.delete(`/library/audits/${id}`);
     return res?.data?.data || res?.data || res;
   }
 }

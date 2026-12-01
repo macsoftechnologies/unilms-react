@@ -2,9 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
+import { useAuth } from '../../context/AuthContext';
 
 const OrgFacultyProfiles = () => {
   const { confirmAction, ConfirmModal } = useConfirmDialog();
+  // Adding, editing and deleting profiles is for admins and HR (the server allows only them).
+  const { isOrgAdmin, hasPermission } = useAuth();
+  const canManage = Boolean(isOrgAdmin || hasPermission?.('hr_employees'));
   const [profiles, setProfiles] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(null);
@@ -209,7 +213,7 @@ const OrgFacultyProfiles = () => {
             <i className="fa-solid fa-arrows-rotate me-1"></i> Refresh
           </button>
 
-          <button
+          {canManage && <button
             type="button"
             onClick={handleOpenAdd}
             className="btn btn-primary"
@@ -227,7 +231,7 @@ const OrgFacultyProfiles = () => {
             }}
           >
             <i className="fa-solid fa-user-plus"></i> + Add Faculty Profile
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -359,7 +363,7 @@ const OrgFacultyProfiles = () => {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', padding: '14px 18px' }}>
-                      <div style={{ display: 'inline-flex', gap: '6px' }}>
+                      {canManage ? <div style={{ display: 'inline-flex', gap: '6px' }}>
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(p)}
@@ -378,7 +382,7 @@ const OrgFacultyProfiles = () => {
                         >
                           <i className="fa-solid fa-trash-can"></i>
                         </button>
-                      </div>
+                      </div> : <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>}
                     </td>
                   </tr>
                 ))

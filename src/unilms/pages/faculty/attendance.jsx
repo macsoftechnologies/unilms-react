@@ -119,7 +119,9 @@ const FacultyAttendance = () => {
       const leaveRes = await facultyService.getStudentLeavesOnDate(sessionDate);
       const leaveRows = Array.isArray(leaveRes) ? leaveRes : (leaveRes?.data || []);
       onLeaveSet = new Set(leaveRows.map((r) => r.studentId));
-    } catch {}
+    } catch {
+      showToast('Could not check approved leaves for this date. Mark students on leave yourself.');
+    }
 
     setCurrentStudents(
       roster.map((st) => ({

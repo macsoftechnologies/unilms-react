@@ -321,7 +321,10 @@ const OrgPlacementsDrives = () => {
                 setOneOfferRule(next);
                 try {
                   await placementsService.updateSettings({ oneOfferRule: next });
-                } catch {}
+                } catch (err) {
+                  setOneOfferRule(!next);
+                  window.alert(err?.response?.data?.message || err?.message || 'Could not change the one-offer rule.');
+                }
               }}
             />
             <span>One-Offer Policy</span>

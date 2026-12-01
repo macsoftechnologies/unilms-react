@@ -4,8 +4,8 @@ import { hostelService } from '../../../services/hostel.service';
 
 const LmsPortalHostel = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
-  const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Enrolled Student';
-  const rollNumber = user.rollNumber || user.roll_number || 'STU-ONLINE';
+  const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
+  const rollNumber = user.rollNumber || user.roll_number || '—';
 
   const [loading, setLoading] = useState(true);
   const [allocations, setAllocations] = useState([]);
@@ -171,7 +171,7 @@ const LmsPortalHostel = () => {
                   {activeAlloc.room?.roomNumber ? `Room ${activeAlloc.room.roomNumber} (${activeAlloc.bedNumber || 'Bed Assigned'})` : (activeAlloc.bedNumber || 'Hostel Room Allotted')}
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                  {activeAlloc.room?.block?.name || 'Campus Residence'} &bull; Resident: {studentName} ({rollNumber})
+                  {activeAlloc.room?.block?.name || 'Hostel'} &bull; Resident: {studentName} ({rollNumber})
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import lmsService from '../../../services/lms.service';
+import { useVideoWatchTime, videoProviderOf } from '../../../utils/useVideoWatchTime';
 
 const LmsAssessmentsVideoPlayer = () => {
   const navigate = useNavigate();
@@ -17,6 +18,8 @@ const LmsAssessmentsVideoPlayer = () => {
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
   const positionRef = useRef(0);
+  const playerHostRef = useRef(null);
+  const vimeoIframeRef = useRef(null);
 
   useEffect(() => {
     if (!courseId || !lessonId) {
@@ -47,8 +50,20 @@ const LmsAssessmentsVideoPlayer = () => {
     return () => { active = false; };
   }, [courseId, lessonId]);
 
+  // Video lessons: only seconds actually played count (YouTube / Vimeo player events).
+  const { provider: trackedProvider, trackerError } = useVideoWatchTime({
+    lesson: lesson?.videoUrl ? lesson : null,
+    hostRef: playerHostRef,
+    iframeRef: vimeoIframeRef,
+    report: async (deltaSeconds, positionSeconds) => {
+      const res = await lmsService.recordLessonProgress(lesson.id, deltaSeconds, positionSeconds);
+      setProgressInfo(res?.data || res);
+    },
+  });
+
+  // Lessons without a video (reading / quiz): count time on the page, as before.
   useEffect(() => {
-    if (!lesson?.id) return undefined;
+    if (!lesson?.id || lesson.videoUrl) return undefined;
     const interval = setInterval(async () => {
       positionRef.current += 20;
       try {
@@ -59,7 +74,7 @@ const LmsAssessmentsVideoPlayer = () => {
       }
     }, 20000);
     return () => clearInterval(interval);
-  }, [lesson?.id]);
+  }, [lesson?.id, lesson?.videoUrl]);
 
   const handleBack = (e) => {
     if (window.history.length > 1) {
@@ -137,9 +152,16 @@ const LmsAssessmentsVideoPlayer = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: hasQuiz ? '1.2fr 0.8fr' : '1fr', gap: '24px', alignItems: 'start' }}>
         <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: '18px', border: '1px solid #E2E8F0', background: '#000' }}>
-          {lesson.videoUrl ? (
+          {lesson.videoUrl && videoProviderOf(lesson) === 'youtube' ? (
+            <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%' }}>
+              <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
+                <div ref={playerHostRef} style={{ width: '100%', height: '100%' }} />
+              </div>
+            </div>
+          ) : lesson.videoUrl ? (
             <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%' }}>
               <iframe
+                ref={trackedProvider === 'vimeo' ? vimeoIframeRef : undefined}
                 src={lesson.videoUrl}
                 style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -150,6 +172,11 @@ const LmsAssessmentsVideoPlayer = () => {
           ) : (
             <div style={{ padding: '32px', color: '#0F172A', background: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14.5px' }}>
               {lesson.textContent || (hasQuiz ? 'Answer the quiz to complete this lesson.' : '')}
+            </div>
+          )}
+          {lesson.videoUrl && (trackerError || !trackedProvider) && (
+            <div style={{ padding: '10px 16px', background: '#FEF3C7', color: '#92400E', fontSize: '12.5px' }}>
+              {trackerError || 'Watch time is tracked only for YouTube and Vimeo videos.'}
             </div>
           )}
           {lesson.videoUrl && lesson.textContent && (

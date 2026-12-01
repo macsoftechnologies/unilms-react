@@ -398,11 +398,17 @@ const OrgExaminationsMarksEntry = () => {
     if (!confirmed) return;
 
     if (selectedScheduleId) {
-      apiClient.post('/examinations/grading-scales', {
-        name: customScale.name || 'Institutional Grading Scale',
-        scheduleId: selectedScheduleId,
-        bandsJson: customScale.bands,
-      }).catch(() => {});
+      try {
+        await apiClient.post('/examinations/grading-scales', {
+          name: customScale.name || 'Institutional Grading Scale',
+          scheduleId: selectedScheduleId,
+          bandsJson: customScale.bands,
+        });
+      } catch (err) {
+        // Not saved (e.g. overlapping bands): do not apply it to the ledger either.
+        showToast(err?.response?.data?.message || err?.message || 'Grading scale could not be saved.', 'error');
+        return;
+      }
     }
     applyScaleToRows(customScale);
     showToast(`Applied ${customScale.name} to active grade ledger!`);

@@ -203,6 +203,24 @@ const CreatorBuilder = () => {
               Withdraw from review
             </button>
           )}
+          {course.canStartNewVersion && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={busy}
+              onClick={async () => {
+                setError('');
+                try {
+                  const draft = await studioService.newVersion(course.id);
+                  navigate(`/unilms/creator/builder?courseId=${draft.id}`);
+                } catch (e) {
+                  setError(studioError(e, 'Could not start a new version.'));
+                }
+              }}
+            >
+              {course.openRevision ? 'Continue new version' : 'Edit as new version'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -211,8 +229,14 @@ const CreatorBuilder = () => {
           {course.status === 'In review'
             ? 'This course is in review, so it cannot be edited. Withdraw it to make changes.'
             : course.status === 'Published'
-            ? 'This course is published and locked. Ask the reviewer to reopen it if it needs changes.'
+            ? 'This course is published. Use "Edit as new version" to make changes; students keep this version until the new one is approved.'
             : `This course is ${course.status.toLowerCase()} and cannot be edited.`}
+        </div>
+      )}
+      {course.revisionOf && (
+        <div className="alert alert-info py-2 small">
+          This is a new version of “{course.revisionOf.title}”. Students keep seeing the published course until this version is approved;
+          then lessons are updated in place and their progress is kept.
         </div>
       )}
       {course.status === 'Changes requested' && course.reviewNote && (

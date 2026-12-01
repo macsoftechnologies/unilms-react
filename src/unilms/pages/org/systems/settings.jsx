@@ -65,7 +65,7 @@ const OrgSystemsSettings = () => {
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
-      console.warn('Failed to update tenant settings:', err);
+      alert(err?.response?.data?.message || err?.message || 'Could not save the contact details.');
     }
   };
 

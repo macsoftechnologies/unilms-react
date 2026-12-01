@@ -17,9 +17,9 @@ const LmsPortalSelfService = () => {
       const stored = localStorage.getItem('unilms_user');
       if (stored) {
         const u = JSON.parse(stored);
-        studentProfile.rollNumber = u.rollNumber || u.roll_number || 'STU-ONLINE';
-        studentProfile.name = u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Enrolled Student';
-        studentProfile.program = u.program || 'Degree Program';
+        studentProfile.rollNumber = u.rollNumber || u.roll_number || '—';
+        studentProfile.name = u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Student';
+        studentProfile.program = u.program || '—';
       }
     } catch {}
     return {
@@ -304,10 +304,10 @@ const LmsPortalSelfService = () => {
             Student Dossier
           </div>
           <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            {summary.studentProfile?.rollNumber || 'STU-ONLINE'}
+            {summary.studentProfile?.rollNumber || '—'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
-            {summary.studentProfile?.name || 'Enrolled Student'} &bull; Sem {summary.studentProfile?.currentSemester || 1}
+            {summary.studentProfile?.name || 'Student'} &bull; Sem {summary.studentProfile?.currentSemester || 1}
           </div>
         </div>
       </div>
@@ -480,14 +480,14 @@ const LmsPortalSelfService = () => {
                 {/* Main Details */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', margin: '0 0 2px' }}>
-                    {digitalId?.name || summary.studentProfile?.name || 'Enrolled Student'}
+                    {digitalId?.name || summary.studentProfile?.name || 'Student'}
                   </h2>
                   <div style={{ fontSize: '12.5px', color: '#4F46E5', fontWeight: '800', marginBottom: '8px' }}>
-                    ROLL NO: {digitalId?.rollNumber || summary.studentProfile?.rollNumber || 'STU-ONLINE'}
+                    ROLL NO: {digitalId?.rollNumber || summary.studentProfile?.rollNumber || '—'}
                   </div>
 
                   <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: '1.4' }}>
-                    <div><strong>Program:</strong> {digitalId?.program || summary.studentProfile?.program || 'Degree Program'}</div>
+                    <div><strong>Program:</strong> {digitalId?.program || summary.studentProfile?.program || '—'}</div>
                     <div><strong>Cohort / Section:</strong> {digitalId?.cohort || 'Not set'} ({digitalId?.section || 'Not set'})</div>
                     <div><strong>Current Term:</strong> Semester {digitalId?.currentSemester || 1}</div>
                     <div><strong>Blood Group:</strong> {digitalId?.bloodGroup || 'O+ Positive'}</div>

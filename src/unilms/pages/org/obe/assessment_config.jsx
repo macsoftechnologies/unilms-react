@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 
 const OrgObeAssessmentConfig = () => {
   const [sessions, setSessions] = useState([]);
@@ -23,10 +24,10 @@ const OrgObeAssessmentConfig = () => {
     const fetchConfigData = async () => {
       try {
         setLoading(true);
-        const res = await apiClient.get('/tenants/settings/obe_assessment_config').catch(() => null);
-        if (res?.data?.value && typeof res.data.value === 'object') {
-          const loadedSessions = Array.isArray(res.data.value.sessions) ? res.data.value.sessions : [];
-          const loadedConfigs = Array.isArray(res.data.value.configs) ? res.data.value.configs : [];
+        const saved = settingValue(await apiClient.get('/tenants/settings/obe_assessment_config').catch(() => null));
+        if (saved && typeof saved === 'object') {
+          const loadedSessions = Array.isArray(saved.sessions) ? saved.sessions : [];
+          const loadedConfigs = Array.isArray(saved.configs) ? saved.configs : [];
           setSessions(loadedSessions);
           setConfigs(loadedConfigs);
           if (loadedSessions.length > 0) {
@@ -47,10 +48,19 @@ const OrgObeAssessmentConfig = () => {
     fetchConfigData();
   }, []);
 
-  const syncToBackend = (updatedSessions, updatedConfigs) => {
-    apiClient.post('/tenants/settings/obe_assessment_config', {
-      value: { sessions: updatedSessions, configs: updatedConfigs }
-    }).catch(() => {});
+  // Save to the server; if it fails, put the lists back and say so.
+  const syncToBackend = async (updatedSessions, updatedConfigs, previous) => {
+    try {
+      await apiClient.post('/tenants/settings/obe_assessment_config', {
+        value: { sessions: updatedSessions, configs: updatedConfigs }
+      });
+    } catch (err) {
+      if (previous) {
+        setSessions(previous.sessions);
+        setConfigs(previous.configs);
+      }
+      window.alert(err?.response?.data?.message || err?.message || 'Could not save the assessment configuration.');
+    }
   };
 
   const handleCreateSession = (e) => {
@@ -66,7 +76,7 @@ const OrgObeAssessmentConfig = () => {
     setSelectedSession(newSession.id);
     setFormExamSession(newSession.id);
     setNewSessionName('');
-    syncToBackend(updated, configs);
+    syncToBackend(updated, configs, { sessions, configs });
   };
 
   const handleAddConfig = (e) => {
@@ -84,7 +94,7 @@ const OrgObeAssessmentConfig = () => {
     const updated = [...configs, newCfg];
     setConfigs(updated);
     setFormShortName('');
-    syncToBackend(sessions, updated);
+    syncToBackend(sessions, updated, { sessions, configs });
   };
 
   const filteredConfigs = configs.filter((c) => !selectedSession || c.sessionId === selectedSession);

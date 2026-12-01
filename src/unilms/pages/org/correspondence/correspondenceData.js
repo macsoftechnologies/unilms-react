@@ -1,5 +1,6 @@
 // Central Data Store for Correspondence Module (In-App Templates & Festival Campaigns)
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 import notificationsService from '../../../services/notifications.service';
 
 export const initialTemplates = [];
@@ -12,8 +13,7 @@ export const getStoredTemplates = () => _cachedTemplates || initialTemplates;
 export const getStoredFestivals = () => _cachedFestivals || initialFestivals;
 
 export const loadTemplates = async () => {
-  const res = await apiClient.get('/tenants/settings/unilms_correspondence_templates');
-  const val = res?.data?.value ?? res?.data ?? res;
+  const val = settingValue(await apiClient.get('/tenants/settings/unilms_correspondence_templates'));
   const list = Array.isArray(val) ? val : [];
   _cachedTemplates = list;
   return list;
@@ -26,8 +26,7 @@ export const saveStoredTemplates = async (templates) => {
 };
 
 export const loadFestivals = async () => {
-  const res = await apiClient.get('/tenants/settings/unilms_correspondence_festivals');
-  const val = res?.data?.value ?? res?.data ?? res;
+  const val = settingValue(await apiClient.get('/tenants/settings/unilms_correspondence_festivals'));
   const list = Array.isArray(val) ? val : [];
   _cachedFestivals = list;
   return list;

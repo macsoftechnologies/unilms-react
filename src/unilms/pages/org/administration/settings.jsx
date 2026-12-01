@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import academicsService from '../../../services/academics.service';
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/date';
 
 const OrgAdministrationSettings = () => {
@@ -43,13 +44,14 @@ const OrgAdministrationSettings = () => {
         const years = Array.isArray(yearsRes?.data) ? yearsRes.data : (Array.isArray(yearsRes) ? yearsRes : []);
         setAcademicYears(years);
 
-        if (settingsRes?.data?.value) {
-          setFormData((prev) => ({ ...prev, ...settingsRes.data.value }));
+        const savedGeneral = settingValue(settingsRes);
+        if (savedGeneral && typeof savedGeneral === 'object' && !Array.isArray(savedGeneral)) {
+          setFormData((prev) => ({ ...prev, ...savedGeneral }));
         } else if (years.length > 0) {
           const activeYear = years.find((y) => y.status === 'Active' || y.isCurrent) || years[0];
           setFormData((prev) => ({ ...prev, default_academic_year: activeYear.name || activeYear.year || getCurrentAcademicYear() }));
         }
-        const acadPayload = acadRulesRes?.data?.value || acadRulesRes?.data || acadRulesRes;
+        const acadPayload = settingValue(acadRulesRes);
         if (acadPayload && typeof acadPayload === 'object') {
           setAcadRules((prev) => ({
             attendanceThresholdPct: Number(acadPayload.attendanceThresholdPct ?? prev.attendanceThresholdPct),

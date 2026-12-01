@@ -34,7 +34,7 @@ const LmsDashboard = () => {
   const assessmentsList = Array.isArray(dashboardData?.assessments?.list) ? dashboardData.assessments.list : [];
 
   const studentName = student.name || localStorage.getItem('org_user_name') || 'Student';
-  const programName = student.program || 'Degree Program';
+  const programName = student.program || '—';
   const cohortName = student.cohort || 'General Section';
   const rollNo = student.rollNumber || '';
   const attendanceRate = attendance.attendanceRate !== undefined ? attendance.attendanceRate : (attendance.attendancePercentage || 0);

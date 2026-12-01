@@ -59,8 +59,8 @@ const LmsPortalCertificateRequests = () => {
     if (!certType) return;
 
     const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
-    const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Enrolled Student';
-    const rollNumber = user.rollNumber || user.roll_number || 'STU-ONLINE';
+    const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
+    const rollNumber = user.rollNumber || user.roll_number || '—';
 
     const confirmed = await confirm({
       title: 'Confirm Certificate Request',
@@ -372,7 +372,7 @@ const LmsPortalCertificateRequests = () => {
             {/* Certificate Body Paragraph */}
             <div style={{ fontSize: '13.5px', lineHeight: '1.8', color: '#334155', textAlign: 'justify', marginBottom: '30px' }}>
               <p>
-                This is to officially certify that <strong>{previewCert.studentName || previewCert.student_name || 'Enrolled Student'}</strong>, Roll Number <strong>{previewCert.rollNumber || previewCert.roll_number || 'STU-ONLINE'}</strong>, 
+                This is to officially certify that <strong>{previewCert.studentName || previewCert.student_name || 'Student'}</strong>, Roll Number <strong>{previewCert.rollNumber || previewCert.roll_number || '—'}</strong>, 
                 is a bonafide student of this institution, currently enrolled in the academic degree program.
               </p>
               <p style={{ marginTop: '12px' }}>

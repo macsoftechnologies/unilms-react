@@ -5,9 +5,9 @@ import { getCurrentAcademicYear } from '../../../utils/date';
 
 const LmsPortalTransport = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
-  const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Enrolled Student';
-  const rollNumber = user.rollNumber || user.roll_number || 'STU-ONLINE';
-  const programName = user.program || 'Degree Program';
+  const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
+  const rollNumber = user.rollNumber || user.roll_number || '—';
+  const programName = user.program || '—';
 
   const [loading, setLoading] = useState(true);
   const [routes, setRoutes] = useState([]);

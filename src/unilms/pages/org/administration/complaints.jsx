@@ -54,10 +54,10 @@ const OrgAdministrationComplaints = () => {
       setComplaints(prev =>
         prev.map(c => c.id === selectedComplaint.id ? { ...c, status: newStatus } : c)
       );
+      setIsDrawerOpen(false);
     } catch (err) {
-      console.warn('Failed to update complaint status:', err);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not update the complaint status.');
     }
-    setIsDrawerOpen(false);
   };
 
   const filteredComplaints = complaints.filter(c => {

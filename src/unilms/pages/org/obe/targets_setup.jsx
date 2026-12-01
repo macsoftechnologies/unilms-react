@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 
 const DEFAULT_OBE_TARGETS = {
   cie: {
@@ -31,9 +32,9 @@ const OrgObeTargetsSetup = () => {
     const loadTargets = async () => {
       try {
         setLoading(true);
-        const res = await apiClient.get('/tenants/settings/obe_attainment_targets');
-        if (res?.data?.value && typeof res.data.value === 'object') {
-          setTargets(res.data.value);
+        const saved = settingValue(await apiClient.get('/tenants/settings/obe_attainment_targets'));
+        if (saved && typeof saved === 'object') {
+          setTargets(saved);
         } else {
           setTargets(DEFAULT_OBE_TARGETS);
         }

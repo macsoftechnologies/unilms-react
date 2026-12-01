@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
+import { attendanceService } from '../../services/attendance.service';
+import { parentService } from '../../services/parent.service';
 
 const OrgFacultyClassTeacherMonitor = () => {
   // Sections come from the class teacher's own allocations (HOD: department; admin: all) — server-scoped.
@@ -16,6 +18,80 @@ const OrgFacultyClassTeacherMonitor = () => {
 
   const [defaulterSearch, setDefaulterSearch] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
+  // Attendance correction (class teacher of the section, or HOD of the department)
+  const [correctFor, setCorrectFor] = useState(null);
+  const [periodRows, setPeriodRows] = useState([]);
+  const [periodLoading, setPeriodLoading] = useState(false);
+  const [periodError, setPeriodError] = useState('');
+  const [periodEdits, setPeriodEdits] = useState({});
+  const [savingPeriodId, setSavingPeriodId] = useState(null);
+
+  // Remark to parents (class teacher of the section, or HOD)
+  const [remarkFor, setRemarkFor] = useState(null);
+  const [remarkText, setRemarkText] = useState('');
+  const [remarkCategory, setRemarkCategory] = useState('ACADEMIC');
+  const [remarkError, setRemarkError] = useState('');
+  const [remarkSaving, setRemarkSaving] = useState(false);
+
+  const saveRemark = async () => {
+    if (remarkText.trim().length < 3) {
+      setRemarkError('Write the remark first.');
+      return;
+    }
+    setRemarkSaving(true);
+    setRemarkError('');
+    try {
+      await parentService.createRemark(remarkFor.id, { category: remarkCategory, remark: remarkText.trim() });
+      setAlertSuccess(`Remark sent to the parents of ${remarkFor.name}.`);
+      setRemarkFor(null);
+      setRemarkText('');
+    } catch (err) {
+      setRemarkError(err?.response?.data?.message || err?.message || 'Could not send the remark.');
+    } finally {
+      setRemarkSaving(false);
+    }
+  };
+
+  const openCorrection = async (student) => {
+    setCorrectFor(student);
+    setPeriodRows([]);
+    setPeriodEdits({});
+    setPeriodError('');
+    setPeriodLoading(true);
+    try {
+      const rows = await attendanceService.getPeriods({ studentId: student.id });
+      setPeriodRows(Array.isArray(rows) ? rows : rows?.data || []);
+    } catch (err) {
+      setPeriodError(err?.response?.data?.message || err?.message || 'Could not load attendance records.');
+    } finally {
+      setPeriodLoading(false);
+    }
+  };
+
+  const savePeriodCorrection = async (row) => {
+    const edit = periodEdits[row.id] || {};
+    const status = edit.status || row.status;
+    const reason = String(edit.reason || '').trim();
+    if (status === row.status) {
+      setPeriodError('Choose a different status to correct this class.');
+      return;
+    }
+    if (!reason) {
+      setPeriodError('A reason is required for every correction.');
+      return;
+    }
+    setPeriodError('');
+    setSavingPeriodId(row.id);
+    try {
+      const updated = await attendanceService.correctPeriod(row.id, { status, reason });
+      setPeriodRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, ...(updated || {}), status } : r)));
+      setPeriodEdits((prev) => ({ ...prev, [row.id]: {} }));
+    } catch (err) {
+      setPeriodError(err?.response?.data?.message || err?.message || 'Correction failed.');
+    } finally {
+      setSavingPeriodId(null);
+    }
+  };
 
   const privs = useMemo(() => {
     try {
@@ -499,6 +575,30 @@ const OrgFacultyClassTeacherMonitor = () => {
                       >
                         Marks View
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => openCorrection(st)}
+                        style={{
+                          marginLeft: '8px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          color: '#b45309',
+                          fontSize: '12px',
+                          fontWeight: '700',
+                          background: '#fef3c7',
+                          padding: '5px 10px',
+                          borderRadius: '6px',
+                        }}
+                      >
+                        Correct Attendance
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setRemarkFor(st); setRemarkText(''); setRemarkCategory('ACADEMIC'); setRemarkError(''); }}
+                        style={{ marginLeft: '8px', border: 'none', cursor: 'pointer', color: '#0369a1', fontSize: '12px', fontWeight: '700', background: '#e0f2fe', padding: '5px 10px', borderRadius: '6px' }}
+                      >
+                        Remark to Parent
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -515,6 +615,120 @@ const OrgFacultyClassTeacherMonitor = () => {
           />
         </div>
       </div>
+      {remarkFor && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}
+          onClick={() => setRemarkFor(null)}
+        >
+          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', padding: '20px' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 800 }}>Remark to parent · {remarkFor.roll_number} {remarkFor.name}</h3>
+            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748b' }}>Parents see this in their portal and get an in-app notice.</p>
+            {remarkError && (
+              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>{remarkError}</div>
+            )}
+            <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '6px' }}>Category</label>
+            <select className="form-control" value={remarkCategory} onChange={(e) => setRemarkCategory(e.target.value)} style={{ marginBottom: '12px' }}>
+              <option value="ACADEMIC">Academic</option>
+              <option value="ATTENDANCE">Attendance</option>
+              <option value="DISCIPLINE">Discipline</option>
+              <option value="COMMENDATION">Commendation</option>
+            </select>
+            <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '6px' }}>Remark</label>
+            <textarea className="form-control" rows={4} value={remarkText} onChange={(e) => setRemarkText(e.target.value)} maxLength={2000} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '14px' }}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setRemarkFor(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary btn-sm" disabled={remarkSaving} onClick={saveRemark}>
+                {remarkSaving ? 'Sending…' : 'Send remark'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {correctFor && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}
+          onClick={() => setCorrectFor(null)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '820px', maxHeight: '85vh', overflowY: 'auto', padding: '20px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                Correct attendance · {correctFor.roll_number} {correctFor.name}
+              </h3>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setCorrectFor(null)}>Close</button>
+            </div>
+            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748b' }}>
+              Only the class teacher of the section or the HOD can correct a class. Every correction needs a reason and is kept in the audit log.
+            </p>
+            {periodError && (
+              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
+                {periodError}
+              </div>
+            )}
+            {periodLoading ? (
+              <div style={{ padding: '20px', color: '#64748b' }}>Loading classes…</div>
+            ) : periodRows.length === 0 ? (
+              <div style={{ padding: '20px', color: '#64748b' }}>No recorded classes for this student yet.</div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+                    <th style={{ padding: '8px' }}>Date</th>
+                    <th style={{ padding: '8px' }}>Subject</th>
+                    <th style={{ padding: '8px' }}>Period</th>
+                    <th style={{ padding: '8px' }}>Status</th>
+                    <th style={{ padding: '8px' }}>Reason</th>
+                    <th style={{ padding: '8px' }} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {periodRows.map((row) => {
+                    const edit = periodEdits[row.id] || {};
+                    return (
+                      <tr key={row.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '8px' }}>{row.session?.sessionDate ? new Date(row.session.sessionDate).toLocaleDateString('en-IN') : '—'}</td>
+                        <td style={{ padding: '8px' }}>{row.session?.subject?.code || row.session?.subject?.name || '—'}</td>
+                        <td style={{ padding: '8px' }}>P{row.session?.periodNumber ?? '—'}</td>
+                        <td style={{ padding: '8px' }}>
+                          <select
+                            className="form-control"
+                            value={edit.status || row.status}
+                            onChange={(e) => setPeriodEdits((prev) => ({ ...prev, [row.id]: { ...edit, status: e.target.value } }))}
+                          >
+                            {['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'ON_DUTY'].map((s) => (
+                              <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <input
+                            className="form-control"
+                            placeholder="Why is this being corrected?"
+                            value={edit.reason || ''}
+                            onChange={(e) => setPeriodEdits((prev) => ({ ...prev, [row.id]: { ...edit, reason: e.target.value } }))}
+                          />
+                        </td>
+                        <td style={{ padding: '8px', textAlign: 'right' }}>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={savingPeriodId === row.id}
+                            onClick={() => savePeriodCorrection(row)}
+                          >
+                            {savingPeriodId === row.id ? 'Saving…' : 'Save'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

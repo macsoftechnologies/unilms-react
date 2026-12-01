@@ -157,6 +157,16 @@ class StudentsService {
     return res.data || res;
   }
 
+  async updateAcademicNotice(id, data) {
+    const res = await apiClient.patch(`/students/portal/notices/${id}`, data);
+    return res.data || res;
+  }
+
+  async deleteAcademicNotice(id) {
+    const res = await apiClient.delete(`/students/portal/notices/${id}`);
+    return res.data || res;
+  }
+
   async getExamRegistrations(studentId) {
     const res = await apiClient.get('/students/portal/exam-registrations', { params: { studentId } });
     return res.data || res;

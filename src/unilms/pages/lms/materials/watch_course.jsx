@@ -4,7 +4,7 @@ import academicsService from '../../../services/academics.service';
 
 const defaultCourseData = {
   title: 'Cloud Architecture & Microservices 2026',
-  category: 'Computer Science',
+  category: '',
   duration: 180,
   instructor: 'Faculty Course Lead',
   chapters: [
@@ -55,7 +55,7 @@ const LmsMaterialsWatchCourse = () => {
             setCourse((prev) => ({
               ...prev,
               title: `${found.code ? `${found.code}: ` : ''}${found.name}`,
-              category: found.department?.name || 'Computer Science'
+              category: found.department?.name || ''
             }));
           }
         })

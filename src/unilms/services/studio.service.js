@@ -23,6 +23,8 @@ export const studioService = {
   withdraw: async (id) => unwrap(await apiClient.post(`/studio/courses/${id}/withdraw`)),
   archive: async (id) => unwrap(await apiClient.post(`/studio/courses/${id}/archive`)),
   reopen: async (id, note) => unwrap(await apiClient.post(`/studio/courses/${id}/reopen`, { note })),
+  // Draft copy of a published course; the live course stays published until the new version is approved.
+  newVersion: async (id) => unwrap(await apiClient.post(`/studio/courses/${id}/new-version`)),
   analytics: async (id) => unwrap(await apiClient.get(`/studio/courses/${id}/analytics`)),
 
   reviewQueue: async () => unwrap(await apiClient.get('/studio/review-queue')),

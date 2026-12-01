@@ -48,14 +48,6 @@ const OrgMarksComponents = () => {
     fetchMasterData();
   }, []);
 
-  const getDeletedAssessmentIds = () => {
-    try {
-      return JSON.parse(sessionStorage.getItem('unilms_deleted_assessments') || '[]');
-    } catch {
-      return [];
-    }
-  };
-
   // Load assessment components from backend when selectedSubject changes
   const loadAssessments = async (subId) => {
     if (!subId) return;
@@ -63,11 +55,9 @@ const OrgMarksComponents = () => {
     try {
       const res = await facultyService.getAssessments({ subjectId: subId });
       const list = res?.data || res || [];
-      const deletedIds = getDeletedAssessmentIds();
       if (Array.isArray(list) && list.length > 0) {
         setComponents(
           list
-            .filter((a) => !deletedIds.includes(a.id))
             .map((a) => ({
               id: a.id,
               subject_id: a.subjectId,
@@ -159,14 +149,15 @@ const OrgMarksComponents = () => {
     }
   };
 
-  const handleDeleteComponent = (id, name) => {
-    if (window.confirm(`Are you sure you want to delete component "${name}"?`)) {
-      try {
-        const deletedIds = getDeletedAssessmentIds();
-        sessionStorage.setItem('unilms_deleted_assessments', JSON.stringify([...deletedIds, id]));
-      } catch {}
+  // Deletes the assessment on the server. The server refuses once marks or submissions exist.
+  const handleDeleteComponent = async (id, name) => {
+    if (!window.confirm(`Are you sure you want to delete component "${name}"?`)) return;
+    try {
+      await facultyService.deleteAssessment(id);
       setComponents(prev => prev.filter(c => c.id !== id));
       showToast(`Component "${name}" removed.`);
+    } catch (err) {
+      window.alert(err?.response?.data?.message || err?.message || `Could not delete "${name}".`);
     }
   };
 

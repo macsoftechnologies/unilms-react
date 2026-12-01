@@ -26,11 +26,11 @@ const OrgAdministrationDiary = () => {
       setNotices(list.map((n) => ({
         id: n.id,
         title: n.title,
-        content: n.content || n.message || '',
-        target_audience: n.targetAudience || 'All',
+        content: n.description ?? n.content ?? '',
+        target_audience: n.category || n.targetAudience || 'All',
         publish_date: n.createdAt ? n.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
         expiry_date: n.expiryDate ? n.expiryDate.split('T')[0] : '',
-        created_by_name: n.author || n.createdBy || 'Campus Registrar'
+        created_by_name: n.author || n.createdBy || '—'
       })));
     } catch (err) {
       console.warn('Failed to load academic notices:', err);
@@ -72,22 +72,31 @@ const OrgAdministrationDiary = () => {
     e.preventDefault();
     if (!formData.title.trim()) return;
 
+    const payload = {
+      title: formData.title,
+      description: formData.content,
+      category: formData.target_audience,
+    };
     try {
-      await studentsService.createAcademicNotice({
-        title: formData.title,
-        content: formData.content,
-        targetAudience: formData.target_audience,
-      });
+      if (editingNotice?.id) {
+        await studentsService.updateAcademicNotice(editingNotice.id, payload);
+      } else {
+        await studentsService.createAcademicNotice(payload);
+      }
       await fetchNotices();
+      setIsDrawerOpen(false);
     } catch (err) {
-      console.warn('Failed to save academic notice:', err);
+      window.alert(err?.response?.data?.message || err?.message || 'Could not save the notice.');
     }
-    setIsDrawerOpen(false);
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this circular announcement?')) {
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this circular announcement?')) return;
+    try {
+      await studentsService.deleteAcademicNotice(id);
       setNotices(prev => prev.filter(n => n.id !== id));
+    } catch (err) {
+      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the notice.');
     }
   };
 

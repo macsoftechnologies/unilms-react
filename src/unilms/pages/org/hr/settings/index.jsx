@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../../components';
 import academicsService from '../../../../services/academics.service';
 import apiClient from '../../../../services/api';
+import { settingValue } from '../../../../utils/settings';
 
 const initialDesignations = [
   { id: 1, name: 'Professor & Head of Department' },
@@ -65,8 +66,8 @@ const OrgHrSettingsIndex = () => {
           : []
       );
 
-      if (hrSettingsRes?.data) {
-        const s = hrSettingsRes.data;
+      const s = settingValue(hrSettingsRes);
+      if (s && typeof s === 'object' && !Array.isArray(s)) {
         if (Array.isArray(s.designations) && s.designations.length > 0) setDesignations(s.designations);
         if (Array.isArray(s.employmentTypes) && s.employmentTypes.length > 0) setEmploymentTypes(s.employmentTypes);
         if (Array.isArray(s.leavePolicies) && s.leavePolicies.length > 0) setLeavePolicies(s.leavePolicies);

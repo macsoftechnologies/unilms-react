@@ -91,6 +91,11 @@ class PlacementsService {
     return res.data || res;
   }
 
+  async respondToOfferById(offerId, decision) {
+    const res = await apiClient.patch(`/placements/offers/${offerId}/respond`, { decision });
+    return res.data || res;
+  }
+
   async respondToOffer(id, decision) {
     const res = await apiClient.patch(`/placements/applications/${id}/respond`, { decision });
     return res.data || res;

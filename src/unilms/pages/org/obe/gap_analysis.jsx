@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
 
 const OrgObeGapAnalysis = () => {
   const [gaps, setGaps] = useState([]);
@@ -35,8 +36,9 @@ const OrgObeGapAnalysis = () => {
             subject: prev.subject || `${subs[0].code} - ${subs[0].name}`,
           }));
         }
-        if (gapsRes?.data?.value && Array.isArray(gapsRes.data.value)) {
-          setGaps(gapsRes.data.value);
+        const savedGaps = settingValue(gapsRes);
+        if (Array.isArray(savedGaps)) {
+          setGaps(savedGaps);
         }
       } catch (e) {
         console.warn('Failed to load data for gap analysis:', e);
@@ -56,9 +58,16 @@ const OrgObeGapAnalysis = () => {
     totalItems
   } = useTablePagination(gaps, 5);
 
-  const persistGaps = (updated) => {
-    setGaps(updated);
-    apiClient.post('/tenants/settings/obe_gap_analysis', { value: updated }).catch(() => {});
+  // Save first; the list changes only when the server accepted it.
+  const persistGaps = async (updated) => {
+    try {
+      await apiClient.post('/tenants/settings/obe_gap_analysis', { value: updated });
+      setGaps(updated);
+      return true;
+    } catch (err) {
+      showToast(err?.response?.data?.message || err?.message || 'Could not save the gap analysis.');
+      return false;
+    }
   };
 
   const showToast = (msg) => {
@@ -66,7 +75,7 @@ const OrgObeGapAnalysis = () => {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleRecordGap = (e) => {
+  const handleRecordGap = async (e) => {
     e.preventDefault();
     if (!formData.gap_identified.trim() || !formData.action_plan.trim()) return;
 
@@ -87,7 +96,7 @@ const OrgObeGapAnalysis = () => {
     };
 
     const updated = [newGap, ...gaps];
-    persistGaps(updated);
+    if (!(await persistGaps(updated))) return;
     setFormData(prev => ({
       ...prev,
       gap_identified: '',
@@ -97,10 +106,10 @@ const OrgObeGapAnalysis = () => {
     showToast(`Action plan recorded for ${code} ${formData.co_code}!`);
   };
 
-  const handleDelete = (id, co_code) => {
+  const handleDelete = async (id, co_code) => {
     if (window.confirm(`Delete gap entry for ${co_code}?`)) {
       const updated = gaps.filter(g => g.id !== id);
-      persistGaps(updated);
+      if (!(await persistGaps(updated))) return;
       showToast(`Gap record for ${co_code} deleted.`);
     }
   };

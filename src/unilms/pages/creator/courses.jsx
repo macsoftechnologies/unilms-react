@@ -54,6 +54,18 @@ const CreatorCourses = () => {
     }
   };
 
+  // Opens (or continues) a draft copy; students keep seeing the published course meanwhile.
+  const startNewVersion = async (c) => {
+    setMsg('');
+    setError('');
+    try {
+      const draft = await studioService.newVersion(c.id);
+      navigate(`/unilms/creator/builder?courseId=${draft.id}`);
+    } catch (e) {
+      setError(studioError(e, 'Could not start a new version.'));
+    }
+  };
+
   const review = (c, decision) => {
     const note = decision === 'changes' ? window.prompt('What should the author change?') : window.prompt('Note for the author (optional):') || '';
     if (decision === 'changes' && !note) return;
@@ -148,6 +160,11 @@ const CreatorCourses = () => {
                         {c.title}
                       </span>
                       <span style={{ background: st.bg, color: st.fg, padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>{c.status}</span>
+                      {c.revisionOf && (
+                        <span style={{ background: '#EEF2FF', color: '#4338CA', padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>
+                          New version of “{c.revisionOf.title}”
+                        </span>
+                      )}
                     </div>
                     <div className="small text-muted mt-1">
                       {c.category} · {c.level} · {c.modules} modules · {c.lessons} lessons
@@ -183,6 +200,11 @@ const CreatorCourses = () => {
                     )}
                     {c.status === 'Published' && (
                       <>
+                        {!c.revisionOfId && (
+                          <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => startNewVersion(c)}>
+                            Edit as new version
+                          </button>
+                        )}
                         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openAnalytics(c)}>
                           Analytics
                         </button>

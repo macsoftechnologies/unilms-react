@@ -7,7 +7,7 @@ const LmsPlacementsIndex = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
   const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
   const rollNumber = user.rollNumber || user.roll_number || '';
-  const programName = user.program || 'Degree Program';
+  const programName = user.program || '—';
   const cohortName = user.cohort || 'Class of 2030';
 
   const [loading, setLoading] = useState(false);
@@ -20,6 +20,8 @@ const LmsPlacementsIndex = () => {
   const [feedbackMsg, setFeedbackMsg] = useState(null);
   const [myApplications, setMyApplications] = useState([]);
   const [drives, setDrives] = useState([]);
+  const [offCampusOffers, setOffCampusOffers] = useState([]);
+  const [respondingOfferId, setRespondingOfferId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -27,23 +29,24 @@ const LmsPlacementsIndex = () => {
 
     const loadData = async () => {
       try {
-        const [drivesRes, appsRes] = await Promise.allSettled([
+        const [drivesRes, appsRes, offersRes] = await Promise.allSettled([
           placementsService.getDrives(),
           placementsService.getApplications(),
+          placementsService.getOffers(),
         ]);
 
         if (isMounted) {
           if (drivesRes.status === 'fulfilled' && Array.isArray(drivesRes.value) && drivesRes.value.length > 0) {
             const mappedDrives = drivesRes.value.map((d) => ({
               id: d.id,
-              title: d.title || 'Campus Placement Drive',
-              company: d.company?.name || d.companyName || 'Corporate Partner',
-              ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'As per policy'),
+              title: d.title || 'Placement drive',
+              company: d.company?.name || d.companyName || '—',
+              ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'Not stated'),
               description: d.description || 'Campus recruitment and engineering evaluation drive.',
               driveDate: d.driveDate ? new Date(d.driveDate).toLocaleDateString('en-GB') : 'Open',
-              location: d.location || 'Pan-India',
-              deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Rolling',
-              minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : '6.5',
+              location: d.location || 'Not stated',
+              deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Not set',
+              minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : 'None',
               maxBacklogs: d.maxBacklogs !== undefined ? d.maxBacklogs : 0,
               eligibility: d.eligibility || { eligible: true, reasonSummary: 'Eligible', cgpa: 0, activeBacklogs: 0 },
             }));
@@ -52,13 +55,18 @@ const LmsPlacementsIndex = () => {
             setDrives([]);
           }
 
+          // Off-campus offers have no drive application; campus offers are answered in the table below.
+          if (offersRes.status === 'fulfilled' && Array.isArray(offersRes.value)) {
+            setOffCampusOffers(offersRes.value.filter((o) => !o.applicationId));
+          }
+
           if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value)) {
             const mappedApps = appsRes.value.value || appsRes.value;
             const liveApps = Array.isArray(mappedApps) ? mappedApps.map((a, idx) => ({
               id: a.id || idx + 1,
               driveId: a.driveId || a.drive?.id,
-              company: a.drive?.company?.name || a.companyName || 'Corporate Partner',
-              role: a.drive?.title || a.role || 'Software Engineer',
+              company: a.drive?.company?.name || a.companyName || '—',
+              role: a.drive?.title || a.role || '—',
               currentRound: a.currentRound || a.status || 'Applied',
               remarks: a.remarks || '',
               appliedOn: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : 'Recent',
@@ -80,6 +88,19 @@ const LmsPlacementsIndex = () => {
     loadData();
     return () => { isMounted = false; };
   }, []);
+
+  const handleOffCampusReply = async (offer, decision) => {
+    setRespondingOfferId(offer.id);
+    try {
+      await placementsService.respondToOfferById(offer.id, decision);
+      setOffCampusOffers((prev) => prev.map((o) => (o.id === offer.id ? { ...o, status: decision } : o)));
+      setFeedbackMsg(`Offer from ${offer.company?.name || 'the recruiter'} ${decision === 'Accepted' ? 'accepted' : 'declined'}.`);
+    } catch (err) {
+      setFeedbackMsg(err?.response?.data?.message || err?.message || 'Could not record your reply.');
+    } finally {
+      setRespondingOfferId(null);
+    }
+  };
 
   const {
     currentPage,
@@ -129,8 +150,8 @@ const LmsPlacementsIndex = () => {
         const liveApps = appsRes.map((a, idx) => ({
           id: a.id || idx + 1,
           driveId: a.driveId || a.drive?.id,
-          company: a.drive?.company?.name || 'Corporate Partner',
-          role: a.drive?.title || 'Software Engineer',
+          company: a.drive?.company?.name || '—',
+          role: a.drive?.title || '—',
           currentRound: a.currentRound || a.status || 'Applied',
           remarks: a.remarks || '',
           appliedOn: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : 'Recent',
@@ -142,14 +163,14 @@ const LmsPlacementsIndex = () => {
       if (Array.isArray(drivesRes)) {
         setDrives(drivesRes.map((d) => ({
           id: d.id,
-          title: d.title || 'Campus Placement Drive',
-          company: d.company?.name || 'Corporate Partner',
-          ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'As per policy'),
+          title: d.title || 'Placement drive',
+          company: d.company?.name || '—',
+          ctc: d.ctcDetails || (d.ctcNumeric ? `₹${Number(d.ctcNumeric).toLocaleString('en-IN')} LPA` : 'Not stated'),
           description: d.description || 'Campus recruitment and engineering evaluation drive.',
           driveDate: d.driveDate ? new Date(d.driveDate).toLocaleDateString('en-GB') : 'Open',
-          location: d.location || 'Pan-India',
-          deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Rolling',
-          minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : '6.5',
+          location: d.location || 'Not stated',
+          deadline: d.deadlineDate ? new Date(d.deadlineDate).toLocaleDateString('en-GB') : 'Not set',
+          minCgpa: d.requiredCgpa !== undefined ? String(d.requiredCgpa) : 'None',
           maxBacklogs: d.maxBacklogs !== undefined ? d.maxBacklogs : 0,
           eligibility: d.eligibility || { eligible: true, reasonSummary: 'Eligible', cgpa: 0, activeBacklogs: 0 },
         })));
@@ -523,6 +544,63 @@ const LmsPlacementsIndex = () => {
         />
       </div>
 
+      {offCampusOffers.length > 0 && (
+        <div className="card" style={{ marginBottom: '24px' }}>
+          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0 0 14px' }}>
+            <i className="fa-solid fa-envelope-open-text me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i> Off-campus Offers
+          </h2>
+          <div className="table-responsive">
+            <table className="table" style={{ margin: 0 }}>
+              <thead>
+                <tr>
+                  <th>Recruiter</th>
+                  <th>Role</th>
+                  <th>CTC (LPA)</th>
+                  <th>Offer date</th>
+                  <th style={{ textAlign: 'center' }}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {offCampusOffers.map((o) => (
+                  <tr key={o.id}>
+                    <td><strong>{o.company?.name || '—'}</strong></td>
+                    <td>{o.jobRole || '—'}</td>
+                    <td>{o.ctc ?? '—'}</td>
+                    <td>{o.offerDate ? new Date(o.offerDate).toLocaleDateString('en-GB') : '—'}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      {o.status === 'Offer issued' ? (
+                        <div style={{ display: 'inline-flex', gap: '8px' }}>
+                          <button
+                            type="button"
+                            disabled={respondingOfferId === o.id}
+                            onClick={() => handleOffCampusReply(o, 'Accepted')}
+                            style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            Accept Offer
+                          </button>
+                          <button
+                            type="button"
+                            disabled={respondingOfferId === o.id}
+                            onClick={() => handleOffCampusReply(o, 'Declined')}
+                            style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="badge" style={{ background: 'rgba(99,102,241,0.1)', color: 'var(--primary, #4F46E5)', padding: '4px 10px', borderRadius: '12px', fontWeight: 700, fontSize: '11px' }}>
+                          {o.status}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Recruitment Drives Grid */}
       <div className="card" style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
@@ -575,7 +653,7 @@ const LmsPlacementsIndex = () => {
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Drive Date:</span> <strong>{d.driveDate}</strong></div>
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Location:</span> <strong>{d.location}</strong></div>
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Deadline:</span> <strong>{d.deadline}</strong></div>
-                    <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Min CGPA:</span> <strong>{d.minCgpa}+</strong></div>
+                    <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Min CGPA:</span> <strong>{d.minCgpa === 'None' ? 'None' : `${d.minCgpa}+`}</strong></div>
                   </div>
                 </div>
 
