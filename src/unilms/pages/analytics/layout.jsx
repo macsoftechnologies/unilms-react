@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
 import academicsService from '../../services/academics.service';
 import { getCurrentAcademicYear, getAcademicYearOptions } from '../../utils/date';
+import NotificationBell from '../../components/NotificationBell';
 
 const THEMES = [
   { id: 'purple', name: 'Royal Purple', color: '#7C3AED' },
@@ -447,6 +448,7 @@ const ExecutiveAnalyticsLayout = () => {
             <span>Print Dossier</span>
           </button>
 
+          <NotificationBell scope="college" />
           {/* Theme & Display Mode Dropdown Trigger */}
           <div ref={themeRef} style={{ position: 'relative' }}>
             <button

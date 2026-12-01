@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from '../../components/NotificationBell';
 
 const THEMES = [
   { id: 'purple', name: 'Royal Purple', color: '#7C3AED' },
@@ -401,6 +402,7 @@ const SuperAdminLayout = () => {
                                         <h1 id="page-title">{pageTitle}</h1>
                                     </div>
                                     <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                        <NotificationBell scope="platform" />
                                         {/* Theme & Color Picker Trigger */}
                                         <div className="theme-palette-picker" ref={paletteRef} style={{ position: 'relative' }}>
                                             <button 

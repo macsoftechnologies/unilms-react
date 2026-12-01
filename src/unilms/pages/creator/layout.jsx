@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from '../../components/NotificationBell';
 
 const CreatorLayout = () => {
   const location = useLocation();
@@ -419,6 +420,7 @@ const CreatorLayout = () => {
           </div>
 
           <div className="d-flex align-items-center gap-3">
+            <NotificationBell scope="platform" />
             {/* Theme Toggle Button */}
             <button
               type="button"

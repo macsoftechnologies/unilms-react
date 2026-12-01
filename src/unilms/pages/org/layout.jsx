@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { facultyService } from '../../services/faculty.service';
-import apiClient from '../../services/api';
+import NotificationBell from '../../components/NotificationBell';
 
 const themeGradients = {
   purple: {
@@ -92,12 +92,6 @@ const OrgLayout = () => {
     };
   });
 
-  // Notifications State & Real-Time Sync
-  const [notificationsList, setNotificationsList] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const notificationsRef = useRef(null);
-
   // Fetch verified privileges from backend for faculty
   useEffect(() => {
     if (isFaculty) {
@@ -127,30 +121,6 @@ const OrgLayout = () => {
       fetchPrivs();
     }
   }, [isFaculty, currentUser]);
-
-  // Fetch in-app notifications
-  useEffect(() => {
-    const fetchNotifs = async () => {
-      try {
-        const res = await apiClient.get('/notifications');
-        const list = res.data || [];
-        setNotificationsList(list);
-        setUnreadCount(list.filter((n) => !n.isRead).length);
-      } catch (err) {
-        setNotificationsList([]);
-        setUnreadCount(0);
-      }
-    };
-    fetchNotifs();
-  }, []);
-
-  const handleMarkAllNotificationsRead = async () => {
-    try {
-      await apiClient.patch('/notifications/mark-all-read');
-    } catch { }
-    setNotificationsList((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    setUnreadCount(0);
-  };
 
   // Immediate Session & Route Protection Guard (Prevents back-button access after sign out)
   useEffect(() => {
@@ -194,7 +164,6 @@ const OrgLayout = () => {
         setIsMobileSidebarOpen(false);
         setShowPalette(false);
         setShowUserDropdown(false);
-        setShowNotifications(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -211,6 +180,9 @@ const OrgLayout = () => {
     setCurrPersona(p);
     localStorage.setItem('faculty_persona', p);
     window.dispatchEvent(new Event('faculty_persona_changed'));
+    if (path.startsWith('/unilms/org/') && !path.startsWith('/unilms/org/faculty')) {
+      navigate('/unilms/faculty/dashboard');
+    }
   };
 
   const paletteRef = useRef(null);
@@ -244,9 +216,6 @@ const OrgLayout = () => {
       }
       if (userDropdownRef.current && !userDropdownRef.current.contains(e.target)) {
         setShowUserDropdown(false);
-      }
-      if (notificationsRef.current && !notificationsRef.current.contains(e.target)) {
-        setShowNotifications(false);
       }
       if (moreModulesRef.current && !moreModulesRef.current.contains(e.target) &&
           (!moreDropdownRef.current || !moreDropdownRef.current.contains(e.target))) {
@@ -598,6 +567,19 @@ const OrgLayout = () => {
   // Display top module navigation only on administrative portals (/unilms/org/*) when authorized
   const showTopMenu = !path.startsWith('/unilms/faculty') && !path.includes('/faculty/') && accessibleModules.length > 0;
 
+  // B7 workspace switch: a faculty member who also holds admin permissions (exam cell, attendance desk, …)
+  // switches explicitly between the Faculty desk (own teaching scope) and the Admin workspace
+  // (the modules they were granted). The server enforces both scopes; this only changes the screens.
+  const hasAdminWorkspace = userRole === 'faculty' && !isOrgAdmin && accessibleModules.length > 0;
+  const inAdminWorkspace =
+    hasAdminWorkspace && path.startsWith('/unilms/org/') && !path.startsWith('/unilms/org/faculty');
+  const showFacultySidebar = isFaculty && !inAdminWorkspace;
+
+  const switchToAdminWorkspace = () => {
+    if (!hasAdminWorkspace) return;
+    navigate(accessibleModules[0].path);
+  };
+
   // Institutional RBAC URL Barrier: Safely block and redirect unauthorized desk navigation
   useEffect(() => {
     if (!path.startsWith('/unilms/org/')) return;
@@ -681,7 +663,7 @@ const OrgLayout = () => {
           </div>
 
           <nav className="sidebar-nav">
-            {isFaculty ? (
+            {showFacultySidebar ? (
               <>
                 {currPersona === 'class_teacher' ? (
                   <>
@@ -1223,11 +1205,11 @@ const OrgLayout = () => {
               </div>
 
               {/* Persona Switcher for Faculty: Render ONLY the roles the faculty member actually holds */}
-              {isFaculty && (privileges.isClassTeacher || privileges.isHOD) && (
+              {isFaculty && (privileges.isClassTeacher || privileges.isHOD || hasAdminWorkspace) && (
                 <div className="topbar-faculty-personas">
                   <button
                     type="button"
-                    className={`topbar-persona-btn ${currPersona === 'faculty' ? 'active' : ''}`}
+                    className={`topbar-persona-btn ${currPersona === 'faculty' && !inAdminWorkspace ? 'active' : ''}`}
                     onClick={() => handleSwitchPersona('faculty')}
                     title="Course Faculty Teaching Workbench"
                   >
@@ -1239,7 +1221,7 @@ const OrgLayout = () => {
                   {privileges.isClassTeacher && (
                     <button
                       type="button"
-                      className={`topbar-persona-btn ${currPersona === 'class_teacher' ? 'active' : ''}`}
+                      className={`topbar-persona-btn ${currPersona === 'class_teacher' && !inAdminWorkspace ? 'active' : ''}`}
                       onClick={() => handleSwitchPersona('class_teacher')}
                       title="Class Teacher section monitor"
                     >
@@ -1252,12 +1234,25 @@ const OrgLayout = () => {
                   {privileges.isHOD && (
                     <button
                       type="button"
-                      className={`topbar-persona-btn ${currPersona === 'hod' ? 'active' : ''}`}
+                      className={`topbar-persona-btn ${currPersona === 'hod' && !inAdminWorkspace ? 'active' : ''}`}
                       onClick={() => handleSwitchPersona('hod')}
                       title="HOD department leadership desk"
                     >
                       <i className="fa-solid fa-landmark"></i>
                       <span>HOD</span>
+                    </button>
+                  )}
+
+                  {/* Admin workspace ONLY when this faculty member was granted admin permissions */}
+                  {hasAdminWorkspace && (
+                    <button
+                      type="button"
+                      className={`topbar-persona-btn ${inAdminWorkspace ? 'active' : ''}`}
+                      onClick={switchToAdminWorkspace}
+                      title="Admin workspace: the modules you were given access to"
+                    >
+                      <i className="fa-solid fa-user-shield"></i>
+                      <span>Admin</span>
                     </button>
                   )}
                 </div>
@@ -1297,122 +1292,8 @@ const OrgLayout = () => {
                   )}
                 </div>
 
-                {/* Notifications Bell with Interactive Alert Drawer */}
-                <div className="notifications-bell-wrapper" ref={notificationsRef} style={{ position: 'relative' }}>
-                  <button
-                    type="button"
-                    onClick={() => setShowNotifications(prev => !prev)}
-                    className="notifications-bell-btn"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      position: 'relative',
-                      cursor: 'pointer',
-                      color: 'var(--text-secondary)',
-                      padding: '4px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    title="Institutional Notifications & Alerts"
-                  >
-                    <i className="fa-solid fa-bell" style={{ fontSize: '15px' }}></i>
-                    {unreadCount > 0 && (
-                      <span id="global_unread_badge" style={{ position: 'absolute', top: '-4px', right: '-6px', background: '#EF4444', color: 'white', fontSize: '9px', fontWeight: '700', width: '15px', height: '15px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: '1', border: '1.5px solid #ffffff' }}>
-                        {unreadCount > 9 ? '9+' : unreadCount}
-                      </span>
-                    )}
-                  </button>
-
-                  {/* Notifications Popover Dropdown */}
-                  {showNotifications && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 'calc(100% + 10px)',
-                        right: 0,
-                        width: '350px',
-                        maxWidth: 'calc(100vw - 20px)',
-                        background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, rgba(0,0,0,0.1))',
-                        borderRadius: '16px',
-                        boxShadow: '0 16px 36px rgba(0, 0, 0, 0.16)',
-                        padding: '14px',
-                        zIndex: 9999,
-                        animation: 'fadeIn 0.18s ease-out'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', paddingBottom: '8px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '800', fontSize: '13px', color: 'var(--text-main)' }}>
-                          <i className="fa-solid fa-bell" style={{ color: '#7C3AED' }}></i>
-                          <span>Notifications</span>
-                          {unreadCount > 0 && (
-                            <span style={{ background: '#EDE9FE', color: '#7C3AED', fontSize: '10px', fontWeight: '700', padding: '1px 6px', borderRadius: '10px' }}>
-                              {unreadCount} new
-                            </span>
-                          )}
-                        </div>
-                        {unreadCount > 0 && (
-                          <button
-                            type="button"
-                            onClick={handleMarkAllNotificationsRead}
-                            style={{ background: 'none', border: 'none', color: '#4F46E5', fontSize: '11px', fontWeight: '700', cursor: 'pointer', padding: 0 }}
-                          >
-                            Mark all read
-                          </button>
-                        )}
-                      </div>
-
-                      <div style={{ maxHeight: '280px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {notificationsList.length === 0 ? (
-                          <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--text-muted)', fontSize: '12.5px' }}>
-                            <i className="fa-solid fa-check-double" style={{ fontSize: '24px', color: '#10B981', marginBottom: '8px', display: 'block' }}></i>
-                            No notifications at this time.
-                          </div>
-                        ) : (
-                          notificationsList.map((notif) => (
-                            <div
-                              key={notif.id}
-                              style={{
-                                padding: '10px 12px',
-                                borderRadius: '10px',
-                                background: notif.isRead ? 'var(--bg-main, #f8fafc)' : 'rgba(124, 58, 237, 0.04)',
-                                border: notif.isRead ? '1px solid rgba(0,0,0,0.05)' : '1px solid rgba(124, 58, 237, 0.2)',
-                                display: 'flex',
-                                gap: '10px'
-                              }}
-                            >
-                              <div
-                                style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  borderRadius: '8px',
-                                  background: notif.type === 'warning' ? '#FEF2F2' : notif.type === 'academic' ? '#EDE9FE' : '#EFF6FF',
-                                  color: notif.type === 'warning' ? '#EF4444' : notif.type === 'academic' ? '#7C3AED' : '#2563EB',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '13px',
-                                  flexShrink: 0
-                                }}
-                              >
-                                <i className={`fa-solid ${notif.type === 'warning' ? 'fa-triangle-exclamation' : notif.type === 'academic' ? 'fa-graduation-cap' : 'fa-circle-info'}`}></i>
-                              </div>
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)', marginBottom: '2px' }}>
-                                  {notif.title}
-                                </div>
-                                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
-                                  {notif.message}
-                                </div>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                {/* Notifications bell */}
+                <NotificationBell scope="college" iconSize={15} buttonStyle={{ width: '32px', height: '32px', border: 'none', background: 'none' }} />
 
                 {/* User Profile Container with Click Dropdown */}
                 <div className="user-profile-dropdown-wrapper" ref={userDropdownRef} style={{ position: 'relative' }}>

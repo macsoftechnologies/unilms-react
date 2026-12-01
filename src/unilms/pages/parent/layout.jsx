@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
+import NotificationBell from '../../components/NotificationBell';
 
 const ParentLayout = () => {
   const { currentTenant } = useTenant();
@@ -361,6 +362,7 @@ const ParentLayout = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <NotificationBell scope="college" buttonStyle={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155' }} />
               <span className="badge" style={{ background: '#ECFDF5', color: '#059669', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', border: '1px solid #A7F3D0', whiteSpace: 'nowrap' }}>
                 <i className="fa-solid fa-circle-check me-1"></i> Active Enrolled Ward
               </span>

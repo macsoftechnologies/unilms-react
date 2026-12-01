@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
 import { getCurrentAcademicYear } from '../../utils/date';
 import studentsService from '../../services/students.service';
+import NotificationBell from '../../components/NotificationBell';
 import './lms.css';
 
 const LmsLayout = () => {
@@ -358,6 +359,9 @@ const LmsLayout = () => {
                   <span className="term-text-full">Semester {studentInfo.semester} ({getCurrentAcademicYear()})</span>
                   <span className="term-text-short">Sem {studentInfo.semester}</span>
                 </div>
+
+                {/* Notifications */}
+                <NotificationBell scope="college" />
 
                 {/* Theme Palette & Dark Mode Controls */}
                 <div className="theme-control-box" ref={paletteRef} style={{ position: 'relative' }}>

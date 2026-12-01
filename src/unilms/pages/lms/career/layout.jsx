@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
+import NotificationBell from '../../../components/NotificationBell';
 import '../../../career.css';
 
 const LmsCareerLayout = () => {
@@ -294,6 +295,7 @@ const LmsCareerLayout = () => {
             <i className="fa-solid fa-arrow-left"></i> <span className="career-portal-text">Student Portal</span>
           </Link>
 
+          <NotificationBell scope="college" buttonStyle={{ background: 'rgba(255,255,255,0.08)', color: '#E2E8F0', border: '1px solid rgba(255,255,255,0.15)' }} />
           <button
             type="button"
             className="btn-sidebar-logout"
