@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
@@ -7,6 +8,7 @@ const OrgAdmissionsEnrollment = () => {
   const [candidates, setCandidates] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [issuedCredentials, setIssuedCredentials] = useState(null);
   const [search, setSearch] = useState('');
   const [tabFilter, setTabFilter] = useState('PENDING'); // 'PENDING' or 'ENROLLED'
   const [toastMsg, setToastMsg] = useState(null);
@@ -38,9 +40,8 @@ const OrgAdmissionsEnrollment = () => {
       let quota = 0;
       if (stats?.programIntake && Array.isArray(stats.programIntake) && stats.programIntake.length > 0) {
         quota = stats.programIntake.reduce((acc, p) => acc + (Number(p.intake) || 0), 0);
-      } else {
-        const progList = Array.isArray(progs) ? progs : (progs?.data || []);
-        quota = progList.reduce((acc, p) => acc + (60 * (p.durationYears || 4)), 0);
+      } else if (Array.isArray(sections) && sections.length > 0) {
+        quota = sections.reduce((acc, s) => acc + (Number(s.maxStudents || s.capacity) || 0), 0);
       }
       setTotalIntakeQuota(quota);
 
@@ -55,22 +56,32 @@ const OrgAdmissionsEnrollment = () => {
     try {
       setIsLoading(true);
       const apps = await admissionsService.getApplications();
-      const list = (Array.isArray(apps) ? apps : []).map(a => ({
-        id: a.id,
-        adm_number: a.applicationNumber || a.adm_number,
-        full_name: a.fullName || a.full_name,
-        email: a.email,
-        phone: a.phone,
-        program_id: a.programId,
-        program_name: a.programName || a.program?.name || 'Undergraduate Degree',
-        offer_status: a.status === 'Enrolled' ? 'Enrolled' : (a.offerLetterSent ? 'Offer Accepted' : a.status),
-        fee_status: a.feeStatus || (a.status === 'Enrolled' ? 'Paid in Full' : 'Offer Issued'),
-        receipt_no: `RCP-${a.id.slice(0, 8)}`,
-        is_enrolled: a.status === 'Enrolled',
-        roll_number: a.rollNumber || '',
-        section: a.section?.name || 'Section A',
-        batch: a.cohort?.name || 'Current Batch'
-      }));
+      const list = (Array.isArray(apps) ? apps : [])
+        .filter(a => a.offerLetterSent || ['Offer Issued', 'Accepted', 'Enrolled'].includes(a.status))
+        .map(a => {
+          const isPaid = Boolean(a.isPaid);
+          const hasProgram = Boolean(a.programId);
+          return {
+            id: a.id,
+            adm_number: a.applicationNumber || a.adm_number,
+            full_name: a.fullName || a.full_name,
+            email: a.email || '',
+            phone: a.phone,
+            program_id: a.programId,
+            program_code: a.program?.code || '',
+            program_name: a.programName || a.program?.name || 'Unassigned Program',
+            offer_status: a.status === 'Enrolled' ? 'Enrolled' : a.status,
+            fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : 'Payment Pending'),
+            is_paid: isPaid,
+            has_program: hasProgram,
+            can_enroll: Boolean(a.offerLetterSent && ['Offer Issued', 'Accepted'].includes(a.status) && isPaid && hasProgram),
+            receipt_no: a.latestReceipt || 'Pending Payment',
+            is_enrolled: a.status === 'Enrolled',
+            roll_number: a.rollNumber || '',
+            section: a.section?.name || 'Section A',
+            batch: a.cohort?.name || 'Current Batch'
+          };
+        });
       setCandidates(list);
     } catch (err) {
       console.error('Failed to load candidate applications:', err);
@@ -99,43 +110,53 @@ const OrgAdmissionsEnrollment = () => {
 
   const handleOpenEnrollModal = (candidate) => {
     setSelectedCandidate(candidate);
-    
-    // Auto generate roll number suggestion
-    const initials = candidate.program_name.includes('Computer') ? 'CSE' :
-                     candidate.program_name.includes('MBA') ? 'MBA' :
-                     candidate.program_name.includes('BBA') ? 'BBA' : 'UG';
-    const randNum = String(Math.floor(10 + Math.random() * 89));
-    setRollNumber(`2026-${initials}-${randNum}`);
+    setRollNumber('');
+    setInstituteEmail(candidate.email || '');
 
-    const sanitizedName = candidate.full_name.toLowerCase().replace(/[^a-z]/g, '.');
-    setInstituteEmail(`${sanitizedName}@unilms.edu`);
-    
-    // Select matching or first cohort from Academics
-    if (cohortsList.length > 0) {
-      const match = cohortsList.find(c => c.programId === candidate.program_id) || cohortsList[0];
-      setCohortId(match.id);
-    }
-    if (sectionsList.length > 0) {
-      setSectionId(sectionsList[0].id);
-    }
+    const matchingCohorts = cohortsList.filter(c => c.programId === candidate.program_id);
+    const chosenCohort = matchingCohorts[0] || null;
+    setCohortId(chosenCohort ? chosenCohort.id : '');
+
+    const matchingSections = chosenCohort
+      ? sectionsList.filter(s => s.cohortId === chosenCohort.id)
+      : [];
+    setSectionId(matchingSections[0]?.id || '');
+
     setSendCredentials(true);
     setIsModalOpen(true);
+  };
+
+  const handleCohortSelect = (newCohortId) => {
+    setCohortId(newCohortId);
+    const matchingSections = sectionsList.filter(s => s.cohortId === newCohortId);
+    setSectionId(matchingSections[0]?.id || '');
   };
 
   const handleEnrollSubmit = async (e) => {
     e.preventDefault();
     if (!selectedCandidate) return;
+    if (!cohortId || !sectionId) {
+      alert('Please configure and select a Cohort and Class Section for this program first.');
+      return;
+    }
 
     try {
-      await admissionsService.enrollApplication(selectedCandidate.id, {
-        rollNumber,
+      const res = await admissionsService.enrollApplication(selectedCandidate.id, {
+        ...(rollNumber.trim() ? { rollNumber: rollNumber.trim() } : {}),
         cohortId,
         sectionId,
-        email: instituteEmail
+        email: instituteEmail.trim()
       });
       setIsModalOpen(false);
-      showToast(`🎉 ${selectedCandidate.full_name} enrolled successfully! Roll No: ${rollNumber}`);
+      setIssuedCredentials({
+        name: selectedCandidate.full_name,
+        rollNumber: res.rollNumber || res.student?.rollNumber,
+        email: res.email || instituteEmail.trim(),
+        temporaryPassword: res.temporaryPassword
+      });
+      showToast(`🎉 ${selectedCandidate.full_name} enrolled successfully! Roll No: ${res.rollNumber || ''}`);
       await loadCandidates();
+      await loadAcademicsData();
     } catch (err) {
       console.error('Enrollment error:', err);
       alert('Enrollment failed: ' + (err.response?.data?.message || err.message));
@@ -389,10 +410,10 @@ const OrgAdmissionsEnrollment = () => {
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        <span style={{ color: '#059669', fontSize: '12.5px', fontWeight: '600' }}>
-                          <i className="fa-solid fa-circle-check me-1"></i> {cand.offer_status}
+                        <span style={{ color: cand.is_paid ? '#059669' : '#D97706', fontSize: '12.5px', fontWeight: '600' }}>
+                          <i className={`fa-solid ${cand.is_paid ? 'fa-circle-check' : 'fa-clock'} me-1`}></i> {cand.offer_status}
                         </span>
-                        <small style={{ color: '#6B7280', fontSize: '11.5px' }}>
+                        <small style={{ color: cand.is_paid ? '#059669' : '#B91C1C', fontSize: '11.5px', fontWeight: '600' }}>
                           {cand.fee_status} ({cand.receipt_no})
                         </small>
                       </div>
@@ -403,9 +424,13 @@ const OrgAdmissionsEnrollment = () => {
                           <strong style={{ color: '#1E293B', fontSize: '13.5px' }}>{cand.roll_number}</strong>
                           <div style={{ color: '#6B7280', fontSize: '12px' }}>{cand.section} ({cand.batch})</div>
                         </div>
+                      ) : cand.can_enroll ? (
+                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          Ready to Enroll
+                        </span>
                       ) : (
                         <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                          Ready to Enroll
+                          {!cand.has_program ? 'Missing Program' : 'Awaiting Payment'}
                         </span>
                       )}
                     </td>
@@ -414,7 +439,7 @@ const OrgAdmissionsEnrollment = () => {
                         <span style={{ color: '#10B981', fontWeight: '600', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                           <i className="fa-solid fa-id-card"></i> Enrolled
                         </span>
-                      ) : (
+                      ) : cand.can_enroll ? (
                         <button
                           type="button"
                           onClick={() => handleOpenEnrollModal(cand)}
@@ -436,6 +461,26 @@ const OrgAdmissionsEnrollment = () => {
                           <i className="fa-solid fa-user-check"></i>
                           <span>Enroll Student</span>
                         </button>
+                      ) : (
+                        <Link
+                          to="/unilms/org/admissions/payments"
+                          style={{
+                            padding: '6px 12px',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                            borderRadius: '8px',
+                            border: '1px solid #F59E0B',
+                            background: '#FFFBEB',
+                            color: '#B45309',
+                            textDecoration: 'none',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px'
+                          }}
+                        >
+                          <i className="fa-solid fa-indian-rupee-sign"></i>
+                          <span>Collect Fee First</span>
+                        </Link>
                       )}
                     </td>
                   </tr>
@@ -539,15 +584,14 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div className="form-group" style={{ marginBottom: '18px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Assigned Student Roll Number / ID <span style={{ color: '#EF4444' }}>*</span>
+                    Assigned Student Roll Number / ID <span style={{ color: '#64748B', fontWeight: '400' }}>(Leave blank to auto-assign)</span>
                   </label>
                   <input
                     type="text"
                     value={rollNumber}
                     onChange={(e) => setRollNumber(e.target.value)}
                     className="form-control"
-                    required
-                    placeholder="e.g. 2026-CSE-042"
+                    placeholder="Auto-generated sequentially if left blank"
                     style={{
                       width: '100%',
                       height: '42px',
@@ -572,7 +616,7 @@ const OrgAdmissionsEnrollment = () => {
                     </label>
                     <select
                       value={cohortId}
-                      onChange={(e) => setCohortId(e.target.value)}
+                      onChange={(e) => handleCohortSelect(e.target.value)}
                       className="form-control"
                       required
                       style={{
@@ -586,14 +630,16 @@ const OrgAdmissionsEnrollment = () => {
                         boxSizing: 'border-box'
                       }}
                     >
-                      {cohortsList.length === 0 ? (
-                        <option value="">No Cohorts Found in Academics</option>
+                      {cohortsList.filter(c => c.programId === selectedCandidate.program_id).length === 0 ? (
+                        <option value="">No Cohorts Found for {selectedCandidate.program_name}</option>
                       ) : (
-                        cohortsList.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
-                          </option>
-                        ))
+                        cohortsList
+                          .filter(c => c.programId === selectedCandidate.program_id)
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
+                            </option>
+                          ))
                       )}
                     </select>
                   </div>
@@ -618,14 +664,16 @@ const OrgAdmissionsEnrollment = () => {
                         boxSizing: 'border-box'
                       }}
                     >
-                      {sectionsList.length === 0 ? (
-                        <option value="">No Sections Found in Academics</option>
+                      {sectionsList.filter(s => s.cohortId === cohortId).length === 0 ? (
+                        <option value="">No Sections Found for Cohort</option>
                       ) : (
-                        sectionsList.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} (Cap: {s.capacity || 60})
-                          </option>
-                        ))
+                        sectionsList
+                          .filter(s => s.cohortId === cohortId)
+                          .map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name} ({s.currentEnrolled || 0}/{s.maxStudents || s.capacity || 60} seats)
+                            </option>
+                          ))
                       )}
                     </select>
                   </div>
@@ -633,14 +681,15 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div className="form-group" style={{ marginBottom: '18px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Institutional Email Address
+                    Student Portal Email Address <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <input
                     type="email"
+                    required
                     value={instituteEmail}
                     onChange={(e) => setInstituteEmail(e.target.value)}
                     className="form-control"
-                    placeholder="student@unilms.edu"
+                    placeholder="Enter student's valid email address"
                     style={{
                       width: '100%',
                       height: '42px',
@@ -722,6 +771,80 @@ const OrgAdmissionsEnrollment = () => {
           )}
         </div>
       </div>
+
+      {/* ================= ONE-TIME TEMPORARY CREDENTIALS MODAL ================= */}
+      {issuedCredentials && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.65)',
+            zIndex: 10001,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+        >
+          <div style={{ background: '#FFFFFF', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                <i className="fa-solid fa-key"></i>
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1E293B' }}>Student Enrolled &amp; Portal Account Created</h3>
+                <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: '#64748B' }}>Copy this temporary password now. It will not be shown again.</p>
+              </div>
+            </div>
+
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '13.5px', display: 'grid', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#64748B' }}>Student:</span>
+                <strong style={{ color: '#1E293B' }}>{issuedCredentials.name}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#64748B' }}>Roll Number:</span>
+                <strong style={{ color: '#7C3AED' }}>{issuedCredentials.rollNumber}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#64748B' }}>Login Email:</span>
+                <strong style={{ color: '#1E293B' }}>{issuedCredentials.email}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px dashed #CBD5E1' }}>
+                <span style={{ color: '#64748B' }}>Temporary Password:</span>
+                <code style={{ background: '#EDE9FE', color: '#5B21B6', padding: '4px 10px', borderRadius: '6px', fontWeight: '800', fontSize: '14px', letterSpacing: '0.5px' }}>
+                  {issuedCredentials.temporaryPassword}
+                </code>
+              </div>
+            </div>
+
+            <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#92400E', marginBottom: '18px' }}>
+              <i className="fa-solid fa-shield-halved me-1"></i>
+              The student will be required to change this password on their first sign-in.
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`Roll No: ${issuedCredentials.rollNumber}\nEmail: ${issuedCredentials.email}\nTemporary Password: ${issuedCredentials.temporaryPassword}`);
+                  showToast('Credentials copied to clipboard!');
+                }}
+                style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#334155', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
+              >
+                <i className="fa-regular fa-copy me-1"></i> Copy
+              </button>
+              <button
+                type="button"
+                onClick={() => setIssuedCredentials(null)}
+                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer', fontSize: '13px' }}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

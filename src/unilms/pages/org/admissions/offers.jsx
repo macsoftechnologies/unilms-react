@@ -14,7 +14,7 @@ const OrgAdmissionsOffers = () => {
 
   // Form State
   const [selectedAppId, setSelectedAppId] = useState('');
-  const [feeAmount, setFeeAmount] = useState('85000');
+  const [feeAmount, setFeeAmount] = useState('');
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
@@ -35,24 +35,32 @@ const OrgAdmissionsOffers = () => {
       // Offers list: applications that have offer issued or offerLetterSent
       const offerList = list
         .filter(a => a.offerLetterSent || a.status === 'Offer Issued' || a.status === 'Accepted' || a.status === 'Enrolled')
-        .map(a => ({
-          id: a.id,
-          adm_number: a.applicationNumber || a.adm_number,
-          full_name: a.fullName || a.full_name,
-          program_name: a.programName || a.program?.name || 'Undergraduate Degree',
-          fee_amount: 85000,
-          due_date: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
-          status: a.status === 'Enrolled' || a.status === 'Accepted' ? 'Accepted' : 'Pending',
-          created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : '—',
-          offer_letter_url: a.offerLetterUrl
-        }));
+        .map(a => {
+          const fee = a.offerFee !== undefined && a.offerFee !== null ? Number(a.offerFee) : (a.feeAmount !== undefined && a.feeAmount !== null ? Number(a.feeAmount) : null);
+          const due = a.offerDueDate || a.dueDate || a.due_date || null;
+          return {
+            id: a.id,
+            adm_number: a.applicationNumber || a.adm_number,
+            full_name: a.fullName || a.full_name,
+            program_name: a.programName || a.program?.name || 'Undergraduate Degree',
+            fee_amount: fee,
+            due_date: due,
+            status: a.status === 'Enrolled' || a.status === 'Accepted' ? 'Accepted' : 'Pending',
+            created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : '—',
+            offer_letter_url: a.offerLetterUrl
+          };
+        });
       setOffers(offerList);
 
-      // Eligible for offer: submitted, under_review, approved
-      const eligible = list.filter(a => !a.offerLetterSent && a.status !== 'Rejected');
+      // Eligible for offer: only Approved applications (not yet offered)
+      const eligible = list.filter(a => !a.offerLetterSent && a.status === 'Approved');
       setEligibleApps(eligible);
       if (eligible.length > 0) {
         setSelectedAppId(eligible[0].id);
+        setFeeAmount(eligible[0].programFeeStructureAmount != null ? String(eligible[0].programFeeStructureAmount) : '');
+      } else {
+        setSelectedAppId('');
+        setFeeAmount('');
       }
     } catch (err) {
       console.error('Failed to load offers/apps:', err);
@@ -76,15 +84,20 @@ const OrgAdmissionsOffers = () => {
 
   const handleOpenModal = () => {
     if (eligibleApps.length === 0) {
-      alert('No pending applications available to issue offer letter. Create an application first!');
+      alert('No Approved applications are ready for an offer letter. Verify & Approve a candidate in Document Verification first.');
       return;
     }
-    setSelectedAppId(eligibleApps[0].id);
+    const first = eligibleApps[0];
+    setSelectedAppId(first.id);
+    setFeeAmount(first.programFeeStructureAmount != null ? String(first.programFeeStructureAmount) : '');
     setIsModalOpen(true);
   };
 
   const handleAppChange = (e) => {
-    setSelectedAppId(e.target.value);
+    const appId = e.target.value;
+    setSelectedAppId(appId);
+    const found = eligibleApps.find(a => a.id === appId);
+    setFeeAmount(found?.programFeeStructureAmount != null ? String(found.programFeeStructureAmount) : '');
   };
 
   const handleSubmit = async (e) => {
@@ -96,7 +109,6 @@ const OrgAdmissionsOffers = () => {
 
     try {
       await admissionsService.issueOfferLetter(selectedAppId, {
-        feeAmount: parseFloat(feeAmount) || 85000,
         dueDate
       });
       setIsModalOpen(false);
@@ -104,7 +116,7 @@ const OrgAdmissionsOffers = () => {
       loadData();
     } catch (err) {
       console.error('Issue offer error:', err);
-      alert('Failed to issue offer letter.');
+      alert(err.response?.data?.message || err.message || 'Failed to issue offer letter.');
     }
   };
 
@@ -115,17 +127,19 @@ const OrgAdmissionsOffers = () => {
       loadData();
     } catch (err) {
       console.error('Accept offer error:', err);
+      alert(err.response?.data?.message || err.message || 'Failed to mark offer accepted.');
     }
   };
 
   const handleDeleteOffer = async (id) => {
-    if (window.confirm('Are you sure you want to revert this offer letter?')) {
+    if (window.confirm('Are you sure you want to revert this offer letter back to Approved?')) {
       try {
         await admissionsService.updateApplicationStatus(id, 'Approved');
         showToast('Offer reverted.');
         loadData();
       } catch (err) {
         console.error('Revert offer error:', err);
+        alert(err.response?.data?.message || err.message || 'Failed to revert offer.');
       }
     }
   };
@@ -305,7 +319,9 @@ const OrgAdmissionsOffers = () => {
                         {offer.program_name}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600', color: '#1F2937' }}>
-                        ₹{offer.fee_amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        {offer.fee_amount != null
+                          ? `₹${Number(offer.fee_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                          : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#DC2626', fontWeight: '500' }}>
                         {offer.due_date || 'N/A'}
@@ -506,30 +522,27 @@ const OrgAdmissionsOffers = () => {
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                  Admission Fee Amount (₹) *
+                  Admission Fee Amount (First-Year Fee Structure)
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontWeight: '700', color: '#6B7280' }}>₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    value={feeAmount}
-                    onChange={(e) => setFeeAmount(e.target.value)}
-                    className="form-control"
-                    required
-                    style={{
-                      width: '100%',
-                      height: '42px',
-                      borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
-                      padding: '0 14px 0 32px',
-                      fontSize: '14px',
-                      color: '#1F2937',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                </div>
+                {(() => {
+                  const chosen = eligibleApps.find(a => a.id === selectedAppId);
+                  if (feeAmount) {
+                    return (
+                      <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #D1FAE5', background: '#ECFDF5', color: '#065F46', fontWeight: '700', fontSize: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>₹{Number(feeAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#059669' }}>
+                          {chosen?.currentAcademicYearName ? `Year: ${chosen.currentAcademicYearName}` : 'From Fees Module'}
+                        </span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #FECACA', background: '#FEF2F2', color: '#B91C1C', fontSize: '12.5px', fontWeight: '600' }}>
+                      <i className="fa-solid fa-triangle-exclamation me-2"></i>
+                      {chosen?.feeStructureIssue || 'No active Fee Structure configured for this program and current academic year in Fees.'}
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>

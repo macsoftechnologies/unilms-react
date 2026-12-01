@@ -1,0 +1,104 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import apiClient from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+
+const homeFor = (role) => {
+  switch (String(role || '').toLowerCase()) {
+    case 'faculty': return '/unilms/faculty/dashboard';
+    case 'student': return '/unilms/lms/dashboard';
+    case 'parent': return '/unilms/parent/dashboard';
+    default: return '/unilms/org/admissions/dashboard';
+  }
+};
+
+const rules = (pw) => [
+  { ok: pw.length >= 8, label: 'At least 8 characters' },
+  { ok: /[A-Za-z]/.test(pw), label: 'At least one letter' },
+  { ok: /\d/.test(pw), label: 'At least one number' },
+];
+
+/** Shown when an account still has a password chosen by someone else, and from the profile menu. */
+const ChangePassword = () => {
+  const navigate = useNavigate();
+  const { user, refreshAccess, logout } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const mustChange = Boolean(user?.must_change_password);
+  const checks = rules(newPassword);
+  const valid = checks.every((c) => c.ok) && newPassword === confirm && currentPassword.length > 0;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (newPassword !== confirm) {
+      setError('The two new passwords do not match.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiClient.post('/auth/change-password', { currentPassword, newPassword });
+      const fresh = await refreshAccess();
+      navigate(homeFor(fresh?.role || user?.role), { replace: true });
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || 'Could not change the password.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const input = {
+    width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1',
+    fontSize: '14px', boxSizing: 'border-box', marginTop: '6px',
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F4F7FE', padding: '20px', fontFamily: "'Inter', sans-serif" }}>
+      <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '420px', background: '#fff', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(15,23,42,0.08)' }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: '20px', color: '#0F172A' }}>Change your password</h2>
+        <p style={{ margin: '0 0 20px', fontSize: '13px', color: '#64748B' }}>
+          {mustChange
+            ? 'Your password was set by your administrator. Choose your own password to continue.'
+            : 'Choose a new password for your account.'}
+        </p>
+
+        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+          Current password
+          <input type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} style={input} required />
+        </label>
+        <div style={{ height: '14px' }} />
+        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+          New password
+          <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} style={input} required />
+        </label>
+        <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', fontSize: '12px' }}>
+          {checks.map((c) => (
+            <li key={c.label} style={{ color: c.ok ? '#059669' : '#94A3B8' }}>{c.ok ? '✓' : '•'} {c.label}</li>
+          ))}
+        </ul>
+        <div style={{ height: '14px' }} />
+        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+          Confirm new password
+          <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={input} required />
+        </label>
+
+        {error && (
+          <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '8px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>{error}</div>
+        )}
+
+        <button type="submit" disabled={!valid || saving} style={{ marginTop: '20px', width: '100%', padding: '11px', borderRadius: '8px', border: 'none', background: valid ? '#4F46E5' : '#A5B4FC', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: valid ? 'pointer' : 'not-allowed' }}>
+          {saving ? 'Saving…' : 'Save new password'}
+        </button>
+        <button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
+          Sign out
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default ChangePassword;

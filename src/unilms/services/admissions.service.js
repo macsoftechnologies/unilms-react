@@ -27,6 +27,8 @@ class AdmissionsService {
       ...data,
       fullName: data.fullName || data.full_name,
       phone: data.phone,
+      programId: data.programId || data.program_id || null,
+      programName: data.programName || data.program_name || null,
     };
     const res = await apiClient.post('/admissions/leads', payload);
     return res.data || res;
@@ -37,8 +39,15 @@ class AdmissionsService {
       ...data,
       fullName: data.fullName || data.full_name,
       phone: data.phone,
+      ...(data.programId !== undefined || data.program_id !== undefined ? { programId: data.programId || data.program_id || null } : {}),
+      ...(data.programName !== undefined || data.program_name !== undefined ? { programName: data.programName || data.program_name || null } : {}),
     };
     const res = await apiClient.patch(`/admissions/leads/${id}`, payload);
+    return res.data || res;
+  }
+
+  async convertLead(id, data = {}) {
+    const res = await apiClient.post(`/admissions/leads/${id}/convert`, data);
     return res.data || res;
   }
 
@@ -65,6 +74,11 @@ class AdmissionsService {
 
   async updateApplicationStatus(id, status) {
     const res = await apiClient.patch(`/admissions/applications/${id}/status`, { status });
+    return res.data || res;
+  }
+
+  async updateApplication(id, data) {
+    const res = await apiClient.patch(`/admissions/applications/${id}`, data);
     return res.data || res;
   }
 

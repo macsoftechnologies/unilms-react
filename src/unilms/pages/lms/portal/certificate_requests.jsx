@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { useTenant } from '../../../context/TenantContext';
 import { studentsService } from '../../../services/students.service';
 
 const LmsPortalCertificateRequests = () => {
+  const { currentTenant } = useTenant();
   const [loading, setLoading] = useState(true);
   const [requests, setRequests] = useState([]);
   const [certType, setCertType] = useState('Bonafide Certificate');
@@ -356,7 +358,7 @@ const LmsPortalCertificateRequests = () => {
                   Dr. C. R. Ramanathan
                 </div>
                 <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#475569' }}>Academic Registrar</div>
-                <div style={{ fontSize: '10px', color: '#94A3B8' }}>UniLMS University</div>
+                <div style={{ fontSize: '10px', color: '#94A3B8' }}>{currentTenant?.name || 'Academic Institution'}</div>
               </div>
             </div>
 

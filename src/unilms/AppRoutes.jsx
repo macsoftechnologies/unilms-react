@@ -197,6 +197,7 @@ const OrgLibraryPeriodicals = lazy(() => import('./pages/org/library/periodicals
 const OrgLibraryStock = lazy(() => import('./pages/org/library/stock.jsx'));
 const OrgLibrarySuppliers = lazy(() => import('./pages/org/library/suppliers.jsx'));
 const OrgLogin = lazy(() => import('./pages/org/login.jsx'));
+const ChangePassword = lazy(() => import('./pages/account/change_password.jsx'));
 const OrgMarksAuditTrail = lazy(() => import('./pages/org/marks/audit_trail.jsx'));
 const OrgMarksComponents = lazy(() => import('./pages/org/marks/components.jsx'));
 const OrgMarksFacultyMarksEntry = lazy(() => import('./pages/org/marks/faculty_marks_entry.jsx'));
@@ -339,6 +340,11 @@ const AppRoutes = () => {
         <Route path="/unilms/creator/login" element={<Navigate to="/creator/login" replace />} />
         <Route path="/unilms/faculty/login" element={<Navigate to="/org/login" replace />} />
         
+        {/* Any signed-in institution user: replace a password chosen by the admin / IT desk */}
+        <Route element={<ProtectedRoute allowedRoles={[]} fallbackLogin="/org/login" />}>
+          <Route path="/unilms/change-password" element={<ChangePassword />} />
+        </Route>
+
         <Route element={<ProtectedRoute allowedRoles={['super_admin']} fallbackLogin="/unilms/superadmin/login" />}>
           <Route element={<SuperAdminLayout />}>
             <Route path="/unilms/superadmin/activity_logs" element={<SuperAdminActivityLogs />} />

@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useTenant } from '../../../context/TenantContext';
 import transportService from '../../../services/transport.service';
 import { studentsService } from '../../../services/students.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { getCurrentAcademicYear } from '../../../utils/date';
 
 const OrgTransportSubscriptions = () => {
+  const { currentTenant } = useTenant();
   const [subscriptions, setSubscriptions] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [halts, setHalts] = useState([]);
@@ -684,7 +686,7 @@ const OrgTransportSubscriptions = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fa-solid fa-graduation-cap" style={{ fontSize: '18px' }}></i>
-                  <span style={{ fontWeight: '800', letterSpacing: '0.5px', fontSize: '15px' }}>UniLMS CAMPUS TRANSIT</span>
+                  <span style={{ fontWeight: '800', letterSpacing: '0.5px', fontSize: '15px' }}>{currentTenant?.name?.toUpperCase() || 'CAMPUS'} TRANSIT</span>
                 </div>
                 <button
                   type="button"

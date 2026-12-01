@@ -207,13 +207,8 @@ class AcademicsService {
 
   // --- ACCESS GROUPS (RBAC) ---
   async getAccessGroups() {
-    try {
-      const res = await apiClient.get('/academics/access-groups');
-      return res.data || res;
-    } catch (e) {
-      console.warn('Backend access groups fetch failed:', e.message);
-      return [];
-    }
+    const res = await apiClient.get('/academics/access-groups');
+    return Array.isArray(res) ? res : (res?.data || []);
   }
 
   async createAccessGroup(data) {
@@ -226,9 +221,15 @@ class AcademicsService {
     return res.data || res;
   }
 
-  async deleteAccessGroup(id) {
-    const res = await apiClient.delete(`/academics/access-groups/${id}`);
+  async deleteAccessGroup(id, force = false) {
+    const res = await apiClient.delete(`/academics/access-groups/${id}${force ? '?force=true' : ''}`);
     return res.data || res;
+  }
+
+  /** Every permission an access group can grant, grouped by module (from the server). */
+  async getPermissionCatalog() {
+    const res = await apiClient.get('/auth/permission-catalog');
+    return Array.isArray(res) ? res : (res?.data || []);
   }
 
   // --- REGULATIONS ---

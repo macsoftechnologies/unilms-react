@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTenant } from '../../context/TenantContext';
 
 const ParentLayout = () => {
+  const { currentTenant } = useTenant();
   const location = useLocation();
   const navigate = useNavigate();
   const [showLogout, setShowLogout] = useState(false);
@@ -25,7 +27,7 @@ const ParentLayout = () => {
           setParentInfo(prev => ({ ...prev, name: u.name, initials: inits }));
         }
       }
-    } catch {}
+    } catch { }
 
     // 2. Fetch children to get dynamic ward name
     import('../../services/parent.service').then(({ parentService }) => {
@@ -45,7 +47,7 @@ const ParentLayout = () => {
             wardInfo: wardText,
           });
         }
-      }).catch(() => {});
+      }).catch(() => { });
     });
   }, []);
 
@@ -57,7 +59,8 @@ const ParentLayout = () => {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         :root {
           --parent-primary: #4F46E5;
           --parent-primary-hover: #4338CA;
@@ -215,7 +218,7 @@ const ParentLayout = () => {
       <div className="parent-portal-layout">
         {/* Mobile Backdrop */}
         {mobileMenuOpen && (
-          <div 
+          <div
             className="parent-sidebar-backdrop"
             onClick={() => setMobileMenuOpen(false)}
             style={{
@@ -236,12 +239,14 @@ const ParentLayout = () => {
                   <i className="fa-solid fa-graduation-cap"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: '800', lineHeight: '1.2' }}>UniLMS</div>
+                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2', maxWidth: '140px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={currentTenant?.name || 'Campus ERP'}>
+                    {currentTenant?.name || 'Campus ERP'}
+                  </div>
                   <div style={{ fontSize: '9px', fontWeight: '700', letterSpacing: '0.8px', color: '#94A3B8', textTransform: 'uppercase' }}>Parent Portal</div>
                 </div>
               </Link>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="d-lg-none"
                 style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer' }}
@@ -346,11 +351,11 @@ const ParentLayout = () => {
               <div style={{ minWidth: 0 }}>
                 <h1 style={{ margin: 0, fontSize: 'clamp(15px, 2.8vw, 18px)', fontWeight: '800', color: 'var(--parent-text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {path.includes('attendance') ? 'Student Attendance Telemetry' :
-                   path.includes('fees') ? 'Fee Invoices & Ledger' :
-                   path.includes('marks') ? 'Grade Card & Examination Marks' :
-                   path.includes('homework') ? 'Homework & Lab Milestones' :
-                   path.includes('timetable') ? 'Weekly Class Timetable' :
-                   'Parent Guardian Dashboard'}
+                    path.includes('fees') ? 'Fee Invoices & Ledger' :
+                      path.includes('marks') ? 'Grade Card & Examination Marks' :
+                        path.includes('homework') ? 'Homework & Lab Milestones' :
+                          path.includes('timetable') ? 'Weekly Class Timetable' :
+                            'Parent Guardian Dashboard'}
                 </h1>
               </div>
             </div>

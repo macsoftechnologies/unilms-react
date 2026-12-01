@@ -6,24 +6,16 @@ import apiClient from '../../../services/api';
 
 const OrgSystemsSettings = () => {
   const { currentTenant } = useTenant();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const navigate = useNavigate();
 
-  // Protect Global Settings: only full Organization Administrators can access
-  const isFullOrgAdmin = Boolean(
-    user?.role === 'super_admin' ||
-    user?.is_org_admin ||
-    (Array.isArray(user?.access_groups) && user.access_groups.some(g => {
-      const s = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
-      return s.includes('college admin') || s === 'admin / college administrator';
-    }))
-  );
-
+  // College profile & contact details: administrators and holders of "Update the college profile".
+  const canEdit = hasPermission('sys_college_details');
   useEffect(() => {
-    if (user && !isFullOrgAdmin) {
-      navigate('/unilms/org/systems/users', { replace: true });
+    if (user && !canEdit) {
+      navigate('/unilms/org/dashboard', { replace: true });
     }
-  }, [user, isFullOrgAdmin, navigate]);
+  }, [user, canEdit, navigate]);
 
   const [formData, setFormData] = useState({
     name: currentTenant?.name || '',

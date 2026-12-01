@@ -177,7 +177,7 @@ const OrgAdmissionsCollegeStrength = () => {
                 <span style={{ color: '#2563EB' }}>M: {totalMale}</span> &bull; <span style={{ color: '#EC4899' }}>F: {totalFemale}</span>
               </div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
-                <span>{Math.round((totalMale / totalEnrolled) * 100)}% M &bull; {Math.round((totalFemale / totalEnrolled) * 100)}% F</span>
+                <span>{totalEnrolled > 0 ? `${Math.round((totalMale / totalEnrolled) * 100)}% M • ${Math.round((totalFemale / totalEnrolled) * 100)}% F` : '0% M • 0% F'}</span>
               </div>
             </div>
           </div>
@@ -253,7 +253,7 @@ const OrgAdmissionsCollegeStrength = () => {
                 <TableSkeletonLoader columns={7} rows={pageSize || 5} />
               ) : paginatedPrograms.length > 0 ? (
                 paginatedPrograms.map((prog) => {
-                  const occupancyPercent = Math.round((prog.enrolled / prog.intake) * 100);
+                  const occupancyPercent = prog.intake > 0 ? Math.round((prog.enrolled / prog.intake) * 100) : 0;
                   return (
                     <tr key={prog.code} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
@@ -265,8 +265,15 @@ const OrgAdmissionsCollegeStrength = () => {
                         <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{prog.name}</strong>
                         <div style={{ color: '#64748B', fontSize: '12px', marginTop: '2px' }}>{prog.department}</div>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600', color: '#475569' }}>
-                        {prog.intake} Seats
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600' }}>
+                        {prog.intake > 0 ? (
+                          <span style={{ color: '#475569' }}>{prog.intake} Seats</span>
+                        ) : (
+                          <div>
+                            <span style={{ color: '#94A3B8' }}>0 Seats</span>
+                            <div style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '500', marginTop: '2px' }}>No cohorts added yet</div>
+                          </div>
+                        )}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <strong style={{ color: '#1E293B', fontSize: '15px' }}>{prog.enrolled}</strong>
@@ -295,15 +302,15 @@ const OrgAdmissionsCollegeStrength = () => {
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                         <span
                           style={{
-                            background: occupancyPercent >= 90 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(59, 130, 246, 0.12)',
-                            color: occupancyPercent >= 90 ? '#059669' : '#2563EB',
+                            background: prog.intake === 0 ? '#F1F5F9' : (occupancyPercent >= 90 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(59, 130, 246, 0.12)'),
+                            color: prog.intake === 0 ? '#64748B' : (occupancyPercent >= 90 ? '#059669' : '#2563EB'),
                             padding: '4px 10px',
                             borderRadius: '14px',
                             fontSize: '11.5px',
                             fontWeight: '700'
                           }}
                         >
-                          {occupancyPercent >= 95 ? 'FULL BATCH' : occupancyPercent >= 90 ? 'HEALTHY' : 'ADMITTING'}
+                          {prog.intake === 0 ? 'PENDING COHORTS' : (occupancyPercent >= 95 ? 'FULL BATCH' : occupancyPercent >= 90 ? 'HEALTHY' : 'ADMITTING')}
                         </span>
                       </td>
                     </tr>

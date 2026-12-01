@@ -211,11 +211,12 @@ function getPresetRange(preset) {
 }
 
 const OrgSystemsAuditLogs = () => {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const navigate = useNavigate();
 
-  const [rbacChecked, setRbacChecked] = useState(false);
-  const [hasAccess, setHasAccess] = useState(true);
+  // Institution administrators and holders of "Inspect audit trails" (checked again by the server).
+  const rbacChecked = true;
+  const hasAccess = Boolean(user) && hasPermission('sys_audit_logs');
 
   const [summary, setSummary] = useState({ totalCount: 0, todayCount: 0, modules: [] });
   const [logs, setLogs] = useState([]);
@@ -249,88 +250,11 @@ const OrgSystemsAuditLogs = () => {
   const [rulesTab, setRulesTab] = useState('terms');
   const [moduleGuideSearch, setModuleGuideSearch] = useState('');
 
-  // Verify Organization Admin OR sys_audit_logs permission
   useEffect(() => {
-    let active = true;
-    const verifyAccess = async () => {
-      const currentUser = (() => {
-        try {
-          const s = localStorage.getItem('unilms_user');
-          return s ? { ...(user || {}), ...JSON.parse(s) } : user;
-        } catch {
-          return user;
-        }
-      })();
-
-      if (!currentUser) {
-        if (active) setRbacChecked(true);
-        return;
-      }
-
-      const roleLower = String(currentUser.role || '').toLowerCase();
-      const isOrgAdmin =
-        roleLower === 'super_admin' ||
-        Boolean(currentUser.is_org_admin) ||
-        (Array.isArray(currentUser.access_groups) &&
-          currentUser.access_groups.some((g) => {
-            const s = String(typeof g === 'string' ? g : g?.name || '').trim().toLowerCase();
-            return s === 'admin / college administrator' || s === 'college administrator' || s === 'super admin';
-          }));
-
-      if (isOrgAdmin) {
-        if (active) {
-          setHasAccess(true);
-          setRbacChecked(true);
-        }
-        return;
-      }
-
-      const groups = Array.isArray(currentUser.access_groups) ? currentUser.access_groups : [];
-      let permitted = groups.some((g) => {
-        const gName = String(typeof g === 'string' ? g : g?.name || '').trim();
-        const stored = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
-        if (stored) {
-          try {
-            const arr = JSON.parse(stored);
-            return Array.isArray(arr) && arr.includes('sys_audit_logs');
-          } catch {}
-        }
-        return false;
-      });
-
-      if (!permitted && groups.length > 0) {
-        try {
-          const allGroups = await systemsService.getAccessGroups();
-          const groupNames = new Set(groups.map((g) => String(typeof g === 'string' ? g : g?.name || '').trim().toLowerCase()));
-          for (const g of allGroups) {
-            if (groupNames.has(String(g.name || '').trim().toLowerCase())) {
-              const match = (g.description || '').match(/<!--PERMS:(.*?)-->/);
-              if (match && match[1]) {
-                const arr = JSON.parse(match[1]);
-                if (Array.isArray(arr) && arr.includes('sys_audit_logs')) {
-                  permitted = true;
-                  break;
-                }
-              }
-            }
-          }
-        } catch {}
-      }
-
-      if (active) {
-        setHasAccess(permitted);
-        setRbacChecked(true);
-        if (!permitted) {
-          navigate('/unilms/org/systems/users', { replace: true });
-        }
-      }
-    };
-
-    verifyAccess();
-    return () => {
-      active = false;
-    };
-  }, [user, navigate]);
+    if (user && !hasAccess) {
+      navigate('/unilms/org/dashboard', { replace: true });
+    }
+  }, [user, hasAccess, navigate]);
 
   // Debounce search term
   useEffect(() => {

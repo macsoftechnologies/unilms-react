@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { Link, useSearchParams } from 'react-router-dom';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
 
 const STANDARD_DOCUMENTS = [
@@ -12,8 +12,10 @@ const STANDARD_DOCUMENTS = [
 ];
 
 const OrgAdmissionsDocuments = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
+  const [searchParams] = useSearchParams();
   const [items, setItems] = useState([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
@@ -50,12 +52,34 @@ const OrgAdmissionsDocuments = () => {
   }, [search, statusFilter]);
 
   const handleApprove = async (id) => {
+    const targetApp = items.find(a => a.id === id) || selectedScrutinyApp;
+    const candidateName = targetApp?.full_name || 'Candidate';
+    const admNumber = targetApp?.adm_number || targetApp?.applicationNumber || 'N/A';
+    const program = targetApp?.program || 'Degree Program';
+
+    const confirmed = await confirm({
+      title: 'Confirm Document Approval & Verification',
+      message: `Authorize document scrutiny and approve admission eligibility for "${candidateName}"?`,
+      details: [
+        `Candidate Name: ${candidateName}`,
+        `Application Number: ${admNumber}`,
+        `Degree Program: ${program}`,
+        'Result: Completes document verification and officially transitions the candidate to Approved status for enrollment.'
+      ],
+      confirmText: 'Yes, Authorize & Approve',
+      variant: 'primary',
+      icon: 'fa-solid fa-file-circle-check'
+    });
+    if (!confirmed) return false;
+
     try {
       await admissionsService.updateDocumentVerification(id, { status: 'Verified' });
-      showToast('All documents successfully approved & verified!');
+      showToast(`All documents for "${candidateName}" successfully approved & verified!`);
       await loadDocuments();
+      return true;
     } catch (e) {
       alert('Verification update failed: ' + (e.response?.data?.message || e.message));
+      return false;
     }
   };
 
@@ -147,7 +171,7 @@ const OrgAdmissionsDocuments = () => {
   const verifiedCount = items.filter((i) => i.status === 'Verified').length;
   const underReviewCount = items.filter((i) => i.status === 'Under Review').length;
   const actionRequiredCount = items.filter((i) => i.status === 'Action Required').length;
-  const pendingUploadCount = items.filter((i) => i.status === 'Pending Upload' || (i.uploaded_count === 0 && i.status !== 'Verified')).length;
+  const pendingUploadCount = items.filter((i) => i.status === 'Not uploaded' || i.uploaded_count === 0).length;
 
   return (
     <div className="admissions-documents-container">
@@ -175,6 +199,8 @@ const OrgAdmissionsDocuments = () => {
           <span>{toastMsg}</span>
         </div>
       )}
+
+      <ConfirmDialog />
 
       <section className="view-section active">
         {/* Top Header Card */}
@@ -430,7 +456,7 @@ const OrgAdmissionsDocuments = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {['ALL', 'Verified', 'Under Review', 'Pending Upload', 'Action Required'].map((st) => (
+            {['ALL', 'Verified', 'Under Review', 'Not uploaded', 'Action Required'].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -484,8 +510,9 @@ const OrgAdmissionsDocuments = () => {
                   const verifiedCount = Number(app.verified_count || 0);
                   const reqCount = Number(app.required_count || 5);
                   const uploadedCount = Number(app.uploaded_count || (app.documents?.length || 0));
-                  const progressPct = reqCount > 0 ? Math.round((verifiedCount / reqCount) * 100) : 0;
-                  const isZeroDocs = uploadedCount === 0 && verifiedCount === 0;
+                  const isZeroDocs = uploadedCount === 0;
+                  const docStatus = isZeroDocs ? 'Not uploaded' : app.status;
+                  const isAppApproved = ['Approved', 'Offer Issued', 'Accepted', 'Enrolled'].includes(app.applicationStatus);
 
                   return (
                     <tr key={app.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
@@ -502,62 +529,59 @@ const OrgAdmissionsDocuments = () => {
                           {app.category}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', minWidth: '220px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
-                          <span>{verifiedCount} of {reqCount} Docs</span>
-                          <span style={{ color: isZeroDocs ? '#94A3B8' : (verifiedCount === reqCount ? '#059669' : '#D97706') }}>
-                            {progressPct}%
-                          </span>
-                        </div>
-                        <div style={{ height: '6px', background: '#F1F5F9', borderRadius: '3px', overflow: 'hidden' }}>
-                          <div
-                            style={{
-                              width: `${progressPct}%`,
-                              height: '100%',
-                              background: verifiedCount === reqCount ? '#10B981' : '#F59E0B',
-                              borderRadius: '3px',
-                              transition: 'width 0.3s ease'
-                            }}
-                          ></div>
-                        </div>
-                        {isZeroDocs ? (
-                          <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px', fontStyle: 'italic' }}>
-                            <i className="fa-solid fa-circle-info me-1"></i> No documents uploaded yet (All 5 Required)
-                          </div>
-                        ) : (
-                          app.pending_docs && app.pending_docs.length > 0 && (
-                            <div style={{ fontSize: '11px', color: '#DC2626', marginTop: '4px' }}>
-                              Pending: {app.pending_docs.join(', ')}
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', minWidth: '180px' }}>
+                        {uploadedCount > 0 ? (
+                          <>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
+                              <span>{verifiedCount} of {uploadedCount} Uploads</span>
+                              <span style={{ color: verifiedCount === uploadedCount ? '#059669' : '#D97706' }}>
+                                {Math.round((verifiedCount / uploadedCount) * 100)}%
+                              </span>
                             </div>
-                          )
+                            <div style={{ height: '6px', background: '#F1F5F9', borderRadius: '3px', overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  width: `${Math.round((verifiedCount / uploadedCount) * 100)}%`,
+                                  height: '100%',
+                                  background: verifiedCount === uploadedCount ? '#10B981' : '#F59E0B',
+                                  borderRadius: '3px',
+                                  transition: 'width 0.3s ease'
+                                }}
+                              ></div>
+                            </div>
+                          </>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted, #94A3B8)', fontSize: '14px', fontWeight: '600' }}>
+                            —
+                          </span>
                         )}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <span
                           style={{
                             background:
-                              app.status === 'Verified'
+                              docStatus === 'Verified'
                                 ? 'rgba(16, 185, 129, 0.12)'
-                                : app.status === 'Under Review'
+                                : docStatus === 'Under Review'
                                 ? 'rgba(245, 158, 11, 0.12)'
-                                : app.status === 'Pending Upload' || isZeroDocs
-                                ? 'rgba(148, 163, 184, 0.15)'
+                                : docStatus === 'Not uploaded'
+                                ? 'rgba(148, 163, 184, 0.16)'
                                 : 'rgba(239, 68, 68, 0.12)',
                             color:
-                              app.status === 'Verified'
+                              docStatus === 'Verified'
                                 ? '#059669'
-                                : app.status === 'Under Review'
+                                : docStatus === 'Under Review'
                                 ? '#D97706'
-                                : app.status === 'Pending Upload' || isZeroDocs
+                                : docStatus === 'Not uploaded'
                                 ? '#64748B'
                                 : '#DC2626',
                             border:
-                              app.status === 'Verified'
+                              docStatus === 'Verified'
                                 ? '1px solid rgba(16, 185, 129, 0.25)'
-                                : app.status === 'Under Review'
+                                : docStatus === 'Under Review'
                                 ? '1px solid rgba(245, 158, 11, 0.25)'
-                                : app.status === 'Pending Upload' || isZeroDocs
-                                ? '1px solid rgba(148, 163, 184, 0.3)'
+                                : docStatus === 'Not uploaded'
+                                ? '1px solid rgba(148, 163, 184, 0.35)'
                                 : '1px solid rgba(239, 68, 68, 0.25)',
                             padding: '4px 10px',
                             borderRadius: '14px',
@@ -566,11 +590,11 @@ const OrgAdmissionsDocuments = () => {
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          {app.status === 'Verified' && <i className="fa-solid fa-circle-check me-1"></i>}
-                          {app.status === 'Under Review' && <i className="fa-solid fa-clock-rotate-left me-1"></i>}
-                          {(app.status === 'Pending Upload' || isZeroDocs) && <i className="fa-solid fa-cloud-arrow-up me-1"></i>}
-                          {app.status === 'Action Required' && <i className="fa-solid fa-triangle-exclamation me-1"></i>}
-                          {isZeroDocs && app.status !== 'Verified' ? 'Pending Upload' : app.status}
+                          {docStatus === 'Verified' && <i className="fa-solid fa-circle-check me-1"></i>}
+                          {docStatus === 'Under Review' && <i className="fa-solid fa-clock-rotate-left me-1"></i>}
+                          {docStatus === 'Not uploaded' && <i className="fa-solid fa-cloud-arrow-up me-1"></i>}
+                          {docStatus === 'Action Required' && <i className="fa-solid fa-triangle-exclamation me-1"></i>}
+                          {docStatus}
                         </span>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -598,7 +622,7 @@ const OrgAdmissionsDocuments = () => {
                             <span>Inspect &amp; Upload</span>
                           </button>
 
-                          {app.status !== 'Verified' ? (
+                          {!isAppApproved ? (
                             <button
                               type="button"
                               onClick={() => handleApprove(app.id)}
@@ -616,18 +640,18 @@ const OrgAdmissionsDocuments = () => {
                                 alignItems: 'center',
                                 gap: '6px'
                               }}
-                              title="Approve & Mark All Verified"
+                              title="Approve Application"
                             >
                               <i className="fa-solid fa-check"></i>
                               <span>Approve</span>
                             </button>
                           ) : (
                             <span style={{ color: '#059669', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <i className="fa-solid fa-check-double"></i> Verified
+                              <i className="fa-solid fa-check-double"></i> {app.applicationStatus || 'Approved'}
                             </span>
                           )}
 
-                          {app.status !== 'Action Required' && app.status !== 'Verified' && (
+                          {app.status !== 'Action Required' && !isAppApproved && (
                             <button
                               type="button"
                               onClick={() => handleRequestResubmit(app.id)}
@@ -787,10 +811,15 @@ const OrgAdmissionsDocuments = () => {
               </div>
             </div>
 
-            {/* Modal Body - 5 Mandatory Documents Checklist */}
+            {/* Modal Body - Document Checklist */}
             <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '4px' }}>
-                Mandatory Statutory Checklist (5 Documents)
+              <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-circle-info" style={{ color: '#16A34A', fontSize: '14px' }}></i>
+                <span><strong>Optional Document Policy:</strong> Uploading certificates is optional. If documents are verified offline or pending, you can still proceed to authorize and approve the admission.</span>
+              </div>
+
+              <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px', marginTop: '4px', marginBottom: '4px' }}>
+                Applicant Document Checklist (Optional / If Available)
               </div>
 
               {STANDARD_DOCUMENTS.map((docType) => {
@@ -838,11 +867,11 @@ const OrgAdmissionsDocuments = () => {
                         <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B' }}>
                           {docType}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: isUploaded ? '#64748B' : '#DC2626', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11.5px', color: isUploaded ? '#64748B' : '#64748B', marginTop: '2px' }}>
                           {isUploaded ? (
                             <span><i className="fa-solid fa-paperclip me-1"></i> {uploadedDoc.documentName || `${docType}.pdf`}</span>
                           ) : (
-                            <span><i className="fa-solid fa-triangle-exclamation me-1"></i> Not Uploaded Yet</span>
+                            <span><i className="fa-solid fa-circle-info me-1" style={{ color: '#94A3B8' }}></i> Not Uploaded (Optional)</span>
                           )}
                         </div>
                       </div>
@@ -977,8 +1006,8 @@ const OrgAdmissionsDocuments = () => {
               <button
                 type="button"
                 onClick={async () => {
-                  await handleApprove(selectedScrutinyApp.id);
-                  setIsScrutinyModalOpen(false);
+                  const approved = await handleApprove(selectedScrutinyApp.id);
+                  if (approved) setIsScrutinyModalOpen(false);
                 }}
                 style={{
                   padding: '8px 20px',

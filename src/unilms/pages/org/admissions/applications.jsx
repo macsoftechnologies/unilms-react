@@ -15,6 +15,59 @@ const OrgAdmissionsApplications = () => {
   const [search, setSearch] = useState('');
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [selectedApp, setSelectedApp] = useState(null);
+  const [toastMsg, setToastMsg] = useState(null);
+  const [isEditingAcademic, setIsEditingAcademic] = useState(false);
+  const [academicForm, setAcademicForm] = useState({
+    qualification: '',
+    board: '',
+    passing_year: '',
+    marks: ''
+  });
+  const [savingAcademic, setSavingAcademic] = useState(false);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  const handleOpenAppDetails = (app) => {
+    setSelectedApp(app);
+    setIsEditingAcademic(false);
+    setAcademicForm({
+      qualification: app.qualification || '',
+      board: app.board || '',
+      passing_year: app.passing_year || '',
+      marks: (app.marks || '').replace('%', '')
+    });
+  };
+
+  const handleSaveAcademic = async (e) => {
+    e.preventDefault();
+    if (!selectedApp) return;
+    try {
+      setSavingAcademic(true);
+      await admissionsService.updateApplication(selectedApp.id, {
+        qualification: academicForm.qualification || null,
+        board: academicForm.board || null,
+        passing_year: academicForm.passing_year || null,
+        marks: academicForm.marks || null
+      });
+      showToast('Academic background updated successfully!');
+      setSelectedApp(prev => ({
+        ...prev,
+        qualification: academicForm.qualification || '',
+        board: academicForm.board || '',
+        passing_year: academicForm.passing_year || '',
+        marks: academicForm.marks ? `${academicForm.marks}%` : ''
+      }));
+      setIsEditingAcademic(false);
+      fetchApplications();
+    } catch (err) {
+      alert('Failed to update academic details: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setSavingAcademic(false);
+    }
+  };
 
   const fetchApplications = async () => {
     try {
@@ -31,10 +84,10 @@ const OrgAdmissionsApplications = () => {
         admission_category: a.admissionCategory || a.admission_category || 'General',
         status: a.status || 'Submitted',
         created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : (a.created_at || '—'),
-        qualification: a.qualification || 'Higher Secondary (10+2)',
-        board: a.board || 'CBSE',
-        passing_year: a.passingYear || a.passing_year || 2026,
-        marks: a.marks ? `${a.marks}%` : (a.marks || '—'),
+        qualification: a.qualification || '',
+        board: a.board || '',
+        passing_year: a.passingYear || a.passing_year || '',
+        marks: a.marks ? `${a.marks}%` : (a.marks || ''),
         offer_letter_sent: a.offerLetterSent || a.offer_letter_sent || false
       }));
       setApplications(normalized);
@@ -75,6 +128,7 @@ const OrgAdmissionsApplications = () => {
     full_name: '',
     phone: '',
     email: '',
+    program_id: '',
     program_name: '',
     admission_category: 'General'
   });
@@ -84,23 +138,33 @@ const OrgAdmissionsApplications = () => {
       full_name: '',
       phone: '',
       email: '',
-      program_name: programsList.length > 0 ? programsList[0].name : 'B.Tech Computer Science & Engineering',
-      admission_category: 'General'
+      program_id: programsList.length > 0 ? programsList[0].id : '',
+      program_name: programsList.length > 0 ? programsList[0].name : '',
+      admission_category: 'General',
+      qualification: 'Higher Secondary (10+2)',
+      board: '',
+      passing_year: new Date().getFullYear(),
+      marks: ''
     });
     setIsManualModalOpen(true);
   };
 
   const handleManualSubmit = async (e) => {
     e.preventDefault();
+    const selectedProg = programsList.find(p => p.id === formData.program_id);
+    if (!selectedProg) {
+      alert('Please select a valid degree program.');
+      return;
+    }
 
     const confirmed = await confirm({
       title: 'Confirm Register New Admission Candidate',
       message: `Submit direct admission application for "${formData.full_name}"?`,
       details: [
         `Candidate Name: ${formData.full_name}`,
-        `Program: ${formData.program_name}`,
+        `Program: ${selectedProg.name} (${selectedProg.code})`,
         `Contact Phone: ${formData.phone}`,
-        `Email: ${formData.email}`,
+        `Email: ${formData.email || 'Not Provided'}`,
         `Category: ${formData.admission_category}`
       ],
       confirmText: 'Yes, Submit Application',
@@ -113,12 +177,17 @@ const OrgAdmissionsApplications = () => {
       await admissionsService.createApplication({
         fullName: formData.full_name,
         phone: formData.phone,
-        email: formData.email,
-        programName: formData.program_name,
+        email: formData.email?.trim() || null,
+        programId: selectedProg.id,
+        programName: selectedProg.name,
         admissionCategory: formData.admission_category === 'General' ? 'General Merit' : formData.admission_category,
-        status: 'Submitted'
+        qualification: formData.qualification || null,
+        board: formData.board || null,
+        passingYear: formData.passing_year ? parseInt(formData.passing_year, 10) : null,
+        marks: formData.marks ? parseFloat(formData.marks) : null,
       });
       setIsManualModalOpen(false);
+      showToast('Application registered successfully!');
       fetchApplications();
     } catch (err) {
       console.error('Submit application error:', err);
@@ -148,7 +217,7 @@ const OrgAdmissionsApplications = () => {
       fetchApplications();
     } catch (err) {
       console.error('Update status error:', err);
-      alert('Failed to update status');
+      alert(err.response?.data?.message || err.message || 'Failed to update status');
     }
   };
 
@@ -190,6 +259,12 @@ const OrgAdmissionsApplications = () => {
     <>
       {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
+
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 100000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', fontWeight: '700', fontSize: '13.5px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <i className="fa-solid fa-circle-check"></i> {toastMsg}
+        </div>
+      )}
 
       <section className="view-section active">
         {/* Top Header Card matching Reference UI (Image 1 & 2) */}
@@ -347,15 +422,15 @@ const OrgAdmissionsApplications = () => {
                             type="button"
                             className="btn-icon text-primary"
                             title="View Application"
-                            onClick={() => setSelectedApp(app)}
+                            onClick={() => handleOpenAppDetails(app)}
                             style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: '#7C3AED', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-eye"></i>
                           </button>
                           <Link
-                            to="/unilms/org/admissions/documents"
+                            to={`/unilms/org/admissions/documents?search=${encodeURIComponent(app.application_number || app.full_name)}`}
                             className="btn-icon text-success"
-                            title="Verify Documents"
+                            title="Document Scrutiny & Approval"
                             style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#059669', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
                           >
                             <i className="fa-solid fa-folder-open"></i>
@@ -493,22 +568,26 @@ const OrgAdmissionsApplications = () => {
               <div style={{ marginBottom: '16px' }}>
                 <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Applied Degree Program *</label>
                 <select
-                  value={formData.program_name}
-                  onChange={(e) => setFormData({ ...formData, program_name: e.target.value })}
+                  required
+                  value={formData.program_id}
+                  onChange={(e) => {
+                    const p = programsList.find(x => x.id === e.target.value);
+                    setFormData({ ...formData, program_id: e.target.value, program_name: p?.name || '' });
+                  }}
                   className="form-control"
                   style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
                 >
                   {programsList.length > 0 ? (
                     programsList.map(p => (
-                      <option key={p.id} value={p.name}>{p.name} ({p.code})</option>
+                      <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
                     ))
                   ) : (
-                    <option value="General Degree Program">General Degree Program</option>
+                    <option value="">-- Configure Programs in Academics first --</option>
                   )}
                 </select>
               </div>
 
-              <div>
+              <div style={{ marginBottom: '16px' }}>
                 <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Category</label>
                 <select
                   value={formData.admission_category}
@@ -521,6 +600,70 @@ const OrgAdmissionsApplications = () => {
                   <option value="Sports / NCC">Sports / NCC Quota</option>
                   <option value="Scholarship">Merit Scholarship</option>
                 </select>
+              </div>
+
+              <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E5E7EB' }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+                  Academic Background (Optional)
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                  <div>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Prior Qualification</label>
+                    <select
+                      value={formData.qualification}
+                      onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    >
+                      <option value="Higher Secondary (10+2)">Higher Secondary (10+2)</option>
+                      <option value="CBSE Class XII">CBSE Class XII</option>
+                      <option value="ICSE / ISC (10+2)">ICSE / ISC (10+2)</option>
+                      <option value="State Board Intermediate (HSC)">State Board Intermediate (HSC)</option>
+                      <option value="Polytechnic / Diploma">Polytechnic / Diploma</option>
+                      <option value="Undergraduate Degree">Undergraduate Degree</option>
+                      <option value="Other / Equivalent">Other / Equivalent</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Board / University</label>
+                    <input
+                      type="text"
+                      value={formData.board}
+                      onChange={(e) => setFormData({ ...formData, board: e.target.value })}
+                      placeholder="e.g. CBSE / State Board"
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                  <div>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Passing Year</label>
+                    <input
+                      type="number"
+                      min="1990"
+                      max="2030"
+                      value={formData.passing_year}
+                      onChange={(e) => setFormData({ ...formData, passing_year: e.target.value })}
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Marks %</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      value={formData.marks}
+                      onChange={(e) => setFormData({ ...formData, marks: e.target.value })}
+                      placeholder="e.g. 85.5"
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -625,7 +768,7 @@ const OrgAdmissionsApplications = () => {
                     </div>
                     <div>
                       <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Email:</span>
-                      <span style={{ fontWeight: '600', color: '#1F2937' }}>{selectedApp.email}</span>
+                      <span style={{ fontWeight: '600', color: selectedApp.email ? '#1F2937' : '#94A3B8' }}>{selectedApp.email || 'Not Provided'}</span>
                     </div>
                     <div>
                       <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Phone:</span>
@@ -643,27 +786,170 @@ const OrgAdmissionsApplications = () => {
                 </div>
 
                 <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
-                    Academic Background
-                  </h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13.5px' }}>
-                    <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Prior Qualification:</span>
-                      <span style={{ fontWeight: '600', color: '#1F2937' }}>{selectedApp.qualification}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Board / University:</span>
-                      <span style={{ fontWeight: '600', color: '#1F2937' }}>{selectedApp.board}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Passing Year:</span>
-                      <span style={{ fontWeight: '600', color: '#1F2937' }}>{selectedApp.passing_year}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Marks %:</span>
-                      <span style={{ fontWeight: '600', color: '#059669' }}>{selectedApp.marks}</span>
-                    </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+                      Academic Background
+                    </h4>
+                    {!isEditingAcademic ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAcademicForm({
+                            qualification: selectedApp.qualification === '—' ? '' : (selectedApp.qualification || ''),
+                            board: selectedApp.board === '—' ? '' : (selectedApp.board || ''),
+                            passing_year: selectedApp.passing_year === '—' ? '' : (selectedApp.passing_year || ''),
+                            marks: (selectedApp.marks || '').replace('%', '').replace('—', '')
+                          });
+                          setIsEditingAcademic(true);
+                        }}
+                        style={{
+                          background: 'rgba(99, 102, 241, 0.1)',
+                          border: '1px solid rgba(99, 102, 241, 0.25)',
+                          color: '#4F46E5',
+                          borderRadius: '6px',
+                          padding: '4px 10px',
+                          fontSize: '11.5px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '5px'
+                        }}
+                      >
+                        <i className="fa-solid fa-pen-to-square"></i> Edit Details
+                      </button>
+                    ) : null}
                   </div>
+
+                  {isEditingAcademic ? (
+                    <form onSubmit={handleSaveAcademic}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Prior Qualification</label>
+                          <select
+                            value={academicForm.qualification}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, qualification: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                          >
+                            <option value="">-- Select Qualification --</option>
+                            <option value="Higher Secondary (10+2)">Higher Secondary (10+2)</option>
+                            <option value="CBSE Class XII">CBSE Class XII</option>
+                            <option value="ICSE / ISC (10+2)">ICSE / ISC (10+2)</option>
+                            <option value="State Board Intermediate (HSC)">State Board Intermediate (HSC)</option>
+                            <option value="Polytechnic / Diploma">Polytechnic / Diploma</option>
+                            <option value="Undergraduate Degree (B.Sc / BCA / B.Tech)">Undergraduate Degree (B.Sc / BCA / B.Tech)</option>
+                            <option value="Other / Equivalent">Other / Equivalent</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Board / University</label>
+                          <input
+                            type="text"
+                            value={academicForm.board}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, board: e.target.value }))}
+                            placeholder="e.g. CBSE / State Board / Autonomous"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Passing Year</label>
+                          <input
+                            type="number"
+                            min="1990"
+                            max="2030"
+                            value={academicForm.passing_year}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, passing_year: e.target.value }))}
+                            placeholder="e.g. 2026"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Marks / Percentage %</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            value={academicForm.marks}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, marks: e.target.value }))}
+                            placeholder="e.g. 88.5"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingAcademic(false)}
+                          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#fff', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={savingAcademic}
+                          style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#4F46E5', color: '#fff', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                        >
+                          {savingAcademic ? 'Saving...' : 'Save Academic Details'}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13.5px' }}>
+                      <div>
+                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Prior Qualification:</span>
+                        <span style={{ fontWeight: '600', color: selectedApp.qualification ? '#1F2937' : '#94A3B8' }}>
+                          {selectedApp.qualification || '— Not Provided'}
+                        </span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Board / University:</span>
+                        <span style={{ fontWeight: '600', color: selectedApp.board ? '#1F2937' : '#94A3B8' }}>
+                          {selectedApp.board || '— Not Provided'}
+                        </span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Passing Year:</span>
+                        <span style={{ fontWeight: '600', color: selectedApp.passing_year ? '#1F2937' : '#94A3B8' }}>
+                          {selectedApp.passing_year || '— Not Provided'}
+                        </span>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Marks %:</span>
+                        <span style={{ fontWeight: '600', color: selectedApp.marks ? '#059669' : '#94A3B8' }}>
+                          {selectedApp.marks || '— Not Provided'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px', marginTop: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+                      Document Scrutiny &amp; Verification
+                    </h4>
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: selectedApp.status === 'Approved' ? '#059669' : '#D97706' }}>
+                      {selectedApp.status === 'Approved' ? 'Verified' : 'Pending Scrutiny'}
+                    </span>
+                  </div>
+                  <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748B', lineHeight: '1.4' }}>
+                    Certificate uploads are optional. Physical document checks and official admission approvals are processed via the Document Desk.
+                  </p>
+                  <Link
+                    to={`/unilms/org/admissions/documents?search=${encodeURIComponent(selectedApp.application_number || selectedApp.full_name)}`}
+                    style={{
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      color: '#4F46E5',
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    Open Document Scrutiny Desk <i className="fa-solid fa-arrow-right"></i>
+                  </Link>
                 </div>
               </div>
 
@@ -679,29 +965,44 @@ const OrgAdmissionsApplications = () => {
                   background: '#F9FAFB'
                 }}
               >
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  {selectedApp.status !== 'Approved' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleUpdateStatus(selectedApp.id, 'Approved');
-                        setSelectedApp(prev => ({ ...prev, status: 'Approved' }));
-                      }}
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  {selectedApp.status === 'Approved' ? (
+                    <span
                       style={{
                         padding: '8px 14px',
                         borderRadius: '8px',
-                        border: 'none',
-                        background: '#10B981',
-                        color: '#fff',
-                        cursor: 'pointer',
+                        background: 'rgba(16, 185, 129, 0.12)',
+                        color: '#059669',
                         fontWeight: '700',
-                        fontSize: '13px'
+                        fontSize: '13px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px'
                       }}
                     >
-                      ✓ Approve
-                    </button>
+                      <i className="fa-solid fa-circle-check"></i> Approved &amp; Document Verified
+                    </span>
+                  ) : (
+                    <Link
+                      to={`/unilms/org/admissions/documents?search=${encodeURIComponent(selectedApp.application_number || selectedApp.full_name)}`}
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: '8px',
+                        background: 'linear-gradient(135deg, #10B981, #059669)',
+                        color: '#fff',
+                        fontWeight: '700',
+                        fontSize: '13px',
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)'
+                      }}
+                    >
+                      <i className="fa-solid fa-file-circle-check"></i> Scrutiny Documents &amp; Approve
+                    </Link>
                   )}
-                  {selectedApp.status !== 'Under Review' && (
+                  {selectedApp.status !== 'Under Review' && selectedApp.status !== 'Approved' && (
                     <button
                       type="button"
                       onClick={() => {

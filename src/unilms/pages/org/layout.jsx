@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
@@ -49,7 +49,7 @@ const themeGradients = {
 
 const OrgLayout = () => {
   const { currentTenant } = useTenant();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshAccess } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
@@ -523,139 +523,66 @@ const OrgLayout = () => {
     { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk', 'audit'] },
   ], []);
 
-  // User's assigned access groups
-  const userAccessGroups = useMemo(() => {
-    let raw = currentUser?.access_groups;
-    if (!raw) {
-      try {
-        const stored = localStorage.getItem('unilms_access_groups');
-        if (stored) raw = JSON.parse(stored);
-      } catch {}
-    }
-    if (Array.isArray(raw)) return raw;
-    if (typeof raw === 'string') return [raw];
-    return [];
-  }, [currentUser]);
-
-  // Determine if current user has Organization Admin privileges
-  const isOrgAdmin = useMemo(() => {
-    // 1. Super Admin or Primary Tenant root is always full Org Admin
-    if (userRole === 'super_admin') return true;
-
-    // 2. If user has explicit access groups, they are Org Admin ONLY if one of the groups is full College Administrator
-    if (userAccessGroups.length > 0) {
-      return userAccessGroups.some(g => {
-        const str = (typeof g === 'string' ? g : g.name || '').trim().toLowerCase();
-        return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
-      });
-    }
-
-    // 3. Fallback to role / flag
-    return userRole === 'admin' || Boolean(currentUser?.is_org_admin);
-  }, [userRole, currentUser, userAccessGroups]);
-
-  const [hydratedGroupPerms, setHydratedGroupPerms] = useState({});
-
+  // What this user may do comes from their access groups on the server (GET /auth/me/access).
+  // It is re-read on load and every minute, so a permission change shows up without signing out.
   useEffect(() => {
-    if (isOrgAdmin || userAccessGroups.length === 0) return;
-    let active = true;
-    apiClient
-      .get('/auth/access-groups')
-      .then((res) => {
-        const list = Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
-        if (!active || !Array.isArray(list)) return;
-        const map = {};
-        for (const g of list) {
-          const match = (g.description || '').match(/<!--PERMS:(.*?)-->/);
-          if (match && match[1]) {
-            try {
-              const arr = JSON.parse(match[1]);
-              if (Array.isArray(arr)) {
-                map[String(g.name || '').trim().toLowerCase()] = arr;
-                localStorage.setItem(`unilms_perms_${g.name}`, JSON.stringify(arr));
-                if (g.id) localStorage.setItem(`unilms_perms_${g.id}`, JSON.stringify(arr));
-              }
-            } catch {}
-          }
-        }
-        setHydratedGroupPerms(map);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [isOrgAdmin, userAccessGroups]);
+    refreshAccess();
+    const timer = setInterval(() => refreshAccess(), 60000);
+    return () => clearInterval(timer);
+  }, [refreshAccess]);
 
-  // Determine if current user can manage Access Groups (RBAC)
-  const canManageAccessGroups = useMemo(() => {
-    if (isOrgAdmin) return true;
-    return userAccessGroups.some(g => {
-      const gName = (typeof g === 'string' ? g : g?.name || '').trim();
-      const hydrated = hydratedGroupPerms[gName.toLowerCase()];
-      if (Array.isArray(hydrated)) {
-        return hydrated.includes('sys_access_groups');
-      }
-      const permsStr = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
-      if (permsStr) {
-        try {
-          const arr = JSON.parse(permsStr);
-          return arr.includes('sys_access_groups');
-        } catch {}
-      }
-      const lower = gName.toLowerCase();
-      return lower.includes('security desk') && !lower.includes('only');
-    });
-  }, [isOrgAdmin, userAccessGroups, hydratedGroupPerms]);
+  const userPermissions = useMemo(
+    () => (Array.isArray(currentUser?.permissions) ? currentUser.permissions : []),
+    [currentUser],
+  );
 
-  // Determine if current user can inspect Security Audit Trails (Organization Admin OR sys_audit_logs permission)
-  const canViewAuditLogs = useMemo(() => {
-    if (isOrgAdmin) return true;
-    return userAccessGroups.some(g => {
-      const gName = (typeof g === 'string' ? g : g?.name || '').trim();
-      const hydrated = hydratedGroupPerms[gName.toLowerCase()];
-      if (Array.isArray(hydrated)) {
-        return hydrated.includes('sys_audit_logs');
-      }
-      const permsStr = localStorage.getItem(`unilms_perms_${gName}`) || localStorage.getItem(`unilms_perms_${g?.id}`);
-      if (permsStr) {
-        try {
-          const arr = JSON.parse(permsStr);
-          return arr.includes('sys_audit_logs');
-        } catch {}
-      }
-      return false;
-    });
-  }, [isOrgAdmin, userAccessGroups, hydratedGroupPerms]);
+  // Institution administrator: the primary admin account or a member of the Admin group.
+  const isOrgAdmin = userRole === 'super_admin' || Boolean(currentUser?.is_org_admin);
 
-  // Compute authorized accessible modules for the top ribbon based on RBAC access groups
+  const can = useCallback(
+    (perm) => isOrgAdmin || (Array.isArray(perm) ? perm : [perm]).some((p) => userPermissions.includes(p)),
+    [isOrgAdmin, userPermissions],
+  );
+  const canManageUsers = can('sys_users');
+  const canManageAccessGroups = can('sys_access_groups');
+  const canViewAuditLogs = can('sys_audit_logs');
+  const canEditCollegeProfile = can('sys_college_details');
+
+  // A top-menu module is shown when the user holds any permission of that module.
+  const MENU_PERMISSION_PREFIXES = {
+    admissions: ['adm_'],
+    academics: ['acad_', 'stu_', 'lms_'],
+    examinations: ['exam_'],
+    fees: ['fee_'],
+    hr: ['hr_'],
+    accounts: ['acc_'],
+    placements: ['place_'],
+    transport: ['tr_'],
+    mis: ['mis_'],
+    library: ['lib_'],
+    staff: ['staff_'],
+    correspondence: ['corr_'],
+    front_office: ['fo_'],
+    hostel: ['hostel_'],
+    administration: ['admin_'],
+    systems: ['sys_'],
+  };
+
   const accessibleModules = useMemo(() => {
-    // 1. Organization Admins have full access across all modules
-    if (isOrgAdmin) {
-      return ALL_MODULES;
-    }
-
-    // 2. Filter modules based on assigned Access Groups
-    if (userAccessGroups.length > 0) {
-      const hasFullAdmin = userAccessGroups.some(g => {
-        const str = (typeof g === 'string' ? g : g.name || '').trim().toLowerCase();
-        return str === 'admin / college administrator' || str === 'college administrator' || str === 'super admin';
-      });
-      if (hasFullAdmin) return ALL_MODULES;
-
-      return ALL_MODULES.filter(mod => {
-        if (mod.id === 'systems' && (canViewAuditLogs || canManageAccessGroups)) {
-          return true;
-        }
-        return userAccessGroups.some(g => {
-          const gName = (typeof g === 'string' ? g : g.name || '').toLowerCase();
-          return mod.groupKeywords.some(kw => gName.includes(kw));
-        });
-      });
-    }
-
-    // 3. Pure faculty/student/parent without administrative access groups
-    return [];
-  }, [isOrgAdmin, userAccessGroups, ALL_MODULES, canViewAuditLogs, canManageAccessGroups]);
+    if (isOrgAdmin) return ALL_MODULES;
+    return ALL_MODULES.filter((mod) => {
+      const prefixes = MENU_PERMISSION_PREFIXES[mod.id] || [];
+      return userPermissions.some((perm) => prefixes.some((px) => perm.startsWith(px)));
+    }).map((mod) => {
+      // Open Systems on the first screen this user may use.
+      if (mod.id !== 'systems' || canManageUsers) return mod;
+      const first = canManageAccessGroups ? '/unilms/org/systems/access_groups'
+        : canViewAuditLogs ? '/unilms/org/systems/audit_logs'
+        : '/unilms/org/systems/settings';
+      return { ...mod, path: first };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOrgAdmin, userPermissions, ALL_MODULES, canManageUsers, canManageAccessGroups, canViewAuditLogs]);
 
   // Split into primary tabs (up to 8) and overflow "More" dropdown
   const { primaryModules, moreModules } = useMemo(() => {
@@ -735,9 +662,11 @@ const OrgLayout = () => {
                 <i className="fa-solid fa-graduation-cap"></i>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <span style={{ fontSize: '19px', fontWeight: '700', color: '#FFFFFF', lineHeight: '1.15', letterSpacing: '-0.3px' }}>UniLMS</span>
-                <span style={{ fontSize: '11px', fontWeight: '500', color: 'rgba(255,255,255,0.85)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '130px' }}>
+                <span style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF', lineHeight: '1.2', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }} title={currentTenant?.name || 'Campus ERP'}>
                   {currentTenant?.name || 'Campus ERP'}
+                </span>
+                <span style={{ fontSize: '11px', fontWeight: '500', color: 'rgba(255,255,255,0.75)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
+                  {currentTenant?.code ? `${currentTenant.code} Portal` : 'Official Portal'}
                 </span>
               </div>
             </Link>
@@ -1244,20 +1173,22 @@ const OrgLayout = () => {
                 {activeModule === 'systems' && (
                   <>
                     <div className="sidebar-section-title">CMS — SYSTEM SETTINGS</div>
-                    {isOrgAdmin && (
+                    {canEditCollegeProfile && (
                       <Link to="/unilms/org/systems/settings" className={`nav-item ${path.includes('/systems/settings') ? 'active' : ''}`}>
                         <i className="fa-solid fa-building"></i> <span>Global Settings</span>
                       </Link>
                     )}
-                    <Link to="/unilms/org/systems/users" className={`nav-item ${path.includes('/systems/users') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-users-gear"></i> <span>Users</span>
-                    </Link>
-                    {(isOrgAdmin || canManageAccessGroups) && (
+                    {canManageUsers && (
+                      <Link to="/unilms/org/systems/users" className={`nav-item ${path.includes('/systems/users') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-users-gear"></i> <span>Users</span>
+                      </Link>
+                    )}
+                    {canManageAccessGroups && (
                       <Link to="/unilms/org/systems/access_groups" className={`nav-item ${path.includes('/systems/access_groups') || path.includes('/systems/access-groups') ? 'active' : ''}`}>
                         <i className="fa-solid fa-shield-halved"></i> <span>Access Groups</span>
                       </Link>
                     )}
-                    {(isOrgAdmin || canViewAuditLogs) && (
+                    {canViewAuditLogs && (
                       <Link to="/unilms/org/systems/audit_logs" className={`nav-item ${path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs') ? 'active' : ''}`}>
                         <i className="fa-solid fa-clock-rotate-left"></i> <span>Audit Trail</span>
                       </Link>
@@ -1511,7 +1442,7 @@ const OrgLayout = () => {
                           ? 'Organization Admin'
                           : (isFaculty
                             ? (currPersona === 'hod' ? 'HOD' : currPersona === 'class_teacher' ? 'Class Teacher' : (currentUser?.designation || 'Faculty Member'))
-                            : (currentUser?.designation || (userAccessGroups.length > 0 ? userAccessGroups[0] : 'Staff Member'))
+                            : (currentUser?.designation || ((currentUser?.access_groups || [])[0] || 'Staff Member'))
                           )
                         }
                       </span>

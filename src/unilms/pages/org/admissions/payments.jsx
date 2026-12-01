@@ -15,7 +15,7 @@ const OrgAdmissionsPayments = () => {
 
   // Form State
   const [selectedOfferId, setSelectedOfferId] = useState('');
-  const [amount, setAmount] = useState('85000');
+  const [amount, setAmount] = useState('');
   const [paymentMode, setPaymentMode] = useState('UPI / QR');
   const [reference, setReference] = useState('');
   const [remarks, setRemarks] = useState('');
@@ -33,16 +33,35 @@ const OrgAdmissionsPayments = () => {
         admissionsService.getApplications()
       ]);
 
-      setPayments(Array.isArray(payData) ? payData : []);
+      const payList = Array.isArray(payData) ? payData : [];
+      setPayments(payList);
 
-      const eligible = (Array.isArray(appsData) ? appsData : []).map(a => ({
-        id: a.id,
-        adm_number: a.applicationNumber || a.adm_number,
-        full_name: a.fullName || a.full_name,
-        program: a.programName || a.program?.name || 'Undergraduate Degree',
-        fee_due: 85000
-      }));
-      setCandidatesWithOffers(eligible);
+      const allApps = Array.isArray(appsData) ? appsData : [];
+      const offeredApps = allApps
+        .filter(a => a.offerLetterSent || ['Offer Issued', 'Accepted', 'Enrolled'].includes(a.status))
+        .map(a => {
+          const fee = a.offerFee !== undefined && a.offerFee !== null
+            ? Number(a.offerFee)
+            : (a.feeAmount !== undefined && a.feeAmount !== null ? Number(a.feeAmount) : (a.programFeeStructureAmount != null ? Number(a.programFeeStructureAmount) : null));
+          const paymentMatch = payList.find(p => p.adm_number === (a.applicationNumber || a.adm_number));
+          return {
+            id: a.id,
+            adm_number: a.applicationNumber || a.adm_number,
+            full_name: a.fullName || a.full_name,
+            program: a.programName || a.program?.name || 'Degree Program',
+            fee_due: fee,
+            paid_amount: a.paidAmount || paymentMatch?.amount || 0,
+            is_paid: Boolean(a.isPaid || paymentMatch),
+            due_date: a.offerDueDate || a.dueDate || '—',
+            offer_sent: a.offerLetterSent,
+            status: a.status,
+            payment: paymentMatch || null,
+          };
+        });
+
+      // Pending payment candidates first, then Paid
+      offeredApps.sort((a, b) => Number(a.is_paid) - Number(b.is_paid));
+      setCandidatesWithOffers(offeredApps);
     } catch (e) {
       console.warn('Failed to load payments/candidates:', e);
       setPayments([]);
@@ -67,17 +86,19 @@ const OrgAdmissionsPayments = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleOpenModal = () => {
-    if (candidatesWithOffers.length > 0) {
-      const defaultCand = candidatesWithOffers[0];
+  const handleOpenModal = (preselectedCandidate = null) => {
+    const unpaid = candidatesWithOffers.filter(c => !c.is_paid);
+    const validPreselected = preselectedCandidate && preselectedCandidate.id ? preselectedCandidate : null;
+    const defaultCand = validPreselected || unpaid[0] || candidatesWithOffers[0];
+    if (defaultCand) {
       setSelectedOfferId(defaultCand.id.toString());
-      setAmount((defaultCand.fee_due || 85000).toString());
+      setAmount(defaultCand.fee_due != null ? String(defaultCand.fee_due) : '');
     } else {
       setSelectedOfferId('');
-      setAmount('85000');
+      setAmount('');
     }
     setPaymentMode('UPI / QR');
-    setReference('TXN-' + Math.floor(100000 + Math.random() * 900000));
+    setReference('');
     setRemarks('');
     setIsModalOpen(true);
   };
@@ -87,7 +108,7 @@ const OrgAdmissionsPayments = () => {
     setSelectedOfferId(id);
     const found = candidatesWithOffers.find((c) => c.id.toString() === id);
     if (found) {
-      setAmount((found.fee_due || 85000).toString());
+      setAmount(found.fee_due != null ? String(found.fee_due) : '');
     }
   };
 
@@ -98,33 +119,60 @@ const OrgAdmissionsPayments = () => {
       alert('Please select a candidate');
       return;
     }
+    const numericAmount = parseFloat(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      alert('Please enter a valid positive payment amount.');
+      return;
+    }
+    if (paymentMode !== 'Cash' && !reference.trim()) {
+      alert(`Transaction / Reference ID is required for "${paymentMode}" payments.`);
+      return;
+    }
 
     try {
       await admissionsService.createPayment({
         application_id: candidate.id,
         full_name: candidate.full_name,
-        amount: parseFloat(amount) || 85000,
+        amount: numericAmount,
         payment_mode: paymentMode,
-        gateway_reference: reference || 'N/A',
+        gateway_reference: reference.trim() || null,
         remarks: remarks || null
       });
 
       setIsModalOpen(false);
-      showToast(`Payment of ₹${Number(amount).toLocaleString('en-IN')} recorded for ${candidate.full_name}!`);
+      showToast(`Payment of ₹${numericAmount.toLocaleString('en-IN')} recorded for ${candidate.full_name}!`);
       await loadData();
     } catch (err) {
       alert('Failed to record payment: ' + (err.response?.data?.message || err.message));
     }
   };
 
-  const filteredPayments = payments.filter((p) => {
-    const matchesSearch =
-      p.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      p.adm_number.toLowerCase().includes(search.toLowerCase()) ||
-      p.receipt_number.toLowerCase().includes(search.toLowerCase());
+  const ledgerRows = candidatesWithOffers.map(c => ({
+    id: c.id,
+    candidate: c,
+    receipt_number: c.payment?.receipt_number || '—',
+    adm_number: c.adm_number,
+    full_name: c.full_name,
+    program: c.program,
+    amount: c.is_paid ? Number(c.payment?.amount || c.paid_amount) : c.fee_due,
+    payment_mode: c.payment?.payment_mode || '—',
+    payment_status: c.is_paid ? 'Paid' : 'Pending',
+    is_paid: c.is_paid,
+    date_label: c.is_paid ? (c.payment?.created_at || 'Paid') : `Due: ${c.due_date || '—'}`,
+    payment: c.payment,
+  }));
 
-    const matchesMode = filterMode === 'ALL' || p.payment_mode === filterMode;
-    return matchesSearch && matchesMode;
+  const filteredPayments = ledgerRows.filter((row) => {
+    const matchesSearch =
+      row.full_name.toLowerCase().includes(search.toLowerCase()) ||
+      row.adm_number.toLowerCase().includes(search.toLowerCase()) ||
+      row.receipt_number.toLowerCase().includes(search.toLowerCase());
+
+    const matchesFilter =
+      filterMode === 'ALL' ||
+      (filterMode === 'PENDING' && !row.is_paid) ||
+      (filterMode === 'PAID' && row.is_paid);
+    return matchesSearch && matchesFilter;
   });
 
   const {
@@ -220,7 +268,7 @@ const OrgAdmissionsPayments = () => {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={handleOpenModal}
+              onClick={() => handleOpenModal()}
               style={{
                 background: 'linear-gradient(135deg, #059669 0%, #0D9488 100%)',
                 color: '#ffffff',
@@ -307,7 +355,7 @@ const OrgAdmissionsPayments = () => {
                 ₹{payments.length > 0 ? (totalCollected / payments.length).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : 0}
               </div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
-                <span>Per candidate intake</span>
+                <span>Average per receipt</span>
               </div>
             </div>
           </div>
@@ -327,9 +375,9 @@ const OrgAdmissionsPayments = () => {
           </div>
         </div>
 
-        {/* Quick Search */}
-        <div style={{ marginBottom: '16px', maxWidth: '380px', width: '100%' }}>
-          <div style={{ position: 'relative' }}>
+        {/* Quick Search & Status Filter */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+          <div style={{ position: 'relative', maxWidth: '380px', width: '100%' }}>
             <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
             <input
               type="text"
@@ -339,6 +387,32 @@ const OrgAdmissionsPayments = () => {
               className="form-control"
               style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
             />
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {[
+              { key: 'ALL', label: `All (${ledgerRows.length})` },
+              { key: 'PENDING', label: `Pending (${ledgerRows.filter(r => !r.is_paid).length})` },
+              { key: 'PAID', label: `Paid (${ledgerRows.filter(r => r.is_paid).length})` },
+            ].map(tab => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setFilterMode(tab.key)}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  fontSize: '12.5px',
+                  fontWeight: '600',
+                  border: '1px solid',
+                  borderColor: filterMode === tab.key ? '#7C3AED' : '#E2E8F0',
+                  background: filterMode === tab.key ? '#7C3AED' : '#FFFFFF',
+                  color: filterMode === tab.key ? '#FFFFFF' : '#475569',
+                  cursor: 'pointer'
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -350,10 +424,10 @@ const OrgAdmissionsPayments = () => {
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Receipt No.</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>App Number</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applicant Name</th>
-                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Amount Paid</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Fee Amount</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Mode</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date / Due</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Action</th>
               </tr>
             </thead>
@@ -361,54 +435,87 @@ const OrgAdmissionsPayments = () => {
               {loading ? (
                 <TableSkeletonLoader columns={8} rows={pageSize || 5} />
               ) : paginatedPayments.length > 0 ? (
-                paginatedPayments.map((payment) => (
-                  <tr key={payment.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                paginatedPayments.map((row) => (
+                  <tr key={row.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#7C3AED', fontSize: '13.5px' }}>{payment.receipt_number}</strong>
+                      <strong style={{ color: row.is_paid ? '#7C3AED' : '#94A3B8', fontSize: '13.5px' }}>{row.receipt_number}</strong>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#4B5563' }}>
-                      {payment.adm_number}
+                      {row.adm_number}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{payment.full_name}</strong>
+                      <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{row.full_name}</strong>
+                      <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>{row.program}</div>
                     </td>
-                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: '#10B981', fontSize: '14px' }}>
-                      ₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: row.is_paid ? '#10B981' : '#1E293B', fontSize: '14px' }}>
+                      {row.amount != null
+                        ? `₹${Number(row.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                        : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       <span style={{ background: '#F3F4F6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                        {payment.payment_mode}
+                        {row.payment_mode}
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                        <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '10px' }}></i> {payment.payment_status}
-                      </span>
+                      {row.is_paid ? (
+                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '10px' }}></i> Paid
+                        </span>
+                      ) : (
+                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-clock me-1" style={{ fontSize: '10px' }}></i> Pending
+                        </span>
+                      )}
                     </td>
-                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#6B7280' }}>
-                      {payment.created_at}
+                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: row.is_paid ? '#6B7280' : '#DC2626' }}>
+                      {row.date_label}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
-                      <button
-                        type="button"
-                        onClick={() => setReceiptModalData(payment)}
-                        className="btn btn-sm btn-outline"
-                        style={{
-                          padding: '5px 12px',
-                          fontSize: '12.5px',
-                          borderRadius: '6px',
-                          border: '1px solid #E5E7EB',
-                          color: '#374151',
-                          background: '#FFFFFF',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px'
-                        }}
-                      >
-                        <i className="fa-solid fa-receipt text-primary" style={{ color: '#7C3AED' }}></i>
-                        <span>Receipt</span>
-                      </button>
+                      {row.is_paid && row.payment ? (
+                        <button
+                          type="button"
+                          onClick={() => setReceiptModalData(row.payment)}
+                          className="btn btn-sm btn-outline"
+                          style={{
+                            padding: '5px 12px',
+                            fontSize: '12.5px',
+                            borderRadius: '6px',
+                            border: '1px solid #E5E7EB',
+                            color: '#374151',
+                            background: '#FFFFFF',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <i className="fa-solid fa-receipt text-primary" style={{ color: '#7C3AED' }}></i>
+                          <span>Receipt</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenModal(row.candidate)}
+                          className="btn btn-sm btn-primary"
+                          style={{
+                            padding: '6px 14px',
+                            fontSize: '12.5px',
+                            borderRadius: '6px',
+                            border: 'none',
+                            color: '#FFFFFF',
+                            background: '#059669',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            fontWeight: '600'
+                          }}
+                        >
+                          <i className="fa-solid fa-indian-rupee-sign"></i>
+                          <span>Collect Fee</span>
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -416,7 +523,7 @@ const OrgAdmissionsPayments = () => {
                 <tr>
                   <td colSpan="8" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     <i className="fa-solid fa-receipt" style={{ fontSize: '32px', opacity: 0.3, marginBottom: '10px', display: 'block' }}></i>
-                    No payment records found. Click <strong>Record Manual Payment</strong> above to add one.
+                    No offered candidates or payment records found.
                   </td>
                 </tr>
               )}
@@ -524,7 +631,7 @@ const OrgAdmissionsPayments = () => {
                   <option value="">-- Choose Candidate --</option>
                   {candidatesWithOffers.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.adm_number} — {c.full_name} (Due: ₹{c.fee_due.toLocaleString('en-IN')})
+                      {c.adm_number} — {c.full_name} ({c.is_paid ? 'Paid' : (c.fee_due != null ? `Due: ₹${Number(c.fee_due).toLocaleString('en-IN')}` : 'Fee Not Set')})
                     </option>
                   ))}
                 </select>
@@ -593,14 +700,15 @@ const OrgAdmissionsPayments = () => {
 
                 <div className="form-group">
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Reference / Txn ID
+                    Reference / Txn ID {paymentMode !== 'Cash' ? <span style={{ color: '#EF4444' }}>*</span> : <span style={{ color: '#94A3B8', fontWeight: '400' }}>(Optional)</span>}
                   </label>
                   <input
                     type="text"
+                    required={paymentMode !== 'Cash'}
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
                     className="form-control"
-                    placeholder="e.g. UTR123456"
+                    placeholder={paymentMode === 'Cash' ? 'Optional cash memo no.' : 'e.g. UTR123456'}
                     style={{
                       width: '100%',
                       height: '42px',

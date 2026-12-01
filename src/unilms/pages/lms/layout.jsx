@@ -187,8 +187,8 @@ const LmsLayout = () => {
                 <i className="fa-solid fa-graduation-cap"></i>
               </div>
               <div className="brand-text-box">
-                <div className="brand-title">{currentTenant?.name || 'UniLMS Campus'}</div>
-                <div className="brand-subtitle">UniLMS Student Portal</div>
+                <div className="brand-title">{currentTenant?.name || 'Campus ERP'}</div>
+                <div className="brand-subtitle">{currentTenant?.code ? `${currentTenant.code} Student Portal` : 'Student Portal'}</div>
               </div>
               <button 
                 type="button" 

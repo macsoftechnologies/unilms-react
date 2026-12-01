@@ -55,6 +55,7 @@ const OrgAcademicsSubjects = () => {
   }, [isFacultyUser]);
   
   const [programs, setPrograms] = useState([]);
+  const [regulations, setRegulations] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [facultySubjects, setFacultySubjects] = useState([]);
   const [batchSubjectsList, setBatchSubjectsList] = useState([]);
@@ -67,7 +68,8 @@ const OrgAcademicsSubjects = () => {
   const [loading, setLoading] = useState(false);
 
   // Modal Form State
-  const [formProgramId, setFormProgramId] = useState('1');
+  const [formProgramId, setFormProgramId] = useState('');
+  const [formRegulationId, setFormRegulationId] = useState('');
   const [formSemesterId, setFormSemesterId] = useState('1');
   const [formCode, setFormCode] = useState('');
   const [formName, setFormName] = useState('');
@@ -89,15 +91,18 @@ const OrgAcademicsSubjects = () => {
 
   const loadSubjectsData = async () => {
     try {
-      const [subsRes, progsRes, allocsRes] = await Promise.allSettled([
+      const [subsRes, progsRes, regsRes, allocsRes] = await Promise.allSettled([
         academicsService.getSubjects(),
         academicsService.getPrograms(),
+        academicsService.getRegulations(),
         facultyService.getAllocations(),
       ]);
 
       const subs = subsRes.status === 'fulfilled' && Array.isArray(subsRes.value) ? subsRes.value : [];
       const progs = progsRes.status === 'fulfilled' && Array.isArray(progsRes.value) ? progsRes.value : [];
+      const regs = regsRes.status === 'fulfilled' && Array.isArray(regsRes.value) ? regsRes.value : [];
       const allocs = allocsRes.status === 'fulfilled' && Array.isArray(allocsRes.value) ? allocsRes.value : [];
+      setRegulations(regs);
 
       const formattedProgs = progs.map((p) => ({
         id: p.id,
@@ -112,14 +117,20 @@ const OrgAcademicsSubjects = () => {
       setPrograms(formattedProgs);
 
       const formattedSubs = subs.map((s) => {
-        const matchedProg = formattedProgs.find((p) => p.department_id === s.departmentId);
+        const matchedProg = s.programId
+          ? formattedProgs.find((p) => p.id === s.programId)
+          : formattedProgs.find((p) => p.department_id === s.departmentId);
+        const semNum = s.semester || 1;
         return {
           ...s,
-          program_id: matchedProg ? matchedProg.id : (formattedProgs[0]?.id || '1'),
+          program_id: s.programId || matchedProg?.id || '',
+          regulation_id: s.regulationId || regs[0]?.id || '',
+          regulation_code: s.regulation?.code || regs.find(r => r.id === s.regulationId)?.code || '',
           short_name: s.shortName || s.code,
           credits: Number(s.credits || 3.0),
-          semester_id: '1',
-          semester_name: 'Semester 1',
+          semester: semNum,
+          semester_id: String(semNum),
+          semester_name: `Semester ${semNum}`,
           sessions: s.sessions !== undefined ? s.sessions : 45,
           units: s.units !== undefined ? s.units : 5,
           outcomes: s.outcomes !== undefined ? s.outcomes : 6,
@@ -305,8 +316,9 @@ const OrgAcademicsSubjects = () => {
 
   const openAddModal = (progId) => {
     setEditingSubjectId(null);
-    const targetProgId = selectedProgramId || progId || (programs[0]?.id || '1');
+    const targetProgId = selectedProgramId || progId || (programs[0]?.id || '');
     setFormProgramId(targetProgId);
+    setFormRegulationId(regulations[0]?.id || '');
     setFormSemesterId('1');
     setFormCode('');
     setFormName('');
@@ -319,8 +331,9 @@ const OrgAcademicsSubjects = () => {
 
   const openEditModal = (sub) => {
     setEditingSubjectId(sub.id);
-    setFormProgramId(sub.program_id);
-    setFormSemesterId(sub.semester_id || '3');
+    setFormProgramId(sub.program_id || sub.programId || (programs[0]?.id || ''));
+    setFormRegulationId(sub.regulation_id || sub.regulationId || (regulations[0]?.id || ''));
+    setFormSemesterId(String(sub.semester || sub.semester_id || '1'));
     setFormCode(sub.code);
     setFormName(sub.name);
     setFormShortName(sub.short_name || '');
@@ -365,7 +378,10 @@ const OrgAcademicsSubjects = () => {
         code: formCode.trim().toUpperCase(),
         name: formName.trim(),
         shortName: formShortName.trim() || formCode.trim().toUpperCase(),
-        departmentId: deptId,
+        programId: formProgramId || null,
+        regulationId: formRegulationId || null,
+        semester: parseInt(formSemesterId, 10) || 1,
+        departmentId: deptId || null,
         credits: parseFloat(formCredits) || 3.0,
         type: formType,
         sessions: parseInt(formSessions) || 45,
@@ -994,7 +1010,10 @@ const OrgAcademicsSubjects = () => {
                               </span>
                             </td>
                             <td style={{ padding: '14px 18px', fontWeight: '600', color: 'var(--text-primary)', fontSize: '13px' }}>
-                              {sub.semester_name}
+                              <div>{sub.semester_name}</div>
+                              {sub.regulation_code && (
+                                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Reg: {sub.regulation_code}</div>
+                              )}
                             </td>
                             <td style={{ padding: '14px 18px' }}>
                               <span style={{ background: 'var(--bg-main, #f1f5f9)', color: 'var(--text-primary)', fontWeight: '700', fontSize: '12.5px', padding: '3px 10px', borderRadius: '6px' }}>
@@ -1831,7 +1850,7 @@ const OrgAcademicsSubjects = () => {
             </div>
 
             <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1 }}>
-              {/* Program & Semester */}
+              {/* Program, Regulation & Semester */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                 <div className="form-group">
                   <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
@@ -1873,16 +1892,32 @@ const OrgAcademicsSubjects = () => {
                     onChange={(e) => setFormSemesterId(e.target.value)}
                     style={{ fontSize: '13.5px', fontWeight: '600' }}
                   >
-                    <option value="1">Semester 1</option>
-                    <option value="2">Semester 2</option>
-                    <option value="3">Semester 3</option>
-                    <option value="4">Semester 4</option>
-                    <option value="5">Semester 5</option>
-                    <option value="6">Semester 6</option>
-                    <option value="7">Semester 7</option>
-                    <option value="8">Semester 8</option>
+                    {Array.from({ length: Math.max(12, programs.find(p => p.id === formProgramId)?.total_semesters || 8) }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={String(num)}>Semester {num}</option>
+                    ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
+                  Academic Regulation <span className="text-danger" style={{ color: '#dc2626' }}>*</span>
+                </label>
+                <select
+                  className="form-control"
+                  required
+                  value={formRegulationId}
+                  onChange={(e) => setFormRegulationId(e.target.value)}
+                  style={{ fontSize: '13.5px', fontWeight: '600' }}
+                >
+                  {regulations.length === 0 ? (
+                    <option value="">No regulations configured</option>
+                  ) : (
+                    regulations.map(r => (
+                      <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+                    ))
+                  )}
+                </select>
               </div>
 
               {/* Subject Code & Name */}

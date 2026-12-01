@@ -74,7 +74,9 @@ const OrgLogin = () => {
           setError('Super Admin account detected. Please sign in via the Super Admin Portal at /superadmin/login.');
           return;
         }
-        if (returnedRole === 'faculty') {
+        if (res.user?.must_change_password) {
+          navigate('/unilms/change-password');
+        } else if (returnedRole === 'faculty') {
           navigate('/unilms/faculty/dashboard');
         } else {
           navigate('/unilms/org/admissions/dashboard');
@@ -477,7 +479,7 @@ const OrgLogin = () => {
                 >
                   PASSWORD
                 </label>
-                <a href="#forgot" onClick={(e) => e.preventDefault()} style={{ fontSize: '12px', color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
+                <a href="#forgot" onClick={(e) => { e.preventDefault(); setError('Forgot your password? Ask your institution\'s IT desk or administrator to reset it. You will choose a new one when you next sign in.'); }} style={{ fontSize: '12px', color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
                   Forgot?
                 </a>
               </div>

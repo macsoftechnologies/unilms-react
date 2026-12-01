@@ -121,6 +121,16 @@ apiClient.interceptors.response.use(
       window.location.href = '/unilms';
     }
 
+    // A password set by the admin / IT desk must be replaced before anything else.
+    if (
+      error.response?.status === 403 &&
+      resData?.error === 'PASSWORD_CHANGE_REQUIRED' &&
+      typeof window !== 'undefined' &&
+      !window.location.pathname.includes('/change-password')
+    ) {
+      window.location.href = '/unilms/change-password';
+    }
+
     let errorMessage = 'An unexpected network error occurred.';
 
     if (resData?.message) {

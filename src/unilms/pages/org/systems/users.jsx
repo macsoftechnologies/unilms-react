@@ -220,6 +220,11 @@ const OrgSystemsUsers = () => {
         alert('Phone number must be exactly 10 digits (numbers only).');
         return;
       }
+      const pw = formData.password || '';
+      if ((pw || !editingUser) && (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw))) {
+        alert('Password must be at least 8 characters and contain at least one letter and one number.');
+        return;
+      }
 
       let groups = [...(formData.access_groups || [])];
       if (formData.is_org_admin) {
@@ -227,10 +232,7 @@ const OrgSystemsUsers = () => {
           groups.unshift('Admin / College Administrator');
         }
       } else {
-        groups = groups.filter(g => {
-          const str = (typeof g === 'string' ? g : g.name || '').toLowerCase();
-          return !str.includes('admin') && !str.includes('administrator');
-        });
+        groups = groups.filter(g => String(typeof g === 'string' ? g : g?.name || '').trim().toLowerCase() !== 'admin / college administrator');
       }
 
       const selectedDept = departments.find(d => d.id === formData.department_id);
@@ -250,9 +252,7 @@ const OrgSystemsUsers = () => {
         role: formData.is_org_admin ? 'admin' : (formData.role || 'staff'),
         access_groups: groups,
         class_teacher_sections: hasCT ? (formData.class_teacher_sections || []) : [],
-        ...(editingUser
-          ? (formData.password ? { password: formData.password } : {})
-          : { password: formData.password || 'password123' }),
+        ...(formData.password ? { password: formData.password } : {}),
       };
 
       if (editingUser) {
@@ -825,7 +825,7 @@ const OrgSystemsUsers = () => {
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label id="password_label" style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  {editingUser ? 'New Password (leave blank to keep current)' : 'Password *'}
+                  {editingUser ? 'Reset Password (leave blank to keep current)' : 'Temporary Password *'}
                 </label>
                 <input
                   type="password"
@@ -838,6 +838,9 @@ const OrgSystemsUsers = () => {
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
                 />
+                <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: '#94A3B8' }}>
+                  At least 8 characters with a letter and a number. The user must choose their own password at their next sign-in.
+                </p>
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
@@ -899,6 +902,7 @@ const OrgSystemsUsers = () => {
                 <select
                   className="form-control"
                   value={formData.role}
+                  disabled={Boolean(editingUser) && (formData.role === 'student' || formData.role === 'parent')}
                   onChange={(e) => {
                     const newRole = e.target.value;
                     const isAdm = newRole === 'admin';
@@ -908,10 +912,7 @@ const OrgSystemsUsers = () => {
                         newGroups.unshift('Admin / College Administrator');
                       }
                     } else {
-                      newGroups = newGroups.filter(g => {
-                        const str = (typeof g === 'string' ? g : g?.name || '').toLowerCase();
-                        return !str.includes('admin') && !str.includes('administrator');
-                      });
+                      newGroups = newGroups.filter(g => String(typeof g === 'string' ? g : g?.name || '').trim().toLowerCase() !== 'admin / college administrator');
                       if (newRole === 'faculty' && newGroups.length === 0) {
                         newGroups.push('Faculty / Teaching Staff');
                       } else if (newRole === 'staff' && newGroups.length === 0) {
@@ -930,8 +931,9 @@ const OrgSystemsUsers = () => {
                   <option value="admin">Administrator</option>
                   <option value="faculty">Faculty / Teaching Staff</option>
                   <option value="staff">Non-Teaching Staff</option>
-                  <option value="student">Student</option>
-                  <option value="parent">Parent</option>
+                  {/* Students and parents are created from the Students module; existing ones can only have their password reset here. */}
+                  {editingUser && formData.role === 'student' && <option value="student">Student</option>}
+                  {editingUser && formData.role === 'parent' && <option value="parent">Parent</option>}
                 </select>
                 {(formData.role === 'faculty' || formData.role === 'staff') && (
                   <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#6366F1', display: 'flex', alignItems: 'center', gap: '5px' }}>

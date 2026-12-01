@@ -103,6 +103,7 @@ const OrgAdmissionsLeads = () => {
       phone: '',
       email: '',
       city: '',
+      program_id: '',
       program_name: '-- Undecided --',
       source: 'Walk-in',
       status: 'New',
@@ -113,6 +114,15 @@ const OrgAdmissionsLeads = () => {
   };
 
   const handleOpenEdit = (lead) => {
+    if (lead.status === 'Converted') {
+      alert('This lead has already been converted to an official Application and is locked for editing.');
+      return;
+    }
+    const matchedProg = programsList.find(p =>
+      p.id === lead.program_id ||
+      p.name === lead.program_name ||
+      p.code === lead.program_name
+    );
     setModalMode('edit');
     setEditingId(lead.id);
     setFormData({
@@ -120,7 +130,8 @@ const OrgAdmissionsLeads = () => {
       phone: lead.phone || '',
       email: lead.email || '',
       city: lead.city || '',
-      program_name: lead.program_name || '-- Undecided --',
+      program_id: matchedProg?.id || '',
+      program_name: matchedProg?.name || lead.program_name || '-- Undecided --',
       source: lead.source || 'Walk-in',
       status: lead.status || 'New',
       assigned_name: lead.assigned_name || '-- Unassigned --',
@@ -135,6 +146,15 @@ const OrgAdmissionsLeads = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'program_id') {
+      const prog = programsList.find(p => p.id === value);
+      setFormData((prev) => ({
+        ...prev,
+        program_id: value,
+        program_name: prog ? prog.name : '-- Undecided --',
+      }));
+      return;
+    }
     setFormData((prev) => ({
       ...prev,
       [name]: value
@@ -150,11 +170,16 @@ const OrgAdmissionsLeads = () => {
     }
 
     try {
+      const payload = {
+        ...formData,
+        programId: formData.program_id || null,
+        programName: formData.program_id ? formData.program_name : null,
+      };
       if (modalMode === 'add') {
-        await admissionsService.createLead(formData);
+        await admissionsService.createLead(payload);
         showToast(`Lead "${formData.full_name}" created successfully!`);
       } else {
-        await admissionsService.updateLead(editingId, formData);
+        await admissionsService.updateLead(editingId, payload);
         showToast(`Lead "${formData.full_name}" updated successfully!`);
       }
       setIsModalOpen(false);
@@ -179,22 +204,12 @@ const OrgAdmissionsLeads = () => {
 
   const handleConvertToApplication = async (id) => {
     try {
-      const target = leads.find(l => l.id === id);
-      if (target) {
-        await admissionsService.createApplication({
-          fullName: target.full_name,
-          email: target.email || `${target.full_name.toLowerCase().replace(/\s+/g, '')}@student.edu`,
-          phone: target.phone,
-          programName: target.program_name !== '-- Undecided --' ? target.program_name : null,
-          status: 'Submitted'
-        });
-      }
-      await admissionsService.updateLead(id, { status: 'Converted' });
+      await admissionsService.convertLead(id);
       showToast('Lead converted to formal application successfully!');
       fetchLeads();
     } catch (err) {
       console.error('Convert lead error:', err);
-      alert('Failed to convert lead.');
+      alert(err.response?.data?.message || err.message || 'Failed to convert lead.');
     }
   };
 
@@ -431,15 +446,38 @@ const OrgAdmissionsLeads = () => {
                               <i className="fa-solid fa-file-signature"></i>
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="btn-icon text-primary"
-                            onClick={() => handleOpenEdit(lead)}
-                            title="Edit Lead"
-                            style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: '#7C3AED', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          >
-                            <i className="fa-solid fa-pen"></i>
-                          </button>
+                          {lead.status === 'Converted' ? (
+                            <button
+                              type="button"
+                              className="btn-icon"
+                              disabled
+                              title="Lead converted to Application (Locked for editing)"
+                              style={{
+                                background: 'rgba(107, 114, 128, 0.08)',
+                                border: '1px solid rgba(107, 114, 128, 0.2)',
+                                color: '#9CA3AF',
+                                width: '32px',
+                                height: '32px',
+                                borderRadius: '6px',
+                                cursor: 'not-allowed',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                            >
+                              <i className="fa-solid fa-lock"></i>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-icon text-primary"
+                              onClick={() => handleOpenEdit(lead)}
+                              title="Edit Lead"
+                              style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: '#7C3AED', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            >
+                              <i className="fa-solid fa-pen"></i>
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="btn-icon text-danger"
@@ -659,8 +697,8 @@ const OrgAdmissionsLeads = () => {
                     Program Interested In
                   </label>
                   <select
-                    name="program_name"
-                    value={formData.program_name}
+                    name="program_id"
+                    value={formData.program_id || ''}
                     onChange={handleInputChange}
                     className="form-control"
                     style={{
@@ -675,9 +713,9 @@ const OrgAdmissionsLeads = () => {
                       boxSizing: 'border-box'
                     }}
                   >
-                    <option value="-- Undecided --">-- Undecided --</option>
+                    <option value="">-- Undecided --</option>
                     {programsList.map((prog) => (
-                      <option key={prog.id} value={prog.name}>
+                      <option key={prog.id} value={prog.id}>
                         {prog.name} ({prog.code})
                       </option>
                     ))}
@@ -744,7 +782,6 @@ const OrgAdmissionsLeads = () => {
                     <option value="Contacted">Contacted</option>
                     <option value="Interested">Interested</option>
                     <option value="Not Interested">Not Interested</option>
-                    <option value="Converted">Converted</option>
                   </select>
                 </div>
 

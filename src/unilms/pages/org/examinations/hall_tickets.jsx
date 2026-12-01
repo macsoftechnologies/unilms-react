@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { useTenant } from '../../../context/TenantContext';
 import examinationsService from '../../../services/examinations.service';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 import financeService from '../../../services/finance.service';
 
 const OrgExaminationsHallTickets = () => {
+  const { currentTenant } = useTenant();
   // Enterprise Confirmation Dialog Hook
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
@@ -462,7 +464,7 @@ const OrgExaminationsHallTickets = () => {
                   <h3 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: '900', color: '#111827' }}>
                     {activeHallTicket.exam?.title || activeHallTicket.exam?.name || 'End Semester Examination'}
                   </h3>
-                  <small style={{ color: '#64748B' }}>UniLMS Digital Central Examination Board &bull; Office of Controller</small>
+                  <small style={{ color: '#64748B' }}>{currentTenant?.name || 'Institutional'} Digital Examination Board &bull; Office of Controller</small>
                 </div>
                 <button onClick={() => setActiveHallTicket(null)} style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B' }}>&times;</button>
               </div>

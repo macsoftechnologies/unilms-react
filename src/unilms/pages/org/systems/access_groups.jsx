@@ -4,17 +4,14 @@ import academicsService from '../../../services/academics.service';
 
 const OrgSystemsAccessGroups = () => {
   const [groups, setGroups] = useState([]);
+  const [loadError, setLoadError] = useState('');
 
   const loadGroups = () => {
     academicsService.getAccessGroups().then(res => {
-      setGroups(Array.isArray(res) ? res.map(g => ({
-        ...g,
-        permissions_count: g.permissionsCount || 0,
-        created_by: g.createdBy || 'System',
-        created_at: g.createdAt ? new Date(g.createdAt).toLocaleDateString() : 'Just now'
-      })) : []);
+      setLoadError('');
+      setGroups(Array.isArray(res) ? res : []);
     }).catch(e => {
-      console.warn('Backend access groups fetch failed:', e);
+      setLoadError(e?.response?.data?.message || e?.message || 'Could not load access groups.');
       setGroups([]);
     });
   };
@@ -23,14 +20,17 @@ const OrgSystemsAccessGroups = () => {
     loadGroups();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Delete this access group? Users in it will lose these permissions.')) {
-      try {
-        await academicsService.deleteAccessGroup(id);
-      } catch (e) {
-        console.warn('Backend access group delete error:', e);
-      }
+  const handleDelete = async (group) => {
+    const members = group.usersCount || 0;
+    const question = members > 0
+      ? `${members} user(s) belong to "${group.name}". Delete the group and remove its permissions from them?`
+      : `Delete the access group "${group.name}"?`;
+    if (!window.confirm(question)) return;
+    try {
+      await academicsService.deleteAccessGroup(group.id, members > 0);
       loadGroups();
+    } catch (e) {
+      window.alert(e?.response?.data?.message || e?.message || 'Could not delete the access group.');
     }
   };
 
@@ -130,6 +130,9 @@ const OrgSystemsAccessGroups = () => {
           </div>
         </div>
 
+        {loadError && (
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>{loadError}</div>
+        )}
         {/* Group Cards Grid - Exactly matching Image 2 */}
         {groups.length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
@@ -150,9 +153,14 @@ const OrgSystemsAccessGroups = () => {
                 <div style={{ marginBottom: '16px', flex: '1 0 auto' }}>
                   <h3 style={{ fontSize: '17px', fontWeight: '700', margin: '0 0 8px 0', color: 'var(--text-primary)' }}>
                     {group.name}
+                    {group.isAdminGroup ? (
+                      <span style={{ marginLeft: '8px', fontSize: '11px', fontWeight: 700, color: '#7C3AED', background: '#F5F3FF', padding: '2px 8px', borderRadius: '999px' }}>Full access</span>
+                    ) : group.isSystem ? (
+                      <span style={{ marginLeft: '8px', fontSize: '11px', fontWeight: 700, color: '#475569', background: '#F1F5F9', padding: '2px 8px', borderRadius: '999px' }}>Standard</span>
+                    ) : null}
                   </h3>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>
-                    {(group.description || 'No description provided').replace(/\n?<!--PERMS:.*?-->/g, '').trim()}
+                    {group.description || 'No description provided'}
                   </p>
                 </div>
 
@@ -160,7 +168,7 @@ const OrgSystemsAccessGroups = () => {
                 <div style={{ display: 'flex', gap: '24px', marginBottom: '20px' }}>
                   <div>
                     <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
-                      {group.permissionsCount ?? group.permissions_count ?? 2}
+                      {group.isAdminGroup ? 'All' : (group.permissions || []).length}
                     </span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
                       Permissions
@@ -168,7 +176,7 @@ const OrgSystemsAccessGroups = () => {
                   </div>
                   <div>
                     <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
-                      {group.users_count || 0}
+                      {group.usersCount || 0}
                     </span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
                       Users
@@ -178,6 +186,7 @@ const OrgSystemsAccessGroups = () => {
 
                 {/* Edit and Delete Buttons */}
                 <div style={{ display: 'flex', gap: '10px', marginTop: 'auto', marginBottom: '16px' }}>
+                  {!group.isAdminGroup && (
                   <Link 
                     to={`/unilms/org/systems/access_group_form?id=${group.id}`}
                     className="btn btn-outline" 
@@ -198,12 +207,14 @@ const OrgSystemsAccessGroups = () => {
                       background: '#ffffff'
                     }}
                   >
-                    <i className="fa-solid fa-pen"></i> Edit
+                    <i className="fa-solid fa-pen"></i> {group.isSystem ? 'Edit permissions' : 'Edit'}
                   </Link>
+                  )}
+                  {!group.isSystem && (
                   <button 
                     type="button" 
                     className="btn btn-outline" 
-                    onClick={() => handleDelete(group.id)}
+                    onClick={() => handleDelete(group)}
                     style={{ 
                       flex: 1, 
                       justifyContent: 'center', 
@@ -222,11 +233,12 @@ const OrgSystemsAccessGroups = () => {
                   >
                     <i className="fa-solid fa-trash"></i> Delete
                   </button>
+                  )}
                 </div>
                 
                 {/* Audit Line matching Image 2: * Created by System (25/09/2026) */}
                 <div style={{ paddingTop: '12px', borderTop: '1px dashed var(--border-color)', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  <span>* Created by <strong>{group.created_by || 'System'}</strong> ({group.created_at || '25/09/2026'})</span>
+                  <span>* Created by <strong>{group.createdBy || 'System'}</strong>{group.createdAt ? ` (${new Date(group.createdAt).toLocaleDateString('en-GB')})` : ''}</span>
                 </div>
               </div>
             ))}

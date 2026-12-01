@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import apiClient from '../services/api';
 import { useTenant } from './TenantContext';
 
@@ -106,6 +106,51 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
   };
 
+  /**
+   * Re-read what this user may do (permissions come from their access groups on the server).
+   * Menus and buttons use this; the server checks the same permissions on every request.
+   */
+  const refreshAccess = useCallback(async () => {
+    const current = (() => {
+      try { return JSON.parse(localStorage.getItem('unilms_user') || 'null'); } catch { return null; }
+    })();
+    if (!current || current.role === 'super_admin') return null;
+    try {
+      const res = await apiClient.get('/auth/me/access');
+      const access = res?.data && res.data.permissions ? res.data : res;
+      if (!access || !Array.isArray(access.permissions)) return null;
+      const merged = {
+        ...current,
+        role: access.role || current.role,
+        is_org_admin: Boolean(access.is_org_admin),
+        permissions: access.permissions,
+        access_groups: access.access_groups || [],
+        must_change_password: Boolean(access.must_change_password),
+      };
+      localStorage.setItem('unilms_user', JSON.stringify(merged));
+      localStorage.setItem('org_user_role', merged.role);
+      localStorage.setItem('user_role', merged.role);
+      localStorage.setItem('unilms_access_groups', JSON.stringify(merged.access_groups));
+      setUser(merged);
+      return merged;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const permissions = useMemo(() => new Set(Array.isArray(user?.permissions) ? user.permissions : []), [user]);
+  const isOrgAdmin = Boolean(user?.role === 'super_admin' || user?.is_org_admin);
+
+  /** True when the user holds at least one of the permissions (administrators hold all). */
+  const hasPermission = useCallback(
+    (perm) => {
+      if (isOrgAdmin) return true;
+      const list = Array.isArray(perm) ? perm : [perm];
+      return list.some((p) => permissions.has(p));
+    },
+    [isOrgAdmin, permissions],
+  );
+
   const hasRole = (requiredRoles) => {
     if (!role) return false;
     const normalizedRole = role.toLowerCase().trim();
@@ -127,6 +172,10 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         hasRole,
+        hasPermission,
+        isOrgAdmin,
+        permissions,
+        refreshAccess,
       }}
     >
       {children}

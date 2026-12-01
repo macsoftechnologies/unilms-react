@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
+import academicsService from '../../../services/academics.service';
+import staffService from '../../../services/staff.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 
 const OrgFrontOfficeEnquiries = () => {
@@ -17,14 +19,40 @@ const OrgFrontOfficeEnquiries = () => {
   const [followupText, setFollowupText] = useState('');
   const { confirmAction, ConfirmModal } = useConfirmDialog();
   
+  const [programsList, setProgramsList] = useState([]);
+  const [counsellorsList, setCounsellorsList] = useState([]);
+
+  useEffect(() => {
+    const loadFormOptions = async () => {
+      try {
+        const [progsRes, staffRes] = await Promise.all([
+          academicsService.getPrograms().catch(() => []),
+          staffService.getStaff().catch(() => [])
+        ]);
+        const pList = Array.isArray(progsRes) ? progsRes : (progsRes?.data || []);
+        setProgramsList(pList);
+        const sList = Array.isArray(staffRes) ? staffRes : (staffRes?.data || []);
+        const cList = sList.map(s => ({
+          id: s.id,
+          name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || s.name || 'Staff Member',
+          designation: s.designation || 'Staff'
+        }));
+        setCounsellorsList(cList);
+      } catch (err) {
+        console.warn('Failed to load programs/counsellors for enquiry form:', err);
+      }
+    };
+    loadFormOptions();
+  }, []);
+
   const [formData, setFormData] = useState({
     student_name: '',
     parent_name: '',
     mobile: '',
     email: '',
-    program_id: 'B.Tech Computer Science & Engineering',
+    program_id: '',
     enquiry_source: 'Walk-In',
-    assigned_counsellor: 'Dr. Priya Desai',
+    assigned_counsellor: 'General Reception / Unassigned',
     remarks: '',
     status: 'New'
   });
@@ -62,9 +90,9 @@ const OrgFrontOfficeEnquiries = () => {
       parent_name: '',
       mobile: '',
       email: '',
-      program_id: 'B.Tech Computer Science & Engineering',
+      program_id: programsList.length > 0 ? programsList[0].id : '',
       enquiry_source: 'Walk-In',
-      assigned_counsellor: 'Dr. Priya Desai',
+      assigned_counsellor: counsellorsList.length > 0 ? counsellorsList[0].name : 'General Reception / Unassigned',
       remarks: '',
       status: 'New'
     });
@@ -73,14 +101,19 @@ const OrgFrontOfficeEnquiries = () => {
 
   const handleOpenEditModal = (enq) => {
     setEditingEnquiry(enq);
+    const matchedProg = programsList.find(p =>
+      p.id === enq.programId ||
+      p.name === enq.program ||
+      p.code === enq.program
+    );
     setFormData({
       student_name: enq.studentName || enq.student_name || '',
       parent_name: enq.parentName || enq.parent_name || '',
       mobile: enq.mobile || '',
       email: enq.email || '',
-      program_id: enq.program || enq.program_id || 'B.Tech Computer Science & Engineering',
+      program_id: matchedProg?.id || (programsList.length > 0 ? programsList[0].id : ''),
       enquiry_source: enq.enquirySource || enq.enquiry_source || 'Walk-In',
-      assigned_counsellor: enq.assignedCounsellor || enq.assigned_counsellor || 'Dr. Priya Desai',
+      assigned_counsellor: enq.assignedCounsellor || enq.assigned_counsellor || 'General Reception / Unassigned',
       remarks: enq.remarks || '',
       status: enq.status || 'New'
     });
@@ -95,12 +128,14 @@ const OrgFrontOfficeEnquiries = () => {
     }
 
     try {
+      const selectedProg = programsList.find(p => p.id === formData.program_id);
       const payload = {
         studentName: formData.student_name.trim(),
         parentName: formData.parent_name.trim() || null,
         mobile: formData.mobile.trim(),
         email: formData.email.trim() || null,
-        program: formData.program_id,
+        programId: selectedProg?.id || null,
+        program: selectedProg?.name || '',
         enquirySource: formData.enquiry_source,
         assignedCounsellor: formData.assigned_counsellor,
         remarks: formData.remarks?.trim() || null,
@@ -582,31 +617,38 @@ const OrgFrontOfficeEnquiries = () => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Target Academic Program</label>
-                    <select
-                      value={formData.program_id}
-                      onChange={e => setFormData({ ...formData, program_id: e.target.value })}
-                      className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-                    >
-                      <option value="B.Tech Computer Science & Engineering">B.Tech Computer Science &amp; Engineering</option>
-                      <option value="B.Tech Electronics & Communication">B.Tech Electronics &amp; Communication</option>
-                      <option value="M.Tech Data Science & AI">M.Tech Data Science &amp; AI</option>
-                      <option value="B.Tech Mechanical & Robotics">B.Tech Mechanical &amp; Robotics</option>
-                    </select>
+                      <select
+                        value={formData.program_id}
+                        onChange={e => setFormData({ ...formData, program_id: e.target.value })}
+                        className="form-control"
+                        style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      >
+                        <option value="">-- Undecided --</option>
+                        {programsList.map(p => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} {p.code ? `(${p.code})` : ''}
+                          </option>
+                        ))}
+                      </select>
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Assigned Counsellor</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Dr. Priya Desai"
+                    <select
                       value={formData.assigned_counsellor}
                       onChange={e => setFormData({ ...formData, assigned_counsellor: e.target.value })}
                       className="form-control"
                       style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-                    />
+                    >
+                      <option value="General Reception / Unassigned">General Reception / Unassigned</option>
+                      {counsellorsList.map(c => (
+                        <option key={c.id} value={c.name}>
+                          {c.name} {c.designation ? `(${c.designation})` : ''}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Enquiry Pipeline Status</label>
