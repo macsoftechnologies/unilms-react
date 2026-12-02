@@ -23,10 +23,33 @@ const OrgPlacementsIndex = () => {
           placementsService.getOffers().catch(() => []),
           placementsService.getInternships().catch(() => [])
         ]);
+        const normOffers = (Array.isArray(oRes) ? oRes : []).map((o) => {
+          const rawCtc = Number(o.ctc || 0);
+          return {
+            ...o,
+            id: o.id,
+            offer_date: o.offerDate ? String(o.offerDate).slice(0, 10) : (o.offer_date || '—'),
+            first_name: o.student?.firstName || o.first_name || '',
+            last_name: o.student?.lastName || o.last_name || '',
+            roll_number: o.student?.rollNumber || o.roll_number || '',
+            department: o.department || o.student?.program?.name || o.department_name || 'General',
+            company_name: o.company?.name || o.company_name || '—',
+            job_role: o.jobRole || o.job_role || '—',
+            ctc_lpa: rawCtc > 1000 ? rawCtc / 100000 : rawCtc,
+            status: o.status || 'Offer issued',
+          };
+        });
+        const normInternships = (Array.isArray(iRes) ? iRes : []).map((i) => ({
+          ...i,
+          id: i.id,
+          company_name: i.companyName || i.company_name || '—',
+          role_title: i.roleTitle || i.role_title || i.role || 'Intern',
+          stipend_amount: Number(i.stipendAmount ?? i.stipend_amount ?? i.stipend ?? i.monthly_stipend ?? 0),
+        }));
         setCompanies(Array.isArray(cRes) ? cRes : []);
         setDrives(Array.isArray(dRes) ? dRes : []);
-        setOffers(Array.isArray(oRes) ? oRes : []);
-        setInternships(Array.isArray(iRes) ? iRes : []);
+        setOffers(normOffers);
+        setInternships(normInternships);
       } catch (err) {
         console.error('Failed to load placement dashboard data', err);
       } finally {
@@ -39,34 +62,34 @@ const OrgPlacementsIndex = () => {
   // Statistical calculations from live DB
   const totalCompaniesCount = companies.length;
   const mouCount = companies.filter(c => c.mouSigned || c.mou_signed === 1 || c.mou_signed === true).length;
-  const activeDrivesCount = drives.filter(d => d.status === 'Active' || d.status === 'Upcoming').length;
+  const activeDrivesCount = drives.filter(d => d.status === 'Active' || d.status === 'Upcoming' || d.status === 'Published').length;
   const totalOffersCount = offers.length;
   const acceptedOffersCount = offers.filter(o => o.status === 'Accepted').length;
   const placementRate = totalOffersCount > 0 ? ((acceptedOffersCount / totalOffersCount) * 100).toFixed(1) : '0.0';
   
-  const highestCtc = offers.length > 0 ? offers.reduce((max, o) => (Number(o.ctc) > max ? Number(o.ctc) : max), 0) : 0;
+  const highestCtc = offers.length > 0 ? offers.reduce((max, o) => (o.ctc_lpa > max ? o.ctc_lpa : max), 0) : 0;
   const avgCtc = offers.length > 0 
-    ? (offers.reduce((sum, o) => sum + Number(o.ctc || 0), 0) / offers.length).toFixed(0) 
+    ? (offers.reduce((sum, o) => sum + Number(o.ctc_lpa || 0), 0) / offers.length)
     : 0;
 
   // Highest stipend from live internships
   const highestStipendInternship = useMemo(() => {
     if (!internships || internships.length === 0) return null;
     return internships.reduce((max, cur) => {
-      const curStipend = Number(cur.stipend || cur.monthly_stipend || 0);
-      const maxStipend = Number(max?.stipend || max?.monthly_stipend || 0);
+      const curStipend = Number(cur.stipend_amount || 0);
+      const maxStipend = Number(max?.stipend_amount || 0);
       return curStipend > maxStipend ? cur : max;
     }, internships[0]);
   }, [internships]);
 
-  const highestStipendVal = highestStipendInternship ? Number(highestStipendInternship.stipend || highestStipendInternship.monthly_stipend || 0) : 0;
+  const highestStipendVal = highestStipendInternship ? Number(highestStipendInternship.stipend_amount || 0) : 0;
 
   // Department Placement Breakdown from live offers
   const departmentPlacementStats = useMemo(() => {
     if (!offers || offers.length === 0) return [];
     const deptsMap = {};
     offers.forEach(o => {
-      const dName = o.department_name || o.department || o.program_name || 'General';
+      const dName = o.department || 'General';
       if (!deptsMap[dName]) {
         deptsMap[dName] = { name: dName, total: 0, accepted: 0 };
       }
@@ -81,12 +104,13 @@ const OrgPlacementsIndex = () => {
 
   // Filter recent offers
   const filteredOffers = useMemo(() => {
+    const q = searchQuery.toLowerCase();
     return offers.filter(o => {
       const matchesSearch = 
-        `${o.first_name} ${o.last_name}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.roll_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        o.job_role.toLowerCase().includes(searchQuery.toLowerCase());
+        `${o.first_name || ''} ${o.last_name || ''}`.toLowerCase().includes(q) ||
+        (o.roll_number || '').toLowerCase().includes(q) ||
+        (o.company_name || '').toLowerCase().includes(q) ||
+        (o.job_role || '').toLowerCase().includes(q);
       
       const matchesStatus = statusFilter === 'All' || o.status === statusFilter;
       return matchesSearch && matchesStatus;
@@ -320,10 +344,10 @@ const OrgPlacementsIndex = () => {
             Highest / Avg CTC
           </div>
           <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
-            ₹{(highestCtc / 100000).toFixed(1)} LPA
+            ₹{Number(highestCtc || 0).toFixed(1)} LPA
           </div>
           <div style={{ fontSize: '11px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '4px' }}>
-            Avg: ₹{(avgCtc / 100000).toFixed(2)} LPA
+            Avg: ₹{Number(avgCtc || 0).toFixed(2)} LPA
           </div>
         </div>
       </div>
@@ -387,7 +411,7 @@ const OrgPlacementsIndex = () => {
                 {highestStipendVal > 0 ? `₹${highestStipendVal.toLocaleString('en-IN')} / mo` : '₹0 / mo'}
               </div>
               <div style={{ fontSize: '11px', color: highestStipendVal > 0 ? '#6366F1' : 'var(--text-muted, #64748B)', marginTop: '2px' }}>
-                {highestStipendInternship?.company_name ? `${highestStipendInternship.company_name} ${highestStipendInternship.role ? `• ${highestStipendInternship.role}` : ''}` : 'No active postings'}
+                {highestStipendInternship?.company_name ? `${highestStipendInternship.company_name}${highestStipendInternship.role_title ? ` • ${highestStipendInternship.role_title}` : ''}` : 'No active postings'}
               </div>
             </div>
           </div>
@@ -397,7 +421,11 @@ const OrgPlacementsIndex = () => {
               <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: '#F1F5F9', borderRadius: '8px' }}>
                 <div>
                   <div style={{ fontWeight: '700', fontSize: '13px', color: '#1E293B' }}>{item.company_name}</div>
-                  <div style={{ fontSize: '12px', color: '#64748B' }}>{item.role_title} • <span style={{ color: '#059669', fontWeight: '600' }}>₹{item.stipend_amount.toLocaleString()}/mo</span></div>
+                  <div style={{ fontSize: '12px', color: '#64748B' }}>
+                    {item.role_title} • <span style={{ color: '#059669', fontWeight: '600' }}>
+                      {Number(item.stipend_amount || 0) > 0 ? `₹${Number(item.stipend_amount || 0).toLocaleString('en-IN')}/mo` : 'Unpaid'}
+                    </span>
+                  </div>
                 </div>
                 <Link to="/unilms/org/internships" className="btn btn-outline" style={{ fontSize: '11px', padding: '4px 10px', textDecoration: 'none' }}>
                   Roadmap
@@ -450,9 +478,9 @@ const OrgPlacementsIndex = () => {
               }}
             >
               <option value="All">All Statuses</option>
+              <option value="Offer issued">Offer Issued</option>
               <option value="Accepted">Accepted</option>
-              <option value="Pending">Pending</option>
-              <option value="Rejected">Rejected</option>
+              <option value="Declined">Declined</option>
             </select>
 
             <Link to="/unilms/org/placements/offers" className="btn btn-primary" style={{ fontSize: '13px', padding: '7px 14px', textDecoration: 'none' }}>
@@ -497,22 +525,20 @@ const OrgPlacementsIndex = () => {
                       {offer.job_role}
                     </td>
                     <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669', fontSize: '13px' }}>
-                      ₹{(offer.ctc / 100000).toFixed(2)} LPA
+                      ₹{Number(offer.ctc_lpa || 0).toFixed(2)} LPA
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      {offer.status === 'Accepted' && (
+                      {offer.status === 'Accepted' ? (
                         <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
                           <i className="fa-solid fa-check me-1"></i> Accepted
                         </span>
-                      )}
-                      {offer.status === 'Pending' && (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
-                          <i className="fa-solid fa-clock me-1"></i> Pending
-                        </span>
-                      )}
-                      {offer.status === 'Rejected' && (
+                      ) : (offer.status === 'Declined' || offer.status === 'Rejected') ? (
                         <span style={{ background: '#FEE2E2', color: '#991B1B', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
-                          <i className="fa-solid fa-xmark me-1"></i> Rejected
+                          <i className="fa-solid fa-xmark me-1"></i> {offer.status}
+                        </span>
+                      ) : (
+                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                          <i className="fa-solid fa-clock me-1"></i> {offer.status || 'Offer issued'}
                         </span>
                       )}
                     </td>
