@@ -45,6 +45,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [activeSubmissionsModal, setActiveSubmissionsModal] = useState(null);
   const [studentGrades, setStudentGrades] = useState({});
   const [savingGrades, setSavingGrades] = useState(false);
+  const [publishingResultsId, setPublishingResultsId] = useState(null);
 
   // Studio Creation Form State
   const emptyQuizItem = (idx = 1) => ({
@@ -75,6 +76,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     shuffle_questions: false,
     allow_late: false,
     is_published: true,
+    results_published: false,
     allowed_extensions: '.pdf, .zip, .docx',
     max_file_size_mb: '',
     video_source_type: 'youtube',
@@ -253,6 +255,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           submission_count: a._count?.submissions ?? a._count?.marks ?? 0,
           status: a.status === 'ACTIVE' ? 'Published & Live' : 'Draft',
           is_published: a.status === 'ACTIVE',
+          results_published: Boolean(a.resultsPublished),
           co_link: '',
         };
       });
@@ -421,6 +424,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       shuffle_questions: false,
       allow_late: false,
       is_published: true,
+      results_published: false,
       allowed_extensions: '.pdf, .zip, .docx',
       max_file_size_mb: '',
       video_source_type: 'youtube',
@@ -442,6 +446,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       time_limit_mins: a.duration_minutes ?? '',
       video_url: a.video_url || '',
       is_published: a.is_published !== undefined ? a.is_published : true,
+      results_published: Boolean(a.results_published),
     });
     setViewMode('create');
   };
@@ -556,6 +561,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           videoUrl: selectedModality === 'interactive_video' ? formData.video_url.trim() : null,
           durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
+          resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
           maxMarks: parseFloat(formData.max_marks),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueDate: formData.due_date,
@@ -585,6 +591,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           videoUrl: selectedModality === 'interactive_video' ? formData.video_url.trim() : null,
           durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
+          resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
           maxMarks: parseFloat(formData.max_marks),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
@@ -623,6 +630,49 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       showToast(`Failed to delete assessment: ${e.message}`);
     }
     await loadAllData();
+  };
+
+  const handleTogglePublishResults = async (assessment, nextPublished) => {
+    if (!assessment) return;
+    const confirmed = await confirm({
+      title: nextPublished ? 'Publish Results & Answer Key' : 'Hide Results & Answer Key',
+      message: nextPublished
+        ? `Publish scores and official answer keys for "${assessment.title}" to all students in ${assessment.cohort_name}?`
+        : `Hide published scores and answer keys for "${assessment.title}" from students?`,
+      details: nextPublished
+        ? 'Once published, all submitted students can view their scores and correct answers.'
+        : 'Students will only see "Submitted — awaiting result publication" until published again.',
+      confirmText: nextPublished ? 'Yes, Publish Results' : 'Yes, Hide Results',
+      variant: nextPublished ? 'success' : 'primary',
+    });
+    if (!confirmed) return;
+
+    setPublishingResultsId(assessment.id);
+    try {
+      await apiClient.post(`/academics/assessments/${assessment.id}/publish-results`, {
+        published: nextPublished,
+      });
+      showToast(
+        nextPublished
+          ? `Results & answer key published for "${assessment.title}"!`
+          : `Results hidden for "${assessment.title}".`,
+      );
+      setAssessments((prev) =>
+        prev.map((item) =>
+          item.id === assessment.id ? { ...item, results_published: nextPublished } : item,
+        ),
+      );
+      if (activeSubmissionsModal?.id === assessment.id) {
+        setActiveSubmissionsModal((prev) =>
+          prev ? { ...prev, results_published: nextPublished } : prev,
+        );
+        await handleOpenSubmissions({ ...assessment, results_published: nextPublished });
+      }
+    } catch (e) {
+      showToast('Failed to update result publication: ' + (e.response?.data?.message || e.message));
+    } finally {
+      setPublishingResultsId(null);
+    }
   };
 
   // Submissions & Grading Drawer Handlers
@@ -1141,16 +1191,39 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                         </td>
 
                         <td style={{ padding: '14px 16px' }}>
-                          <span className="badge" style={{
-                            background: a.is_published ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)',
-                            color: a.is_published ? '#059669' : '#64748b',
-                            fontWeight: '700',
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            fontSize: '11.5px'
-                          }}>
-                            {a.status}
-                          </span>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-start' }}>
+                            <span className="badge" style={{
+                              background: a.is_published ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)',
+                              color: a.is_published ? '#059669' : '#64748b',
+                              fontWeight: '700',
+                              padding: '4px 10px',
+                              borderRadius: '6px',
+                              fontSize: '11.5px'
+                            }}>
+                              {a.status}
+                            </span>
+                            {(a.type === 'cbt_quiz' || a.type === 'interactive_video') && (
+                              <button
+                                type="button"
+                                disabled={publishingResultsId === a.id}
+                                onClick={() => handleTogglePublishResults(a, !a.results_published)}
+                                style={{
+                                  border: `1px solid ${a.results_published ? '#A7F3D0' : '#FDE68A'}`,
+                                  background: a.results_published ? '#ECFDF5' : '#FFFBEB',
+                                  color: a.results_published ? '#047857' : '#B45309',
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  padding: '3px 8px',
+                                  borderRadius: '6px',
+                                  cursor: 'pointer'
+                                }}
+                                title={a.results_published ? 'Click to hide answers from students' : 'Click to publish scores and answer key to students'}
+                              >
+                                <i className={`fa-solid ${a.results_published ? 'fa-eye' : 'fa-eye-slash'} me-1`}></i>
+                                {a.results_published ? 'Results Published' : 'Publish Results'}
+                              </button>
+                            )}
+                          </div>
                         </td>
 
                         <td style={{ padding: '14px 20px', textAlign: 'right' }}>
@@ -1536,6 +1609,23 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                         </div>
                       ))}
                     </div>
+
+                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: '#334155', margin: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(formData.results_published)}
+                          onChange={(e) => setFormData({ ...formData, results_published: e.target.checked })}
+                          style={{ width: '16px', height: '16px', accentColor: '#7C3AED', cursor: 'pointer' }}
+                        />
+                        <span>
+                          Release scores &amp; official answer key immediately after each student submits
+                          <span style={{ display: 'block', fontSize: '11.5px', fontWeight: '400', color: 'var(--text-muted)' }}>
+                            Recommended: Keep unchecked so answers stay hidden until you click &ldquo;Publish Results&rdquo; after the deadline.
+                          </span>
+                        </span>
+                      </label>
+                    </div>
                   </div>
                 )}
 
@@ -1648,12 +1738,35 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                     {activeSubmissionsModal.title} &bull; Max: <strong>{activeSubmissionsModal.max_marks} Marks</strong> &bull; Cohort: {activeSubmissionsModal.cohort_name}
                   </p>
                 </div>
-                <button
-                  onClick={() => setActiveSubmissionsModal(null)}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
-                >
-                  &times;
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  {(activeSubmissionsModal.type === 'cbt_quiz' || activeSubmissionsModal.type === 'interactive_video') && (
+                    <button
+                      type="button"
+                      disabled={publishingResultsId === activeSubmissionsModal.id}
+                      onClick={() => handleTogglePublishResults(activeSubmissionsModal, !activeSubmissionsModal.results_published)}
+                      className="btn btn-sm"
+                      style={{
+                        background: activeSubmissionsModal.results_published ? '#FFFBEB' : '#4F46E5',
+                        color: activeSubmissionsModal.results_published ? '#B45309' : '#fff',
+                        border: activeSubmissionsModal.results_published ? '1px solid #FCD34D' : 'none',
+                        padding: '7px 14px',
+                        borderRadius: '8px',
+                        fontWeight: '700',
+                        fontSize: '12.5px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <i className={`fa-solid ${activeSubmissionsModal.results_published ? 'fa-eye-slash' : 'fa-paper-plane'} me-1`}></i>
+                      {activeSubmissionsModal.results_published ? 'Hide Results & Answers' : 'Publish Results & Answers'}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setActiveSubmissionsModal(null)}
+                    style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                  >
+                    &times;
+                  </button>
+                </div>
               </div>
 
               <div className="table-responsive" style={{ border: '1px solid var(--border-color)', borderRadius: '10px', overflowX: 'auto', marginBottom: '20px' }}>
@@ -1684,12 +1797,16 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                             </td>
                             <td style={{ padding: '12px 16px', fontWeight: '600', color: 'var(--text-primary)' }}>
                               <div>{r.studentName}</div>
-                              <div style={{ fontSize: '11px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
+                              <div style={{ fontSize: '11px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'In progress' ? '#0284C7' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
                                 {r.displayStatus}
                               </div>
                             </td>
                           <td style={{ padding: '12px 16px', fontSize: '12px', color: '#2563EB' }}>
-                            {r.file ? (
+                            {r.status === 'IN_PROGRESS' ? (
+                              <span style={{ color: '#0284C7', fontWeight: '600' }}>
+                                <i className="fa-regular fa-clock me-1"></i> Attempt in progress
+                              </span>
+                            ) : r.file ? (
                               <button
                                 type="button"
                                 onClick={() => filesService.downloadFile(r.file.id, r.file.originalName).catch(err => alert(err.response?.data?.message || 'Unable to download submission file.'))}
@@ -1719,7 +1836,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                                 step="0.5"
                                 max={activeSubmissionsModal.max_marks}
                                 min="0"
-                                disabled={!r.submissionId}
+                                disabled={!r.submissionId || r.status === 'IN_PROGRESS'}
                                 value={grade.score ?? ''}
                                 onChange={(e) => handleScoreChange(r.studentId, e.target.value)}
                                 style={{ width: '70px', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '13px', fontWeight: '700' }}
@@ -1730,7 +1847,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                           <td style={{ padding: '12px 16px' }}>
                             <input
                               type="text"
-                              disabled={!r.submissionId}
+                              disabled={!r.submissionId || r.status === 'IN_PROGRESS'}
                               placeholder="Feedback / remarks..."
                               value={grade.remarks || ''}
                               onChange={(e) => handleRemarksChange(r.studentId, e.target.value)}

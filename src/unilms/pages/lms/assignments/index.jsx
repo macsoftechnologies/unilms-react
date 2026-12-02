@@ -42,6 +42,14 @@ const LmsAssignmentsIndex = () => {
           const subStatus = isGraded ? 'graded' : isPending ? 'pending' : 'submitted';
 
           const st = String(item.submissionType || '').toUpperCase();
+          const isQuizOrVideo = st === 'CBT_QUIZ' || st === 'INTERACTIVE_VIDEO';
+          const effectivePending = isPending || sub?.status === 'IN_PROGRESS';
+          const effectiveGraded = isQuizOrVideo ? (Boolean(item.resultsPublished) && isGraded) : isGraded;
+          const displayStatus = effectiveGraded
+            ? 'graded'
+            : effectivePending
+              ? 'pending'
+              : 'submitted';
           return {
             id: item.id,
             courseCode: item.subject?.code || 'SUB',
@@ -71,15 +79,21 @@ const LmsAssignmentsIndex = () => {
             dueDate: formatIstDateTime(item.dueAt),
             isOverdue,
             isLate: Boolean(sub?.isLate),
-            status: subStatus,
-            score: isGraded && sub?.score !== null ? `${sub.score} / ${item.maxMarks}` : 'Pending Evaluation',
-            feedback: sub?.feedback || (isGraded ? 'Evaluated.' : isPending ? 'Not submitted yet.' : (sub?.isLate ? 'Submitted late — awaiting grading.' : 'Submitted — awaiting grading.')),
+            status: displayStatus,
+            score: effectiveGraded && sub?.score !== null ? `${sub.score} / ${item.maxMarks}` : 'Pending Publication',
+            feedback: effectiveGraded
+              ? (sub?.feedback || 'Evaluated.')
+              : effectivePending
+                ? (sub?.status === 'IN_PROGRESS' ? 'Attempt in progress — resume to submit.' : 'Not submitted yet.')
+                : isQuizOrVideo
+                  ? 'Submitted — results & answer key will unlock when published by faculty.'
+                  : (sub?.isLate ? 'Submitted late — awaiting grading.' : 'Submitted — awaiting grading.'),
             actionText:
               st === 'CBT_QUIZ'
-                ? (isGraded ? 'View Quiz Result' : 'Take Quiz')
+                ? (effectiveGraded ? 'View Quiz & Key' : effectivePending ? (sub?.status === 'IN_PROGRESS' ? 'Resume Quiz' : 'Take Quiz') : 'View Submitted Quiz')
                 : st === 'INTERACTIVE_VIDEO'
-                  ? (isGraded ? 'View Video Quiz' : 'Watch & Answer')
-                  : (isGraded ? 'View Grade' : isPending ? 'Submit Assignment' : 'View / Update Submission'),
+                  ? (effectiveGraded ? 'View Video & Key' : effectivePending ? (sub?.status === 'IN_PROGRESS' ? 'Resume Video' : 'Watch & Answer') : 'View Submitted Video')
+                  : (effectiveGraded ? 'View Grade' : effectivePending ? 'Submit Assignment' : 'View / Update Submission'),
             actionLink:
               st === 'CBT_QUIZ'
                 ? `/unilms/lms/assessments/quiz/${item.id}`

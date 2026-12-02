@@ -17,11 +17,17 @@ const LmsAssessmentsIndex = () => {
         if (!isMounted) return;
         if (res && Array.isArray(res.assignments) && res.assignments.length > 0) {
           const mapped = res.assignments.map((item, idx) => {
-            const isGraded = item.submissionStatus === 'GRADED';
-            const isPending = item.submissionStatus === 'PENDING';
+            const subStatus = String(item.submissionStatus || 'PENDING').toUpperCase();
+            const isGraded = subStatus === 'GRADED';
+            const isPending = subStatus === 'PENDING' || subStatus === 'IN_PROGRESS';
             const due = item.dueDate ? new Date(item.dueDate) : null;
             const isOverdue = due ? due < new Date() && isPending : false;
             const st = String(item.submissionType || '').toUpperCase();
+            const resultsPublished = Boolean(item.resultsPublished);
+            const showPublishedScore =
+              st === 'CBT_QUIZ' || st === 'INTERACTIVE_VIDEO'
+                ? resultsPublished && isGraded
+                : isGraded;
 
             const modalityMeta =
               st === 'CBT_QUIZ'
@@ -32,7 +38,7 @@ const LmsAssessmentsIndex = () => {
                     typeBadgeBg: 'rgba(99, 102, 241, 0.1)',
                     typeTextColor: '#4F46E5',
                     accentColor: '#4F46E5',
-                    actionText: isGraded ? 'Review Quiz' : 'Take Quiz',
+                    actionText: showPublishedScore ? 'Review Quiz & Key' : isPending ? 'Take Quiz' : 'View Submitted Quiz',
                     actionLink: `/unilms/lms/assessments/quiz/${item.id}`,
                   }
                 : st === 'INTERACTIVE_VIDEO'
@@ -43,7 +49,7 @@ const LmsAssessmentsIndex = () => {
                       typeBadgeBg: 'rgba(14, 165, 233, 0.1)',
                       typeTextColor: '#0284C7',
                       accentColor: '#0284C7',
-                      actionText: isGraded ? 'Review Video Quiz' : 'Watch & Answer',
+                      actionText: showPublishedScore ? 'Review Video & Key' : isPending ? 'Watch & Answer' : 'View Submitted Video',
                       actionLink: `/unilms/lms/assessments/interactive_video/${item.id}`,
                     }
                   : st === 'TEXT'
@@ -82,10 +88,10 @@ const LmsAssessmentsIndex = () => {
               dueDate: due ? due.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST' : 'End of Term',
               relativeDue: due ? 'Scheduled' : 'Term Work',
               isOverdue,
-              status: isGraded ? 'submitted' : isPending ? 'pending' : 'submitted',
-              score: item.score !== null ? `${item.score} / ${item.maxScore || 50}` : null,
-              grade: isGraded ? 'Graded' : null,
-              feedback: item.remarks || null,
+              status: isPending ? 'pending' : 'submitted',
+              score: showPublishedScore && item.score !== null ? `${item.score} / ${item.maxScore || 50}` : null,
+              grade: showPublishedScore ? 'Graded' : !isPending ? 'Awaiting Result Publish' : null,
+              feedback: showPublishedScore ? (item.remarks || null) : !isPending ? 'Submitted. Results will unlock once published by faculty.' : null,
             };
           });
           setAssessmentsData(mapped);

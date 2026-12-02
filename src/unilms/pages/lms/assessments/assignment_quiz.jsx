@@ -19,6 +19,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
   const [errorMsg, setErrorMsg] = useState(null);
   const [assessment, setAssessment] = useState(null);
   const [submission, setSubmission] = useState(null);
+  const [resultsPublished, setResultsPublished] = useState(false);
   const [answers, setAnswers] = useState({});
   const [remainingSeconds, setRemainingSeconds] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -32,6 +33,37 @@ const LmsAssessmentsAssignmentQuiz = () => {
     if (window.history.length > 1) {
       e.preventDefault();
       navigate(-1);
+    }
+  };
+
+  const applyPayload = (payload) => {
+    const assess = payload.assessment || null;
+    const sub = payload.submission || null;
+    setAssessment(assess);
+    setSubmission(sub);
+    setResultsPublished(Boolean(payload.resultsPublished ?? assess?.resultsPublished));
+
+    const saved =
+      sub?.answersJson?.myAnswers && typeof sub.answersJson.myAnswers === 'object'
+        ? sub.answersJson.myAnswers
+        : Array.isArray(sub?.answersJson?.answers)
+          ? sub.answersJson.answers.reduce((acc, row) => {
+              if (row?.questionId !== undefined && row?.selectedIndex !== null && row?.selectedIndex !== undefined) {
+                acc[row.questionId] = row.selectedIndex;
+              }
+              return acc;
+            }, {})
+          : {};
+    setAnswers(saved);
+
+    if (
+      payload.remainingSeconds !== null &&
+      payload.remainingSeconds !== undefined &&
+      sub?.status === 'IN_PROGRESS'
+    ) {
+      setRemainingSeconds(Number(payload.remainingSeconds));
+    } else if (sub && sub.status !== 'IN_PROGRESS') {
+      setRemainingSeconds(null);
     }
   };
 
@@ -50,17 +82,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
       .then((res) => {
         if (!mounted) return;
         const payload = res?.data?.data || res?.data || res || {};
-        const assess = payload.assessment || null;
-        const sub = payload.submission || null;
-        setAssessment(assess);
-        setSubmission(sub);
-        const savedAnswers = sub?.answersJson?.answers;
-        if (savedAnswers && typeof savedAnswers === 'object') {
-          setAnswers(savedAnswers);
-        }
-        if (assess?.durationMinutes && sub?.status !== 'GRADED') {
-          setRemainingSeconds(Number(assess.durationMinutes) * 60);
-        }
+        applyPayload(payload);
       })
       .catch((err) => {
         if (mounted) {
@@ -75,6 +97,31 @@ const LmsAssessmentsAssignmentQuiz = () => {
       mounted = false;
     };
   }, [assessmentId]);
+
+  const syncDraftProgress = async (nextAnswers) => {
+    if (!assessmentId || (submission && submission.status !== 'IN_PROGRESS')) return;
+    try {
+      const res = await apiClient.patch(`/academics/assessments/${assessmentId}/progress`, {
+        answers: nextAnswers,
+      });
+      const data = res?.data?.data || res?.data || {};
+      if (data.expired) {
+        setSubmitBanner('Quiz time expired on the server — your saved answers were submitted automatically.');
+        const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
+        applyPayload(refreshed?.data?.data || refreshed?.data || {});
+      } else if (typeof data.remainingSeconds === 'number') {
+        setRemainingSeconds(data.remainingSeconds);
+      }
+    } catch {
+      /* keep local draft active if offline briefly */
+    }
+  };
+
+  const handleSelectOption = (questionId, optIdx) => {
+    const next = { ...answersRef.current, [questionId]: optIdx };
+    setAnswers(next);
+    syncDraftProgress(next);
+  };
 
   const handleSubmit = async ({ auto = false } = {}) => {
     if (!assessmentId || submittingRef.current) return;
@@ -96,19 +143,21 @@ const LmsAssessmentsAssignmentQuiz = () => {
         answers: answersRef.current,
       });
       const data = res?.data?.data || res?.data || res || {};
-      if (data.submission) setSubmission(data.submission);
-      if (data.autoGraded) {
+      if (data.resultsPublished && data.autoGraded) {
         setSubmitBanner(
           auto
             ? `Time elapsed — quiz auto-submitted! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0}`
-            : `Submitted & auto-graded! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0} (${data.autoGraded.correctCount}/${data.autoGraded.totalCount} correct)`,
+            : `Submitted & graded! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0} (${data.autoGraded.correctCount}/${data.autoGraded.totalCount} correct)`,
+        );
+      } else {
+        setSubmitBanner(
+          auto
+            ? 'Time elapsed — your answers were submitted! Score and answer key will appear once faculty publishes results.'
+            : 'Quiz answers submitted! Your score and official answer key will unlock once faculty publishes results.',
         );
       }
-      // Refresh my-submission so graded correct answers can be reviewed
       const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
-      const refreshedPayload = refreshed?.data?.data || refreshed?.data || {};
-      if (refreshedPayload.assessment) setAssessment(refreshedPayload.assessment);
-      if (refreshedPayload.submission) setSubmission(refreshedPayload.submission);
+      applyPayload(refreshed?.data?.data || refreshed?.data || {});
     } catch (err) {
       setErrorMsg(err.response?.data?.message || 'Failed to submit quiz answers.');
     } finally {
@@ -118,7 +167,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
   };
 
   useEffect(() => {
-    if (remainingSeconds === null || submission?.status === 'GRADED') return undefined;
+    if (remainingSeconds === null || (submission && submission.status !== 'IN_PROGRESS')) return undefined;
     if (remainingSeconds <= 0) {
       handleSubmit({ auto: true });
       return undefined;
@@ -130,10 +179,21 @@ const LmsAssessmentsAssignmentQuiz = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remainingSeconds, submission?.status]);
 
+  // Periodic server heartbeat to keep client countdown synced with server clock
+  useEffect(() => {
+    if (!assessmentId || !assessment?.durationMinutes || submission?.status !== 'IN_PROGRESS') return undefined;
+    const heartbeat = setInterval(() => {
+      syncDraftProgress(answersRef.current);
+    }, 15000);
+    return () => clearInterval(heartbeat);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessmentId, assessment?.durationMinutes, submission?.status]);
+
   const questions = Array.isArray(assessment?.quizConfigJson) ? assessment.quizConfigJson : [];
-  const isGraded = submission?.status === 'GRADED';
+  const isSubmittedLocked = Boolean(submission && submission.status !== 'IN_PROGRESS');
+  const canSeeAnswers = resultsPublished && submission?.status === 'GRADED';
   const breakdownMap = new Map(
-    (Array.isArray(submission?.answersJson?.breakdown) ? submission.answersJson.breakdown : []).map((b) => [
+    (Array.isArray(submission?.answersJson?.answers) ? submission.answersJson.answers : []).map((b) => [
       b.questionId,
       b,
     ]),
@@ -191,7 +251,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
               <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
               <div style={{ fontSize: '16px', fontWeight: '800', color: '#4F46E5' }}>{assessment?.maxMarks || 0} Pts</div>
             </div>
-            {remainingSeconds !== null && !isGraded && (
+            {remainingSeconds !== null && !isSubmittedLocked && (
               <div
                 style={{
                   background: remainingSeconds <= 60 ? '#FEF2F2' : '#fff',
@@ -201,17 +261,25 @@ const LmsAssessmentsAssignmentQuiz = () => {
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Time Left</div>
+                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Time Remaining</div>
                 <div style={{ fontSize: '16px', fontWeight: '800', color: remainingSeconds <= 60 ? '#DC2626' : '#0F172A' }}>
                   {formatTimer(remainingSeconds)}
                 </div>
               </div>
             )}
-            {isGraded && (
+            {canSeeAnswers && (
               <div style={{ background: '#ECFDF5', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
                 <div style={{ fontSize: '11px', color: '#059669', fontWeight: '700' }}>Your Score</div>
                 <div style={{ fontSize: '16px', fontWeight: '800', color: '#047857' }}>
                   {submission?.score ?? 0} / {assessment?.maxMarks || 0}
+                </div>
+              </div>
+            )}
+            {isSubmittedLocked && !canSeeAnswers && (
+              <div style={{ background: '#FFFBEB', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
+                <div style={{ fontSize: '11px', color: '#B45309', fontWeight: '700' }}>Status</div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400E' }}>
+                  Awaiting Publish
                 </div>
               </div>
             )}
@@ -240,6 +308,13 @@ const LmsAssessmentsAssignmentQuiz = () => {
         </div>
       )}
 
+      {!loading && isSubmittedLocked && !canSeeAnswers && !submitBanner && (
+        <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <i className="fa-solid fa-lock"></i>
+          <span>Your submission is locked. Scores and official answer keys will appear once your faculty publishes results.</span>
+        </div>
+      )}
+
       {!loading && assessment && (
         <>
           {assessment.description && (
@@ -260,7 +335,9 @@ const LmsAssessmentsAssignmentQuiz = () => {
               {questions.map((q, idx) => {
                 const selectedIdx = answers[q.id];
                 const b = breakdownMap.get(q.id);
-                const correctIdx = typeof q.correctIndex === 'number' ? q.correctIndex : b?.correctIndex;
+                const correctIdx = canSeeAnswers
+                  ? (typeof q.correctIndex === 'number' ? q.correctIndex : b?.correctIndex)
+                  : null;
 
                 return (
                   <div
@@ -289,8 +366,8 @@ const LmsAssessmentsAssignmentQuiz = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {(q.options || []).map((opt, optIdx) => {
                         const isPicked = Number(selectedIdx) === optIdx;
-                        const isCorrectOpt = isGraded && typeof correctIdx === 'number' && correctIdx === optIdx;
-                        const isWrongPick = isGraded && isPicked && typeof correctIdx === 'number' && correctIdx !== optIdx;
+                        const isCorrectOpt = canSeeAnswers && typeof correctIdx === 'number' && correctIdx === optIdx;
+                        const isWrongPick = canSeeAnswers && isPicked && typeof correctIdx === 'number' && correctIdx !== optIdx;
 
                         let borderColor = isPicked ? '#4F46E5' : '#E2E8F0';
                         let bg = isPicked ? 'rgba(99, 102, 241, 0.06)' : '#fff';
@@ -313,7 +390,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
                               borderRadius: '10px',
                               border: `1.5px solid ${borderColor}`,
                               background: bg,
-                              cursor: isGraded ? 'default' : 'pointer',
+                              cursor: isSubmittedLocked ? 'default' : 'pointer',
                               margin: 0,
                               fontSize: '14px',
                               fontWeight: isPicked ? '700' : '500',
@@ -323,10 +400,10 @@ const LmsAssessmentsAssignmentQuiz = () => {
                             <input
                               type="radio"
                               name={`quiz-q-${q.id}`}
-                              disabled={isGraded || submitting}
+                              disabled={isSubmittedLocked || submitting}
                               checked={isPicked}
-                              onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                              style={{ cursor: isGraded ? 'default' : 'pointer' }}
+                              onChange={() => handleSelectOption(q.id, optIdx)}
+                              style={{ cursor: isSubmittedLocked ? 'default' : 'pointer' }}
                             />
                             <span style={{ flex: 1 }}>
                               <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + optIdx)}.</strong>
@@ -352,7 +429,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
             </div>
           )}
 
-          {!isGraded && questions.length > 0 && (
+          {!isSubmittedLocked && questions.length > 0 && (
             <div
               style={{
                 marginTop: '24px',

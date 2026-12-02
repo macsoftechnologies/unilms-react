@@ -60,11 +60,13 @@ const LmsAssessmentsInteractiveVideo = () => {
   const [errorMsg, setErrorMsg] = useState(null);
   const [assessment, setAssessment] = useState(null);
   const [submission, setSubmission] = useState(null);
+  const [resultsPublished, setResultsPublished] = useState(false);
   const [answers, setAnswers] = useState({});
   const [activeCheckpoint, setActiveCheckpoint] = useState(null);
   const [pendingOption, setPendingOption] = useState(null);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [watchedSeconds, setWatchedSeconds] = useState(0);
+  const [seekNotice, setSeekNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitBanner, setSubmitBanner] = useState(null);
   const [playerError, setPlayerError] = useState('');
@@ -77,13 +79,42 @@ const LmsAssessmentsInteractiveVideo = () => {
   answersRef.current = answers;
   const activeCheckpointRef = useRef(activeCheckpoint);
   activeCheckpointRef.current = activeCheckpoint;
-  const isGradedRef = useRef(false);
+  const isSubmittedLockedRef = useRef(false);
+  const maxReachedSecRef = useRef(0);
+  const pendingDeltaRef = useRef(0);
+  const lastSampleTimeRef = useRef(null);
 
   const handleBack = (e) => {
     if (window.history.length > 1) {
       e.preventDefault();
       navigate(-1);
     }
+  };
+
+  const applyPayload = (payload) => {
+    const assess = payload.assessment || null;
+    const sub = payload.submission || null;
+    setAssessment(assess);
+    setSubmission(sub);
+    setResultsPublished(Boolean(payload.resultsPublished ?? assess?.resultsPublished));
+
+    const saved =
+      sub?.answersJson?.myAnswers && typeof sub.answersJson.myAnswers === 'object'
+        ? sub.answersJson.myAnswers
+        : Array.isArray(sub?.answersJson?.answers)
+          ? sub.answersJson.answers.reduce((acc, row) => {
+              if (row?.questionId !== undefined && row?.selectedIndex !== null && row?.selectedIndex !== undefined) {
+                acc[row.questionId] = row.selectedIndex;
+              }
+              return acc;
+            }, {})
+          : {};
+    setAnswers(saved);
+    Object.keys(saved).forEach((qId) => triggeredIdsRef.current.add(qId));
+
+    const serverWatched = Number(sub?.videoWatchedSeconds ?? sub?.answersJson?.videoWatchedSeconds ?? 0);
+    setWatchedSeconds(serverWatched);
+    maxReachedSecRef.current = Math.max(maxReachedSecRef.current, serverWatched);
   };
 
   useEffect(() => {
@@ -101,16 +132,7 @@ const LmsAssessmentsInteractiveVideo = () => {
       .get(`/academics/assessments/${assessmentId}/my-submission`)
       .then((res) => {
         if (!mounted) return;
-        const payload = res?.data?.data || res?.data || res || {};
-        const assess = payload.assessment || null;
-        const sub = payload.submission || null;
-        setAssessment(assess);
-        setSubmission(sub);
-        const savedAnswers = sub?.answersJson?.answers;
-        if (savedAnswers && typeof savedAnswers === 'object') {
-          setAnswers(savedAnswers);
-          Object.keys(savedAnswers).forEach((qId) => triggeredIdsRef.current.add(qId));
-        }
+        applyPayload(res?.data?.data || res?.data || res || {});
       })
       .catch((err) => {
         if (mounted) {
@@ -131,18 +153,55 @@ const LmsAssessmentsInteractiveVideo = () => {
     return [...raw].sort((a, b) => Number(a.pauseAtSeconds || 0) - Number(b.pauseAtSeconds || 0));
   }, [assessment?.quizConfigJson]);
 
-  const isGraded = submission?.status === 'GRADED';
-  isGradedRef.current = isGraded;
+  const isSubmittedLocked = Boolean(submission && submission.status !== 'IN_PROGRESS');
+  isSubmittedLockedRef.current = isSubmittedLocked;
+  const canSeeAnswers = resultsPublished && submission?.status === 'GRADED';
 
   const provider = videoProviderOf({ videoUrl: assessment?.videoUrl });
   const ytId = youtubeIdFrom({ videoUrl: assessment?.videoUrl });
   const vmId = vimeoIdFrom(assessment?.videoUrl);
 
-  const checkForPauseCheckpoint = (sec, pausePlayerFn) => {
+  const flushWatchProgress = async (nextAnswers = answersRef.current) => {
+    if (!assessmentId || isSubmittedLockedRef.current) return;
+    const delta = Math.floor(pendingDeltaRef.current);
+    if (delta <= 0 && Object.keys(nextAnswers || {}).length === 0) return;
+    pendingDeltaRef.current -= delta;
+    try {
+      await apiClient.patch(`/academics/assessments/${assessmentId}/progress`, {
+        deltaSeconds: delta,
+        answers: nextAnswers,
+      });
+    } catch {
+      pendingDeltaRef.current += delta;
+    }
+  };
+
+  const handlePlaybackTick = (sec, pauseFn, seekBackFn) => {
     if (typeof sec !== 'number' || Number.isNaN(sec)) return;
+
+    // Prevent skipping ahead past furthest verified watched point while attempt is open
+    if (!isSubmittedLockedRef.current && sec > maxReachedSecRef.current + 3) {
+      seekBackFn(maxReachedSecRef.current);
+      setCurrentTimeSec(maxReachedSecRef.current);
+      lastSampleTimeRef.current = maxReachedSecRef.current;
+      setSeekNotice('Forward skipping is locked — watch sequentially through each checkpoint.');
+      setTimeout(() => setSeekNotice(''), 4000);
+      return;
+    }
+
+    const prevSample = lastSampleTimeRef.current;
+    if (prevSample !== null && sec > prevSample && sec - prevSample <= 2.5) {
+      pendingDeltaRef.current += sec - prevSample;
+    }
+    lastSampleTimeRef.current = sec;
+
+    if (sec > maxReachedSecRef.current) {
+      maxReachedSecRef.current = sec;
+      setWatchedSeconds((prev) => Math.max(prev, Math.floor(sec)));
+    }
     setCurrentTimeSec(sec);
-    setWatchedSeconds((prev) => Math.max(prev, Math.floor(sec)));
-    if (isGradedRef.current || activeCheckpointRef.current) return;
+
+    if (isSubmittedLockedRef.current || activeCheckpointRef.current) return;
 
     const hit = checkpoints.find(
       (cp) =>
@@ -152,7 +211,8 @@ const LmsAssessmentsInteractiveVideo = () => {
     );
     if (hit) {
       triggeredIdsRef.current.add(hit.id);
-      pausePlayerFn();
+      pauseFn();
+      lastSampleTimeRef.current = null;
       setPendingOption(null);
       setActiveCheckpoint(hit);
     }
@@ -162,6 +222,7 @@ const LmsAssessmentsInteractiveVideo = () => {
     if (!assessment?.videoUrl || !provider) return undefined;
     let disposed = false;
     let pollTimer = null;
+    let heartbeatTimer = null;
     let player = null;
 
     (async () => {
@@ -173,13 +234,24 @@ const LmsAssessmentsInteractiveVideo = () => {
           if (disposed || !ytHostRef.current) return;
           player = new window.YT.Player(ytHostRef.current, {
             videoId: ytId,
-            playerVars: { rel: 0, modestbranding: 1 },
+            playerVars: { rel: 0, modestbranding: 1, start: Math.floor(maxReachedSecRef.current || 0) },
+            events: {
+              onStateChange: (e) => {
+                if (e.data !== 1) lastSampleTimeRef.current = null;
+              },
+            },
           });
           playerInstanceRef.current = player;
           pollTimer = setInterval(() => {
             try {
               if (player?.getPlayerState?.() === 1) {
-                checkForPauseCheckpoint(player.getCurrentTime(), () => player.pauseVideo?.());
+                handlePlaybackTick(
+                  player.getCurrentTime(),
+                  () => player.pauseVideo?.(),
+                  (target) => player.seekTo?.(target, true),
+                );
+              } else {
+                lastSampleTimeRef.current = null;
               }
             } catch {
               /* player not ready yet */
@@ -191,10 +263,24 @@ const LmsAssessmentsInteractiveVideo = () => {
           if (disposed || !vimeoIframeRef.current) return;
           player = new window.Vimeo.Player(vimeoIframeRef.current);
           playerInstanceRef.current = player;
+          if (maxReachedSecRef.current > 0) {
+            player.setCurrentTime(Math.floor(maxReachedSecRef.current)).catch(() => {});
+          }
           player.on('timeupdate', (d) => {
-            checkForPauseCheckpoint(d?.seconds, () => player.pause?.());
+            handlePlaybackTick(
+              d?.seconds,
+              () => player.pause?.(),
+              (target) => player.setCurrentTime?.(target),
+            );
+          });
+          player.on('pause', () => {
+            lastSampleTimeRef.current = null;
           });
         }
+
+        heartbeatTimer = setInterval(() => {
+          flushWatchProgress(answersRef.current);
+        }, 10000);
       } catch (err) {
         if (!disposed) setPlayerError(err?.message || 'Unable to initialize embedded video player.');
       }
@@ -203,6 +289,8 @@ const LmsAssessmentsInteractiveVideo = () => {
     return () => {
       disposed = true;
       if (pollTimer) clearInterval(pollTimer);
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      flushWatchProgress(answersRef.current);
       try {
         if (provider === 'youtube') player?.destroy?.();
         else if (provider === 'vimeo') player?.unload?.();
@@ -210,15 +298,19 @@ const LmsAssessmentsInteractiveVideo = () => {
         /* ignore cleanup */
       }
       playerInstanceRef.current = null;
+      lastSampleTimeRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessment?.videoUrl, provider, ytId, vmId, checkpoints.length]);
 
-  const handleConfirmCheckpoint = () => {
+  const handleConfirmCheckpoint = async () => {
     if (!activeCheckpoint || pendingOption === null) return;
-    setAnswers((prev) => ({ ...prev, [activeCheckpoint.id]: pendingOption }));
+    const nextAnswers = { ...answers, [activeCheckpoint.id]: pendingOption };
+    setAnswers(nextAnswers);
     setActiveCheckpoint(null);
     setPendingOption(null);
+
+    await flushWatchProgress(nextAnswers);
 
     try {
       const p = playerInstanceRef.current;
@@ -242,21 +334,23 @@ const LmsAssessmentsInteractiveVideo = () => {
     setSubmitting(true);
     setErrorMsg(null);
     try {
+      await flushWatchProgress(answers);
       const res = await apiClient.post(`/academics/assessments/${assessmentId}/submit`, {
         answers,
-        videoWatchedSeconds: watchedSeconds,
+        videoWatchedSeconds: Math.max(watchedSeconds, Math.floor(maxReachedSecRef.current || 0)),
       });
       const data = res?.data?.data || res?.data || res || {};
-      if (data.submission) setSubmission(data.submission);
-      if (data.autoGraded) {
+      if (data.resultsPublished && data.autoGraded) {
         setSubmitBanner(
-          `Video assessment submitted! Auto-graded Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0} (${data.autoGraded.correctCount}/${data.autoGraded.totalCount} checkpoints correct)`,
+          `Video assessment submitted & graded! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0} (${data.autoGraded.correctCount}/${data.autoGraded.totalCount} checkpoints correct)`,
+        );
+      } else {
+        setSubmitBanner(
+          'Video assessment submitted! Your score and checkpoint answer key will unlock once faculty publishes results.',
         );
       }
       const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
-      const refreshedPayload = refreshed?.data?.data || refreshed?.data || {};
-      if (refreshedPayload.assessment) setAssessment(refreshedPayload.assessment);
-      if (refreshedPayload.submission) setSubmission(refreshedPayload.submission);
+      applyPayload(refreshed?.data?.data || refreshed?.data || {});
     } catch (err) {
       setErrorMsg(err.response?.data?.message || 'Failed to submit video assessment.');
     } finally {
@@ -266,7 +360,7 @@ const LmsAssessmentsInteractiveVideo = () => {
 
   const answeredCount = checkpoints.filter((cp) => answers[cp.id] !== undefined && answers[cp.id] !== null).length;
   const breakdownMap = new Map(
-    (Array.isArray(submission?.answersJson?.breakdown) ? submission.answersJson.breakdown : []).map((b) => [
+    (Array.isArray(submission?.answersJson?.answers) ? submission.answersJson.answers : []).map((b) => [
       b.questionId,
       b,
     ]),
@@ -313,7 +407,7 @@ const LmsAssessmentsInteractiveVideo = () => {
             </h1>
             {assessment?.subject && (
               <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
-                {assessment.subject.code}: {assessment.subject.name} &bull; Playback pauses automatically at each checkpoint
+                {assessment.subject.code}: {assessment.subject.name} &bull; Sequential playback enforced; pauses automatically at each checkpoint
               </p>
             )}
           </div>
@@ -329,11 +423,19 @@ const LmsAssessmentsInteractiveVideo = () => {
               <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
               <div style={{ fontSize: '16px', fontWeight: '800', color: '#4F46E5' }}>{assessment?.maxMarks || 0} Pts</div>
             </div>
-            {isGraded && (
+            {canSeeAnswers && (
               <div style={{ background: '#ECFDF5', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
                 <div style={{ fontSize: '11px', color: '#059669', fontWeight: '700' }}>Score</div>
                 <div style={{ fontSize: '16px', fontWeight: '800', color: '#047857' }}>
                   {submission?.score ?? 0} / {assessment?.maxMarks || 0}
+                </div>
+              </div>
+            )}
+            {isSubmittedLocked && !canSeeAnswers && (
+              <div style={{ background: '#FFFBEB', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
+                <div style={{ fontSize: '11px', color: '#B45309', fontWeight: '700' }}>Status</div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400E' }}>
+                  Awaiting Publish
                 </div>
               </div>
             )}
@@ -362,9 +464,22 @@ const LmsAssessmentsInteractiveVideo = () => {
         </div>
       )}
 
+      {!loading && isSubmittedLocked && !canSeeAnswers && !submitBanner && (
+        <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <i className="fa-solid fa-lock"></i>
+          <span>Submission received. Scores and checkpoint answer keys will unlock once faculty publishes results.</span>
+        </div>
+      )}
+
+      {seekNotice && (
+        <div style={{ background: '#EFF6FF', border: '1px solid #93C5FD', color: '#1D4ED8', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '700' }}>
+          <i className="fa-solid fa-shield-halved me-2"></i>
+          {seekNotice}
+        </div>
+      )}
+
       {!loading && assessment && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: '20px', alignItems: 'start' }}>
-          {/* Video + Checkpoint Popup */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ position: 'relative', background: '#0F172A', borderRadius: '16px', overflow: 'hidden', aspectRatio: '16 / 9', border: '1px solid #1E293B' }}>
               {provider === 'youtube' && ytId ? (
@@ -391,8 +506,7 @@ const LmsAssessmentsInteractiveVideo = () => {
               </div>
             )}
 
-            {/* Active Pause Checkpoint Card */}
-            {activeCheckpoint && (
+            {activeCheckpoint && !isSubmittedLocked && (
               <div
                 className="card"
                 style={{
@@ -480,7 +594,6 @@ const LmsAssessmentsInteractiveVideo = () => {
             )}
           </div>
 
-          {/* Right Rail: Checkpoint Timeline & Submit */}
           <div className="card" style={{ borderRadius: '16px', border: '1px solid #E2E8F0', padding: '18px', background: '#fff' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h2 style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
@@ -496,12 +609,13 @@ const LmsAssessmentsInteractiveVideo = () => {
                 const isDone = answers[cp.id] !== undefined && answers[cp.id] !== null;
                 const b = breakdownMap.get(cp.id);
                 const isActive = activeCheckpoint?.id === cp.id;
+                const isReached = watchedSeconds >= Number(cp.pauseAtSeconds || 0) || maxReachedSecRef.current >= Number(cp.pauseAtSeconds || 0);
 
                 return (
                   <div
                     key={cp.id || idx}
                     onClick={() => {
-                      if (!isGraded && !isDone) {
+                      if (!isSubmittedLocked && !isDone && isReached) {
                         try {
                           const p = playerInstanceRef.current;
                           if (provider === 'youtube') p?.pauseVideo?.();
@@ -518,24 +632,25 @@ const LmsAssessmentsInteractiveVideo = () => {
                       borderRadius: '10px',
                       border: `1px solid ${isActive ? '#0284C7' : isDone ? '#A7F3D0' : '#E2E8F0'}`,
                       background: isActive ? '#F0F9FF' : isDone ? '#ECFDF5' : '#F8FAFC',
-                      cursor: !isGraded && !isDone ? 'pointer' : 'default',
+                      cursor: !isSubmittedLocked && !isDone && isReached ? 'pointer' : 'default',
+                      opacity: !isDone && !isReached && !isSubmittedLocked ? 0.78 : 1,
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>
                       <span style={{ color: '#0284C7' }}>
-                        <i className="fa-regular fa-clock me-1"></i>
+                        <i className={`fa-solid ${isReached || isDone ? 'fa-clock' : 'fa-lock'} me-1`}></i>
                         {formatMMSS(cp.pauseAtSeconds)}
                       </span>
-                      {isGraded && b ? (
+                      {canSeeAnswers && b ? (
                         <span style={{ color: b.isCorrect ? '#059669' : '#DC2626' }}>
-                          {b.isCorrect ? `+${b.marksAwarded}` : '0'} pts
+                          {b.isCorrect ? `+${b.marksEarned} pts` : '0 pts'}
                         </span>
                       ) : isDone ? (
                         <span style={{ color: '#059669' }}>
                           <i className="fa-solid fa-check-circle me-1"></i> Answered
                         </span>
                       ) : (
-                        <span style={{ color: '#64748B' }}>Pending</span>
+                        <span style={{ color: '#64748B' }}>{isReached ? 'Ready' : 'Watch to unlock'}</span>
                       )}
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: '600' }}>
@@ -546,7 +661,7 @@ const LmsAssessmentsInteractiveVideo = () => {
               })}
             </div>
 
-            {!isGraded ? (
+            {!isSubmittedLocked ? (
               <button
                 type="button"
                 disabled={submitting}
@@ -572,9 +687,13 @@ const LmsAssessmentsInteractiveVideo = () => {
                   </>
                 )}
               </button>
-            ) : (
+            ) : canSeeAnswers ? (
               <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '12px', textAlign: 'center', color: '#047857', fontWeight: '700', fontSize: '13px' }}>
                 <i className="fa-solid fa-circle-check me-1"></i> Graded: {submission?.score ?? 0} / {assessment?.maxMarks || 0} Marks
+              </div>
+            ) : (
+              <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: '10px', padding: '12px', textAlign: 'center', color: '#92400E', fontWeight: '700', fontSize: '12.5px' }}>
+                <i className="fa-solid fa-lock me-1"></i> Submitted &mdash; awaiting result publication
               </div>
             )}
           </div>
