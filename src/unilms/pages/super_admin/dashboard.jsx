@@ -170,54 +170,6 @@ const SuperAdminDashboard = () => {
                             <span title="Suspended manually"><i className="fa-solid fa-ban me-1"></i>{stats?.suspendedTenants ?? 0} suspended</span>
                         </div>
                     </div>
-
-                    <div
-                        className="card"
-                        style={{
-                            padding: '12px 16px',
-                            borderLeft: '4px solid #06B6D4',
-                            borderTop: '1px solid var(--border-color, #E2E8F0)',
-                            borderRight: '1px solid var(--border-color, #E2E8F0)',
-                            borderBottom: '1px solid var(--border-color, #E2E8F0)',
-                            borderRadius: '12px',
-                            background: 'var(--bg-card, #FFFFFF)',
-                            boxShadow: 'var(--shadow-sm)'
-                        }}
-                    >
-                        <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                            Platform Users
-                        </div>
-                        <div style={{ fontSize: '20px', fontWeight: '800', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
-                            {(stats?.totalUsers ?? 0).toLocaleString()} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Accounts</span>
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
-                            <i className="fa-solid fa-users me-1"></i> Students, Faculty &amp; Admins
-                        </div>
-                    </div>
-
-                    <div
-                        className="card"
-                        style={{
-                            padding: '12px 16px',
-                            borderLeft: '4px solid var(--warning, #F59E0B)',
-                            borderTop: '1px solid var(--border-color, #E2E8F0)',
-                            borderRight: '1px solid var(--border-color, #E2E8F0)',
-                            borderBottom: '1px solid var(--border-color, #E2E8F0)',
-                            borderRadius: '12px',
-                            background: 'var(--bg-card, #FFFFFF)',
-                            boxShadow: 'var(--shadow-sm)'
-                        }}
-                    >
-                        <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                            Total Revenue (All Time)
-                        </div>
-                        <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
-                            ₹{(stats?.totalRevenue ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
-                            This month: ₹{(stats?.revenueThisMonth ?? 0).toLocaleString('en-IN')} · This year: ₹{(stats?.revenueThisYear ?? 0).toLocaleString('en-IN')}
-                        </div>
-                    </div>
                 </div>
 
                 {/* Recent Organizations in Modern Background Card */}
