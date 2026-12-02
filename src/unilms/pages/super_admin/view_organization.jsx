@@ -125,7 +125,7 @@ const SuperAdminViewOrganization = () => {
                             </span>
                         </div>
                         <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                            Domain: <a href={`https://${org.domain}`} target="_blank" rel="noreferrer" style={{ color: '#6366f1', fontWeight: '600' }}>{org.domain}</a> • Registered: {new Date(org.createdAt).toLocaleDateString()}
+                            Registered: {new Date(org.createdAt).toLocaleDateString()}
                         </p>
                     </div>
                 </div>
