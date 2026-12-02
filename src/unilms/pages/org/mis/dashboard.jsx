@@ -1,12 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
 import placementsService from '../../../services/placements.service';
 import financeService from '../../../services/finance.service';
 import admissionsService from '../../../services/admissions.service';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/date';
 
 // Dynamic Institutional Department Benchmarking Data
 const DEPARTMENT_BENCHMARKS = [];
@@ -25,9 +24,22 @@ const PIPELINE_TEMPLATE = [
 const OrgMisDashboard = () => {
   const location = useLocation();
   const isAnalyticsPortal = location.pathname.includes('/analytics');
+  const outletCtx = useOutletContext() || {};
 
-  const [session, setSession] = useState('');
-  const [academicYears, setAcademicYears] = useState([]);
+  const [localSession, setLocalSession] = useState('');
+  const [localAcademicYears, setLocalAcademicYears] = useState([]);
+  const session =
+    isAnalyticsPortal && outletCtx.selectedAcademicYear !== undefined
+      ? outletCtx.selectedAcademicYear
+      : localSession;
+  const setSession =
+    isAnalyticsPortal && outletCtx.setSelectedAcademicYear
+      ? outletCtx.setSelectedAcademicYear
+      : setLocalSession;
+  const academicYears =
+    isAnalyticsPortal && Array.isArray(outletCtx.academicYears) && outletCtx.academicYears.length > 0
+      ? outletCtx.academicYears
+      : localAcademicYears;
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('capacityPct');
@@ -93,11 +105,11 @@ const OrgMisDashboard = () => {
         if (!isMounted) return;
 
         const validYears = Array.isArray(yearsRes) ? yearsRes : (yearsRes?.data || []);
-        setAcademicYears(validYears);
+        setLocalAcademicYears(validYears);
         if (validYears.length > 0) {
           const activeYear = validYears.find(y => y.status === 'active' || y.isCurrent) || validYears[0];
-          if (activeYear && !session) {
-            setSession(activeYear.name || activeYear.year);
+          if (activeYear) {
+            setSession((prev) => prev || activeYear.name || activeYear.year || '');
           }
         }
 
@@ -278,7 +290,7 @@ const OrgMisDashboard = () => {
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `UniLMS_Executive_Benchmarking_${session}.csv`);
+      link.setAttribute('download', `UniLMS_Executive_Benchmarking_${session || 'all'}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

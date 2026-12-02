@@ -4,6 +4,73 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 
+const AVATAR_PALETTE = [
+  { bg: 'rgba(124, 58, 237, 0.14)', color: '#6D28D9' },
+  { bg: 'rgba(37, 99, 235, 0.14)', color: '#1D4ED8' },
+  { bg: 'rgba(13, 148, 136, 0.14)', color: '#0F766E' },
+  { bg: 'rgba(217, 119, 6, 0.14)', color: '#B45309' },
+  { bg: 'rgba(225, 29, 72, 0.14)', color: '#BE123C' },
+  { bg: 'rgba(79, 70, 229, 0.14)', color: '#4338CA' },
+];
+
+const getInitials = (name) => {
+  const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'S';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const getAvatarTone = (name) => {
+  const str = String(name || '');
+  let hash = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+};
+
+const StudentAvatar = ({ name, photoUrl, size = 38 }) => {
+  if (photoUrl) {
+    return (
+      <img
+        src={photoUrl}
+        alt={name}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          borderRadius: '50%',
+          objectFit: 'cover',
+          border: '2px solid var(--border-color)',
+          flexShrink: 0,
+        }}
+      />
+    );
+  }
+  const tone = getAvatarTone(name);
+  return (
+    <div
+      aria-label={name}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        borderRadius: '50%',
+        background: tone.bg,
+        color: tone.color,
+        border: '1.5px solid var(--border-color)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: '800',
+        fontSize: `${Math.round(size * 0.36)}px`,
+        letterSpacing: '0.02em',
+        flexShrink: 0,
+      }}
+    >
+      {getInitials(name)}
+    </div>
+  );
+};
+
 const OrgAcademicsStudentAnalysis = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const location = useLocation();
@@ -63,7 +130,7 @@ const OrgAcademicsStudentAnalysis = () => {
               id: st.id,
               rollNo: st.rollNumber || 'N/A',
               name: fullName,
-              avatar: `https://i.pravatar.cc/150?img=${(idx % 60) + 1}`,
+              avatar: st.photoUrl || st.avatarUrl || null,
               department: dept,
               semester: st.cohort?.semesterName || 'Semester 1',
               attendancePct: att,
@@ -506,7 +573,7 @@ const OrgAcademicsStudentAnalysis = () => {
                   <tr key={st.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <img src={st.avatar} alt={st.name} style={{ width: '38px', height: '38px', borderRadius: '50%', border: '2px solid var(--border-color)' }} />
+                        <StudentAvatar name={st.name} photoUrl={st.avatar} size={38} />
                         <div>
                           <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>{st.name}</div>
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{st.rollNo}</span>
@@ -630,7 +697,7 @@ const OrgAcademicsStudentAnalysis = () => {
             {/* Drawer Header (Fixed at top) */}
             <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <img src={selectedStudent.avatar} alt={selectedStudent.name} style={{ width: '48px', height: '48px', borderRadius: '50%', border: '2px solid #ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }} />
+                <StudentAvatar name={selectedStudent.name} photoUrl={selectedStudent.avatar} size={48} />
                 <div>
                   <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: 'var(--text-main)' }}>{selectedStudent.name}</h3>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>

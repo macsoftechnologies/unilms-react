@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
 import academicsService from '../../services/academics.service';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../utils/date';
 import NotificationBell from '../../components/NotificationBell';
 
 const THEMES = [
@@ -80,7 +79,26 @@ const ExecutiveAnalyticsLayout = () => {
   const [activeTheme, setActiveTheme] = useState(() => {
     return localStorage.getItem('theme_accent') || localStorage.getItem('superadmin_theme') || 'purple';
   });
-  const [session, setSession] = useState(getCurrentAcademicYear());
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('unilms_user') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const displayName = currentUser?.name || `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() || currentUser?.email || 'Administrator';
+  const displayInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'AD';
+  const displayRole = currentUser?.designation
+    || (currentUser?.is_org_admin || currentUser?.role === 'admin' || currentUser?.role === 'campus_admin'
+      ? 'Organization Administrator'
+      : currentUser?.role || 'Administrator');
+
+  const [session, setSession] = useState('');
   const [academicYears, setAcademicYears] = useState([]);
 
   useEffect(() => {
@@ -89,7 +107,7 @@ const ExecutiveAnalyticsLayout = () => {
       setAcademicYears(list);
       if (list.length > 0) {
         const active = list.find(y => y.status === 'active' || y.isCurrent) || list[0];
-        if (active && !session) setSession(active.name || active.year);
+        if (active) setSession((prev) => prev || active.name || active.year || '');
       }
     }).catch(() => { });
   }, []);
@@ -372,9 +390,11 @@ const ExecutiveAnalyticsLayout = () => {
             gap: '10px'
           }}>
             <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#F1F5F9' }}>{currentTenant?.name || 'Institution Portal'}</span>
-            <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontSize: '9.5px', fontWeight: '800', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              NAAC A++
-            </span>
+            {currentTenant?.code && (
+              <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontSize: '9.5px', fontWeight: '800', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                {currentTenant.code}
+              </span>
+            )}
             <div style={{ fontSize: '10px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '5px' }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 6px #10B981' }}></span>
               Telemetry Live
@@ -416,9 +436,9 @@ const ExecutiveAnalyticsLayout = () => {
                   </option>
                 ))
               ) : (
-                getAcademicYearOptions().map(opt => (
-                  <option key={opt} value={opt} style={{ background: '#0B1120', color: '#ffffff' }}>AY {opt}</option>
-                ))
+                <option value="" style={{ background: '#0B1120', color: '#94A3B8' }}>
+                  No academic years configured
+                </option>
               )}
             </select>
           </div>
@@ -579,11 +599,11 @@ const ExecutiveAnalyticsLayout = () => {
                 textTransform: 'uppercase'
               }}
             >
-              RA
+              {displayInitials}
             </div>
             <div className="hide-on-mobile">
-              <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#ffffff', lineHeight: '1.1' }}>Root Administrator</div>
-              <div style={{ fontSize: '9.5px', color: '#10B981', fontWeight: '700' }}>Chief Academic Officer</div>
+              <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#ffffff', lineHeight: '1.1' }}>{displayName}</div>
+              <div style={{ fontSize: '9.5px', color: '#10B981', fontWeight: '700' }}>{displayRole}</div>
             </div>
           </div>
 
@@ -660,7 +680,9 @@ const ExecutiveAnalyticsLayout = () => {
                 </div>
                 <div>
                   <div style={{ fontWeight: '800', fontSize: '15px', color: '#ffffff' }}>Unilms Executive</div>
-                  <div style={{ fontSize: '10px', color: '#A78BFA' }}>Suite v3.2 &bull; NAAC A++</div>
+                  <div style={{ fontSize: '10px', color: '#A78BFA' }}>
+                    {currentTenant?.name || 'Executive Intelligence Suite'}
+                  </div>
                 </div>
               </div>
               <button
@@ -789,7 +811,7 @@ const ExecutiveAnalyticsLayout = () => {
       {/* ========================================================================= */}
       <div className="analytics-main-content">
         <main className="analytics-page-body">
-          <Outlet />
+          <Outlet context={{ selectedAcademicYear: session, setSelectedAcademicYear: setSession, academicYears }} />
         </main>
       </div>
     </div>
