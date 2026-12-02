@@ -47,7 +47,17 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [savingGrades, setSavingGrades] = useState(false);
 
   // Studio Creation Form State
+  const emptyQuizItem = (idx = 1) => ({
+    id: `q-${Date.now()}-${idx}`,
+    question: '',
+    options: ['', '', '', ''],
+    correctIndex: 0,
+    marks: 1,
+    pauseMinutes: 0,
+    pauseSeconds: 30,
+  });
   const [selectedModality, setSelectedModality] = useState('file_upload');
+  const [quizQuestions, setQuizQuestions] = useState([emptyQuizItem(1)]);
   const [formData, setFormData] = useState({
     allocation_id: '',
     dept_id: '',
@@ -132,23 +142,53 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         const assigned = (storedPrivs?.assignedSections || []).map(s => s.toLowerCase());
         if (assigned.length > 0) {
           cList = cList.filter(c => assigned.some(sec => (c.name || '').toLowerCase().includes(sec) || sec.includes((c.name || '').toLowerCase())));
+          const allowedProgIds = new Set(cList.map(c => c.programId).filter(Boolean));
+          if (allowedProgIds.size > 0) pList = pList.filter(p => allowedProgIds.has(p.id));
+          const allowedDeptIds = new Set(pList.map(p => p.departmentId).filter(Boolean));
+          if (allowedDeptIds.size > 0) {
+            dList = dList.filter(d => allowedDeptIds.has(d.id));
+            sList = sList.filter(s => allowedDeptIds.has(s.departmentId));
+          }
         }
       } else {
-        // Faculty View: Scope strictly to faculty's allocated subjects and cohorts
+        // Faculty View: Scope strictly to faculty's allocated subjects, cohorts, programs, and department
         if (allocList.length > 0) {
           const allocatedSubIds = new Set(allocList.map(a => a.subjectId || a.subject?.id).filter(Boolean));
+          const allocatedCohortIds = new Set(allocList.map(a => a.cohortId || a.cohort?.id).filter(Boolean));
           const allocatedCohorts = new Set(allocList.map(a => a.cohortName || a.semesterName).filter(Boolean));
 
           sList = sList.filter(s => allocatedSubIds.has(s.id));
-          if (allocatedCohorts.size > 0) {
-            cList = cList.filter(c => allocatedCohorts.has(c.name));
+          if (allocatedCohortIds.size > 0 || allocatedCohorts.size > 0) {
+            cList = cList.filter(c => allocatedCohortIds.has(c.id) || allocatedCohorts.has(c.name));
           }
 
-          const facDeptId = storedPrivs?.departmentId || (allocList[0]?.subject?.departmentId);
+          const facDeptIds = new Set([
+            storedPrivs?.departmentId,
+            ...sList.map(s => s.departmentId),
+            ...allocList.map(a => a.subject?.departmentId),
+          ].filter(Boolean));
           const facDeptName = (storedPrivs?.department || '').toLowerCase();
-          if (facDeptId || facDeptName) {
-            const filteredD = dList.filter(d => (facDeptId && d.id === facDeptId) || (facDeptName && d.name.toLowerCase().includes(facDeptName)));
+          if (facDeptIds.size > 0 || facDeptName) {
+            const filteredD = dList.filter(d => facDeptIds.has(d.id) || (facDeptName && d.name.toLowerCase().includes(facDeptName)));
             if (filteredD.length > 0) dList = filteredD;
+          }
+          const allowedDeptIds = new Set(dList.map(d => d.id));
+          const allowedProgIds = new Set(cList.map(c => c.programId).filter(Boolean));
+          pList = pList.filter(p =>
+            (allowedProgIds.size > 0 && allowedProgIds.has(p.id)) ||
+            (allowedDeptIds.size > 0 && allowedDeptIds.has(p.departmentId))
+          );
+        } else if (storedPrivs?.departmentId || storedPrivs?.department) {
+          const facDeptId = storedPrivs?.departmentId;
+          const facDeptName = (storedPrivs?.department || '').toLowerCase();
+          const filteredD = dList.filter(d => (facDeptId && d.id === facDeptId) || (facDeptName && d.name.toLowerCase() === facDeptName));
+          if (filteredD.length > 0) {
+            dList = filteredD;
+            const allowedDeptIds = new Set(dList.map(d => d.id));
+            pList = pList.filter(p => allowedDeptIds.has(p.departmentId));
+            const allowedProgIds = new Set(pList.map(p => p.id));
+            cList = cList.filter(c => allowedProgIds.has(c.programId));
+            sList = sList.filter(s => allowedDeptIds.has(s.departmentId));
           }
         }
       }
@@ -162,13 +202,10 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       if (dList.length === 1 && selectedDeptId === 'ALL') {
         setSelectedDeptId(dList[0].id);
       }
-      if (sList.length === 1 && selectedSubjectId === 'ALL') {
-        setSelectedSubjectId(sList[0].id);
-      }
 
       const combined = aList.map((a) => {
         const sub = a.subject || sList.find(s => s.id === a.subjectId) || {};
-        const coh = cList.find(c => c.name === a.cohortName || c.id === a.cohortId) || {};
+        const coh = cList.find(c => (a.cohortId && c.id === a.cohortId) || c.name === a.cohortName || (a.cohortName && c.name && a.cohortName.startsWith(c.name))) || {};
         const prog = pList.find(p => p.id === coh.programId) || {};
         const dept = dList.find(d => d.id === prog.departmentId || d.id === sub.departmentId) || {};
 
@@ -179,6 +216,15 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12 || 12;
         const dueTimeDisplay = `${String(hours).padStart(2, '0')}:${String(dDate.getMinutes()).padStart(2, '0')} ${ampm}`;
+
+        const mappedType =
+          a.submissionType === 'CBT_QUIZ' || a.examType === 'CBT Quiz'
+            ? 'cbt_quiz'
+            : a.submissionType === 'INTERACTIVE_VIDEO'
+            ? 'interactive_video'
+            : a.submissionType === 'TEXT'
+            ? 'essay'
+            : 'file_upload';
 
         return {
           id: a.id,
@@ -191,16 +237,20 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           department_name: dept.name || '',
           program_id: prog.id || '',
           program_name: prog.name || '',
-          cohort_id: coh.id || '',
+          cohort_id: a.cohortId || coh.id || '',
           cohort_name: a.cohortName || coh.name || '',
           mode: a.examType || '',
-          type: a.examType === 'CBT Quiz' ? 'cbt_quiz' : 'file_upload',
+          type: mappedType,
+          submission_type: a.submissionType || 'FILE',
+          video_url: a.videoUrl || '',
+          duration_minutes: a.durationMinutes ?? '',
+          quiz_questions: Array.isArray(a.quizConfigJson) ? a.quizConfigJson : [],
           max_marks: Number(a.maxMarks),
           weightage: Number(a.weightage),
           due_date: (a.dueAt || a.assessmentDate) ? new Date(a.dueAt || a.assessmentDate).toISOString() : '',
           due_display: dueDisplay,
           due_time_display: dueTimeDisplay,
-          submission_count: a._count?.marks || 0,
+          submission_count: a._count?.submissions ?? a._count?.marks ?? 0,
           status: a.status === 'ACTIVE' ? 'Published & Live' : 'Draft',
           is_published: a.status === 'ACTIVE',
           co_link: '',
@@ -227,12 +277,22 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   });
 
   const filteredCohorts = cohorts.filter(c => {
-    if (selectedProgramId === 'ALL') return true;
-    return c.programId === selectedProgramId;
+    if (selectedProgramId !== 'ALL') return c.programId === selectedProgramId;
+    if (selectedDeptId !== 'ALL') {
+      const deptProgIds = new Set(filteredPrograms.map(p => p.id));
+      return !c.programId || deptProgIds.has(c.programId);
+    }
+    return true;
   });
 
   const filteredSubjects = subjects.filter(s => {
     if (selectedDeptId !== 'ALL' && s.departmentId && s.departmentId !== selectedDeptId) return false;
+    if (selectedCohortId !== 'ALL' && allocations.some(a => a.subjectId === s.id)) {
+      if (!allocations.some(a => a.subjectId === s.id && a.cohortId === selectedCohortId)) return false;
+    } else if (selectedProgramId !== 'ALL' && allocations.some(a => a.subjectId === s.id)) {
+      const progCohorts = new Set(cohorts.filter(c => c.programId === selectedProgramId).map(c => c.id));
+      if (!allocations.some(a => a.subjectId === s.id && (!a.cohortId || progCohorts.has(a.cohortId)))) return false;
+    }
     return true;
   });
 
@@ -246,6 +306,11 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const handleProgramFilterChange = (progId) => {
     setSelectedProgramId(progId);
     setSelectedCohortId('ALL');
+    setSelectedSubjectId('ALL');
+  };
+
+  const handleCohortFilterChange = (cohortId) => {
+    setSelectedCohortId(cohortId);
     setSelectedSubjectId('ALL');
   };
 
@@ -278,6 +343,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const handleOpenCreate = () => {
     setEditingAssessment(null);
     setSelectedModality('file_upload');
+    setQuizQuestions([emptyQuizItem(1)]);
     // Defaults come from the college's academic rules; nothing is pre-filled from sample data.
     const ar = rules?.assignment || {};
     setFormData({
@@ -319,6 +385,24 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const handleOpenEdit = (a) => {
     setEditingAssessment(a);
     setSelectedModality(a.type || 'file_upload');
+    if (Array.isArray(a.quiz_questions) && a.quiz_questions.length > 0) {
+      setQuizQuestions(
+        a.quiz_questions.map((q, idx) => {
+          const totalSec = Number(q.pauseAtSeconds || 0);
+          return {
+            id: q.id || `q-${idx + 1}`,
+            question: q.question || '',
+            options: Array.isArray(q.options) && q.options.length >= 2 ? q.options : ['', '', '', ''],
+            correctIndex: Number(q.correctIndex || 0),
+            marks: Number(q.marks || 1),
+            pauseMinutes: Math.floor(totalSec / 60),
+            pauseSeconds: totalSec % 60,
+          };
+        })
+      );
+    } else {
+      setQuizQuestions([emptyQuizItem(1)]);
+    }
     setFormData({
       ...{
       allocation_id: '',
@@ -355,6 +439,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       max_marks: a.max_marks ?? '',
       weightage: a.weightage ?? '',
       due_date: a.due_date ? String(a.due_date).slice(0, 16) : '',
+      time_limit_mins: a.duration_minutes ?? '',
+      video_url: a.video_url || '',
       is_published: a.is_published !== undefined ? a.is_published : true,
     });
     setViewMode('create');
@@ -375,6 +461,44 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     if (formData.max_marks === '' || Number(formData.max_marks) <= 0) {
       alert('Enter maximum marks.');
       return;
+    }
+
+    const isQuizMode = selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video';
+    let preparedQuizPayload = [];
+    if (isQuizMode) {
+      if (selectedModality === 'interactive_video' && !String(formData.video_url || '').trim()) {
+        alert('Please enter a YouTube or Vimeo video URL for Interactive Video.');
+        return;
+      }
+      if (!quizQuestions.length) {
+        alert(selectedModality === 'interactive_video' ? 'Add at least one video-pause MCQ checkpoint.' : 'Add at least one MCQ question.');
+        return;
+      }
+      for (let i = 0; i < quizQuestions.length; i++) {
+        const q = quizQuestions[i];
+        if (!String(q.question || '').trim()) {
+          alert(`Question ${i + 1} text cannot be empty.`);
+          return;
+        }
+        const cleanedOpts = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
+        if (cleanedOpts.length < 2) {
+          alert(`Question ${i + 1} needs at least 2 options.`);
+          return;
+        }
+        const pauseTotalSec = Number(q.pauseMinutes || 0) * 60 + Number(q.pauseSeconds || 0);
+        if (selectedModality === 'interactive_video' && pauseTotalSec < 1) {
+          alert(`Checkpoint ${i + 1} must pause at 1 second or later.`);
+          return;
+        }
+        preparedQuizPayload.push({
+          id: q.id || `q-${i + 1}`,
+          question: q.question.trim(),
+          options: cleanedOpts,
+          correctIndex: Math.min(Number(q.correctIndex || 0), cleanedOpts.length - 1),
+          marks: Number(q.marks || 1) > 0 ? Number(q.marks || 1) : 1,
+          ...(selectedModality === 'interactive_video' ? { pauseAtSeconds: pauseTotalSec } : {}),
+        });
+      }
     }
     const sub = chosenAlloc?.subject || subjects.find((s) => s.id === formData.subject_id) || { code: editingAssessment?.subject_code || '', name: editingAssessment?.subject_name || '' };
     const coh = chosenAlloc
@@ -410,12 +534,28 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     hours = hours % 12 || 12;
     const dueTimeDisplay = `${String(hours).padStart(2, '0')}:${String(dDate.getMinutes()).padStart(2, '0')} ${ampm}`;
 
+    const submissionTypeVal =
+      selectedModality === 'essay'
+        ? 'TEXT'
+        : selectedModality === 'file_upload'
+        ? 'FILE'
+        : selectedModality === 'cbt_quiz'
+        ? 'CBT_QUIZ'
+        : selectedModality === 'interactive_video'
+        ? 'INTERACTIVE_VIDEO'
+        : 'BOTH';
+
     if (editingAssessment) {
       try {
         await academicsService.updateAssessment(editingAssessment.id, {
           name: formData.title.trim(),
           cohortName: coh.name,
+          description: formData.description || '',
           examType: modeLabels[selectedModality] || 'Lab / File Upload',
+          submissionType: submissionTypeVal,
+          videoUrl: selectedModality === 'interactive_video' ? formData.video_url.trim() : null,
+          durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
+          quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           maxMarks: parseFloat(formData.max_marks),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueDate: formData.due_date,
@@ -424,7 +564,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         showToast(`Assessment "${formData.title}" updated successfully!`);
       } catch (err) {
         console.warn('Backend updateAssessment failed:', err.message);
-        showToast(`Failed to update assessment: ${err.message}`);
+        showToast(`Failed to update assessment: ${err.response?.data?.message || err.message}`);
+        return;
       }
       await loadAllData();
     } else {
@@ -440,7 +581,10 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           description: formData.description || '',
           cohortName: matchedAlloc?.cohortName || coh.name,
           examType: modeLabels[selectedModality] || 'Assignment',
-          submissionType: selectedModality === 'essay' ? 'TEXT' : selectedModality === 'file_upload' ? 'FILE' : 'BOTH',
+          submissionType: submissionTypeVal,
+          videoUrl: selectedModality === 'interactive_video' ? formData.video_url.trim() : null,
+          durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
+          quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           maxMarks: parseFloat(formData.max_marks),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
@@ -451,6 +595,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       } catch (err) {
         console.warn('Backend createAssessment failed:', err.message);
         showToast(`Failed to create assessment: ${err.response?.data?.message || err.message}`);
+        return;
       }
       await loadAllData();
     }
@@ -773,7 +918,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                   </label>
                   <select
                     value={selectedCohortId}
-                    onChange={(e) => setSelectedCohortId(e.target.value)}
+                    onChange={(e) => handleCohortFilterChange(e.target.value)}
                     className="form-control"
                     style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13px' }}
                   >
@@ -932,8 +1077,20 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
 
                         <td style={{ padding: '14px 16px' }}>
                           <span className="badge" style={{
-                            background: a.type === 'cbt_quiz' ? 'rgba(99, 102, 241, 0.12)' : 'rgba(124, 58, 237, 0.12)',
-                            color: a.type === 'cbt_quiz' ? '#4F46E5' : '#7C3AED',
+                            background: a.type === 'cbt_quiz'
+                              ? 'rgba(99, 102, 241, 0.12)'
+                              : a.type === 'interactive_video'
+                                ? 'rgba(14, 165, 233, 0.12)'
+                                : a.type === 'essay'
+                                  ? 'rgba(245, 158, 11, 0.14)'
+                                  : 'rgba(124, 58, 237, 0.12)',
+                            color: a.type === 'cbt_quiz'
+                              ? '#4F46E5'
+                              : a.type === 'interactive_video'
+                                ? '#0284C7'
+                                : a.type === 'essay'
+                                  ? '#B45309'
+                                  : '#7C3AED',
                             fontWeight: '700',
                             padding: '4px 10px',
                             borderRadius: '6px',
@@ -942,7 +1099,15 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                             alignItems: 'center',
                             gap: '5px'
                           }}>
-                            <i className={`fa-solid ${a.type === 'cbt_quiz' ? 'fa-stopwatch' : 'fa-laptop-code'}`}></i>
+                            <i className={`fa-solid ${
+                              a.type === 'cbt_quiz'
+                                ? 'fa-stopwatch'
+                                : a.type === 'interactive_video'
+                                  ? 'fa-video'
+                                  : a.type === 'essay'
+                                    ? 'fa-book-open'
+                                    : 'fa-laptop-code'
+                            }`}></i>
                             {a.mode}
                           </span>
                         </td>
@@ -971,7 +1136,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                             }}
                           >
                             <i className="fa-solid fa-user-check"></i>
-                            {a.submission_count || 1} Submissions / Grade
+                            {a.submission_count ?? 0} Submissions / Grade
                           </button>
                         </td>
 
@@ -1153,6 +1318,227 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                   />
                 </div>
 
+                {/* Modality-Specific Builder: CBT Quiz or Interactive Video Checkpoints */}
+                {(selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video') && (
+                  <div style={{
+                    background: 'var(--bg-body)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '12px',
+                    padding: '18px',
+                    marginBottom: '20px'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                      <div>
+                        <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                          <i className={`fa-solid ${selectedModality === 'interactive_video' ? 'fa-video' : 'fa-list-check'}`} style={{ marginRight: '8px', color: '#7C3AED' }}></i>
+                          {selectedModality === 'interactive_video' ? 'Video Source & Pause-Point MCQ Checkpoints' : 'CBT Objective Quiz Configuration'}
+                        </div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          {selectedModality === 'interactive_video'
+                            ? 'Video automatically pauses at each timestamp below and prompts the student to answer the MCQ.'
+                            : 'Students answer timed MCQs online and scores are auto-graded on submission.'}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary"
+                        onClick={() => setQuizQuestions(prev => [
+                          ...prev,
+                          {
+                            id: `q-${Date.now()}-${prev.length + 1}`,
+                            question: '',
+                            options: ['', '', '', ''],
+                            correctIndex: 0,
+                            marks: 1,
+                            pauseMinutes: 0,
+                            pauseSeconds: selectedModality === 'interactive_video' ? (prev.length + 1) * 30 : 0
+                          }
+                        ])}
+                        style={{ fontWeight: '700', borderRadius: '8px' }}
+                      >
+                        <i className="fa-solid fa-plus me-1"></i>
+                        {selectedModality === 'interactive_video' ? 'Add Video Checkpoint' : 'Add Question'}
+                      </button>
+                    </div>
+
+                    {selectedModality === 'cbt_quiz' && (
+                      <div style={{ marginBottom: '16px', maxWidth: '240px' }}>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                          Duration Limit (Minutes)
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="300"
+                          placeholder="e.g. 20"
+                          value={formData.time_limit_mins}
+                          onChange={(e) => setFormData({ ...formData, time_limit_mins: e.target.value })}
+                          className="form-control"
+                          style={{ height: '38px', borderRadius: '8px', fontSize: '13.5px' }}
+                        />
+                      </div>
+                    )}
+
+                    {selectedModality === 'interactive_video' && (
+                      <div style={{ marginBottom: '16px' }}>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                          YouTube or Vimeo Video URL *
+                        </label>
+                        <input
+                          type="url"
+                          placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
+                          value={formData.video_url}
+                          onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                          className="form-control"
+                          style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13.5px' }}
+                          required
+                        />
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                      {quizQuestions.map((q, qIdx) => (
+                        <div
+                          key={q.id || qIdx}
+                          style={{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '10px',
+                            padding: '14px'
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '10px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED' }}>
+                              {selectedModality === 'interactive_video' ? `Checkpoint #${qIdx + 1}` : `Question #${qIdx + 1}`}
+                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                              {selectedModality === 'interactive_video' && (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                                  <span style={{ fontWeight: '700', color: '#0284C7' }}>Pause at:</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="300"
+                                    value={q.pauseMinutes ?? 0}
+                                    onChange={(e) => {
+                                      const val = Math.max(0, Number(e.target.value || 0));
+                                      setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, pauseMinutes: val } : item));
+                                    }}
+                                    className="form-control"
+                                    style={{ width: '64px', height: '32px', fontSize: '12.5px', padding: '0 8px' }}
+                                  />
+                                  <span>m</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="59"
+                                    value={q.pauseSeconds ?? 0}
+                                    onChange={(e) => {
+                                      const val = Math.min(59, Math.max(0, Number(e.target.value || 0)));
+                                      setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, pauseSeconds: val } : item));
+                                    }}
+                                    className="form-control"
+                                    style={{ width: '64px', height: '32px', fontSize: '12.5px', padding: '0 8px' }}
+                                  />
+                                  <span>s</span>
+                                </div>
+                              )}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                                <span style={{ fontWeight: '700', color: '#475569' }}>Marks:</span>
+                                <input
+                                  type="number"
+                                  min="0.5"
+                                  step="0.5"
+                                  value={q.marks ?? 1}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, marks: val } : item));
+                                  }}
+                                  className="form-control"
+                                  style={{ width: '70px', height: '32px', fontSize: '12.5px', padding: '0 8px' }}
+                                />
+                              </div>
+                              {quizQuestions.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setQuizQuestions(prev => prev.filter((_, idx) => idx !== qIdx))}
+                                  className="btn btn-sm btn-outline-danger"
+                                  style={{ padding: '3px 9px', fontSize: '11.5px', borderRadius: '6px' }}
+                                >
+                                  <i className="fa-solid fa-trash-can"></i>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <input
+                            type="text"
+                            placeholder="Enter MCQ question prompt..."
+                            value={q.question || ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, question: val } : item));
+                            }}
+                            className="form-control"
+                            style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13.5px', marginBottom: '10px' }}
+                          />
+
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
+                            {(q.options || []).map((opt, oIdx) => (
+                              <div key={oIdx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <input
+                                  type="radio"
+                                  name={`correct-${q.id || qIdx}`}
+                                  checked={Number(q.correctIndex) === oIdx}
+                                  onChange={() => setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, correctIndex: oIdx } : item))}
+                                  title="Mark as correct option"
+                                  style={{ cursor: 'pointer' }}
+                                />
+                                <input
+                                  type="text"
+                                  placeholder={`Option ${String.fromCharCode(65 + oIdx)}`}
+                                  value={opt}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setQuizQuestions(prev => prev.map((item, idx) => {
+                                      if (idx !== qIdx) return item;
+                                      const nextOpts = [...(item.options || [])];
+                                      nextOpts[oIdx] = val;
+                                      return { ...item, options: nextOpts };
+                                    }));
+                                  }}
+                                  className="form-control"
+                                  style={{
+                                    height: '34px',
+                                    borderRadius: '7px',
+                                    fontSize: '13px',
+                                    borderColor: Number(q.correctIndex) === oIdx ? '#10B981' : undefined
+                                  }}
+                                />
+                              </div>
+                            ))}
+                          </div>
+
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                              Select the radio button next to the correct answer.
+                            </span>
+                            {(q.options || []).length < 6 && (
+                              <button
+                                type="button"
+                                onClick={() => setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, options: [...(item.options || []), ''] } : item))}
+                                style={{ background: 'none', border: 'none', color: '#7C3AED', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                              >
+                                + Add Option
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Score, Weightage & Due Date */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px', marginBottom: '20px' }}>
                   <div>
@@ -1311,6 +1697,13 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                               >
                                 <i className="fa-solid fa-download me-1"></i> {r.file.originalName}
                               </button>
+                            ) : r.answersJson ? (
+                              <span style={{ color: '#059669', fontWeight: '700' }}>
+                                <i className="fa-solid fa-check-double me-1"></i>
+                                {r.answersJson.totalCount
+                                  ? `Auto-graded: ${r.answersJson.correctCount}/${r.answersJson.totalCount} correct`
+                                  : 'MCQ Answers Submitted'}
+                              </span>
                             ) : r.text ? (
                               <span style={{ color: '#334155' }} title={r.text}>
                                 {r.text.length > 60 ? `${r.text.slice(0, 60)}...` : r.text}

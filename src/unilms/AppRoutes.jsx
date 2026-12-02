@@ -21,10 +21,12 @@ const SuperAdminPlans = lazy(() => import('./pages/super_admin/plans.jsx'));
 const SuperAdminSettings = lazy(() => import('./pages/super_admin/settings.jsx'));
 const SuperAdminUsers = lazy(() => import('./pages/super_admin/users.jsx'));
 const SuperAdminViewOrganization = lazy(() => import('./pages/super_admin/view_organization.jsx'));
+const LmsAssessmentsAssignmentQuiz = lazy(() => import('./pages/lms/assessments/assignment_quiz.jsx'));
 const LmsAssessmentsCbtPlayer = lazy(() => import('./pages/lms/assessments/cbt_player.jsx'));
 const LmsAssessmentsEssayEditor = lazy(() => import('./pages/lms/assessments/essay_editor.jsx'));
 const LmsAssessmentsFileSubmit = lazy(() => import('./pages/lms/assessments/file_submit.jsx'));
 const LmsAssessmentsIndex = lazy(() => import('./pages/lms/assessments/index.jsx'));
+const LmsAssessmentsInteractiveVideo = lazy(() => import('./pages/lms/assessments/interactive_video.jsx'));
 const LmsAssessmentsVideoPlayer = lazy(() => import('./pages/lms/assessments/video_player.jsx'));
 const LmsLearnCourse = lazy(() => import('./pages/lms/learn/course.jsx'));
 const LmsAssignmentsIndex = lazy(() => import('./pages/lms/assignments/index.jsx'));
@@ -384,6 +386,10 @@ const AppRoutes = () => {
             <Route path="/unilms/lms/career/resume" element={<LmsCareerResume />} />
           </Route>
           <Route element={<LmsLayout />}>
+            <Route path="/unilms/lms/assessments/quiz/:id" element={<LmsAssessmentsAssignmentQuiz />} />
+            <Route path="/unilms/lms/assessments/quiz" element={<LmsAssessmentsAssignmentQuiz />} />
+            <Route path="/unilms/lms/assessments/interactive_video/:id" element={<LmsAssessmentsInteractiveVideo />} />
+            <Route path="/unilms/lms/assessments/interactive_video" element={<LmsAssessmentsInteractiveVideo />} />
             <Route path="/unilms/lms/assessments/cbt_player" element={<LmsAssessmentsCbtPlayer />} />
             <Route path="/unilms/lms/assessments/essay_editor/:id" element={<LmsAssessmentsEssayEditor />} />
             <Route path="/unilms/lms/assessments/essay_editor" element={<LmsAssessmentsEssayEditor />} />

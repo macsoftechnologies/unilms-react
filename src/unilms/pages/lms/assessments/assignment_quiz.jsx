@@ -1,0 +1,406 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import apiClient from '../../../services/api';
+
+const formatTimer = (secs) => {
+  const s = Math.max(0, Number(secs) || 0);
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+};
+
+const LmsAssessmentsAssignmentQuiz = () => {
+  const navigate = useNavigate();
+  const { id: paramId } = useParams();
+  const [searchParams] = useSearchParams();
+  const assessmentId = paramId || searchParams.get('id');
+
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [assessment, setAssessment] = useState(null);
+  const [submission, setSubmission] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [remainingSeconds, setRemainingSeconds] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitBanner, setSubmitBanner] = useState(null);
+
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const submittingRef = useRef(false);
+
+  const handleBack = (e) => {
+    if (window.history.length > 1) {
+      e.preventDefault();
+      navigate(-1);
+    }
+  };
+
+  useEffect(() => {
+    if (!assessmentId) {
+      setErrorMsg('No assessment selected.');
+      setLoading(false);
+      return;
+    }
+    let mounted = true;
+    setLoading(true);
+    setErrorMsg(null);
+
+    apiClient
+      .get(`/academics/assessments/${assessmentId}/my-submission`)
+      .then((res) => {
+        if (!mounted) return;
+        const payload = res?.data?.data || res?.data || res || {};
+        const assess = payload.assessment || null;
+        const sub = payload.submission || null;
+        setAssessment(assess);
+        setSubmission(sub);
+        const savedAnswers = sub?.answersJson?.answers;
+        if (savedAnswers && typeof savedAnswers === 'object') {
+          setAnswers(savedAnswers);
+        }
+        if (assess?.durationMinutes && sub?.status !== 'GRADED') {
+          setRemainingSeconds(Number(assess.durationMinutes) * 60);
+        }
+      })
+      .catch((err) => {
+        if (mounted) {
+          setErrorMsg(err.response?.data?.message || 'Unable to load quiz assessment.');
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [assessmentId]);
+
+  const handleSubmit = async ({ auto = false } = {}) => {
+    if (!assessmentId || submittingRef.current) return;
+    const questions = Array.isArray(assessment?.quizConfigJson) ? assessment.quizConfigJson : [];
+    const answeredCount = questions.filter((q) => answersRef.current[q.id] !== undefined && answersRef.current[q.id] !== null).length;
+
+    if (!auto && questions.length > 0 && answeredCount < questions.length) {
+      const proceed = window.confirm(
+        `You have answered ${answeredCount} of ${questions.length} questions. Submit anyway?`,
+      );
+      if (!proceed) return;
+    }
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      const res = await apiClient.post(`/academics/assessments/${assessmentId}/submit`, {
+        answers: answersRef.current,
+      });
+      const data = res?.data?.data || res?.data || res || {};
+      if (data.submission) setSubmission(data.submission);
+      if (data.autoGraded) {
+        setSubmitBanner(
+          auto
+            ? `Time elapsed — quiz auto-submitted! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0}`
+            : `Submitted & auto-graded! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0} (${data.autoGraded.correctCount}/${data.autoGraded.totalCount} correct)`,
+        );
+      }
+      // Refresh my-submission so graded correct answers can be reviewed
+      const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
+      const refreshedPayload = refreshed?.data?.data || refreshed?.data || {};
+      if (refreshedPayload.assessment) setAssessment(refreshedPayload.assessment);
+      if (refreshedPayload.submission) setSubmission(refreshedPayload.submission);
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to submit quiz answers.');
+    } finally {
+      setSubmitting(false);
+      submittingRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (remainingSeconds === null || submission?.status === 'GRADED') return undefined;
+    if (remainingSeconds <= 0) {
+      handleSubmit({ auto: true });
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remainingSeconds, submission?.status]);
+
+  const questions = Array.isArray(assessment?.quizConfigJson) ? assessment.quizConfigJson : [];
+  const isGraded = submission?.status === 'GRADED';
+  const breakdownMap = new Map(
+    (Array.isArray(submission?.answersJson?.breakdown) ? submission.answersJson.breakdown : []).map((b) => [
+      b.questionId,
+      b,
+    ]),
+  );
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined && answers[q.id] !== null).length;
+
+  return (
+    <div style={{ maxWidth: '920px', margin: '0 auto', padding: '24px 16px' }}>
+      <div style={{ marginBottom: '22px' }}>
+        <Link
+          to="/unilms/lms/assessments"
+          onClick={handleBack}
+          style={{
+            color: 'var(--primary, #6366F1)',
+            textDecoration: 'none',
+            fontSize: '14px',
+            marginBottom: '12px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontWeight: '700',
+          }}
+        >
+          <i className="fa-solid fa-arrow-left"></i> Back to Assessments
+        </Link>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
+          <div>
+            <span
+              style={{
+                background: 'rgba(99, 102, 241, 0.12)',
+                color: '#4F46E5',
+                fontSize: '12px',
+                fontWeight: '700',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                display: 'inline-block',
+                marginBottom: '8px',
+              }}
+            >
+              <i className="fa-solid fa-stopwatch me-1"></i> CBT Online Quiz Assessment
+            </span>
+            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
+              {assessment?.name || 'Online MCQ Quiz'}
+            </h1>
+            {assessment?.subject && (
+              <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
+                {assessment.subject.code}: {assessment.subject.name}
+              </p>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
+              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
+              <div style={{ fontSize: '16px', fontWeight: '800', color: '#4F46E5' }}>{assessment?.maxMarks || 0} Pts</div>
+            </div>
+            {remainingSeconds !== null && !isGraded && (
+              <div
+                style={{
+                  background: remainingSeconds <= 60 ? '#FEF2F2' : '#fff',
+                  padding: '10px 16px',
+                  borderRadius: '12px',
+                  border: `1px solid ${remainingSeconds <= 60 ? '#FCA5A5' : '#E2E8F0'}`,
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Time Left</div>
+                <div style={{ fontSize: '16px', fontWeight: '800', color: remainingSeconds <= 60 ? '#DC2626' : '#0F172A' }}>
+                  {formatTimer(remainingSeconds)}
+                </div>
+              </div>
+            )}
+            {isGraded && (
+              <div style={{ background: '#ECFDF5', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
+                <div style={{ fontSize: '11px', color: '#059669', fontWeight: '700' }}>Your Score</div>
+                <div style={{ fontSize: '16px', fontWeight: '800', color: '#047857' }}>
+                  {submission?.score ?? 0} / {assessment?.maxMarks || 0}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {loading && (
+        <div className="card" style={{ borderRadius: '16px', padding: '40px', textAlign: 'center', border: '1px solid #E2E8F0' }}>
+          <i className="fa-solid fa-spinner fa-spin fa-2x" style={{ color: '#4F46E5' }}></i>
+          <div style={{ marginTop: '12px', color: '#64748B', fontWeight: '600' }}>Loading assessment questions...</div>
+        </div>
+      )}
+
+      {!loading && errorMsg && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600' }}>
+          <i className="fa-solid fa-triangle-exclamation me-2"></i>
+          {errorMsg}
+        </div>
+      )}
+
+      {submitBanner && (
+        <div style={{ background: '#10B981', color: '#fff', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <i className="fa-solid fa-circle-check"></i>
+          <span>{submitBanner}</span>
+        </div>
+      )}
+
+      {!loading && assessment && (
+        <>
+          {assessment.description && (
+            <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '16px 20px', marginBottom: '20px', background: '#F8FAFC' }}>
+              <div style={{ fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: '6px' }}>
+                Instructions
+              </div>
+              <div style={{ fontSize: '13.5px', color: '#334155', lineHeight: '1.6' }}>{assessment.description}</div>
+            </div>
+          )}
+
+          {questions.length === 0 ? (
+            <div className="card" style={{ borderRadius: '16px', padding: '32px', textAlign: 'center', border: '1px solid #E2E8F0' }}>
+              <p style={{ color: '#64748B', margin: 0 }}>No MCQ questions have been configured for this assessment yet.</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {questions.map((q, idx) => {
+                const selectedIdx = answers[q.id];
+                const b = breakdownMap.get(q.id);
+                const correctIdx = typeof q.correctIndex === 'number' ? q.correctIndex : b?.correctIndex;
+
+                return (
+                  <div
+                    key={q.id || idx}
+                    className="card"
+                    style={{
+                      borderRadius: '14px',
+                      border: '1px solid #E2E8F0',
+                      padding: '20px',
+                      background: '#fff',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '800', color: '#4F46E5', background: 'rgba(99, 102, 241, 0.1)', padding: '4px 10px', borderRadius: '6px' }}>
+                        Question {idx + 1} of {questions.length}
+                      </span>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>
+                        {q.marks || 1} {Number(q.marks || 1) === 1 ? 'Mark' : 'Marks'}
+                      </span>
+                    </div>
+
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0F172A', marginBottom: '14px', lineHeight: '1.5' }}>
+                      {q.question}
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {(q.options || []).map((opt, optIdx) => {
+                        const isPicked = Number(selectedIdx) === optIdx;
+                        const isCorrectOpt = isGraded && typeof correctIdx === 'number' && correctIdx === optIdx;
+                        const isWrongPick = isGraded && isPicked && typeof correctIdx === 'number' && correctIdx !== optIdx;
+
+                        let borderColor = isPicked ? '#4F46E5' : '#E2E8F0';
+                        let bg = isPicked ? 'rgba(99, 102, 241, 0.06)' : '#fff';
+                        if (isCorrectOpt) {
+                          borderColor = '#10B981';
+                          bg = 'rgba(16, 185, 129, 0.08)';
+                        } else if (isWrongPick) {
+                          borderColor = '#EF4444';
+                          bg = 'rgba(239, 68, 68, 0.08)';
+                        }
+
+                        return (
+                          <label
+                            key={optIdx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '12px',
+                              padding: '12px 14px',
+                              borderRadius: '10px',
+                              border: `1.5px solid ${borderColor}`,
+                              background: bg,
+                              cursor: isGraded ? 'default' : 'pointer',
+                              margin: 0,
+                              fontSize: '14px',
+                              fontWeight: isPicked ? '700' : '500',
+                              color: '#1E293B',
+                            }}
+                          >
+                            <input
+                              type="radio"
+                              name={`quiz-q-${q.id}`}
+                              disabled={isGraded || submitting}
+                              checked={isPicked}
+                              onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                              style={{ cursor: isGraded ? 'default' : 'pointer' }}
+                            />
+                            <span style={{ flex: 1 }}>
+                              <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + optIdx)}.</strong>
+                              {opt}
+                            </span>
+                            {isCorrectOpt && (
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                                <i className="fa-solid fa-check me-1"></i> Correct
+                              </span>
+                            )}
+                            {isWrongPick && (
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: '#DC2626' }}>
+                                <i className="fa-solid fa-xmark me-1"></i> Incorrect
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {!isGraded && questions.length > 0 && (
+            <div
+              style={{
+                marginTop: '24px',
+                padding: '16px 20px',
+                background: '#fff',
+                border: '1px solid #E2E8F0',
+                borderRadius: '14px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '14px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#475569' }}>
+                Answered: <span style={{ color: '#4F46E5' }}>{answeredCount}</span> / {questions.length} questions
+              </div>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handleSubmit({ auto: false })}
+                className="btn btn-primary"
+                style={{
+                  background: '#4F46E5',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '10px 22px',
+                  fontWeight: '700',
+                  fontSize: '14px',
+                  color: '#fff',
+                }}
+              >
+                {submitting ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin me-2"></i> Submitting...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-paper-plane me-2"></i> Submit Quiz Answers
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default LmsAssessmentsAssignmentQuiz;

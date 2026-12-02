@@ -41,14 +41,31 @@ const LmsAssignmentsIndex = () => {
           const isOverdue = due ? due < new Date() && isPending : false;
           const subStatus = isGraded ? 'graded' : isPending ? 'pending' : 'submitted';
 
+          const st = String(item.submissionType || '').toUpperCase();
           return {
             id: item.id,
             courseCode: item.subject?.code || 'SUB',
             subject: item.subject?.name || 'Subject',
             title: item.name,
             description: item.description || '',
-            type: item.submissionType === 'TEXT' ? 'essay' : 'file_upload',
-            typeName: item.submissionType === 'TEXT' ? 'Text / Essay' : item.submissionType === 'FILE' ? 'File Upload' : 'Text or File',
+            type:
+              st === 'CBT_QUIZ'
+                ? 'cbt_quiz'
+                : st === 'INTERACTIVE_VIDEO'
+                  ? 'interactive_video'
+                  : st === 'TEXT'
+                    ? 'essay'
+                    : 'file_upload',
+            typeName:
+              st === 'CBT_QUIZ'
+                ? 'CBT Online Quiz'
+                : st === 'INTERACTIVE_VIDEO'
+                  ? 'Interactive Video'
+                  : st === 'TEXT'
+                    ? 'Text / Essay'
+                    : st === 'FILE'
+                      ? 'File Upload'
+                      : 'Text or File',
             maxMarks: `${item.maxMarks || 50} Pts`,
             weightage: item.allowLateSubmission ? 'Late Allowed' : 'Strict Deadline',
             dueDate: formatIstDateTime(item.dueAt),
@@ -56,11 +73,21 @@ const LmsAssignmentsIndex = () => {
             isLate: Boolean(sub?.isLate),
             status: subStatus,
             score: isGraded && sub?.score !== null ? `${sub.score} / ${item.maxMarks}` : 'Pending Evaluation',
-            feedback: sub?.feedback || (isGraded ? 'Evaluated by faculty.' : isPending ? 'Not submitted yet.' : (sub?.isLate ? 'Submitted late — awaiting grading.' : 'Submitted — awaiting grading.')),
-            actionText: isGraded ? 'View Grade' : isPending ? 'Submit Assignment' : 'View / Update Submission',
-            actionLink: item.submissionType === 'TEXT'
-              ? `/unilms/lms/assessments/essay_editor/${item.id}`
-              : `/unilms/lms/assessments/file_submit/${item.id}`,
+            feedback: sub?.feedback || (isGraded ? 'Evaluated.' : isPending ? 'Not submitted yet.' : (sub?.isLate ? 'Submitted late — awaiting grading.' : 'Submitted — awaiting grading.')),
+            actionText:
+              st === 'CBT_QUIZ'
+                ? (isGraded ? 'View Quiz Result' : 'Take Quiz')
+                : st === 'INTERACTIVE_VIDEO'
+                  ? (isGraded ? 'View Video Quiz' : 'Watch & Answer')
+                  : (isGraded ? 'View Grade' : isPending ? 'Submit Assignment' : 'View / Update Submission'),
+            actionLink:
+              st === 'CBT_QUIZ'
+                ? `/unilms/lms/assessments/quiz/${item.id}`
+                : st === 'INTERACTIVE_VIDEO'
+                  ? `/unilms/lms/assessments/interactive_video/${item.id}`
+                  : st === 'TEXT'
+                    ? `/unilms/lms/assessments/essay_editor/${item.id}`
+                    : `/unilms/lms/assessments/file_submit/${item.id}`,
           };
         });
         setAssignments(mapped);

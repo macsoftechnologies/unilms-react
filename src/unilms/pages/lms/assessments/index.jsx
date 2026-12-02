@@ -21,18 +21,59 @@ const LmsAssessmentsIndex = () => {
             const isPending = item.submissionStatus === 'PENDING';
             const due = item.dueDate ? new Date(item.dueDate) : null;
             const isOverdue = due ? due < new Date() && isPending : false;
+            const st = String(item.submissionType || '').toUpperCase();
+
+            const modalityMeta =
+              st === 'CBT_QUIZ'
+                ? {
+                    type: 'cbt_quiz',
+                    typeName: 'CBT Online Quiz',
+                    typeIcon: 'fa-solid fa-stopwatch',
+                    typeBadgeBg: 'rgba(99, 102, 241, 0.1)',
+                    typeTextColor: '#4F46E5',
+                    accentColor: '#4F46E5',
+                    actionText: isGraded ? 'Review Quiz' : 'Take Quiz',
+                    actionLink: `/unilms/lms/assessments/quiz/${item.id}`,
+                  }
+                : st === 'INTERACTIVE_VIDEO'
+                  ? {
+                      type: 'interactive_video',
+                      typeName: 'Interactive Video',
+                      typeIcon: 'fa-solid fa-video',
+                      typeBadgeBg: 'rgba(14, 165, 233, 0.1)',
+                      typeTextColor: '#0284C7',
+                      accentColor: '#0284C7',
+                      actionText: isGraded ? 'Review Video Quiz' : 'Watch & Answer',
+                      actionLink: `/unilms/lms/assessments/interactive_video/${item.id}`,
+                    }
+                  : st === 'TEXT'
+                    ? {
+                        type: 'essay',
+                        typeName: 'Theory / Essay',
+                        typeIcon: 'fa-solid fa-pen-nib',
+                        typeBadgeBg: 'rgba(245, 158, 11, 0.12)',
+                        typeTextColor: '#D97706',
+                        accentColor: '#D97706',
+                        actionText: isGraded ? 'Review Submission' : 'Write Essay',
+                        actionLink: `/unilms/lms/assessments/essay_editor/${item.id}`,
+                      }
+                    : {
+                        type: 'file_upload',
+                        typeName: 'Lab Practical',
+                        typeIcon: 'fa-solid fa-cloud-arrow-up',
+                        typeBadgeBg: 'rgba(99, 102, 241, 0.1)',
+                        typeTextColor: '#4F46E5',
+                        accentColor: '#4F46E5',
+                        actionText: isGraded ? 'Review Submission' : 'Submit Work',
+                        actionLink: `/unilms/lms/assessments/file_submit/${item.id}`,
+                      };
 
             return {
               id: item.id || idx + 1,
               courseCode: item.courseCode || 'CS',
               shortSubject: item.courseCode || 'Subject',
               subject: item.courseName || 'Coursework Assignment',
-              type: 'file_upload',
-              typeName: 'Lab Practical',
-              typeIcon: 'fa-solid fa-cloud-arrow-up',
-              typeBadgeBg: 'rgba(99, 102, 241, 0.1)',
-              typeTextColor: '#4F46E5',
-              accentColor: '#4F46E5',
+              ...modalityMeta,
               title: item.title,
               description: item.description || 'Coursework evaluation and lab submission module.',
               tags: [item.courseCode || 'Course', 'Assessment'],
@@ -45,10 +86,6 @@ const LmsAssessmentsIndex = () => {
               score: item.score !== null ? `${item.score} / ${item.maxScore || 50}` : null,
               grade: isGraded ? 'Graded' : null,
               feedback: item.remarks || null,
-              actionText: isGraded ? 'Review Submission' : 'Submit Work',
-              actionLink: item.submissionType === 'TEXT'
-                ? `/unilms/lms/assessments/essay_editor/${item.id}`
-                : `/unilms/lms/assessments/file_submit/${item.id}`
             };
           });
           setAssessmentsData(mapped);

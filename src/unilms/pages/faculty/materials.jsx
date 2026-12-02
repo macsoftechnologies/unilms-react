@@ -104,23 +104,53 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
         const assigned = (storedPrivs?.assignedSections || []).map(s => s.toLowerCase());
         if (assigned.length > 0) {
           cList = cList.filter(c => assigned.some(sec => (c.name || '').toLowerCase().includes(sec) || sec.includes((c.name || '').toLowerCase())));
+          const allowedProgIds = new Set(cList.map(c => c.programId).filter(Boolean));
+          if (allowedProgIds.size > 0) pList = pList.filter(p => allowedProgIds.has(p.id));
+          const allowedDeptIds = new Set(pList.map(p => p.departmentId).filter(Boolean));
+          if (allowedDeptIds.size > 0) {
+            dList = dList.filter(d => allowedDeptIds.has(d.id));
+            sList = sList.filter(s => allowedDeptIds.has(s.departmentId));
+          }
         }
       } else {
-        // Faculty View: Scope strictly to faculty's allocated subjects and cohorts
+        // Faculty View: Scope strictly to faculty's allocated subjects, cohorts, programs, and department
         if (allocList.length > 0) {
           const allocatedSubIds = new Set(allocList.map(a => a.subjectId || a.subject?.id).filter(Boolean));
+          const allocatedCohortIds = new Set(allocList.map(a => a.cohortId || a.cohort?.id).filter(Boolean));
           const allocatedCohorts = new Set(allocList.map(a => a.cohortName || a.semesterName).filter(Boolean));
 
           sList = sList.filter(s => allocatedSubIds.has(s.id));
-          if (allocatedCohorts.size > 0) {
-            cList = cList.filter(c => allocatedCohorts.has(c.name));
+          if (allocatedCohortIds.size > 0 || allocatedCohorts.size > 0) {
+            cList = cList.filter(c => allocatedCohortIds.has(c.id) || allocatedCohorts.has(c.name));
           }
 
-          const facDeptId = storedPrivs?.departmentId || (allocList[0]?.subject?.departmentId);
+          const facDeptIds = new Set([
+            storedPrivs?.departmentId,
+            ...sList.map(s => s.departmentId),
+            ...allocList.map(a => a.subject?.departmentId),
+          ].filter(Boolean));
           const facDeptName = (storedPrivs?.department || '').toLowerCase();
-          if (facDeptId || facDeptName) {
-            const filteredD = dList.filter(d => (facDeptId && d.id === facDeptId) || (facDeptName && d.name.toLowerCase().includes(facDeptName)));
+          if (facDeptIds.size > 0 || facDeptName) {
+            const filteredD = dList.filter(d => facDeptIds.has(d.id) || (facDeptName && d.name.toLowerCase().includes(facDeptName)));
             if (filteredD.length > 0) dList = filteredD;
+          }
+          const allowedDeptIds = new Set(dList.map(d => d.id));
+          const allowedProgIds = new Set(cList.map(c => c.programId).filter(Boolean));
+          pList = pList.filter(p =>
+            (allowedProgIds.size > 0 && allowedProgIds.has(p.id)) ||
+            (allowedDeptIds.size > 0 && allowedDeptIds.has(p.departmentId))
+          );
+        } else if (storedPrivs?.departmentId || storedPrivs?.department) {
+          const facDeptId = storedPrivs?.departmentId;
+          const facDeptName = (storedPrivs?.department || '').toLowerCase();
+          const filteredD = dList.filter(d => (facDeptId && d.id === facDeptId) || (facDeptName && d.name.toLowerCase() === facDeptName));
+          if (filteredD.length > 0) {
+            dList = filteredD;
+            const allowedDeptIds = new Set(dList.map(d => d.id));
+            pList = pList.filter(p => allowedDeptIds.has(p.departmentId));
+            const allowedProgIds = new Set(pList.map(p => p.id));
+            cList = cList.filter(c => allowedProgIds.has(c.programId));
+            sList = sList.filter(s => allowedDeptIds.has(s.departmentId));
           }
         }
       }
@@ -133,13 +163,29 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
       if (dList.length === 1 && selectedDeptId === 'ALL') {
         setSelectedDeptId(dList[0].id);
       }
-      if (sList.length === 1 && selectedSubjectId === 'ALL') {
-        setSelectedSubjectId(sList[0].id);
-      }
+
+      // Initialize create form defaults cleanly if opened directly on /create
+      setFormData(prev => {
+        if (prev.dept_id && dList.some(d => d.id === prev.dept_id)) return prev;
+        const firstDeptId = dList[0]?.id || '';
+        const matchingProgs = firstDeptId ? pList.filter(p => p.departmentId === firstDeptId) : pList;
+        const firstProgId = matchingProgs[0]?.id || '';
+        const matchingCohorts = firstProgId ? cList.filter(c => c.programId === firstProgId) : cList;
+        const firstCohortId = matchingCohorts[0]?.id || '';
+        const matchingSubs = firstDeptId ? sList.filter(s => s.departmentId === firstDeptId) : sList;
+        const firstSubId = matchingSubs[0]?.id || sList[0]?.id || '';
+        return {
+          ...prev,
+          dept_id: firstDeptId,
+          program_id: firstProgId,
+          cohort_id: firstCohortId,
+          subject_id: firstSubId,
+        };
+      });
 
       const combined = mList.map((m) => {
         const sub = m.subject || sList.find(s => s.id === m.subjectId) || {};
-        const coh = m.cohort || cList.find(c => c.id === m.cohortId) || {};
+        const coh = m.cohort || cList.find(c => (m.cohortId && c.id === m.cohortId) || (m.cohort?.name && c.name === m.cohort.name)) || {};
         const prog = pList.find(p => p.id === coh.programId) || {};
         const dept = dList.find(d => d.id === prog.departmentId || d.id === sub.departmentId) || {};
 
@@ -190,12 +236,22 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   });
 
   const filteredCohorts = cohorts.filter(c => {
-    if (selectedProgramId === 'ALL') return true;
-    return c.programId === selectedProgramId;
+    if (selectedProgramId !== 'ALL') return c.programId === selectedProgramId;
+    if (selectedDeptId !== 'ALL') {
+      const deptProgIds = new Set(filteredPrograms.map(p => p.id));
+      return !c.programId || deptProgIds.has(c.programId);
+    }
+    return true;
   });
 
   const filteredSubjects = subjects.filter(s => {
     if (selectedDeptId !== 'ALL' && s.departmentId && s.departmentId !== selectedDeptId) return false;
+    if (selectedCohortId !== 'ALL' && allocations.some(a => a.subjectId === s.id)) {
+      if (!allocations.some(a => a.subjectId === s.id && a.cohortId === selectedCohortId)) return false;
+    } else if (selectedProgramId !== 'ALL' && allocations.some(a => a.subjectId === s.id)) {
+      const progCohorts = new Set(cohorts.filter(c => c.programId === selectedProgramId).map(c => c.id));
+      if (!allocations.some(a => a.subjectId === s.id && (!a.cohortId || progCohorts.has(a.cohortId)))) return false;
+    }
     return true;
   });
 
@@ -209,6 +265,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   const handleProgramFilterChange = (progId) => {
     setSelectedProgramId(progId);
     setSelectedCohortId('ALL');
+    setSelectedSubjectId('ALL');
+  };
+
+  const handleCohortFilterChange = (cohortId) => {
+    setSelectedCohortId(cohortId);
     setSelectedSubjectId('ALL');
   };
 
@@ -241,12 +302,19 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
   // Form Handlers
   const handleOpenCreate = () => {
     setEditingMaterial(null);
+    const firstDeptId = departments[0]?.id || '';
+    const matchingProgs = firstDeptId ? programs.filter(p => p.departmentId === firstDeptId) : programs;
+    const firstProgId = matchingProgs[0]?.id || '';
+    const matchingCohorts = firstProgId ? cohorts.filter(c => c.programId === firstProgId) : cohorts;
+    const firstCohortId = matchingCohorts[0]?.id || '';
+    const matchingSubs = firstDeptId ? subjects.filter(s => s.departmentId === firstDeptId) : subjects;
+    const firstSubId = matchingSubs[0]?.id || subjects[0]?.id || '';
     setFormData({
       ...emptyFormState,
-      dept_id: departments[0]?.id || '',
-      program_id: programs[0]?.id || '',
-      cohort_id: cohorts[0]?.id || '',
-      subject_id: subjects[0]?.id || ''
+      dept_id: firstDeptId,
+      program_id: firstProgId,
+      cohort_id: firstCohortId,
+      subject_id: firstSubId
     });
     setErrorMsg(null);
     setViewMode('create');
@@ -478,7 +546,23 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   </label>
                   <select
                     value={formData.dept_id}
-                    onChange={(e) => setFormData({ ...formData, dept_id: e.target.value })}
+                    onChange={(e) => {
+                      const nextDeptId = e.target.value;
+                      const matchingProgs = nextDeptId ? programs.filter(p => p.departmentId === nextDeptId || p.department?.id === nextDeptId) : programs;
+                      const nextProgId = matchingProgs[0]?.id || '';
+                      const matchingCohs = nextProgId ? cohorts.filter(c => c.programId === nextProgId) : cohorts;
+                      const nextCohId = matchingCohs[0]?.id || '';
+                      const matchingSubs = nextDeptId ? subjects.filter(s => !s.departmentId || s.departmentId === nextDeptId) : subjects;
+                      const nextSubId = matchingSubs[0]?.id || '';
+                      setFormData({
+                        ...formData,
+                        dept_id: nextDeptId,
+                        program_id: nextProgId,
+                        cohort_id: nextCohId,
+                        section_id: '',
+                        subject_id: nextSubId,
+                      });
+                    }}
                     className="form-control"
                     style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
                   >
@@ -495,7 +579,17 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   </label>
                   <select
                     value={formData.program_id}
-                    onChange={(e) => setFormData({ ...formData, program_id: e.target.value })}
+                    onChange={(e) => {
+                      const nextProgId = e.target.value;
+                      const matchingCohs = nextProgId ? cohorts.filter(c => c.programId === nextProgId) : cohorts;
+                      const nextCohId = matchingCohs[0]?.id || '';
+                      setFormData({
+                        ...formData,
+                        program_id: nextProgId,
+                        cohort_id: nextCohId,
+                        section_id: '',
+                      });
+                    }}
                     className="form-control"
                     style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
                   >
@@ -523,9 +617,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                     required
                   >
                     <option value="">-- Select Cohort --</option>
-                    {cohorts.map(c => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
+                    {cohorts
+                      .filter(c => !formData.program_id || !c.programId || c.programId === formData.program_id)
+                      .map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
                   </select>
                 </div>
 
@@ -558,9 +654,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                     required
                   >
                     <option value="">-- Select Subject --</option>
-                    {subjects.map(s => (
-                      <option key={s.id} value={s.id}>{s.code} - {s.name}</option>
-                    ))}
+                    {subjects
+                      .filter(s => !formData.dept_id || !s.departmentId || s.departmentId === formData.dept_id)
+                      .map(s => (
+                        <option key={s.id} value={s.id}>{s.code} - {s.name}</option>
+                      ))}
                   </select>
                 </div>
               </div>
@@ -901,7 +999,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 </label>
                 <select
                   value={selectedCohortId}
-                  onChange={(e) => setSelectedCohortId(e.target.value)}
+                  onChange={(e) => handleCohortFilterChange(e.target.value)}
                   className="form-control"
                   style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13px' }}
                 >
