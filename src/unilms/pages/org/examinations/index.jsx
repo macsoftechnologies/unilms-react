@@ -3,7 +3,12 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/date';
+import { getCurrentAcademicYear } from '../../../utils/date';
+
+const getPreferredAcademicYear = (years) => {
+  const preferred = years.find(year => String(year.status || '').toLowerCase() === 'active' || year.isCurrent) || years[0];
+  return preferred?.name || preferred?.year || '';
+};
 
 const OrgExaminationsIndex = () => {
   // Enterprise Confirmation Dialog Hook
@@ -11,6 +16,8 @@ const OrgExaminationsIndex = () => {
 
   const [exams, setExams] = useState([]);
   const [academicYears, setAcademicYears] = useState([]);
+  const [academicYearsLoading, setAcademicYearsLoading] = useState(true);
+  const [academicYearsError, setAcademicYearsError] = useState('');
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
@@ -22,7 +29,7 @@ const OrgExaminationsIndex = () => {
     title: '',
     type: 'REGULAR',
     term: 'Semester 1',
-    academicYear: getCurrentAcademicYear(),
+    academicYear: '',
     startDate: '2026-12-01',
     endDate: '2026-12-20',
     description: ''
@@ -35,27 +42,37 @@ const OrgExaminationsIndex = () => {
 
   const loadExams = async () => {
     setLoading(true);
-    try {
-      const [data, years] = await Promise.all([
-        examinationsService.getExams(),
-        academicsService.getAcademicYears().catch(() => [])
-      ]);
-      const list = Array.isArray(data) ? data : (data?.data || []);
-      setExams(list);
-      const validYears = Array.isArray(years) ? years : (years?.data || []);
-      setAcademicYears(validYears);
-      if (validYears.length > 0 && !formData.academicYear) {
-        const active = validYears.find(y => y.status === 'active' || y.isCurrent) || validYears[0];
-        if (active) {
-          setFormData(prev => ({ ...prev, academicYear: active.name || active.year }));
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load exams:', err);
+    setAcademicYearsLoading(true);
+    setAcademicYearsError('');
+    const [examsResult, yearsResult] = await Promise.allSettled([
+      examinationsService.getExams(),
+      academicsService.getAcademicYears()
+    ]);
+
+    if (examsResult.status === 'fulfilled') {
+      const data = examsResult.value;
+      setExams(Array.isArray(data) ? data : (data?.data || []));
+    } else {
+      console.error('Failed to load exams:', examsResult.reason);
       showToast('Could not load examination cycles from server.', 'danger');
-    } finally {
-      setLoading(false);
     }
+
+    if (yearsResult.status === 'fulfilled') {
+      const years = yearsResult.value;
+      const validYears = Array.isArray(years) ? years : (Array.isArray(years?.data) ? years.data : []);
+      setAcademicYears(validYears);
+      setFormData(prev => {
+        const selectedYearExists = validYears.some(year => (year.name || year.year) === prev.academicYear);
+        return selectedYearExists ? prev : { ...prev, academicYear: getPreferredAcademicYear(validYears) };
+      });
+    } else {
+      console.error('Failed to load academic years:', yearsResult.reason);
+      setAcademicYears([]);
+      setAcademicYearsError('Could not load academic years. Please retry.');
+    }
+
+    setAcademicYearsLoading(false);
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -81,6 +98,10 @@ const OrgExaminationsIndex = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.title.trim()) return;
+    if (!formData.academicYear || !academicYears.some(year => (year.name || year.year) === formData.academicYear)) {
+      showToast('Select an academic year configured for this organization.', 'danger');
+      return;
+    }
 
     const confirmed = await confirm({
       title: editingId ? 'Confirm Update Exam Cycle' : 'Confirm Create Exam Cycle',
@@ -128,7 +149,7 @@ const OrgExaminationsIndex = () => {
         title: '',
         type: 'REGULAR',
         term: 'Semester 1',
-        academicYear: getCurrentAcademicYear(),
+        academicYear: getPreferredAcademicYear(academicYears),
         startDate: '2026-12-01',
         endDate: '2026-12-20',
         description: ''
@@ -148,7 +169,7 @@ const OrgExaminationsIndex = () => {
       title: exam.title || exam.name || '',
       type: (exam.type || 'REGULAR').toUpperCase(),
       term: exam.term || 'Semester 1',
-      academicYear: exam.academicYear || getCurrentAcademicYear(),
+      academicYear: exam.academicYear || '',
       startDate: exam.startDate ? exam.startDate.substring(0, 10) : '2026-12-01',
       endDate: exam.endDate ? exam.endDate.substring(0, 10) : '2026-12-20',
       description: exam.description || ''
@@ -161,7 +182,7 @@ const OrgExaminationsIndex = () => {
       title: '',
       type: 'REGULAR',
       term: 'Semester 1',
-      academicYear: getCurrentAcademicYear(),
+      academicYear: getPreferredAcademicYear(academicYears),
       startDate: '2026-12-01',
       endDate: '2026-12-20',
       description: ''
@@ -378,22 +399,43 @@ const OrgExaminationsIndex = () => {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Academic Year</label>
                   <select 
                     className="form-control"
+                    required
+                    disabled={academicYearsLoading || Boolean(academicYearsError) || academicYears.length === 0}
                     value={formData.academicYear}
                     onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 10px', fontSize: '13px' }}
                   >
-                    {academicYears.length > 0 ? (
-                      academicYears.map(ay => (
-                        <option key={ay.id} value={ay.name || ay.year}>
-                          {ay.name || ay.year} {ay.status === 'active' ? '(Current)' : ''}
-                        </option>
-                      ))
-                    ) : (
-                      getAcademicYearOptions().map(opt => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))
+                    <option value="">
+                      {academicYearsLoading
+                        ? 'Loading academic years...'
+                        : academicYearsError
+                          ? 'Academic years unavailable'
+                          : academicYears.length === 0
+                            ? 'No academic years configured'
+                            : 'Select academic year'}
+                    </option>
+                    {editingId && formData.academicYear && !academicYears.some(year => (year.name || year.year) === formData.academicYear) && (
+                      <option value={formData.academicYear}>{formData.academicYear} (not configured)</option>
                     )}
+                    {academicYears.map(ay => (
+                      <option key={ay.id} value={ay.name || ay.year}>
+                        {ay.name || ay.year} {String(ay.status || '').toLowerCase() === 'active' ? '(Current)' : ''}
+                      </option>
+                    ))}
                   </select>
+                  {academicYearsError ? (
+                    <div role="alert" style={{ marginTop: '6px', fontSize: '12px', color: '#B91C1C' }}>
+                      {academicYearsError}{' '}
+                      <button type="button" onClick={loadExams} disabled={academicYearsLoading} style={{ border: 0, background: 'none', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>
+                        Retry
+                      </button>
+                    </div>
+                  ) : !academicYearsLoading && academicYears.length === 0 ? (
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: '#64748B' }}>
+                      Set up an academic year before creating an exam cycle.{' '}
+                      <Link to="/unilms/org/academics/academic_years">Configure academic years</Link>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
@@ -447,9 +489,9 @@ const OrgExaminationsIndex = () => {
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button 
                   type="submit" 
-                  disabled={submitting}
+                  disabled={submitting || academicYearsLoading || Boolean(academicYearsError) || academicYears.length === 0}
                   className="btn btn-primary" 
-                  style={{ flex: 1, padding: '10px 16px', background: 'linear-gradient(135deg, #22C55E, #16A34A)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: submitting ? 'not-allowed' : 'pointer' }}
+                  style={{ flex: 1, padding: '10px 16px', background: 'linear-gradient(135deg, #22C55E, #16A34A)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: submitting || academicYearsLoading || Boolean(academicYearsError) || academicYears.length === 0 ? 'not-allowed' : 'pointer' }}
                 >
                   {submitting ? 'Saving...' : (editingId ? 'Update Exam Cycle' : 'Create Exam Cycle')}
                 </button>

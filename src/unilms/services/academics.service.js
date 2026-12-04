@@ -70,13 +70,8 @@ class AcademicsService {
 
   // --- ACADEMIC YEARS ---
   async getAcademicYears() {
-    try {
-      const res = await apiClient.get('/academics/academic-years');
-      return res.data || res;
-    } catch (e) {
-      console.warn('Backend academic years fetch failed:', e.message);
-      return [];
-    }
+    const res = await apiClient.get('/academics/academic-years');
+    return res.data || res;
   }
 
   async createAcademicYear(data) {
