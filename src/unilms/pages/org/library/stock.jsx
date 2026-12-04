@@ -16,7 +16,7 @@ const OrgLibraryStock = () => {
   const { confirmAction, ConfirmModal } = useConfirmDialog();
 
   const [formData, setFormData] = useState({
-    auditorName: 'Dr. Ramesh Iyer (Head Librarian)',
+    auditorName: '',
     totalPhysical: 60,
     verifiedCount: 58,
     missingCount: 2,
@@ -55,9 +55,10 @@ const OrgLibraryStock = () => {
     return stockList.filter((s) => {
       const q = searchQuery.toLowerCase();
       const auditor = (s.auditorName || '').toLowerCase();
+      const recordedBy = (s.recordedByName || '').toLowerCase();
       const remarks = (s.remarks || '').toLowerCase();
       const status = (s.status || '').toLowerCase();
-      return auditor.includes(q) || remarks.includes(q) || status.includes(q);
+      return auditor.includes(q) || recordedBy.includes(q) || remarks.includes(q) || status.includes(q);
     });
   }, [stockList, searchQuery]);
 
@@ -73,7 +74,7 @@ const OrgLibraryStock = () => {
   const handleOpenAddModal = () => {
     setEditingStock(null);
     setFormData({
-      auditorName: 'Dr. Ramesh Iyer (Head Librarian)',
+      auditorName: '',
       totalPhysical: 50,
       verifiedCount: 50,
       missingCount: 0,
@@ -269,7 +270,7 @@ const OrgLibraryStock = () => {
           <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
           <input 
             type="text"
-            placeholder="Search by rack/scope, auditor, remarks..."
+            placeholder="Search by rack/scope, auditor, recorded by, remarks..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="form-control"
@@ -301,6 +302,7 @@ const OrgLibraryStock = () => {
               <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Audit Target / Scope</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Auditor</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Recorded By</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Physical</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Verified Count</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Discrepancies</th>
@@ -310,7 +312,7 @@ const OrgLibraryStock = () => {
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={7} rows={pageSize || 5} />
+                <TableSkeletonLoader columns={8} rows={pageSize || 5} />
               ) : paginatedStock.length > 0 ? (
                 paginatedStock.map((v) => {
                   const hasDiscrepancy = Number(v.missingCount || 0) > 0 || Number(v.damagedCount || 0) > 0;
@@ -334,7 +336,10 @@ const OrgLibraryStock = () => {
                       </td>
                       <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
                         <i className="fa-solid fa-user-check me-1" style={{ color: '#059669' }}></i>
-                        {v.auditorName}
+                        {v.auditorName || '—'}
+                      </td>
+                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
+                        {v.recordedByName || 'Not recorded'}
                       </td>
                       <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
                         {v.totalPhysical} vols
@@ -509,9 +514,10 @@ const OrgLibraryStock = () => {
                     value={formData.auditorName}
                     onChange={(e) => setFormData({ ...formData, auditorName: e.target.value })}
                     className="form-control"
-                    placeholder="e.g. Dr. Ramesh Iyer (Head Librarian)"
+                    placeholder="Name of the person who performed the audit"
                     style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
                   />
+                  <small style={{ color: '#64748b' }}>Recorded By is set automatically from the signed-in account.</small>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
