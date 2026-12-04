@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import cbtService from '../../../services/cbt.service';
+import facultyService from '../../../services/faculty.service';
 
 // Maps a quiz from the database (cbt_quizzes) to the fields this table displays.
 const toRow = (q, subjects, cohorts, programs) => {
@@ -36,7 +37,9 @@ const OrgQuizzesIndex = () => {
   const [programs, setPrograms] = useState([]);
   const [cohorts, setCohorts] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [facultyAllocations, setFacultyAllocations] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
+  const isFacultyUser = (localStorage.getItem('org_user_role') || '').toLowerCase() === 'faculty';
 
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
@@ -71,17 +74,43 @@ const OrgQuizzesIndex = () => {
   const loadMasterData = async () => {
     setLoading(true);
     try {
-      const [deptRes, progRes, cohortRes, subRes] = await Promise.allSettled([
+      const [deptRes, progRes, cohortRes, subRes, allocRes] = await Promise.allSettled([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
-        academicsService.getSubjects()
+        academicsService.getSubjects(),
+        isFacultyUser ? facultyService.getAllocations({ scope: 'faculty' }) : Promise.resolve(null),
       ]);
 
-      const dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
-      const pList = progRes.status === 'fulfilled' && Array.isArray(progRes.value) ? progRes.value : [];
-      const cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
-      const sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      let dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
+      let pList = progRes.status === 'fulfilled' && Array.isArray(progRes.value) ? progRes.value : [];
+      let cList = cohortRes.status === 'fulfilled' && Array.isArray(cohortRes.value) ? cohortRes.value : [];
+      let sList = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+
+      if (isFacultyUser && allocRes.status === 'fulfilled') {
+        const allocs = Array.isArray(allocRes.value) ? allocRes.value : (allocRes.value?.data || []);
+        setFacultyAllocations(allocs);
+        const mySubjectIds = new Set(allocs.map(a => a.subjectId).filter(Boolean));
+        const myCohortIds = new Set(allocs.map(a => a.cohortId || a.cohort?.id).filter(Boolean));
+        sList = sList.filter(s => mySubjectIds.has(s.id));
+        if (myCohortIds.size > 0) {
+          cList = cList.filter(c => myCohortIds.has(c.id));
+        }
+        const myProgramIds = new Set([
+          ...cList.map(c => c.programId).filter(Boolean),
+          ...sList.map(s => s.programId).filter(Boolean),
+        ]);
+        if (myProgramIds.size > 0) {
+          pList = pList.filter(p => myProgramIds.has(p.id));
+        }
+        const myDeptIds = new Set([
+          ...pList.map(p => p.departmentId || p.department?.id).filter(Boolean),
+          ...sList.map(s => s.departmentId).filter(Boolean),
+        ]);
+        if (myDeptIds.size > 0) {
+          dList = dList.filter(d => myDeptIds.has(d.id));
+        }
+      }
 
       setDepartments(dList);
       setPrograms(pList);
@@ -586,7 +615,7 @@ const OrgQuizzesIndex = () => {
                       {q.title}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      Pool: <strong>{q.total_questions || 15} Questions</strong>
+                      Pool: <strong>{q.total_questions ?? 0} Questions</strong>
                     </div>
                   </td>
 
@@ -717,7 +746,12 @@ const OrgQuizzesIndex = () => {
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>1. Department</label>
                   <select
                     value={modalDeptId}
-                    onChange={(e) => setModalDeptId(e.target.value)}
+                    onChange={(e) => {
+                      setModalDeptId(e.target.value);
+                      setModalProgramId('');
+                      setModalCohortId('');
+                      setModalSubjectId('');
+                    }}
                     className="form-control"
                     style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13px' }}
                   >
@@ -732,7 +766,11 @@ const OrgQuizzesIndex = () => {
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>2. Degree Program</label>
                   <select
                     value={modalProgramId}
-                    onChange={(e) => setModalProgramId(e.target.value)}
+                    onChange={(e) => {
+                      setModalProgramId(e.target.value);
+                      setModalCohortId('');
+                      setModalSubjectId('');
+                    }}
                     className="form-control"
                     style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13px' }}
                   >
@@ -751,15 +789,31 @@ const OrgQuizzesIndex = () => {
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>3. Target Cohort</label>
                   <select
                     value={modalCohortId}
-                    onChange={(e) => setModalCohortId(e.target.value)}
+                    onChange={(e) => {
+                      setModalCohortId(e.target.value);
+                      setModalSubjectId('');
+                    }}
                     className="form-control"
                     style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13px' }}
                     required
                   >
                     <option value="">-- Select Cohort --</option>
-                    {cohorts.map(c => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
+                    {cohorts
+                      .filter(c => {
+                        if (modalProgramId) return c.programId === modalProgramId;
+                        if (modalDeptId) {
+                          const deptProgIds = new Set(
+                            programs
+                              .filter(p => p.departmentId === modalDeptId || p.department?.id === modalDeptId)
+                              .map(p => p.id)
+                          );
+                          return deptProgIds.has(c.programId);
+                        }
+                        return true;
+                      })
+                      .map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
                   </select>
                 </div>
 
@@ -773,9 +827,20 @@ const OrgQuizzesIndex = () => {
                     required
                   >
                     <option value="">-- Select Subject --</option>
-                    {subjects.map(s => (
-                      <option key={s.id} value={s.id}>{s.code} - {s.name}</option>
-                    ))}
+                    {subjects
+                      .filter(s => {
+                        if (modalDeptId && s.departmentId && s.departmentId !== modalDeptId) return false;
+                        if (modalProgramId && s.programId && s.programId !== modalProgramId) return false;
+                        if (isFacultyUser && modalCohortId && facultyAllocations.length > 0) {
+                          return facultyAllocations.some(
+                            a => a.subjectId === s.id && (a.cohortId === modalCohortId || a.cohort?.id === modalCohortId)
+                          );
+                        }
+                        return true;
+                      })
+                      .map(s => (
+                        <option key={s.id} value={s.id}>{s.code} - {s.name}</option>
+                      ))}
                   </select>
                 </div>
               </div>

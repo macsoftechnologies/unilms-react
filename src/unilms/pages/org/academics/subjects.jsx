@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import { facultyService } from '../../../services/faculty.service';
@@ -30,6 +31,7 @@ const OrgAcademicsSubjects = () => {
 
   const [activeRole, setActiveRole] = useState(() => isFacultyUser ? 'faculty' : 'branches'); // 'branches' | 'faculty' | 'class_teacher' | 'hod'
   const [selectedProgramId, setSelectedProgramId] = useState(null); // null = branch cards list; '1'/'2' = branch detail
+  const [selectedRegulationId, setSelectedRegulationId] = useState(null); // null = regulation cards list for selected branch
   
   useEffect(() => {
     if (isFacultyUser) {
@@ -84,6 +86,21 @@ const OrgAcademicsSubjects = () => {
   const [formExternalMax, setFormExternalMax] = useState('60');
   const [formExternalPass, setFormExternalPass] = useState('24');
 
+  const createEmptyBulkRow = (sem = '1') => ({
+    semester: String(sem),
+    code: '',
+    name: '',
+    shortName: '',
+    type: 'Theory',
+    credits: '4.0',
+  });
+  const [bulkRows, setBulkRows] = useState(() => [
+    createEmptyBulkRow('1'),
+    createEmptyBulkRow('1'),
+    createEmptyBulkRow('1'),
+  ]);
+  const [bulkSaving, setBulkSaving] = useState(false);
+
   // Filters inside Branch detail view
   const [searchQuery, setSearchQuery] = useState('');
   const [filterSemester, setFilterSemester] = useState('');
@@ -104,16 +121,22 @@ const OrgAcademicsSubjects = () => {
       const allocs = allocsRes.status === 'fulfilled' && Array.isArray(allocsRes.value) ? allocsRes.value : [];
       setRegulations(regs);
 
-      const formattedProgs = progs.map((p) => ({
-        id: p.id,
-        department_id: p.departmentId || p.department?.id,
-        departmentId: p.departmentId || p.department?.id,
-        code: p.code,
-        name: p.name,
-        department_name: p.department?.name || '—',
-        department_code: p.department?.code || '—',
-        total_semesters: (p.durationYears || 4) * 2,
-      }));
+      const formattedProgs = progs.map((p) => {
+        const isAnnual = String(p.termType || 'SEMESTER').toUpperCase() === 'ANNUAL';
+        const dur = Number(p.durationYears || 4);
+        return {
+          ...p,
+          id: p.id,
+          department_id: p.departmentId || p.department?.id,
+          departmentId: p.departmentId || p.department?.id,
+          code: p.code,
+          name: p.name,
+          department_name: p.department?.name || '—',
+          department_code: p.department?.code || '—',
+          termType: isAnnual ? 'ANNUAL' : 'SEMESTER',
+          total_semesters: isAnnual ? dur : dur * 2,
+        };
+      });
       setPrograms(formattedProgs);
 
       const formattedSubs = subs.map((s) => {
@@ -121,6 +144,7 @@ const OrgAcademicsSubjects = () => {
           ? formattedProgs.find((p) => p.id === s.programId)
           : formattedProgs.find((p) => p.department_id === s.departmentId);
         const semNum = s.semester || 1;
+        const isAnnualSub = matchedProg?.termType === 'ANNUAL';
         return {
           ...s,
           program_id: s.programId || matchedProg?.id || '',
@@ -130,7 +154,7 @@ const OrgAcademicsSubjects = () => {
           credits: Number(s.credits || 3.0),
           semester: semNum,
           semester_id: String(semNum),
-          semester_name: `Semester ${semNum}`,
+          semester_name: isAnnualSub ? `Year ${semNum}` : `Semester ${semNum}`,
           sessions: s.sessions !== undefined ? s.sessions : 45,
           units: s.units !== undefined ? s.units : 5,
           outcomes: s.outcomes !== undefined ? s.outcomes : 6,
@@ -301,12 +325,22 @@ const OrgAcademicsSubjects = () => {
 
   const selectProgram = (prog) => {
     setSelectedProgramId(prog.id);
+    setSelectedRegulationId(null);
     window.location.hash = `curriculum/${prog.code}`;
   };
 
   const backToBranches = () => {
     setSelectedProgramId(null);
+    setSelectedRegulationId(null);
     window.location.hash = 'curriculum';
+  };
+
+  const selectRegulation = (reg) => {
+    setSelectedRegulationId(reg.id);
+  };
+
+  const backToRegulations = () => {
+    setSelectedRegulationId(null);
   };
 
   const showToast = (msg) => {
@@ -314,11 +348,12 @@ const OrgAcademicsSubjects = () => {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const openAddModal = (progId) => {
+  const openAddModal = (progId, regId) => {
     setEditingSubjectId(null);
     const targetProgId = selectedProgramId || progId || (programs[0]?.id || '');
+    const targetRegId = selectedRegulationId || regId || (regulations[0]?.id || '');
     setFormProgramId(targetProgId);
-    setFormRegulationId(regulations[0]?.id || '');
+    setFormRegulationId(targetRegId);
     setFormSemesterId('1');
     setFormCode('');
     setFormName('');
@@ -326,7 +361,85 @@ const OrgAcademicsSubjects = () => {
     setFormCredits('4.0');
     setFormType('Theory');
     setShowAdvanced(false);
+    setBulkRows([createEmptyBulkRow('1'), createEmptyBulkRow('1'), createEmptyBulkRow('1')]);
     setIsAddModalOpen(true);
+  };
+
+  const updateBulkRow = (idx, field, value) => {
+    setBulkRows((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)));
+  };
+
+  const addBulkRows = (count = 1) => {
+    setBulkRows((prev) => {
+      const lastSem = prev[prev.length - 1]?.semester || '1';
+      return [...prev, ...Array.from({ length: count }, () => createEmptyBulkRow(lastSem))];
+    });
+  };
+
+  const removeBulkRow = (idx) => {
+    setBulkRows((prev) => (prev.length <= 1 ? [createEmptyBulkRow('1')] : prev.filter((_, i) => i !== idx)));
+  };
+
+  const handleDownloadSampleExcel = () => {
+    const activeFormProg = programs.find((p) => p.id === formProgramId) || currentProgram;
+    const isAnnual = activeFormProg?.termType === 'ANNUAL';
+    const sampleRows = isAnnual
+      ? [
+          { Semester: 1, Code: 'DP101', Name: 'Pharmaceutics - I', ShortName: 'PHARM-I', Type: 'Theory', Credits: 4 },
+          { Semester: 1, Code: 'DP102', Name: 'Pharmaceutical Chemistry Lab', ShortName: 'PCHEM-L', Type: 'Lab', Credits: 2 },
+          { Semester: 2, Code: 'DP201', Name: 'Pharmacology', ShortName: 'PHARMACOL', Type: 'Theory', Credits: 4 },
+        ]
+      : [
+          { Semester: 1, Code: 'CS101', Name: 'Programming in C', ShortName: 'C-PROG', Type: 'Theory', Credits: 4 },
+          { Semester: 1, Code: 'CS102', Name: 'C Programming Lab', ShortName: 'C-LAB', Type: 'Lab', Credits: 2 },
+          { Semester: 2, Code: 'CS201', Name: 'Data Structures & Algorithms', ShortName: 'DSA', Type: 'Theory', Credits: 4 },
+        ];
+    const ws = XLSX.utils.json_to_sheet(sampleRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Subjects');
+    XLSX.writeFile(wb, `${activeFormProg?.code || 'subjects'}_sample_template.xlsx`);
+  };
+
+  const handleExcelUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+      if (!Array.isArray(rawRows) || rawRows.length === 0) {
+        showToast('The uploaded Excel/CSV file is empty.');
+        return;
+      }
+      const mapped = rawRows
+        .map((r) => {
+          const norm = {};
+          Object.keys(r).forEach((k) => {
+            norm[String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '')] = r[k];
+          });
+          const rawSem = String(norm.semester ?? norm.term ?? norm.year ?? '1').replace(/\D/g, '') || '1';
+          const code = String(norm.code ?? norm.subjectcode ?? '').trim().toUpperCase();
+          const name = String(norm.name ?? norm.subjectname ?? norm.title ?? '').trim();
+          const shortName = String(norm.shortname ?? norm.alias ?? code).trim();
+          const typeRaw = String(norm.type ?? norm.subjecttype ?? 'Theory').trim();
+          const validTypes = ['Theory', 'Lab', 'Specialization', 'Mini-Project', 'Project'];
+          const matchedType = validTypes.find((t) => t.toLowerCase() === typeRaw.toLowerCase()) || 'Theory';
+          const credits = String(norm.credits ?? '4.0').trim() || '4.0';
+          return { semester: rawSem, code, name, shortName, type: matchedType, credits };
+        })
+        .filter((r) => r.code || r.name);
+
+      if (mapped.length === 0) {
+        showToast('No valid Subject Code / Name columns found in the file.');
+        return;
+      }
+      setBulkRows(mapped);
+      showToast(`Loaded ${mapped.length} subject row(s) from ${file.name}. Review credits below and click Save All.`);
+    } catch (err) {
+      showToast('Failed to read Excel/CSV file: ' + err.message);
+    }
   };
 
   const openEditModal = (sub) => {
@@ -351,12 +464,79 @@ const OrgAcademicsSubjects = () => {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    const isEdit = Boolean(editingSubjectId);
+
+    if (!isEdit) {
+      const validRows = bulkRows.filter((r) => r.code.trim() && r.name.trim());
+      if (validRows.length === 0) {
+        showToast('Please enter at least one Subject Code and Subject Name (or upload an Excel file).');
+        return;
+      }
+      const newCreditsTotal = validRows.reduce((sum, r) => sum + (parseFloat(r.credits) || 0), 0);
+      const targetProg = programs.find((p) => p.id === formProgramId);
+      const targetReg = regulations.find((r) => r.id === formRegulationId);
+      const confirmed = await confirm({
+        title: `Confirm Save ${validRows.length} Subject${validRows.length === 1 ? '' : 's'}`,
+        message: `Save ${validRows.length} subject(s) to ${targetProg?.code || 'Program'} (${targetReg?.code || 'Regulation'})?`,
+        details: [
+          `Subjects to create: ${validRows.length}`,
+          `Total Credits Adding: +${newCreditsTotal}`,
+        ],
+        confirmText: `Yes, Save ${validRows.length} Subject${validRows.length === 1 ? '' : 's'}`,
+        variant: 'success',
+        icon: 'fa-solid fa-table-list',
+      });
+      if (!confirmed) return;
+
+      setBulkSaving(true);
+      const deptId = targetProg?.department_id || targetProg?.departmentId || null;
+      const failedRows = [];
+      let savedCount = 0;
+
+      for (const row of validRows) {
+        try {
+          await academicsService.createSubject({
+            code: row.code.trim().toUpperCase(),
+            name: row.name.trim(),
+            shortName: row.shortName.trim() || row.code.trim().toUpperCase(),
+            programId: formProgramId || null,
+            regulationId: formRegulationId || null,
+            semester: parseInt(row.semester, 10) || 1,
+            departmentId: deptId,
+            credits: parseFloat(row.credits) || 3.0,
+            type: row.type || 'Theory',
+            sessions: 45,
+            units: 5,
+            outcomes: 6,
+            internalMax: 40,
+            internalPass: 16,
+            externalMax: 60,
+            externalPass: 24,
+          });
+          savedCount += 1;
+        } catch (err) {
+          failedRows.push({ ...row, _err: err.response?.data?.message || err.message });
+        }
+      }
+
+      setBulkSaving(false);
+      await loadSubjectsData();
+
+      if (failedRows.length > 0) {
+        setBulkRows(failedRows);
+        showToast(`Saved ${savedCount} subject(s); ${failedRows.length} failed (kept in table): ${failedRows[0]._err}`);
+      } else {
+        showToast(`Successfully added ${savedCount} subject(s) to ${targetReg?.code || 'curriculum'}!`);
+        setIsAddModalOpen(false);
+      }
+      return;
+    }
+
     if (!formCode.trim() || !formName.trim()) return;
 
-    const isEdit = Boolean(editingSubjectId);
     const confirmed = await confirm({
-      title: isEdit ? 'Confirm Update Subject' : 'Confirm Create Academic Subject',
-      message: `${isEdit ? 'Save modifications for subject' : 'Add new subject'} "${formCode.trim().toUpperCase()} - ${formName.trim()}"?`,
+      title: 'Confirm Update Subject',
+      message: `Save modifications for subject "${formCode.trim().toUpperCase()} - ${formName.trim()}"?`,
       details: [
         `Code: ${formCode.trim().toUpperCase()}`,
         `Title: ${formName.trim()}`,
@@ -364,9 +544,9 @@ const OrgAcademicsSubjects = () => {
         `Type: ${formType}`,
         `Lecture Sessions: ${parseInt(formSessions) || 45} Hours`
       ],
-      confirmText: isEdit ? 'Yes, Update Subject' : 'Yes, Add Subject',
-      variant: isEdit ? 'primary' : 'success',
-      icon: isEdit ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-book-medical'
+      confirmText: 'Yes, Update Subject',
+      variant: 'primary',
+      icon: 'fa-solid fa-pen-to-square'
     });
     if (!confirmed) return;
 
@@ -393,13 +573,8 @@ const OrgAcademicsSubjects = () => {
         externalPass: parseInt(formExternalPass) || 24,
       };
 
-      if (editingSubjectId) {
-        await academicsService.updateSubject(editingSubjectId, payload);
-        showToast(`Subject ${formCode.trim().toUpperCase()} updated successfully!`);
-      } else {
-        await academicsService.createSubject(payload);
-        showToast(`Subject ${formCode.trim().toUpperCase()} added successfully!`);
-      }
+      await academicsService.updateSubject(editingSubjectId, payload);
+      showToast(`Subject ${formCode.trim().toUpperCase()} updated successfully!`);
       await loadSubjectsData();
       setIsAddModalOpen(false);
     } catch (err) {
@@ -438,14 +613,18 @@ const OrgAcademicsSubjects = () => {
   };
 
   const currentProgram = programs.find(p => p.id === selectedProgramId);
+  const currentRegulation = regulations.find(r => r.id === selectedRegulationId);
   const currentProgramSubjects = selectedProgramId
-    ? subjects.filter(s => s.program_id === selectedProgramId).filter(s => {
-        const q = searchQuery.toLowerCase();
-        const matchesQuery = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.short_name && s.short_name.toLowerCase().includes(q));
-        const matchesSem = !filterSemester || s.semester_id === filterSemester;
-        const matchesType = !filterType || s.type === filterType;
-        return matchesQuery && matchesSem && matchesType;
-      })
+    ? subjects
+        .filter(s => s.program_id === selectedProgramId)
+        .filter(s => !selectedRegulationId || s.regulation_id === selectedRegulationId)
+        .filter(s => {
+          const q = searchQuery.toLowerCase();
+          const matchesQuery = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.short_name && s.short_name.toLowerCase().includes(q));
+          const matchesSem = !filterSemester || s.semester_id === filterSemester;
+          const matchesType = !filterType || s.type === filterType;
+          return matchesQuery && matchesSem && matchesType;
+        })
     : [];
 
   const {
@@ -459,7 +638,7 @@ const OrgAcademicsSubjects = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedProgramId, searchQuery, filterSemester, filterType, setCurrentPage]);
+  }, [selectedProgramId, selectedRegulationId, searchQuery, filterSemester, filterType, setCurrentPage]);
 
   // Persona 1: Faculty search, filter & pagination
   const [facultySearchQuery, setFacultySearchQuery] = useState('');
@@ -833,8 +1012,8 @@ const OrgAcademicsSubjects = () => {
                   })}
                 </div>
               </div>
-            ) : (
-              /* If A Program IS Selected -> Show Branch Subjects Detail Table View */
+            ) : selectedRegulationId === null ? (
+              /* Level 2: Program Selected -> Show Regulation Cards for this Program */
               <div>
                 <div style={{ marginBottom: '20px' }}>
                   <button
@@ -867,14 +1046,144 @@ const OrgAcademicsSubjects = () => {
                           {currentProgram?.code}
                         </span>
                       </div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                        {currentProgram?.department_name} &bull; Select a Curriculum Regulation to manage its subjects &amp; credits
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {regulations.length === 0 ? (
+                  <div className="card" style={{ padding: '40px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '6px' }}>
+                      No Academic Regulations Configured
+                    </div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      Create regulations (e.g. R24, R26) in Academics &rarr; Regulations first.
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '18px' }}>
+                    {regulations.map((reg) => {
+                      const regSubs = subjects.filter(
+                        (s) => s.program_id === selectedProgramId && s.regulation_id === reg.id
+                      );
+                      const allocated = regSubs.reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0);
+                      const target = Number(reg.totalCredits) || 160;
+                      const left = Math.max(0, target - allocated);
+                      return (
+                        <div
+                          key={reg.id}
+                          onClick={() => selectRegulation(reg)}
+                          className="card"
+                          style={{
+                            padding: '20px',
+                            borderRadius: '14px',
+                            border: '1px solid var(--border-color)',
+                            background: 'var(--card-bg, #fff)',
+                            cursor: 'pointer',
+                            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '14px',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = 'translateY(-2px)';
+                            e.currentTarget.style.boxShadow = '0 8px 24px rgba(124, 58, 237, 0.12)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'translateY(0)';
+                            e.currentTarget.style.boxShadow = 'none';
+                          }}
+                        >
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                              <span style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '800', fontSize: '13px', padding: '4px 10px', borderRadius: '8px' }}>
+                                {reg.code}
+                              </span>
+                              <span style={{ fontSize: '11.5px', fontWeight: '700', color: left > 0 ? '#4F46E5' : '#059669' }}>
+                                {allocated} / {target} Credits
+                              </span>
+                            </div>
+                            <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                              {reg.name}
+                            </h3>
+                            <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                              {regSubs.length} Subject{regSubs.length === 1 ? '' : 's'} configured &bull; Pass: {reg.passPercentage ?? 40}%
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{
+                              width: '100%',
+                              padding: '8px 12px',
+                              borderRadius: '8px',
+                              fontSize: '12.5px',
+                              fontWeight: '700',
+                              color: '#7C3AED',
+                              borderColor: 'rgba(124, 58, 237, 0.35)',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Manage {reg.code} Curriculum &rarr;
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Level 3: Program + Regulation Selected -> Show Regulation-Scoped Subjects Table View */
+              <div>
+                <div style={{ marginBottom: '20px' }}>
+                  <button
+                    type="button"
+                    onClick={() => backToRegulations()}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                      color: '#7C3AED',
+                      cursor: 'pointer',
+                      padding: 0,
+                      marginBottom: '12px'
+                    }}
+                  >
+                    <i className="fa-solid fa-arrow-left"></i> Back to {currentProgram?.code} Regulations
+                  </button>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          {currentProgram?.name}
+                        </h2>
+                        <span style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                          {currentProgram?.code}
+                        </span>
+                        <span style={{ background: 'rgba(13, 148, 136, 0.12)', color: '#0F766E', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                          {currentRegulation?.code} — {currentRegulation?.name}
+                        </span>
+                      </div>
                       <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span>{currentProgram?.department_name}</span>
                         <span>&bull;</span>
                         <span>{currentProgramSubjects.length} Course Subjects</span>
                         <span>&bull;</span>
                         {(() => {
-                          const allocated = currentProgramSubjects.reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0);
-                          const target = Number(currentProgram?.total_credits || currentProgram?.totalCredits) || ((currentProgram?.durationYears || 4) * 40) || 160;
+                          const regSubjects = subjects.filter(
+                            (s) => s.program_id === selectedProgramId && s.regulation_id === selectedRegulationId
+                          );
+                          const allocated = regSubjects.reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0);
+                          const target = Number(currentRegulation?.totalCredits) || Number(currentProgram?.total_credits || currentProgram?.totalCredits) || ((currentProgram?.durationYears || 4) * 40) || 160;
                           const left = Math.max(0, target - allocated);
                           return (
                             <span style={{ fontWeight: '700', color: left > 0 ? '#4F46E5' : '#059669', background: left > 0 ? 'rgba(79, 70, 229, 0.08)' : 'rgba(5, 150, 105, 0.08)', padding: '2px 8px', borderRadius: '6px' }}>
@@ -889,7 +1198,7 @@ const OrgAcademicsSubjects = () => {
                       <button
                         type="button"
                         className="btn btn-primary"
-                        onClick={() => openAddModal(selectedProgramId)}
+                        onClick={() => openAddModal(selectedProgramId, selectedRegulationId)}
                         style={{
                           background: '#7C3AED',
                           border: 'none',
@@ -1818,7 +2127,7 @@ const OrgAcademicsSubjects = () => {
         <div
           className="drawer-content"
           style={{
-            maxWidth: '600px',
+            maxWidth: editingSubjectId ? '600px' : '940px',
             width: '100%',
             height: '100vh',
             background: '#ffffff',
@@ -1834,7 +2143,7 @@ const OrgAcademicsSubjects = () => {
               <div>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#fff' }}>
                   <i className="fa-solid fa-book-bookmark me-2"></i>
-                  {editingSubjectId ? 'Edit Subject Details' : 'Add New Subject'}
+                  {editingSubjectId ? 'Edit Subject Details' : 'Batch Add Subjects (Grid / Excel Import)'}
                 </h3>
                 <div style={{ fontSize: '12px', color: '#e9d5ff', marginTop: '2px' }}>
                   Configure course code, credits, semester, and examination syllabus
@@ -1881,22 +2190,31 @@ const OrgAcademicsSubjects = () => {
                   )}
                 </div>
 
-                <div className="form-group">
-                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                    Semester <span className="text-danger" style={{ color: '#dc2626' }}>*</span>
-                  </label>
-                  <select
-                    className="form-control"
-                    required
-                    value={formSemesterId}
-                    onChange={(e) => setFormSemesterId(e.target.value)}
-                    style={{ fontSize: '13.5px', fontWeight: '600' }}
-                  >
-                    {Array.from({ length: Math.max(12, programs.find(p => p.id === formProgramId)?.total_semesters || 8) }, (_, i) => i + 1).map((num) => (
-                      <option key={num} value={String(num)}>Semester {num}</option>
-                    ))}
-                  </select>
-                </div>
+                {editingSubjectId && (() => {
+                  const activeFormProg = programs.find((p) => p.id === formProgramId) || currentProgram;
+                  const isAnnualFormProg = activeFormProg?.termType === 'ANNUAL';
+                  const termCount = Math.max(1, activeFormProg?.total_semesters || 8);
+                  return (
+                    <div className="form-group">
+                      <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
+                        {isAnnualFormProg ? 'Academic Year / Term' : 'Semester'} <span className="text-danger" style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <select
+                        className="form-control"
+                        required
+                        value={formSemesterId}
+                        onChange={(e) => setFormSemesterId(e.target.value)}
+                        style={{ fontSize: '13.5px', fontWeight: '600' }}
+                      >
+                        {Array.from({ length: termCount }, (_, i) => i + 1).map((num) => (
+                          <option key={num} value={String(num)}>
+                            {isAnnualFormProg ? `Year ${num}` : `Semester ${num}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
@@ -1906,9 +2224,15 @@ const OrgAcademicsSubjects = () => {
                 <select
                   className="form-control"
                   required
+                  disabled={selectedRegulationId !== null && !editingSubjectId}
                   value={formRegulationId}
                   onChange={(e) => setFormRegulationId(e.target.value)}
-                  style={{ fontSize: '13.5px', fontWeight: '600' }}
+                  style={{
+                    fontSize: '13.5px',
+                    fontWeight: '600',
+                    background: selectedRegulationId !== null && !editingSubjectId ? '#f8fafc' : '#fff',
+                    cursor: selectedRegulationId !== null && !editingSubjectId ? 'not-allowed' : 'pointer',
+                  }}
                 >
                   {regulations.length === 0 ? (
                     <option value="">No regulations configured</option>
@@ -1920,6 +2244,170 @@ const OrgAcademicsSubjects = () => {
                 </select>
               </div>
 
+              {!editingSubjectId ? (
+                /* Excel-style Batch Subject Grid + Excel Sample Download / Upload */
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px', padding: '12px 14px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={handleDownloadSampleExcel}
+                        className="btn btn-outline"
+                        style={{ padding: '6px 12px', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <i className="fa-solid fa-file-excel" style={{ color: '#16A34A' }}></i> Download Sample Excel
+                      </button>
+                      <label
+                        style={{ padding: '6px 12px', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#EEF2FF', color: '#4F46E5', border: '1px solid #C7D2FE', margin: 0 }}
+                      >
+                        <i className="fa-solid fa-file-arrow-up"></i> Upload Excel / CSV
+                        <input type="file" accept=".xlsx,.xls,.csv" onChange={handleExcelUpload} style={{ display: 'none' }} />
+                      </label>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button type="button" onClick={() => addBulkRows(1)} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}>
+                        + Add Row
+                      </button>
+                      <button type="button" onClick={() => addBulkRows(5)} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '12px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}>
+                        + 5 Rows
+                      </button>
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const activeFormProg = programs.find((p) => p.id === formProgramId) || currentProgram;
+                    const activeFormReg = regulations.find((r) => r.id === formRegulationId) || currentRegulation;
+                    const isAnnualFormProg = activeFormProg?.termType === 'ANNUAL';
+                    const termCount = Math.max(1, activeFormProg?.total_semesters || 8);
+                    const existingAllocated = subjects
+                      .filter((s) => s.program_id === formProgramId && s.regulation_id === formRegulationId)
+                      .reduce((acc, s) => acc + (parseFloat(s.credits) || 0), 0);
+                    const validRows = bulkRows.filter((r) => r.code.trim() && r.name.trim());
+                    const newCredits = validRows.reduce((acc, r) => acc + (parseFloat(r.credits) || 0), 0);
+                    const targetCredits = Number(activeFormReg?.totalCredits) || ((activeFormProg?.durationYears || 4) * 40) || 160;
+                    const totalAfter = existingAllocated + newCredits;
+                    const leftAfter = Math.max(0, targetCredits - totalAfter);
+
+                    return (
+                      <>
+                        <div style={{ overflowX: 'auto', border: '1px solid var(--border-color)', borderRadius: '10px' }}>
+                          <table style={{ width: '100%', minWidth: '720px', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                            <thead>
+                              <tr style={{ background: '#F1F5F9', borderBottom: '1px solid var(--border-color)' }}>
+                                <th style={{ padding: '8px', width: '32px', textAlign: 'center' }}>#</th>
+                                <th style={{ padding: '8px', width: '125px', textAlign: 'left' }}>{isAnnualFormProg ? 'Year' : 'Semester'}</th>
+                                <th style={{ padding: '8px', width: '115px', textAlign: 'left' }}>Code *</th>
+                                <th style={{ padding: '8px', textAlign: 'left' }}>Subject Name *</th>
+                                <th style={{ padding: '8px', width: '95px', textAlign: 'left' }}>Alias</th>
+                                <th style={{ padding: '8px', width: '115px', textAlign: 'left' }}>Type</th>
+                                <th style={{ padding: '8px', width: '80px', textAlign: 'left' }}>Credits</th>
+                                <th style={{ padding: '8px', width: '36px' }}></th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {bulkRows.map((row, idx) => (
+                                <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9', background: row._err ? '#FEF2F2' : '#fff' }}>
+                                  <td style={{ padding: '6px', textAlign: 'center', color: '#64748B', fontWeight: '700' }}>{idx + 1}</td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <select
+                                      className="form-control"
+                                      value={row.semester}
+                                      onChange={(e) => updateBulkRow(idx, 'semester', e.target.value)}
+                                      style={{ padding: '5px 6px', fontSize: '12px', height: '32px' }}
+                                    >
+                                      {Array.from({ length: termCount }, (_, i) => i + 1).map((num) => (
+                                        <option key={num} value={String(num)}>
+                                          {isAnnualFormProg ? `Year ${num}` : `Sem ${num}`}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <input
+                                      type="text"
+                                      placeholder="CS101"
+                                      className="form-control"
+                                      value={row.code}
+                                      onChange={(e) => updateBulkRow(idx, 'code', e.target.value)}
+                                      style={{ padding: '5px 8px', fontSize: '12px', height: '32px', fontWeight: '700' }}
+                                    />
+                                  </td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <input
+                                      type="text"
+                                      placeholder="Subject Title"
+                                      className="form-control"
+                                      value={row.name}
+                                      onChange={(e) => updateBulkRow(idx, 'name', e.target.value)}
+                                      style={{ padding: '5px 8px', fontSize: '12px', height: '32px' }}
+                                    />
+                                  </td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <input
+                                      type="text"
+                                      placeholder="Alias"
+                                      className="form-control"
+                                      value={row.shortName}
+                                      onChange={(e) => updateBulkRow(idx, 'shortName', e.target.value)}
+                                      style={{ padding: '5px 8px', fontSize: '12px', height: '32px' }}
+                                    />
+                                  </td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <select
+                                      className="form-control"
+                                      value={row.type}
+                                      onChange={(e) => updateBulkRow(idx, 'type', e.target.value)}
+                                      style={{ padding: '5px 6px', fontSize: '12px', height: '32px' }}
+                                    >
+                                      <option value="Theory">Theory</option>
+                                      <option value="Lab">Lab</option>
+                                      <option value="Specialization">Specialization</option>
+                                      <option value="Mini-Project">Mini-Project</option>
+                                      <option value="Project">Project</option>
+                                    </select>
+                                  </td>
+                                  <td style={{ padding: '4px 6px' }}>
+                                    <input
+                                      type="number"
+                                      step="0.5"
+                                      min="0"
+                                      max="20"
+                                      className="form-control"
+                                      value={row.credits}
+                                      onChange={(e) => updateBulkRow(idx, 'credits', e.target.value)}
+                                      style={{ padding: '5px 6px', fontSize: '12px', height: '32px', fontWeight: '700' }}
+                                    />
+                                  </td>
+                                  <td style={{ padding: '4px', textAlign: 'center' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeBulkRow(idx)}
+                                      title="Remove row"
+                                      style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', fontSize: '14px', fontWeight: '700' }}
+                                    >
+                                      &times;
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div style={{ marginTop: '14px', padding: '12px 16px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.06)', border: '1px solid rgba(124, 58, 237, 0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '12.5px', fontWeight: '700' }}>
+                          <span style={{ color: '#475569' }}>
+                            Rows Ready: <strong style={{ color: '#0F172A' }}>{validRows.length}</strong> &bull; New Credits: <strong style={{ color: '#7C3AED' }}>+{newCredits}</strong>
+                          </span>
+                          <span style={{ color: leftAfter > 0 ? '#4F46E5' : '#059669' }}>
+                            {activeFormReg?.code || 'Regulation'} Total After Save: {totalAfter} / {targetCredits} Credits ({leftAfter} Left)
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <>
               {/* Subject Code & Name */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '16px', marginBottom: '16px' }}>
                 <div className="form-group">
@@ -2057,6 +2545,8 @@ const OrgAcademicsSubjects = () => {
                   </div>
                 </div>
               </div>
+                </>
+              )}
             </div>
 
             <div className="drawer-footer" style={{ padding: '16px 24px', display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
@@ -2070,6 +2560,7 @@ const OrgAcademicsSubjects = () => {
               </button>
               <button
                 type="submit"
+                disabled={bulkSaving}
                 className="btn btn-primary"
                 style={{
                   background: '#7C3AED',
@@ -2078,11 +2569,11 @@ const OrgAcademicsSubjects = () => {
                   borderRadius: '8px',
                   fontWeight: '700',
                   color: '#fff',
-                  cursor: 'pointer',
+                  cursor: bulkSaving ? 'wait' : 'pointer',
                   boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)'
                 }}
               >
-                {editingSubjectId ? 'Update Subject' : 'Save Subject'}
+                {editingSubjectId ? 'Update Subject' : (bulkSaving ? 'Saving...' : 'Save All Subjects')}
               </button>
             </div>
           </form>

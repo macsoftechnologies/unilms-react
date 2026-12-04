@@ -36,16 +36,26 @@ const OrgStudentsProfile = () => {
             phone: data.phone || '—',
             parent_name: data.parentName || data.parent_name || '—',
             parent_phone: data.parentPhone || data.parent_phone || '—',
-            mother_name: '—',
+            mother_name: data.motherName || data.mother_name || '—',
             blood_group: data.bloodGroup || '—',
-            aadhar_number: '—',
+            aadhar_number: data.aadharNumber || data.aadhar_number || '—',
+            emergency_contact: data.emergencyContact || data.emergency_contact || '—',
             dob: data.dob ? data.dob.split('T')[0] : '—',
             gender: data.gender || '—',
             address: data.address || '—',
-            city: '—',
-            state: '—',
-            pincode: '—',
-            status: data.status || 'Active'
+            city: data.city || '—',
+            state: data.state || '—',
+            pincode: data.pincode || '—',
+            status: data.status || 'Active',
+            attendance_pct: data.attendancePct ?? null,
+            attendance_summary: data.attendanceSummary || 'No Attendance Records',
+            fee_balance: data.feeBalance ?? 0,
+            invoices: Array.isArray(data.invoices) ? data.invoices : [],
+            courses: Array.isArray(data.courses) ? data.courses : [],
+            examMarks: Array.isArray(data.examMarks) ? data.examMarks : [],
+            transportSubscriptions: Array.isArray(data.transportSubscriptions) ? data.transportSubscriptions : [],
+            hostelAllocations: Array.isArray(data.hostelAllocations) ? data.hostelAllocations : [],
+            parentAccounts: Array.isArray(data.parentAccounts) ? data.parentAccounts : []
           });
         } else {
           setStudent(null);
@@ -176,6 +186,7 @@ const OrgStudentsProfile = () => {
           { key: 'overview', label: 'Biographical & Contacts', icon: 'fa-user' },
           { key: 'academics', label: 'Academic Courses & Grades', icon: 'fa-book' },
           { key: 'fees', label: 'Fee Transactions', icon: 'fa-receipt' },
+          { key: 'facilities', label: 'Transport & Hostel', icon: 'fa-bus' },
           { key: 'guardian', label: 'Parent / Guardian Portal', icon: 'fa-people-roof' }
         ].map(tab => (
           <button
@@ -335,20 +346,36 @@ const OrgStudentsProfile = () => {
             </thead>
             <tbody>
               {Array.isArray(student.invoices) && student.invoices.length > 0 ? (
-                student.invoices.map((inv, idx) => (
+                student.invoices.map((inv, idx) => {
+                  const statusUpper = String(inv.status || 'PENDING').toUpperCase();
+                  const isPaid = statusUpper === 'PAID';
+                  const isPartial = statusUpper === 'PARTIAL';
+                  const payDateStr = (inv.payment_date || inv.paymentDate)
+                    ? new Date(inv.payment_date || inv.paymentDate).toLocaleDateString('en-GB')
+                    : '—';
+                  return (
                   <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', fontWeight: '700' }}>{inv.invoice_number || inv.invoiceNumber}</td>
-                    <td style={{ padding: '14px 16px' }}>{inv.description || 'Tuition & Academic Fees'}</td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700' }}>₹{Number(inv.amount || 0).toLocaleString('en-IN')}</td>
-                    <td style={{ padding: '14px 16px' }}>{inv.payment_date || inv.paymentDate || '—'}</td>
+                    <td style={{ padding: '14px 16px' }}>
+                      <div>{inv.description || 'Tuition & Academic Fees'}</div>
+                      {inv.transactionRef && <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>Ref: {inv.transactionRef}</div>}
+                    </td>
+                    <td style={{ padding: '14px 16px', fontWeight: '700' }}>
+                      ₹{Number(inv.amount || 0).toLocaleString('en-IN')}
+                      {Number(inv.paidAmount || 0) > 0 && Number(inv.balance || 0) > 0 && (
+                        <div style={{ fontSize: '11.5px', color: '#059669' }}>Paid: ₹{Number(inv.paidAmount).toLocaleString('en-IN')}</div>
+                      )}
+                    </td>
+                    <td style={{ padding: '14px 16px' }}>{payDateStr}</td>
                     <td style={{ padding: '14px 16px' }}>{inv.payment_mode || inv.paymentMode || '—'}</td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span className="badge" style={{ background: inv.status === 'Paid' ? '#dcfce7' : '#fee2e2', color: inv.status === 'Paid' ? '#15803d' : '#dc2626', fontWeight: '800' }}>
-                        {inv.status || 'Pending'}
+                      <span className="badge" style={{ background: isPaid ? '#dcfce7' : isPartial ? '#fef3c7' : '#fee2e2', color: isPaid ? '#15803d' : isPartial ? '#b45309' : '#dc2626', fontWeight: '800' }}>
+                        {inv.status || 'PENDING'}
                       </span>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
@@ -362,13 +389,75 @@ const OrgStudentsProfile = () => {
         </div>
       )}
 
-      {/* Tab 4: Guardian */}
+      {/* Tab 4: Transport & Hostel */}
+      {activeTab === 'facilities' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px' }}>
+          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+              <i className="fa-solid fa-bus me-2"></i> Transport Pass &amp; Route
+            </h4>
+            {Array.isArray(student.transportSubscriptions) && student.transportSubscriptions.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+                {student.transportSubscriptions.map((sub, idx) => (
+                  <div key={sub.id || idx} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontWeight: '700' }}>{sub.route?.routeName || 'Transport Route'}</span>
+                      <span className="badge" style={{ background: String(sub.status).toLowerCase() === 'active' ? '#dcfce7' : '#fef3c7', color: String(sub.status).toLowerCase() === 'active' ? '#15803d' : '#b45309', fontWeight: '700' }}>
+                        {sub.status || 'Active'}
+                      </span>
+                    </div>
+                    <div style={{ color: 'var(--text-muted)' }}>Boarding Stop: <strong style={{ color: 'var(--text-primary)' }}>{sub.stop?.stopName || '—'}</strong></div>
+                    <div style={{ color: 'var(--text-muted)', marginTop: '4px' }}>Pass Fee: <strong style={{ color: 'var(--text-primary)' }}>₹{Number(sub.feeAmount || sub.stop?.stopFee || 0).toLocaleString('en-IN')}</strong></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ color: 'var(--text-muted)', fontSize: '13.5px', padding: '16px 0' }}>No transport pass assigned to this student.</div>
+            )}
+          </div>
+
+          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+              <i className="fa-solid fa-bed me-2"></i> Hostel Accommodation
+            </h4>
+            {Array.isArray(student.hostelAllocations) && student.hostelAllocations.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+                {student.hostelAllocations.map((alloc, idx) => (
+                  <div key={alloc.id || idx} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontWeight: '700' }}>{alloc.room?.hostel?.name || 'Campus Hostel'}</span>
+                      <span className="badge" style={{ background: String(alloc.status).toLowerCase() === 'active' ? '#dcfce7' : '#f1f5f9', color: String(alloc.status).toLowerCase() === 'active' ? '#15803d' : '#64748b', fontWeight: '700' }}>
+                        {alloc.status || 'Active'}
+                      </span>
+                    </div>
+                    <div style={{ color: 'var(--text-muted)' }}>Room No: <strong style={{ color: 'var(--text-primary)' }}>{alloc.room?.roomNumber || '—'}</strong></div>
+                    <div style={{ color: 'var(--text-muted)', marginTop: '4px' }}>Monthly Fee: <strong style={{ color: 'var(--text-primary)' }}>₹{Number(alloc.room?.monthlyFee || 0).toLocaleString('en-IN')}</strong></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ color: 'var(--text-muted)', fontSize: '13.5px', padding: '16px 0' }}>No hostel room allocated to this student.</div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 5: Guardian */}
       {activeTab === 'guardian' && (
         <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-          <h4 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
-            Parent Portal Credentials & Access Status
-          </h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '500px', fontSize: '14px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+            <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#7c3aed' }}>
+              Parent Portal Credentials & Access Status
+            </h4>
+            <Link
+              to="/unilms/org/students/parents"
+              className="btn btn-primary"
+              style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none', background: '#7c3aed', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <i className="fa-solid fa-user-plus"></i> Manage / Create Parent Login
+            </Link>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '540px', fontSize: '14px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Registered Guardian:</span>
               <span style={{ fontWeight: '700' }}>{student.parent_name || '—'}</span>
@@ -378,17 +467,21 @@ const OrgStudentsProfile = () => {
               <span style={{ fontWeight: '600' }}>{student.parent_phone || '—'}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Portal Status:</span>
-              <span className="badge" style={{ background: student.parent_phone ? '#dcfce7' : '#f1f5f9', color: student.parent_phone ? '#15803d' : '#64748b', fontWeight: '700' }}>
-                {student.parent_phone ? 'Active & Synced' : 'Awaiting Guardian Setup'}
+              <span style={{ color: 'var(--text-muted)' }}>Parent Portal Login:</span>
+              <span className="badge" style={{ background: student.parentAccounts?.length > 0 ? '#dcfce7' : '#fef3c7', color: student.parentAccounts?.length > 0 ? '#15803d' : '#b45309', fontWeight: '700' }}>
+                {student.parentAccounts?.length > 0 ? `${student.parentAccounts.length} Account(s) Linked` : 'Not Created Yet'}
               </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>SMS Alerts:</span>
-              <span style={{ fontWeight: '600', color: student.parent_phone ? '#059669' : '#64748b' }}>
-                {student.parent_phone ? 'Enabled (Daily Attendance & Marks)' : 'Disabled (No Phone Registered)'}
-              </span>
-            </div>
+            {Array.isArray(student.parentAccounts) && student.parentAccounts.length > 0 && (
+              <div style={{ marginTop: '8px', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
+                {student.parentAccounts.map((pa) => (
+                  <div key={pa.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0' }}>
+                    <span><strong>{pa.fatherName}</strong> ({pa.relationship})</span>
+                    <span style={{ color: '#4f46e5', fontWeight: '600' }}>{pa.email} • {pa.phone}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

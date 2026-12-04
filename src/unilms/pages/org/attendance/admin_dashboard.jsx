@@ -184,7 +184,7 @@ const OrgAttendanceAdminDashboard = () => {
           <button type="button" className="btn btn-primary" onClick={() => setIsOdOpen(true)} style={{ background: '#0284C7', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: 8, fontWeight: 700 }}>
             <i className="fa-solid fa-medal me-1"></i> Mark On-Duty
           </button>
-          <Link to="/org/attendance/report" className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
+          <Link to="/unilms/org/attendance/report" className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
             Detailed Report
           </Link>
         </div>

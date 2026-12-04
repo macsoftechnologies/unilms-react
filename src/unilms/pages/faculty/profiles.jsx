@@ -53,14 +53,6 @@ const OrgFacultyProfiles = () => {
     loadProfiles();
   }, [loadProfiles]);
 
-  // 30s Background Sync Polling
-  useEffect(() => {
-    const timer = setInterval(() => {
-      loadProfiles(true);
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [loadProfiles]);
-
   const handleOpenAdd = () => {
     setEditingProfile(null);
     setFormData({

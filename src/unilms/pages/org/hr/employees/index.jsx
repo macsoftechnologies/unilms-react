@@ -149,6 +149,7 @@ const OrgHrEmployeesIndex = () => {
   const [formError, setFormError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
+  const [editingStaffId, setEditingStaffId] = useState(null);
 
   const [formData, setFormData] = useState({
     first_name: '',
@@ -161,20 +162,21 @@ const OrgHrEmployeesIndex = () => {
     staff_type: 'Teaching',
     employment_type: 'Full-Time Permanent',
     joining_date: new Date().toISOString().split('T')[0],
-    base_salary: 50000
+    base_salary: 50000,
+    is_hod: false,
   });
 
   const existingStaffCode = useMemo(() => {
     const code = formData.employee_code.trim().toUpperCase();
     if (!code) return null;
-    return employees.find(e => (e.employee_code || '').toUpperCase() === code);
-  }, [formData.employee_code, employees]);
+    return employees.find(e => e.id !== editingStaffId && (e.employee_code || '').toUpperCase() === code);
+  }, [formData.employee_code, employees, editingStaffId]);
 
   const existingStaffEmail = useMemo(() => {
     const email = formData.email.trim().toLowerCase();
     if (!email) return null;
-    return employees.find(e => (e.email || '').toLowerCase() === email);
-  }, [formData.email, employees]);
+    return employees.find(e => e.id !== editingStaffId && (e.email || '').toLowerCase() === email);
+  }, [formData.email, employees, editingStaffId]);
 
   // Bulk Excel Import State
   const fileInputRef = useRef(null);
@@ -379,18 +381,27 @@ const OrgHrEmployeesIndex = () => {
       const depts = Array.isArray(deptsData) ? deptsData : [];
       setDepartments(depts);
 
-      const list = (Array.isArray(staffData) ? staffData : []).map(s => ({
-        id: s.id,
-        employee_code: s.employeeCode || '—',
-        full_name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
-        email: s.email || '—',
-        department_name: s.department?.name || 'Central Administration',
-        designation_name: s.designation || 'Staff',
-        employment_type: s.staffType === 'FACULTY' || s.staffType === 'Teaching' ? 'Academic Faculty' : 'Administrative Staff',
-        joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : '2023-01-01',
-        base_salary: Number(s.basicSalary) || 0,
-        status: s.status === 'active' ? 'Active' : 'Inactive'
-      }));
+      const list = (Array.isArray(staffData) ? staffData : []).map(s => {
+        const isHod = depts.some((d) => d.headStaffId && d.headStaffId === s.id);
+        return {
+          id: s.id,
+          employee_code: s.employeeCode || '—',
+          first_name: s.firstName || '',
+          last_name: s.lastName || '',
+          full_name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
+          email: s.email || '—',
+          phone: s.phone || '',
+          department_id: s.departmentId || s.department?.id || '',
+          department_name: s.department?.name || 'Central Administration',
+          designation_name: s.designation || 'Staff',
+          raw_staff_type: s.staffType === 'Administrative' || s.staffType === 'Non-Teaching' ? 'Non-Teaching' : 'Teaching',
+          employment_type: s.staffType === 'FACULTY' || s.staffType === 'Teaching' ? 'Academic Faculty' : 'Administrative Staff',
+          joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : '2023-01-01',
+          base_salary: Number(s.basicSalary) || 0,
+          status: s.status === 'active' ? 'Active' : 'Inactive',
+          is_hod: isHod,
+        };
+      });
       setEmployees(list);
     } catch (err) {
       console.error('Fetch employees error:', err);
@@ -436,31 +447,56 @@ const OrgHrEmployeesIndex = () => {
     }
     setFormError(null);
 
+    const isEdit = Boolean(editingStaffId);
     const ok = await confirm({
-      title: 'Confirm Onboard Employee',
-      message: `Are you sure you want to onboard ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code}) as ${formData.designation_name}? Profile will be created in PostgreSQL database.`,
-      confirmText: 'Onboard Employee',
+      title: isEdit ? 'Confirm Update Employee' : 'Confirm Onboard Employee',
+      message: isEdit
+        ? `Save changes for ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code})?`
+        : `Are you sure you want to onboard ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code}) as ${formData.designation_name}? Profile will be created in PostgreSQL database.`,
+      confirmText: isEdit ? 'Update Employee' : 'Onboard Employee',
       cancelText: 'Cancel',
       type: 'primary',
     });
     if (!ok) return;
 
     try {
-      await staffService.createStaff({
+      const payload = {
         employeeCode: formData.employee_code.trim().toUpperCase(),
         firstName: formData.first_name.trim(),
         lastName: formData.last_name.trim() || 'Staff',
-        email: formData.email.trim() || `${formData.employee_code.toLowerCase()}@apex.edu`,
+        email: formData.email.trim(),
         phone: formData.phone.trim(),
         departmentId: formData.department_id || undefined,
         designation: formData.designation_name,
         basicSalary: parseFloat(formData.base_salary) || 50000,
         staffType: formData.staff_type === 'Teaching' ? 'Teaching' : 'Administrative',
-        createAuthAccount: false
-      });
+      };
+
+      let savedStaff;
+      if (isEdit) {
+        savedStaff = await staffService.updateStaff(editingStaffId, payload);
+      } else {
+        savedStaff = await staffService.createStaff({ ...payload, createAuthAccount: false });
+      }
+
+      const savedId = savedStaff?.id || editingStaffId;
+      if (formData.department_id && savedId) {
+        const targetDept = departments.find((d) => d.id === formData.department_id);
+        if (formData.is_hod) {
+          await academicsService.updateDepartment(formData.department_id, { headStaffId: savedId }).catch(() => {});
+        } else if (isEdit && targetDept?.headStaffId === savedId) {
+          await academicsService.updateDepartment(formData.department_id, { headStaffId: null }).catch(() => {});
+        }
+      }
 
       setFormError(null);
-      showToast(`Staff profile for "${formData.first_name}" onboarded. IT can now provision portal credentials in System Settings → Users.`, 'success');
+      setEditingStaffId(null);
+      showToast(
+        isEdit
+          ? `Updated profile for "${formData.first_name}".`
+          : `Staff profile for "${formData.first_name}" onboarded. IT can now provision portal credentials in System Settings → Users.`,
+        'success',
+      );
       fetchData();
       setFormData({
         first_name: '',
@@ -473,14 +509,53 @@ const OrgHrEmployeesIndex = () => {
         staff_type: 'Teaching',
         employment_type: 'Full-Time Permanent',
         joining_date: new Date().toISOString().split('T')[0],
-        base_salary: 50000
+        base_salary: 50000,
+        is_hod: false,
       });
     } catch (err) {
-      console.error('Onboard staff error:', err);
-      const msg = err.response?.data?.message || 'Failed to onboard staff member.';
+      console.error('Onboard/update staff error:', err);
+      const msg = err.response?.data?.message || (isEdit ? 'Failed to update staff member.' : 'Failed to onboard staff member.');
       setFormError(msg);
       showToast(msg, 'error');
     }
+  };
+
+  const handleStartEdit = (emp) => {
+    setFormError(null);
+    setEditingStaffId(emp.id);
+    setFormData({
+      first_name: emp.first_name || '',
+      last_name: emp.last_name || '',
+      email: emp.email === '—' ? '' : (emp.email || ''),
+      phone: emp.phone || '',
+      employee_code: emp.employee_code === '—' ? '' : (emp.employee_code || ''),
+      department_id: emp.department_id || '',
+      designation_name: emp.designation_name || 'Assistant Professor',
+      staff_type: emp.raw_staff_type || 'Teaching',
+      employment_type: 'Full-Time Permanent',
+      joining_date: emp.joining_date || new Date().toISOString().split('T')[0],
+      base_salary: emp.base_salary || 50000,
+      is_hod: Boolean(emp.is_hod),
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingStaffId(null);
+    setFormError(null);
+    setFormData({
+      first_name: '',
+      last_name: '',
+      email: '',
+      phone: '',
+      employee_code: '',
+      department_id: departments[0]?.id || '',
+      designation_name: 'Assistant Professor',
+      staff_type: 'Teaching',
+      employment_type: 'Full-Time Permanent',
+      joining_date: new Date().toISOString().split('T')[0],
+      base_salary: 50000,
+      is_hod: false,
+    });
   };
 
   const handleRemove = async (id, name) => {
@@ -769,6 +844,17 @@ const OrgHrEmployeesIndex = () => {
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
                 </select>
+                {formData.department_id && (
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '12px', fontWeight: '600', color: '#4F46E5', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.is_hod)}
+                      onChange={(e) => setFormData(p => ({ ...p, is_hod: e.target.checked }))}
+                      style={{ width: '15px', height: '15px', accentColor: '#4F46E5', cursor: 'pointer' }}
+                    />
+                    Assign as Head of Department (HOD)
+                  </label>
+                )}
               </div>
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
@@ -829,28 +915,42 @@ const OrgHrEmployeesIndex = () => {
                 </div>
               )}
 
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={Boolean(existingStaffCode || existingStaffEmail)}
-                style={{
-                  width: '100%',
-                  padding: '11px',
-                  fontWeight: '700',
-                  borderRadius: '8px',
-                  background: (existingStaffCode || existingStaffEmail) ? '#9CA3AF' : '#059669',
-                  border: 'none',
-                  color: '#fff',
-                  cursor: (existingStaffCode || existingStaffEmail) ? 'not-allowed' : 'pointer',
-                  boxShadow: (existingStaffCode || existingStaffEmail) ? 'none' : '0 4px 12px rgba(5, 150, 105, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px'
-                }}
-              >
-                <i className="fa-solid fa-user-plus"></i> Save Staff Profile
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {editingStaffId && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    className="btn btn-outline"
+                    style={{ padding: '11px 14px', fontWeight: '700', borderRadius: '8px', cursor: 'pointer' }}
+                  >
+                    Cancel
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={Boolean(existingStaffCode || existingStaffEmail)}
+                  style={{
+                    flex: 1,
+                    width: '100%',
+                    padding: '11px',
+                    fontWeight: '700',
+                    borderRadius: '8px',
+                    background: (existingStaffCode || existingStaffEmail) ? '#9CA3AF' : (editingStaffId ? '#4F46E5' : '#059669'),
+                    border: 'none',
+                    color: '#fff',
+                    cursor: (existingStaffCode || existingStaffEmail) ? 'not-allowed' : 'pointer',
+                    boxShadow: (existingStaffCode || existingStaffEmail) ? 'none' : '0 4px 12px rgba(5, 150, 105, 0.25)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <i className={`fa-solid ${editingStaffId ? 'fa-floppy-disk' : 'fa-user-plus'}`}></i>
+                  {editingStaffId ? 'Update Staff Profile' : 'Save Staff Profile'}
+                </button>
+              </div>
             </form>
           </div>
 
@@ -917,22 +1017,40 @@ const OrgHrEmployeesIndex = () => {
                           <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{e.email}</div>
                         </td>
                         <td style={{ padding: '14px 16px' }}>
-                          <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{e.designation_name}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{e.designation_name}</span>
+                            {e.is_hod && (
+                              <span style={{ fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '999px', background: '#EDE9FE', color: '#6D28D9' }}>
+                                HOD
+                              </span>
+                            )}
+                          </div>
                           <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{e.department_name}</span>
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
                           ₹{e.base_salary.toLocaleString('en-IN')}
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(e.id, e.full_name)}
-                            className="btn btn-outline"
-                            style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #EF4444', color: '#EF4444', cursor: 'pointer' }}
-                            title="Remove Staff"
-                          >
-                            <i className="fa-solid fa-trash"></i>
-                          </button>
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            <button
+                              type="button"
+                              onClick={() => handleStartEdit(e)}
+                              className="btn btn-outline"
+                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #4F46E5', color: '#4F46E5', cursor: 'pointer' }}
+                              title="Edit Staff"
+                            >
+                              <i className="fa-solid fa-pen"></i>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(e.id, e.full_name)}
+                              className="btn btn-outline"
+                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #EF4444', color: '#EF4444', cursor: 'pointer' }}
+                              title="Remove Staff"
+                            >
+                              <i className="fa-solid fa-trash"></i>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))

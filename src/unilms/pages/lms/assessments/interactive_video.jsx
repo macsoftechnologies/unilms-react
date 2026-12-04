@@ -70,7 +70,9 @@ const LmsAssessmentsInteractiveVideo = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitBanner, setSubmitBanner] = useState(null);
   const [playerError, setPlayerError] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const playerContainerRef = useRef(null);
   const ytHostRef = useRef(null);
   const vimeoIframeRef = useRef(null);
   const playerInstanceRef = useRef(null);
@@ -234,7 +236,7 @@ const LmsAssessmentsInteractiveVideo = () => {
           if (disposed || !ytHostRef.current) return;
           player = new window.YT.Player(ytHostRef.current, {
             videoId: ytId,
-            playerVars: { rel: 0, modestbranding: 1, start: Math.floor(maxReachedSecRef.current || 0) },
+            playerVars: { rel: 0, modestbranding: 1, fs: 0, start: Math.floor(maxReachedSecRef.current || 0) },
             events: {
               onStateChange: (e) => {
                 if (e.data !== 1) lastSampleTimeRef.current = null;
@@ -302,6 +304,28 @@ const LmsAssessmentsInteractiveVideo = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessment?.videoUrl, provider, ytId, vmId, checkpoints.length]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const el = playerContainerRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch (err) {
+      console.warn('Fullscreen toggle error:', err);
+    }
+  };
 
   const handleConfirmCheckpoint = async () => {
     if (!activeCheckpoint || pendingOption === null) return;
@@ -481,7 +505,46 @@ const LmsAssessmentsInteractiveVideo = () => {
       {!loading && assessment && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: '20px', alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ position: 'relative', background: '#0F172A', borderRadius: '16px', overflow: 'hidden', aspectRatio: '16 / 9', border: '1px solid #1E293B' }}>
+            <div
+              ref={playerContainerRef}
+              style={{
+                position: 'relative',
+                background: '#0F172A',
+                borderRadius: isFullscreen ? '0' : '16px',
+                overflow: 'hidden',
+                aspectRatio: isFullscreen ? undefined : '16 / 9',
+                width: '100%',
+                height: isFullscreen ? '100vh' : undefined,
+                border: isFullscreen ? 'none' : '1px solid #1E293B',
+              }}
+            >
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen with Interactive Checkpoints'}
+                style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  zIndex: 25,
+                  background: 'rgba(15, 23, 42, 0.78)',
+                  color: '#fff',
+                  border: '1px solid rgba(255,255,255,0.22)',
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backdropFilter: 'blur(6px)',
+                }}
+              >
+                <i className={`fa-solid ${isFullscreen ? 'fa-compress' : 'fa-expand'}`}></i>
+                <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+              </button>
+
               {provider === 'youtube' && ytId ? (
                 <div ref={ytHostRef} style={{ width: '100%', height: '100%' }} />
               ) : provider === 'vimeo' && vmId ? (
@@ -498,89 +561,110 @@ const LmsAssessmentsInteractiveVideo = () => {
                   <div>{playerError || 'Video URL could not be embedded. Contact your faculty.'}</div>
                 </div>
               )}
+
+              {activeCheckpoint && !isSubmittedLocked && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 30,
+                    background: 'rgba(15, 23, 42, 0.82)',
+                    backdropFilter: 'blur(6px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px',
+                    overflowY: 'auto',
+                  }}
+                >
+                  <div
+                    className="card"
+                    style={{
+                      width: '100%',
+                      maxWidth: '560px',
+                      maxHeight: '100%',
+                      overflowY: 'auto',
+                      borderRadius: '16px',
+                      border: '2px solid #0284C7',
+                      padding: '20px',
+                      background: '#F0F9FF',
+                      boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                      <span style={{ background: '#0284C7', color: '#fff', fontSize: '11.5px', fontWeight: '800', padding: '4px 10px', borderRadius: '6px' }}>
+                        <i className="fa-solid fa-pause me-1"></i> Video Paused @ {formatMMSS(activeCheckpoint.pauseAtSeconds)}
+                      </span>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#0369A1' }}>
+                        {activeCheckpoint.marks || 1} {Number(activeCheckpoint.marks || 1) === 1 ? 'Mark' : 'Marks'}
+                      </span>
+                    </div>
+
+                    <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: '#0F172A', marginBottom: '12px' }}>
+                      {activeCheckpoint.question}
+                    </h3>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+                      {(activeCheckpoint.options || []).map((opt, oIdx) => {
+                        const checked = pendingOption === oIdx;
+                        return (
+                          <label
+                            key={oIdx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                              padding: '9px 12px',
+                              borderRadius: '10px',
+                              border: `1.5px solid ${checked ? '#0284C7' : '#CBD5E1'}`,
+                              background: checked ? '#E0F2FE' : '#fff',
+                              cursor: 'pointer',
+                              margin: 0,
+                              fontWeight: checked ? '700' : '500',
+                              fontSize: '13.5px',
+                            }}
+                          >
+                            <input
+                              type="radio"
+                              name={`cp-${activeCheckpoint.id}`}
+                              checked={checked}
+                              onChange={() => setPendingOption(oIdx)}
+                            />
+                            <span>
+                              <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + oIdx)}.</strong>
+                              {opt}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={pendingOption === null}
+                      onClick={handleConfirmCheckpoint}
+                      className="btn btn-primary"
+                      style={{
+                        width: '100%',
+                        background: '#0284C7',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '10px 20px',
+                        fontWeight: '700',
+                        color: '#fff',
+                        cursor: pendingOption === null ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      <i className="fa-solid fa-play me-2"></i> Save Answer &amp; Resume Video
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {playerError && (
               <div style={{ fontSize: '12.5px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FCD34D', padding: '10px 14px', borderRadius: '10px' }}>
                 {playerError}
-              </div>
-            )}
-
-            {activeCheckpoint && !isSubmittedLocked && (
-              <div
-                className="card"
-                style={{
-                  borderRadius: '16px',
-                  border: '2px solid #0284C7',
-                  padding: '22px',
-                  background: '#F0F9FF',
-                  boxShadow: '0 10px 25px rgba(2, 132, 199, 0.12)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                  <span style={{ background: '#0284C7', color: '#fff', fontSize: '11.5px', fontWeight: '800', padding: '4px 10px', borderRadius: '6px' }}>
-                    <i className="fa-solid fa-pause me-1"></i> Video Paused @ {formatMMSS(activeCheckpoint.pauseAtSeconds)}
-                  </span>
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#0369A1' }}>
-                    {activeCheckpoint.marks || 1} {Number(activeCheckpoint.marks || 1) === 1 ? 'Mark' : 'Marks'}
-                  </span>
-                </div>
-
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '14px' }}>
-                  {activeCheckpoint.question}
-                </h3>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
-                  {(activeCheckpoint.options || []).map((opt, oIdx) => {
-                    const checked = pendingOption === oIdx;
-                    return (
-                      <label
-                        key={oIdx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          padding: '10px 14px',
-                          borderRadius: '10px',
-                          border: `1.5px solid ${checked ? '#0284C7' : '#CBD5E1'}`,
-                          background: checked ? '#E0F2FE' : '#fff',
-                          cursor: 'pointer',
-                          margin: 0,
-                          fontWeight: checked ? '700' : '500',
-                          fontSize: '14px',
-                        }}
-                      >
-                        <input
-                          type="radio"
-                          name={`cp-${activeCheckpoint.id}`}
-                          checked={checked}
-                          onChange={() => setPendingOption(oIdx)}
-                        />
-                        <span>
-                          <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + oIdx)}.</strong>
-                          {opt}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={pendingOption === null}
-                  onClick={handleConfirmCheckpoint}
-                  className="btn btn-primary"
-                  style={{
-                    background: '#0284C7',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '10px 20px',
-                    fontWeight: '700',
-                    color: '#fff',
-                  }}
-                >
-                  <i className="fa-solid fa-play me-2"></i> Save Answer & Resume Video
-                </button>
               </div>
             )}
 

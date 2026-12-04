@@ -7,6 +7,28 @@ import {
   staffRoles
 } from './staffData';
 
+const readResizedPhotoDataUrl = (file, maxSize = 240) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.readAsDataURL(file);
+  });
+
 const OrgStaffDirectory = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const [staff, setStaff] = useState([]);
@@ -44,14 +66,16 @@ const OrgStaffDirectory = () => {
         first_name: s.firstName || s.first_name,
         last_name: s.lastName || s.last_name,
         email: s.email,
-        phone: s.phone || '—',
+        phone: s.phone || '',
         role: s.staffType || s.role || 'Faculty',
-        designation: s.designation || 'Assistant Professor',
+        designation: s.designation || '',
         department_id: s.departmentId || s.department_id,
         department: s.department?.name || s.departmentName || s.department || 'General Department',
-        qualification: s.qualification || 'M.Tech / Ph.D.',
-        experience_years: String(s.experienceYears || s.experience_years || '5'),
-        joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : (s.joining_date || '2023-01-01'),
+        qualification: s.qualification || '',
+        specialization: s.specialization || '',
+        photo_url: s.photoUrl || s.photo_url || '',
+        experience_years: s.experienceYears != null ? String(s.experienceYears) : (s.experience_years != null ? String(s.experience_years) : ''),
+        joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : (s.joining_date || ''),
         basic_salary: s.basicSalary || s.basic_salary,
         status: s.status || 'Active'
       }));
@@ -85,14 +109,15 @@ const OrgStaffDirectory = () => {
   const [formData, setFormData] = useState({
     id: '',
     full_name: '',
+    photo_url: '',
     email: '',
     role: 'Faculty',
     designation: 'Assistant Professor',
     department: '',
     phone: '',
     qualification: '',
-    experience_years: '5',
-    joining_date: '2022-08-01',
+    experience_years: '0',
+    joining_date: '',
     specialization: '',
     status: 'Active'
   });
@@ -145,13 +170,14 @@ const OrgStaffDirectory = () => {
     setFormData({
       id: '',
       full_name: '',
+      photo_url: '',
       email: '',
       role: 'Faculty',
       designation: 'Assistant Professor',
       department: departmentsList[0]?.name || '',
       phone: '',
-      qualification: 'M.Tech / Ph.D.',
-      experience_years: '4',
+      qualification: '',
+      experience_years: '0',
       joining_date: new Date().toISOString().split('T')[0],
       specialization: '',
       status: 'Active'
@@ -164,11 +190,12 @@ const OrgStaffDirectory = () => {
     setFormData({
       id: s.id,
       full_name: s.full_name || '',
+      photo_url: s.photo_url || '',
       email: s.email || '',
       role: s.role || 'Faculty',
       designation: s.designation || 'Assistant Professor',
       department: s.department || departmentsList[0]?.name || '',
-      phone: s.phone || '',
+      phone: s.phone === '—' ? '' : (s.phone || ''),
       qualification: s.qualification || '',
       experience_years: s.experience_years || '0',
       joining_date: s.joining_date || '',
@@ -224,11 +251,14 @@ const OrgStaffDirectory = () => {
         firstName,
         lastName,
         email: formData.email,
-        phone: formData.phone,
+        phone: formData.phone || null,
         designation: formData.designation,
         staffType: formData.role,
         departmentId: dept?.id || null,
-        qualification: formData.qualification,
+        qualification: formData.qualification || null,
+        specialization: formData.specialization || null,
+        photoUrl: formData.photo_url || null,
+        joiningDate: formData.joining_date || null,
         experienceYears: parseInt(formData.experience_years || '0', 10),
         status: formData.status
       };
@@ -303,9 +333,15 @@ const OrgStaffDirectory = () => {
   };
 
   // Staff specific related records
-  const staffRelatedDuties = selectedStaff ? duties.filter(d => d.staff_id === selectedStaff.id || d.staff_name === selectedStaff.full_name) : [];
-  const staffRelatedCerts = selectedStaff ? certificates.filter(c => c.staff_id === selectedStaff.id || c.staff_name === selectedStaff.full_name) : [];
-  const staffRelatedChecks = selectedStaff ? checklists.filter(c => c.staff_id === selectedStaff.id || c.staff_name === selectedStaff.full_name) : [];
+  const staffRelatedDuties = selectedStaff
+    ? duties.filter(d => (d.staffId || d.staff_id) === selectedStaff.id || (d.staffName || d.staff_name) === selectedStaff.full_name)
+    : [];
+  const staffRelatedCerts = selectedStaff
+    ? certificates.filter(c => (c.staffId || c.staff_id) === selectedStaff.id || (c.staffName || c.staff_name) === selectedStaff.full_name)
+    : [];
+  const staffRelatedChecks = selectedStaff
+    ? checklists.filter(c => (c.staffId || c.staff_id) === selectedStaff.id || (c.staffName || c.staff_name) === selectedStaff.full_name)
+    : [];
 
   return (
     <div className="staff-directory-view">
@@ -805,6 +841,49 @@ const OrgStaffDirectory = () => {
               </div>
 
               <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px', padding: '12px 14px', borderRadius: '12px', border: '1.5px dashed #cbd5e1', background: '#f8fafc' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, fontWeight: '700', fontSize: '20px' }}>
+                    {formData.photo_url ? (
+                      <img src={formData.photo_url} alt="Staff" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      (formData.full_name || 'S').charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '4px' }}>Staff / Faculty Photo (Optional)</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '8px', background: '#fff', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}>
+                        <i className="fa-solid fa-camera"></i>
+                        {formData.photo_url ? 'Change Photo' : 'Upload Photo'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const url = await readResizedPhotoDataUrl(file);
+                              setFormData(prev => ({ ...prev, photo_url: url }));
+                            } catch (err) {
+                              alert('Failed to process image: ' + err.message);
+                            }
+                          }}
+                        />
+                      </label>
+                      {formData.photo_url && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, photo_url: '' }))}
+                          style={{ background: 'none', border: 'none', color: '#dc2626', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
@@ -941,7 +1020,7 @@ const OrgStaffDirectory = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Specialization / Research Area
@@ -956,6 +1035,22 @@ const OrgStaffDirectory = () => {
                       style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
                     />
                   </div>
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Joining Date
+                    </label>
+                    <input
+                      type="date"
+                      name="joining_date"
+                      value={formData.joining_date}
+                      onChange={(e) => setFormData({ ...formData, joining_date: e.target.value })}
+                      className="form-control"
+                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
                   <div className="form-group">
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Status
@@ -1071,28 +1166,58 @@ const OrgStaffDirectory = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '18px',
-                  fontWeight: '700'
+                  fontWeight: '700',
+                  overflow: 'hidden'
                 }}>
-                  {selectedStaff.full_name.charAt(0)}
+                  {selectedStaff.photo_url ? (
+                    <img src={selectedStaff.photo_url} alt={selectedStaff.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    selectedStaff.full_name.charAt(0)
+                  )}
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#1e293b' }}>
                     {selectedStaff.full_name}
                   </h3>
                   <div style={{ fontSize: '13px', color: '#64748b', display: 'flex', gap: '8px', alignItems: 'center', marginTop: '2px' }}>
-                    <span>{selectedStaff.designation}</span>
+                    <span>{selectedStaff.designation || '—'}</span>
                     <span>•</span>
                     <span style={{ color: '#7C3AED', fontWeight: '600' }}>{selectedStaff.department}</span>
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleCloseDetailModal}
-                style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#64748b' }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = selectedStaff;
+                    handleCloseDetailModal();
+                    handleOpenEditModal(target);
+                  }}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid #C7D2FE',
+                    background: '#EEF2FF',
+                    color: '#4F46E5',
+                    fontSize: '12.5px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <i className="fa-solid fa-pen-to-square"></i> Edit Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseDetailModal}
+                  style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#64748b' }}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </div>
             </div>
 
             {/* TAB NAVIGATION BAR */}
@@ -1200,25 +1325,29 @@ const OrgStaffDirectory = () => {
                     </div>
                     <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
                       <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Academic Qualification</div>
-                      <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', marginTop: '4px' }}>{selectedStaff.qualification || 'M.Tech / Ph.D.'}</div>
+                      <div style={{ fontSize: '14px', color: selectedStaff.qualification ? '#1e293b' : '#94a3b8', fontWeight: '600', marginTop: '4px' }}>{selectedStaff.qualification || 'Not Specified'}</div>
                     </div>
                     <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
                       <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Teaching Experience</div>
-                      <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', marginTop: '4px' }}>{selectedStaff.experience_years || '5'} Years</div>
+                      <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', marginTop: '4px' }}>{selectedStaff.experience_years !== '' && selectedStaff.experience_years != null ? `${selectedStaff.experience_years} Years` : 'Not Specified'}</div>
                     </div>
                   </div>
 
                   <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #f1f5f9', marginBottom: '20px' }}>
                     <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Specialization & Research Focus</div>
-                    <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', marginTop: '4px' }}>
-                      {selectedStaff.specialization || 'Distributed Systems, Machine Learning & Embedded Architectures'}
+                    <div style={{ fontSize: '14px', color: selectedStaff.specialization ? '#1e293b' : '#94a3b8', fontWeight: '600', marginTop: '4px' }}>
+                      {selectedStaff.specialization || 'Not Specified'}
                     </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '20px' }}>
                     <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
                       <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Joining Date</div>
-                      <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', marginTop: '4px' }}>{selectedStaff.joining_date || '2018-08-16'}</div>
+                      <div style={{ fontSize: '14px', color: selectedStaff.joining_date ? '#1e293b' : '#94a3b8', fontWeight: '600', marginTop: '4px' }}>
+                        {selectedStaff.joining_date
+                          ? (/^\d{4}-\d{2}-\d{2}/.test(selectedStaff.joining_date) ? selectedStaff.joining_date.slice(0, 10).split('-').reverse().join('/') : selectedStaff.joining_date)
+                          : 'Not Specified'}
+                      </div>
                     </div>
                     <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #f1f5f9' }}>
                       <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Employment Status</div>
@@ -1250,9 +1379,9 @@ const OrgStaffDirectory = () => {
                         <tbody>
                           {staffRelatedDuties.map(d => (
                             <tr key={d.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                              <td style={{ padding: '10px', fontWeight: '600', color: '#1e293b' }}>{d.task_name}</td>
-                              <td style={{ padding: '10px', color: '#64748b' }}>{d.assigned_by}</td>
-                              <td style={{ padding: '10px', color: '#334155' }}>{d.due_date}</td>
+                              <td style={{ padding: '10px', fontWeight: '600', color: '#1e293b' }}>{d.taskName || d.task_name || d.title}</td>
+                              <td style={{ padding: '10px', color: '#64748b' }}>{d.assignedBy || d.assigned_by || 'Admin'}</td>
+                              <td style={{ padding: '10px', color: '#334155' }}>{d.dueDate ? new Date(d.dueDate).toLocaleDateString('en-GB') : (d.due_date || '—')}</td>
                               <td style={{ padding: '10px', textAlign: 'center' }}>
                                 <span style={{
                                   padding: '3px 8px',
@@ -1299,8 +1428,8 @@ const OrgStaffDirectory = () => {
                         <tbody>
                           {staffRelatedCerts.map(c => (
                             <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                              <td style={{ padding: '10px', fontWeight: '600', color: '#1e293b' }}>{c.certificate_type}</td>
-                              <td style={{ padding: '10px', color: '#64748b' }}>{c.issue_date}</td>
+                              <td style={{ padding: '10px', fontWeight: '600', color: '#1e293b' }}>{c.certificateType || c.certificate_type || c.title}</td>
+                              <td style={{ padding: '10px', color: '#64748b' }}>{c.issueDate ? new Date(c.issueDate).toLocaleDateString('en-GB') : (c.issue_date || '—')}</td>
                               <td style={{ padding: '10px', color: '#334155' }}>{c.signatory || 'Registrar'}</td>
                               <td style={{ padding: '10px', textAlign: 'right' }}>
                                 <span style={{ color: '#dc2626', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}>

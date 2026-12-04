@@ -26,6 +26,7 @@ const LmsAttendanceIndex = () => {
   const [attendanceData, setAttendanceData] = useState(() => lmsStudentService.getCachedAttendance());
   const [timetableData, setTimetableData] = useState(() => lmsStudentService.getCachedTimetable());
   const [holidays, setHolidays] = useState([]);
+  const [approvedLeaves, setApprovedLeaves] = useState([]);
   const [loading, setLoading] = useState(() => !lmsStudentService.getCachedAttendance());
   const [viewDate, setViewDate] = useState(new Date());
 
@@ -33,10 +34,11 @@ const LmsAttendanceIndex = () => {
     let isMounted = true;
     const loadAll = async () => {
       try {
-        const [attRes, ttRes, holRes] = await Promise.allSettled([
+        const [attRes, ttRes, holRes, leaveRes] = await Promise.allSettled([
           lmsStudentService.getAttendance(),
           lmsStudentService.getTimetable(),
-          apiClient.get('/tenants/settings/org_holidays')
+          apiClient.get('/tenants/settings/org_holidays'),
+          apiClient.get('/students/me/leaves'),
         ]);
 
         if (isMounted) {
@@ -51,6 +53,10 @@ const LmsAttendanceIndex = () => {
               ? holRes.value
               : (holRes.value?.data && Array.isArray(holRes.value.data) ? holRes.value.data : []);
             setHolidays(hList);
+          }
+          if (leaveRes.status === 'fulfilled') {
+            const lList = Array.isArray(leaveRes.value) ? leaveRes.value : (leaveRes.value?.data || []);
+            setApprovedLeaves(lList.filter((l) => l.status === 'Approved'));
           }
         }
       } catch (err) {
@@ -76,7 +82,8 @@ const LmsAttendanceIndex = () => {
 
   const viewYear = viewDate.getFullYear();
   const viewMonth = viewDate.getMonth();
-  const monthName = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const monthName = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
 
   // Map scheduled class days dynamically from the student's timetable
   const activeDayIndices = useMemo(() => {
@@ -129,7 +136,7 @@ const LmsAttendanceIndex = () => {
   const monthPresent = monthRecords.filter(r => r.status?.toUpperCase() === 'PRESENT').length;
   const monthAbsent = monthRecords.filter(r => r.status?.toUpperCase() === 'ABSENT').length;
   const monthLate = monthRecords.filter(r => r.status?.toUpperCase() === 'LATE').length;
-  const monthRate = monthTotal > 0 ? Number(((monthPresent / monthTotal) * 100).toFixed(1)) : (overall.percentage || 100);
+  const monthRate = monthTotal > 0 ? Number(((monthPresent / monthTotal) * 100).toFixed(1)) : null;
 
   const monthStats = {
     name: monthName,
@@ -180,20 +187,9 @@ const LmsAttendanceIndex = () => {
     return map;
   }, [records]);
 
-  // Public & Institutional Holidays resolution
+  // Public & Institutional Holidays resolution (strictly from institution DB)
   const getHolidayForDate = useMemo(() => {
-    // Standard gazetted public holidays for India
-    const gazetted = [
-      { title: 'New Year Day', date: `${viewYear}-01-01` },
-      { title: 'Republic Day', date: `${viewYear}-01-26` },
-      { title: 'May Day', date: `${viewYear}-05-01` },
-      { title: 'Independence Day', date: `${viewYear}-08-15` },
-      { title: 'Mahatma Gandhi Jayanti', date: `${viewYear}-10-02` },
-      { title: 'Christmas', date: `${viewYear}-12-25` }
-    ];
-
     return (dateStr) => {
-      // 1. Check institutional holidays from DB
       for (const h of holidays) {
         const s = h.start_date ? (typeof h.start_date === 'string' ? h.start_date.split('T')[0] : '') : '';
         const e = h.end_date ? (typeof h.end_date === 'string' ? h.end_date.split('T')[0] : s) : s;
@@ -201,14 +197,9 @@ const LmsAttendanceIndex = () => {
           return { title: h.title, type: h.type || 'Institutional' };
         }
       }
-      // 2. Check gazetted public holidays
-      const gMatch = gazetted.find(g => g.date === dateStr);
-      if (gMatch) {
-        return { title: gMatch.title, type: 'Public Holiday' };
-      }
       return null;
     };
-  }, [holidays, viewYear]);
+  }, [holidays]);
 
   // Calendar calculations
   const now = new Date();
@@ -231,6 +222,11 @@ const LmsAttendanceIndex = () => {
       const dayRecords = recordMapByDate[dateStr] || [];
       const isTimetableWorkingDay = activeDayIndices.has(dayOfWeek);
       const holiday = getHolidayForDate(dateStr);
+      const approvedLeave = approvedLeaves.find((l) => {
+        const s = String(l.fromDate || '').slice(0, 10);
+        const e = String(l.toDate || l.fromDate || '').slice(0, 10);
+        return s && dateStr >= s && dateStr <= e;
+      });
 
       let status = 'upcoming';
       let title = null;
@@ -240,6 +236,9 @@ const LmsAttendanceIndex = () => {
       } else if (holiday) {
         status = 'holiday';
         title = holiday.title;
+      } else if (approvedLeave) {
+        status = 'on_leave';
+        title = approvedLeave.reason || 'Approved Leave';
       } else if (!isTimetableWorkingDay) {
         status = 'weekend'; // Off-day according to class timetable
       } else if (dayRecords.length > 0) {
@@ -267,7 +266,7 @@ const LmsAttendanceIndex = () => {
         isTimetableWorkingDay
       };
     });
-  }, [daysInMonth, viewYear, viewMonth, todayStr, enrolledDateStr, recordMapByDate, activeDayIndices, getHolidayForDate]);
+  }, [daysInMonth, viewYear, viewMonth, todayStr, enrolledDateStr, recordMapByDate, activeDayIndices, getHolidayForDate, approvedLeaves]);
 
   const handlePrevMonth = () => {
     setViewDate(new Date(viewYear, viewMonth - 1, 1));
@@ -357,11 +356,14 @@ const LmsAttendanceIndex = () => {
           <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             Semester Attendance
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--primary, #4F46E5)', margin: '4px 0' }}>
-            {overall.percentage}% <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Overall</span>
+          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: overall.total > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
+            {overall.total > 0 ? `${overall.percentage}%` : '—'} <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>{overall.total > 0 ? 'Overall' : 'No Data'}</span>
           </div>
-          <div style={{ fontSize: '12px', color: '#10B981', fontWeight: '700' }}>
-            <i className="fa-solid fa-arrow-trend-up me-1"></i> Safe Standing ({overall.present}/{overall.total})
+          <div style={{ fontSize: '12px', color: overall.total > 0 ? (overall.percentage >= 75 ? '#10B981' : '#EF4444') : 'var(--text-muted, #64748B)', fontWeight: '700' }}>
+            <i className={`fa-solid ${overall.total > 0 ? 'fa-arrow-trend-up' : 'fa-clock'} me-1`}></i>{' '}
+            {overall.total > 0
+              ? `${overall.percentage >= 75 ? 'Safe Standing' : 'Below Cutoff'} (${overall.present}/${overall.total})`
+              : 'No Sessions Recorded (0/0)'}
           </div>
         </div>
 
@@ -381,8 +383,11 @@ const LmsAttendanceIndex = () => {
           <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             {monthName.toUpperCase()} MONTHLY
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: '#0EA5E9', margin: '4px 0' }}>
-            {monthStats.percentage}% <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Rate</span>
+          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: monthStats.total > 0 ? '#0EA5E9' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
+            {monthStats.total > 0 && monthStats.percentage !== null ? `${monthStats.percentage}%` : '—'}{' '}
+            <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+              {monthStats.total > 0 ? 'Rate' : 'No Classes'}
+            </span>
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
             <i className="fa-solid fa-circle-check text-success me-1"></i> {monthStats.present} Present &bull; {monthStats.absent} Absent
@@ -393,11 +398,13 @@ const LmsAttendanceIndex = () => {
           <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             CIE Eligibility
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: '#D97706', margin: '4px 0' }}>
-            {overall.percentage >= 75 || overall.total === 0 ? '100% Eligible' : 'At Risk'}
+          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: overall.total === 0 ? '#64748B' : (overall.percentage >= 75 ? '#10B981' : '#EF4444'), margin: '4px 0' }}>
+            {overall.total === 0 ? 'Pending' : (overall.percentage >= 75 ? 'Eligible' : 'At Risk')}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
-            Hall Ticket &amp; Exams Cleared
+            {overall.total === 0
+              ? 'No Sessions Conducted Yet'
+              : (overall.percentage >= 75 ? 'Hall Ticket & Exams Cleared' : 'Below 75% Attendance Cutoff')}
           </div>
         </div>
       </div>
@@ -455,6 +462,7 @@ const LmsAttendanceIndex = () => {
                       d.status === 'present' ? 'rgba(16, 185, 129, 0.08)' :
                       d.status === 'partial' ? 'rgba(245, 158, 11, 0.08)' :
                       d.status === 'absent' ? 'rgba(239, 68, 68, 0.08)' :
+                      d.status === 'on_leave' ? 'rgba(124, 58, 237, 0.09)' :
                       d.status === 'holiday' ? 'rgba(14, 165, 233, 0.09)' :
                       d.status === 'weekend' ? 'var(--bg-canvas, #F8FAFC)' :
                       d.status === 'pre_enrollment' ? 'var(--bg-canvas, #F8FAFC)' :
@@ -492,6 +500,11 @@ const LmsAttendanceIndex = () => {
                     {d.status === 'absent' && (
                       <span style={{ fontSize: '10px', fontWeight: '700', color: '#DC2626', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         <i className="fa-solid fa-circle-xmark"></i> Absent ({d.count})
+                      </span>
+                    )}
+                    {d.status === 'on_leave' && (
+                      <span style={{ fontSize: '9.5px', fontWeight: '800', color: '#7C3AED', display: 'flex', alignItems: 'center', gap: '3px', lineHeight: 1.2 }}>
+                        <i className="fa-solid fa-calendar-check"></i> On Leave
                       </span>
                     )}
                     {d.status === 'holiday' && (

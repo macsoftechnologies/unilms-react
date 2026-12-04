@@ -193,16 +193,12 @@ const SuperAdminViewOrganization = () => {
                             <span style={{ color: 'var(--text-muted)' }}>Campus Code:</span>
                             <span style={{ fontWeight: '700', color: '#6366f1' }}>{org.code}</span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Primary Theme:</span>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600' }}>
                                 <span style={{ width: '14px', height: '14px', borderRadius: '50%', background: org.primaryColor || '#7C3AED', display: 'inline-block' }}></span>
                                 {org.primaryColor || '#7C3AED'}
                             </span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px' }}>
-                            <span style={{ color: 'var(--text-muted)' }}>Database UUID:</span>
-                            <span style={{ fontFamily: 'monospace', fontSize: '11.5px', color: 'var(--text-muted)' }}>{org.id}</span>
                         </div>
                     </div>
                 </div>

@@ -182,7 +182,7 @@ const LmsAssessmentsFileSubmit = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => filesService.downloadFile(existingFile.id, existingFile.originalName).catch(err => alert(err.response?.data?.message || 'Unable to download file.'))}
+                  onClick={() => filesService.downloadFile(existingFile.id, existingFile.originalName).catch(err => setErrorMsg(err.response?.data?.message || 'Unable to download file.'))}
                   className="btn btn-sm btn-outline"
                   style={{ "cursor": "pointer" }}
                 >

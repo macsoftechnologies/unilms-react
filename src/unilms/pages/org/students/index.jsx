@@ -166,21 +166,28 @@ const OrgStudentsIndex = () => {
 
   const openEditDrawer = (st) => {
     setEditStudentId(st.id);
+    const detectedIntake =
+      st.intake_type ||
+      (/^\d{2}[A-Z]+L\d+$/i.test(st.roll_number || '')
+        ? 'LATERAL_DIPLOMA'
+        : /^\d{2}[A-Z]+T\d+$/i.test(st.roll_number || '')
+        ? 'COLLEGE_TRANSFER'
+        : 'REGULAR_ADMISSION');
     setFormData({
-      intake_type: (st.roll_number?.includes('L') ? 'LATERAL_DIPLOMA' : st.roll_number?.includes('T') ? 'COLLEGE_TRANSFER' : 'REGULAR_ADMISSION'),
+      intake_type: detectedIntake,
       roll_number: st.roll_number || '',
       first_name: st.first_name || '',
       last_name: st.last_name || '',
-      program_id: st.program_id || (programsList.length > 0 ? programsList[0].id : ''),
-      cohort_id: st.cohort_id || (cohortsList.length > 0 ? cohortsList[0].id : ''),
+      program_id: st.program_id || '',
+      cohort_id: st.cohort_id || '',
       cohort_name: st.cohort_name || '',
-      section_id: st.section_id || (sectionsList.length > 0 ? sectionsList[0].id : ''),
+      section_id: st.section_id || '',
       section_name: st.section_name || '',
       current_semester: st.current_semester || 1,
-      previous_institute: '',
-      previous_qualifying_exam: 'State Board Technical Diploma (Polytechnic)',
-      previous_marks_percentage: '',
-      transfer_order_ref: '',
+      previous_institute: st.previous_institute || '',
+      previous_qualifying_exam: st.previous_qualifying_exam || (detectedIntake === 'LATERAL_DIPLOMA' ? 'State Board Technical Diploma (Polytechnic)' : ''),
+      previous_marks_percentage: st.previous_marks_percentage || '',
+      transfer_order_ref: st.transfer_order_ref || '',
       email: st.email && st.email !== '—' ? st.email : '',
       phone: st.phone && st.phone !== '—' ? st.phone : '',
       parent_name: st.parent_name && st.parent_name !== '—' ? st.parent_name : '',
@@ -510,7 +517,27 @@ const OrgStudentsIndex = () => {
             </div>
           </div>
 
-          <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <Link
+              to="/unilms/org/students/parents"
+              className="btn btn-outline"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '10px',
+                fontWeight: '700',
+                fontSize: '13px',
+                textDecoration: 'none',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-primary)',
+                background: '#fff'
+              }}
+            >
+              <i className="fa-solid fa-people-roof" style={{ color: '#7C3AED' }}></i>
+              <span>Parent &amp; Guardian Accounts</span>
+            </Link>
             <span style={{ 
               display: 'inline-flex', 
               alignItems: 'center', 
@@ -647,7 +674,7 @@ const OrgStudentsIndex = () => {
                       <td style={{ padding: '14px 18px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{st.program_name}</span>
-                          {(st.current_semester >= 3 || (st.roll_number && (st.roll_number.includes('L') || st.roll_number.includes('T')))) && (
+                          {(st.current_semester >= 3 || /^\d{2}[A-Z]+[LT]\d+$/i.test(st.roll_number || '')) && (
                             <span style={{
                               padding: '1px 6px',
                               borderRadius: '4px',
@@ -657,7 +684,7 @@ const OrgStudentsIndex = () => {
                               color: '#7C3AED',
                               border: '1px solid rgba(124, 58, 237, 0.2)'
                             }}>
-                              {st.roll_number?.includes('T') ? 'Transfer' : 'Lateral'}
+                              {/^\d{2}[A-Z]+T\d+$/i.test(st.roll_number || '') ? 'Transfer' : 'Lateral'}
                             </span>
                           )}
                         </div>
@@ -851,6 +878,7 @@ const OrgStudentsIndex = () => {
                       className="form-control"
                       style={{ borderRadius: '8px', fontWeight: '600' }}
                     >
+                      <option value="REGULAR_ADMISSION">Regular Admission (Counselling / Merit)</option>
                       <option value="LATERAL_DIPLOMA">Lateral Entry (Diploma ➔ 2nd Year / Sem 3)</option>
                       <option value="COLLEGE_TRANSFER">Inter-University / College Transfer</option>
                       <option value="SPOT_ADMISSION">Direct Institutional Intake (Semester 1)</option>
@@ -894,7 +922,9 @@ const OrgStudentsIndex = () => {
                       style={{ borderRadius: '8px' }}
                     >
                       <option value="">-- Select Cohort --</option>
-                      {cohortsList.map(c => (
+                      {cohortsList
+                        .filter(c => !formData.program_id || !c.programId || c.programId === formData.program_id)
+                        .map(c => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
                     </select>

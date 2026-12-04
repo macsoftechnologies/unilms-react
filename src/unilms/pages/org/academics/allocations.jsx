@@ -7,11 +7,24 @@ import { academicsService } from '../../../services/academics.service';
 
 const OrgFacultyAllocations = () => {
   const [allocations, setAllocations] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [regulations, setRegulations] = useState([]);
   const [availableFaculty, setAvailableFaculty] = useState([]);
   const [availableSubjects, setAvailableSubjects] = useState([]);
   const [availableCohorts, setAvailableCohorts] = useState([]);
   const [availableSemesters, setAvailableSemesters] = useState([]);
   const [availableSections, setAvailableSections] = useState([]);
+
+  // 3-Level Drill-Down Matrix View State
+  const [viewTab, setViewTab] = useState('matrix'); // 'matrix' | 'list'
+  const [selectedDeptId, setSelectedDeptId] = useState(null);
+  const [selectedRegId, setSelectedRegId] = useState(null);
+  const [matrixCohortId, setMatrixCohortId] = useState('');
+  const [matrixSectionId, setMatrixSectionId] = useState('');
+  const [matrixTermFilter, setMatrixTermFilter] = useState('ALL');
+  const [matrixDrafts, setMatrixDrafts] = useState({}); // { [subjectId]: { staffId, isClassTeacher } }
+  const [savingMatrix, setSavingMatrix] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,18 +70,36 @@ const OrgFacultyAllocations = () => {
       })();
       const hodDeptId = userRole === 'faculty' && privs?.isHOD ? privs?.departmentId : null;
 
-      const [allocRes, staffRes, subRes, cohortRes, semRes] = await Promise.allSettled([
+      const [allocRes, staffRes, subRes, cohortRes, semRes, deptRes, progRes, regRes] = await Promise.allSettled([
         facultyService.getAllocations(hodDeptId ? { scope: 'hod' } : undefined),
         staffService.getStaff(hodDeptId ? { departmentId: hodDeptId } : undefined),
         academicsService.getSubjects(),
         academicsService.getCohorts(),
         academicsService.getSemesters(),
+        academicsService.getDepartments(),
+        academicsService.getPrograms(),
+        academicsService.getRegulations(),
       ]);
+
+      if (deptRes.status === 'fulfilled' && Array.isArray(deptRes.value)) {
+        const dList = hodDeptId ? deptRes.value.filter((d) => d.id === hodDeptId) : deptRes.value;
+        setDepartments(dList);
+      }
+      if (progRes.status === 'fulfilled' && Array.isArray(progRes.value)) {
+        setPrograms(progRes.value);
+      }
+      if (regRes.status === 'fulfilled' && Array.isArray(regRes.value)) {
+        setRegulations(regRes.value);
+      }
 
       if (allocRes.status === 'fulfilled' && Array.isArray(allocRes.value)) {
         setAllocations(
           allocRes.value.map((a) => ({
             id: a.id,
+            staffId: a.staffId || a.staff?.id || '',
+            subjectId: a.subjectId || a.subject?.id || '',
+            cohortId: a.cohortId || a.cohort?.id || '',
+            sectionId: a.sectionId || a.section?.id || '',
             faculty_name: a.staff ? `${a.staff.firstName} ${a.staff.lastName || ''}`.trim() : 'Not assigned',
             employee_code: a.staff?.employeeCode || '',
             subject_code: a.subject?.code || '',
@@ -107,7 +138,12 @@ const OrgFacultyAllocations = () => {
             id: s.id,
             code: s.code,
             name: s.name,
-            departmentId: s.departmentId,
+            type: s.type || 'Theory',
+            credits: s.credits || 3,
+            semester: s.semester || 1,
+            programId: s.programId || s.program?.id || '',
+            regulationId: s.regulationId || s.regulation?.id || '',
+            departmentId: s.departmentId || s.program?.departmentId || '',
             departmentName: s.department?.name || '',
             departmentCode: s.department?.code || '',
           }));
@@ -286,6 +322,122 @@ const OrgFacultyAllocations = () => {
     }
   };
 
+  // --- 3-Level Matrix Helpers ---
+  const deptPrograms = useMemo(() => {
+    if (!selectedDeptId) return [];
+    return programs.filter((p) => p.departmentId === selectedDeptId || p.department?.id === selectedDeptId);
+  }, [programs, selectedDeptId]);
+
+  const deptProgramIds = useMemo(() => new Set(deptPrograms.map((p) => p.id)), [deptPrograms]);
+
+  const regCohorts = useMemo(() => {
+    if (!selectedDeptId || !selectedRegId) return [];
+    return availableCohorts.filter(
+      (c) =>
+        (deptProgramIds.has(c.programId) || c.program?.departmentId === selectedDeptId) &&
+        c.regulationId === selectedRegId
+    );
+  }, [availableCohorts, deptProgramIds, selectedDeptId, selectedRegId]);
+
+  const activeMatrixCohort = useMemo(
+    () => regCohorts.find((c) => c.id === matrixCohortId) || regCohorts[0] || null,
+    [regCohorts, matrixCohortId]
+  );
+
+  const activeMatrixSections = useMemo(
+    () => activeMatrixCohort?.sections || [],
+    [activeMatrixCohort]
+  );
+
+  const activeMatrixSectionId = useMemo(() => {
+    if (activeMatrixSections.some((s) => s.id === matrixSectionId)) return matrixSectionId;
+    return activeMatrixSections[0]?.id || '';
+  }, [activeMatrixSections, matrixSectionId]);
+
+  const matrixSubjects = useMemo(() => {
+    if (!selectedDeptId || !selectedRegId) return [];
+    return availableSubjects
+      .filter((s) => {
+        const inDept = s.departmentId === selectedDeptId || deptProgramIds.has(s.programId);
+        const inReg = s.regulationId === selectedRegId;
+        const inProg = !activeMatrixCohort?.programId || !s.programId || s.programId === activeMatrixCohort.programId;
+        const inTerm = matrixTermFilter === 'ALL' || String(s.semester || 1) === String(matrixTermFilter);
+        return inDept && inReg && inProg && inTerm;
+      })
+      .sort((a, b) => (a.semester || 1) - (b.semester || 1) || a.code.localeCompare(b.code));
+  }, [availableSubjects, selectedDeptId, selectedRegId, deptProgramIds, activeMatrixCohort, matrixTermFilter]);
+
+  const handleSelectRegInMatrix = (regId) => {
+    setSelectedRegId(regId);
+    const matchingCohs = availableCohorts.filter(
+      (c) => (deptProgramIds.has(c.programId) || c.program?.departmentId === selectedDeptId) && c.regulationId === regId
+    );
+    const firstCoh = matchingCohs[0] || null;
+    setMatrixCohortId(firstCoh?.id || '');
+    setMatrixSectionId(firstCoh?.sections?.[0]?.id || '');
+    const termNum = firstCoh?.semesterName ? parseInt(String(firstCoh.semesterName).replace(/\D/g, ''), 10) : null;
+    setMatrixTermFilter(termNum ? String(termNum) : 'ALL');
+    setMatrixDrafts({});
+  };
+
+  const handleSaveMatrixAllocations = async () => {
+    if (!activeMatrixCohort || !activeMatrixSectionId) {
+      alert('Please select a Batch and Section first.');
+      return;
+    }
+    const entries = Object.entries(matrixDrafts);
+    if (entries.length === 0) {
+      triggerToast('Select or change at least one faculty assignment before saving.');
+      return;
+    }
+    setSavingMatrix(true);
+    let savedCount = 0;
+    let lastError = null;
+    for (const [subjectId, draft] of entries) {
+      const existingAlloc = allocations.find(
+        (a) =>
+          a.subjectId === subjectId &&
+          a.cohortId === activeMatrixCohort.id &&
+          a.sectionId === activeMatrixSectionId
+      );
+      try {
+        if (!draft?.staffId) {
+          if (existingAlloc) {
+            await facultyService.deleteAllocation(existingAlloc.id);
+            savedCount += 1;
+          }
+          continue;
+        }
+        if (existingAlloc && existingAlloc.staffId === draft.staffId && Boolean(existingAlloc.isClassTeacher) === Boolean(draft.isClassTeacher)) {
+          continue;
+        }
+        if (existingAlloc) {
+          await facultyService.deleteAllocation(existingAlloc.id);
+        }
+        await facultyService.createAllocation({
+          staffId: draft.staffId,
+          subjectId,
+          cohortId: activeMatrixCohort.id,
+          sectionId: activeMatrixSectionId,
+          academicYear: activeMatrixCohort.academicYear?.name || undefined,
+          semesterName: activeMatrixCohort.semesterName || `Semester ${matrixSubjects.find((s) => s.id === subjectId)?.semester || 1}`,
+          isClassTeacher: Boolean(draft.isClassTeacher),
+        });
+        savedCount += 1;
+      } catch (err) {
+        lastError = err.response?.data?.message || err.message;
+      }
+    }
+    setSavingMatrix(false);
+    setMatrixDrafts({});
+    await loadData();
+    if (lastError) {
+      alert(`Saved ${savedCount} allocation(s), but encountered an error: ${lastError}`);
+    } else {
+      triggerToast(`Saved ${savedCount} subject allocation(s) for ${activeMatrixCohort.name}!`);
+    }
+  };
+
   // Filtered allocations
   const filteredAllocations = useMemo(() => {
     return allocations.filter((item) => {
@@ -387,6 +539,41 @@ const OrgFacultyAllocations = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', background: '#F1F5F9', padding: '4px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+            <button
+              type="button"
+              onClick={() => setViewTab('matrix')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '7px',
+                border: 'none',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                background: viewTab === 'matrix' ? '#7C3AED' : 'transparent',
+                color: viewTab === 'matrix' ? '#FFFFFF' : '#475569',
+              }}
+            >
+              Department Matrix
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewTab('list')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '7px',
+                border: 'none',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                background: viewTab === 'list' ? '#7C3AED' : 'transparent',
+                color: viewTab === 'list' ? '#FFFFFF' : '#475569',
+              }}
+            >
+              All Allocations ({allocations.length})
+            </button>
+          </div>
+
           <Link
             to="/unilms/org/timetable"
             className="btn btn-outline"
@@ -433,7 +620,330 @@ const OrgFacultyAllocations = () => {
         </div>
       </div>
 
-      {/* Main Table Card */}
+      {/* 3-Level Drill-Down Matrix View: Departments -> Regulations -> Subjects + Faculty Dropdowns */}
+      {viewTab === 'matrix' ? (
+        selectedDeptId === null ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '18px' }}>
+            {departments.map((dept) => {
+              const dProgs = programs.filter((p) => p.departmentId === dept.id || p.department?.id === dept.id);
+              const dProgIds = new Set(dProgs.map((p) => p.id));
+              const dSubs = availableSubjects.filter((s) => s.departmentId === dept.id || dProgIds.has(s.programId));
+              const dFac = availableFaculty.filter((f) => f.departmentId === dept.id);
+              return (
+                <div
+                  key={dept.id}
+                  onClick={() => {
+                    setSelectedDeptId(dept.id);
+                    setSelectedRegId(null);
+                  }}
+                  className="card"
+                  style={{
+                    padding: '20px',
+                    borderRadius: '14px',
+                    border: '1px solid #e2e8f0',
+                    background: '#ffffff',
+                    cursor: 'pointer',
+                    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '14px',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 8px 24px rgba(124, 58, 237, 0.12)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '8px' }}>
+                        {dept.code}
+                      </span>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                        {dFac.length} Faculty
+                      </span>
+                    </div>
+                    <h3 style={{ margin: '0 0 4px', fontSize: '16.5px', fontWeight: '700', color: '#0F172A' }}>
+                      {dept.name}
+                    </h3>
+                    <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                      {dProgs.length} Program(s) &bull; {dSubs.length} Subject(s)
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: '#7C3AED', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
+                  >
+                    Select Regulation &amp; Allocate &rarr;
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : selectedRegId === null ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setSelectedDeptId(null)}
+              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: '#7C3AED', cursor: 'pointer', padding: 0, marginBottom: '14px' }}
+            >
+              <i className="fa-solid fa-arrow-left"></i> Back to All Departments
+            </button>
+            <h3 style={{ margin: '0 0 14px', fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+              {departments.find((d) => d.id === selectedDeptId)?.name} &mdash; Select Regulation
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '18px' }}>
+              {regulations.map((reg) => {
+                const regSubs = availableSubjects.filter(
+                  (s) => (s.departmentId === selectedDeptId || deptProgramIds.has(s.programId)) && s.regulationId === reg.id
+                );
+                const regCohs = availableCohorts.filter(
+                  (c) => (deptProgramIds.has(c.programId) || c.program?.departmentId === selectedDeptId) && c.regulationId === reg.id
+                );
+                return (
+                  <div
+                    key={reg.id}
+                    onClick={() => handleSelectRegInMatrix(reg.id)}
+                    className="card"
+                    style={{
+                      padding: '20px',
+                      borderRadius: '14px',
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                      cursor: 'pointer',
+                      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '14px',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.boxShadow = '0 8px 24px rgba(124, 58, 237, 0.12)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }}
+                  >
+                    <div>
+                      <span style={{ background: 'rgba(13, 148, 136, 0.12)', color: '#0F766E', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '8px', display: 'inline-block', marginBottom: '8px' }}>
+                        {reg.code}
+                      </span>
+                      <h4 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>{reg.name}</h4>
+                      <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                        {regCohs.length} Batch(es) &bull; {regSubs.length} Subject(s)
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: '#7C3AED', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
+                    >
+                      Assign Faculty for {reg.code} &rarr;
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <button
+              type="button"
+              onClick={() => setSelectedRegId(null)}
+              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: '#7C3AED', cursor: 'pointer', padding: 0, marginBottom: '12px' }}
+            >
+              <i className="fa-solid fa-arrow-left"></i> Back to {departments.find((d) => d.id === selectedDeptId)?.code} Regulations
+            </button>
+
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
+              {/* Batch, Section & Term Bar */}
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '12px', background: '#F8FAFC' }}>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', flex: 1 }}>
+                  <div style={{ minWidth: '220px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Batch / Cohort</label>
+                    <select
+                      value={activeMatrixCohort?.id || ''}
+                      onChange={(e) => {
+                        const c = regCohorts.find((x) => x.id === e.target.value);
+                        setMatrixCohortId(e.target.value);
+                        setMatrixSectionId(c?.sections?.[0]?.id || '');
+                        const termNum = c?.semesterName ? parseInt(String(c.semesterName).replace(/\D/g, ''), 10) : null;
+                        setMatrixTermFilter(termNum ? String(termNum) : 'ALL');
+                        setMatrixDrafts({});
+                      }}
+                      className="form-control"
+                      style={{ height: '38px', fontSize: '13px', fontWeight: '600' }}
+                    >
+                      {regCohorts.length === 0 ? (
+                        <option value="">No batches for this regulation</option>
+                      ) : (
+                        regCohorts.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name} ({c.semesterName || 'Active'})</option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+
+                  <div style={{ minWidth: '160px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Section</label>
+                    <select
+                      value={activeMatrixSectionId}
+                      onChange={(e) => { setMatrixSectionId(e.target.value); setMatrixDrafts({}); }}
+                      className="form-control"
+                      style={{ height: '38px', fontSize: '13px', fontWeight: '600' }}
+                    >
+                      {activeMatrixSections.length === 0 ? (
+                        <option value="">No sections</option>
+                      ) : (
+                        activeMatrixSections.map((sec) => (
+                          <option key={sec.id} value={sec.id}>{sec.name} ({sec.maxStudents || 60} cap)</option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+
+                  <div style={{ minWidth: '150px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Filter Term</label>
+                    <select
+                      value={matrixTermFilter}
+                      onChange={(e) => setMatrixTermFilter(e.target.value)}
+                      className="form-control"
+                      style={{ height: '38px', fontSize: '13px', fontWeight: '600' }}
+                    >
+                      <option value="ALL">All Terms</option>
+                      {Array.from(new Set(availableSubjects.filter((s) => s.regulationId === selectedRegId && (s.departmentId === selectedDeptId || deptProgramIds.has(s.programId))).map((s) => s.semester || 1)))
+                        .sort((a, b) => a - b)
+                        .map((num) => (
+                          <option key={num} value={String(num)}>
+                            {activeMatrixCohort?.program?.termType === 'ANNUAL' ? `Year ${num}` : `Semester ${num}`}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={savingMatrix || !activeMatrixCohort || !activeMatrixSectionId}
+                  onClick={handleSaveMatrixAllocations}
+                  className="btn btn-primary"
+                  style={{ height: '38px', padding: '0 18px', borderRadius: '8px', background: '#059669', border: 'none', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: savingMatrix ? 'wait' : 'pointer' }}
+                >
+                  <i className="fa-solid fa-floppy-disk me-1"></i>
+                  {savingMatrix ? 'Saving...' : 'Save Faculty Assignments'}
+                </button>
+              </div>
+
+              <div className="table-responsive">
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', fontWeight: '700' }}>
+                      <th style={{ padding: '12px 16px' }}>Term</th>
+                      <th style={{ padding: '12px 16px' }}>Subject</th>
+                      <th style={{ padding: '12px 16px' }}>Assigned Faculty</th>
+                      <th style={{ padding: '12px 16px', textAlign: 'center' }}>Class Teacher</th>
+                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {matrixSubjects.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" style={{ padding: '36px 16px', textAlign: 'center', color: '#64748B' }}>
+                          No subjects found for this Regulation / Term.
+                        </td>
+                      </tr>
+                    ) : (
+                      matrixSubjects.map((subj) => {
+                        const existing = allocations.find(
+                          (a) =>
+                            a.subjectId === subj.id &&
+                            a.cohortId === activeMatrixCohort?.id &&
+                            a.sectionId === activeMatrixSectionId
+                        );
+                        const draft = matrixDrafts[subj.id];
+                        const currentStaffId = draft ? draft.staffId : (existing?.staffId || '');
+                        const currentIsCT = draft ? draft.isClassTeacher : Boolean(existing?.isClassTeacher);
+                        const isAnnual = activeMatrixCohort?.program?.termType === 'ANNUAL';
+                        return (
+                          <tr key={subj.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '12px 16px', fontWeight: '700', color: '#475569', whiteSpace: 'nowrap' }}>
+                              {isAnnual ? `Year ${subj.semester || 1}` : `Sem ${subj.semester || 1}`}
+                            </td>
+                            <td style={{ padding: '12px 16px' }}>
+                              <span style={{ fontWeight: '800', color: '#7C3AED', marginRight: '8px' }}>{subj.code}</span>
+                              <span style={{ fontWeight: '600', color: '#0F172A' }}>{subj.name}</span>
+                            </td>
+                            <td style={{ padding: '10px 16px', minWidth: '240px' }}>
+                              <select
+                                className="form-control"
+                                value={currentStaffId}
+                                onChange={(e) =>
+                                  setMatrixDrafts((prev) => ({
+                                    ...prev,
+                                    [subj.id]: { staffId: e.target.value, isClassTeacher: currentIsCT },
+                                  }))
+                                }
+                                style={{ height: '36px', fontSize: '13px', fontWeight: '600' }}
+                              >
+                                <option value="">-- Unassigned --</option>
+                                {availableFaculty.map((f) => (
+                                  <option key={f.id} value={f.id}>
+                                    {f.name} ({f.code}) — {f.dept}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                              <input
+                                type="checkbox"
+                                checked={Boolean(currentIsCT)}
+                                disabled={!currentStaffId}
+                                onChange={(e) =>
+                                  setMatrixDrafts((prev) => ({
+                                    ...prev,
+                                    [subj.id]: { staffId: currentStaffId, isClassTeacher: e.target.checked },
+                                  }))
+                                }
+                                style={{ width: '16px', height: '16px', accentColor: '#059669', cursor: currentStaffId ? 'pointer' : 'not-allowed' }}
+                              />
+                            </td>
+                            <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              {draft ? (
+                                <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#D97706', background: '#FEF3C7', padding: '3px 8px', borderRadius: '6px' }}>
+                                  Pending Save
+                                </span>
+                              ) : existing ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(existing.id)}
+                                  style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#059669', padding: '3px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}
+                                  title="Click to remove allocation"
+                                >
+                                  Assigned ✓ &times;
+                                </button>
+                              ) : (
+                                <span style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '600' }}>Unassigned</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )
+      ) : (
+      /* Main Table Card */
       <div
         style={{
           background: '#ffffff',
@@ -551,13 +1061,15 @@ const OrgFacultyAllocations = () => {
         <div style={{ padding: '14px 20px', borderTop: '1px solid #f1f5f9' }}>
           <TablePagination
             currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
+            onPageChange={setCurrentPage}
             pageSize={pageSize}
-            setPageSize={setPageSize}
+            onPageSizeChange={setPageSize}
             totalItems={totalItems}
+            itemName="allocations"
           />
         </div>
       </div>
+      )}
 
       {/* Allocation Slide-Over Drawer */}
       <div

@@ -3,6 +3,13 @@ import { Link } from 'react-router-dom';
 import lmsStudentService from '../../../services/lmsStudent.service';
 
 const LmsAssessmentsIndex = () => {
+  const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
+  const programLabel = user.programName || user.program?.name || user.departmentName || 'Academic Program';
+  const cohortLabel = user.cohortName || user.cohort?.name || '';
+  const termNumber = user.currentSemester || user.semester || 1;
+  const isAnnual = String(user.termType || user.program?.termType || 'SEMESTER').toUpperCase() === 'ANNUAL';
+  const termLabel = `${isAnnual ? 'Year' : 'Semester'} ${termNumber}`;
+
   const [filter, setFilter] = useState('all');
   const [courseFilter, setCourseFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -175,7 +182,7 @@ const LmsAssessmentsIndex = () => {
                 marginBottom: '5px'
               }}
             >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> B.Tech CSE (Batch 2023–2027) &bull; Semester V
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> {programLabel}{cohortLabel ? ` (${cohortLabel})` : ''} &bull; {termLabel}
             </div>
             <h1
               style={{

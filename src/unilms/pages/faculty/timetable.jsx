@@ -95,14 +95,6 @@ const FacultyTimetable = () => {
     loadTimetable();
   }, [loadTimetable]);
 
-  // 30s Background Sync Polling
-  useEffect(() => {
-    const timer = setInterval(() => {
-      loadTimetable(true);
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [loadTimetable]);
-
 
   // Distinct cohorts in the current department timetable
   const availableCohorts = useMemo(() => {

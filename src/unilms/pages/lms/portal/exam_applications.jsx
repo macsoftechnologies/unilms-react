@@ -12,6 +12,7 @@ const LmsPortalExamApplications = () => {
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState([]);
   const [availableExams, setAvailableExams] = useState([]);
+  const [schedules, setSchedules] = useState([]);
 
   const [toastMsg, setToastMsg] = useState(null);
   const [previewTicket, setPreviewTicket] = useState(null);
@@ -21,12 +22,15 @@ const LmsPortalExamApplications = () => {
   const loadApplications = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const [regRes, examsRes] = await Promise.all([
+      const [regRes, examsRes, schedRes] = await Promise.all([
         studentsService.getExamRegistrations(),
         examinationsService.getExams(),
+        examinationsService.getSchedules().catch(() => []),
       ]);
       const list = Array.isArray(regRes) ? regRes : (regRes?.data || []);
       setApplications(list);
+      const schedList = Array.isArray(schedRes) ? schedRes : (schedRes?.data || []);
+      setSchedules(schedList);
 
       const examList = Array.isArray(examsRes) ? examsRes : (examsRes?.data || []);
       const appliedExamIds = new Set(list.filter((r) => r.status !== 'Cancelled' && r.status !== 'Rejected').map((r) => r.examId).filter(Boolean));
@@ -258,8 +262,8 @@ const LmsPortalExamApplications = () => {
                         {app.hallTicketNumber || (app.status === 'Pending' ? 'Pending Approval' : '—')}
                       </td>
                       <td style={{ padding: "12px" }}>
-                        <span className="badge" style={{ background: app.status === 'Approved' ? "rgba(16, 185, 129, 0.12)" : app.status === 'Rejected' ? "rgba(239, 68, 68, 0.12)" : "rgba(245, 158, 11, 0.12)", color: app.status === 'Approved' ? "var(--success)" : app.status === 'Rejected' ? "#DC2626" : "#D97706", fontSize: "11px", padding: "3px 8px", borderRadius: "8px", fontWeight: "700" }}>
-                          {app.status} {app.feeStatus ? `• ${app.feeStatus}` : ''}
+                        <span className="badge" style={{ background: app.feeStatus === 'Free' || app.feeStatus === 'Paid' ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)", color: app.feeStatus === 'Free' || app.feeStatus === 'Paid' ? "#059669" : "#D97706", fontSize: "11px", padding: "3px 8px", borderRadius: "8px", fontWeight: "700" }}>
+                          {app.feeStatus === 'Free' ? 'Free (No Fee)' : (app.feeStatus || app.status)}
                         </span>
                       </td>
                       <td style={{ padding: "12px", textAlign: "right" }}>
@@ -301,6 +305,54 @@ const LmsPortalExamApplications = () => {
             itemName="registrations"
           />
         </div>
+      </div>
+
+      {/* Upcoming Exam Timetable & Hall Schedule */}
+      <div className="lms-section-card" style={{ marginTop: '20px', padding: '22px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: '800', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-calendar-days text-primary"></i> Exam Timetable &amp; Hall Schedule
+          </h2>
+          <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>
+            {schedules.length} scheduled slot{schedules.length === 1 ? '' : 's'}
+          </span>
+        </div>
+        {schedules.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted, #64748B)', fontSize: '13px' }}>
+            No examination slots have been scheduled yet.
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#64748b', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                  <th style={{ padding: '8px 10px' }}>Exam Cycle</th>
+                  <th style={{ padding: '8px 10px' }}>Subject</th>
+                  <th style={{ padding: '8px 10px' }}>Date &amp; Time</th>
+                  <th style={{ padding: '8px 10px' }}>Exam Hall</th>
+                  <th style={{ padding: '8px 10px' }}>Max / Pass</th>
+                </tr>
+              </thead>
+              <tbody>
+                {schedules.map((s) => (
+                  <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                    <td style={{ padding: '10px', fontWeight: 700 }}>{s.exam?.title || 'Exam'}</td>
+                    <td style={{ padding: '10px' }}>
+                      <div style={{ fontWeight: 600 }}>{s.subject?.name || '—'}</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748b' }}>{s.subject?.code || ''}</div>
+                    </td>
+                    <td style={{ padding: '10px' }}>
+                      <div>{(s.date || s.examDate) ? new Date(s.date || s.examDate).toLocaleDateString() : '—'}</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748b' }}>{s.startTime || ''}{s.endTime ? ` – ${s.endTime}` : ''}</div>
+                    </td>
+                    <td style={{ padding: '10px' }}>{s.hallRoomNo || s.venue || s.room?.name || s.hallName || 'TBA'}</td>
+                    <td style={{ padding: '10px' }}>{s.maxMarks ?? 100} / Pass: {s.passingMarks ?? s.passMarks ?? 35}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Hall Ticket Admit Card Modal */}
@@ -381,24 +433,28 @@ const LmsPortalExamApplications = () => {
                 </tr>
               </thead>
               <tbody>
-                <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
-                  <td style={{ padding: '8px', fontWeight: '700' }}>CS111</td>
-                  <td style={{ padding: '8px' }}>Operating System Principles</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>05 Dec 2026</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>10:00 AM – 01:00 PM</td>
-                </tr>
-                <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
-                  <td style={{ padding: '8px', fontWeight: '700' }}>CS201</td>
-                  <td style={{ padding: '8px' }}>Data Structures &amp; Algorithms</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>08 Dec 2026</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>10:00 AM – 01:00 PM</td>
-                </tr>
-                <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
-                  <td style={{ padding: '8px', fontWeight: '700' }}>CS202</td>
-                  <td style={{ padding: '8px' }}>Database Management Systems</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>11 Dec 2026</td>
-                  <td style={{ padding: '8px', textAlign: 'center' }}>10:00 AM – 01:00 PM</td>
-                </tr>
+                {(schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId).length > 0
+                  ? schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId)
+                  : schedules
+                ).map((s) => (
+                  <tr key={s.id} style={{ borderBottom: '1px solid #E2E8F0' }}>
+                    <td style={{ padding: '8px', fontWeight: '700' }}>{s.subject?.code || '—'}</td>
+                    <td style={{ padding: '8px' }}>{s.subject?.name || '—'}</td>
+                    <td style={{ padding: '8px', textAlign: 'center' }}>
+                      {(s.date || s.examDate) ? new Date(s.date || s.examDate).toLocaleDateString() : 'TBA'}
+                    </td>
+                    <td style={{ padding: '8px', textAlign: 'center' }}>
+                      {s.startTime || '—'}{s.endTime ? ` – ${s.endTime}` : ''}{(s.hallRoomNo || s.venue || s.hallName) ? ` (${s.hallRoomNo || s.venue || s.hallName})` : ''}
+                    </td>
+                  </tr>
+                ))}
+                {schedules.length === 0 && (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '12px', textAlign: 'center', color: '#64748B' }}>
+                      Exam timetable slots have not been published yet.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
 

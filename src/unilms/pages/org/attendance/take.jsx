@@ -6,7 +6,7 @@ const OrgAttendanceTake = () => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigate('/org/faculty/attendance', { replace: true });
+      navigate('/unilms/org/faculty/attendance', { replace: true });
     }, 1500);
     return () => clearTimeout(timer);
   }, [navigate]);
@@ -19,7 +19,7 @@ const OrgAttendanceTake = () => {
         <p style={{ margin: '0 0 20px', fontSize: '13.5px', color: 'var(--text-secondary)' }}>
           Student attendance is recorded exclusively by faculty per class session. Redirecting you to Faculty Attendance...
         </p>
-        <Link to="/org/faculty/attendance" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
+        <Link to="/unilms/org/faculty/attendance" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
           Go to Faculty Attendance
         </Link>
       </div>

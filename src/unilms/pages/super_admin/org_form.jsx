@@ -50,6 +50,7 @@ const SuperAdminOrgForm = () => {
                         setCmsEnabled(org.cmsEnabled ?? true);
                         setLmsEnabled(org.lmsEnabled ?? true);
                         setObeEnabled(org.obeEnabled ?? false);
+                        setLogoPreview(org.logoUrl || null);
                         setAdminPassword(''); // Leave blank unless updating
                     }
                 })
@@ -99,6 +100,7 @@ const SuperAdminOrgForm = () => {
                     cms_enabled: cmsEnabled,
                     lms_enabled: lmsEnabled,
                     obe_enabled: obeEnabled,
+                    logoUrl: logoPreview || null,
                 });
                 alert(`Organization "${name}" was successfully updated in PostgreSQL!`);
             } else {
@@ -114,6 +116,7 @@ const SuperAdminOrgForm = () => {
                     obe_enabled: obeEnabled,
                     confirmPayment,
                     paymentMethod,
+                    logoUrl: logoPreview || null,
                 });
                 alert(`Organization "${name}" (${code.toUpperCase()}) was successfully provisioned in PostgreSQL with the ${selectedPlan.name} plan!`);
             }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
+import filesService from '../../../services/files.service';
 
 const STANDARD_DOCUMENTS = [
   '10th Standard Marksheet',
@@ -23,6 +24,9 @@ const OrgAdmissionsDocuments = () => {
   // Scrutiny & Upload Modal State
   const [selectedScrutinyApp, setSelectedScrutinyApp] = useState(null);
   const [isScrutinyModalOpen, setIsScrutinyModalOpen] = useState(false);
+  const [customDocType, setCustomDocType] = useState('');
+  const [customDocFile, setCustomDocFile] = useState(null);
+  const [savingCustomDoc, setSavingCustomDoc] = useState(false);
   const fileInputRefs = useRef({});
 
   const showToast = (msg) => {
@@ -98,7 +102,52 @@ const OrgAdmissionsDocuments = () => {
 
   const handleOpenScrutiny = (app) => {
     setSelectedScrutinyApp(app);
+    setCustomDocType('');
+    setCustomDocFile(null);
     setIsScrutinyModalOpen(true);
+  };
+
+  const handleMarkSubmitted = async (applicationId, docType) => {
+    try {
+      await admissionsService.uploadDocument(applicationId, {
+        documentType: docType,
+        documentName: 'Physical Copy Verified (Not Uploaded)',
+        fileId: null,
+        status: 'Verified'
+      });
+      showToast(`${docType} marked as physical copy verified!`);
+      await loadDocuments();
+    } catch (err) {
+      alert('Failed to mark document: ' + (err.response?.data?.message || err.message));
+    }
+  };
+
+  const handleAddCustomDocument = async (e) => {
+    e.preventDefault();
+    const docName = customDocType.trim();
+    if (!docName || !selectedScrutinyApp) return;
+    setSavingCustomDoc(true);
+    try {
+      let uploadedFileId = null;
+      if (customDocFile) {
+        const uploaded = await filesService.uploadFile(customDocFile, 'document');
+        uploadedFileId = uploaded?.id || null;
+      }
+      await admissionsService.uploadDocument(selectedScrutinyApp.id, {
+        documentType: docName,
+        documentName: customDocFile?.name || 'Physical Copy Verified (Not Uploaded)',
+        fileId: uploadedFileId,
+        status: 'Verified'
+      });
+      setCustomDocType('');
+      setCustomDocFile(null);
+      showToast(`Added "${docName}" to candidate documents!`);
+      await loadDocuments();
+    } catch (err) {
+      alert('Failed to add certificate: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setSavingCustomDoc(false);
+    }
   };
 
   const handleFileSelect = async (applicationId, docType, e) => {
@@ -106,9 +155,11 @@ const OrgAdmissionsDocuments = () => {
     if (!file) return;
 
     try {
+      const uploaded = await filesService.uploadFile(file, 'document');
       await admissionsService.uploadDocument(applicationId, {
         documentType: docType,
         documentName: file.name,
+        fileId: uploaded?.id || null,
         status: 'Under Review'
       });
       showToast(`Uploaded "${file.name}" for ${docType}`);
@@ -819,14 +870,19 @@ const OrgAdmissionsDocuments = () => {
               </div>
 
               <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px', marginTop: '4px', marginBottom: '4px' }}>
-                Applicant Document Checklist (Optional / If Available)
+                Applicant Document Checklist (Check Physical Submission or Upload Copy)
               </div>
 
-              {STANDARD_DOCUMENTS.map((docType) => {
+              {[
+                ...STANDARD_DOCUMENTS,
+                ...(selectedScrutinyApp.documents || [])
+                  .map((d) => d.documentType)
+                  .filter((t) => t && !STANDARD_DOCUMENTS.includes(t))
+              ].map((docType) => {
                 const uploadedDoc = (selectedScrutinyApp.documents || []).find(
                   (d) => d.documentType === docType
                 );
-                const isVerified = uploadedDoc?.status === 'Verified' || selectedScrutinyApp.status === 'Verified';
+                const isVerified = uploadedDoc?.status === 'Verified';
                 const isActionRequired = uploadedDoc?.status === 'Action Required';
                 const isUnderReview = uploadedDoc && uploadedDoc.status !== 'Verified' && uploadedDoc.status !== 'Action Required';
                 const isUploaded = Boolean(uploadedDoc);
@@ -848,6 +904,16 @@ const OrgAdmissionsDocuments = () => {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: '220px' }}>
+                      <input
+                        type="checkbox"
+                        checked={isUploaded}
+                        disabled={isUploaded}
+                        onChange={() => {
+                          if (!isUploaded) handleMarkSubmitted(selectedScrutinyApp.id, docType);
+                        }}
+                        title={isUploaded ? 'Submitted' : 'Check to mark physical copy submitted & verified'}
+                        style={{ width: '17px', height: '17px', accentColor: '#10B981', cursor: isUploaded ? 'default' : 'pointer', flexShrink: 0 }}
+                      />
                       <div
                         style={{
                           width: '38px',
@@ -867,9 +933,20 @@ const OrgAdmissionsDocuments = () => {
                         <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B' }}>
                           {docType}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: isUploaded ? '#64748B' : '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           {isUploaded ? (
-                            <span><i className="fa-solid fa-paperclip me-1"></i> {uploadedDoc.documentName || `${docType}.pdf`}</span>
+                            <>
+                              <span><i className={`fa-solid ${uploadedDoc.fileId ? 'fa-paperclip' : 'fa-clipboard-check'} me-1`}></i> {uploadedDoc.documentName || `${docType}.pdf`}</span>
+                              {uploadedDoc.fileId && (
+                                <button
+                                  type="button"
+                                  onClick={() => filesService.downloadFile(uploadedDoc.fileId, uploadedDoc.documentName || `${docType}.pdf`)}
+                                  style={{ background: 'transparent', border: 'none', color: '#4F46E5', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                                >
+                                  Download
+                                </button>
+                              )}
+                            </>
                           ) : (
                             <span><i className="fa-solid fa-circle-info me-1" style={{ color: '#94A3B8' }}></i> Not Uploaded (Optional)</span>
                           )}
@@ -973,6 +1050,78 @@ const OrgAdmissionsDocuments = () => {
                   </div>
                 );
               })}
+
+              {/* Add Other / Custom Certificate Type */}
+              <form
+                onSubmit={handleAddCustomDocument}
+                style={{
+                  marginTop: '6px',
+                  padding: '14px 16px',
+                  borderRadius: '12px',
+                  border: '1.5px dashed #CBD5E1',
+                  background: '#F8FAFC',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px'
+                }}
+              >
+                <div style={{ fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                  <i className="fa-solid fa-plus-circle me-1" style={{ color: '#4F46E5' }}></i> Add Other Certificate / Document
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    value={customDocType}
+                    onChange={(e) => setCustomDocType(e.target.value)}
+                    placeholder="Type certificate name (e.g. Migration, Income, Conduct, Study Certificate)"
+                    className="form-control"
+                    style={{ flex: '1 1 240px', height: '38px', borderRadius: '8px', fontSize: '13px', border: '1px solid #CBD5E1', padding: '0 12px', background: '#FFFFFF' }}
+                  />
+                  <label
+                    style={{
+                      height: '38px',
+                      padding: '0 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      background: '#FFFFFF',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      color: '#334155',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      cursor: 'pointer'
+                    }}
+                    title="Optional: Attach scanned file"
+                  >
+                    <i className="fa-solid fa-paperclip"></i>
+                    {customDocFile ? customDocFile.name.slice(0, 18) : 'Attach File (Opt)'}
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      style={{ display: 'none' }}
+                      onChange={(e) => setCustomDocFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={savingCustomDoc || !customDocType.trim()}
+                    style={{
+                      height: '38px',
+                      padding: '0 16px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: customDocType.trim() ? '#4F46E5' : '#CBD5E1',
+                      color: '#FFFFFF',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      cursor: customDocType.trim() ? 'pointer' : 'not-allowed'
+                    }}
+                  >
+                    {savingCustomDoc ? 'Saving...' : 'Add & Save'}
+                  </button>
+                </div>
+              </form>
             </div>
 
             {/* Modal Footer Actions */}

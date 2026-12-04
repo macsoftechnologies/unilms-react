@@ -57,6 +57,7 @@ const OrgAcademicsPrograms = () => {
   const [name, setName] = useState('');
   const [type, setType] = useState('UG');
   const [durationYears, setDurationYears] = useState(4);
+  const [termType, setTermType] = useState('SEMESTER');
   const [loading, setLoading] = useState(true);
 
   const loadData = async () => {
@@ -141,6 +142,7 @@ const OrgAcademicsPrograms = () => {
     const firstStream = streams.find(s => s.active !== false) || { code: 'UG', defaultDuration: 4 };
     setType(firstStream.code || 'UG');
     setDurationYears(firstStream.defaultDuration || 4);
+    setTermType(firstStream.code === 'Diploma' ? 'ANNUAL' : 'SEMESTER');
     setIsModalOpen(true);
   };
 
@@ -154,6 +156,7 @@ const OrgAcademicsPrograms = () => {
     setType(progType);
     const matched = streams.find(s => s.code === progType || s.id === progType);
     setDurationYears(prog.durationYears || prog.duration_years || matched?.defaultDuration || 4);
+    setTermType(prog.termType || 'SEMESTER');
     setIsModalOpen(true);
   };
 
@@ -163,6 +166,7 @@ const OrgAcademicsPrograms = () => {
     setCode('');
     setName('');
     setType('UG');
+    setTermType('SEMESTER');
   };
 
   const openPoModal = async (prog) => {
@@ -242,6 +246,7 @@ const OrgAcademicsPrograms = () => {
           name: name.trim(),
           type: type || 'UG',
           durationYears: Number(durationYears),
+          termType: termType || 'SEMESTER',
         });
       } else {
         await academicsService.createProgram({
@@ -250,6 +255,7 @@ const OrgAcademicsPrograms = () => {
           name: name.trim(),
           type: type || 'UG',
           durationYears: Number(durationYears),
+          termType: termType || 'SEMESTER',
         });
       }
       await loadData();
@@ -849,6 +855,21 @@ const OrgAcademicsPrograms = () => {
                     value={durationYears}
                     onChange={(e) => setDurationYears(e.target.value)}
                   />
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Academic Term System <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <select
+                    name="term_type"
+                    id="form_term_type"
+                    className="form-control"
+                    value={termType}
+                    onChange={(e) => setTermType(e.target.value)}
+                  >
+                    <option value="SEMESTER">Semester System (2 terms/year — B.Tech, B.Pharm, MBA, Degree)</option>
+                    <option value="ANNUAL">Annual System (1 term/year — D.Pharm, Diploma)</option>
+                  </select>
                 </div>
               </div>
 

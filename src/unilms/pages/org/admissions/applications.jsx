@@ -5,12 +5,36 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
 
+const readResizedPhotoDataUrl = (file, maxSize = 240) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.readAsDataURL(file);
+  });
+
 const OrgAdmissionsApplications = () => {
   // Enterprise Confirmation Dialog Hook
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [applications, setApplications] = useState([]);
   const [programsList, setProgramsList] = useState([]);
+  const [regulationsList, setRegulationsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
@@ -18,12 +42,20 @@ const OrgAdmissionsApplications = () => {
   const [toastMsg, setToastMsg] = useState(null);
   const [isEditingAcademic, setIsEditingAcademic] = useState(false);
   const [academicForm, setAcademicForm] = useState({
+    full_name: '',
+    admission_category: 'General',
+    email: '',
+    phone: '',
+    program_id: '',
+    photo_url: '',
+    regulation_id: '',
     qualification: '',
     board: '',
     passing_year: '',
     marks: ''
   });
   const [savingAcademic, setSavingAcademic] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -34,6 +66,13 @@ const OrgAdmissionsApplications = () => {
     setSelectedApp(app);
     setIsEditingAcademic(false);
     setAcademicForm({
+      full_name: app.full_name || '',
+      admission_category: app.admission_category || 'General',
+      email: app.email || '',
+      phone: app.phone || '',
+      program_id: app.program_id || '',
+      photo_url: app.photo_url || '',
+      regulation_id: app.regulation_id || '',
       qualification: app.qualification || '',
       board: app.board || '',
       passing_year: app.passing_year || '',
@@ -46,15 +85,34 @@ const OrgAdmissionsApplications = () => {
     if (!selectedApp) return;
     try {
       setSavingAcademic(true);
+      const selectedProg = programsList.find(p => p.id === academicForm.program_id);
       await admissionsService.updateApplication(selectedApp.id, {
+        fullName: academicForm.full_name.trim(),
+        admissionCategory: academicForm.admission_category || 'General',
+        email: academicForm.email?.trim() || null,
+        phone: academicForm.phone.trim(),
+        programId: academicForm.program_id || undefined,
+        programName: selectedProg?.name || undefined,
+        photoUrl: academicForm.photo_url || null,
+        regulationId: academicForm.regulation_id || null,
         qualification: academicForm.qualification || null,
         board: academicForm.board || null,
         passing_year: academicForm.passing_year || null,
         marks: academicForm.marks || null
       });
-      showToast('Academic background updated successfully!');
+      const matchedReg = regulationsList.find(r => r.id === academicForm.regulation_id);
+      showToast('Application details updated successfully!');
       setSelectedApp(prev => ({
         ...prev,
+        full_name: academicForm.full_name.trim() || prev.full_name,
+        admission_category: academicForm.admission_category || prev.admission_category,
+        email: academicForm.email?.trim() || '',
+        phone: academicForm.phone.trim() || prev.phone,
+        program_id: academicForm.program_id || prev.program_id,
+        program_name: selectedProg?.name || prev.program_name,
+        photo_url: academicForm.photo_url || '',
+        regulation_id: academicForm.regulation_id || '',
+        regulation_code: matchedReg?.code || '',
         qualification: academicForm.qualification || '',
         board: academicForm.board || '',
         passing_year: academicForm.passing_year || '',
@@ -77,10 +135,13 @@ const OrgAdmissionsApplications = () => {
         id: a.id,
         adm_number: a.applicationNumber || a.adm_number,
         full_name: a.fullName || a.full_name,
+        photo_url: a.photoUrl || a.photo_url || '',
         phone: a.phone,
         email: a.email,
         program_id: a.programId || a.program_id,
         program_name: a.programName || a.program?.name || a.program_name || 'B.Tech CSE',
+        regulation_id: a.regulationId || a.regulation?.id || '',
+        regulation_code: a.regulation?.code || '',
         admission_category: a.admissionCategory || a.admission_category || 'General',
         status: a.status || 'Submitted',
         created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : (a.created_at || '—'),
@@ -100,8 +161,12 @@ const OrgAdmissionsApplications = () => {
 
   const fetchPrograms = async () => {
     try {
-      const progs = await academicsService.getPrograms();
+      const [progs, regs] = await Promise.all([
+        academicsService.getPrograms(),
+        academicsService.getRegulations().catch(() => []),
+      ]);
       setProgramsList(Array.isArray(progs) ? progs : []);
+      setRegulationsList(Array.isArray(regs) ? regs : (regs?.data || []));
     } catch (e) {
       console.warn('Programs load error:', e);
     }
@@ -126,20 +191,24 @@ const OrgAdmissionsApplications = () => {
 
   const [formData, setFormData] = useState({
     full_name: '',
+    photo_url: '',
     phone: '',
     email: '',
     program_id: '',
     program_name: '',
+    regulation_id: '',
     admission_category: 'General'
   });
 
   const handleOpenManual = () => {
     setFormData({
       full_name: '',
+      photo_url: '',
       phone: '',
       email: '',
       program_id: programsList.length > 0 ? programsList[0].id : '',
       program_name: programsList.length > 0 ? programsList[0].name : '',
+      regulation_id: regulationsList.length > 0 ? regulationsList[0].id : '',
       admission_category: 'General',
       qualification: 'Higher Secondary (10+2)',
       board: '',
@@ -176,10 +245,12 @@ const OrgAdmissionsApplications = () => {
     try {
       await admissionsService.createApplication({
         fullName: formData.full_name,
+        photoUrl: formData.photo_url || null,
         phone: formData.phone,
         email: formData.email?.trim() || null,
         programId: selectedProg.id,
         programName: selectedProg.name,
+        regulationId: formData.regulation_id || null,
         admissionCategory: formData.admission_category === 'General' ? 'General Merit' : formData.admission_category,
         qualification: formData.qualification || null,
         board: formData.board || null,
@@ -524,6 +595,56 @@ const OrgAdmissionsApplications = () => {
 
           <form onSubmit={handleManualSubmit} style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 76px)' }}>
             <div className="drawer-body" style={{ flexGrow: 1, padding: '24px 28px', overflowY: 'auto', background: '#FFFFFF' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px', padding: '12px 14px', borderRadius: '12px', border: '1.5px dashed #CBD5E1', background: '#F8FAFC' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '12px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, border: '1px solid #DDD6FE' }}>
+                  {formData.photo_url ? (
+                    <img src={formData.photo_url} alt="Student" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <i className="fa-solid fa-user-graduate" style={{ fontSize: '22px' }}></i>
+                  )}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ fontWeight: '600', fontSize: '13px', display: 'block', color: '#374151', marginBottom: '4px' }}>
+                    Student Photo (Optional)
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', background: '#FFFFFF', border: '1.5px solid #D1D5DB', fontSize: '12px', fontWeight: '600', color: '#374151', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
+                      <i className={`fa-solid ${uploadingPhoto ? 'fa-spinner fa-spin' : 'fa-camera'}`}></i>
+                      {uploadingPhoto ? 'Uploading...' : (formData.photo_url ? 'Change Photo' : 'Upload Photo')}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingPhoto}
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadingPhoto(true);
+                          try {
+                            const url = await readResizedPhotoDataUrl(file);
+                            setFormData((prev) => ({ ...prev, photo_url: url }));
+                            showToast('Student photo ready!');
+                          } catch (err) {
+                            alert('Failed to process photo: ' + (err.message || 'Invalid image'));
+                          } finally {
+                            setUploadingPhoto(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    {formData.photo_url && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, photo_url: '' }))}
+                        style={{ background: 'transparent', border: 'none', color: '#EF4444', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div style={{ marginBottom: '16px' }}>
                 <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Applicant Full Name *</label>
                 <input
@@ -584,6 +705,21 @@ const OrgAdmissionsApplications = () => {
                   ) : (
                     <option value="">-- Configure Programs in Academics first --</option>
                   )}
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Regulation</label>
+                <select
+                  value={formData.regulation_id || ''}
+                  onChange={(e) => setFormData({ ...formData, regulation_id: e.target.value })}
+                  className="form-control"
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                >
+                  <option value="">-- Select Regulation (e.g. R24 / R26) --</option>
+                  {regulationsList.map(r => (
+                    <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+                  ))}
                 </select>
               </div>
 
@@ -747,8 +883,12 @@ const OrgAdmissionsApplications = () => {
               {/* Scrollable Drawer Body */}
               <div className="drawer-body" style={{ flexGrow: 1, padding: '24px 28px', overflowY: 'auto', background: '#FFFFFF' }}>
                 <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#EDE9FE', color: '#7C3AED', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', marginBottom: '10px' }}>
-                    <i className="fa-solid fa-user"></i>
+                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#EDE9FE', color: '#7C3AED', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', marginBottom: '10px', overflow: 'hidden', border: '2px solid #DDD6FE' }}>
+                    {selectedApp.photo_url ? (
+                      <img src={selectedApp.photo_url} alt={selectedApp.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <i className="fa-solid fa-user"></i>
+                    )}
                   </div>
                   <h3 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#1F2937' }}>{selectedApp.full_name}</h3>
                   <span style={{ marginTop: '6px', display: 'inline-block', background: '#EDE9FE', color: '#6D28D9', padding: '4px 14px', borderRadius: '14px', fontSize: '12px', fontWeight: '700' }}>
@@ -779,6 +919,10 @@ const OrgAdmissionsApplications = () => {
                       <strong style={{ color: '#1F2937' }}>{selectedApp.program_name}</strong>
                     </div>
                     <div>
+                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Regulation:</span>
+                      <strong style={{ color: selectedApp.regulation_code ? '#7C3AED' : '#94A3B8' }}>{selectedApp.regulation_code || 'Not Assigned'}</strong>
+                    </div>
+                    <div>
                       <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Submission Date:</span>
                       <span style={{ color: '#1F2937' }}>{selectedApp.created_at}</span>
                     </div>
@@ -795,6 +939,13 @@ const OrgAdmissionsApplications = () => {
                         type="button"
                         onClick={() => {
                           setAcademicForm({
+                            full_name: selectedApp.full_name || '',
+                            admission_category: selectedApp.admission_category || 'General',
+                            email: selectedApp.email || '',
+                            phone: selectedApp.phone || '',
+                            program_id: selectedApp.program_id || '',
+                            photo_url: selectedApp.photo_url || '',
+                            regulation_id: selectedApp.regulation_id || '',
                             qualification: selectedApp.qualification === '—' ? '' : (selectedApp.qualification || ''),
                             board: selectedApp.board === '—' ? '' : (selectedApp.board || ''),
                             passing_year: selectedApp.passing_year === '—' ? '' : (selectedApp.passing_year || ''),
@@ -824,6 +975,126 @@ const OrgAdmissionsApplications = () => {
                   {isEditingAcademic ? (
                     <form onSubmit={handleSaveAcademic}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                        <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: '10px', border: '1px dashed #CBD5E1', background: '#FFFFFF' }}>
+                          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                            {academicForm.photo_url ? (
+                              <img src={academicForm.photo_url} alt="Student" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            ) : (
+                              <i className="fa-solid fa-user-graduate"></i>
+                            )}
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>Student Photo</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '6px', background: '#F8FAFC', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: '600', color: '#374151', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
+                                <i className={`fa-solid ${uploadingPhoto ? 'fa-spinner fa-spin' : 'fa-camera'}`}></i>
+                                {uploadingPhoto ? 'Uploading...' : (academicForm.photo_url ? 'Change Photo' : 'Upload Photo')}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  disabled={uploadingPhoto}
+                                  style={{ display: 'none' }}
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    setUploadingPhoto(true);
+                                    try {
+                                      const url = await readResizedPhotoDataUrl(file);
+                                      setAcademicForm((prev) => ({ ...prev, photo_url: url }));
+                                      showToast('Photo ready! Click Save Changes to persist.');
+                                    } catch (err) {
+                                      alert('Failed to process photo: ' + (err.message || 'Invalid image'));
+                                    } finally {
+                                      setUploadingPhoto(false);
+                                    }
+                                  }}
+                                />
+                              </label>
+                              {academicForm.photo_url && (
+                                <button
+                                  type="button"
+                                  onClick={() => setAcademicForm((prev) => ({ ...prev, photo_url: '' }))}
+                                  style={{ background: 'transparent', border: 'none', color: '#EF4444', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Full Name *</label>
+                          <input
+                            type="text"
+                            required
+                            value={academicForm.full_name}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, full_name: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Category</label>
+                          <select
+                            value={academicForm.admission_category}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, admission_category: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                          >
+                            <option value="General">General</option>
+                            <option value="General Merit">General Merit</option>
+                            <option value="OBC-NCL">OBC-NCL</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="EWS">EWS</option>
+                            <option value="Management Quota">Management Quota</option>
+                            <option value="Sports / NCC">Sports / NCC</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Email</label>
+                          <input
+                            type="email"
+                            value={academicForm.email}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, email: e.target.value }))}
+                            placeholder="student@example.com"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Phone *</label>
+                          <input
+                            type="tel"
+                            required
+                            value={academicForm.phone}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, phone: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Program *</label>
+                          <select
+                            required
+                            value={academicForm.program_id}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, program_id: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                          >
+                            {programsList.map(p => (
+                              <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Regulation</label>
+                          <select
+                            value={academicForm.regulation_id}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, regulation_id: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                          >
+                            <option value="">-- Select Regulation (e.g. R24 / R26) --</option>
+                            {regulationsList.map(r => (
+                              <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+                            ))}
+                          </select>
+                        </div>
                         <div>
                           <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Prior Qualification</label>
                           <select

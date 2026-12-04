@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { leavesService } from '../../services/leaves.service';
+import { filesService } from '../../services/files.service';
 
 const OrgFacultyDashboard = () => {
   const navigate = useNavigate();
+  const { confirm, ConfirmDialog } = useConfirmDialog();
 
   // Active persona: 'faculty' | 'class_teacher' | 'hod'
   const [activePersona, setActivePersona] = useState(() => {
@@ -214,7 +216,7 @@ const OrgFacultyDashboard = () => {
       return;
     }
     try {
-      const res = await facultyService.getStudentLeaves({ status: 'Pending' });
+      const res = await facultyService.getStudentLeaves();
       const list = Array.isArray(res) ? res : res?.data || [];
       setLeaveRequests(
         list.map((l) => ({
@@ -224,6 +226,8 @@ const OrgFacultyDashboard = () => {
           type: l.sessions || l.leaveType || '',
           dates: `${String(l.fromDate || '').slice(0, 10)} - ${String(l.toDate || '').slice(0, 10)}`,
           reason: l.reason || '',
+          attachmentFileId: l.attachmentFileId || l.attachmentFile?.id || null,
+          attachmentName: l.attachmentFile?.originalName || null,
           status: String(l.status || 'pending').toLowerCase(),
         }))
       );
@@ -240,6 +244,15 @@ const OrgFacultyDashboard = () => {
 
   const handleLeaveAction = async (id, newStatus) => {
     const decision = newStatus === 'approved' ? 'Approved' : 'Rejected';
+    const actionLabel = decision === 'Approved' ? 'Approve' : 'Decline';
+    const ok = await confirm({
+      title: `${actionLabel} Student Leave Request?`,
+      message: `Are you sure you want to ${actionLabel.toLowerCase()} this student leave/OD request?`,
+      confirmText: `${actionLabel} Request`,
+      variant: decision === 'Approved' ? 'primary' : 'danger',
+    });
+    if (!ok) return;
+
     let rejectReason;
     if (decision === 'Rejected') {
       rejectReason = window.prompt('Enter rejection reason:');
@@ -255,6 +268,7 @@ const OrgFacultyDashboard = () => {
 
   return (
     <div className="faculty-workbench-container" style={{ padding: '4px 0 24px 0' }}>
+      <ConfirmDialog />
       <style>{`
         .persona-banner {
           background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
@@ -969,17 +983,25 @@ const OrgFacultyDashboard = () => {
             {/* Right: Leave requests & notes */}
             <div>
               <div className="card" style={{ borderRadius: '16px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
-                  <i className="fa-solid fa-envelope-open-text" style={{ color: '#f59e0b' }}></i> Pending Leave / OD Approvals
-                </h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: '17px', fontWeight: '800', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
+                    <i className="fa-solid fa-envelope-open-text" style={{ color: '#f59e0b' }}></i> Leave / OD Approvals
+                  </h2>
+                  <Link to="/unilms/faculty/leaves" style={{ fontSize: '12px', fontWeight: 700, color: '#4f46e5', textDecoration: 'none' }}>
+                    View All ({leaveRequests.filter((r) => r.status === 'approved').length} Approved)
+                  </Link>
+                </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {leaveRequests.length === 0 ? (
+                  {leaveRequests.filter((r) => r.status === 'pending' || r.status === 'approved').length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '24px 16px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', color: '#64748b', fontSize: '13px' }}>
-                      <i className="fa-solid fa-circle-check text-success me-1"></i> No pending leave or on-duty requests from class cohort.
+                      <i className="fa-solid fa-circle-check text-success me-1"></i> No pending or approved leave requests from class cohort.
                     </div>
                   ) : (
-                    leaveRequests.map(req => (
+                    leaveRequests
+                      .filter((r) => r.status === 'pending' || r.status === 'approved')
+                      .slice(0, 6)
+                      .map(req => (
                       <div key={req.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: req.status === 'approved' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#f8fafc' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                           <span style={{ fontWeight: '700', fontSize: '13.5px', color: '#1e293b' }}>{req.name} ({req.roll})</span>
@@ -987,6 +1009,16 @@ const OrgFacultyDashboard = () => {
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748b' }}><i className="fa-solid fa-calendar me-1"></i> {req.dates}</div>
                         <div style={{ fontSize: '12px', color: '#334155', marginTop: '4px' }}>{req.reason}</div>
+                        {req.attachmentFileId && (
+                          <button
+                            type="button"
+                            onClick={() => filesService.downloadFile(req.attachmentFileId, req.attachmentName || 'leave-document.pdf')}
+                            style={{ marginTop: '6px', background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '3px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            <i className="fa-solid fa-file-pdf me-1"></i>
+                            {req.attachmentName || 'View PDF'}
+                          </button>
+                        )}
 
                         {req.status === 'pending' ? (
                           <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', flexWrap: 'wrap' }}>

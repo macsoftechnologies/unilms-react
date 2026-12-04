@@ -24,6 +24,7 @@ const OrgAdmissionsEnrollment = () => {
   // Form enrollment fields
   const [rollNumber, setRollNumber] = useState('');
   const [instituteEmail, setInstituteEmail] = useState('');
+  const [portalPassword, setPortalPassword] = useState('password@123');
   const [sendCredentials, setSendCredentials] = useState(true);
 
   const loadAcademicsData = async () => {
@@ -70,6 +71,8 @@ const OrgAdmissionsEnrollment = () => {
             program_id: a.programId,
             program_code: a.program?.code || '',
             program_name: a.programName || a.program?.name || 'Unassigned Program',
+            regulation_id: a.regulationId || a.regulation?.id || '',
+            regulation_code: a.regulation?.code || '',
             offer_status: a.status === 'Enrolled' ? 'Enrolled' : a.status,
             fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : 'Payment Pending'),
             is_paid: isPaid,
@@ -113,7 +116,11 @@ const OrgAdmissionsEnrollment = () => {
     setRollNumber('');
     setInstituteEmail(candidate.email || '');
 
-    const matchingCohorts = cohortsList.filter(c => c.programId === candidate.program_id);
+    const progCohorts = cohortsList.filter(c => c.programId === candidate.program_id);
+    const regCohorts = candidate.regulation_id
+      ? progCohorts.filter(c => c.regulationId === candidate.regulation_id)
+      : progCohorts;
+    const matchingCohorts = regCohorts.length > 0 ? regCohorts : progCohorts;
     const chosenCohort = matchingCohorts[0] || null;
     setCohortId(chosenCohort ? chosenCohort.id : '');
 
@@ -145,7 +152,8 @@ const OrgAdmissionsEnrollment = () => {
         ...(rollNumber.trim() ? { rollNumber: rollNumber.trim() } : {}),
         cohortId,
         sectionId,
-        email: instituteEmail.trim()
+        email: instituteEmail.trim(),
+        password: portalPassword.trim() || 'password@123',
       });
       setIsModalOpen(false);
       setIssuedCredentials({
@@ -605,7 +613,7 @@ const OrgAdmissionsEnrollment = () => {
                     }}
                   />
                   <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
-                    This unique identifier will be used for attendance, transcripts, and exams.
+                    Enter University Roll / Hall Ticket No. (or leave blank to auto-assign). Permanent once enrolled.
                   </small>
                 </div>
 
@@ -630,17 +638,21 @@ const OrgAdmissionsEnrollment = () => {
                         boxSizing: 'border-box'
                       }}
                     >
-                      {cohortsList.filter(c => c.programId === selectedCandidate.program_id).length === 0 ? (
-                        <option value="">No Cohorts Found for {selectedCandidate.program_name}</option>
-                      ) : (
-                        cohortsList
-                          .filter(c => c.programId === selectedCandidate.program_id)
-                          .map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
-                            </option>
-                          ))
-                      )}
+                      {(() => {
+                        const progCohorts = cohortsList.filter(c => c.programId === selectedCandidate.program_id);
+                        const regCohorts = selectedCandidate.regulation_id
+                          ? progCohorts.filter(c => c.regulationId === selectedCandidate.regulation_id)
+                          : progCohorts;
+                        const visibleCohorts = regCohorts.length > 0 ? regCohorts : progCohorts;
+                        if (visibleCohorts.length === 0) {
+                          return <option value="">No Cohorts Found for {selectedCandidate.program_name}</option>;
+                        }
+                        return visibleCohorts.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
+                          </option>
+                        ));
+                      })()}
                     </select>
                   </div>
 
@@ -704,6 +716,29 @@ const OrgAdmissionsEnrollment = () => {
                 </div>
 
                 <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '12px', padding: '14px', marginBottom: '18px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#312E81', marginBottom: '6px', textTransform: 'uppercase' }}>
+                    Student Portal Password *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={portalPassword}
+                    onChange={(e) => setPortalPassword(e.target.value)}
+                    placeholder="password@123"
+                    style={{
+                      width: '100%',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      border: '1.5px solid #A5B4FC',
+                      fontSize: '14px',
+                      fontWeight: '700',
+                      fontFamily: 'monospace',
+                      color: '#1E1B4B',
+                      background: '#FFFFFF',
+                      boxSizing: 'border-box',
+                      marginBottom: '10px'
+                    }}
+                  />
                   <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', margin: 0 }}>
                     <input
                       type="checkbox"
@@ -711,8 +746,8 @@ const OrgAdmissionsEnrollment = () => {
                       onChange={(e) => setSendCredentials(e.target.checked)}
                       style={{ width: '16px', height: '16px', accentColor: '#7C3AED' }}
                     />
-                    <span style={{ fontSize: '13px', fontWeight: '600', color: '#312E81' }}>
-                      Auto-generate Unified LMS password &amp; email credentials to candidate
+                    <span style={{ fontSize: '12.5px', fontWeight: '600', color: '#312E81' }}>
+                      Email login credentials to candidate (Student keeps password without forced reset)
                     </span>
                   </label>
                 </div>
@@ -811,16 +846,16 @@ const OrgAdmissionsEnrollment = () => {
                 <strong style={{ color: '#1E293B' }}>{issuedCredentials.email}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px dashed #CBD5E1' }}>
-                <span style={{ color: '#64748B' }}>Temporary Password:</span>
+                <span style={{ color: '#64748B' }}>Portal Password:</span>
                 <code style={{ background: '#EDE9FE', color: '#5B21B6', padding: '4px 10px', borderRadius: '6px', fontWeight: '800', fontSize: '14px', letterSpacing: '0.5px' }}>
                   {issuedCredentials.temporaryPassword}
                 </code>
               </div>
             </div>
 
-            <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#92400E', marginBottom: '18px' }}>
-              <i className="fa-solid fa-shield-halved me-1"></i>
-              The student will be required to change this password on their first sign-in.
+            <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#065F46', marginBottom: '18px' }}>
+              <i className="fa-solid fa-circle-check me-1"></i>
+              The student can log in directly using this password without a forced reset.
             </div>
 
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

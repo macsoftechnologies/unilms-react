@@ -394,7 +394,7 @@ const LmsPortalCertificateRequests = () => {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: '16px', fontWeight: '700', color: '#1E1B4B' }}>
-                  Dr. C. R. Ramanathan
+                  {previewCert?.registrarName || 'Authorized Signatory'}
                 </div>
                 <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#475569' }}>Academic Registrar</div>
                 <div style={{ fontSize: '10px', color: '#94A3B8' }}>{currentTenant?.name || 'Academic Institution'}</div>

@@ -2,17 +2,45 @@ import React, { useState, useEffect } from 'react';
 import academicsService from '../../../services/academics.service';
 import obeService from '../../../services/obe.service';
 
-const mapSubjectsCos = (list) => {
-  if (!Array.isArray(list) || list.length === 0) return [];
-  return list.map(s => ({
-    name: s.name,
-    code: s.code || 'CS',
-    cos: (Array.isArray(s.courseOutcomes) && s.courseOutcomes.length > 0 ? s.courseOutcomes : [
-      { code: 'CO1', text: `Understand foundational concepts, theoretical principles and problem specifications of ${s.name}.` },
-      { code: 'CO2', text: `Apply design methodologies, algorithms, and practical implementations for ${s.name}.` },
-      { code: 'CO3', text: `Analyze performance benchmarks, system trade-offs and evaluate solutions in ${s.name}.` }
-    ])
-  }));
+const mapSubjectsCos = (subjectsList, cosList = [], studentProgramName = '') => {
+  const cosBySubject = new Map();
+  if (Array.isArray(cosList)) {
+    cosList.forEach((c) => {
+      const sid = c.subjectId || c.subject?.id;
+      if (!sid) return;
+      if (!cosBySubject.has(sid)) cosBySubject.set(sid, []);
+      cosBySubject.get(sid).push({
+        code: c.code || 'CO',
+        text: c.description || c.statement || c.title || '',
+        bloomLevel: c.bloomLevel || '',
+      });
+    });
+  }
+
+  const progLower = String(studentProgramName || '').trim().toLowerCase();
+  const filteredSubs = Array.isArray(subjectsList)
+    ? subjectsList.filter((s) => {
+        if (!progLower) return true;
+        const sProg = String(s.program?.name || s.programName || '').trim().toLowerCase();
+        return !sProg || sProg === progLower;
+      })
+    : [];
+
+  return filteredSubs
+    .map((s) => {
+      const realCos = cosBySubject.get(s.id) || (Array.isArray(s.courseOutcomes) ? s.courseOutcomes.map((c) => ({
+        code: c.code || 'CO',
+        text: c.description || c.statement || c.title || c.text || '',
+        bloomLevel: c.bloomLevel || '',
+      })) : []);
+      return {
+        id: s.id,
+        name: s.name,
+        code: s.code || 'CS',
+        cos: realCos,
+      };
+    })
+    .filter((s) => s.cos.length > 0);
 };
 
 const mapPosList = (list) => {
@@ -28,9 +56,11 @@ const mapPosList = (list) => {
 };
 
 const LmsObeIndex = () => {
+  const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
+  const studentProgName = user?.programName || user?.program || '';
   const cachedSubs = academicsService.getCachedSubjects();
   const cachedPos = obeService.getCachedPos();
-  const [subjectsCOs, setSubjectsCOs] = useState(() => mapSubjectsCos(cachedSubs));
+  const [subjectsCOs, setSubjectsCOs] = useState(() => mapSubjectsCos(cachedSubs, [], studentProgName));
   const [programOutcomes, setProgramOutcomes] = useState(() => mapPosList(cachedPos));
   const [loading, setLoading] = useState(() => !cachedSubs && !cachedPos);
 
@@ -38,12 +68,13 @@ const LmsObeIndex = () => {
     let isMounted = true;
     Promise.allSettled([
       academicsService.getSubjects(),
-      obeService.getPos()
-    ]).then(([subRes, posRes]) => {
+      obeService.getPos(),
+      obeService.getCos()
+    ]).then(([subRes, posRes, cosRes]) => {
       if (!isMounted) return;
-      if (subRes.status === 'fulfilled' && Array.isArray(subRes.value) && subRes.value.length > 0) {
-        setSubjectsCOs(mapSubjectsCos(subRes.value));
-      }
+      const subs = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+      const cos = cosRes.status === 'fulfilled' && Array.isArray(cosRes.value) ? cosRes.value : [];
+      setSubjectsCOs(mapSubjectsCos(subs, cos, studentProgName));
 
       if (posRes.status === 'fulfilled' && Array.isArray(posRes.value) && posRes.value.length > 0) {
         setProgramOutcomes(mapPosList(posRes.value));
@@ -159,13 +190,13 @@ const LmsObeIndex = () => {
           }}
         >
           <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-            Accreditation
+            Framework
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            NBA Tier-1
+            OBE Aligned
           </div>
           <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
-            NAAC A++ Certified
+            PO &amp; CO Outcome Tracking
           </div>
         </div>
       </div>

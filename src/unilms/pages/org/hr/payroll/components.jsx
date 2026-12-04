@@ -461,7 +461,7 @@ const OrgHrPayrollComponents = () => {
         {/* Modal / Drawer for Pay Component */}
         <div 
           id="compModal" 
-          className="drawer-overlay" 
+          className={isModalOpen ? 'drawer-overlay active' : 'drawer-overlay'} 
           style={{ 
             display: isModalOpen ? 'flex' : 'none',
             position: 'fixed',

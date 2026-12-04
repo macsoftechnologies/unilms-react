@@ -339,7 +339,7 @@ const OrgHrPayrollPayslips = () => {
         {/* Payslip Detail Modal */}
         {activePayslip && (
           <div 
-            className="drawer-overlay" 
+            className="drawer-overlay active" 
             style={{ 
               position: 'fixed', 
               inset: 0, 

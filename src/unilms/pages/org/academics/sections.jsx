@@ -11,6 +11,7 @@ const OrgAcademicsSections = () => {
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
   const [programId, setProgramId] = useState('');
+  const [cohortId, setCohortId] = useState('');
   const [maxStudents, setMaxStudents] = useState(60);
   const [isActive, setIsActive] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -64,7 +65,10 @@ const OrgAcademicsSections = () => {
   const openAddModal = () => {
     setEditingId(null);
     setName('');
-    if (programs.length > 0) setProgramId(programs[0].id);
+    const firstProgId = programs[0]?.id || '';
+    setProgramId(firstProgId);
+    const firstCohort = cohorts.find((c) => c.programId === firstProgId || c.program?.id === firstProgId);
+    setCohortId(firstCohort?.id || '');
     setMaxStudents(60);
     setIsActive(true);
     setIsModalOpen(true);
@@ -75,6 +79,7 @@ const OrgAcademicsSections = () => {
     setName(sec.name);
     const pId = sec.cohort?.program?.id || sec.cohort?.programId || (programs[0] ? programs[0].id : '');
     setProgramId(pId);
+    setCohortId(sec.cohortId || sec.cohort?.id || '');
     setMaxStudents(sec.maxStudents ?? sec.max_students ?? 60);
     setIsActive(sec.status === 'active' || Boolean(sec.is_active));
     setIsModalOpen(true);
@@ -84,6 +89,7 @@ const OrgAcademicsSections = () => {
     setIsModalOpen(false);
     setEditingId(null);
     setName('');
+    setCohortId('');
   };
 
   const handleSubmit = async (e) => {
@@ -93,31 +99,30 @@ const OrgAcademicsSections = () => {
 
     const targetProgram = programs.find((p) => p.id === programId) || programs[0];
     const targetProgramId = targetProgram ? targetProgram.id : programId;
+    const matchingCohort =
+      cohorts.find((c) => c.id === cohortId) ||
+      cohorts.find((c) => c.programId === targetProgramId || c.program?.id === targetProgramId);
+    const targetCohortId = matchingCohort?.id || cohortId;
 
-    // Check duplicate section within this Degree Program
+    // Check duplicate section within this specific Batch (Cohort)
     const isDuplicate = sections.some((s) => {
-      const sProgramId = s.cohort?.program?.id || s.cohort?.programId;
+      const sCohortId = s.cohortId || s.cohort?.id;
       return (
-        sProgramId === targetProgramId &&
+        sCohortId === targetCohortId &&
         s.name.trim().toLowerCase() === trimmedName.toLowerCase() &&
         s.id !== editingId
       );
     });
 
     if (isDuplicate) {
-      alert(`Conflict: "${trimmedName}" already exists for ${targetProgram ? targetProgram.name : 'this degree program'}. Please use a unique section name (e.g. Section B, Section C).`);
+      alert(`Conflict: "${trimmedName}" already exists in ${matchingCohort ? matchingCohort.name : 'this batch'}. Please use a unique section name (e.g. Section B, Section C).`);
       return;
     }
 
     try {
-      // Find matching cohort for relational DB integrity
-      const matchingCohort = cohorts.find(
-        (c) => c.programId === targetProgramId || c.program?.id === targetProgramId
-      );
-
       const payload = {
         programId: targetProgramId,
-        cohortId: matchingCohort ? matchingCohort.id : undefined,
+        cohortId: targetCohortId || undefined,
         name: trimmedName,
         maxStudents: Number(maxStudents),
         status: isActive ? 'active' : 'inactive',
@@ -431,7 +436,12 @@ const OrgAcademicsSections = () => {
                     required
                     style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
                     value={programId}
-                    onChange={(e) => setProgramId(e.target.value)}
+                    onChange={(e) => {
+                      const nextProgId = e.target.value;
+                      setProgramId(nextProgId);
+                      const firstC = cohorts.find((c) => c.programId === nextProgId || c.program?.id === nextProgId);
+                      setCohortId(firstC?.id || '');
+                    }}
                   >
                     {programs.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -439,6 +449,31 @@ const OrgAcademicsSections = () => {
                       </option>
                     ))}
                     {programs.length === 0 && <option value="">No degree programs available</option>}
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: '18px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
+                    Batch / Cohort <span className="text-danger">*</span>
+                  </label>
+                  <select
+                    name="cohort_id"
+                    className="form-control"
+                    required
+                    style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
+                    value={cohortId}
+                    onChange={(e) => setCohortId(e.target.value)}
+                  >
+                    {cohorts
+                      .filter((c) => !programId || c.programId === programId || c.program?.id === programId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} {c.semesterName ? `(${c.semesterName})` : ''}
+                        </option>
+                      ))}
+                    {cohorts.filter((c) => !programId || c.programId === programId || c.program?.id === programId).length === 0 && (
+                      <option value="">No batches available for this program</option>
+                    )}
                   </select>
                 </div>
 

@@ -376,7 +376,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
     if (!confirmed) return;
 
     if (formData.type === 'file' && !selectedFile && !formData.file_id && !formData.url) {
-      alert('Please choose a file to upload (PDF, DOCX, PPTX, XLSX, JPG, PNG, ZIP).');
+      setErrorMsg('Please choose a file to upload (PDF, DOCX, PPTX, XLSX, JPG, PNG, ZIP).');
       return;
     }
 
@@ -390,7 +390,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
         uploadedFileId = uploaded.id;
         uploadedFileName = uploaded.originalName;
       } catch (err) {
-        alert('File upload failed: ' + (err.response?.data?.message || err.message));
+        setErrorMsg('File upload failed: ' + (err.response?.data?.message || err.message));
         return;
       } finally {
         setUploadingFile(false);
@@ -414,19 +414,22 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
         showToast(`Study material "${formData.title}" updated successfully!`);
       } catch (err) {
         console.warn('Backend updateStudyMaterial failed:', err.message);
-        showToast(`Failed to update study material: ${err.message}`);
+        setErrorMsg(`Failed to update study material: ${err.response?.data?.message || err.message}`);
+        return;
       }
       await loadData();
     } else {
       try {
-        const matchedAlloc = allocations.find(
-          (a) =>
-            a.subjectId === sub.id &&
-            (!formData.section_id || a.sectionId === formData.section_id) &&
-            (!coh.id || a.cohortId === coh.id),
-        );
+        const matchedAlloc = formData.section_id
+          ? allocations.find(
+              (a) =>
+                a.subjectId === sub.id &&
+                a.sectionId === formData.section_id &&
+                (!coh.id || a.cohortId === coh.id),
+            )
+          : null;
         await academicsService.createStudyMaterial({
-          allocationId: matchedAlloc?.id,
+          ...(matchedAlloc?.id ? { allocationId: matchedAlloc.id } : {}),
           subjectId: sub.id,
           cohortId: matchedAlloc?.cohortId || coh.id || null,
           sectionId: matchedAlloc?.sectionId || formData.section_id || null,
@@ -441,7 +444,8 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
         showToast(`Study material "${formData.title}" uploaded to learning repository!`);
       } catch (err) {
         console.warn('Backend createStudyMaterial failed:', err.message);
-        showToast(`Failed to upload study material: ${err.message}`);
+        setErrorMsg(`Failed to upload study material: ${err.response?.data?.message || err.message}`);
+        return;
       }
       await loadData();
     }

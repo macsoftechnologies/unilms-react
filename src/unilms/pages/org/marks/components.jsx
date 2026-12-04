@@ -7,10 +7,11 @@ import obeService from '../../../services/obe.service';
 
 const OrgMarksComponents = () => {
   const [programs, setPrograms] = useState([]);
-  const [semesters, setSemesters] = useState([]);
+  const [regulations, setRegulations] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [selectedProgram, setSelectedProgram] = useState('');
-  const [selectedSemester, setSelectedSemester] = useState('');
+  const [selectedRegulation, setSelectedRegulation] = useState('');
+  const [selectedTerm, setSelectedTerm] = useState('1');
   const [selectedSubject, setSelectedSubject] = useState('');
 
   const [availableCos, setAvailableCos] = useState([]);
@@ -21,25 +22,25 @@ const OrgMarksComponents = () => {
   const [loading, setLoading] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
-  // Load Programs, Semesters, and Subjects from Backend
+  // Load Programs, Regulations, and Subjects from Backend
   useEffect(() => {
     const fetchMasterData = async () => {
       try {
-        const [progsRes, semsRes, subsRes] = await Promise.allSettled([
+        const [progsRes, regsRes, subsRes] = await Promise.allSettled([
           academicsService.getPrograms(),
-          academicsService.getSemesters(),
+          academicsService.getRegulations(),
           academicsService.getSubjects(),
         ]);
         const progList = progsRes.status === 'fulfilled' && Array.isArray(progsRes.value) ? progsRes.value : [];
-        const semList = semsRes.status === 'fulfilled' && Array.isArray(semsRes.value) ? semsRes.value : [];
+        const regList = regsRes.status === 'fulfilled' && Array.isArray(regsRes.value) ? regsRes.value : [];
         const subList = subsRes.status === 'fulfilled' && Array.isArray(subsRes.value) ? subsRes.value : [];
 
         setPrograms(progList);
-        setSemesters(semList);
+        setRegulations(regList);
         setSubjects(subList);
 
         if (progList.length > 0) setSelectedProgram(progList[0].id);
-        if (semList.length > 0) setSelectedSemester(semList[0].id);
+        if (regList.length > 0) setSelectedRegulation(regList[0].id);
         if (subList.length > 0) setSelectedSubject(subList[0].id);
       } catch (err) {
         console.error('Failed to load programs/subjects:', err);
@@ -101,20 +102,39 @@ const OrgMarksComponents = () => {
     }
   }, [selectedSubject]);
 
+  const activeProgObj = programs.find(p => p.id === selectedProgram) || null;
+  const isAnnualProg = String(activeProgObj?.termType || 'SEMESTER').toUpperCase() === 'ANNUAL';
+  const progDur = Number(activeProgObj?.durationYears || 4);
+  const termCount = isAnnualProg ? Math.max(1, progDur) : Math.max(1, progDur * 2);
+  const termOptions = Array.from({ length: termCount }, (_, i) => ({
+    value: String(i + 1),
+    label: isAnnualProg ? `Year ${i + 1}` : `Semester ${i + 1}`,
+  }));
+
+  useEffect(() => {
+    if (Number(selectedTerm) > termCount) {
+      setSelectedTerm('1');
+    }
+  }, [selectedProgram, termCount, selectedTerm]);
+
   const availableSubjects = subjects.filter(s => {
-    if (!selectedProgram) return true;
-    return s.departmentId === programs.find(p => p.id === selectedProgram)?.departmentId;
+    const matchProg = !selectedProgram || (s.programId ? s.programId === selectedProgram : s.departmentId === activeProgObj?.departmentId);
+    const matchReg = !selectedRegulation || !s.regulationId || s.regulationId === selectedRegulation;
+    const matchTerm = !selectedTerm || Number(s.semester || 1) === Number(selectedTerm);
+    return matchProg && matchReg && matchTerm;
   });
 
-  // Auto-sync selected subject when program changes
+  // Auto-sync selected subject when program, regulation, or term changes
   useEffect(() => {
     if (availableSubjects.length > 0) {
       const exists = availableSubjects.some(s => s.id === selectedSubject);
       if (!exists) {
         setSelectedSubject(availableSubjects[0].id);
       }
+    } else if (selectedSubject) {
+      setSelectedSubject('');
     }
-  }, [selectedProgram]);
+  }, [selectedProgram, selectedRegulation, selectedTerm, subjects.length]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -301,21 +321,34 @@ const OrgMarksComponents = () => {
 
           <div className="form-group" style={{ margin: 0 }}>
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
-              Academic Semester
+              Regulation
             </label>
             <select 
-              value={selectedSemester} 
-              onChange={(e) => setSelectedSemester(e.target.value)} 
+              value={selectedRegulation} 
+              onChange={(e) => setSelectedRegulation(e.target.value)} 
               className="form-control"
               style={{ height: '42px', borderRadius: '10px', border: '1px solid var(--border-color)' }}
             >
-              {semesters.length === 0 ? (
-                <option value="">No semesters found</option>
-              ) : (
-                semesters.map(s => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))
-              )}
+              {regulations.map(r => (
+                <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+              ))}
+              {regulations.length === 0 && <option value="">No regulations found</option>}
+            </select>
+          </div>
+
+          <div className="form-group" style={{ margin: 0 }}>
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
+              {isAnnualProg ? 'Academic Year / Term' : 'Academic Semester'}
+            </label>
+            <select 
+              value={selectedTerm} 
+              onChange={(e) => setSelectedTerm(e.target.value)} 
+              className="form-control"
+              style={{ height: '42px', borderRadius: '10px', border: '1px solid var(--border-color)' }}
+            >
+              {termOptions.map(t => (
+                <option key={t.value} value={t.value}>{t.label}</option>
+              ))}
             </select>
           </div>
 
@@ -332,6 +365,7 @@ const OrgMarksComponents = () => {
               {availableSubjects.map(sub => (
                 <option key={sub.id} value={sub.id}>{sub.code} — {sub.name}</option>
               ))}
+              {availableSubjects.length === 0 && <option value="">No subjects for this term/regulation</option>}
             </select>
           </div>
         </div>

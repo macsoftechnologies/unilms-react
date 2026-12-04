@@ -542,7 +542,7 @@ const LmsPortalSelfService = () => {
                 <div>
                   <div style={{ fontSize: '9px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Authorized Signatory</div>
                   <div style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A' }}>
-                    {digitalId?.registrarSignature || 'Dr. C. R. Ramanathan, Academic Registrar'}
+                    {digitalId?.registrarSignature || 'Academic Registrar'}
                   </div>
                 </div>
                 <div style={{ color: '#059669', fontSize: '18px' }}>

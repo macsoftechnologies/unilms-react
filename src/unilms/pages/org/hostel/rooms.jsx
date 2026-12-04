@@ -23,6 +23,7 @@ const OrgHostelRooms = () => {
     floor: '1st Floor',
     room_type: 'Double Sharing',
     capacity: 2,
+    monthly_fee: '45000',
     has_ac: true,
   });
 
@@ -96,6 +97,7 @@ const OrgHostelRooms = () => {
         `Floor: ${formData.floor}`,
         `Type: ${formData.room_type} (${formData.has_ac ? 'AC' : 'Non-AC'})`,
         `Capacity: ${formData.capacity} beds`,
+        `Room Fee: ₹${Number(formData.monthly_fee || 0).toLocaleString()}`,
       ],
       confirmText: 'Create Room',
       type: 'primary',
@@ -110,6 +112,7 @@ const OrgHostelRooms = () => {
         floor: formData.floor,
         roomType: `${formData.room_type} (${formData.has_ac ? 'AC' : 'Non-AC'})`,
         capacity: Number(formData.capacity),
+        monthlyFee: Number(formData.monthly_fee || 0),
       });
 
       setIsModalOpen(false);
@@ -303,6 +306,7 @@ const OrgHostelRooms = () => {
                       <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Hostel Block</th>
                       <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Floor &amp; Tier</th>
                       <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Capacity</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Room Fee</th>
                       <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Occupancy Status</th>
                       <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
                     </tr>
@@ -326,6 +330,9 @@ const OrgHostelRooms = () => {
                           </td>
                           <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
                             {r.capacity} Beds
+                          </td>
+                          <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>
+                            ₹{Number(r.monthlyFee || 0).toLocaleString()}
                           </td>
                           <td style={{ padding: '12px 14px' }}>
                             <span style={{
@@ -453,6 +460,19 @@ const OrgHostelRooms = () => {
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
                     />
                   </div>
+                </div>
+
+                <div style={{ marginBottom: '14px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Hostel / Room Fee (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="e.g. 45000"
+                    value={formData.monthly_fee}
+                    onChange={(e) => setFormData({ ...formData, monthly_fee: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px', fontWeight: '700' }}
+                  />
                 </div>
 
                 <div style={{ marginBottom: '20px' }}>

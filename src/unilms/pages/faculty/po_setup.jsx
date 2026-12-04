@@ -25,9 +25,17 @@ const FacultyPoSetup = () => {
   const loadInitial = async () => {
     setLoading(true);
     try {
-      const progList = await academicsService.getPrograms();
-      setPrograms(progList || []);
-      if (progList && progList.length > 0) {
+      let progList = await academicsService.getPrograms();
+      progList = Array.isArray(progList) ? progList : [];
+      const storedPrivs = (() => {
+        try { return JSON.parse(localStorage.getItem('unilms_privileges') || 'null'); } catch { return null; }
+      })();
+      if (window.location.pathname.includes('/faculty/') && storedPrivs?.departmentId) {
+        const deptProgs = progList.filter((p) => p.departmentId === storedPrivs.departmentId || p.department?.id === storedPrivs.departmentId);
+        if (deptProgs.length > 0) progList = deptProgs;
+      }
+      setPrograms(progList);
+      if (progList.length > 0) {
         setSelectedProgram(progList[0].id);
       }
     } catch (e) {

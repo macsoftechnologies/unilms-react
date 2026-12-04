@@ -56,7 +56,10 @@ const OrgAdmissionsOfferLetterPdf = () => {
   const formattedFee = rawFee !== null && !Number.isNaN(rawFee)
     ? `₹${rawFee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     : 'Fee Not Configured';
-  const dueDate = candidate?.offerDueDate || candidate?.dueDate || candidate?.due_date || 'Within 14 Days';
+  const rawDueDate = candidate?.offerDueDate || candidate?.dueDate || candidate?.due_date || '';
+  const dueDate = rawDueDate
+    ? (/^\d{4}-\d{2}-\d{2}/.test(rawDueDate) ? rawDueDate.slice(0, 10).split('-').reverse().join('/') : rawDueDate)
+    : 'Within 14 Days';
 
   const orgName = currentTenant?.name || candidate?.tenant?.name || '';
   const orgCode = currentTenant?.code || candidate?.tenant?.code || '';

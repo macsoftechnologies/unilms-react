@@ -35,6 +35,7 @@ const LmsAttendanceIndex = lazy(() => import('./pages/lms/attendance/index.jsx')
 const LmsCareerIndex = lazy(() => import('./pages/lms/career/index.jsx'));
 const LmsCareerLayout = lazy(() => import('./pages/lms/career/layout.jsx'));
 const LmsCareerPortfolio = lazy(() => import('./pages/lms/career/portfolio.jsx'));
+const PublicPortfolioPage = lazy(() => import('./pages/lms/career/public_portfolio.jsx'));
 const LmsCareerResume = lazy(() => import('./pages/lms/career/resume.jsx'));
 const LmsDashboard = lazy(() => import('./pages/lms/dashboard.jsx'));
 const LmsFeesIndex = lazy(() => import('./pages/lms/fees/index.jsx'));
@@ -308,6 +309,8 @@ const AppRoutes = () => {
         <Route path="/lms/login" element={<LmsLogin />} />
         <Route path="/parent/login" element={<ParentLogin />} />
         <Route path="/creator/login" element={<CreatorLogin />} />
+        <Route path="/api/career/portfolio/:slug" element={<PublicPortfolioPage />} />
+        <Route path="/portfolio/:slug" element={<PublicPortfolioPage />} />
         <Route path="/superadmin/login" element={<SuperAdminLogin />} />
         <Route path="/super-admin/login" element={<Navigate to="/superadmin/login" replace />} />
         <Route path="/super_admin/login" element={<Navigate to="/superadmin/login" replace />} />

@@ -7,6 +7,7 @@ import ErrorBoundary from '../../components/ErrorBoundary';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { facultyService } from '../../services/faculty.service';
 import NotificationBell from '../../components/NotificationBell';
+import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 
 const themeGradients = {
   purple: {
@@ -53,6 +54,16 @@ const OrgLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
+  const { getBadgeCount } = useSidebarBadges(path, 'college');
+  const renderBadge = (route) => {
+    const count = getBadgeCount(route);
+    if (!count) return null;
+    return (
+      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '10.5px', fontWeight: 800, lineHeight: '16px' }}>
+        {count > 99 ? '99+' : count}
+      </span>
+    );
+  };
 
   const [activeTheme, setActiveTheme] = useState(() => localStorage.getItem('org_theme_color') || 'purple');
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('org_theme_mode') === 'dark');
@@ -584,6 +595,7 @@ const OrgLayout = () => {
   useEffect(() => {
     if (!path.startsWith('/unilms/org/')) return;
     if (path.includes('/login') || path.includes('/profile') || path.includes('/gateway')) return;
+    if (isFaculty && (path.startsWith('/unilms/org/quizzes') || path.startsWith('/unilms/org/internships/faculty_mentorship') || path.startsWith('/unilms/org/internships/review_student'))) return;
     if (isOrgAdmin) return;
 
     // Check if current target module is within accessibleModules
@@ -679,6 +691,7 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>Student Leaves Approval</span>
+                      {renderBadge('/unilms/faculty/leaves')}
                     </Link>
                   </>
                 ) : currPersona === 'hod' ? (
@@ -698,6 +711,18 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>Faculty Leaves Approval</span>
+                      {renderBadge('/unilms/faculty/leaves')}
+                    </Link>
+
+                    <div className="sidebar-section-title" style={{ color: '#A5B4FC' }}><i className="fa-solid fa-award me-1"></i> Department OBE &amp; NBA</div>
+                    <Link to="/unilms/faculty/po_setup" className={`nav-item ${path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup') || path.includes('/org/obe/admin_po_setup') || path.includes('/org/obe/po-setup') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-award"></i> <span>POs &amp; PSOs Setup</span>
+                    </Link>
+                    <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-table-cells"></i> <span>Department CO-PO Matrix</span>
+                    </Link>
+                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') || path.includes('/org/obe/attainment') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
                     </Link>
                   </>
                 ) : (
@@ -715,6 +740,9 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/assignments" className={`nav-item ${path.includes('/faculty/assignments') || path.includes('/org/assignments') || path.includes('/org/assessments') ? 'active' : ''}`}>
                       <i className="fa-solid fa-list-check"></i> <span>Assignments &amp; Tasks</span>
                     </Link>
+                    <Link to="/unilms/org/quizzes" className={`nav-item ${path.includes('/org/quizzes') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-stopwatch"></i> <span>CBT Quizzes</span>
+                    </Link>
                     <Link to="/unilms/faculty/materials" className={`nav-item ${path.includes('/faculty/materials') || path.includes('/org/materials') ? 'active' : ''}`}>
                       <i className="fa-solid fa-book-open-reader"></i> <span>Study Materials</span>
                     </Link>
@@ -725,23 +753,18 @@ const OrgLayout = () => {
                       <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
                     </Link>
 
-                    <div className="sidebar-section-title"><i className="fa-solid fa-award me-1"></i> OBE &amp; Quality</div>
-                    <Link to="/unilms/faculty/po_setup" className={`nav-item ${path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup') || path.includes('/org/obe/admin_po_setup') || path.includes('/org/obe/po-setup') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-award"></i> <span>POs &amp; PSOs Setup</span>
-                    </Link>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-award me-1"></i> Course OBE Mapping</div>
                     <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-table-cells"></i> <span>CO-PO Matrix</span>
-                    </Link>
-                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') || path.includes('/org/obe/attainment') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
+                      <i className="fa-solid fa-table-cells"></i> <span>My CO-PO Matrix</span>
                     </Link>
 
                     <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
+                    <Link to="/unilms/org/internships/faculty_mentorship" className={`nav-item ${path.includes('/internships/faculty_mentorship') || path.includes('/internships/review_student') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-briefcase"></i> <span>Internship Mentorship</span>
+                      {renderBadge('/unilms/org/internships/faculty_mentorship')}
+                    </Link>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
-                    </Link>
-                    <Link to="/unilms/creator/courses" className={`nav-item ${path.includes('/creator/') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-clapperboard"></i> <span>Course Studio</span>
                     </Link>
                   </>
                 )}
@@ -830,8 +853,11 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/academics/subjects" className={`nav-item ${path.includes('/academics/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-book-open"></i> <span>Subjects</span>
                     </Link>
-                    <Link to="/unilms/org/students" className={`nav-item ${path.includes('/org/students') ? 'active' : ''}`}>
+                    <Link to="/unilms/org/students" className={`nav-item ${path.includes('/org/students') && !path.includes('/org/students/parents') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-graduate"></i> <span>Student Directory</span>
+                    </Link>
+                    <Link to="/unilms/org/students/parents" className={`nav-item ${path.includes('/org/students/parents') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-people-roof"></i> <span>Parent &amp; Guardian Accounts</span>
                     </Link>
                     <Link to="/unilms/org/academics/allocations" className={`nav-item ${path.includes('/allocations') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-tie"></i> <span>Faculty Allocations</span>
@@ -1122,6 +1148,17 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/org/administration/holidays" className={`nav-item ${path.includes('/administration/holidays') ? 'active' : ''}`}>
                       <i className="fa-solid fa-umbrella-beach"></i> <span>Holidays</span>
+                    </Link>
+                    <Link to="/unilms/org/administration/complaints" className={`nav-item ${path.includes('/administration/complaints') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-triangle-exclamation"></i> <span>Complaints &amp; Grievances</span>
+                      {renderBadge('/unilms/org/administration/complaints')}
+                    </Link>
+                    <Link to="/unilms/org/administration/certificates" className={`nav-item ${path.includes('/administration/certificates') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-certificate"></i> <span>Student Certificates</span>
+                      {renderBadge('/unilms/org/administration/certificates')}
+                    </Link>
+                    <Link to="/unilms/org/administration/diary" className={`nav-item ${path.includes('/administration/diary') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-bullhorn"></i> <span>Campus Notices &amp; Diary</span>
                     </Link>
                   </>
                 )}

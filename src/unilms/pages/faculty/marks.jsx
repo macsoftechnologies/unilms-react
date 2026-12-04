@@ -13,6 +13,8 @@ const FacultyMarks = () => {
   const [selectedAssessmentId, setSelectedAssessmentId] = useState(searchParams.get('assessment_id') || '');
   const [students, setStudents] = useState([]);
   const [studentScores, setStudentScores] = useState({});
+  const [savedScoresSnapshot, setSavedScoresSnapshot] = useState({});
+  const [isEditing, setIsEditing] = useState(true);
   const [rules, setRules] = useState(null);
 
   const [isLocked, setIsLocked] = useState(false);
@@ -36,17 +38,24 @@ const FacultyMarks = () => {
     setLoading(true);
     try {
       const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
-      const [allocRes, rulesRes] = await Promise.allSettled([
-        facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : 'faculty' }),
+      const scope = activePersona === 'hod' ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty';
+      const wantedStudentId = searchParams.get('student_id');
+      const [allocRes, rulesRes, stuRes] = await Promise.allSettled([
+        facultyService.getAllocations({ scope }),
         facultyService.getAcademicRules(),
+        wantedStudentId ? studentsService.getStudentById(wantedStudentId) : Promise.resolve(null),
       ]);
       const allocList = (allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [])
         .filter((a) => a.sectionId);
       setAllocations(allocList);
       if (rulesRes.status === 'fulfilled' && rulesRes.value) setRules(rulesRes.value.data || rulesRes.value);
 
+      const targetStu = stuRes.status === 'fulfilled' ? (stuRes.value?.data || stuRes.value) : null;
       const wantedSubject = searchParams.get('subject_id');
-      const initial = allocList.find((a) => a.subjectId === wantedSubject) || allocList[0];
+      const initial =
+        (wantedSubject && allocList.find((a) => a.subjectId === wantedSubject)) ||
+        (targetStu?.sectionId && allocList.find((a) => a.sectionId === targetStu.sectionId)) ||
+        allocList[0];
       if (initial && !selectedAllocId) setSelectedAllocId(initial.id);
     } catch (err) {
       console.error('Error loading marks metadata:', err);
@@ -107,6 +116,11 @@ const FacultyMarks = () => {
           scoresMap[m.studentId] = Number(m.score);
         });
         setStudentScores(scoresMap);
+        setSavedScoresSnapshot(scoresMap);
+        setIsEditing(details.marks.length === 0);
+      } else {
+        setSavedScoresSnapshot({});
+        setIsEditing(true);
       }
     } catch (err) {
       console.error('Error loading marks roster:', err);
@@ -168,6 +182,8 @@ const FacultyMarks = () => {
       }
 
       await facultyService.saveAssessmentMarks(selectedAssessmentId, marksPayload);
+      setSavedScoresSnapshot(studentScores);
+      setIsEditing(false);
       showToast(`Marks saved for ${marksPayload.length} student(s).`);
     } catch (err) {
       alert(err?.response?.data?.message || err.message || 'Failed to save marks.');
@@ -380,23 +396,58 @@ const FacultyMarks = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={handleSaveDraft}
-              className="btn btn-primary"
-              style={{
-                background: '#7C3AED',
-                color: '#fff',
-                border: 'none',
-                padding: '9px 18px',
-                borderRadius: '8px',
-                fontWeight: '700',
-                fontSize: '13px',
-                cursor: 'pointer',
-              }}
-            >
-              <i className="fa-solid fa-floppy-disk me-1"></i> Save Marks
-            </button>
+            {!isEditing ? (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="btn btn-primary"
+                style={{
+                  background: '#7C3AED',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '9px 18px',
+                  borderRadius: '8px',
+                  fontWeight: '700',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                <i className="fa-solid fa-pen-to-square me-1"></i> Edit Marks
+              </button>
+            ) : (
+              <>
+                {Object.keys(savedScoresSnapshot).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStudentScores(savedScoresSnapshot);
+                      setIsEditing(false);
+                    }}
+                    className="btn btn-outline"
+                    style={{ padding: '9px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13px' }}
+                  >
+                    Cancel
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  className="btn btn-primary"
+                  style={{
+                    background: '#7C3AED',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '9px 18px',
+                    borderRadius: '8px',
+                    fontWeight: '700',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <i className="fa-solid fa-floppy-disk me-1"></i> Save Marks
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -429,23 +480,29 @@ const FacultyMarks = () => {
                       <td style={{ padding: '12px 16px', fontWeight: '700', color: '#1e293b' }}>{st.roll_number}</td>
                       <td style={{ padding: '12px 16px', fontWeight: '600' }}>{st.name}</td>
                       <td style={{ padding: '12px 16px' }}>
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="0"
-                          max={maxMarks}
-                          value={score}
-                          onChange={(e) => handleScoreChange(st.id, e.target.value)}
-                          placeholder="0.0"
-                          style={{
-                            width: '100px',
-                            padding: '6px 10px',
-                            borderRadius: '6px',
-                            border: '1px solid #cbd5e1',
-                            fontSize: '13px',
-                            fontWeight: '700',
-                          }}
-                        />
+                        {isEditing ? (
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max={maxMarks}
+                            value={score}
+                            onChange={(e) => handleScoreChange(st.id, e.target.value)}
+                            placeholder="0.0"
+                            style={{
+                              width: '100px',
+                              padding: '6px 10px',
+                              borderRadius: '6px',
+                              border: '1px solid #cbd5e1',
+                              fontSize: '13px',
+                              fontWeight: '700',
+                            }}
+                          />
+                        ) : (
+                          <span style={{ fontWeight: '800', fontSize: '13.5px', color: '#1e293b' }}>
+                            {score !== '' ? `${score} / ${maxMarks}` : '—'}
+                          </span>
+                        )}
                       </td>
                       <td style={{ padding: '12px 16px' }}>
                         {pct !== null ? (

@@ -2,26 +2,62 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import academicsService from '../../services/academics.service';
 import obeService from '../../services/obe.service';
+import facultyService from '../../services/faculty.service';
 
 const standardPos = ['PO1', 'PO2', 'PO3', 'PO4', 'PO5', 'PO6', 'PO7', 'PO8', 'PSO1', 'PSO2'];
 
 const FacultyCoPoMatrix = () => {
   const [subjects, setSubjects] = useState([]);
+  const [selectedSemester, setSelectedSemester] = useState('ALL');
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [cosList, setCosList] = useState([]);
   const [posList, setPosList] = useState([]);
   const [matrix, setMatrix] = useState({});
+  const [savedMatrixSnapshot, setSavedMatrixSnapshot] = useState({});
+  const [isEditing, setIsEditing] = useState(true);
   const [approvalStatus, setApprovalStatus] = useState('Draft');
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+  const [showCoModal, setShowCoModal] = useState(false);
+  const [coSaving, setCoSaving] = useState(false);
+  const [coForm, setCoForm] = useState({ code: '', description: '', bloomLevel: 'Apply' });
 
-  // Load live subjects
+  const getSubjectSemester = (s) => s?.semester ?? s?.semesterNumber ?? null;
+
+  const semesterOptions = Array.from(
+    new Set(subjects.map((s) => getSubjectSemester(s)).filter((n) => n !== null && n !== undefined && n !== ''))
+  ).sort((a, b) => Number(a) - Number(b));
+
+  const filteredSubjects = selectedSemester === 'ALL'
+    ? subjects
+    : subjects.filter((s) => String(getSubjectSemester(s)) === String(selectedSemester));
+
+  // Load live subjects scoped to faculty allocations or HOD department
   useEffect(() => {
     const fetchSubjects = async () => {
       setLoading(true);
       try {
-        const subs = await academicsService.getSubjects();
-        if (Array.isArray(subs) && subs.length > 0) {
+        const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+        const storedPrivs = (() => {
+          try { return JSON.parse(localStorage.getItem('unilms_privileges') || 'null'); } catch { return null; }
+        })();
+        const [subsRes, allocRes] = await Promise.allSettled([
+          academicsService.getSubjects(),
+          facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : 'faculty' }),
+        ]);
+        let subs = subsRes.status === 'fulfilled' && Array.isArray(subsRes.value) ? subsRes.value : [];
+        const allocs = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : (allocRes.value?.data || []);
+
+        if (activePersona === 'hod' && storedPrivs?.departmentId) {
+          subs = subs.filter((s) => s.departmentId === storedPrivs.departmentId);
+        } else if (allocs.length > 0) {
+          const allowedSubIds = new Set(allocs.map((a) => a.subjectId || a.subject?.id).filter(Boolean));
+          subs = subs.filter((s) => allowedSubIds.has(s.id));
+        } else if (storedPrivs?.departmentId) {
+          subs = subs.filter((s) => s.departmentId === storedPrivs.departmentId);
+        }
+
+        if (subs.length > 0) {
           setSubjects(subs);
           setSelectedSubjectId(subs[0].id);
         } else {
@@ -69,18 +105,18 @@ const FacultyCoPoMatrix = () => {
         if (cosRes.status === 'fulfilled' && Array.isArray(cosRes.value) && cosRes.value.length > 0) {
           loadedCos = cosRes.value.map((c, i) => ({
             code: c.code || `CO${i + 1}`,
-            title: c.statement || c.title || `Course Outcome ${i + 1}`
+            title: c.description || c.statement || c.title || `Course Outcome ${i + 1}`
           }));
         }
         setCosList(loadedCos);
 
         if (matrixRes.status === 'fulfilled' && matrixRes.value && typeof matrixRes.value === 'object') {
-          setMatrix(matrixRes.value.mappings || matrixRes.value);
-          if (matrixRes.value.approvalStatus || matrixRes.value.status) {
-            setApprovalStatus(matrixRes.value.approvalStatus || matrixRes.value.status);
-          } else {
-            setApprovalStatus('Draft');
-          }
+          const loadedMappings = matrixRes.value.mappings || {};
+          const nextStatus = matrixRes.value.approvalStatus || matrixRes.value.status || 'Draft';
+          setMatrix(loadedMappings);
+          setSavedMatrixSnapshot(loadedMappings);
+          setApprovalStatus(nextStatus);
+          setIsEditing(nextStatus !== 'Saved' && nextStatus !== 'Approved by HOD');
         } else {
           // Initialize empty matrix for the loaded COs
           const initial = {};
@@ -91,7 +127,9 @@ const FacultyCoPoMatrix = () => {
             });
           });
           setMatrix(initial);
+          setSavedMatrixSnapshot(initial);
           setApprovalStatus('Draft');
+          setIsEditing(true);
         }
       } catch (err) {
         console.warn('Failed to load matrix for subject:', err);
@@ -120,18 +158,18 @@ const FacultyCoPoMatrix = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!selectedSubjectId) return;
     try {
-      if (selectedSubjectId) {
-        await obeService.saveMapping({
-          subjectId: selectedSubjectId,
-          matrix
-        });
-      }
-      setApprovalStatus('Pending HOD Review');
-      showToast('CO-PO Matrix saved and submitted for HOD review!');
+      const res = await obeService.saveMapping({
+        subjectId: selectedSubjectId,
+        matrix,
+      });
+      setApprovalStatus(res?.approvalStatus || 'Saved');
+      setSavedMatrixSnapshot(matrix);
+      setIsEditing(false);
+      showToast('CO-PO Matrix saved to database!');
     } catch (err) {
-      setApprovalStatus('Pending HOD Review');
-      showToast('CO-PO Matrix saved locally.');
+      alert(err?.response?.data?.message || err.message || 'Failed to save CO-PO Matrix.');
     }
   };
 
@@ -311,6 +349,31 @@ const FacultyCoPoMatrix = () => {
         <div className="card" style={{ marginBottom: '20px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: 'clamp(12px, 3vw, 18px)', display: 'block', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: 'min(100%, 260px)', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  <i className="fa-solid fa-layer-group" style={{ color: '#0D9488', marginRight: '6px' }}></i> Semester:
+                </label>
+                <select
+                  value={selectedSemester}
+                  onChange={(e) => {
+                    const nextSem = e.target.value;
+                    setSelectedSemester(nextSem);
+                    const nextList = nextSem === 'ALL' ? subjects : subjects.filter((s) => String(getSubjectSemester(s)) === String(nextSem));
+                    if (nextList.length > 0 && !nextList.some((s) => s.id === selectedSubjectId)) {
+                      setSelectedSubjectId(nextList[0].id);
+                    } else if (nextList.length === 0) {
+                      setSelectedSubjectId('');
+                    }
+                  }}
+                  className="form-control"
+                  style={{ fontSize: '13px', fontWeight: '600', padding: '8px 12px', borderRadius: '8px', width: 'auto', minWidth: '150px' }}
+                >
+                  <option value="ALL">All Semesters</option>
+                  {semesterOptions.map((sem) => (
+                    <option key={sem} value={String(sem)}>Semester {sem}</option>
+                  ))}
+                </select>
+              </div>
               <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                 <i className="fa-solid fa-book" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Course Subject:
               </label>
@@ -320,17 +383,30 @@ const FacultyCoPoMatrix = () => {
                 className="form-control"
                 style={{ fontSize: '13.5px', fontWeight: '600', padding: '8px 12px', borderRadius: '8px', flex: 1 }}
               >
-                {subjects.length === 0 ? (
-                  <option value="">No course subjects available in database</option>
+                {filteredSubjects.length === 0 ? (
+                  <option value="">No course subjects available for this filter</option>
                 ) : (
-                  subjects.map(s => (
-                    <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
+                  filteredSubjects.map(s => (
+                    <option key={s.id} value={s.id}>{s.code} — {s.name}{getSubjectSemester(s) ? ` (Sem ${getSubjectSemester(s)})` : ''}</option>
                   ))
                 )}
               </select>
             </div>
 
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {selectedSubjectId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoForm({ code: `CO${cosList.length + 1}`, description: '', bloomLevel: 'Apply' });
+                    setShowCoModal(true);
+                  }}
+                  className="btn btn-outline"
+                  style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', border: '1px solid #7C3AED', color: '#7C3AED', background: '#fff', cursor: 'pointer' }}
+                >
+                  <i className="fa-solid fa-plus me-1"></i> Add CO
+                </button>
+              )}
               <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '8px 16px', borderRadius: '20px', fontWeight: '700', fontSize: '12.5px' }}>
                 <i className="fa-solid fa-check-circle me-1"></i> {approvalStatus}
               </span>
@@ -372,31 +448,53 @@ const FacultyCoPoMatrix = () => {
                         <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{co.title}</span>
                       </td>
                       {posList.map(po => {
-                        const val = (matrix[co.code] && matrix[co.code][po]) || '';
+                        const rawVal = matrix[co.code]?.[po];
+                        const val = rawVal !== undefined && rawVal !== null && rawVal !== '' ? String(rawVal) : '';
                         return (
                           <td key={po} style={{ textAlign: 'center', padding: '8px 6px' }}>
-                            <select
-                              value={val}
-                              onChange={(e) => handleCellChange(co.code, po, e.target.value)}
-                              className="form-control"
-                              style={{
-                                width: '50px',
-                                height: '34px',
-                                padding: '2px 4px',
-                                textAlign: 'center',
-                                fontWeight: '700',
-                                fontSize: '13px',
-                                margin: '0 auto',
-                                borderRadius: '6px',
-                                color: val === '3' ? '#7C3AED' : val === '2' ? '#2563EB' : val === '1' ? '#D97706' : 'var(--text-secondary)',
-                                background: val ? 'rgba(124, 58, 237, 0.05)' : '#fff'
-                              }}
-                            >
-                              <option value="">-</option>
-                              <option value="1">1</option>
-                              <option value="2">2</option>
-                              <option value="3">3</option>
-                            </select>
+                            {isEditing ? (
+                              <select
+                                value={val}
+                                onChange={(e) => handleCellChange(co.code, po, e.target.value)}
+                                style={{
+                                  width: '62px',
+                                  height: '34px',
+                                  padding: '4px 6px',
+                                  textAlign: 'center',
+                                  fontWeight: '700',
+                                  fontSize: '13px',
+                                  margin: '0 auto',
+                                  borderRadius: '6px',
+                                  border: '1px solid var(--border-color, #cbd5e1)',
+                                  color: val === '3' ? '#7C3AED' : val === '2' ? '#2563EB' : val === '1' ? '#D97706' : '#64748B',
+                                  background: val ? 'rgba(124, 58, 237, 0.08)' : '#fff',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                <option value="">-</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                              </select>
+                            ) : (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '44px',
+                                  height: '32px',
+                                  borderRadius: '6px',
+                                  fontWeight: '800',
+                                  fontSize: '13px',
+                                  color: val === '3' ? '#7C3AED' : val === '2' ? '#2563EB' : val === '1' ? '#D97706' : '#94A3B8',
+                                  background: val ? 'rgba(124, 58, 237, 0.08)' : '#f8fafc',
+                                  border: '1px solid var(--border-color, #e2e8f0)',
+                                }}
+                              >
+                                {val || '—'}
+                              </span>
+                            )}
                           </td>
                         );
                       })}
@@ -407,28 +505,146 @@ const FacultyCoPoMatrix = () => {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                style={{
-                  background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
-                  border: 'none',
-                  padding: '10px 22px',
-                  borderRadius: '10px',
-                  fontWeight: '700',
-                  color: '#fff',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}
-              >
-                <i className="fa-solid fa-save"></i> Save Mapping
-              </button>
+              {!isEditing ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="btn btn-primary"
+                  style={{
+                    background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                    border: 'none',
+                    padding: '10px 22px',
+                    borderRadius: '10px',
+                    fontWeight: '700',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <i className="fa-solid fa-pen-to-square"></i> Edit Mapping
+                </button>
+              ) : (
+                <>
+                  {(approvalStatus === 'Saved' || approvalStatus === 'Approved by HOD') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMatrix(savedMatrixSnapshot);
+                        setIsEditing(false);
+                      }}
+                      className="btn btn-outline"
+                      style={{ padding: '10px 18px', borderRadius: '10px', fontWeight: '700' }}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    style={{
+                      background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                      border: 'none',
+                      padding: '10px 22px',
+                      borderRadius: '10px',
+                      fontWeight: '700',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <i className="fa-solid fa-save"></i> Save Mapping
+                  </button>
+                </>
+              )}
             </div>
           </form>
         )}
       </section>
+
+      {showCoModal && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div style={{ background: '#fff', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '460px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Add Course Outcome (CO)</h3>
+              <button type="button" onClick={() => setShowCoModal(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>×</button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!selectedSubjectId || !coForm.code.trim() || !coForm.description.trim()) return;
+                setCoSaving(true);
+                try {
+                  await obeService.createCo({
+                    subjectId: selectedSubjectId,
+                    code: coForm.code.trim().toUpperCase(),
+                    description: coForm.description.trim(),
+                    bloomLevel: coForm.bloomLevel,
+                  });
+                  const freshCos = await obeService.getCos(selectedSubjectId);
+                  setCosList(
+                    (Array.isArray(freshCos) ? freshCos : []).map((c, i) => ({
+                      code: c.code || `CO${i + 1}`,
+                      title: c.description || c.statement || c.title || `Course Outcome ${i + 1}`,
+                    }))
+                  );
+                  setShowCoModal(false);
+                } catch (err) {
+                  alert(err?.response?.data?.message || err.message || 'Failed to add Course Outcome.');
+                } finally {
+                  setCoSaving(false);
+                }
+              }}
+              style={{ display: 'grid', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>CO Code *</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={coForm.code}
+                  onChange={(e) => setCoForm((f) => ({ ...f, code: e.target.value }))}
+                  placeholder="e.g. CO1"
+                  required
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Bloom&apos;s Taxonomy Level</label>
+                <select
+                  className="form-control"
+                  value={coForm.bloomLevel}
+                  onChange={(e) => setCoForm((f) => ({ ...f, bloomLevel: e.target.value }))}
+                >
+                  <option value="Remember">Remember (L1)</option>
+                  <option value="Understand">Understand (L2)</option>
+                  <option value="Apply">Apply (L3)</option>
+                  <option value="Analyze">Analyze (L4)</option>
+                  <option value="Evaluate">Evaluate (L5)</option>
+                  <option value="Create">Create (L6)</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Course Outcome Statement *</label>
+                <textarea
+                  className="form-control"
+                  rows={3}
+                  value={coForm.description}
+                  onChange={(e) => setCoForm((f) => ({ ...f, description: e.target.value }))}
+                  placeholder="Describe what students will be able to do..."
+                  required
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setShowCoModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={coSaving}>{coSaving ? 'Saving...' : 'Save CO'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 };

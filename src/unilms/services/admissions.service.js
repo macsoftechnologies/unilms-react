@@ -1,9 +1,11 @@
 import apiClient from './api';
 
 class AdmissionsService {
-  async getDashboardStats() {
+  async getDashboardStats(cohortId = '') {
     try {
-      const res = await apiClient.get('/admissions/dashboard-stats');
+      const res = await apiClient.get('/admissions/dashboard-stats', {
+        params: cohortId ? { cohortId } : {},
+      });
       return res.data || res;
     } catch (e) {
       console.warn('Backend dashboard stats fetch failed:', e.message);

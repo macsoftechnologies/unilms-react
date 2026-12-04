@@ -64,14 +64,14 @@ const OrgStudentsCreateEdit = () => {
               password: '',
               parent_name: st.parentName || st.parent_name || '',
               parent_phone: st.parentPhone || st.parent_phone || '',
-              mother_name: '',
+              mother_name: st.motherName || st.mother_name || '',
               blood_group: st.bloodGroup || 'B+',
-              aadhar_number: '',
-              emergency_contact: '',
+              aadhar_number: st.aadharNumber || st.aadhar_number || '',
+              emergency_contact: st.emergencyContact || st.emergency_contact || '',
               address: st.address || '',
-              city: '',
-              state: '',
-              pincode: ''
+              city: st.city || '',
+              state: st.state || '',
+              pincode: st.pincode || ''
             });
           }
         } else {
@@ -101,9 +101,32 @@ const OrgStudentsCreateEdit = () => {
     }));
   };
 
+  const digitsOnly = (value, maxLen) => value.replace(/\D/g, '').slice(0, maxLen);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.roll_number.trim() || !formData.first_name.trim()) return;
+
+    if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+      alert('Student Mobile Number must be exactly 10 digits.');
+      return;
+    }
+    if (formData.parent_phone && !/^\d{10}$/.test(formData.parent_phone)) {
+      alert('Parent / Guardian Phone must be exactly 10 digits.');
+      return;
+    }
+    if (formData.emergency_contact && !/^\d{10}$/.test(formData.emergency_contact)) {
+      alert('Emergency Contact must be exactly 10 digits.');
+      return;
+    }
+    if (formData.aadhar_number && !/^\d{12}$/.test(formData.aadhar_number)) {
+      alert('Aadhaar / National ID must be exactly 12 digits.');
+      return;
+    }
+    if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
+      alert('Pincode / Postal Code must be exactly 6 digits.');
+      return;
+    }
 
     try {
       const payload = {
@@ -118,8 +141,14 @@ const OrgStudentsCreateEdit = () => {
         password: formData.password || undefined,
         parentName: formData.parent_name,
         parentPhone: formData.parent_phone,
+        motherName: formData.mother_name,
         bloodGroup: formData.blood_group,
-        address: formData.address
+        aadharNumber: formData.aadhar_number,
+        emergencyContact: formData.emergency_contact,
+        address: formData.address,
+        city: formData.city,
+        state: formData.state,
+        pincode: formData.pincode
       };
 
       if (editId) {
@@ -317,10 +346,12 @@ const OrgStudentsCreateEdit = () => {
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Student Mobile Number</label>
             <input 
               type="text" 
+              inputMode="numeric"
+              maxLength={10}
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, phone: digitsOnly(e.target.value, 10) })}
               className="form-control" 
-              placeholder="+91 98765 43210" 
+              placeholder="10-digit mobile number" 
               style={{ borderRadius: '8px' }}
             />
           </div>
@@ -362,10 +393,12 @@ const OrgStudentsCreateEdit = () => {
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Parent / Guardian Phone</label>
             <input 
               type="text" 
+              inputMode="numeric"
+              maxLength={10}
               value={formData.parent_phone}
-              onChange={(e) => setFormData({ ...formData, parent_phone: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, parent_phone: digitsOnly(e.target.value, 10) })}
               className="form-control" 
-              placeholder="+91 98765 00001" 
+              placeholder="10-digit mobile number" 
               style={{ borderRadius: '8px' }}
             />
           </div>
@@ -405,10 +438,12 @@ const OrgStudentsCreateEdit = () => {
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Aadhaar / National ID</label>
             <input 
               type="text" 
+              inputMode="numeric"
+              maxLength={12}
               value={formData.aadhar_number}
-              onChange={(e) => setFormData({ ...formData, aadhar_number: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, aadhar_number: digitsOnly(e.target.value, 12) })}
               className="form-control" 
-              placeholder="XXXX XXXX XXXX" 
+              placeholder="12-digit Aadhaar number" 
               style={{ borderRadius: '8px' }}
             />
           </div>
@@ -417,10 +452,12 @@ const OrgStudentsCreateEdit = () => {
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Emergency Contact</label>
             <input 
               type="text" 
+              inputMode="numeric"
+              maxLength={10}
               value={formData.emergency_contact}
-              onChange={(e) => setFormData({ ...formData, emergency_contact: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, emergency_contact: digitsOnly(e.target.value, 10) })}
               className="form-control" 
-              placeholder="Emergency Phone" 
+              placeholder="10-digit emergency phone" 
               style={{ borderRadius: '8px' }}
             />
           </div>
@@ -465,10 +502,12 @@ const OrgStudentsCreateEdit = () => {
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Pincode / Postal Code</label>
             <input 
               type="text" 
+              inputMode="numeric"
+              maxLength={6}
               value={formData.pincode}
-              onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, pincode: digitsOnly(e.target.value, 6) })}
               className="form-control" 
-              placeholder="e.g. 560001" 
+              placeholder="6-digit pincode (e.g. 560001)" 
               style={{ borderRadius: '8px' }}
             />
           </div>

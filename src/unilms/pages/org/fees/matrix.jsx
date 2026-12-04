@@ -70,6 +70,14 @@ const OrgFeesMatrix = () => {
       setFeeTypes(types);
       setCohorts(chs);
 
+      const getCohortYear = (c) => {
+        if (!c) return String(new Date().getFullYear());
+        if (c.startYear) return String(c.startYear);
+        if (c.year) return String(c.year);
+        const m = c.name?.match(/\d{4}/);
+        return m ? m[0] : String(new Date().getFullYear());
+      };
+
       let initialProg = null;
       // Default selection
       if (depts.length > 0 && !selectedDeptId) {
@@ -88,6 +96,10 @@ const OrgFeesMatrix = () => {
       }
 
       if (initialProg) {
+        const progCohorts = chs.filter(c => c.programId === initialProg.id || c.program?.id === initialProg.id);
+        if (progCohorts.length > 0) {
+          setSelectedBatchYear(getCohortYear(progCohorts[0]));
+        }
         syncProgramFeesFromBackend(initialProg, structs);
       }
     } catch (e) {
@@ -107,7 +119,7 @@ const OrgFeesMatrix = () => {
     const pool = currentStructs || structures;
     const matched = pool.filter(s => s.programId === prog.id);
     if (matched.length > 0) {
-      const sem1Struct = matched.find(s => s.name?.includes('Semester 1')) || matched[0];
+      const sem1Struct = matched.find(s => s.name?.includes('Semester 1') || s.name?.includes('Year 1')) || matched[0];
       const heads = sem1Struct.heads || [];
       const tuitionHead = heads.find(h => h.name?.toLowerCase().includes('tuition'));
       const labHead = heads.find(h => h.name?.toLowerCase().includes('lab'));
@@ -132,12 +144,30 @@ const OrgFeesMatrix = () => {
     }
   };
 
+  const getCohortStartYear = (c) => {
+    if (!c) return String(new Date().getFullYear());
+    if (c.startYear) return String(c.startYear);
+    if (c.year) return String(c.year);
+    const m = c.name?.match(/\d{4}/);
+    return m ? m[0] : String(new Date().getFullYear());
+  };
+
+  const syncBatchForProgram = (progId) => {
+    const progCohorts = cohorts.filter(c => c.programId === progId || c.program?.id === progId);
+    if (progCohorts.length > 0) {
+      setSelectedBatchYear(getCohortStartYear(progCohorts[0]));
+    } else {
+      setSelectedBatchYear(String(new Date().getFullYear()));
+    }
+  };
+
   // Sync program when department changes
   const handleDepartmentChange = (deptId) => {
     setSelectedDeptId(deptId);
     const deptProgs = programs.filter(p => p.departmentId === deptId || p.department?.id === deptId);
     if (deptProgs.length > 0) {
       setSelectedProgramId(deptProgs[0].id);
+      syncBatchForProgram(deptProgs[0].id);
       syncProgramFeesFromBackend(deptProgs[0], structures);
     } else {
       setSelectedProgramId('');
@@ -150,6 +180,7 @@ const OrgFeesMatrix = () => {
 
   const handleProgramChange = (progId) => {
     setSelectedProgramId(progId);
+    syncBatchForProgram(progId);
     const prog = programs.find(p => p.id === progId);
     if (prog) {
       syncProgramFeesFromBackend(prog, structures);
@@ -164,10 +195,15 @@ const OrgFeesMatrix = () => {
   // Resolve current active program and batch metrics
   const activeProgram = programs.find(p => p.id === selectedProgramId) || programs[0] || null;
   const durationYears = activeProgram?.durationYears || 4;
-  const totalSemestersCount = durationYears * 2;
+  const isAnnual = String(activeProgram?.termType || 'SEMESTER').toUpperCase() === 'ANNUAL';
+  const termUnit = isAnnual ? 'Year' : 'Semester';
+  const totalSemestersCount = isAnnual ? durationYears : durationYears * 2;
   const programCode = activeProgram?.code || 'DEGREE';
   const programName = activeProgram?.name || 'Academic Degree Program';
   const isPostGrad = activeProgram?.type === 'PG' || durationYears === 2;
+  const programCohorts = cohorts.filter(
+    (c) => !selectedProgramId || c.programId === selectedProgramId || c.program?.id === selectedProgramId
+  );
 
   // Active batch years
   const batchStart = Number(selectedBatchYear);
@@ -177,21 +213,29 @@ const OrgFeesMatrix = () => {
   // One-time joining subtotal
   const oneTimeJoiningSubtotal = Number(joiningFees.bldgFund || 0) + Number(joiningFees.cautionDeposit || 0) + Number(joiningFees.admissionFee || 0);
 
-  // Find saved backend structures for this program
-  const matchedBackendStructures = structures.filter(s => s.programId === activeProgram?.id);
+  // Find saved backend structures for this program (prefer matching batch, newest first)
+  const batchToken = `Batch ${batchStart}`;
+  const matchedBackendStructures = structures
+    .filter(s => s.programId === activeProgram?.id)
+    .filter(s => !s.name?.includes('Batch ') || s.name.includes(batchToken))
+    .slice()
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
-  // Generate full semester list dynamically
+  // Generate full semester/annual term list dynamically
   const semesterRows = [];
   let degreeGrandTotal = 0;
 
   for (let sem = 1; sem <= totalSemestersCount; sem++) {
-    const yrNum = Math.ceil(sem / 2);
+    const yrNum = isAnnual ? sem : Math.ceil(sem / 2);
     const ayStart = batchStart + (yrNum - 1);
     const ayEnd = ayStart + 1;
     const academicYearStr = `${ayStart}-${ayEnd}`;
 
-    // Check if backend already has this semester saved
-    const backendStruct = matchedBackendStructures.find(s => s.name?.includes(`Semester ${sem}`) || s.academicYear === academicYearStr);
+    const termRegex = new RegExp(`(?:${termUnit}|Semester)\\s+${sem}(?:\\b|\\s|\\))`, 'i');
+    // Check if backend already has this specific term saved (fallback to academicYear only for untagged legacy records)
+    const backendStruct = matchedBackendStructures.find(
+      s => termRegex.test(s.name || '') || (!/(?:Semester|Year)\s+\d+/i.test(s.name || '') && s.academicYear === academicYearStr)
+    );
 
     let tFee = semesterTuition;
     let lFee = semesterLab;
@@ -202,11 +246,17 @@ const OrgFeesMatrix = () => {
       const heads = backendStruct.heads || [];
       const tuitionHead = heads.find(h => h.name?.toLowerCase().includes('tuition'));
       const labHead = heads.find(h => h.name?.toLowerCase().includes('lab'));
+      const miscHead = heads.find(h => h.name?.toLowerCase().includes('exam') || h.name?.toLowerCase().includes('misc') || h.name?.toLowerCase().includes('library'));
       const bldgHead = heads.find(h => h.name?.toLowerCase().includes('building'));
+      const depositHead = heads.find(h => h.name?.toLowerCase().includes('caution') || h.name?.toLowerCase().includes('deposit'));
+      const admHead = heads.find(h => h.name?.toLowerCase().includes('admission'));
 
       if (tuitionHead) tFee = Number(tuitionHead.amount);
       if (labHead) lFee = Number(labHead.amount);
-      if (bldgHead && sem === 1) joiningAmt = Number(bldgHead.amount);
+      if (miscHead) mFee = Number(miscHead.amount);
+      if (sem === 1 && (bldgHead || depositHead || admHead)) {
+        joiningAmt = Number(bldgHead?.amount || 0) + Number(depositHead?.amount || 0) + Number(admHead?.amount || 0);
+      }
     }
 
     const termTotal = tFee + lFee + mFee + joiningAmt;
@@ -242,8 +292,8 @@ const OrgFeesMatrix = () => {
       details: [
         `Degree Program: ${activeProgram.name} (${programCode})`,
         `Admitted Batch: ${batchLabel}`,
-        `Semester 1 Fee Package: ₹${sem1.totalDemand.toLocaleString()}`,
-        `4-Year Total Investment: ₹${fourYearCumulativeTotal.toLocaleString()}`
+        `${termUnit} 1 Fee Package: ₹${sem1.totalDemand.toLocaleString()}`,
+        `${durationYears}-Year Total Investment: ₹${fourYearCumulativeTotal.toLocaleString()}`
       ],
       confirmText: 'Yes, Save Fee Structure',
       variant: 'primary',
@@ -265,7 +315,7 @@ const OrgFeesMatrix = () => {
 
       await financeService.createFeeStructure({
         programId: activeProgram.id,
-        name: `${programCode} - Batch ${batchStart}–${batchEnd} (Semester 1 Package)`,
+        name: `${programCode} - Batch ${batchStart}–${batchEnd} (${termUnit} 1 Package)`,
         academicYear: sem1.academicYear,
         totalAmount: sem1.totalDemand,
         heads: headsPayload,
@@ -302,15 +352,15 @@ const OrgFeesMatrix = () => {
     const newTotal = newT + newL + newM + (editingSemester.semesterNum === 1 ? oneTimeJoiningSubtotal : 0);
 
     const confirmed = await confirm({
-      title: `Confirm Update Semester ${editingSemester.semesterNum} Schedule`,
-      message: `Update fee demand for Semester ${editingSemester.semesterNum} to ₹${newTotal.toLocaleString()}?`,
+      title: `Confirm Update ${termUnit} ${editingSemester.semesterNum} Schedule`,
+      message: `Update fee demand for ${termUnit} ${editingSemester.semesterNum} to ₹${newTotal.toLocaleString()}?`,
       details: [
         `Tuition Fee: ₹${newT.toLocaleString()}`,
         `Lab & Practical Fee: ₹${newL.toLocaleString()}`,
         `Academic Misc Fee: ₹${newM.toLocaleString()}`,
-        `Total Semester Demand: ₹${newTotal.toLocaleString()}`
+        `Total ${termUnit} Demand: ₹${newTotal.toLocaleString()}`
       ],
-      confirmText: 'Yes, Update Semester Schedule',
+      confirmText: `Yes, Update ${termUnit} Schedule`,
       variant: 'primary',
       icon: 'fa-solid fa-pen-to-square'
     });
@@ -331,14 +381,14 @@ const OrgFeesMatrix = () => {
 
       await financeService.createFeeStructure({
         programId: activeProgram.id,
-        name: `${programCode} - Batch ${batchStart}–${batchEnd} (Semester ${editingSemester.semesterNum})`,
+        name: `${programCode} - Batch ${batchStart}–${batchEnd} (${termUnit} ${editingSemester.semesterNum})`,
         academicYear: editingSemester.academicYear,
         totalAmount: newTotal,
         heads: headsPayload,
       });
 
       setIsEditModalOpen(false);
-      showToast(`Semester ${editingSemester.semesterNum} fee schedule updated to ₹${newTotal.toLocaleString()}!`);
+      showToast(`${termUnit} ${editingSemester.semesterNum} fee schedule updated to ₹${newTotal.toLocaleString()}!`);
       await loadData();
     } catch (err) {
       alert('Failed to update semester fee: ' + (err.response?.data?.message || err.message));
@@ -539,9 +589,9 @@ const OrgFeesMatrix = () => {
               className="form-control"
               style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13.5px' }}
             >
-              {cohorts.length > 0 ? (
-                cohorts.map((c) => {
-                  const sYear = c.startYear || c.year || (c.name && c.name.match(/\d{4}/) ? c.name.match(/\d{4}/)[0] : new Date().getFullYear());
+              {programCohorts.length > 0 ? (
+                programCohorts.map((c) => {
+                  const sYear = getCohortStartYear(c);
                   return (
                     <option key={c.id || sYear} value={String(sYear)}>
                       {c.name || `Class of ${sYear}–${Number(sYear) + durationYears}`} {c.status === 'active' ? '(Current Admitted)' : ''}
@@ -587,7 +637,7 @@ const OrgFeesMatrix = () => {
                 {programName}
               </h3>
               <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                &bull; {durationYears} Years ({totalSemestersCount} Semesters) &bull; {batchLabel}
+                &bull; {durationYears} Years ({totalSemestersCount} {termUnit}{totalSemestersCount > 1 ? 's' : ''}) &bull; {batchLabel}
               </span>
             </div>
           </div>
@@ -633,10 +683,10 @@ const OrgFeesMatrix = () => {
               </div>
               <div>
                 <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  Section A: One-Time Joining Fees (Applies strictly to Semester 1 on Matriculation)
+                  Section A: One-Time Joining Fees (Applies strictly to {termUnit} 1 on Matriculation)
                 </h4>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  These heads are billed only once when the student enters the university and are omitted from Semesters 2–{totalSemestersCount}
+                  These heads are billed only once when the student enters the university and are omitted from {termUnit}s 2–{totalSemestersCount}
                 </div>
               </div>
             </div>
@@ -732,10 +782,10 @@ const OrgFeesMatrix = () => {
               </div>
               <div>
                 <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  Section B: Semester-Wise Academic Breakdown ({totalSemestersCount} Semesters)
+                  Section B: {termUnit}-Wise Academic Breakdown ({totalSemestersCount} {termUnit}{totalSemestersCount > 1 ? 's' : ''})
                 </h4>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  Recurring semester instructional tuition, specialized lab charges, and examination heads
+                  Recurring {termUnit.toLowerCase()} instructional tuition, specialized lab charges, and examination heads
                 </div>
               </div>
             </div>
@@ -761,10 +811,10 @@ const OrgFeesMatrix = () => {
                   <tr key={row.semesterNum} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>
-                        Semester {row.semesterNum}
+                        {termUnit} {row.semesterNum}
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Year {row.yearNum} {row.semesterNum === 1 ? '• Admission Term' : ''}
+                        {isAnnual ? (row.semesterNum === 1 ? 'Admission Year' : 'Annual Term') : `Year ${row.yearNum} ${row.semesterNum === 1 ? '• Admission Term' : ''}`}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px', color: 'var(--text-secondary)', fontWeight: '600' }}>
@@ -849,7 +899,7 @@ const OrgFeesMatrix = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800' }}>
-                    Configure Semester {editingSemester.semesterNum} Heads
+                    Configure {termUnit} {editingSemester.semesterNum} Heads
                   </h3>
                   <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                     {programCode} &bull; Academic Year {editingSemester.academicYear}

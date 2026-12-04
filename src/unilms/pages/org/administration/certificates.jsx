@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import studentsService from '../../../services/students.service';
 import filesService from '../../../services/files.service';
 
 const OrgAdministrationCertificates = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [certificates, setCertificates] = useState([]);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
   const [certName, setCertName] = useState('');
   const [certTemplate, setCertTemplate] = useState('');
+  const [uploadModalCert, setUploadModalCert] = useState(null);
+  const [selectedCertFile, setSelectedCertFile] = useState(null);
+  const [uploadingCert, setUploadingCert] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchCertificates = async () => {
@@ -105,6 +109,7 @@ const OrgAdministrationCertificates = () => {
 
   return (
     <>
+      <ConfirmDialog />
       <section className="view-section active">
         {/* Top Header Card */}
         <div
@@ -259,17 +264,13 @@ const OrgAdministrationCertificates = () => {
                             <button
                               type="button"
                               className="btn btn-outline btn-sm"
-                              onClick={async () => {
-                                try {
-                                  await studentsService.decideCertificateRequest(c.id, { decision: 'Approved' });
-                                  await fetchCertificates();
-                                } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to issue certificate.');
-                                }
+                              onClick={() => {
+                                setUploadModalCert(c);
+                                setSelectedCertFile(null);
                               }}
                               style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#16A34A', borderColor: '#BBF7D0', fontWeight: 700 }}
                             >
-                              Issue PDF
+                              <i className="fa-solid fa-upload me-1"></i> Upload &amp; Send
                             </button>
                             <button
                               type="button"
@@ -277,6 +278,13 @@ const OrgAdministrationCertificates = () => {
                               onClick={async () => {
                                 const rejectReason = window.prompt('Enter rejection reason:');
                                 if (!rejectReason || !rejectReason.trim()) return;
+                                const ok = await confirm({
+                                  title: 'Reject Certificate Request?',
+                                  message: `Reject ${c.certificate_name} request for ${c.student_name}?`,
+                                  confirmText: 'Reject Request',
+                                  variant: 'danger',
+                                });
+                                if (!ok) return;
                                 try {
                                   await studentsService.decideCertificateRequest(c.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
                                   await fetchCertificates();
@@ -288,7 +296,79 @@ const OrgAdministrationCertificates = () => {
                             >
                               Reject
                             </button>
-                          </>
+                            {/* Upload & Send Certificate PDF Modal */}
+      {uploadModalCert && (
+        <div
+          onClick={() => !uploadingCert && setUploadModalCert(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Upload &amp; Send Certificate PDF</h3>
+              <button type="button" onClick={() => setUploadModalCert(null)} disabled={uploadingCert} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+            </div>
+            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 14px' }}>
+              Student: <strong>{uploadModalCert.student_name}</strong> ({uploadModalCert.roll_number})<br />
+              Certificate: <strong>{uploadModalCert.certificate_name}</strong>
+              {uploadModalCert.reason ? <><br />Purpose: {uploadModalCert.reason}</> : null}
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!selectedCertFile) {
+                  alert('Please select a PDF certificate file to upload.');
+                  return;
+                }
+                const ok = await confirm({
+                  title: 'Send Uploaded Certificate?',
+                  message: `Approve and send "${selectedCertFile.name}" to ${uploadModalCert.student_name}?`,
+                  confirmText: 'Upload & Send',
+                  variant: 'primary',
+                });
+                if (!ok) return;
+                setUploadingCert(true);
+                try {
+                  const uploaded = await filesService.uploadFile(selectedCertFile, 'certificate');
+                  await studentsService.decideCertificateRequest(uploadModalCert.id, {
+                    decision: 'Approved',
+                    fileId: uploaded.id,
+                  });
+                  setUploadModalCert(null);
+                  setSelectedCertFile(null);
+                  await fetchCertificates();
+                } catch (err) {
+                  alert(err?.response?.data?.message || err.message || 'Failed to upload and send certificate.');
+                } finally {
+                  setUploadingCert(false);
+                }
+              }}
+            >
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
+                  Signed Certificate PDF *
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  required
+                  onChange={(e) => setSelectedCertFile(e.target.files?.[0] || null)}
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '13px' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setUploadModalCert(null)} disabled={uploadingCert}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={uploadingCert} style={{ background: '#16A34A', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 18px', fontWeight: 700 }}>
+                  {uploadingCert ? 'Uploading...' : 'Upload & Send'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
                         )}
                         {c.status === 'Approved' && c.fileId && (
                           <button
@@ -376,6 +456,78 @@ const OrgAdministrationCertificates = () => {
                 </button>
                 <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
                   Save Certificate
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Upload & Send Certificate PDF Modal */}
+      {uploadModalCert && (
+        <div
+          onClick={() => !uploadingCert && setUploadModalCert(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Upload &amp; Send Certificate PDF</h3>
+              <button type="button" onClick={() => setUploadModalCert(null)} disabled={uploadingCert} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+            </div>
+            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 14px' }}>
+              Student: <strong>{uploadModalCert.student_name}</strong> ({uploadModalCert.roll_number})<br />
+              Certificate: <strong>{uploadModalCert.certificate_name}</strong>
+              {uploadModalCert.reason ? <><br />Purpose: {uploadModalCert.reason}</> : null}
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!selectedCertFile) {
+                  alert('Please select a PDF certificate file to upload.');
+                  return;
+                }
+                const ok = await confirm({
+                  title: 'Send Uploaded Certificate?',
+                  message: `Approve and send "${selectedCertFile.name}" to ${uploadModalCert.student_name}?`,
+                  confirmText: 'Upload & Send',
+                  variant: 'primary',
+                });
+                if (!ok) return;
+                setUploadingCert(true);
+                try {
+                  const uploaded = await filesService.uploadFile(selectedCertFile, 'certificate');
+                  await studentsService.decideCertificateRequest(uploadModalCert.id, {
+                    decision: 'Approved',
+                    fileId: uploaded.id,
+                  });
+                  setUploadModalCert(null);
+                  setSelectedCertFile(null);
+                  await fetchCertificates();
+                } catch (err) {
+                  alert(err?.response?.data?.message || err.message || 'Failed to upload and send certificate.');
+                } finally {
+                  setUploadingCert(false);
+                }
+              }}
+            >
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
+                  Signed Certificate PDF *
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  required
+                  onChange={(e) => setSelectedCertFile(e.target.files?.[0] || null)}
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '13px' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setUploadModalCert(null)} disabled={uploadingCert}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={uploadingCert} style={{ background: '#16A34A', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 18px', fontWeight: 700 }}>
+                  {uploadingCert ? 'Uploading...' : 'Upload & Send'}
                 </button>
               </div>
             </form>

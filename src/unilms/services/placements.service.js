@@ -189,6 +189,11 @@ class PlacementsService {
   }
 
   // --- Internship applications (TPO / mentor) ---
+  async getInternshipMentors() {
+    const res = await apiClient.get('/placements/internships/mentors');
+    return res.data || res;
+  }
+
   async getInternshipApplications() {
     const res = await apiClient.get('/placements/internships/applications');
     return res.data || res;

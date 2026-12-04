@@ -324,7 +324,7 @@ const OrgAdmissionsOffers = () => {
                           : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#DC2626', fontWeight: '500' }}>
-                        {offer.due_date || 'N/A'}
+                        {offer.due_date ? (/^\d{4}-\d{2}-\d{2}/.test(offer.due_date) ? offer.due_date.slice(0, 10).split('-').reverse().join('/') : offer.due_date) : 'N/A'}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <span style={{ background: badge.bg, color: badge.color, border: badge.border, padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>

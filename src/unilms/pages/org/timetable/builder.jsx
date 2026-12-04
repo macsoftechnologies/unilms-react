@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
+import { facultyService } from '../../../services/faculty.service';
+import apiClient from '../../../services/api';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -14,6 +16,8 @@ const OrgTimetableBuilder = () => {
   const [sections, setSections] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [staffList, setStaffList] = useState([]);
+  const [allocations, setAllocations] = useState([]);
+  const [lectureHalls, setLectureHalls] = useState([]);
   const [periods, setPeriods] = useState([]);
   const [slots, setSlots] = useState([]);
 
@@ -42,12 +46,14 @@ const OrgTimetableBuilder = () => {
   const loadInitialData = async () => {
     setLoading(true);
     try {
-      const [cohortsRes, sectionsRes, subjectsRes, periodsRes, staffRes] = await Promise.all([
+      const [cohortsRes, sectionsRes, subjectsRes, periodsRes, staffRes, allocRes, hallsRes] = await Promise.all([
         academicsService.getCohorts(),
         academicsService.getSections(),
         academicsService.getSubjects(),
         academicsService.getTimetablePeriods(),
         staffService.getStaff ? staffService.getStaff() : Promise.resolve([]),
+        facultyService.getAllocations ? facultyService.getAllocations().catch(() => []) : Promise.resolve([]),
+        apiClient.get('/tenants/settings/org_lecture_halls').catch(() => []),
       ]);
 
       const chList = Array.isArray(cohortsRes) ? cohortsRes : [];
@@ -55,6 +61,9 @@ const OrgTimetableBuilder = () => {
       const subList = Array.isArray(subjectsRes) ? subjectsRes : [];
       const prdList = Array.isArray(periodsRes) ? periodsRes : [];
       const stfList = Array.isArray(staffRes) ? staffRes : [];
+      const hallsList = Array.isArray(hallsRes) ? hallsRes : (Array.isArray(hallsRes?.data) ? hallsRes.data : []);
+      setAllocations(Array.isArray(allocRes) ? allocRes : []);
+      setLectureHalls(hallsList);
 
       setCohorts(chList);
       setSections(secList);
@@ -118,9 +127,31 @@ const OrgTimetableBuilder = () => {
   }, [selectedCohortId, selectedSectionId]);
 
   const filteredSections = sections.filter(s => s.cohortId === selectedCohortId);
+  const selectedCohort = cohorts.find(c => c.id === selectedCohortId) || null;
+  const selectedTermNum = selectedCohort?.semesterName
+    ? parseInt(String(selectedCohort.semesterName).replace(/\D/g, ''), 10)
+    : null;
+  const cohortSubjects = subjects.filter((sub) => {
+    if (!selectedCohort) return true;
+    const matchProg = !selectedCohort.programId || !sub.programId || sub.programId === selectedCohort.programId;
+    const matchReg = !selectedCohort.regulationId || !sub.regulationId || sub.regulationId === selectedCohort.regulationId;
+    const matchTerm = !selectedTermNum || !sub.semester || Number(sub.semester) === selectedTermNum;
+    return matchProg && matchReg && matchTerm;
+  });
 
   const getSlot = (day, periodId) => {
     return slots.find(s => s.day === day && s.periodId === periodId);
+  };
+
+  const findAllocatedStaffId = (subjectId) => {
+    if (!subjectId) return '';
+    const match = allocations.find(
+      (a) =>
+        (a.subjectId === subjectId || a.subject?.id === subjectId) &&
+        (!selectedCohortId || a.cohortId === selectedCohortId || a.cohort?.id === selectedCohortId) &&
+        (!selectedSectionId || a.sectionId === selectedSectionId || a.section?.id === selectedSectionId),
+    );
+    return match?.staffId || match?.staff?.id || '';
   };
 
   const handleOpenSlotDrawer = (day, period) => {
@@ -132,17 +163,19 @@ const OrgTimetableBuilder = () => {
         periodId: period.id,
         periodName: period.name,
         subjectId: existing.subjectId || '',
-        staffId: existing.staffId || '',
+        staffId: existing.staffId || findAllocatedStaffId(existing.subjectId) || '',
         room: existing.room || '',
       });
     } else {
+      const firstSubjId = cohortSubjects.length > 0 ? cohortSubjects[0].id : '';
+      const allocatedStaffId = findAllocatedStaffId(firstSubjId);
       setDrawerSlot({
         id: null,
         day,
         periodId: period.id,
         periodName: period.name,
-        subjectId: subjects.length > 0 ? subjects[0].id : '',
-        staffId: staffList.length > 0 ? staffList[0].id : '',
+        subjectId: firstSubjId,
+        staffId: allocatedStaffId || (staffList.length > 0 ? staffList[0].id : ''),
         room: '',
       });
     }
@@ -160,7 +193,7 @@ const OrgTimetableBuilder = () => {
                   (sub?.type || '').toLowerCase().includes('practical') ||
                   (sub?.name || '').toLowerCase().includes('lab') ||
                   (sub?.name || '').toLowerCase().includes('practical');
-    const finalRoom = isLab ? (drawerSlot.room || 'Laboratory') : null;
+    const finalRoom = isLab ? (drawerSlot.room?.trim() || null) : null;
 
     const details = [
       `Day & Period: ${drawerSlot.day} • ${per?.name || 'Slot'} (${per?.startTime || ''} - ${per?.endTime || ''})`,
@@ -736,35 +769,57 @@ const OrgTimetableBuilder = () => {
                     <select
                       className="form-control"
                       value={drawerSlot.subjectId}
-                      onChange={(e) => setDrawerSlot({ ...drawerSlot, subjectId: e.target.value })}
+                      onChange={(e) => {
+                        const nextSubjId = e.target.value;
+                        const allocatedStaffId = findAllocatedStaffId(nextSubjId);
+                        setDrawerSlot((prev) => ({
+                          ...prev,
+                          subjectId: nextSubjId,
+                          staffId: allocatedStaffId || prev.staffId,
+                        }));
+                      }}
                       required
                     >
-                      {subjects.map((sub) => (
+                      {cohortSubjects.map((sub) => (
                         <option key={sub.id} value={sub.id}>
                           {sub.code} - {sub.name} ({sub.type || 'Theory'})
                         </option>
                       ))}
-                      {subjects.length === 0 && <option value="">No subjects found</option>}
+                      {cohortSubjects.length === 0 && <option value="">No subjects found for this batch/term</option>}
                     </select>
                   </div>
 
-                  <div className="form-group" style={{ margin: 0 }}>
-                    <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                      Faculty Instructor
-                    </label>
-                    <select
-                      className="form-control"
-                      value={drawerSlot.staffId}
-                      onChange={(e) => setDrawerSlot({ ...drawerSlot, staffId: e.target.value })}
-                    >
-                      <option value="">-- Assign Instructor --</option>
-                      {staffList.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.firstName} {st.lastName} ({st.employeeCode})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  {(() => {
+                    const lockedAllocatedStaffId = findAllocatedStaffId(drawerSlot.subjectId);
+                    const isLocked = Boolean(lockedAllocatedStaffId);
+                    return (
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                          Faculty Instructor
+                        </label>
+                        <select
+                          className="form-control"
+                          disabled={isLocked}
+                          value={isLocked ? lockedAllocatedStaffId : drawerSlot.staffId}
+                          onChange={(e) => setDrawerSlot({ ...drawerSlot, staffId: e.target.value })}
+                          style={isLocked ? { background: '#f8fafc', cursor: 'not-allowed', fontWeight: '600' } : undefined}
+                        >
+                          <option value="">-- Assign Instructor --</option>
+                          {staffList.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              {st.firstName} {st.lastName} ({st.employeeCode})
+                            </option>
+                          ))}
+                        </select>
+                        {isLocked && (
+                          <small style={{ color: '#64748b', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
+                            <i className="fa-solid fa-lock me-1" style={{ color: '#7C3AED' }}></i>
+                            Auto-linked from Faculty Allocations (change in Allocations if needed).
+                          </small>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {(() => {
                     const selSub = subjects.find((s) => s.id === drawerSlot.subjectId);
@@ -773,20 +828,31 @@ const OrgTimetableBuilder = () => {
                                   (selSub?.name || '').toLowerCase().includes('lab') ||
                                   (selSub?.name || '').toLowerCase().includes('practical');
                     if (!isLab) return null;
+                    const labHalls = lectureHalls.filter((h) => String(h.hall_type || '').toLowerCase().includes('lab'));
+                    const hallOptions = labHalls.length > 0 ? labHalls : lectureHalls;
                     return (
                       <div className="form-group" style={{ margin: 0 }}>
                         <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                           <i className="fa-solid fa-flask text-emerald me-1" style={{ color: '#059669' }}></i>
-                          Laboratory / Practical Venue <span className="text-danger">*</span>
+                          Laboratory / Practical Venue <span style={{ color: '#64748b', fontWeight: '500', fontSize: '11.5px' }}>(Optional)</span>
                         </label>
-                        <input
-                          type="text"
+                        <select
                           className="form-control"
-                          placeholder="e.g. Computer Lab 201, Electronics Lab"
                           value={drawerSlot.room || ''}
                           onChange={(e) => setDrawerSlot({ ...drawerSlot, room: e.target.value })}
-                          required
-                        />
+                        >
+                          <option value="">-- Same Section Classroom --</option>
+                          {hallOptions.map((h, i) => (
+                            <option key={h.id || `${h.name}-${i}`} value={h.name}>
+                              {h.name} ({h.hall_type || 'Lab'} &bull; Cap: {h.capacity || 60})
+                            </option>
+                          ))}
+                        </select>
+                        {lectureHalls.length === 0 && (
+                          <small style={{ color: '#64748b', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
+                            No labs configured yet. <Link to="/unilms/org/administration/lecture_halls" style={{ color: '#7C3AED', fontWeight: '600' }}>Add Labs / Halls &rarr;</Link>
+                          </small>
+                        )}
                       </div>
                     );
                   })()}

@@ -27,18 +27,21 @@ const OrgAcademicsCohorts = () => {
   const [cohortName, setCohortName] = useState('');
   const [semesterName, setSemesterName] = useState('Semester 1');
 
-  // Dynamic program duration & semesters computation linked to Semesters Master Setup
+  // Dynamic program duration & semesters/years computation
   const selectedProgramObj = programs.find(p => p.id === programId);
   const selectedAyObj = academicYears.find(y => y.id === academicYearId);
   const progDurationYears = Number(selectedProgramObj?.durationYears || selectedProgramObj?.duration_years || 4);
-  const totalSemesters = Math.max(1, progDurationYears * 2);
+  const isAnnualProgram = String(selectedProgramObj?.termType || 'SEMESTER').toUpperCase() === 'ANNUAL';
+  const totalSemesters = isAnnualProgram ? Math.max(1, progDurationYears) : Math.max(1, progDurationYears * 2);
 
-  // Read authentic customized terms from /org/academics/semesters setup, filtered by sequence up to program duration!
-  const dynamicSemesters = (Array.isArray(semesters) && semesters.length > 0)
-    ? semesters
-        .filter(s => Number(s.sequence || 1) <= totalSemesters)
-        .map(s => s.name)
-    : Array.from({ length: totalSemesters }, (_, i) => `Semester ${i + 1}`);
+  // Read authentic customized terms from /org/academics/semesters setup for semester programs, or Year 1..N for annual programs
+  const dynamicSemesters = isAnnualProgram
+    ? Array.from({ length: totalSemesters }, (_, i) => `Year ${i + 1}`)
+    : (Array.isArray(semesters) && semesters.length > 0)
+      ? semesters
+          .filter(s => Number(s.sequence || 1) <= totalSemesters)
+          .map(s => s.name)
+      : Array.from({ length: totalSemesters }, (_, i) => `Semester ${i + 1}`);
 
   const startYearNum = selectedAyObj?.startYear || parseInt(selectedAyObj?.name?.slice(0, 4), 10) || new Date().getFullYear();
   const endYearNum = startYearNum + progDurationYears;
@@ -49,15 +52,16 @@ const OrgAcademicsCohorts = () => {
     (c) => c.programId === programId && c.academicYearId === academicYearId && c.id !== editingCohortId
   );
 
-  // Reset semester if program changed and current selected semester exceeds program's max
+  // Reset semester/year if program changed and current selected term doesn't match
   useEffect(() => {
-    if (selectedProgramObj) {
+    if (selectedProgramObj && !editingCohortId) {
       const semNum = parseInt(semesterName.replace(/\D/g, ''), 10) || 1;
-      if (semNum > totalSemesters) {
-        setSemesterName(dynamicSemesters[0] || 'Semester 1');
+      const matchesMode = isAnnualProgram ? /^Year\s/i.test(semesterName) : !/^Year\s/i.test(semesterName);
+      if (!matchesMode || semNum > totalSemesters) {
+        setSemesterName(dynamicSemesters[0] || (isAnnualProgram ? 'Year 1' : 'Semester 1'));
       }
     }
-  }, [programId, totalSemesters, dynamicSemesters]);
+  }, [programId, totalSemesters, isAnnualProgram, dynamicSemesters]);
 
   // Section Modal state
   const [targetCohortId, setTargetCohortId] = useState('');

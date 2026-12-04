@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../../services/api';
 import admissionsService from '../../services/admissions.service';
+import CampusSetupGuide from '../../components/CampusSetupGuide';
 import { useTenant } from '../../context/TenantContext';
 
 const OrgDashboard = () => {
@@ -278,6 +279,8 @@ const OrgDashboard = () => {
       </div>
 
       <div className="dashboard-widgets">
+        <CampusSetupGuide />
+
         <div className="widget" style={{ marginBottom: '24px' }}>
           <h2 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             Welcome to {tenant?.name || 'Your Institutional'} Operations Portal

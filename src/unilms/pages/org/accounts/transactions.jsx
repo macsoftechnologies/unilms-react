@@ -14,6 +14,7 @@ const OrgAccountsTransactions = () => {
   const [loading, setLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(null);
+  const [selectedVoucher, setSelectedVoucher] = useState(null);
 
   const { confirmAction, ConfirmModal } = useConfirmDialog();
 
@@ -534,12 +535,12 @@ const OrgAccountsTransactions = () => {
                         <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                           <button 
                             type="button" 
-                            onClick={() => handleDeleteTransaction(t.id, t.voucher_number || t.voucherNumber)} 
+                            onClick={() => setSelectedVoucher(t)} 
                             className="btn btn-outline" 
-                            style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', color: '#DC2626', borderColor: '#fecaca', cursor: 'pointer' }}
-                            title="Delete voucher & revert bank balance"
+                            style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', background: '#EEF2FF', fontWeight: '700', cursor: 'pointer' }}
+                            title="View voucher details"
                           >
-                            <i className="fa-solid fa-trash me-1"></i> Delete
+                            <i className="fa-solid fa-eye me-1"></i> View
                           </button>
                         </td>
                       </tr>
@@ -566,6 +567,103 @@ const OrgAccountsTransactions = () => {
           </div>
         </div>
       </div>
+
+      {selectedVoucher && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedVoucher(null);
+          }}
+        >
+          <div style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '520px', padding: '24px', boxShadow: '0 20px 45px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', marginBottom: '16px', borderBottom: '1px solid #e2e8f0' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1E293B' }}>
+                  Voucher Details
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                  {selectedVoucher.voucher_number || selectedVoucher.voucherNumber}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedVoucher(null)}
+                style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748B' }}
+              >
+                &times;
+              </button>
+            </div>
+
+            {(() => {
+              const isCredit = (selectedVoucher.transaction_type || selectedVoucher.transactionType) === 'Credit';
+              const rawDate = selectedVoucher.transaction_date || selectedVoucher.transactionDate || selectedVoucher.createdAt;
+              const dateStr = rawDate ? new Date(rawDate).toLocaleDateString('en-GB') : '—';
+              return (
+                <div style={{ display: 'grid', gap: '12px', fontSize: '13.5px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', borderRadius: '10px', background: isCredit ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${isCredit ? '#A7F3D0' : '#FECACA'}` }}>
+                    <span style={{ fontWeight: '700', color: '#475569' }}>
+                      {selectedVoucher.voucher_type || selectedVoucher.voucherType || 'Voucher'} ({isCredit ? 'Credit' : 'Debit'})
+                    </span>
+                    <strong style={{ fontSize: '16px', color: isCredit ? '#059669' : '#DC2626' }}>
+                      {isCredit ? '+' : '-'}₹{Number(selectedVoucher.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </strong>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#F8FAFC', padding: '14px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Date</div>
+                      <div style={{ fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>{dateStr}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Status</div>
+                      <div style={{ fontWeight: '700', color: '#059669', marginTop: '2px' }}>{selectedVoucher.status || 'POSTED'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Party / Payee</div>
+                      <div style={{ fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>{selectedVoucher.party_name || selectedVoucher.partyName || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Reference No</div>
+                      <div style={{ fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>{selectedVoucher.reference_no || selectedVoucher.referenceNo || '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Bank / Account</div>
+                      <div style={{ fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>{selectedVoucher.bank_name || selectedVoucher.bankName || 'Cash / Bank'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Account Head</div>
+                      <div style={{ fontWeight: '600', color: '#1E293B', marginTop: '2px' }}>{selectedVoucher.head_name || selectedVoucher.headName || '—'}</div>
+                    </div>
+                  </div>
+                  <div style={{ background: '#F8FAFC', padding: '12px 14px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', marginBottom: '4px' }}>Description</div>
+                    <div style={{ color: '#334155', lineHeight: '1.45' }}>{selectedVoucher.description || '—'}</div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
+              <button
+                type="button"
+                onClick={() => setSelectedVoucher(null)}
+                style={{ padding: '8px 18px', borderRadius: '8px', border: 'none', background: '#4F46E5', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmModal />
     </>

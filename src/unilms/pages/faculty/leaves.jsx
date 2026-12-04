@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
+import { filesService } from '../../services/files.service';
 
 const FacultyLeaves = () => {
   const { confirmAction, ConfirmModal } = useConfirmDialog();
@@ -64,6 +65,8 @@ const FacultyLeaves = () => {
               end_date: toStr,
               days,
               reason: l.reason,
+              attachmentFileId: l.attachmentFileId || l.attachmentFile?.id || null,
+              attachmentName: l.attachmentFile?.originalName || null,
               status: l.status || 'Pending',
               remarks: l.decisionNote || '',
             };
@@ -531,6 +534,18 @@ const FacultyLeaves = () => {
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
                           {l.reason}
+                          {l.attachmentFileId && (
+                            <div style={{ marginTop: '4px' }}>
+                              <button
+                                type="button"
+                                onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentName || 'leave-document.pdf')}
+                                style={{ background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                <i className="fa-solid fa-file-pdf me-1"></i>
+                                {l.attachmentName || 'View PDF'}
+                              </button>
+                            </div>
+                          )}
                           {l.remarks && (
                             <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
                               {l.remarks}
@@ -638,6 +653,18 @@ const FacultyLeaves = () => {
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
                           {l.reason}
+                          {l.attachmentFileId && (
+                            <div style={{ marginTop: '4px' }}>
+                              <button
+                                type="button"
+                                onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentName || 'leave-document.pdf')}
+                                style={{ background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                <i className="fa-solid fa-file-pdf me-1"></i>
+                                {l.attachmentName || 'View PDF'}
+                              </button>
+                            </div>
+                          )}
                           {l.remarks && (
                             <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
                               {l.remarks}

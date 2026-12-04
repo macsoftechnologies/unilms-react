@@ -79,9 +79,16 @@ const OrgAdmissionsLeads = () => {
     try {
       const data = await staffService.getStaff();
       if (Array.isArray(data) && data.length > 0) {
+        const nonTeaching = data.filter((s) => {
+          const type = String(s.staffType || '').toLowerCase();
+          if (type === 'teaching' || type === 'faculty') return false;
+          if (type === 'non-teaching' || type === 'non_teaching' || type === 'admin' || type === 'administrative') return true;
+          const desig = String(s.designation || '').toLowerCase();
+          return !/(professor|lecturer|hod|dean|instructor|faculty|teacher)/.test(desig);
+        });
         setStaffList([
           '-- Unassigned --',
-          ...data.map((s) => `${s.firstName} ${s.lastName || ''} (${s.designation || 'Staff'})`.trim())
+          ...nonTeaching.map((s) => `${s.firstName} ${s.lastName || ''} (${s.designation || 'Staff'})`.trim())
         ]);
       }
     } catch (e) {

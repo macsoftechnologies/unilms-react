@@ -38,7 +38,7 @@ const OrgTransportSubscriptions = () => {
     start_date: new Date().toISOString().split('T')[0],
     valid_till: '2027-05-31',
     annual_fee: 15000,
-    fee_status: 'Paid',
+    fee_status: 'Pending',
     rfid_card_no: '',
     status: 'Active'
   });
@@ -165,7 +165,7 @@ const OrgTransportSubscriptions = () => {
       start_date: new Date().toISOString().split('T')[0],
       valid_till: '2027-05-31',
       annual_fee: defHalt ? Number(defHalt.stopFee || defHalt.annual_fee || 15000) : 15000,
-      fee_status: 'Paid',
+      fee_status: 'Pending',
       rfid_card_no: '',
       status: 'Active'
     });
@@ -938,13 +938,13 @@ const OrgTransportSubscriptions = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Annual Fee (₹)</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Annual Fee (₹) <span style={{ fontWeight: '500', color: '#64748B' }}>(From Stop)</span></label>
                   <input 
                     type="number" 
                     className="form-control" 
-                    required 
+                    readOnly
                     value={formData.annual_fee}
-                    onChange={e => setFormData({ ...formData, annual_fee: e.target.value })}
+                    style={{ background: '#F8FAFC', color: '#475569', fontWeight: '700', cursor: 'not-allowed' }}
                   />
                 </div>
                 <div>

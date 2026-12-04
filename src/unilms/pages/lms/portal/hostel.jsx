@@ -11,8 +11,8 @@ const LmsPortalHostel = () => {
   const [allocations, setAllocations] = useState([]);
   const [requests, setRequests] = useState([]);
   const [preferredType, setPreferredType] = useState('Double Sharing AC (Attached Bath)');
-  const [moveInDate, setMoveInDate] = useState('2026-12-01');
-  const [emergencyContact, setEmergencyContact] = useState('+91 98765 43210');
+  const [moveInDate, setMoveInDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [emergencyContact, setEmergencyContact] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
 
   const { confirm, ConfirmDialog } = useConfirmDialog();

@@ -42,6 +42,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
   const [expandedId, setExpandedId] = useState(null);
   const [reviewDraft, setReviewDraft] = useState({});
   const [supervisorLink, setSupervisorLink] = useState(null);
+  const [viewingApp, setViewingApp] = useState(null);
   const [toast, setToast] = useState(null);
 
   const showToast = (msg, kind = 'ok') => {
@@ -54,14 +55,12 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
     try {
       const [list, staff] = await Promise.all([
         placementsService.getInternshipApplications(),
-        isMentorView ? Promise.resolve([]) : staffService.getStaff().catch(() => []),
+        isMentorView ? Promise.resolve([]) : placementsService.getInternshipMentors().catch(() => []),
       ]);
       setApps(Array.isArray(list) ? list : []);
       const staffList = Array.isArray(staff) ? staff : staff?.data || [];
       setMentors(
-        staffList
-          .filter((s) => ['teaching', 'faculty'].includes(String(s.staffType || '').toLowerCase()) || /prof|lecturer/i.test(s.designation || ''))
-          .map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName || ''}`.trim(), dept: s.department?.code || '' })),
+        staffList.map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName || ''}`.trim(), dept: s.department?.code || '' })),
       );
     } catch (e) {
       setApps([]);
@@ -360,6 +359,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <button
+                              type="button"
+                              className="btn btn-outline"
+                              style={{ ...smallBtn, color: '#4F46E5', borderColor: '#C7D2FE' }}
+                              onClick={() => setViewingApp(r)}
+                            >
+                              <i className="fa-solid fa-eye me-1"></i> View
+                            </button>
                             {!isMentorView && r.status === 'Applied' && (
                               <>
                                 <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#1D4ED8' }} onClick={() => changeStatus(r, 'Selected')}>
@@ -479,6 +486,55 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         </div>
         <TablePagination currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} itemName="applications" />
       </div>
+
+      {viewingApp && (
+        <div
+          onClick={() => setViewingApp(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: '520px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Student Application Details</h3>
+              <button type="button" onClick={() => setViewingApp(null)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+            </div>
+            <div style={{ display: 'grid', gap: '10px', fontSize: '13px', color: '#334155' }}>
+              <div><strong>Student:</strong> {viewingApp.student_name} ({viewingApp.roll})</div>
+              <div><strong>Program / Batch:</strong> {viewingApp.student?.program?.name || '—'}{viewingApp.student?.cohort?.name ? ` • ${viewingApp.student.cohort.name}` : ''}{viewingApp.student?.section?.name ? ` (${viewingApp.student.section.name})` : ''}</div>
+              <div><strong>Contact:</strong> {viewingApp.student?.email || '—'}{viewingApp.student?.phone ? ` • ${viewingApp.student.phone}` : ''}</div>
+              <div><strong>Internship:</strong> {viewingApp.roleTitle} at {viewingApp.company}</div>
+              <div><strong>Status:</strong> {viewingApp.status} • Applied {viewingApp.createdAt ? new Date(viewingApp.createdAt).toLocaleDateString('en-GB') : '—'}</div>
+              <div>
+                <strong>Cover Note / Remarks:</strong>
+                <div style={{ marginTop: '4px', padding: '10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  {viewingApp.remarks || 'No cover note provided.'}
+                </div>
+              </div>
+              <div>
+                <strong>Submitted Resume PDF:</strong>{' '}
+                {viewingApp.resumeFile?.id ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    style={{ ...smallBtn, color: '#4F46E5', marginLeft: '6px' }}
+                    onClick={() => filesService.downloadFile(viewingApp.resumeFile.id, viewingApp.resumeFile.originalName || 'resume.pdf')}
+                  >
+                    <i className="fa-solid fa-file-pdf me-1"></i>
+                    {viewingApp.resumeFile.originalName || 'Download Resume PDF'}
+                  </button>
+                ) : (
+                  <span style={{ color: '#94a3b8' }}>No PDF uploaded</span>
+                )}
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setViewingApp(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -52,7 +52,10 @@ const OrgAdmissionsPayments = () => {
             fee_due: fee,
             paid_amount: a.paidAmount || paymentMatch?.amount || 0,
             is_paid: Boolean(a.isPaid || paymentMatch),
-            due_date: a.offerDueDate || a.dueDate || '—',
+            due_date: (() => {
+              const d = a.offerDueDate || a.dueDate || '';
+              return d ? (/^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10).split('-').reverse().join('/') : d) : '—';
+            })(),
             offer_sent: a.offerLetterSent,
             status: a.status,
             payment: paymentMatch || null,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { studentsService } from '../../../services/students.service';
+import { filesService } from '../../../services/files.service';
 
 const LmsPortalLeaves = () => {
   const [loading, setLoading] = useState(true);
@@ -9,6 +10,7 @@ const LmsPortalLeaves = () => {
   const [toDate, setToDate] = useState('');
   const [sessions, setSessions] = useState('FULL');
   const [reason, setReason] = useState('');
+  const [attachmentFile, setAttachmentFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
@@ -53,15 +55,22 @@ const LmsPortalLeaves = () => {
     }
     setSubmitting(true);
     try {
+      let attachmentFileId;
+      if (attachmentFile) {
+        const uploaded = await filesService.uploadFile(attachmentFile, 'leave');
+        attachmentFileId = uploaded?.id;
+      }
       await studentsService.createMyLeave({
         fromDate,
         toDate,
         sessions,
         reason: reason.trim(),
+        ...(attachmentFileId ? { attachmentFileId } : {}),
       });
       setFromDate('');
       setToDate('');
       setReason('');
+      setAttachmentFile(null);
       showToast('Leave application submitted to your Class Teacher.');
       await loadLeaves();
     } catch (err) {
@@ -135,6 +144,21 @@ const LmsPortalLeaves = () => {
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Reason</label>
               <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Medical, family emergency, or on-duty reason..." required style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
             </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Supporting Document (PDF, optional)</label>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
+                style={{ width: '100%', padding: '6px 8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#f8fafc' }}
+              />
+              {attachmentFile && (
+                <div style={{ fontSize: '11.5px', color: '#4f46e5', marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span><i className="fa-solid fa-file-pdf me-1"></i>{attachmentFile.name}</span>
+                  <button type="button" onClick={() => setAttachmentFile(null)} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '11.5px', fontWeight: 600 }}>Remove</button>
+                </div>
+              )}
+            </div>
             <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: '10px 16px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
               {submitting ? 'Submitting...' : 'Submit Leave Request'}
             </button>
@@ -170,6 +194,16 @@ const LmsPortalLeaves = () => {
                         <td style={{ padding: '10px 8px' }}>{l.sessions || 'FULL'}</td>
                         <td style={{ padding: '10px 8px' }}>
                           <div>{l.reason}</div>
+                          {l.attachmentFileId && (
+                            <button
+                              type="button"
+                              onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentFile?.originalName || 'leave-document.pdf')}
+                              style={{ marginTop: '4px', background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                            >
+                              <i className="fa-solid fa-file-pdf me-1"></i>
+                              {l.attachmentFile?.originalName || 'View PDF'}
+                            </button>
+                          )}
                           {l.decisionNote && (
                             <div style={{ fontSize: '11.5px', color: '#dc2626', marginTop: '2px' }}>
                               Note: {l.decisionNote}

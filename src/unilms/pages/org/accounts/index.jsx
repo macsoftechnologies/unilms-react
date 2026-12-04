@@ -310,7 +310,11 @@ const OrgAccountsIndex = () => {
           </div>
 
           {loading ? (
-            <TableSkeletonLoader columns={2} rows={3} />
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                <TableSkeletonLoader columns={2} rows={3} />
+              </tbody>
+            </table>
           ) : paginatedBanks.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {paginatedBanks.map(b => (

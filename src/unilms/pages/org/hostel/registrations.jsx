@@ -141,7 +141,7 @@ const OrgHostelRegistrations = () => {
     const firstHostel = hostels[0];
     const matchedRooms = rooms.filter(r => r.hostelId === firstHostel?.id);
     setFormData({
-      student_id: '',
+      student_id: students[0]?.id || '',
       hostel_id: firstHostel?.id || '',
       room_id: matchedRooms[0]?.id || rooms[0]?.id || '',
       bed_no: 'Bed 1',
@@ -152,7 +152,10 @@ const OrgHostelRegistrations = () => {
 
   const handleAllocateSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.student_id || !formData.room_id) return;
+    if (!formData.student_id || !formData.room_id) {
+      alert('Please select both an enrolled student and a hostel room.');
+      return;
+    }
 
     const matchedStudent = students.find(s => s.id === formData.student_id);
     const matchedRoom = rooms.find(r => r.id === formData.room_id);
@@ -468,7 +471,11 @@ const OrgHostelRegistrations = () => {
           </h3>
 
           {loading ? (
-            <TableSkeletonLoader rows={6} columns={7} />
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                <TableSkeletonLoader rows={6} columns={7} />
+              </tbody>
+            </table>
           ) : paginatedAllocations.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <i className="fa-solid fa-user-xmark" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
@@ -579,6 +586,7 @@ const OrgHostelRegistrations = () => {
                     required
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
                   >
+                    <option value="">-- Select Student --</option>
                     {students.map(s => (
                       <option key={s.id} value={s.id}>{s.firstName} {s.lastName || ''} ({s.rollNumber})</option>
                     ))}
@@ -607,6 +615,7 @@ const OrgHostelRegistrations = () => {
                       required
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
                     >
+                      <option value="">-- Select Room --</option>
                       {availableRooms.map(r => (
                         <option key={r.id} value={r.id}>Room {r.roomNumber} ({r.roomType})</option>
                       ))}

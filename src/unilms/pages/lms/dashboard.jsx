@@ -37,7 +37,8 @@ const LmsDashboard = () => {
   const programName = student.program || '—';
   const cohortName = student.cohort || 'General Section';
   const rollNo = student.rollNumber || '';
-  const attendanceRate = attendance.attendanceRate !== undefined ? attendance.attendanceRate : (attendance.attendancePercentage || 0);
+  const totalAttendanceSessions = attendance?.summary?.totalSessions ?? attendance?.totalSessions ?? 0;
+  const attendanceRate = attendance?.summary?.attendanceRate ?? attendance.attendanceRate ?? attendance.attendancePercentage ?? 0;
   const todayFormatted = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
@@ -92,7 +93,10 @@ const LmsDashboard = () => {
               Welcome back, {studentName}! 👋
             </h1>
             <p style={{ margin: 0, fontSize: '11.5px', color: '#C7D2FE', maxWidth: '680px', lineHeight: '1.4' }}>
-              Academic schedule for <strong>{todayFormatted}</strong> &bull; Current attendance health: <strong>{attendanceRate}%</strong>.
+              Academic schedule for <strong>{todayFormatted}</strong> &bull;{' '}
+              {totalAttendanceSessions > 0
+                ? <>Current attendance health: <strong>{attendanceRate}%</strong>.</>
+                : 'Attendance tracking starts once sessions are marked.'}
             </p>
           </div>
 
@@ -170,12 +174,15 @@ const LmsDashboard = () => {
             <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
               Semester Attendance
             </div>
-            <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-              {attendanceRate}% <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Overall</span>
+            <div style={{ fontSize: '16.5px', fontWeight: '800', color: totalAttendanceSessions > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
+              {totalAttendanceSessions > 0 ? `${attendanceRate}%` : '—'}{' '}
+              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+                {totalAttendanceSessions > 0 ? 'Overall' : 'No Sessions'}
+              </span>
             </div>
-            <div style={{ fontSize: '10px', color: attendanceRate >= 75 ? 'var(--success, #10B981)' : '#EF4444', fontWeight: '700', marginTop: '2px' }}>
-              <i className={`fa-solid ${attendanceRate >= 75 ? 'fa-circle-check' : 'fa-triangle-exclamation'} me-1`}></i>
-              {attendanceRate >= 75 ? 'Good Standing' : 'Detention Alert (<75%)'}
+            <div style={{ fontSize: '10px', color: totalAttendanceSessions === 0 ? 'var(--text-muted, #64748B)' : (attendanceRate >= 75 ? 'var(--success, #10B981)' : '#EF4444'), fontWeight: '700', marginTop: '2px' }}>
+              <i className={`fa-solid ${totalAttendanceSessions === 0 ? 'fa-clock' : (attendanceRate >= 75 ? 'fa-circle-check' : 'fa-triangle-exclamation')} me-1`}></i>
+              {totalAttendanceSessions === 0 ? 'Awaiting First Session' : (attendanceRate >= 75 ? 'Good Standing' : 'Detention Alert (<75%)')}
             </div>
           </div>
         </Link>

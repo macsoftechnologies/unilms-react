@@ -5,10 +5,8 @@ export const filesService = {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('purpose', purpose);
-    const res = await apiClient.post('/files', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return res.data?.data ?? res.data;
+    const res = await apiClient.post('/files', formData);
+    return res?.data?.data ?? res?.data ?? res;
   },
 
   downloadFile: async (fileId, fallbackFilename = 'download') => {

@@ -4,6 +4,7 @@ import { useTenant } from '../../context/TenantContext';
 import { getCurrentAcademicYear } from '../../utils/date';
 import studentsService from '../../services/students.service';
 import NotificationBell from '../../components/NotificationBell';
+import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import './lms.css';
 
 const LmsLayout = () => {
@@ -13,6 +14,16 @@ const LmsLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
+  const { getBadgeCount } = useSidebarBadges(path, 'college');
+  const renderBadge = (route) => {
+    const count = getBadgeCount(route);
+    if (!count) return null;
+    return (
+      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '10.5px', fontWeight: 800, lineHeight: '16px' }}>
+        {count > 99 ? '99+' : count}
+      </span>
+    );
+  };
   const [showLogout, setShowLogout] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
@@ -28,11 +39,12 @@ const LmsLayout = () => {
       return {
         name: prof?.name || u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Student',
         rollNumber: prof?.rollNumber || u.rollNumber || u.roll_number || '—',
-        program: (prof?.program && prof.program !== 'N/A') ? prof.program : (u.program || u.studentProfile?.program?.name || '—'),
+        program: (prof?.program && prof.program !== 'N/A') ? prof.program : (u.programName || u.program || u.studentProfile?.program?.name || '—'),
+        termType: prof?.termType || u.termType || u.studentProfile?.program?.termType || 'SEMESTER',
         semester: String(sem).replace(/semester/i, '').trim() || '1'
       };
     } catch (e) {}
-    return { name: 'Student', rollNumber: '—', program: '—', semester: '1' };
+    return { name: 'Student', rollNumber: '—', program: '—', termType: 'SEMESTER', semester: '1' };
   });
 
   useEffect(() => {
@@ -47,6 +59,7 @@ const LmsLayout = () => {
             name: prof.name || prev.name,
             rollNumber: prof.rollNumber || prev.rollNumber,
             program: prof.program && prof.program !== 'N/A' ? prof.program : prev.program,
+            termType: prof.termType || prev.termType,
             semester: prof.currentSemester ? String(prof.currentSemester) : prev.semester
           }));
         }
@@ -228,10 +241,12 @@ const LmsLayout = () => {
               <Link to="/unilms/lms/assignments" className={`sidebar-nav-link ${path.includes('assignments') ? 'active' : ''}`}>
                 <i className="fa-solid fa-file-pen nav-icon" style={{ color: "#ec4899" }}></i>
                 <span>Assessments &amp; Assignments</span>
+                {renderBadge('/unilms/lms/assignments')}
               </Link>
               <Link to="/unilms/lms/quizzes" className={`sidebar-nav-link ${path.includes('quizzes') ? 'active' : ''}`}>
                 <i className="fa-solid fa-circle-question nav-icon" style={{ color: "#059669" }}></i>
                 <span>CBT Quizzes &amp; Tests</span>
+                {renderBadge('/unilms/lms/quizzes')}
               </Link>
               <Link to="/unilms/lms/timetable" className={`sidebar-nav-link ${path.includes('timetable') ? 'active' : ''}`}>
                 <i className="fa-solid fa-calendar-days nav-icon"></i>
@@ -259,10 +274,12 @@ const LmsLayout = () => {
               <Link to="/unilms/lms/internships" className={`sidebar-nav-link ${path.includes('internships') ? 'active' : ''}`}>
                 <i className="fa-solid fa-briefcase nav-icon"></i>
                 <span>Industry Internships</span>
+                {renderBadge('/unilms/lms/internships')}
               </Link>
               <Link to="/unilms/lms/placements" className={`sidebar-nav-link ${path.includes('placements') ? 'active' : ''}`}>
                 <i className="fa-solid fa-building-user nav-icon"></i>
                 <span>Placements Hub</span>
+                {renderBadge('/unilms/lms/placements')}
               </Link>
               {isLmsEnabled && (
                 <Link to="/unilms/lms/learn" className={`sidebar-nav-link ${path.includes('learn') ? 'active' : ''}`}>
@@ -356,8 +373,12 @@ const LmsLayout = () => {
 
                 <div className="term-badge-header">
                   <i className="fa-solid fa-graduation-cap"></i>
-                  <span className="term-text-full">Semester {studentInfo.semester} ({getCurrentAcademicYear()})</span>
-                  <span className="term-text-short">Sem {studentInfo.semester}</span>
+                  <span className="term-text-full">
+                    {String(studentInfo.termType || 'SEMESTER').toUpperCase() === 'ANNUAL' ? 'Year' : 'Semester'} {studentInfo.semester} ({getCurrentAcademicYear()})
+                  </span>
+                  <span className="term-text-short">
+                    {String(studentInfo.termType || 'SEMESTER').toUpperCase() === 'ANNUAL' ? 'Yr' : 'Sem'} {studentInfo.semester}
+                  </span>
                 </div>
 
                 {/* Notifications */}

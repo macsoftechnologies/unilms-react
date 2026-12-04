@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import CampusSetupGuide from '../../../components/CampusSetupGuide';
 import admissionsService from '../../../services/admissions.service';
 
 const OrgAdmissionsDashboard = () => {
-  const [filterPeriod, setFilterPeriod] = useState('ay_2026_27');
+  const [selectedCohortId, setSelectedCohortId] = useState('');
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalLeads: 0,
@@ -14,13 +15,15 @@ const OrgAdmissionsDashboard = () => {
     verifiedCount: 0,
     tuitionRealized: 0,
     seatOccupancy: 0,
+    activeCohortsCount: 0,
+    cohorts: [],
     programIntake: []
   });
 
   const loadStats = async () => {
     try {
       setLoading(true);
-      const data = await admissionsService.getDashboardStats();
+      const data = await admissionsService.getDashboardStats(selectedCohortId);
       if (data) {
         setStats(data);
       }
@@ -33,7 +36,7 @@ const OrgAdmissionsDashboard = () => {
 
   useEffect(() => {
     loadStats();
-  }, [filterPeriod]);
+  }, [selectedCohortId]);
 
   const {
     currentPage,
@@ -138,6 +141,9 @@ const OrgAdmissionsDashboard = () => {
           </Link>
         </div>
       </div>
+
+      {/* First-Time Campus Setup Guide (visible until core setup is complete) */}
+      <CampusSetupGuide />
 
       {/* Sleek High-Density Executive Yield Intelligence Banner */}
       <div
@@ -306,7 +312,7 @@ const OrgAdmissionsDashboard = () => {
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Active Degree Cohorts</div>
-            <div className="faculty-metric-value" style={{ color: '#E11D48' }}>{stats.programIntake?.length || 0} Programs</div>
+            <div className="faculty-metric-value" style={{ color: '#E11D48' }}>{stats.activeCohortsCount ?? stats.programIntake?.length ?? 0} Batches</div>
             <div className="faculty-metric-sub" style={{ color: '#059669' }}>
               <i className="fa-solid fa-check"></i>
               <span>Accredited Streams</span>
@@ -383,13 +389,25 @@ const OrgAdmissionsDashboard = () => {
           <div>
             <h3 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <i className="fa-solid fa-chart-pie" style={{ color: '#0D9488' }}></i>
-              <span>Degree Program Intake &amp; Seat Fulfillment Status</span>
+              <span>Batch / Cohort Intake &amp; Seat Fulfillment Status</span>
             </h3>
             <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              Active cycle velocity across undergraduate and postgraduate schools
+              Per-batch intake capacity and live enrollment across cohorts
             </div>
           </div>
-          <Link
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <select
+              value={selectedCohortId}
+              onChange={(e) => setSelectedCohortId(e.target.value)}
+              className="form-control"
+              style={{ width: 'auto', minWidth: '210px', height: '26px', padding: '2px 8px', fontSize: '11.5px', fontWeight: '600', borderRadius: '6px' }}
+            >
+              <option value="">All Batches / Cohorts</option>
+              {(stats.cohorts || []).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <Link
             to="/unilms/org/admissions/college_strength"
             className="btn btn-outline"
             style={{
@@ -410,6 +428,7 @@ const OrgAdmissionsDashboard = () => {
             <span>Detailed Capacity View</span>
             <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px' }}></i>
           </Link>
+          </div>
         </div>
 
         <div className="mobile-scroll-cue" style={{ margin: '8px 14px 4px' }}>
@@ -420,7 +439,7 @@ const OrgAdmissionsDashboard = () => {
           <table className="data-table" style={{ width: '100%', minWidth: '680px', margin: 0 }}>
             <thead>
               <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{ padding: '14px 18px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Program / Degree</th>
+                <th style={{ padding: '14px 18px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Batch / Program</th>
                 <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Intake Cap</th>
                 <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Total Applied</th>
                 <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Offered</th>
@@ -436,8 +455,10 @@ const OrgAdmissionsDashboard = () => {
                 paginatedPrograms.map((prog) => (
                   <tr key={prog.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 18px' }}>
-                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>{prog.program}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B', fontFamily: 'monospace' }}>Code: {prog.code}</div>
+                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>{prog.cohortName || prog.program}</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                        {prog.program}{prog.code ? ` • ${prog.code}` : ''}{prog.academicYear ? ` • ${prog.academicYear}` : ''}
+                      </div>
                     </td>
                     <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13.5px' }}>
                       {prog.intake}

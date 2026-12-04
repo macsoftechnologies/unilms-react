@@ -129,7 +129,8 @@ const CreatorBuilder = () => {
   const saveLesson = async (e) => {
     e.preventDefault();
     const f = lessonForm;
-    const durationSec = (Number(f.minutes) || 0) * 60 + (Number(f.seconds) || 0);
+    const rawDurationSec = (Number(f.minutes) || 0) * 60 + (Number(f.seconds) || 0);
+    const durationSec = f.contentType !== 'VIDEO' && rawDurationSec < 30 ? 300 : rawDurationSec;
     const payload = { title: f.title, contentType: f.contentType, durationSec };
     if (f.contentType === 'VIDEO') {
       payload.videoLink = f.videoLink;
@@ -376,7 +377,7 @@ const CreatorBuilder = () => {
                 </select>
               </div>
               <div className="col-3">
-                <label style={label}>Length: min *</label>
+                <label style={label}>Length: min{lessonForm.contentType === 'VIDEO' ? ' *' : ''}</label>
                 <input type="number" min="0" style={input} value={lessonForm.minutes} onChange={(e) => setLessonForm({ ...lessonForm, minutes: e.target.value })} />
               </div>
               <div className="col-3">

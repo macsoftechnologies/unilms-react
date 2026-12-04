@@ -113,8 +113,8 @@ const OrgTransportHalts = () => {
       name: '',
       distance_km: '14.0',
       annual_fee: '15000',
-      morning_pickup: '07:25 AM',
-      evening_drop: '04:35 PM',
+      morning_pickup: defRoute?.departureMorning || defRoute?.departure_morning || '07:25 AM',
+      evening_drop: defRoute?.departureEvening || defRoute?.departure_evening || '04:35 PM',
       sequence: String(halts.length + 1)
     });
     setIsModalOpen(true);
@@ -527,7 +527,18 @@ const OrgTransportHalts = () => {
                   className="form-control"
                   required
                   value={formData.route_id}
-                  onChange={e => setFormData({ ...formData, route_id: e.target.value })}
+                  onChange={e => {
+                    const nextRouteId = e.target.value;
+                    const chosenRoute = routes.find(r => r.id === nextRouteId);
+                    setFormData(prev => ({
+                      ...prev,
+                      route_id: nextRouteId,
+                      ...(!editingHalt && chosenRoute ? {
+                        morning_pickup: chosenRoute.departureMorning || chosenRoute.departure_morning || prev.morning_pickup,
+                        evening_drop: chosenRoute.departureEvening || chosenRoute.departure_evening || prev.evening_drop,
+                      } : {})
+                    }));
+                  }}
                 >
                   <option value="">-- Select Transit Route --</option>
                   {routes.map(r => (
@@ -536,6 +547,15 @@ const OrgTransportHalts = () => {
                     </option>
                   ))}
                 </select>
+                {(() => {
+                  const activeRoute = routes.find(r => r.id === formData.route_id);
+                  if (!activeRoute) return null;
+                  return (
+                    <div style={{ fontSize: '11.5px', color: '#0369A1', marginTop: '4px', fontWeight: '600' }}>
+                      Route Schedule: Dep {activeRoute.departureMorning || activeRoute.departure_morning || '07:15 AM'} &bull; Ret {activeRoute.departureEvening || activeRoute.departure_evening || '04:45 PM'}
+                    </div>
+                  );
+                })()}
               </div>
 
               <div style={{ marginBottom: '14px' }}>

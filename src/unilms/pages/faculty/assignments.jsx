@@ -6,6 +6,7 @@ import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
 import studentsService from '../../services/students.service';
 import filesService from '../../services/files.service';
+import obeService from '../../services/obe.service';
 
 const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [searchParams] = useSearchParams();
@@ -58,6 +59,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     pauseSeconds: 30,
   });
   const [selectedModality, setSelectedModality] = useState('file_upload');
+  const [formSemester, setFormSemester] = useState('ALL');
+  const [subjectCos, setSubjectCos] = useState([]);
   const [quizQuestions, setQuizQuestions] = useState([emptyQuizItem(1)]);
   const [formData, setFormData] = useState({
     allocation_id: '',
@@ -90,6 +93,24 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3500);
   };
+
+  useEffect(() => {
+    const allocObj = myAllocations.find((a) => a.id === formData.allocation_id);
+    const activeSubId = editingAssessment?.subject_id || allocObj?.subjectId || allocObj?.subject?.id || '';
+    if (!activeSubId) {
+      setSubjectCos([]);
+      return;
+    }
+    let mounted = true;
+    obeService.getCos(activeSubId)
+      .then((list) => {
+        if (mounted) setSubjectCos(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (mounted) setSubjectCos([]);
+      });
+    return () => { mounted = false; };
+  }, [formData.allocation_id, editingAssessment?.subject_id, myAllocations]);
 
   const loadAllData = async () => {
     setLoading(true);
@@ -1343,21 +1364,53 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                       {editingAssessment.subject_code} - {editingAssessment.subject_name} ({editingAssessment.cohort_name})
                     </div>
                   ) : (
-                    <select
-                      value={formData.allocation_id}
-                      onChange={(e) => setFormData({ ...formData, allocation_id: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
-                      required
-                    >
-                      <option value="">{myAllocations.length ? '-- Select subject & section --' : 'No subject allocated to you'}</option>
-                      {myAllocations.map((al) => (
-                        <option key={al.id} value={al.id}>
-                          {al.subject?.code} - {al.subject?.name}
-                          {al.cohort?.name || al.section?.name ? ` (${[al.cohort?.name, al.section?.name].filter(Boolean).join(' • ')})` : ''}
-                        </option>
-                      ))}
-                    </select>
+                    <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', gap: '10px' }}>
+                      <select
+                        value={formSemester}
+                        onChange={(e) => {
+                          const nextSem = e.target.value;
+                          setFormSemester(nextSem);
+                          const filtered = nextSem === 'ALL' ? myAllocations : myAllocations.filter((al) => String(al.subject?.semester ?? '') === String(nextSem));
+                          if (filtered.length > 0 && !filtered.some((al) => al.id === formData.allocation_id)) {
+                            setFormData({ ...formData, allocation_id: filtered[0].id });
+                          } else if (filtered.length === 0) {
+                            setFormData({ ...formData, allocation_id: '' });
+                          }
+                        }}
+                        className="form-control"
+                        style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
+                      >
+                        <option value="ALL">All Semesters</option>
+                        {Array.from(new Set(myAllocations.map((al) => al.subject?.semester).filter((n) => n !== null && n !== undefined)))
+                          .sort((a, b) => Number(a) - Number(b))
+                          .map((sem) => (
+                            <option key={sem} value={String(sem)}>Semester {sem}</option>
+                          ))}
+                      </select>
+                      <select
+                        value={formData.allocation_id}
+                        onChange={(e) => setFormData({ ...formData, allocation_id: e.target.value })}
+                        className="form-control"
+                        style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
+                        required
+                      >
+                        {(() => {
+                          const filtered = formSemester === 'ALL' ? myAllocations : myAllocations.filter((al) => String(al.subject?.semester ?? '') === String(formSemester));
+                          return (
+                            <>
+                              <option value="">{filtered.length ? '-- Select subject & section --' : 'No subject allocated in this semester'}</option>
+                              {filtered.map((al) => (
+                                <option key={al.id} value={al.id}>
+                                  {al.subject?.code} - {al.subject?.name}
+                                  {al.subject?.semester ? ` [Sem ${al.subject.semester}]` : ''}
+                                  {al.cohort?.name || al.section?.name ? ` (${[al.cohort?.name, al.section?.name].filter(Boolean).join(' • ')})` : ''}
+                                </option>
+                              ))}
+                            </>
+                          );
+                        })()}
+                      </select>
+                    </div>
                   )}
                 </div>
 
@@ -1675,16 +1728,54 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
 
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
-                      OBE Outcome Mapping
+                      OBE Outcome Mapping (Optional)
                     </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. CO1, CO2"
-                      value={formData.co_link}
-                      onChange={(e) => setFormData({ ...formData, co_link: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
-                    />
+                    {subjectCos.length > 0 ? (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '42px', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', background: '#fff', alignItems: 'center' }}>
+                        {subjectCos.map((co) => {
+                          const selectedCodes = String(formData.co_link || '')
+                            .split(',')
+                            .map((s) => s.trim().toUpperCase())
+                            .filter(Boolean);
+                          const code = String(co.code || '').toUpperCase();
+                          const isSelected = selectedCodes.includes(code);
+                          return (
+                            <button
+                              key={co.id || code}
+                              type="button"
+                              title={co.description || co.statement || code}
+                              onClick={() => {
+                                const next = isSelected
+                                  ? selectedCodes.filter((c) => c !== code)
+                                  : [...selectedCodes, code];
+                                setFormData({ ...formData, co_link: next.join(', ') });
+                              }}
+                              style={{
+                                padding: '4px 10px',
+                                borderRadius: '6px',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                border: `1px solid ${isSelected ? '#7C3AED' : '#CBD5E1'}`,
+                                background: isSelected ? '#7C3AED' : '#F8FAFC',
+                                color: isSelected ? '#fff' : '#475569',
+                              }}
+                            >
+                              {isSelected ? '✓ ' : ''}{code}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <select
+                        value={formData.co_link}
+                        onChange={(e) => setFormData({ ...formData, co_link: e.target.value })}
+                        className="form-control"
+                        style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13px' }}
+                      >
+                        <option value="">No COs defined for this subject (Optional)</option>
+                      </select>
+                    )}
                   </div>
                 </div>
 
@@ -1809,7 +1900,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
                             ) : r.file ? (
                               <button
                                 type="button"
-                                onClick={() => filesService.downloadFile(r.file.id, r.file.originalName).catch(err => alert(err.response?.data?.message || 'Unable to download submission file.'))}
+                                onClick={() => filesService.downloadFile(r.file.id, r.file.originalName).catch(err => showToast(err.response?.data?.message || 'Unable to download submission file.'))}
                                 style={{ background: 'none', border: 'none', color: '#2563EB', cursor: 'pointer', padding: 0, fontWeight: '700', textDecoration: 'underline' }}
                               >
                                 <i className="fa-solid fa-download me-1"></i> {r.file.originalName}

@@ -478,7 +478,7 @@ const OrgHrPayrollStructures = () => {
         {/* Structure Modal / Drawer */}
         <div 
           id="structModal" 
-          className="drawer-overlay" 
+          className={isModalOpen ? 'drawer-overlay active' : 'drawer-overlay'} 
           style={{ 
             display: isModalOpen ? 'flex' : 'none',
             position: 'fixed',

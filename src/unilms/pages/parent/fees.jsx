@@ -22,13 +22,18 @@ const ParentFees = () => {
       try {
         const res = await parentService.getChildren();
         const wardList = Array.isArray(res) ? res : (res?.data || []);
-        if (isMounted && wardList.length > 0) {
-          setChildren(wardList);
-          const firstId = wardList[0].student?.id || wardList[0].studentId;
-          setActiveChildId(firstId);
+        if (isMounted) {
+          if (wardList.length > 0) {
+            setChildren(wardList);
+            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            setActiveChildId(firstId);
+          } else {
+            setLoading(false);
+          }
         }
       } catch (err) {
         console.error('Failed to load parent wards:', err);
+        if (isMounted) setLoading(false);
       }
     };
     loadChildren();
@@ -58,7 +63,7 @@ const ParentFees = () => {
 
     if (pollTimerRef.current) clearInterval(pollTimerRef.current);
     pollTimerRef.current = setInterval(() => {
-      fetchFees(true);
+      if (!document.hidden) fetchFees(true);
     }, 30000);
 
     return () => {

@@ -26,16 +26,19 @@ const mapGroupedMaterials = (raw) => {
   list.forEach(m => {
     const sName = m.subject?.name || 'General Coursework';
     if (!grouped[sName]) grouped[sName] = [];
+    const rawType = String(m.type || 'file').toLowerCase();
+    const normType = (rawType === 'file' || rawType === 'pdf') ? 'pdf' : (rawType === 'youtube' || rawType === 'video') ? 'youtube' : 'link';
     grouped[sName].push({
       id: m.id,
       title: m.title,
-      date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-IN') : 'Recent',
+      date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-GB') : 'Recent',
       description: m.description || 'Official lecture notes and syllabus resources.',
-      type: (m.type || 'pdf').toLowerCase(),
+      type: normType,
+      typeLabel: normType === 'pdf' ? 'PDF / Document' : normType === 'youtube' ? 'YouTube Video' : 'Web Link',
       fileId: m.file?.id || m.fileId || null,
       fileName: m.file?.originalName || m.fileName || m.title,
       fileUrl: m.fileUrl && !String(m.fileUrl).startsWith('https://storage.unilms.edu/') ? m.fileUrl : null,
-      size: m.file?.originalName || m.fileName || 'Resource Document'
+      size: m.file?.originalName || m.fileName || (normType === 'youtube' ? 'YouTube Lesson' : 'External Link')
     });
   });
   return Object.keys(grouped).map(subject => ({
@@ -44,11 +47,24 @@ const mapGroupedMaterials = (raw) => {
   }));
 };
 
+const getYouTubeEmbedUrl = (url) => {
+  if (!url) return null;
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0` : null;
+};
+
 const LmsMaterialsIndex = () => {
   const cachedCourses = lmsService.getCachedCourses();
   const [coursesList, setCoursesList] = useState(() => mapMaterialsCourses(cachedCourses));
   const [subjectMaterialsList, setSubjectMaterialsList] = useState([]);
+  const [setupIssue, setSetupIssue] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [toastMsg, setToastMsg] = useState(null);
+  const [activeVideoModal, setActiveVideoModal] = useState(null);
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -63,9 +79,12 @@ const LmsMaterialsIndex = () => {
       setCoursesList(mapMaterialsCourses(rawCourses));
 
       // 2. Live Subject Study Materials scoped to this student's current subjects & section
-      const matsPayload = matsRes.status === 'fulfilled' ? (matsRes.value?.data?.data || matsRes.value?.data || {}) : {};
+      const matsPayload = matsRes.status === 'fulfilled'
+        ? (matsRes.value?.data?.data ?? matsRes.value?.data ?? matsRes.value ?? {})
+        : {};
       const rawMats = Array.isArray(matsPayload?.materials) ? matsPayload.materials : (Array.isArray(matsPayload) ? matsPayload : []);
       setSubjectMaterialsList(mapGroupedMaterials(rawMats));
+      setSetupIssue(matsPayload?.setupIssue || null);
     }).catch((e) => {
       console.warn('Materials fetch note:', e.message);
     }).finally(() => {
@@ -79,6 +98,17 @@ const LmsMaterialsIndex = () => {
         <h1><i className="fa-solid fa-play-circle me-2" style={{ color: "var(--primary)" }}></i> Learning & Content Library</h1>
         <p>Access video masterclasses, curriculum lectures, and subject study notes.</p>
       </div>
+      {toastMsg && (
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '13px', fontWeight: '600', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span><i className="fa-solid fa-circle-exclamation me-2"></i>{toastMsg}</span>
+          <button type="button" onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: '800' }}>&times;</button>
+        </div>
+      )}
+      {setupIssue && subjectMaterialsList.length === 0 && (
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-circle-info me-2"></i>{setupIssue}
+        </div>
+      )}
 
       <div style={{ marginBottom: "40px" }}>
         <h2 style={{ margin: "0 0 20px", fontSize: "20px", color: "var(--primary)", display: "flex", alignItems: "center", gap: "8px" }}>
@@ -157,21 +187,21 @@ const LmsMaterialsIndex = () => {
                     width: "44px",
                     height: "44px",
                     borderRadius: "10px",
-                    background: m.type === 'pdf' ? "rgba(239, 68, 68, 0.1)" : m.type === 'video' ? "rgba(79, 70, 229, 0.1)" : "rgba(16, 185, 129, 0.1)",
-                    color: m.type === 'pdf' ? "#ef4444" : m.type === 'video' ? "var(--primary)" : "#10b981",
+                    background: m.type === 'pdf' ? "rgba(239, 68, 68, 0.1)" : m.type === 'youtube' ? "rgba(220, 38, 38, 0.1)" : "rgba(16, 185, 129, 0.1)",
+                    color: m.type === 'pdf' ? "#ef4444" : m.type === 'youtube' ? "#dc2626" : "#10b981",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     fontSize: "20px",
                     flexShrink: 0
                   }}>
-                    <i className={`fa-solid ${m.type === 'pdf' ? 'fa-file-pdf' : m.type === 'video' ? 'fa-play' : 'fa-link'}`}></i>
+                    <i className={m.type === 'pdf' ? 'fa-solid fa-file-pdf' : m.type === 'youtube' ? 'fa-brands fa-youtube' : 'fa-solid fa-link'}></i>
                   </div>
 
                   <div>
                     <h4 style={{ margin: "0 0 4px", fontSize: "14px", lineHeight: "1.3", fontWeight: "700" }}>{m.title}</h4>
                     <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
-                      Uploaded {m.date} &bull; {m.size}
+                      {m.typeLabel} &bull; Uploaded {m.date}
                     </div>
                   </div>
                 </div>
@@ -184,7 +214,7 @@ const LmsMaterialsIndex = () => {
                   {m.fileId ? (
                     <button
                       type="button"
-                      onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => alert(err.response?.data?.message || 'Unable to download file.'))}
+                      onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => showToast(err.response?.data?.message || 'Unable to download file.'))}
                       className="btn btn-outline"
                       style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px" }}
                     >
@@ -192,16 +222,28 @@ const LmsMaterialsIndex = () => {
                       Download Resource
                     </button>
                   ) : m.fileUrl ? (
-                    <a
-                      href={m.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-outline"
-                      style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
-                    >
-                      <i className="fa-solid fa-arrow-up-right-from-square me-1"></i>
-                      Open Resource
-                    </a>
+                    m.type === 'youtube' && getYouTubeEmbedUrl(m.fileUrl) ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveVideoModal({ title: m.title, embedUrl: getYouTubeEmbedUrl(m.fileUrl), rawUrl: m.fileUrl })}
+                        className="btn btn-outline"
+                        style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <i className="fa-brands fa-youtube me-1" style={{ color: "#dc2626" }}></i>
+                        Watch Video
+                      </button>
+                    ) : (
+                      <a
+                        href={m.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline"
+                        style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                      >
+                        <i className={m.type === 'youtube' ? 'fa-brands fa-youtube me-1' : 'fa-solid fa-arrow-up-right-from-square me-1'}></i>
+                        {m.type === 'youtube' ? 'Watch Video' : 'Open Resource'}
+                      </a>
+                    )
                   ) : (
                     <div style={{ fontSize: "12px", color: "#DC2626", fontWeight: "700", textAlign: "center", padding: "6px" }}>
                       File missing — re-upload
@@ -213,6 +255,41 @@ const LmsMaterialsIndex = () => {
           </div>
         </div>
       )))}
+
+      {activeVideoModal && (
+        <div
+          onClick={() => setActiveVideoModal(null)}
+          style={{ position: "fixed", inset: 0, zIndex: 1300, background: "rgba(15, 23, 42, 0.78)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: "100%", maxWidth: "860px", background: "#0F172A", borderRadius: "16px", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.12)" }}
+          >
+            <div style={{ padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.1)", color: "#fff" }}>
+              <div style={{ fontWeight: "700", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
+                <i className="fa-brands fa-youtube" style={{ color: "#ef4444", fontSize: "18px" }}></i>
+                <span>{activeVideoModal.title}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveVideoModal(null)}
+                style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", width: "30px", height: "30px", borderRadius: "8px", fontSize: "16px", cursor: "pointer" }}
+              >
+                &times;
+              </button>
+            </div>
+            <div style={{ position: "relative", aspectRatio: "16 / 9", background: "#000" }}>
+              <iframe
+                src={activeVideoModal.embedUrl}
+                title={activeVideoModal.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                style={{ width: "100%", height: "100%", border: "none" }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

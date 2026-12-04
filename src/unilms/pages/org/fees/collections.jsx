@@ -111,7 +111,7 @@ const OrgFeesCollections = () => {
     setSelectedInvoice(inv);
     setCollectAmount(String(inv.balanceAmount || inv.totalAmount));
     setPaymentMode('UPI');
-    setTransactionRef(`UTR-${Date.now().toString().slice(-6)}`);
+    setTransactionRef('');
     setIsCollectModalOpen(true);
   };
 
@@ -672,10 +672,11 @@ const OrgFeesCollections = () => {
                     </label>
                     <input
                       type="text"
+                      required={String(paymentMode).toUpperCase() !== 'CASH'}
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
                       className="form-control"
-                      placeholder="e.g. UTR-987654"
+                      placeholder={String(paymentMode).toUpperCase() === 'CASH' ? 'Optional for Cash' : 'Enter Transaction / UTR No.'}
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
                     />
                   </div>
@@ -846,10 +847,8 @@ const OrgFeesCollections = () => {
                     </div>
 
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontFamily: 'cursive', fontSize: '16px', color: '#1E40AF', marginBottom: '4px' }}>
-                        K. R. Narayanan
-                      </div>
-                      <div style={{ borderTop: '1px solid #9CA3AF', width: '150px', paddingTop: '4px', fontSize: '11.5px', fontWeight: '700', color: '#374151' }}>
+                      <div style={{ height: '32px' }}></div>
+                      <div style={{ borderTop: '1px solid #9CA3AF', width: '170px', paddingTop: '4px', fontSize: '11.5px', fontWeight: '700', color: '#374151' }}>
                         Registrar (Finance &amp; Accounts)
                       </div>
                     </div>

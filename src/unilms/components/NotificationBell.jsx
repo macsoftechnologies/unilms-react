@@ -56,10 +56,12 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
     }, POLL_MS);
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);
+    window.addEventListener('unilms_notifications_updated', onFocus);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener('unilms_notifications_updated', onFocus);
     };
   }, [load]);
 
@@ -86,6 +88,7 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
     setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
     try {
       await apiClient.patch(`${base}/${n.id}/read`);
+      window.dispatchEvent(new Event('unilms_notifications_updated'));
     } catch {
       load();
     }
@@ -95,6 +98,7 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
     setItems((prev) => prev.map((x) => ({ ...x, isRead: true })));
     try {
       await apiClient.patch(`${base}/mark-all-read`);
+      window.dispatchEvent(new Event('unilms_notifications_updated'));
     } catch {
       load();
     }

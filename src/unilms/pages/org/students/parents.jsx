@@ -86,6 +86,19 @@ const OrgStudentsParents = () => {
     }
   };
 
+  const handleStudentSelect = (studentId) => {
+    const st = studentsList.find((s) => s.id === studentId);
+    const cleanPhone = String(st?.parentPhone || st?.parent_phone || '').replace(/\D/g, '').slice(0, 10);
+    setForm((f) => ({
+      ...f,
+      studentId,
+      fatherName: st?.parentName || st?.parent_name || '',
+      motherName: st?.motherName || st?.mother_name || '',
+      email: st?.parentEmail || st?.parent_email || '',
+      phone: cleanPhone,
+    }));
+  };
+
   const handleAddParent = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -195,7 +208,13 @@ const OrgStudentsParents = () => {
           <Link to="/unilms/org/students" className="btn btn-outline">
             <i className="fa-solid fa-arrow-left"></i> Students
           </Link>
-          <button type="button" className="btn btn-primary" onClick={() => { setErrorMsg(''); setShowAddModal(true); }}>
+          <button type="button" className="btn btn-primary" onClick={() => {
+            setErrorMsg('');
+            if (studentsList.length === 1) {
+              handleStudentSelect(studentsList[0].id);
+            }
+            setShowAddModal(true);
+          }}>
             <i className="fa-solid fa-user-plus"></i> Add Parent / Guardian
           </button>
         </div>
@@ -303,7 +322,7 @@ const OrgStudentsParents = () => {
                 <select
                   className="form-control"
                   value={form.studentId}
-                  onChange={(e) => setForm((f) => ({ ...f, studentId: e.target.value }))}
+                  onChange={(e) => handleStudentSelect(e.target.value)}
                   required
                 >
                   <option value="">Select student...</option>
@@ -339,9 +358,14 @@ const OrgStudentsParents = () => {
                   <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Phone *</label>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="\d{10}"
+                    title="Enter a 10-digit mobile number"
+                    placeholder="10-digit mobile number"
                     className="form-control"
                     value={form.phone}
-                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
                     required
                   />
                 </div>

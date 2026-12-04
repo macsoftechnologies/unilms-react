@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import studentsService from '../../../services/students.service';
+import filesService from '../../../services/files.service';
 
 const OrgAdministrationComplaints = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [complaints, setComplaints] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [newStatus, setNewStatus] = useState('Open');
+  const [resolutionRemarks, setResolutionRemarks] = useState('');
+  const [attachmentFile, setAttachmentFile] = useState(null);
+  const [savingUpdate, setSavingUpdate] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchComplaints = async () => {
@@ -26,7 +31,8 @@ const OrgAdministrationComplaints = () => {
         created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
         status: c.status || 'In Progress',
         priority: c.category === 'Disciplinary' ? 'High' : (c.category === 'Hostel' ? 'High' : 'Medium'),
-        description: c.description || ''
+        description: c.description || '',
+        resolutionRemarks: c.resolutionRemarks || '',
       })));
     } catch (err) {
       console.warn('Failed to fetch complaints from backend:', err);
@@ -43,20 +49,46 @@ const OrgAdministrationComplaints = () => {
   const handleOpenView = (c) => {
     setSelectedComplaint(c);
     setNewStatus(c.status);
+    setResolutionRemarks(c.resolutionRemarks || '');
+    setAttachmentFile(null);
     setIsDrawerOpen(true);
   };
 
   const handleUpdateStatus = async (e) => {
     e.preventDefault();
     if (!selectedComplaint) return;
+    const ok = await confirm({
+      title: 'Confirm Status Update?',
+      message: `Update grievance "${selectedComplaint.subject}" to status "${newStatus}"?`,
+      confirmText: 'Update Status',
+      variant: 'primary',
+    });
+    if (!ok) return;
+
+    setSavingUpdate(true);
     try {
-      await studentsService.updateComplaint(selectedComplaint.id, { status: newStatus });
+      let attachmentFileId;
+      if (attachmentFile) {
+        const uploaded = await filesService.uploadFile(attachmentFile, 'document');
+        attachmentFileId = uploaded?.id;
+      }
+      const updated = await studentsService.updateComplaint(selectedComplaint.id, {
+        status: newStatus,
+        resolutionRemarks: resolutionRemarks.trim(),
+        ...(attachmentFileId ? { attachmentFileId } : {}),
+      });
       setComplaints(prev =>
-        prev.map(c => c.id === selectedComplaint.id ? { ...c, status: newStatus } : c)
+        prev.map(c => c.id === selectedComplaint.id ? {
+          ...c,
+          status: newStatus,
+          resolutionRemarks: updated?.resolutionRemarks ?? resolutionRemarks.trim(),
+        } : c)
       );
       setIsDrawerOpen(false);
     } catch (err) {
       window.alert(err?.response?.data?.message || err?.message || 'Could not update the complaint status.');
+    } finally {
+      setSavingUpdate(false);
     }
   };
 
@@ -98,6 +130,7 @@ const OrgAdministrationComplaints = () => {
 
   return (
     <>
+      <ConfirmDialog />
       <section className="view-section active">
         {/* Top Header Card */}
         <div
@@ -333,13 +366,33 @@ const OrgAdministrationComplaints = () => {
                     <option value="Closed">Closed</option>
                   </select>
                 </div>
+                <div className="form-group" style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>Comments / Resolution Remarks</label>
+                  <textarea
+                    rows={3}
+                    value={resolutionRemarks}
+                    onChange={(e) => setResolutionRemarks(e.target.value)}
+                    placeholder="Add action taken, investigation notes, or resolution remarks..."
+                    className="form-control"
+                    style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '8px 10px', fontSize: '13px' }}
+                  />
+                </div>
+                <div className="form-group" style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>Attachment (Optional)</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                    onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
+                    style={{ width: '100%', padding: '7px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12.5px', background: '#f8fafc' }}
+                  />
+                </div>
               </div>
               <div className="drawer-footer" style={{ padding: '16px 22px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setIsDrawerOpen(false)} style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setIsDrawerOpen(false)} disabled={savingUpdate} style={{ borderRadius: '8px', padding: '8px 16px' }}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
-                  Update Status
+                <button type="submit" className="btn btn-primary" disabled={savingUpdate} style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
+                  {savingUpdate ? 'Updating...' : 'Update Status'}
                 </button>
               </div>
             </form>
