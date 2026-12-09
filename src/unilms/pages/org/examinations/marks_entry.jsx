@@ -107,7 +107,14 @@ const OrgExaminationsMarksEntry = () => {
       const cohs = Array.isArray(cohortRes) ? cohortRes : (cohortRes?.data || []);
       const secs = Array.isArray(secRes) ? secRes : (secRes?.data || []);
       const exms = Array.isArray(examRes) ? examRes : (examRes?.data || []);
-      const schs = Array.isArray(schRes) ? schRes : (schRes?.data || []);
+      const rawSchs = Array.isArray(schRes) ? schRes : (schRes?.data || []);
+      const storedUser = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || 'null'); } catch { return null; } })();
+      const userRole = String(storedUser?.role || '').toUpperCase();
+      const myEmail = String(storedUser?.email || '').toLowerCase();
+      const myStaffId = storedUser?.staffId || '';
+      const schs = userRole === 'FACULTY'
+        ? rawSchs.filter((s) => (myStaffId && s.evaluatorStaffId === myStaffId) || (myEmail && String(s.evaluator?.email || '').toLowerCase() === myEmail))
+        : rawSchs;
       const stus = Array.isArray(stuRes) ? stuRes : (stuRes?.data || []);
 
       setDepartments(depts);
@@ -248,8 +255,17 @@ const OrgExaminationsMarksEntry = () => {
           marksMap[m.studentId] = m;
         });
 
-        // Filter eligible students
-        let eligible = allStudents;
+        // Filter eligible students (skipping detained/inactive and exempted subjects for re-admitted students)
+        const currentSchedule = schedules.find(s => s.id === selectedScheduleId);
+        const currentSubjectId = currentSchedule?.subjectId || currentSchedule?.subject?.id || null;
+        let eligible = allStudents.filter((s) => {
+          const st = String(s.status || '').toLowerCase();
+          if (['detained', 'discontinued', 'graduated'].includes(st)) return false;
+          if (currentSubjectId && Array.isArray(s.exemptedSubjectIds) && s.exemptedSubjectIds.includes(currentSubjectId)) {
+            return false;
+          }
+          return true;
+        });
         if (selectedProgramId !== 'ALL') {
           eligible = eligible.filter(s => s.programId === selectedProgramId || s.program_id === selectedProgramId);
         }
@@ -258,10 +274,6 @@ const OrgExaminationsMarksEntry = () => {
         }
         if (selectedSectionId !== 'ALL') {
           eligible = eligible.filter(s => s.sectionId === selectedSectionId || s.section_id === selectedSectionId);
-        }
-
-        if (eligible.length === 0 && allStudents.length > 0) {
-          eligible = allStudents;
         }
 
         const rows = eligible.map(st => {
@@ -546,6 +558,52 @@ const OrgExaminationsMarksEntry = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {(() => {
+            const curSch = schedules.find(s => s.id === selectedScheduleId);
+            const curEx = curSch?.examId ? exams.find(ex => ex.id === curSch.examId) : null;
+            if (!curEx) return null;
+            const isPub = Boolean(curEx.resultsPublished);
+            return (
+              <button
+                type="button"
+                onClick={async () => {
+                  const nextPub = !isPub;
+                  const ok = await confirm({
+                    title: nextPub ? 'Publish Exam Cycle Results' : 'Unpublish Exam Cycle Results',
+                    message: nextPub
+                      ? `Publish results for "${curEx.title}"? Students will now see their published marks and SGPA on their grade cards.`
+                      : `Hide results for "${curEx.title}" from student grade cards?`,
+                    confirmText: nextPub ? 'Publish Results' : 'Unpublish',
+                    variant: nextPub ? 'success' : 'warning',
+                  });
+                  if (!ok) return;
+                  try {
+                    await examinationsService.publishResults(curEx.id, nextPub);
+                    showToast(nextPub ? `Results published for "${curEx.title}".` : `Results unpublished for "${curEx.title}".`);
+                    await loadMasterData();
+                  } catch (err) {
+                    showToast(err?.response?.data?.message || err.message || 'Failed to update publish status.', 'danger');
+                  }
+                }}
+                style={{
+                  background: isPub ? '#DCFCE7' : '#EFF6FF',
+                  color: isPub ? '#15803D' : '#1D4ED8',
+                  border: `1px solid ${isPub ? '#86EFAC' : '#BFDBFE'}`,
+                  padding: '9px 14px',
+                  borderRadius: '10px',
+                  fontWeight: '700',
+                  fontSize: '12.5px',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                }}
+              >
+                <i className={isPub ? 'fa-solid fa-circle-check' : 'fa-solid fa-bullhorn'}></i>
+                <span>{isPub ? 'Results Published' : 'Publish Cycle Results'}</span>
+              </button>
+            );
+          })()}
           {/* Customizable Grading Scale Trigger */}
           <button
             type="button"

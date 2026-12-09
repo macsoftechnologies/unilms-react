@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import studentsService from '../../../services/students.service';
 
 const OrgStudentsParents = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
+  const [searchParams] = useSearchParams();
+  const prefillStudentId = searchParams.get('studentId') || '';
   const [parents, setParents] = useState([]);
   const [studentsList, setStudentsList] = useState([]);
   const [search, setSearch] = useState('');
@@ -49,6 +51,20 @@ const OrgStudentsParents = () => {
       );
       const stList = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.data || []);
       setStudentsList(stList);
+      if (prefillStudentId && stList.some((s) => s.id === prefillStudentId)) {
+        const st = stList.find((s) => s.id === prefillStudentId);
+        const cleanPhone = String(st?.parentPhone || st?.parent_phone || '').replace(/\D/g, '').slice(0, 10);
+        setForm({
+          studentId: prefillStudentId,
+          fatherName: st?.parentName || st?.parent_name || '',
+          motherName: st?.motherName || st?.mother_name || '',
+          email: st?.parentEmail || st?.parent_email || '',
+          phone: cleanPhone,
+          relationship: 'Parent',
+          occupation: '',
+        });
+        setShowAddModal(true);
+      }
     } catch (err) {
       console.error('Failed to load parents from DB:', err);
       setParents([]);

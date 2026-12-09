@@ -24,7 +24,18 @@ const OrgAdmissionsEnrollment = () => {
   // Form enrollment fields
   const [rollNumber, setRollNumber] = useState('');
   const [instituteEmail, setInstituteEmail] = useState('');
-  const [portalPassword, setPortalPassword] = useState('password@123');
+  const generateRandomPwd = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#';
+    let pwd = '';
+    for (let i = 0; i < 10; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+    return pwd;
+  };
+  const [portalPassword, setPortalPassword] = useState(() => generateRandomPwd());
+  const [gender, setGender] = useState('');
+  const [dob, setDob] = useState('');
+  const [parentName, setParentName] = useState('');
+  const [parentPhone, setParentPhone] = useState('');
+  const [parentEmail, setParentEmail] = useState('');
   const [sendCredentials, setSendCredentials] = useState(true);
 
   const loadAcademicsData = async () => {
@@ -61,6 +72,8 @@ const OrgAdmissionsEnrollment = () => {
         .filter(a => a.offerLetterSent || ['Offer Issued', 'Accepted', 'Enrolled'].includes(a.status))
         .map(a => {
           const isPaid = Boolean(a.isPaid);
+          const paidAmount = Number(a.paidAmount || 0);
+          const hasAnyPayment = Boolean(isPaid || paidAmount > 0);
           const hasProgram = Boolean(a.programId);
           return {
             id: a.id,
@@ -74,10 +87,14 @@ const OrgAdmissionsEnrollment = () => {
             regulation_id: a.regulationId || a.regulation?.id || '',
             regulation_code: a.regulation?.code || '',
             offer_status: a.status === 'Enrolled' ? 'Enrolled' : a.status,
-            fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : 'Payment Pending'),
+            admission_type: a.admissionType || 'REGULAR',
+            entry_semester: a.entrySemester || 1,
+            fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : (paidAmount > 0 ? 'Partial Payment' : 'Payment Pending')),
             is_paid: isPaid,
+            paid_amount: paidAmount,
+            has_any_payment: hasAnyPayment,
             has_program: hasProgram,
-            can_enroll: Boolean(a.offerLetterSent && ['Offer Issued', 'Accepted'].includes(a.status) && isPaid && hasProgram),
+            can_enroll: Boolean(a.offerLetterSent && ['Offer Issued', 'Accepted'].includes(a.status) && hasAnyPayment && hasProgram),
             receipt_no: a.latestReceipt || 'Pending Payment',
             is_enrolled: a.status === 'Enrolled',
             roll_number: a.rollNumber || '',
@@ -115,6 +132,11 @@ const OrgAdmissionsEnrollment = () => {
     setSelectedCandidate(candidate);
     setRollNumber('');
     setInstituteEmail(candidate.email || '');
+    setGender('');
+    setDob('');
+    setParentName(candidate.parentName || '');
+    setParentPhone(candidate.parentPhone || '');
+    setParentEmail(candidate.parentEmail || '');
 
     const progCohorts = cohortsList.filter(c => c.programId === candidate.program_id);
     const regCohorts = candidate.regulation_id
@@ -143,7 +165,7 @@ const OrgAdmissionsEnrollment = () => {
     e.preventDefault();
     if (!selectedCandidate) return;
     if (!cohortId || !sectionId) {
-      alert('Please configure and select a Cohort and Class Section for this program first.');
+      showToast('Please configure and select a Cohort and Class Section for this program first.');
       return;
     }
 
@@ -152,22 +174,29 @@ const OrgAdmissionsEnrollment = () => {
         ...(rollNumber.trim() ? { rollNumber: rollNumber.trim() } : {}),
         cohortId,
         sectionId,
+        ...(gender ? { gender } : {}),
+        ...(dob ? { dob } : {}),
+        ...(parentName.trim() ? { parentName: parentName.trim() } : {}),
+        ...(parentPhone.trim() ? { parentPhone: parentPhone.trim() } : {}),
+        ...(parentEmail.trim() ? { parentEmail: parentEmail.trim() } : {}),
         email: instituteEmail.trim(),
-        password: portalPassword.trim() || 'password@123',
+        password: portalPassword.trim() || generateRandomPwd(),
       });
       setIsModalOpen(false);
       setIssuedCredentials({
         name: selectedCandidate.full_name,
         rollNumber: res.rollNumber || res.student?.rollNumber,
         email: res.email || instituteEmail.trim(),
-        temporaryPassword: res.temporaryPassword
+        temporaryPassword: res.temporaryPassword,
+        parentCredentials: res.parentCredentials || null,
       });
       showToast(`🎉 ${selectedCandidate.full_name} enrolled successfully! Roll No: ${res.rollNumber || ''}`);
       await loadCandidates();
       await loadAcademicsData();
     } catch (err) {
       console.error('Enrollment error:', err);
-      alert('Enrollment failed: ' + (err.response?.data?.message || err.message));
+      const errMsg = err.response?.data?.message || err.message || 'Enrollment failed.';
+      showToast('Enrollment failed: ' + (Array.isArray(errMsg) ? errMsg.join(', ') : errMsg));
     }
   };
 
@@ -283,7 +312,7 @@ const OrgAdmissionsEnrollment = () => {
               }}
             >
               <i className="fa-solid fa-clock"></i>
-              <span>Ready for Enrollment ({candidates.filter((c) => c.status === 'Ready for Enrollment').length})</span>
+              <span>Ready for Enrollment ({pendingCount})</span>
             </button>
             <button
               type="button"
@@ -304,7 +333,7 @@ const OrgAdmissionsEnrollment = () => {
               }}
             >
               <i className="fa-solid fa-circle-check"></i>
-              <span>Matriculated ({candidates.filter((c) => c.status === 'Matriculated').length})</span>
+              <span>Matriculated ({candidates.filter((c) => c.is_enrolled).length})</span>
             </button>
           </div>
         </div>
@@ -649,11 +678,34 @@ const OrgAdmissionsEnrollment = () => {
                         }
                         return visibleCohorts.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
+                            {c.name} — {c.semesterName || 'Semester 1'} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
                           </option>
                         ));
                       })()}
                     </select>
+                    {(() => {
+                      const selCohort = cohortsList.find((c) => c.id === cohortId);
+                      if (!selCohort) return null;
+                      const semMatch = String(selCohort.semesterName || '').match(/\d+/);
+                      const cSem = semMatch ? parseInt(semMatch[0], 10) : 1;
+                      const isLat = String(selectedCandidate.admission_type || 'REGULAR').toUpperCase() === 'LATERAL_ENTRY';
+                      const entrySem = Number(selectedCandidate.entry_semester || 3);
+                      if (isLat && cSem !== entrySem) {
+                        return (
+                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12px', fontWeight: '600' }}>
+                            {selCohort.name} is in Semester {cSem}; this lateral-entry student joins Semester {entrySem}. Pick a batch in Semester {entrySem}.
+                          </div>
+                        );
+                      }
+                      if (!isLat && cSem > 1) {
+                        return (
+                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '12px', fontWeight: '600' }}>
+                            This batch is in Semester {cSem} &mdash; the student will join Semester {cSem}.
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
                   </div>
 
                   <div className="form-group">
@@ -683,11 +735,43 @@ const OrgAdmissionsEnrollment = () => {
                           .filter(s => s.cohortId === cohortId)
                           .map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.name} ({s.currentEnrolled || 0}/{s.maxStudents || s.capacity || 60} seats)
+                              {s.name} ({s._count?.students ?? s.currentEnrolled ?? 0}/{s.maxStudents || s.capacity || 60} seats)
                             </option>
                           ))
                       )}
                     </select>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px' }}>
+                  <div className="form-group">
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                      Gender <span style={{ color: '#EF4444' }}>*</span>
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value)}
+                      required
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    >
+                      <option value="">-- Select Gender --</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    />
                   </div>
                 </div>
 
@@ -715,6 +799,21 @@ const OrgAdmissionsEnrollment = () => {
                   />
                 </div>
 
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '18px' }}>
+                  <div className="form-group">
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent / Guardian Name</label>
+                    <input type="text" value={parentName} onChange={(e) => setParentName(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div className="form-group">
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent Phone</label>
+                    <input type="text" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                  </div>
+                  <div className="form-group">
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent Portal Email</label>
+                    <input type="email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} placeholder="Creates parent login" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                  </div>
+                </div>
+
                 <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '12px', padding: '14px', marginBottom: '18px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#312E81', marginBottom: '6px', textTransform: 'uppercase' }}>
                     Student Portal Password *
@@ -724,7 +823,7 @@ const OrgAdmissionsEnrollment = () => {
                     required
                     value={portalPassword}
                     onChange={(e) => setPortalPassword(e.target.value)}
-                    placeholder="password@123"
+                    placeholder="Auto-generated one-time password"
                     style={{
                       width: '100%',
                       padding: '9px 12px',
@@ -747,7 +846,7 @@ const OrgAdmissionsEnrollment = () => {
                       style={{ width: '16px', height: '16px', accentColor: '#7C3AED' }}
                     />
                     <span style={{ fontSize: '12.5px', fontWeight: '600', color: '#312E81' }}>
-                      Email login credentials to candidate (Student keeps password without forced reset)
+                      Email login credentials to candidate (Student must change one-time password on first login)
                     </span>
                   </label>
                 </div>

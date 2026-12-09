@@ -22,6 +22,9 @@ const OrgAcademicsRegulations = () => {
   const [startYear, setStartYear] = useState(new Date().getFullYear());
   const [totalCredits, setTotalCredits] = useState(160);
   const [passPercentage, setPassPercentage] = useState(40.0);
+  const [yearEndCreditRulePct, setYearEndCreditRulePct] = useState('');
+  const [maxBacklogsToPromote, setMaxBacklogsToPromote] = useState('');
+  const [detainedPolicy, setDetainedPolicy] = useState('JUNIOR_BATCH');
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -95,6 +98,9 @@ const OrgAcademicsRegulations = () => {
     setStartYear(new Date().getFullYear());
     setTotalCredits(160);
     setPassPercentage(40.0);
+    setYearEndCreditRulePct('');
+    setMaxBacklogsToPromote('');
+    setDetainedPolicy('JUNIOR_BATCH');
     setDescription('');
     setIsActive(true);
     setIsModalOpen(true);
@@ -107,6 +113,9 @@ const OrgAcademicsRegulations = () => {
     setStartYear(reg.start_year ?? reg.startYear);
     setTotalCredits(reg.total_credits ?? reg.totalCredits);
     setPassPercentage(reg.pass_percentage ?? reg.passPercentage);
+    setYearEndCreditRulePct(reg.yearEndCreditRulePct ?? '');
+    setMaxBacklogsToPromote(reg.maxBacklogsToPromote ?? '');
+    setDetainedPolicy(reg.detainedPolicy || 'JUNIOR_BATCH');
     setDescription(reg.description || '');
     setIsActive(Boolean(reg.is_active));
     setIsModalOpen(true);
@@ -151,6 +160,9 @@ const OrgAcademicsRegulations = () => {
         startYear: Number(startYear),
         totalCredits: Number(totalCredits),
         passPercentage: Number(passPercentage),
+        yearEndCreditRulePct: yearEndCreditRulePct !== '' ? Number(yearEndCreditRulePct) : null,
+        maxBacklogsToPromote: maxBacklogsToPromote !== '' ? Number(maxBacklogsToPromote) : null,
+        detainedPolicy: detainedPolicy || 'JUNIOR_BATCH',
         description: description.trim() || 'Standard statutory curriculum policy.',
         status: isActive ? 'active' : 'archived',
       };
@@ -642,6 +654,69 @@ const OrgAcademicsRegulations = () => {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   ></textarea>
+                </div>
+
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontWeight: '700', color: '#1E293B' }}>
+                    <i className="fa-solid fa-graduation-cap me-1" style={{ color: '#4F46E5' }}></i> Optional Promotion Rules (Per Regulation)
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', fontSize: '12px' }}>
+                        Year-End Credit Rule (% cleared)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        placeholder="None (leave blank)"
+                        className="form-control"
+                        value={yearEndCreditRulePct}
+                        onChange={(e) => setYearEndCreditRulePct(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', fontSize: '12px' }}>
+                        Max Backlogs to Promote
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="No limit (leave blank)"
+                        className="form-control"
+                        value={maxBacklogsToPromote}
+                        onChange={(e) => setMaxBacklogsToPromote(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', fontSize: '12px' }}>
+                      Detained Students Policy
+                    </label>
+                    <select
+                      className="form-control"
+                      value={detainedPolicy === 'SAME_BATCH' ? 'JUNIOR_BATCH' : detainedPolicy}
+                      onChange={(e) => setDetainedPolicy(e.target.value)}
+                    >
+                      <option value="JUNIOR_BATCH">Re-join junior batch next year (Default)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ fontWeight: '700', color: '#1E293B' }}>
+                    <i className="fa-solid fa-sliders me-1" style={{ color: '#0284C7' }}></i> Institutional Attendance &amp; CIE/SEE Rules
+                  </div>
+                  <div>
+                    Minimum attendance % (hall-ticket detention) is configured in{' '}
+                    <Link to="/unilms/org/systems/settings" style={{ color: '#0284C7', fontWeight: '700', textDecoration: 'underline' }}>
+                      Systems &rarr; Settings
+                    </Link>
+                    , and CIE/SEE targets &amp; weightage in{' '}
+                    <Link to="/unilms/org/obe/targets_setup" style={{ color: '#0284C7', fontWeight: '700', textDecoration: 'underline' }}>
+                      OBE &rarr; Targets &amp; Thresholds
+                    </Link>.
+                  </div>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>

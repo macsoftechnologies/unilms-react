@@ -29,14 +29,17 @@ const FacultyAttainment = () => {
           }
         })();
 
-        const [subList, yearsList, allocRes] = await Promise.all([
+        const [subList, yearsList, allocRes, allCosRes] = await Promise.all([
           academicsService.getSubjects().catch(() => []),
           academicsService.getAcademicYears().catch(() => []),
           facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined).catch(() => []),
+          obeService.getCos().catch(() => []),
         ]);
 
         let filteredSubs = Array.isArray(subList) ? subList : (subList?.data || []);
         const allocList = Array.isArray(allocRes) ? allocRes : (allocRes?.data || []);
+        const allCos = Array.isArray(allCosRes) ? allCosRes : [];
+        const subIdsWithCos = new Set(allCos.map((c) => c.subjectId || c.subject?.id).filter(Boolean));
 
         if (activePersona === 'hod') {
           const hodDeptId = storedPrivs?.departmentId;
@@ -56,7 +59,11 @@ const FacultyAttainment = () => {
 
         setSubjects(filteredSubs);
         if (filteredSubs.length > 0) {
-          setSelectedSubjectId(filteredSubs[0].id);
+          const preferred =
+            filteredSubs.find((s) => subIdsWithCos.has(s.id)) ||
+            filteredSubs.find((s) => Number(s.semester || 1) === 1) ||
+            filteredSubs[0];
+          setSelectedSubjectId(preferred.id);
         }
         const validYears = Array.isArray(yearsList) ? yearsList : (yearsList?.data || []);
         setAcademicYears(validYears);
@@ -263,13 +270,21 @@ const FacultyAttainment = () => {
                       <td style={{ padding: '14px 18px', fontWeight: '800', color: '#7C3AED' }}>{c.coCode}</td>
                       <td style={{ padding: '14px 18px' }}>{c.description}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700' }}>{c.targetPercent}%</td>
-                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '800', color: Number(c.attainedPercent) >= Number(c.targetPercent) ? '#059669' : '#DC2626' }}>
-                        {Number(c.attainedPercent).toFixed(1)}%
+                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '800', color: c.attainedPercent === null || c.status === 'NOT_ASSESSED' ? '#64748B' : Number(c.attainedPercent) >= Number(c.targetPercent) ? '#059669' : '#DC2626' }}>
+                        {c.attainedPercent === null || c.status === 'NOT_ASSESSED'
+                          ? 'Not assessed'
+                          : `${Number(c.attainedPercent).toFixed(1)}%`}
                       </td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>
-                        <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '4px', fontWeight: '800' }}>
-                          Level {c.level}
-                        </span>
+                        {c.level === null || c.status === 'NOT_ASSESSED' ? (
+                          <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', padding: '4px 10px', borderRadius: '4px', fontWeight: '700' }}>
+                            Not assessed
+                          </span>
+                        ) : (
+                          <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '4px', fontWeight: '800' }}>
+                            Level {c.level}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))

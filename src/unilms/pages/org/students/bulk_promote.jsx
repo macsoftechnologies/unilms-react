@@ -1,306 +1,826 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useConfirmDialog } from '../../../components';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 
+const parseSemNum = (str) => {
+  const m = String(str || '').match(/\d+/);
+  const n = m ? parseInt(m[0], 10) : 1;
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+};
+
+const getBatchGroupKey = (cohort) => {
+  const ayName = cohort?.academicYear?.name || '';
+  if (ayName) return ayName;
+  const yr = String(cohort?.name || '').match(/\b(20\d{2}(?:[-–]20\d{2})?)\b/);
+  return yr ? yr[1] : cohort?.name || 'Batch';
+};
+
+const BADGE_STYLES = {
+  'Promote': { bg: '#DCFCE7', color: '#166534', border: '#86EFAC' },
+  'Promote with backlogs': { bg: '#DBEAFE', color: '#1E40AF', border: '#93C5FD' },
+  'Condonation needed': { bg: '#FEF3C7', color: '#92400E', border: '#FCD34D' },
+  'Detain': { bg: '#FEE2E2', color: '#991B1B', border: '#FCA5A5' },
+};
+
 const OrgStudentsBulkPromote = () => {
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialCohortId = searchParams.get('cohortId') || '';
+  const { confirm, ConfirmDialog } = useConfirmDialog();
+
+  const [regulations, setRegulations] = useState([]);
   const [cohorts, setCohorts] = useState([]);
-  const [sourceCohortId, setSourceCohortId] = useState('');
-  const [targetCohortId, setTargetCohortId] = useState('');
-  const [targetSemester, setTargetSemester] = useState(2);
-  const [allStudents, setAllStudents] = useState([]);
-  const [students, setStudents] = useState([]);
-  const [selectedIds, setSelectedIds] = useState(new Set());
-  const [loading, setLoading] = useState(false);
-  const [toastMsg, setToastMsg] = useState(null);
+  const [selectedRegulationId, setSelectedRegulationId] = useState('');
+  const [selectedBatchKey, setSelectedBatchKey] = useState('');
+  const [selectedDeptIds, setSelectedDeptIds] = useState([]); // empty = All departments
+
+  const [preview, setPreview] = useState(null);
+  const [loadingInit, setLoadingInit] = useState(true);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Per-student selection & override state
+  const [tickedIds, setTickedIds] = useState(new Set());
+  const [overrideReasons, setOverrideReasons] = useState({}); // { [studentId]: { reason, recordCondonation } }
+  const [reasonModalStudent, setReasonModalStudent] = useState(null); // { student, nextTicked, reason, recordCondonation }
+
+  // Table search & filter
+  const [searchQuery, setSearchQuery] = useState('');
+  const [onlyExceptions, setOnlyExceptions] = useState(false);
+
+  // Result checklist state
+  const [promotionResult, setPromotionResult] = useState(null);
+  const [errorBanner, setErrorBanner] = useState('');
 
   useEffect(() => {
     const init = async () => {
       try {
-        setLoading(true);
-        const [chList, stList] = await Promise.all([
-          academicsService.getCohorts(),
-          studentsService.getStudents()
+        setLoadingInit(true);
+        const [regsRes, chRes] = await Promise.all([
+          academicsService.getRegulations().catch(() => []),
+          academicsService.getCohorts().catch(() => []),
         ]);
-        const chs = Array.isArray(chList) ? chList : [];
+        const regs = Array.isArray(regsRes) ? regsRes : (regsRes?.data || []);
+        const chs = Array.isArray(chRes) ? chRes : (chRes?.data || []);
+        setRegulations(regs);
         setCohorts(chs);
-        if (chs.length > 0) {
-          setSourceCohortId(chs[0].id);
-          if (chs.length > 1) {
-            setTargetCohortId(chs[1].id);
-          } else {
-            setTargetCohortId(chs[0].id);
+
+        if (initialCohortId) {
+          const target = chs.find((c) => c.id === initialCohortId);
+          if (target) {
+            setSelectedRegulationId(target.regulationId || target.regulation?.id || regs[0]?.id || '');
+            setSelectedBatchKey(getBatchGroupKey(target));
+            const deptId = target.program?.departmentId || target.program?.department?.id || '';
+            if (deptId) setSelectedDeptIds([deptId]);
+            return;
           }
         }
-        setAllStudents(Array.isArray(stList) ? stList : []);
+        if (regs.length > 0) {
+          setSelectedRegulationId(regs[0].id);
+        }
       } catch (err) {
-        console.error('Failed to initialize bulk promote:', err);
+        console.error('Failed to load promotion filters:', err);
       } finally {
-        setLoading(false);
+        setLoadingInit(false);
       }
     };
     init();
-  }, []);
+  }, [initialCohortId]);
 
-  useEffect(() => {
-    if (!sourceCohortId) {
-      setStudents(allStudents);
-      setSelectedIds(new Set(allStudents.map(s => s.id)));
-    } else {
-      const filtered = allStudents.filter(s => (s.cohortId || s.cohort_id) === sourceCohortId);
-      setStudents(filtered);
-      setSelectedIds(new Set(filtered.map(s => s.id)));
+  // Cohorts matching selected Regulation (exclude Completed / Graduated batches)
+  const regCohorts = useMemo(() => {
+    const active = cohorts.filter(
+      (c) => String(c.status || '').toLowerCase() !== 'completed' && String(c.semesterName || '').toLowerCase() !== 'graduated'
+    );
+    if (!selectedRegulationId) return active;
+    return active.filter((c) => (c.regulationId || c.regulation?.id) === selectedRegulationId);
+  }, [cohorts, selectedRegulationId]);
+
+  // Distinct Batch options under selected Regulation
+  const batchOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of regCohorts) {
+      const key = getBatchGroupKey(c);
+      if (!map.has(key)) {
+        map.set(key, { key, cohorts: [] });
+      }
+      map.get(key).cohorts.push(c);
     }
-  }, [sourceCohortId, allStudents]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(students, 10);
-
-  const toggleSelectAll = () => {
-    if (selectedIds.size === students.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(students.map(s => s.id)));
-    }
-  };
-
-  const toggleStudent = (id) => {
-    setSelectedIds(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+    return Array.from(map.values()).map((b) => {
+      const sems = Array.from(new Set(b.cohorts.map((c) => c.semesterName || `Semester ${parseSemNum(c.semesterName)}`)));
+      return {
+        key: b.key,
+        cohorts: b.cohorts,
+        semLabel: sems.join(' / '),
+        progLabels: b.cohorts.map((c) => c.program?.code || c.name).join(', '),
+      };
     });
+  }, [regCohorts]);
+
+  // Auto-select first batch if current selection is not in batchOptions
+  useEffect(() => {
+    if (batchOptions.length === 0) {
+      setSelectedBatchKey('');
+      return;
+    }
+    if (!selectedBatchKey || !batchOptions.some((b) => b.key === selectedBatchKey)) {
+      setSelectedBatchKey(batchOptions[0].key);
+    }
+  }, [batchOptions, selectedBatchKey]);
+
+  // Cohorts matching Regulation + Batch
+  const batchCohorts = useMemo(() => {
+    const found = batchOptions.find((b) => b.key === selectedBatchKey);
+    return found ? found.cohorts : [];
+  }, [batchOptions, selectedBatchKey]);
+
+  // Departments available in the selected Batch
+  const departmentOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of batchCohorts) {
+      const id = c.program?.departmentId || c.program?.department?.id || c.programId || c.id;
+      const name = c.program?.department?.name || c.program?.name || c.name;
+      if (!map.has(id)) map.set(id, { id, name });
+    }
+    return Array.from(map.values());
+  }, [batchCohorts]);
+
+  // Final chosen cohort IDs
+  const activeCohortIds = useMemo(() => {
+    const list = selectedDeptIds.length === 0
+      ? batchCohorts
+      : batchCohorts.filter((c) => {
+          const id = c.program?.departmentId || c.program?.department?.id || c.programId || c.id;
+          return selectedDeptIds.includes(id);
+        });
+    return list.map((c) => c.id);
+  }, [batchCohorts, selectedDeptIds]);
+
+  // Fetch server promotion preview whenever activeCohortIds changes
+  useEffect(() => {
+    const loadPreview = async () => {
+      if (activeCohortIds.length === 0) {
+        setPreview(null);
+        setTickedIds(new Set());
+        setOverrideReasons({});
+        return;
+      }
+      setLoadingPreview(true);
+      setErrorBanner('');
+      setPromotionResult(null);
+      try {
+        const res = await studentsService.getPromotionPreview(activeCohortIds);
+        setPreview(res);
+        const defaultSet = new Set(
+          (res?.students || []).filter((s) => s.defaultTicked).map((s) => s.id)
+        );
+        setTickedIds(defaultSet);
+        setOverrideReasons({});
+      } catch (err) {
+        setErrorBanner(err.response?.data?.message || err.message || 'Failed to load promotion preview.');
+        setPreview(null);
+      } finally {
+        setLoadingPreview(false);
+      }
+    };
+    loadPreview();
+  }, [activeCohortIds.join(',')]);
+
+  const students = preview?.students || [];
+
+  const isOverridden = (stu) => {
+    const ticked = tickedIds.has(stu.id);
+    return ticked !== Boolean(stu.defaultTicked);
   };
 
-  const handleAction = async (action) => {
-    if (selectedIds.size === 0) {
-      alert('Please select at least one student.');
+  const missingOverrideReason = useMemo(() => {
+    return students.some((stu) => isOverridden(stu) && !(overrideReasons[stu.id]?.reason || '').trim());
+  }, [students, tickedIds, overrideReasons]);
+
+  const handleToggleStudent = (stu) => {
+    const currentlyTicked = tickedIds.has(stu.id);
+    const nextTicked = !currentlyTicked;
+    const willBeOverridden = nextTicked !== Boolean(stu.defaultTicked);
+
+    if (!willBeOverridden) {
+      // Reverting back to suggested state
+      const nextSet = new Set(tickedIds);
+      if (nextTicked) nextSet.add(stu.id);
+      else nextSet.delete(stu.id);
+      setTickedIds(nextSet);
+      setOverrideReasons((prev) => {
+        const copy = { ...prev };
+        delete copy[stu.id];
+        return copy;
+      });
       return;
     }
 
-    try {
-      if (action === 'promote') {
-        await studentsService.bulkPromote({
-          studentIds: Array.from(selectedIds),
-          targetCohortId: targetCohortId || undefined,
-          targetSemester
-        });
-        setToastMsg(`Successfully promoted ${selectedIds.size} student(s) to next semester/cohort!`);
-      } else {
-        // Detain action
-        for (const id of Array.from(selectedIds)) {
-          await studentsService.updateStudent(id, { status: 'Detained' });
-        }
-        setToastMsg(`Marked ${selectedIds.size} student(s) as Detained.`);
-      }
+    // Overriding against suggestion: open in-page reason box
+    setReasonModalStudent({
+      student: stu,
+      nextTicked,
+      reason: overrideReasons[stu.id]?.reason || '',
+      recordCondonation:
+        nextTicked && (stu.suggestion === 'Condonation needed' || (stu.shortSubjects || []).length > 0)
+          ? (overrideReasons[stu.id]?.recordCondonation ?? true)
+          : false,
+    });
+  };
 
-      setTimeout(() => {
-        navigate('/unilms/org/students');
-      }, 1500);
-    } catch (err) {
-      console.error('Bulk promote error:', err);
-      alert(err.response?.data?.message || err.message || 'Operation failed');
+  const handleSaveReasonModal = (e) => {
+    e.preventDefault();
+    if (!reasonModalStudent) return;
+    const trimmed = reasonModalStudent.reason.trim();
+    if (!trimmed) return;
+
+    const { student, nextTicked, recordCondonation } = reasonModalStudent;
+    const nextSet = new Set(tickedIds);
+    if (nextTicked) nextSet.add(student.id);
+    else nextSet.delete(student.id);
+    setTickedIds(nextSet);
+    setOverrideReasons((prev) => ({
+      ...prev,
+      [student.id]: { reason: trimmed, recordCondonation: Boolean(recordCondonation) },
+    }));
+    setReasonModalStudent(null);
+  };
+
+  // Filtered students for display
+  const visibleStudents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return students.filter((s) => {
+      if (onlyExceptions && !['Condonation needed', 'Detain'].includes(s.suggestion)) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.rollNumber.toLowerCase().includes(q) ||
+        s.departmentName.toLowerCase().includes(q) ||
+        s.sectionName.toLowerCase().includes(q)
+      );
+    });
+  }, [students, searchQuery, onlyExceptions]);
+
+  // Group visible students by Department/Batch + Section
+  const groupedSections = useMemo(() => {
+    const map = new Map();
+    for (const s of visibleStudents) {
+      const key = `${s.cohortId}::${s.sectionName}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          title: `${s.cohortName || s.departmentName} — ${s.sectionName}`,
+          departmentName: s.departmentName,
+          students: [],
+        });
+      }
+      map.get(key).students.push(s);
+    }
+    return Array.from(map.values());
+  }, [visibleStudents]);
+
+  const handleGroupSelectAll = (groupStudents, selectAll) => {
+    // Only bulk-toggle rows that don't create un-reasoned overrides, or apply default reason?
+    // To enforce Item 8 (reason required for every change against suggestion), if any row would become overridden without a reason, open reason for the first one or toggle non-overridden rows.
+    const nextSet = new Set(tickedIds);
+    let firstNeedingReason = null;
+    for (const stu of groupStudents) {
+      const willBeOverridden = selectAll !== Boolean(stu.defaultTicked);
+      if (willBeOverridden && !(overrideReasons[stu.id]?.reason || '').trim()) {
+        if (!firstNeedingReason) firstNeedingReason = stu;
+        continue;
+      }
+      if (selectAll) nextSet.add(stu.id);
+      else nextSet.delete(stu.id);
+      if (!willBeOverridden) {
+        setOverrideReasons((prev) => {
+          const copy = { ...prev };
+          delete copy[stu.id];
+          return copy;
+        });
+      }
+    }
+    setTickedIds(nextSet);
+    if (firstNeedingReason) {
+      handleToggleStudent(firstNeedingReason);
     }
   };
 
+  const handleConfirmPromotion = async () => {
+    if (!preview || preview.mixedSemesters || missingOverrideReason || activeCohortIds.length === 0) return;
+
+    const promotedIds = students.filter((s) => tickedIds.has(s.id)).map((s) => s.id);
+    const detainedList = students
+      .filter((s) => !tickedIds.has(s.id))
+      .map((s) => ({
+        studentId: s.id,
+        reason: overrideReasons[s.id]?.reason || (s.suggestion === 'Detain' ? 'Attendance below condonation minimum' : 'Attendance shortage — not condoned'),
+      }));
+    const condonationsList = students
+      .filter((s) => tickedIds.has(s.id) && overrideReasons[s.id]?.recordCondonation && (s.shortSubjects || []).length > 0)
+      .map((s) => ({
+        studentId: s.id,
+        subjectIds: s.shortSubjects.map((sub) => sub.subjectId),
+        pctAtApproval: s.effectiveAttendancePct,
+        reason: overrideReasons[s.id].reason,
+      }));
+    const withBacklogsCount = students.filter((s) => tickedIds.has(s.id) && s.pendingBacklogs.length > 0).length;
+
+    const batchSummaries = (preview.batches || []).map((b) => {
+      const bStus = students.filter((s) => s.cohortId === b.id);
+      const pCount = bStus.filter((s) => tickedIds.has(s.id)).length;
+      const dCount = bStus.length - pCount;
+      return `${b.name}: ${pCount} ${preview.isFinalSemester ? 'graduate' : 'promote'}, ${dCount} detain`;
+    });
+
+    const ok = await confirm({
+      title: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview.targetSemester}`,
+      message: `${batchSummaries.join(' · ')} — Confirm?`,
+      details: [
+        `Target: ${preview.isFinalSemester ? 'Mark as Graduated' : `Semester ${preview.targetSemester}`}`,
+        `Total Promoting: ${promotedIds.length} (${withBacklogsCount} with backlogs, ${condonationsList.length} condoned)`,
+        `Total Detaining: ${detainedList.length}`,
+      ],
+      confirmText: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview.targetSemester}`,
+      variant: 'primary',
+      icon: 'fa-solid fa-graduation-cap',
+    });
+    if (!ok) return;
+
+    setSubmitting(true);
+    setErrorBanner('');
+    try {
+      const res = await studentsService.bulkPromote({
+        cohortIds: activeCohortIds,
+        targetSemester: preview.targetSemester,
+        isGraduation: preview.isFinalSemester,
+        promotedStudentIds: promotedIds,
+        detainedStudents: detainedList,
+        condonations: condonationsList,
+        promotedWithBacklogsCount: withBacklogsCount,
+      });
+      setPromotionResult({
+        ...res,
+        targetSemester: preview.targetSemester,
+        isGraduation: preview.isFinalSemester,
+        missingFeePrograms: preview.missingFeePrograms || [],
+      });
+      // Reload cohorts so batch current semesters reflect the move
+      const chRes = await academicsService.getCohorts().catch(() => []);
+      if (Array.isArray(chRes)) setCohorts(chRes);
+    } catch (err) {
+      setErrorBanner(err.response?.data?.message || err.message || 'Promotion failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const canConfirm = Boolean(
+    preview &&
+    !preview.mixedSemesters &&
+    activeCohortIds.length > 0 &&
+    students.length > 0 &&
+    !missingOverrideReason &&
+    !submitting
+  );
+
   return (
-    <section className="view-section active">
-      {/* Top Header Card matching Reference UI (Image 1 & 2) */}
-      <div
-        style={{
-          background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '16px',
-          padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
-          marginBottom: '20px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '16px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+    <>
+      <ConfirmDialog />
+
+      {/* In-Page Override Reason Modal */}
+      {reasonModalStudent && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 10050,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setReasonModalStudent(null)}
+        >
           <div
             style={{
-              width: '46px',
-              height: '46px',
-              minWidth: '46px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '22px',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
+              background: '#fff',
+              borderRadius: '16px',
+              maxWidth: '480px',
+              width: '100%',
+              padding: '24px',
+              boxShadow: '0 20px 45px rgba(0,0,0,0.25)',
             }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <i className="fa-solid fa-arrows-up-to-line"></i>
-          </div>
-          <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Bulk Term Promotion Wizard
-            </h2>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Progress an entire cohort batch to the next academic semester based on attendance and backlog criteria
+            <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: '800', color: '#0F172A' }}>
+              {reasonModalStudent.nextTicked ? 'Override: Promote Student' : 'Override: Detain Student'}
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+              <strong>{reasonModalStudent.student.name}</strong> ({reasonModalStudent.student.rollNumber}) &mdash; suggested{' '}
+              <strong>{reasonModalStudent.student.suggestion}</strong>. A reason is required for this override.
             </p>
+            <form onSubmit={handleSaveReasonModal}>
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
+                  Reason <span style={{ color: '#DC2626' }}>*</span>
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  autoFocus
+                  className="form-control"
+                  placeholder={reasonModalStudent.nextTicked ? 'e.g. Medical certificate verified; condonation approved by HOD' : 'e.g. Disciplinary hold / parent request'}
+                  value={reasonModalStudent.reason}
+                  onChange={(e) => setReasonModalStudent({ ...reasonModalStudent, reason: e.target.value })}
+                />
+              </div>
+              {reasonModalStudent.nextTicked && (reasonModalStudent.student.shortSubjects || []).length > 0 && (
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 12px', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', marginBottom: '16px', cursor: 'pointer', fontSize: '12.5px', color: '#92400E' }}>
+                  <input
+                    type="checkbox"
+                    checked={reasonModalStudent.recordCondonation}
+                    onChange={(e) => setReasonModalStudent({ ...reasonModalStudent, recordCondonation: e.target.checked })}
+                    style={{ marginTop: '2px' }}
+                  />
+                  <span>
+                    <strong>Record condonation</strong> for short subject(s):{' '}
+                    {reasonModalStudent.student.shortSubjects.map((s) => `${s.subjectCode} (${s.percentage}%)`).join(', ')}
+                  </span>
+                </label>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setReasonModalStudent(null)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
+                  Save Override
+                </button>
+              </div>
+            </form>
           </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link to="/unilms/org/students" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', fontWeight: '700', color: 'var(--text-primary)', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', whiteSpace: 'nowrap' }}>
-          <i className="fa-solid fa-arrow-left" style={{ color: '#2563EB' }}></i>
-          <span>Student Directory</span>
-        </Link>
-        </div>
-      </div>
-
-      {toastMsg && (
-        <div style={{ background: '#10B981', color: '#fff', padding: '14px 20px', borderRadius: '10px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)' }}>
-          <i className="fa-solid fa-circle-check" style={{ fontSize: '18px' }}></i>
-          {toastMsg}
         </div>
       )}
 
-      {/* Cohort Selector Card */}
-      <div className="card" style={{ padding: '20px 24px', borderRadius: '14px', marginBottom: '20px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-        <div style={{ display: 'flex', gap: '18px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1', minWidth: '280px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Select Source Cohort / Current Term *</label>
-            <select 
-              value={sourceCohortId} 
-              onChange={(e) => setSourceCohortId(e.target.value)} 
-              className="form-control"
-              style={{ borderRadius: '8px', height: '42px' }}
-            >
-              <option value="">All Cohorts</option>
-              {cohorts.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+      <section className="view-section active">
+        {/* Header */}
+        <div
+          style={{
+            background: 'var(--card-bg, #fff)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '16px',
+            padding: '20px 24px',
+            marginBottom: '20px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '16px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'linear-gradient(135deg, #4F46E5, #7C3AED)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+              <i className="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0 }}>Semester Promotion</h2>
+              <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                Review attendance &amp; backlogs per batch, handle exceptions, and promote batch + students in one step.
+              </p>
+            </div>
           </div>
-          <div style={{ flex: '1', minWidth: '280px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Target Destination Next Cohort *</label>
-            <select 
-              value={targetCohortId} 
-              onChange={(e) => setTargetCohortId(e.target.value)} 
-              className="form-control"
-              style={{ borderRadius: '8px', height: '42px' }}
-            >
-              <option value="">-- Choose Target Cohort --</option>
-              {cohorts.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button 
-              type="button" 
-              onClick={() => handleAction('promote')} 
-              className="btn btn-primary"
-              style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', border: 'none', color: '#fff', padding: '10px 20px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-            >
-              <i className="fa-solid fa-graduation-cap"></i> Promote Selected ({selectedIds.size})
-            </button>
-            <button 
-              type="button" 
-              onClick={() => handleAction('detain')} 
-              className="btn btn-outline text-danger"
-              style={{ borderColor: '#ef4444', color: '#dc2626', padding: '10px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-            >
-              <i className="fa-solid fa-ban"></i> Detain Selected
-            </button>
-          </div>
+          <Link to="/unilms/org/administration/settings" className="btn btn-outline" style={{ textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '600' }}>
+            <i className="fa-solid fa-sliders me-1"></i> Attendance Rules ({preview?.rules?.attendanceThresholdPct ?? 75}% / {preview?.rules?.condonationMinPct ?? 65}%)
+          </Link>
         </div>
-      </div>
 
-      {/* Student List for Promotion */}
-      <div className="table-container" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-              <th style={{ width: '50px', padding: '14px 18px', textAlign: 'center' }}>
-                <input 
-                  type="checkbox" 
-                  checked={students.length > 0 && selectedIds.size === students.length} 
-                  onChange={toggleSelectAll} 
-                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-                />
-              </th>
-              <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Roll Number</th>
-              <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Student Name</th>
-              <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Program</th>
-              <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Current Status</th>
-              <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Attendance</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <TableSkeletonLoader columns={6} rows={pageSize || 5} />
-            ) : paginatedItems.length > 0 ? (
-              paginatedItems.map(st => (
-                <tr key={st.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '14px 18px', textAlign: 'center' }}>
-                    <input 
-                      type="checkbox" 
-                      checked={selectedIds.has(st.id)} 
-                      onChange={() => toggleStudent(st.id)} 
-                      style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-                    />
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <span style={{ fontWeight: '700', color: '#6366f1', background: 'rgba(99, 102, 241, 0.08)', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace' }}>
-                      {st.roll_number}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                    {st.first_name} {st.last_name}
-                  </td>
-                  <td style={{ padding: '14px 18px', fontSize: '13px' }}>
-                    {st.program_name}
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
-                      {st.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600', color: '#059669' }}>
-                    <i className="fa-solid fa-circle-check me-1"></i> 88.5% (Eligible)
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '50px 20px', color: 'var(--text-muted)' }}>
-                  <i className="fa-solid fa-users-slash" style={{ fontSize: '32px', marginBottom: '10px', opacity: 0.4, display: 'block' }}></i>
-                  No students currently enrolled in this cohort.
-                </td>
-              </tr>
+        {errorBanner && (
+          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: '600' }}>
+            <i className="fa-solid fa-circle-exclamation me-2"></i>{errorBanner}
+          </div>
+        )}
+
+        {/* Post-Promotion Checklist (Item 12) */}
+        {promotionResult && (
+          <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '14px', padding: '20px 24px', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+              <i className="fa-solid fa-circle-check" style={{ color: '#059669', fontSize: '20px' }}></i>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#065F46' }}>
+                Promotion Completed ({promotionResult.promotedCount} {promotionResult.isGraduation ? 'Graduated' : `Promoted to Semester ${promotionResult.targetSemester}`}, {promotionResult.detainedCount} Detained, {promotionResult.condonedCount} Condoned)
+              </h3>
+            </div>
+            {!promotionResult.isGraduation && promotionResult.missingFeePrograms?.length > 0 && (
+              <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: '600' }}>
+                <i className="fa-solid fa-triangle-exclamation me-2"></i>
+                No fee set for Semester {promotionResult.targetSemester} in Fee Matrix for:{' '}
+                {promotionResult.missingFeePrograms.map((p) => p.programCode || p.programName).join(', ')}.{' '}
+                <Link to="/unilms/org/fees/matrix" style={{ color: '#92400E', fontWeight: '800', textDecoration: 'underline' }}>Configure in Fee Matrix &rarr;</Link>
+              </div>
             )}
-          </tbody>
-        </table>
-      </div>
+            {!promotionResult.isGraduation && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                <Link to="/unilms/org/academics/allocations" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                  1. Faculty Allocations &rarr;
+                </Link>
+                <Link to="/unilms/org/timetable/builder" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                  2. Timetable Builder &rarr;
+                </Link>
+                <Link to="/unilms/org/examinations" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                  3. Exam Setup &rarr;
+                </Link>
+                <Link to="/unilms/org/fees/matrix" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                  4. Fee Matrix &rarr;
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
 
-      <TablePagination
-        currentPage={currentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={setCurrentPage}
-        onPageSizeChange={setPageSize}
-        itemName="students for promotion"
-      />
-    </section>
+        {/* Filters: Regulation -> Batch -> Department */}
+        <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+                1. Regulation
+              </label>
+              <select
+                className="form-control"
+                value={selectedRegulationId}
+                onChange={(e) => {
+                  setSelectedRegulationId(e.target.value);
+                  setSelectedDeptIds([]);
+                }}
+                disabled={loadingInit}
+              >
+                {regulations.map((r) => (
+                  <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+                ))}
+                {regulations.length === 0 && <option value="">No regulations found</option>}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+                2. Batch
+              </label>
+              <select
+                className="form-control"
+                value={selectedBatchKey}
+                onChange={(e) => {
+                  setSelectedBatchKey(e.target.value);
+                  setSelectedDeptIds([]);
+                }}
+                disabled={loadingInit || batchOptions.length === 0}
+              >
+                {batchOptions.map((b) => (
+                  <option key={b.key} value={b.key}>
+                    {b.key} ({b.semLabel}) &mdash; {b.progLabels}
+                  </option>
+                ))}
+                {batchOptions.length === 0 && <option value="">No batches on this regulation</option>}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+                3. Department
+              </label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', minHeight: '38px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedDeptIds([])}
+                  style={{
+                    padding: '5px 12px',
+                    borderRadius: '18px',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    border: '1px solid',
+                    borderColor: selectedDeptIds.length === 0 ? '#4F46E5' : '#CBD5E1',
+                    background: selectedDeptIds.length === 0 ? '#4F46E5' : '#fff',
+                    color: selectedDeptIds.length === 0 ? '#fff' : '#475569',
+                    cursor: 'pointer',
+                  }}
+                >
+                  All
+                </button>
+                {departmentOptions.map((d) => {
+                  const active = selectedDeptIds.includes(d.id);
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDeptIds((prev) =>
+                          prev.includes(d.id) ? prev.filter((x) => x !== d.id) : [...prev, d.id]
+                        );
+                      }}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '18px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        border: '1px solid',
+                        borderColor: active ? '#4F46E5' : '#CBD5E1',
+                        background: active ? '#EEF2FF' : '#fff',
+                        color: active ? '#4338CA' : '#475569',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {d.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Target Semester Banner */}
+          {preview && (
+            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              {preview.mixedSemesters ? (
+                <div style={{ color: '#B91C1C', fontWeight: '700', fontSize: '13.5px' }}>
+                  <i className="fa-solid fa-triangle-exclamation me-2"></i>
+                  These batches are on different semesters &mdash; promote them separately.
+                </div>
+              ) : (
+                <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>
+                  Current semester: <span style={{ color: '#475569' }}>Semester {preview.currentSemester}</span>
+                  {' '}&rarr;{' '}
+                  Target:{' '}
+                  <span style={{ color: '#4F46E5' }}>
+                    {preview.isFinalSemester ? 'Mark as Graduated' : `Semester ${preview.targetSemester}`}
+                  </span>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Search name, roll, section..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{ width: '210px', height: '36px', fontSize: '13px' }}
+                />
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: '700', color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={onlyExceptions}
+                    onChange={(e) => setOnlyExceptions(e.target.checked)}
+                  />
+                  Show only exceptions ({students.filter((s) => ['Condonation needed', 'Detain'].includes(s.suggestion)).length})
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Grouped Student Preview Table */}
+        {loadingPreview ? (
+          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#64748B' }}>
+            Loading promotion preview...
+          </div>
+        ) : preview?.mixedSemesters ? null : groupedSections.length === 0 ? (
+          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#64748B' }}>
+            No active students found for the selected filters.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '20px' }}>
+            {groupedSections.map((group) => {
+              const tickedInGroup = group.students.filter((s) => tickedIds.has(s.id)).length;
+              const allTicked = tickedInGroup === group.students.length;
+              return (
+                <div key={group.key} style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', overflow: 'hidden' }}>
+                  <div style={{ padding: '12px 18px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', margin: 0, cursor: 'pointer', fontWeight: '800', fontSize: '14px', color: '#0F172A' }}>
+                      <input
+                        type="checkbox"
+                        checked={allTicked}
+                        onChange={(e) => handleGroupSelectAll(group.students, e.target.checked)}
+                      />
+                      <span>{group.title}</span>
+                    </label>
+                    <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#475569' }}>
+                      Ticked: <strong style={{ color: '#059669' }}>{tickedInGroup}</strong> / Not ticked: <strong style={{ color: '#DC2626' }}>{group.students.length - tickedInGroup}</strong>
+                    </span>
+                  </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid #E2E8F0', color: '#64748B', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                          <th style={{ padding: '10px 16px', width: '40px' }}>Promote</th>
+                          <th style={{ padding: '10px 16px' }}>Roll No. &amp; Student</th>
+                          <th style={{ padding: '10px 16px' }}>Attendance</th>
+                          <th style={{ padding: '10px 16px' }}>Pending Backlogs</th>
+                          <th style={{ padding: '10px 16px' }}>Suggestion &amp; Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {group.students.map((stu) => {
+                          const ticked = tickedIds.has(stu.id);
+                          const overridden = isOverridden(stu);
+                          const ov = overrideReasons[stu.id];
+                          const badge = BADGE_STYLES[stu.suggestion] || BADGE_STYLES['Promote'];
+                          return (
+                            <tr key={stu.id} style={{ borderBottom: '1px solid #F1F5F9', background: ticked ? '#fff' : '#FEF2F2' }}>
+                              <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={ticked}
+                                  onChange={() => handleToggleStudent(stu)}
+                                  style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                                />
+                              </td>
+                              <td style={{ padding: '12px 16px' }}>
+                                <div style={{ fontWeight: '700', color: '#0F172A' }}>{stu.name}</div>
+                                <div style={{ fontSize: '11.5px', color: '#64748B' }}>{stu.rollNumber} &middot; {stu.departmentName}</div>
+                              </td>
+                              <td style={{ padding: '12px 16px' }}>
+                                <div style={{ fontWeight: '700', color: stu.effectiveAttendancePct < (preview?.rules?.condonationMinPct ?? 65) ? '#DC2626' : (stu.effectiveAttendancePct < (preview?.rules?.attendanceThresholdPct ?? 75) ? '#D97706' : '#059669') }}>
+                                  {stu.hasAttendanceData ? `${stu.effectiveAttendancePct}%` : 'No classes marked'}
+                                </div>
+                                {stu.hasAttendanceData && stu.lowestSubjectPct !== stu.overallAttendancePct && (
+                                  <div style={{ fontSize: '11px', color: '#64748B' }}>Overall: {stu.overallAttendancePct}%</div>
+                                )}
+                                {stu.condonedSubjects?.length > 0 && (
+                                  <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>
+                                    Condoned: {stu.condonedSubjects.map((c) => c.subjectCode).join(', ')}
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ padding: '12px 16px' }}>
+                                {stu.pendingBacklogs?.length > 0 ? (
+                                  <span style={{ fontWeight: '700', color: '#1E40AF', fontSize: '12px' }}>
+                                    {stu.pendingBacklogs.map((b) => b.subjectCode).join(', ')}
+                                  </span>
+                                ) : (
+                                  <span style={{ color: '#94A3B8' }}>&mdash;</span>
+                                )}
+                              </td>
+                              <td style={{ padding: '12px 16px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                  <span style={{ background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`, padding: '3px 10px', borderRadius: '14px', fontSize: '11.5px', fontWeight: '700' }}>
+                                    {stu.suggestion}
+                                  </span>
+                                  {overridden && (
+                                    <span style={{ background: '#F3E8FF', color: '#6B21A8', border: '1px solid #D8B4FE', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                                      Overridden{ov?.reason ? `: ${ov.reason}` : ' (reason required)'}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Sticky Confirm Footer */}
+        {students.length > 0 && !preview?.mixedSemesters && (
+          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B' }}>
+              Promoting: <span style={{ color: '#059669' }}>{tickedIds.size}</span> &middot; Detaining: <span style={{ color: '#DC2626' }}>{students.length - tickedIds.size}</span>
+              {missingOverrideReason && (
+                <span style={{ marginLeft: '12px', color: '#DC2626', fontSize: '12px' }}>
+                  (Every override requires a reason)
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={!canConfirm}
+              onClick={handleConfirmPromotion}
+              className="btn btn-primary"
+              style={{
+                background: canConfirm ? 'linear-gradient(135deg, #4F46E5, #7C3AED)' : '#CBD5E1',
+                color: '#fff',
+                border: 'none',
+                padding: '10px 24px',
+                borderRadius: '10px',
+                fontWeight: '700',
+                fontSize: '14px',
+                cursor: canConfirm ? 'pointer' : 'not-allowed',
+              }}
+            >
+              {submitting
+                ? 'Processing...'
+                : (preview?.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview?.targetSemester}`)}
+            </button>
+          </div>
+        )}
+      </section>
+    </>
   );
 };
 

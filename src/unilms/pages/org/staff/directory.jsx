@@ -124,8 +124,13 @@ const OrgStaffDirectory = () => {
 
   // KPI Calculations ("satacal evethig")
   const totalStaff = staff.length;
-  const facultyCount = staff.filter(s => s.role === 'Faculty' || s.designation?.includes('Professor')).length;
-  const adminCount = staff.filter(s => s.role === 'Admin').length;
+  const isFacultyMember = (s) => {
+    const r = String(s.role || '').toLowerCase();
+    const d = String(s.designation || '').toLowerCase();
+    return r === 'faculty' || r === 'teaching' || d.includes('professor') || d.includes('lecturer');
+  };
+  const facultyCount = staff.filter(isFacultyMember).length;
+  const adminCount = staff.filter((s) => !isFacultyMember(s)).length;
   const activeDutiesCount = duties.filter(d => d.status !== 'Completed').length;
 
   const filteredStaff = useMemo(() => {

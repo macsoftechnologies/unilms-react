@@ -7,7 +7,7 @@ try {
   if (stored) _cachedStudyMaterials = JSON.parse(stored);
   const storedSubs = sessionStorage.getItem('unilms_swr_subjects');
   if (storedSubs) _cachedSubjects = JSON.parse(storedSubs);
-} catch (e) {}
+} catch (e) { console.debug('academics cache skipped:', e?.message); }
 
 class AcademicsService {
   getCachedStudyMaterials() {
@@ -176,7 +176,7 @@ class AcademicsService {
         _cachedSubjects = data;
         try {
           sessionStorage.setItem('unilms_swr_subjects', JSON.stringify(data));
-        } catch (e) {}
+        } catch (e) { console.debug('academics cache skipped:', e?.message); }
       }
       return data;
     } catch (e) {
@@ -307,7 +307,7 @@ class AcademicsService {
       _cachedStudyMaterials = data;
       try {
         sessionStorage.setItem('unilms_swr_study_materials', JSON.stringify(data));
-      } catch (e) {}
+      } catch (e) { console.debug('academics cache skipped:', e?.message); }
       return data;
     } catch (e) {
       console.warn('Backend materials fetch failed:', e.message);

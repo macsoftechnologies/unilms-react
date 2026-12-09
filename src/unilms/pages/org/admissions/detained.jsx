@@ -541,25 +541,26 @@ const OrgAdmissionsDetained = () => {
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           <div style={{ display: 'inline-flex', gap: '5px' }}>
-                            {d.status === 'active' && (
-                              <button
-                                type="button"
-                                onClick={() => handleResolve(d.id)}
+                            {d.status === 'active' && d.student_id && (
+                              <Link
+                                to={`/unilms/org/students/profile?id=${d.student_id}&readmit=1`}
                                 className="btn btn-sm btn-success"
                                 style={{
-                                  padding: '4px 8px',
+                                  padding: '4px 10px',
                                   fontSize: '11px',
-                                  background: '#10B981',
+                                  background: '#059669',
                                   color: '#fff',
-                                  border: 'none',
                                   borderRadius: '6px',
-                                  cursor: 'pointer',
-                                  fontWeight: '700'
+                                  textDecoration: 'none',
+                                  fontWeight: '700',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px'
                                 }}
-                                title="Resolve & Re-instate"
+                                title="Re-admit via Student Profile (select junior batch, fee & history)"
                               >
-                                <i className="fa-solid fa-check"></i> Resolve
-                              </button>
+                                <i className="fa-solid fa-rotate-left"></i> Re-admit
+                              </Link>
                             )}
                             <button
                               type="button"

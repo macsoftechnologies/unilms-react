@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
+import academicsService from '../../../services/academics.service';
 
 const OrgAdmissionsOffers = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [offers, setOffers] = useState([]);
   const [eligibleApps, setEligibleApps] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,6 +16,8 @@ const OrgAdmissionsOffers = () => {
 
   // Form State
   const [selectedAppId, setSelectedAppId] = useState('');
+  const [cohorts, setCohorts] = useState([]);
+  const [selectedCohortId, setSelectedCohortId] = useState('');
   const [feeAmount, setFeeAmount] = useState('');
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date();
@@ -29,8 +33,13 @@ const OrgAdmissionsOffers = () => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const apps = await admissionsService.getApplications();
+      const [apps, cohortRes] = await Promise.all([
+        admissionsService.getApplications(),
+        academicsService.getCohorts().catch(() => []),
+      ]);
       const list = Array.isArray(apps) ? apps : [];
+      const cohortList = Array.isArray(cohortRes) ? cohortRes : (cohortRes?.data || []);
+      setCohorts(cohortList.filter((c) => String(c.status || '').toLowerCase() !== 'completed'));
 
       // Offers list: applications that have offer issued or offerLetterSent
       const offerList = list
@@ -89,6 +98,9 @@ const OrgAdmissionsOffers = () => {
     }
     const first = eligibleApps[0];
     setSelectedAppId(first.id);
+    const progCohorts = cohorts.filter((c) => c.programId === first.programId);
+    const defaultCohort = (first.regulationId ? progCohorts.find((c) => c.regulationId === first.regulationId) : null) || progCohorts[0] || null;
+    setSelectedCohortId(defaultCohort?.id || '');
     setFeeAmount(first.programFeeStructureAmount != null ? String(first.programFeeStructureAmount) : '');
     setIsModalOpen(true);
   };
@@ -97,6 +109,9 @@ const OrgAdmissionsOffers = () => {
     const appId = e.target.value;
     setSelectedAppId(appId);
     const found = eligibleApps.find(a => a.id === appId);
+    const progCohorts = found ? cohorts.filter((c) => c.programId === found.programId) : [];
+    const defaultCohort = (found?.regulationId ? progCohorts.find((c) => c.regulationId === found.regulationId) : null) || progCohorts[0] || null;
+    setSelectedCohortId(defaultCohort?.id || '');
     setFeeAmount(found?.programFeeStructureAmount != null ? String(found.programFeeStructureAmount) : '');
   };
 
@@ -109,7 +124,8 @@ const OrgAdmissionsOffers = () => {
 
     try {
       await admissionsService.issueOfferLetter(selectedAppId, {
-        dueDate
+        dueDate,
+        cohortId: selectedCohortId || undefined,
       });
       setIsModalOpen(false);
       showToast('Offer letter issued successfully!');
@@ -121,13 +137,22 @@ const OrgAdmissionsOffers = () => {
   };
 
   const handleAcceptOffer = async (id) => {
+    const confirmed = await confirm({
+      title: 'Confirm Offer Acceptance',
+      message: 'Mark this admission offer as Accepted by the applicant?',
+      details: 'Once accepted, the applicant can proceed to student enrollment and invoice generation.',
+      confirmText: 'Mark Accepted',
+      variant: 'success',
+    });
+    if (!confirmed) return;
+
     try {
       await admissionsService.updateApplicationStatus(id, 'Accepted');
       showToast('Offer status updated to Accepted!');
       loadData();
     } catch (err) {
       console.error('Accept offer error:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to mark offer accepted.');
+      showToast(err.response?.data?.message || err.message || 'Failed to mark offer accepted.');
     }
   };
 
@@ -182,6 +207,7 @@ const OrgAdmissionsOffers = () => {
 
   return (
     <div className="offers-page-container">
+      <ConfirmDialog />
       {/* Toast Notification */}
       {toastMsg && (
         <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
@@ -520,6 +546,44 @@ const OrgAdmissionsOffers = () => {
                 </small>
               </div>
 
+              {(() => {
+                const chosenApp = eligibleApps.find(a => a.id === selectedAppId);
+                const progCohorts = chosenApp ? cohorts.filter((c) => c.programId === chosenApp.programId) : [];
+                if (progCohorts.length === 0) return null;
+                return (
+                  <div className="form-group" style={{ marginBottom: '18px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                      Target Batch (Cohort)
+                    </label>
+                    <select
+                      value={selectedCohortId}
+                      onChange={(e) => setSelectedCohortId(e.target.value)}
+                      className="form-control"
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        borderRadius: '10px',
+                        border: '1.5px solid #E5E7EB',
+                        padding: '0 14px',
+                        fontSize: '14px',
+                        color: '#1F2937',
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <option value="">-- Auto-match from Regulation --</option>
+                      {progCohorts.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.semesterName || 'Semester 1'})
+                        </option>
+                      ))}
+                    </select>
+                    <small style={{ color: '#6B7280', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
+                      The offer fee is matched from the selected batch and the applicant&apos;s entry semester when issued.
+                    </small>
+                  </div>
+                );
+              })()}
+
               <div className="form-group" style={{ marginBottom: '18px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
                   Admission Fee Amount (First-Year Fee Structure)
@@ -527,12 +591,39 @@ const OrgAdmissionsOffers = () => {
                 {(() => {
                   const chosen = eligibleApps.find(a => a.id === selectedAppId);
                   if (feeAmount) {
+                    const heads = Array.isArray(chosen?.programFeeHeads) ? chosen.programFeeHeads : [];
+                    const isOneTime = (name = '') => /building|caution|deposit|admission|kit/i.test(name);
+                    const recurringHeads = heads.filter(h => !isOneTime(h.name));
+                    const oneTimeHeads = heads.filter(h => isOneTime(h.name));
                     return (
-                      <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #D1FAE5', background: '#ECFDF5', color: '#065F46', fontWeight: '700', fontSize: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>₹{Number(feeAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                        <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#059669' }}>
-                          {chosen?.currentAcademicYearName ? `Year: ${chosen.currentAcademicYearName}` : 'From Fees Module'}
-                        </span>
+                      <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #D1FAE5', background: '#ECFDF5', color: '#065F46' }}>
+                        <div style={{ fontWeight: '700', fontSize: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span>Total: ₹{Number(feeAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#059669' }}>
+                            {chosen?.currentAcademicYearName ? `Year: ${chosen.currentAcademicYearName}` : 'From Fees Module'}
+                          </span>
+                        </div>
+                        {heads.length > 0 && (
+                          <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #A7F3D0', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            {recurringHeads.map((h, i) => (
+                              <div key={`r-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: '#047857' }}>
+                                <span>{h.name}</span>
+                                <strong>₹{Number(h.amount || 0).toLocaleString('en-IN')}</strong>
+                              </div>
+                            ))}
+                            {oneTimeHeads.length > 0 && (
+                              <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dotted #A7F3D0' }}>
+                                <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#065F46', marginBottom: '2px' }}>One-Time Joining Heads</div>
+                                {oneTimeHeads.map((h, i) => (
+                                  <div key={`o-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: '#047857' }}>
+                                    <span>{h.name}</span>
+                                    <strong>₹{Number(h.amount || 0).toLocaleString('en-IN')}</strong>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     );
                   }

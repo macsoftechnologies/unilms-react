@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import lmsStudentService from '../../../services/lmsStudent.service';
+import placementsService from '../../../services/placements.service';
 
 const initialEndSemesterResults = [];
 const initialCiaBreakdown = [];
@@ -24,32 +25,62 @@ const LmsPortalGradeCard = () => {
 
     const loadData = async () => {
       try {
-        const data = await lmsStudentService.getMarks();
-        if (data && isMounted) {
-          if (Array.isArray(data.examinationResults) && data.examinationResults.length > 0) {
-            const mapped = data.examinationResults.map((r, idx) => ({
-              id: r.id || idx + 1,
-              name: r.courseName || 'Academic Subject',
-              code: r.courseCode || 'SUB',
-              cycle: r.examName || 'Semester Examination',
-              date: 'Published',
-              marks: r.totalMarks ?? 85,
-              grade: r.grade || 'A+',
-              status: r.status === 'PASSED' ? 'Pass' : (r.status || 'Pass')
-            }));
-            setEndSemesterResults(mapped);
+        const [data, internApps] = await Promise.all([
+          lmsStudentService.getMarks(),
+          placementsService.getMyInternshipApplications().catch(() => []),
+        ]);
+        const completedInternships = (Array.isArray(internApps) ? internApps : []).filter((a) => a.status === 'Completed');
+        const internRows = completedInternships.map((a) => {
+          const hasReport = a.reportScore !== null && a.reportScore !== undefined;
+          const hasViva = a.vivaScore !== null && a.vivaScore !== undefined;
+          const hasBoth = hasReport && hasViva;
+          const avgScore = hasBoth ? Math.round((Number(a.reportScore) + Number(a.vivaScore)) / 2) : null;
+          const creditsLabel = a.creditsEarned !== null && a.creditsEarned !== undefined ? `${a.creditsEarned} Cr` : 'Pending Cr';
+          return {
+            id: `intern-${a.id}`,
+            name: `Internship: ${a.posting?.roleTitle || 'Industry Internship'} (${a.posting?.companyName || 'Company'})`,
+            code: a.certificateNumber || '—',
+            cycle: `Academic Internship (${creditsLabel})`,
+            date: a.certificateIssuedAt ? new Date(a.certificateIssuedAt).toLocaleDateString('en-GB') : '—',
+            marks: avgScore !== null ? avgScore : 'Pending',
+            grade: avgScore === null ? 'Pending' : avgScore >= 90 ? 'O' : avgScore >= 80 ? 'A+' : avgScore >= 70 ? 'A' : avgScore >= 60 ? 'B+' : avgScore >= 50 ? 'B' : 'C',
+            status: avgScore !== null ? 'Pass' : 'Pending',
+          };
+        });
+        const internCredits = completedInternships.reduce((sum, a) => {
+          const hasBoth = a.reportScore !== null && a.reportScore !== undefined && a.vivaScore !== null && a.vivaScore !== undefined;
+          if (!hasBoth || a.creditsEarned === null || a.creditsEarned === undefined) return sum;
+          return sum + Number(a.creditsEarned);
+        }, 0);
 
-            const passedCount = mapped.filter((m) => m.status === 'Pass').length;
-            const avgScore = Math.round(mapped.reduce((acc, m) => acc + Number(m.marks || 0), 0) / mapped.length);
+        if (data && isMounted) {
+          const examRows = Array.isArray(data.examinationResults)
+            ? data.examinationResults.map((r, idx) => ({
+                id: r.id || idx + 1,
+                name: r.courseName || 'Academic Subject',
+                code: r.courseCode || 'SUB',
+                cycle: r.examName || 'Semester Examination',
+                date: 'Published',
+                marks: r.totalMarks ?? 85,
+                grade: r.grade || 'A+',
+                status: r.status === 'PASSED' ? 'Pass' : (r.status || 'Pass')
+              }))
+            : [];
+          const combined = [...examRows, ...internRows];
+          if (combined.length > 0) {
+            setEndSemesterResults(combined);
+
+            const passedCount = combined.filter((m) => m.status === 'Pass').length;
+            const avgScore = Math.round(combined.reduce((acc, m) => acc + Number(m.marks || 0), 0) / combined.length);
 
             setMetrics((prev) => ({
               ...prev,
-              sgpa: data.sgpa ? Number(data.sgpa).toFixed(2) : prev.sgpa,
+              sgpa: data.sgpaPending || data.sgpa === null || data.sgpa === undefined ? 'Pending' : Number(data.sgpa).toFixed(2),
               overallScore: `${avgScore}%`,
               clearedSubjects: passedCount,
-              totalSubjects: mapped.length,
-              standingArrears: data.backlogsCount ?? (mapped.length - passedCount),
-              earnedCredits: data.totalCreditsEarned ?? prev.earnedCredits,
+              totalSubjects: combined.length,
+              standingArrears: data.backlogsCount ?? (combined.length - passedCount),
+              earnedCredits: (Number(data.totalCreditsEarned) || 0) + internCredits,
             }));
           }
 
@@ -157,10 +188,22 @@ const LmsPortalGradeCard = () => {
             Semester SGPA
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-            {metrics.sgpa} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 10</span>
+            {endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'Pending' : metrics.sgpa}{' '}
+            {endSemesterResults.length > 0 && metrics.sgpa !== 'Pending' && (
+              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 10</span>
+            )}
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-            <i className="fa-solid fa-arrow-trend-up me-1"></i> First Class with Distinction
+          <div style={{ fontSize: '10px', color: endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'var(--text-muted, #64748B)' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+            <i className={`fa-solid ${endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'fa-clock' : 'fa-arrow-trend-up'} me-1`}></i>
+            {endSemesterResults.length === 0
+              ? 'Results not yet published'
+              : metrics.sgpa === 'Pending'
+              ? 'Pending remaining subjects'
+              : Number(metrics.sgpa) >= 7.5
+              ? 'First Class with Distinction'
+              : Number(metrics.sgpa) >= 6.0
+              ? 'First Class'
+              : 'Pass Standing'}
           </div>
         </div>
 

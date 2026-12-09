@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import { getCurrentAcademicYear } from '../../../utils/date';
@@ -469,6 +470,27 @@ const OrgAcademicsCohorts = () => {
                           <i className="fa-solid fa-plus-circle"></i>
                         </button>
 
+                        <Link
+                          to={`/unilms/org/students/bulk_promote?cohortId=${c.id}`}
+                          title="Promote to next semester"
+                          style={{
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            border: '1px solid #C7D2FE',
+                            background: '#EEF2FF',
+                            color: '#4F46E5',
+                            fontSize: '11.5px',
+                            fontWeight: '700',
+                            textDecoration: 'none',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          <i className="fa-solid fa-graduation-cap"></i>
+                          <span>Promote</span>
+                        </Link>
                         <button
                           type="button"
                           className="btn-icon"
@@ -742,12 +764,18 @@ const OrgAcademicsCohorts = () => {
                     id="form_current_semester_id"
                     className="form-control"
                     value={semesterName}
+                    disabled={Boolean(editingCohortId && ((cohorts.find(c => c.id === editingCohortId)?._count?.studentProfiles ?? cohorts.find(c => c.id === editingCohortId)?.studentCount ?? 0) > 0))}
                     onChange={(e) => setSemesterName(e.target.value)}
                   >
                     {dynamicSemesters.map((sem) => (
                       <option key={sem} value={sem}>{sem}</option>
                     ))}
                   </select>
+                  {editingCohortId && ((cohorts.find(c => c.id === editingCohortId)?._count?.studentProfiles ?? cohorts.find(c => c.id === editingCohortId)?.studentCount ?? 0) > 0) && (
+                    <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#4F46E5', fontWeight: '600' }}>
+                      Use <Link to={`/unilms/org/students/bulk_promote?cohortId=${editingCohortId}`} style={{ color: '#4F46E5', textDecoration: 'underline' }}>Academics &rarr; Semester Promotion</Link> to move a batch with students.
+                    </div>
+                  )}
                 </div>
               </div>
 

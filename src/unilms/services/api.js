@@ -11,7 +11,7 @@ export const getActiveTenantIdentifier = () => {
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
       if (payload.tenantCode) return payload.tenantCode;
-    } catch {}
+    } catch (e) { console.debug('JWT payload parse skipped:', e?.message); }
   }
 
   const hostname = window.location.hostname.toLowerCase();
@@ -69,6 +69,8 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+let _refreshPromise = null;
+
 apiClient.interceptors.response.use(
   (response) => {
     // File downloads need the whole response (body + Content-Disposition header).
@@ -89,19 +91,31 @@ apiClient.interceptors.response.use(
 
       if (refreshToken) {
         try {
-          const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken });
+          if (!_refreshPromise) {
+            _refreshPromise = axios
+              .post(`${API_BASE_URL}/auth/refresh`, { refreshToken })
+              .finally(() => {
+                _refreshPromise = null;
+              });
+          }
+          const res = await _refreshPromise;
           const newAccessToken = res.data?.data?.accessToken || res.data?.accessToken;
           if (newAccessToken) {
             localStorage.setItem('unilms_access_token', newAccessToken);
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
             return apiClient(originalRequest);
           }
-        } catch {
-          localStorage.removeItem('unilms_access_token');
-          localStorage.removeItem('unilms_refresh_token');
-          localStorage.removeItem('unilms_user');
-          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-            window.location.href = '/unilms';
+        } catch (refreshErr) {
+          const refreshStatus = refreshErr?.response?.status;
+          // Only clear session & redirect when refresh token is actually rejected (401/403),
+          // never on transient 500 or network errors.
+          if (refreshStatus === 401 || refreshStatus === 403) {
+            localStorage.removeItem('unilms_access_token');
+            localStorage.removeItem('unilms_refresh_token');
+            localStorage.removeItem('unilms_user');
+            if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+              window.location.href = '/unilms';
+            }
           }
         }
       }

@@ -178,8 +178,10 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async getInternshipWorkspace() {
-    const res = await apiClient.get('/placements/internships/workspace');
+  async getInternshipWorkspace(applicationId) {
+    const res = await apiClient.get('/placements/internships/workspace', {
+      params: applicationId ? { applicationId } : {},
+    });
     return res.data || res;
   }
 
@@ -209,8 +211,42 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async reviewInternshipSubmission(submissionId, { score, feedback }) {
-    const res = await apiClient.patch(`/placements/internships/submissions/${submissionId}/review`, { score, feedback });
+  async updateInternshipMilestone(milestoneId, data) {
+    const res = await apiClient.patch(`/placements/internships/milestones/${milestoneId}`, data);
+    return res.data || res;
+  }
+
+  async deleteInternshipMilestone(milestoneId) {
+    const res = await apiClient.delete(`/placements/internships/milestones/${milestoneId}`);
+    return res.data || res;
+  }
+
+  async reviewInternshipSubmission(submissionId, { score, feedback, decision }) {
+    const res = await apiClient.patch(`/placements/internships/submissions/${submissionId}/review`, {
+      score,
+      feedback,
+      ...(decision ? { decision } : {}),
+    });
+    return res.data || res;
+  }
+
+  async addInternshipWeeklyLog(applicationId, payload) {
+    const res = await apiClient.post(`/placements/internships/applications/${applicationId}/weekly-log`, payload);
+    return res.data || res;
+  }
+
+  async submitInternshipFinalReport(applicationId, payload) {
+    const res = await apiClient.post(`/placements/internships/applications/${applicationId}/final-report`, payload);
+    return res.data || res;
+  }
+
+  async gradeFinalInternship(applicationId, payload) {
+    const res = await apiClient.patch(`/placements/internships/applications/${applicationId}/final-grade`, payload);
+    return res.data || res;
+  }
+
+  async completeInternship(applicationId, payload = {}) {
+    const res = await apiClient.post(`/placements/internships/applications/${applicationId}/complete`, payload);
     return res.data || res;
   }
 
@@ -230,8 +266,9 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async respondToInternship(id, decision) {
-    const res = await apiClient.patch(`/placements/internships/applications/${id}/respond`, { decision });
+  async respondToInternship(id, decision, extra = {}) {
+    const payload = typeof decision === 'object' ? decision : { decision, ...extra };
+    const res = await apiClient.patch(`/placements/internships/applications/${id}/respond`, payload);
     return res.data || res;
   }
 
@@ -240,10 +277,18 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async scoreMilestoneAsSupervisor(token, submissionId, { score, feedback }) {
+  async scoreMilestoneAsSupervisor(token, submissionId, { score, feedback, decision }) {
     const res = await apiClient.patch(
       `/placements/supervisor/milestones/${submissionId}?token=${encodeURIComponent(token)}`,
-      { score, feedback },
+      { score, feedback, ...(decision ? { decision } : {}) },
+    );
+    return res.data || res;
+  }
+
+  async submitSupervisorFinalEval(token, payload) {
+    const res = await apiClient.post(
+      `/placements/supervisor/final-eval?token=${encodeURIComponent(token)}`,
+      payload,
     );
     return res.data || res;
   }

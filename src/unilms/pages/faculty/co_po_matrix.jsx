@@ -41,12 +41,15 @@ const FacultyCoPoMatrix = () => {
         const storedPrivs = (() => {
           try { return JSON.parse(localStorage.getItem('unilms_privileges') || 'null'); } catch { return null; }
         })();
-        const [subsRes, allocRes] = await Promise.allSettled([
+        const [subsRes, allocRes, allCosRes] = await Promise.allSettled([
           academicsService.getSubjects(),
           facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : 'faculty' }),
+          obeService.getCos(),
         ]);
         let subs = subsRes.status === 'fulfilled' && Array.isArray(subsRes.value) ? subsRes.value : [];
         const allocs = allocRes.status === 'fulfilled' && Array.isArray(allocRes.value) ? allocRes.value : (allocRes.value?.data || []);
+        const allCos = allCosRes.status === 'fulfilled' && Array.isArray(allCosRes.value) ? allCosRes.value : [];
+        const subIdsWithCos = new Set(allCos.map((c) => c.subjectId || c.subject?.id).filter(Boolean));
 
         if (activePersona === 'hod' && storedPrivs?.departmentId) {
           subs = subs.filter((s) => s.departmentId === storedPrivs.departmentId);
@@ -59,7 +62,11 @@ const FacultyCoPoMatrix = () => {
 
         if (subs.length > 0) {
           setSubjects(subs);
-          setSelectedSubjectId(subs[0].id);
+          const preferred =
+            subs.find((s) => subIdsWithCos.has(s.id)) ||
+            subs.find((s) => Number(getSubjectSemester(s) || 1) === 1) ||
+            subs[0];
+          setSelectedSubjectId(preferred.id);
         } else {
           setSubjects([]);
           setSelectedSubjectId('');

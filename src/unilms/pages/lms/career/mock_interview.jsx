@@ -161,7 +161,29 @@ const LmsCareerMockInterview = () => {
               <button className="btn btn-outline" onClick={() => setSessionStarted(false)}><i className="fa-solid fa-xmark"></i> End Practice</button>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button className="btn btn-outline" onClick={() => setAnswerText('')}><i className="fa-solid fa-trash-can"></i> Clear</button>
-                <button className="btn btn-primary" onClick={() => { alert('Practice response submitted! Detailed AI feedback will be computed.'); setAnswerText(''); setSessionStarted(false); }}><i className="fa-solid fa-paper-plane"></i> Submit Answer</button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!answerText.trim()}
+                  onClick={() => {
+                    const entry = {
+                      id: Date.now(),
+                      date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                      type: 'Practice',
+                      domain: 'Self-Practice Session',
+                      questions: '1 / 1',
+                      score: 'Saved',
+                      scoreClass: 'high',
+                      status: 'Saved',
+                      statusClass: 'completed',
+                    };
+                    setHistory((prev) => [entry, ...prev]);
+                    setAnswerText('');
+                    setSessionStarted(false);
+                  }}
+                >
+                  <i className="fa-solid fa-paper-plane"></i> Submit Answer
+                </button>
               </div>
             </div>
           </div>

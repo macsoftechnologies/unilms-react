@@ -2,11 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import placementsService from '../../../services/placements.service';
+import academicsService from '../../../services/academics.service';
 
 const OrgPlacementsInternships = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const [saveError, setSaveError] = useState('');
   const [internships, setInternships] = useState([]);
+  const [programs, setPrograms] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [workModeFilter, setWorkModeFilter] = useState('All');
   const [loading, setLoading] = useState(true);
@@ -30,9 +32,15 @@ const OrgPlacementsInternships = () => {
             available_seats: Number(i.availableSeats ?? 0),
             start_date: i.startDate ? i.startDate.split('T')[0] : (i.start_date || ''),
             end_date: i.endDate ? i.endDate.split('T')[0] : (i.end_date || ''),
+            application_deadline: i.applicationDeadline ? i.applicationDeadline.split('T')[0] : '',
+            eligible_programs: Array.isArray(i.eligibleProgramsJson) ? i.eligibleProgramsJson : [],
+            eligible_year: i.eligibleYear ?? '',
+            min_cgpa: i.minCgpa ?? '',
+            max_backlogs: i.maxBacklogs ?? 0,
             status: i.status || '',
             applicant_count: Number(i.applicant_count ?? i._count?.applications ?? 0),
-            milestones: milestones.length > 0 ? milestones : []
+            milestones: milestones.length > 0 ? milestones : [],
+            milestoneObjects: Array.isArray(i.milestones) ? i.milestones : []
           };
         });
         setInternships(norm);
@@ -49,6 +57,9 @@ const OrgPlacementsInternships = () => {
 
   useEffect(() => {
     fetchInternships();
+    academicsService.getPrograms().then((res) => {
+      setPrograms(Array.isArray(res) ? res : (res?.data || []));
+    }).catch(() => {});
   }, []);
 
   // Modal State
@@ -67,10 +78,17 @@ const OrgPlacementsInternships = () => {
     available_seats: '',
     start_date: '',
     end_date: '',
+    application_deadline: '',
+    eligible_programs: [],
+    eligible_year: '',
+    min_cgpa: '',
+    max_backlogs: '0',
     status: 'Published',
-    milestone1: '',
-    milestone2: '',
-    milestone3: ''
+    milestonesList: [
+      { title: '', dueDate: '', weight: '30' },
+      { title: '', dueDate: '', weight: '40' },
+      { title: '', dueDate: '', weight: '30' },
+    ]
   });
 
   // KPI Calculations
@@ -124,10 +142,17 @@ const OrgPlacementsInternships = () => {
       available_seats: '',
       start_date: '',
       end_date: '',
+      application_deadline: '',
+      eligible_programs: [],
+      eligible_year: '',
+      min_cgpa: '',
+      max_backlogs: '0',
       status: 'Published',
-      milestone1: '',
-      milestone2: '',
-      milestone3: ''
+      milestonesList: [
+        { title: '', dueDate: '', weight: '30' },
+        { title: '', dueDate: '', weight: '40' },
+        { title: '', dueDate: '', weight: '30' },
+      ]
     });
     setIsModalOpen(true);
   };
@@ -146,10 +171,21 @@ const OrgPlacementsInternships = () => {
       available_seats: i.available_seats,
       start_date: i.start_date,
       end_date: i.end_date,
+      application_deadline: i.application_deadline || '',
+      eligible_programs: Array.isArray(i.eligible_programs) ? i.eligible_programs : [],
+      eligible_year: i.eligible_year !== undefined && i.eligible_year !== null ? String(i.eligible_year) : '',
+      min_cgpa: i.min_cgpa !== undefined && i.min_cgpa !== null ? String(i.min_cgpa) : '',
+      max_backlogs: i.max_backlogs !== undefined && i.max_backlogs !== null ? String(i.max_backlogs) : '0',
       status: i.status,
-      milestone1: i.milestones && i.milestones[0] ? i.milestones[0] : '',
-      milestone2: i.milestones && i.milestones[1] ? i.milestones[1] : '',
-      milestone3: i.milestones && i.milestones[2] ? i.milestones[2] : ''
+      milestonesList: Array.isArray(i.milestoneObjects) && i.milestoneObjects.length > 0
+        ? i.milestoneObjects.map((m) => ({
+            title: m.title || '',
+            dueDate: m.dueDate ? String(m.dueDate).slice(0, 10) : '',
+            weight: m.weight !== undefined && m.weight !== null ? String(m.weight) : '0',
+          }))
+        : (Array.isArray(i.milestones) && i.milestones.length > 0
+            ? i.milestones.map((t) => ({ title: t || '', dueDate: '', weight: '0' }))
+            : [{ title: '', dueDate: '', weight: '100' }]),
     });
     setIsModalOpen(true);
   };
@@ -183,11 +219,25 @@ const OrgPlacementsInternships = () => {
     });
     if (!confirmed) return;
 
-    const milestones = [
-      formData.milestone1,
-      formData.milestone2,
-      formData.milestone3
-    ].filter(Boolean);
+    const milestones = (Array.isArray(formData.milestonesList) ? formData.milestonesList : [])
+      .filter((m) => String(m.title || '').trim())
+      .map((m) => ({
+        title: String(m.title).trim(),
+        dueDate: m.dueDate || undefined,
+        weight: m.weight !== '' && m.weight !== undefined ? Number(m.weight) : 0,
+      }));
+
+    if (milestones.length > 0) {
+      const totalW = milestones.reduce((s, m) => s + Number(m.weight || 0), 0);
+      if (Math.round(totalW) !== 100) {
+        setSaveError(`Milestone weights must total 100% (currently ${totalW}%).`);
+        return;
+      }
+    }
+
+    const eligiblePrograms = Array.isArray(formData.eligible_programs) && formData.eligible_programs.length > 0
+      ? formData.eligible_programs
+      : undefined;
 
     const numStipend = formData.stipend_amount === '' ? 0 : Number(formData.stipend_amount);
     const numTotal = Number(formData.total_seats);
@@ -203,13 +253,32 @@ const OrgPlacementsInternships = () => {
           totalSeats: numTotal,
           startDate: formData.start_date || undefined,
           endDate: formData.end_date || undefined,
+          applicationDeadline: formData.application_deadline || undefined,
+          ...(eligiblePrograms ? { eligiblePrograms } : { eligiblePrograms: [] }),
+          ...(formData.eligible_year !== '' ? { eligibleYear: Number(formData.eligible_year) } : {}),
+          ...(formData.min_cgpa !== '' ? { minCgpa: Number(formData.min_cgpa) } : {}),
+          ...(formData.max_backlogs !== '' ? { maxBacklogs: Number(formData.max_backlogs) } : {}),
           status: formData.status,
         });
-        // New milestone titles typed into empty slots are added as new milestones.
-        const existingCount = (editingInternship.milestones || []).length;
-        const added = milestones.slice(existingCount);
-        for (let k = 0; k < added.length; k++) {
-          await placementsService.createInternshipMilestone(editingInternship.id, { title: added[k], order: existingCount + k + 1 });
+        const existingObjs = editingInternship.milestoneObjects || [];
+        for (let k = 0; k < milestones.length; k++) {
+          if (existingObjs[k]) {
+            await placementsService.updateInternshipMilestone(existingObjs[k].id, {
+              title: milestones[k].title,
+              dueDate: milestones[k].dueDate || null,
+              weight: milestones[k].weight,
+            });
+          } else {
+            await placementsService.createInternshipMilestone(editingInternship.id, {
+              title: milestones[k].title,
+              dueDate: milestones[k].dueDate,
+              weight: milestones[k].weight,
+              order: k + 1,
+            });
+          }
+        }
+        for (let k = milestones.length; k < existingObjs.length; k++) {
+          await placementsService.deleteInternshipMilestone(existingObjs[k].id).catch(() => {});
         }
       } else {
         await placementsService.createInternship({
@@ -221,6 +290,11 @@ const OrgPlacementsInternships = () => {
           totalSeats: numTotal,
           startDate: formData.start_date || undefined,
           endDate: formData.end_date || undefined,
+          applicationDeadline: formData.application_deadline || undefined,
+          ...(eligiblePrograms ? { eligiblePrograms } : {}),
+          ...(formData.eligible_year !== '' ? { eligibleYear: Number(formData.eligible_year) } : {}),
+          ...(formData.min_cgpa !== '' ? { minCgpa: Number(formData.min_cgpa) } : {}),
+          ...(formData.max_backlogs !== '' ? { maxBacklogs: Number(formData.max_backlogs) } : {}),
           status: formData.status,
           milestones
         });
@@ -386,7 +460,11 @@ const OrgPlacementsInternships = () => {
           <div>
             <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Highest Stipend</div>
             <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{highestStipend.toLocaleString()} / mo</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>Amazon AWS Cloud</div>
+            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>
+              {internships.length > 0
+                ? (internships.reduce((top, cur) => (Number(cur.stipendAmount || 0) > Number(top.stipendAmount || 0) ? cur : top), internships[0])?.companyName || 'Top Stipend Offer')
+                : 'No active postings'}
+            </div>
           </div>
         </div>
 
@@ -851,46 +929,148 @@ const OrgPlacementsInternships = () => {
                     />
                   </div>
 
-                  <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                  <div className="form-group">
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Milestone 1 (Foundation / Onboarding)
+                      Application Deadline
                     </label>
                     <input
-                      type="text"
+                      type="date"
                       className="form-control"
-                      placeholder="e.g. Cloud Certification & Security Clearance"
-                      value={formData.milestone1}
-                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[0])}
-                      onChange={e => setFormData({ ...formData, milestone1: e.target.value })}
+                      value={formData.application_deadline}
+                      onChange={e => setFormData({ ...formData, application_deadline: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Eligible Programs (Ctrl/Cmd+Click for multi)
+                    </label>
+                    <select
+                      multiple
+                      className="form-control"
+                      style={{ minHeight: '72px' }}
+                      value={Array.isArray(formData.eligible_programs) ? formData.eligible_programs : []}
+                      onChange={e => setFormData({
+                        ...formData,
+                        eligible_programs: Array.from(e.target.selectedOptions).map(o => o.value)
+                      })}
+                    >
+                      {programs.map(p => (
+                        <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Minimum CGPA / Max Backlogs
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="10"
+                        className="form-control"
+                        placeholder="Min CGPA"
+                        value={formData.min_cgpa}
+                        onChange={e => setFormData({ ...formData, min_cgpa: e.target.value })}
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        className="form-control"
+                        placeholder="Max Backlogs"
+                        value={formData.max_backlogs}
+                        onChange={e => setFormData({ ...formData, max_backlogs: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Eligible Study Year (Optional)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="6"
+                      className="form-control"
+                      placeholder="e.g. 3 or 4"
+                      value={formData.eligible_year}
+                      onChange={e => setFormData({ ...formData, eligible_year: e.target.value })}
                     />
                   </div>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Milestone 2 (Core Development & Deliverables)
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. Sprint Deliverables & Code Merge"
-                      value={formData.milestone2}
-                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[1])}
-                      onChange={e => setFormData({ ...formData, milestone2: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
-                      Milestone 3 (Final Defense & PPO Review)
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. Industry Capstone Presentation & Offer Review"
-                      value={formData.milestone3}
-                      disabled={Boolean(editingInternship && (editingInternship.milestones || [])[2])}
-                      onChange={e => setFormData({ ...formData, milestone3: e.target.value })}
-                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <label style={{ fontSize: '13px', fontWeight: '700', color: '#334155', margin: 0 }}>
+                        Milestones (Title, Due Date &amp; Weight % — Total must equal 100%)
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        style={{ padding: '4px 10px', fontSize: '12px', fontWeight: '700' }}
+                        onClick={() => setFormData({
+                          ...formData,
+                          milestonesList: [...(formData.milestonesList || []), { title: '', dueDate: '', weight: '0' }],
+                        })}
+                      >
+                        <i className="fa-solid fa-plus me-1"></i> Add Milestone
+                      </button>
+                    </div>
+                    <div style={{ display: 'grid', gap: '8px' }}>
+                      {(formData.milestonesList || []).map((m, idx) => (
+                        <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 75px auto', gap: '8px', alignItems: 'center' }}>
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder={`Milestone ${idx + 1} title`}
+                            value={m.title}
+                            onChange={e => {
+                              const next = [...formData.milestonesList];
+                              next[idx] = { ...next[idx], title: e.target.value };
+                              setFormData({ ...formData, milestonesList: next });
+                            }}
+                          />
+                          <input
+                            type="date"
+                            className="form-control"
+                            value={m.dueDate}
+                            onChange={e => {
+                              const next = [...formData.milestonesList];
+                              next[idx] = { ...next[idx], dueDate: e.target.value };
+                              setFormData({ ...formData, milestonesList: next });
+                            }}
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            className="form-control"
+                            placeholder="%"
+                            value={m.weight}
+                            onChange={e => {
+                              const next = [...formData.milestonesList];
+                              next[idx] = { ...next[idx], weight: e.target.value };
+                              setFormData({ ...formData, milestonesList: next });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{ padding: '6px 10px', color: '#DC2626', borderColor: '#FECACA', fontSize: '12px' }}
+                            title="Remove milestone"
+                            onClick={() => {
+                              const next = formData.milestonesList.filter((_, i) => i !== idx);
+                              setFormData({ ...formData, milestonesList: next });
+                            }}
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

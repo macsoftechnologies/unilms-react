@@ -41,7 +41,18 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
   const [postingFilter, setPostingFilter] = useState('All');
   const [expandedId, setExpandedId] = useState(null);
   const [reviewDraft, setReviewDraft] = useState({});
+  const [editingReviewSubId, setEditingReviewSubId] = useState(null);
+  const [selectModalRow, setSelectModalRow] = useState(null);
+  const [offerFileId, setOfferFileId] = useState('');
+  const [offerFileName, setOfferFileName] = useState('');
+  const [offerUploading, setOfferUploading] = useState(false);
+  const [offerUploadError, setOfferUploadError] = useState('');
+  const [vivaForm, setVivaForm] = useState({ reportScore: '', vivaScore: '', creditsEarned: '' });
   const [supervisorLink, setSupervisorLink] = useState(null);
+  const [supModalRow, setSupModalRow] = useState(null);
+  const [supForm, setSupForm] = useState({ name: '', email: '', expiresInDays: 30 });
+  const [rejectModalRow, setRejectModalRow] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
   const [viewingApp, setViewingApp] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -119,24 +130,63 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
   const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(filtered, 10);
 
   const changeStatus = async (r, status) => {
+    if (status === 'Rejected') {
+      setRejectModalRow(r);
+      setRejectReason('');
+      return;
+    }
+    if (status === 'Selected') {
+      setSelectModalRow(r);
+      setOfferFileId(r.offerLetterFileId || '');
+      setOfferFileName(r.offerLetterFile?.originalName || '');
+      setOfferUploadError('');
+      return;
+    }
     const ok = await confirm({
       title: `Mark as ${status}?`,
       message:
         status === 'Selected'
           ? `Select ${r.student_name} for ${r.company}? This takes one of the posting's seats and notifies the student.`
           : status === 'Completed'
-          ? `Mark ${r.student_name}'s internship at ${r.company} as completed?`
+          ? `Mark ${r.student_name}'s internship at ${r.company} as completed and issue their completion certificate?`
           : `Change ${r.student_name}'s application to "${status}"? The student is notified.`,
       confirmText: `Yes, ${status}`,
-      variant: status === 'Rejected' ? 'danger' : 'primary',
+      variant: 'primary',
     });
     if (!ok) return;
     try {
-      await placementsService.updateInternshipApplication(r.id, { status });
-      showToast(`Application marked ${status}.`);
+      if (status === 'Completed') {
+        const res = await placementsService.completeInternship(r.id);
+        showToast(`Internship marked Completed! Certificate #${res?.certificateNumber || 'Issued'}.`);
+      } else {
+        await placementsService.updateInternshipApplication(r.id, { status });
+        showToast(`Application marked ${status}.`);
+      }
       await load();
     } catch (e) {
       showToast(errMsg(e, 'Could not update the application.'), 'err');
+    }
+  };
+
+  const handleConfirmReject = async (e) => {
+    e.preventDefault();
+    if (!rejectModalRow) return;
+    if (!rejectReason.trim()) {
+      showToast('Please enter a reason for rejection.', 'err');
+      return;
+    }
+    try {
+      await placementsService.updateInternshipApplication(rejectModalRow.id, {
+        status: 'Rejected',
+        rejectionReason: rejectReason.trim(),
+        remarks: rejectReason.trim(),
+      });
+      setRejectModalRow(null);
+      setRejectReason('');
+      showToast('Application rejected and student notified.');
+      await load();
+    } catch (err) {
+      showToast(errMsg(err, 'Could not reject application.'), 'err');
     }
   };
 
@@ -150,17 +200,29 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
     }
   };
 
-  const issueSupervisorLink = async (r) => {
-    const name = window.prompt(`Company supervisor's name for ${r.student_name}:`);
-    if (name === null) return;
-    const email = window.prompt("Supervisor's email (optional):") || '';
+  const issueSupervisorLink = (r) => {
+    setSupModalRow(r);
+    setSupForm({ name: '', email: '', expiresInDays: 30 });
+  };
+
+  const handleCreateSupervisorLink = async (e) => {
+    e.preventDefault();
+    if (!supModalRow || !supForm.name.trim()) {
+      showToast('Supervisor name is required.', 'err');
+      return;
+    }
     try {
-      const res = await placementsService.createSupervisorLink(r.id, { supervisorName: name.trim(), supervisorEmail: email.trim(), expiresInDays: 30 });
+      const res = await placementsService.createSupervisorLink(supModalRow.id, {
+        supervisorName: supForm.name.trim(),
+        supervisorEmail: supForm.email.trim(),
+        expiresInDays: Number(supForm.expiresInDays || 30),
+      });
       const url = `${window.location.origin}${res.portalPath}`;
-      setSupervisorLink({ student: r.student_name, url, expiresAt: res.expiresAt });
+      setSupervisorLink({ student: supModalRow.student_name, url, expiresAt: res.expiresAt });
+      setSupModalRow(null);
       await load();
-    } catch (e) {
-      showToast(errMsg(e, 'Could not create the supervisor link.'), 'err');
+    } catch (err) {
+      showToast(errMsg(err, 'Could not create the supervisor link.'), 'err');
     }
   };
 
@@ -176,20 +238,66 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
     }
   };
 
-  const submitReview = async (sub) => {
+  const submitReview = async (sub, decision = 'Approved') => {
     const d = reviewDraft[sub.id] || {};
-    const score = Number(d.score);
-    if (d.score === undefined || d.score === '' || !Number.isFinite(score) || score < 0 || score > 100) {
+    const isRevision = decision === 'Revision Requested';
+    const rawScore = d.score !== undefined ? d.score : (sub.mentorScore ?? '');
+    const score = rawScore !== '' ? Number(rawScore) : undefined;
+    const feedbackText = (d.feedback !== undefined ? d.feedback : (sub.mentorFeedback || sub.feedback || '')).trim();
+
+    if (!isRevision && (rawScore === '' || rawScore === undefined || !Number.isFinite(score) || score < 0 || score > 100)) {
       showToast('Enter a score between 0 and 100.', 'err');
       return;
     }
+    if (isRevision && !feedbackText) {
+      showToast('Enter feedback explaining why a revision is requested.', 'err');
+      return;
+    }
     try {
-      await placementsService.reviewInternshipSubmission(sub.id, { score, feedback: d.feedback || '' });
-      showToast('Milestone reviewed. The student has been notified.');
+      await placementsService.reviewInternshipSubmission(sub.id, {
+        ...(score !== undefined && Number.isFinite(score) ? { score } : {}),
+        feedback: feedbackText,
+        decision,
+      });
+      showToast(isRevision ? 'Revision requested from student.' : 'Milestone reviewed. The student has been notified.');
       setReviewDraft((prev) => ({ ...prev, [sub.id]: undefined }));
+      setEditingReviewSubId(null);
       await load();
     } catch (e) {
       showToast(errMsg(e, 'Could not save the review.'), 'err');
+    }
+  };
+
+  const handleConfirmSelectWithOffer = async (e) => {
+    e.preventDefault();
+    if (!selectModalRow) return;
+    try {
+      await placementsService.updateInternshipApplication(selectModalRow.id, {
+        status: 'Selected',
+        ...(offerFileId ? { offerLetterFileId: offerFileId } : {}),
+      });
+      showToast(`${selectModalRow.student_name} selected for ${selectModalRow.company}.`);
+      setSelectModalRow(null);
+      await load();
+    } catch (err) {
+      showToast(errMsg(err, 'Could not select applicant.'), 'err');
+    }
+  };
+
+  const handleSaveFinalViva = async (e) => {
+    e.preventDefault();
+    if (!viewingApp) return;
+    try {
+      const updated = await placementsService.gradeFinalInternship(viewingApp.id, {
+        ...(vivaForm.reportScore !== '' ? { reportScore: Number(vivaForm.reportScore) } : {}),
+        ...(vivaForm.vivaScore !== '' ? { vivaScore: Number(vivaForm.vivaScore) } : {}),
+        ...(vivaForm.creditsEarned !== '' ? { creditsEarned: Number(vivaForm.creditsEarned) } : {}),
+      });
+      showToast('Final report, viva scores & credits saved.');
+      setViewingApp((prev) => (prev ? { ...prev, ...updated } : prev));
+      await load();
+    } catch (err) {
+      showToast(errMsg(err, 'Could not save viva & credits.'), 'err');
     }
   };
 
@@ -203,14 +311,18 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
       {toast && (
         <div
           style={{
+            position: 'fixed',
+            top: '20px',
+            right: '24px',
+            zIndex: 99999,
             background: toast.kind === 'err' ? '#FEF2F2' : '#ECFDF5',
             color: toast.kind === 'err' ? '#B91C1C' : '#047857',
             border: `1px solid ${toast.kind === 'err' ? '#FECACA' : '#A7F3D0'}`,
-            padding: '12px 16px',
+            padding: '12px 18px',
             borderRadius: '10px',
-            marginBottom: '16px',
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: '13px',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
           }}
         >
           {toast.msg}
@@ -363,7 +475,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                               type="button"
                               className="btn btn-outline"
                               style={{ ...smallBtn, color: '#4F46E5', borderColor: '#C7D2FE' }}
-                              onClick={() => setViewingApp(r)}
+                              onClick={() => {
+                                setViewingApp(r);
+                                setVivaForm({
+                                  reportScore: r.reportScore ?? '',
+                                  vivaScore: r.vivaScore ?? '',
+                                  creditsEarned: r.creditsEarned ?? r.posting?.credits ?? 4,
+                                });
+                              }}
                             >
                               <i className="fa-solid fa-eye me-1"></i> View
                             </button>
@@ -379,8 +498,8 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                             )}
                             {!isMentorView && r.status === 'Selected' && (
                               <>
-                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#047857' }} onClick={() => changeStatus(r, 'Accepted')} title="Record the student's acceptance">
-                                  Accepted
+                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#047857' }} onClick={() => changeStatus(r, 'Accepted')} title="Record the student's acceptance on their behalf">
+                                  Record acceptance
                                 </button>
                                 <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#B91C1C' }} onClick={() => changeStatus(r, 'Rejected')}>
                                   Reject
@@ -433,8 +552,8 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                       </div>
                                       <div style={{ fontSize: '11.5px', color: '#64748b' }}>{m.dueDate ? `Due ${String(m.dueDate).slice(0, 10)}` : 'No due date'}</div>
                                     </div>
-                                    <div style={{ fontSize: '12px', fontWeight: 700, color: !sub ? '#94a3b8' : sub.status === 'Reviewed' ? '#047857' : '#B45309' }}>
-                                      {!sub ? 'Not submitted' : sub.status === 'Reviewed' ? `Reviewed · ${sub.score}/100${sub.reviewedBySupervisor ? ' (supervisor)' : ''}` : 'Submitted — awaiting review'}
+                                    <div style={{ fontSize: '12px', fontWeight: 700, color: !sub ? '#94a3b8' : sub.status === 'Reviewed' ? '#047857' : sub.status === 'Revision Requested' ? '#DC2626' : '#B45309' }}>
+                                      {!sub ? 'Not submitted' : sub.status === 'Reviewed' ? `Reviewed · ${sub.score}/100${sub.mentorScore !== null && sub.mentorScore !== undefined && sub.supervisorScore !== null && sub.supervisorScore !== undefined ? ` (Combined: ${sub.mentorScore} mentor / ${sub.supervisorScore} sup)` : sub.reviewedBySupervisor ? ' (supervisor)' : ''}` : sub.status === 'Revision Requested' ? 'Revision Requested — awaiting student resubmission' : 'Submitted — awaiting review'}
                                     </div>
                                   </div>
                                   {sub && (
@@ -445,8 +564,27 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                           <i className="fa-solid fa-paperclip me-1"></i> {sub.file.originalName}
                                         </button>
                                       )}
-                                      {sub.feedback && <div style={{ color: '#475569', marginTop: '4px' }}>Feedback: {sub.feedback}</div>}
-                                      {sub.status !== 'Reviewed' && (
+                                      {(sub.mentorFeedback || sub.feedback) && <div style={{ color: '#475569', marginTop: '4px' }}>Mentor feedback: {sub.mentorFeedback || sub.feedback}</div>}
+                                      {sub.supervisorFeedback && <div style={{ color: '#4338CA', marginTop: '2px' }}>Supervisor feedback: {sub.supervisorFeedback}</div>}
+                                      {sub.status === 'Reviewed' && !sub.reviewedBySupervisor && editingReviewSubId !== sub.id && (
+                                        <div style={{ marginTop: '6px' }}>
+                                          <button
+                                            type="button"
+                                            className="btn btn-outline"
+                                            style={{ ...smallBtn, fontSize: '11px' }}
+                                            onClick={() => {
+                                              setEditingReviewSubId(sub.id);
+                                              setReviewDraft((p) => ({
+                                                ...p,
+                                                [sub.id]: { score: sub.mentorScore ?? sub.score ?? '', feedback: sub.mentorFeedback || sub.feedback || '' },
+                                              }));
+                                            }}
+                                          >
+                                            Edit review
+                                          </button>
+                                        </div>
+                                      )}
+                                      {(sub.status === 'Submitted' || editingReviewSubId === sub.id) && (
                                         <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
                                           <input
                                             type="number"
@@ -464,8 +602,11 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                             onChange={(e) => setReviewDraft((p) => ({ ...p, [sub.id]: { ...d, feedback: e.target.value } }))}
                                             style={{ ...input, flex: 1, minWidth: '200px' }}
                                           />
-                                          <button type="button" className="btn btn-primary" style={{ ...smallBtn, background: '#7C3AED', color: '#fff', border: 'none' }} onClick={() => submitReview(sub)}>
+                                          <button type="button" className="btn btn-primary" style={{ ...smallBtn, background: '#7C3AED', color: '#fff', border: 'none' }} onClick={() => submitReview(sub, 'Approved')}>
                                             Save review
+                                          </button>
+                                          <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#DC2626', borderColor: '#FECACA', background: '#FEF2F2' }} onClick={() => submitReview(sub, 'Revision Requested')}>
+                                            Request revision
                                           </button>
                                         </div>
                                       )}
@@ -494,18 +635,59 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '520px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+            style={{ width: '100%', maxWidth: '520px', maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column', background: '#fff', borderRadius: '14px', padding: '20px 22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', flexShrink: 0 }}>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Student Application Details</h3>
               <button type="button" onClick={() => setViewingApp(null)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
             </div>
-            <div style={{ display: 'grid', gap: '10px', fontSize: '13px', color: '#334155' }}>
-              <div><strong>Student:</strong> {viewingApp.student_name} ({viewingApp.roll})</div>
+            <div style={{ display: 'grid', gap: '10px', fontSize: '13px', color: '#334155', overflowY: 'auto', minHeight: 0, paddingRight: '4px' }}>
+              <div><strong>Student:</strong> {viewingApp.student_name} ({viewingApp.roll_no || viewingApp.student?.rollNumber || 'N/A'})</div>
               <div><strong>Program / Batch:</strong> {viewingApp.student?.program?.name || '—'}{viewingApp.student?.cohort?.name ? ` • ${viewingApp.student.cohort.name}` : ''}{viewingApp.student?.section?.name ? ` (${viewingApp.student.section.name})` : ''}</div>
               <div><strong>Contact:</strong> {viewingApp.student?.email || '—'}{viewingApp.student?.phone ? ` • ${viewingApp.student.phone}` : ''}</div>
               <div><strong>Internship:</strong> {viewingApp.roleTitle} at {viewingApp.company}</div>
-              <div><strong>Status:</strong> {viewingApp.status} • Applied {viewingApp.createdAt ? new Date(viewingApp.createdAt).toLocaleDateString('en-GB') : '—'}</div>
+              <div><strong>Status:</strong> {viewingApp.status} • Applied {viewingApp.createdAt ? new Date(viewingApp.createdAt).toLocaleDateString('en-GB') : '—'}{viewingApp.certificateNumber ? ` • Cert: ${viewingApp.certificateNumber}` : ''}</div>
+              {(viewingApp.offerLetterFileId || viewingApp.joiningLetterFileId || viewingApp.finalReportFileId) && (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {viewingApp.offerLetterFileId && (
+                    <button type="button" className="btn btn-outline" style={smallBtn} onClick={() => filesService.downloadFile(viewingApp.offerLetterFileId, 'offer-letter.pdf')}>
+                      Offer Letter PDF
+                    </button>
+                  )}
+                  {viewingApp.joiningLetterFileId && (
+                    <button type="button" className="btn btn-outline" style={smallBtn} onClick={() => filesService.downloadFile(viewingApp.joiningLetterFileId, 'joining-letter.pdf')}>
+                      Joining Letter PDF
+                    </button>
+                  )}
+                  {viewingApp.finalReportFileId && (
+                    <button type="button" className="btn btn-outline" style={smallBtn} onClick={() => filesService.downloadFile(viewingApp.finalReportFileId, 'final-report.pdf')}>
+                      Final Report PDF
+                    </button>
+                  )}
+                </div>
+              )}
+              {(viewingApp.status === 'Accepted' || viewingApp.status === 'Completed') && (
+                <form onSubmit={handleSaveFinalViva} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px', display: 'grid', gap: '8px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '12px', color: '#475569' }}>Viva, Report Grade &amp; Credits</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Report (/100)</label>
+                      <input type="number" min="0" max="100" placeholder="Report /100" value={vivaForm.reportScore} onChange={(e) => setVivaForm((p) => ({ ...p, reportScore: e.target.value }))} style={{ ...input, width: '100%' }} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Viva (/100)</label>
+                      <input type="number" min="0" max="100" placeholder="Viva /100" value={vivaForm.vivaScore} onChange={(e) => setVivaForm((p) => ({ ...p, vivaScore: e.target.value }))} style={{ ...input, width: '100%' }} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Credits</label>
+                      <input type="number" min="0" max="20" step="0.5" placeholder="Credits" value={vivaForm.creditsEarned} onChange={(e) => setVivaForm((p) => ({ ...p, creditsEarned: e.target.value }))} style={{ ...input, width: '100%' }} />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <button type="submit" className="btn btn-primary" style={{ ...smallBtn, background: '#4F46E5', color: '#fff', border: 'none' }}>Save Viva &amp; Credits</button>
+                  </div>
+                </form>
+              )}
               <div>
                 <strong>Cover Note / Remarks:</strong>
                 <div style={{ marginTop: '4px', padding: '10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
@@ -529,9 +711,140 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
               <button type="button" className="btn btn-outline" onClick={() => setViewingApp(null)}>Close</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {selectModalRow && (
+        <div
+          onClick={() => setSelectModalRow(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 800 }}>Select Applicant &amp; Upload Offer Letter</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+              Selecting <strong>{selectModalRow.student_name}</strong> for <strong>{selectModalRow.company}</strong>.
+            </p>
+            <form onSubmit={handleConfirmSelectWithOffer} style={{ display: 'grid', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Offer Letter PDF (Optional)</label>
+                <input
+                  type="file"
+                  accept=".pdf,.png,.jpg"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    setOfferUploading(true);
+                    setOfferUploadError('');
+                    try {
+                      const uploaded = await filesService.uploadFile(f, 'internship');
+                      setOfferFileId(uploaded.id);
+                      setOfferFileName(uploaded.originalName || f.name);
+                      showToast('Offer letter uploaded.');
+                    } catch (err) {
+                      const msg = errMsg(err, 'Failed to upload offer letter.');
+                      setOfferFileId('');
+                      setOfferFileName('');
+                      setOfferUploadError(msg);
+                      showToast(msg, 'err');
+                    } finally {
+                      setOfferUploading(false);
+                    }
+                  }}
+                />
+                {offerFileName && <div style={{ fontSize: '12px', color: '#047857', marginTop: '4px' }}>Attached: {offerFileName}</div>}
+                {offerUploadError && <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px', fontWeight: 600 }}>{offerUploadError}</div>}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setSelectModalRow(null)}>Cancel</button>
+                <button type="submit" disabled={offerUploading} className="btn btn-primary" style={{ background: '#1D4ED8', color: '#fff', border: 'none' }}>
+                  {offerUploading ? 'Uploading...' : 'Confirm Selection'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {supModalRow && (
+        <div
+          onClick={() => setSupModalRow(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 800 }}>Issue Industry Supervisor Link</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+              For <strong>{supModalRow.student_name}</strong> ({supModalRow.company})
+            </p>
+            <form onSubmit={handleCreateSupervisorLink} style={{ display: 'grid', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Supervisor Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={supForm.name}
+                  onChange={(e) => setSupForm({ ...supForm, name: e.target.value })}
+                  placeholder="e.g. Rajesh Kumar"
+                  style={{ ...input, width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Supervisor Email</label>
+                <input
+                  type="email"
+                  value={supForm.email}
+                  onChange={(e) => setSupForm({ ...supForm, email: e.target.value })}
+                  placeholder="supervisor@company.com"
+                  style={{ ...input, width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Link Validity (Days)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="90"
+                  value={supForm.expiresInDays}
+                  onChange={(e) => setSupForm({ ...supForm, expiresInDays: e.target.value })}
+                  style={{ ...input, width: '100%' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setSupModalRow(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Generate Supervisor Link</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {rejectModalRow && (
+        <div
+          onClick={() => setRejectModalRow(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '16px', fontWeight: 800, color: '#DC2626' }}>Reject Internship Application</h3>
+            <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#64748b' }}>
+              Provide a clear reason for rejecting <strong>{rejectModalRow.student_name}</strong>:
+            </p>
+            <form onSubmit={handleConfirmReject} style={{ display: 'grid', gap: '12px' }}>
+              <textarea
+                rows={3}
+                required
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Reason for rejection (visible to student)..."
+                style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '8px 10px', fontSize: '13px' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setRejectModalRow(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" style={{ background: '#DC2626', borderColor: '#DC2626' }}>Reject Application</button>
+              </div>
+            </form>
           </div>
         </div>
       )}

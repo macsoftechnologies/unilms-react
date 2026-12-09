@@ -147,6 +147,7 @@ const OrgHrEmployeesIndex = () => {
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
   const [formError, setFormError] = useState(null);
+  const [createdCreds, setCreatedCreds] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [editingStaffId, setEditingStaffId] = useState(null);
@@ -452,7 +453,7 @@ const OrgHrEmployeesIndex = () => {
       title: isEdit ? 'Confirm Update Employee' : 'Confirm Onboard Employee',
       message: isEdit
         ? `Save changes for ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code})?`
-        : `Are you sure you want to onboard ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code}) as ${formData.designation_name}? Profile will be created in PostgreSQL database.`,
+        : `Are you sure you want to onboard ${formData.first_name} ${formData.last_name || ''} (${formData.employee_code}) as ${formData.designation_name}? An institutional account and one-time login credentials will be created.`,
       confirmText: isEdit ? 'Update Employee' : 'Onboard Employee',
       cancelText: 'Cancel',
       type: 'primary',
@@ -491,10 +492,20 @@ const OrgHrEmployeesIndex = () => {
 
       setFormError(null);
       setEditingStaffId(null);
+      if (!isEdit && savedStaff?.temporaryPassword) {
+        setCreatedCreds({
+          name: `${formData.first_name} ${formData.last_name || ''}`.trim(),
+          employeeCode: formData.employee_code.trim(),
+          email: formData.email.trim(),
+          temporaryPassword: savedStaff.temporaryPassword,
+        });
+      }
       showToast(
         isEdit
           ? `Updated profile for "${formData.first_name}".`
-          : `Staff profile for "${formData.first_name}" onboarded. IT can now provision portal credentials in System Settings → Users.`,
+          : savedStaff?.temporaryPassword
+            ? `Staff member "${formData.first_name}" onboarded with a one-time portal password.`
+            : `Staff profile for "${formData.first_name}" onboarded. IT can now provision portal credentials in System Settings → Users.`,
         'success',
       );
       fetchData();
@@ -1581,6 +1592,39 @@ const OrgHrEmployeesIndex = () => {
         )}
 
         <ConfirmDialog />
+
+        {createdCreds && (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+            <div role="dialog" aria-modal="true" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                  <i className="fa-solid fa-key"></i>
+                </div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-primary, #1e293b)' }}>Staff Portal Credentials (Shown Once)</h3>
+              </div>
+              <p style={{ margin: '0 0 14px', fontSize: '13.5px', color: 'var(--text-secondary, #64748b)', lineHeight: 1.5 }}>
+                Share these one-time login credentials with <strong>{createdCreds.name}</strong>. They will be prompted to change their password on first sign-in.
+              </p>
+              <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13.5px', lineHeight: 1.7 }}>
+                <div><strong>Employee Code:</strong> <code>{createdCreds.employeeCode}</code></div>
+                <div><strong>Email:</strong> <code>{createdCreds.email}</code></div>
+                <div><strong>One-Time Password:</strong> <code style={{ fontWeight: 800, color: '#4F46E5' }}>{createdCreds.temporaryPassword}</code></div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => navigator.clipboard?.writeText(`Email: ${createdCreds.email}\nEmployee Code: ${createdCreds.employeeCode}\nOne-Time Password: ${createdCreds.temporaryPassword}`)}
+                >
+                  <i className="fa-solid fa-copy me-1"></i> Copy
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => setCreatedCreds(null)}>
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

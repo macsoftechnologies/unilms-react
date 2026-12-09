@@ -13,6 +13,8 @@ const SupervisorPortal = () => {
   const [feedbacks, setFeedbacks] = useState({});
   const [toastMsg, setToastMsg] = useState('');
   const [savingId, setSavingId] = useState(null);
+  const [finalEval, setFinalEval] = useState({ attendanceRating: 5, technicalRating: 5, teamworkRating: 5, communicationRating: 5, comments: '' });
+  const [savingFinal, setSavingFinal] = useState(false);
 
   const loadPortal = async () => {
     if (!token) {
@@ -37,25 +39,45 @@ const SupervisorPortal = () => {
     loadPortal();
   }, [token]);
 
-  const handleScore = async (submissionId) => {
+  const handleScore = async (submissionId, decision = 'Approved') => {
+    const isRevision = decision === 'Revision Requested';
     const scoreVal = Number(scores[submissionId]);
-    if (!Number.isFinite(scoreVal) || scoreVal < 0 || scoreVal > 100) {
+    if (!isRevision && (scores[submissionId] === undefined || scores[submissionId] === '' || !Number.isFinite(scoreVal) || scoreVal < 0 || scoreVal > 100)) {
       setToastMsg('Please enter a score between 0 and 100.');
+      return;
+    }
+    if (isRevision && !String(feedbacks[submissionId] || '').trim()) {
+      setToastMsg('Please enter feedback comments when requesting a revision.');
       return;
     }
     setSavingId(submissionId);
     setToastMsg('');
     try {
       await placementsService.scoreMilestoneAsSupervisor(token, submissionId, {
-        score: scoreVal,
+        ...(Number.isFinite(scoreVal) ? { score: scoreVal } : {}),
         feedback: feedbacks[submissionId] || '',
+        decision,
       });
-      setToastMsg('Milestone score and feedback saved.');
+      setToastMsg(isRevision ? 'Revision requested from student.' : 'Milestone evaluation saved.');
       await loadPortal();
     } catch (err) {
       setToastMsg(err?.response?.data?.message || 'Failed to save milestone evaluation.');
     } finally {
       setSavingId(null);
+    }
+  };
+
+  const handleSubmitFinalEval = async (e) => {
+    e.preventDefault();
+    setSavingFinal(true);
+    try {
+      await placementsService.submitSupervisorFinalEval(token, finalEval);
+      setToastMsg('Final supervisor evaluation submitted. Thank you!');
+      await loadPortal();
+    } catch (err) {
+      setToastMsg(err?.response?.data?.message || 'Failed to submit final evaluation.');
+    } finally {
+      setSavingFinal(false);
     }
   };
 
@@ -115,25 +137,33 @@ const SupervisorPortal = () => {
                   <div style={{ fontSize: '13px', marginBottom: '8px' }}>
                     <strong>Student Note:</strong> {sub.note || '—'}
                   </div>
-                  {sub.status === 'Reviewed' ? (
-                    <div style={{ fontSize: '13px', color: '#065f46', fontWeight: 600 }}>
-                      Scored: {sub.score}/100 {sub.feedback ? `• ${sub.feedback}` : ''}
+                  {sub.file && (
+                    <div style={{ fontSize: '13px', marginBottom: '8px' }}>
+                      <strong>Deliverable File:</strong>{' '}
+                      <a href={`/api/files/${sub.file.id}`} target="_blank" rel="noreferrer">
+                        {sub.file.originalName || 'Download Deliverable'}
+                      </a>
                     </div>
-                  ) : (
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  )}
+                  {sub.supervisorStatus === 'Approved' && (
+                    <div style={{ fontSize: '13px', color: '#065f46', fontWeight: 600, marginBottom: '8px' }}>
+                      Your Score: {sub.supervisorScore}/100 {sub.supervisorFeedback ? `• ${sub.supervisorFeedback}` : ''}
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <input
                         type="number"
                         min={0}
                         max={100}
                         placeholder="Score (0-100)"
-                        value={scores[sub.id] ?? ''}
+                        value={scores[sub.id] ?? (sub.supervisorScore ?? '')}
                         onChange={(e) => setScores((prev) => ({ ...prev, [sub.id]: e.target.value }))}
                         style={{ width: '130px', padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                       />
                       <input
                         type="text"
                         placeholder="Evaluation feedback..."
-                        value={feedbacks[sub.id] ?? ''}
+                        value={feedbacks[sub.id] ?? (sub.supervisorFeedback ?? '')}
                         onChange={(e) => setFeedbacks((prev) => ({ ...prev, [sub.id]: e.target.value }))}
                         style={{ flex: 1, minWidth: '220px', padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                       />
@@ -141,17 +171,72 @@ const SupervisorPortal = () => {
                         type="button"
                         className="btn btn-sm btn-primary"
                         disabled={savingId === sub.id}
-                        onClick={() => handleScore(sub.id)}
+                        onClick={() => handleScore(sub.id, 'Approved')}
                       >
-                        {savingId === sub.id ? 'Saving...' : 'Submit Score'}
+                        {savingId === sub.id ? 'Saving...' : sub.supervisorStatus === 'Approved' ? 'Update Score' : 'Approve & Score'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        style={{ color: '#DC2626', borderColor: '#FECACA' }}
+                        disabled={savingId === sub.id}
+                        onClick={() => handleScore(sub.id, 'Revision Requested')}
+                      >
+                        Request Revision
                       </button>
                     </div>
-                  )}
                 </div>
               )}
             </div>
           );
         })}
+      </div>
+
+      {/* Industry Supervisor Final Evaluation Form */}
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '22px', marginTop: '20px' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 8px' }}>Supervisor Final Evaluation Form</h3>
+        {portalData.finalEval ? (
+          <div style={{ padding: '12px', background: '#DCFCE7', borderRadius: '8px', color: '#166534', fontSize: '13px', fontWeight: 600 }}>
+            Final Evaluation Submitted ({new Date(portalData.finalEval.submittedAt).toLocaleDateString()}) —
+            Attendance: {portalData.finalEval.attendanceRating}/5, Technical: {portalData.finalEval.technicalRating}/5,
+            Teamwork: {portalData.finalEval.teamworkRating}/5, Communication: {portalData.finalEval.communicationRating}/5
+          </div>
+        ) : (
+          <form onSubmit={handleSubmitFinalEval} style={{ display: 'grid', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+              {[
+                ['attendanceRating', 'Attendance & Punctuality (1-5)'],
+                ['technicalRating', 'Technical Competency (1-5)'],
+                ['teamworkRating', 'Teamwork & Ethics (1-5)'],
+                ['communicationRating', 'Communication Skills (1-5)'],
+              ].map(([key, label]) => (
+                <div key={key}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>{label}</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={5}
+                    value={finalEval[key]}
+                    onChange={(e) => setFinalEval((prev) => ({ ...prev, [key]: e.target.value }))}
+                    style={{ width: '100%', padding: '6px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+              ))}
+            </div>
+            <textarea
+              rows={3}
+              placeholder="Overall performance comments & recommendation..."
+              value={finalEval.comments}
+              onChange={(e) => setFinalEval((prev) => ({ ...prev, comments: e.target.value }))}
+              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="submit" className="btn btn-primary" disabled={savingFinal}>
+                {savingFinal ? 'Submitting...' : 'Submit Final Evaluation'}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

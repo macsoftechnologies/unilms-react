@@ -8,9 +8,16 @@ const OrgStudentsProfile = () => {
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
+  const [isReadmitOpen, setIsReadmitOpen] = useState(false);
+  const [readmitPreview, setReadmitPreview] = useState(null);
+  const [readmitBatchId, setReadmitBatchId] = useState('');
+  const [readmitSectionId, setReadmitSectionId] = useState('');
+  const [readmitFee, setReadmitFee] = useState('0');
+  const [readmitReason, setReadmitReason] = useState('');
+  const [readmitting, setReadmitting] = useState(false);
+  const [readmitError, setReadmitError] = useState('');
 
-  useEffect(() => {
-    const fetchProfile = async () => {
+  const fetchProfile = async () => {
       try {
         setLoading(true);
         let data = null;
@@ -55,7 +62,11 @@ const OrgStudentsProfile = () => {
             examMarks: Array.isArray(data.examMarks) ? data.examMarks : [],
             transportSubscriptions: Array.isArray(data.transportSubscriptions) ? data.transportSubscriptions : [],
             hostelAllocations: Array.isArray(data.hostelAllocations) ? data.hostelAllocations : [],
-            parentAccounts: Array.isArray(data.parentAccounts) ? data.parentAccounts : []
+            parentAccounts: Array.isArray(data.parentAccounts) ? data.parentAccounts : [],
+            semester_history: Array.isArray(data.semesterHistory) ? data.semesterHistory : [],
+            current_semester: data.currentSemester || 1,
+            admission_type: data.admissionType || 'REGULAR',
+            entry_semester: data.entrySemester || 1
           });
         } else {
           setStudent(null);
@@ -66,10 +77,68 @@ const OrgStudentsProfile = () => {
       } finally {
         setLoading(false);
       }
-    };
+  };
 
+  useEffect(() => {
     fetchProfile();
   }, [studentId]);
+
+  useEffect(() => {
+    if (searchParams.get('readmit') === '1' && student && String(student.status || '').toLowerCase() === 'detained' && !isReadmitOpen) {
+      openReadmitModal();
+    }
+  }, [student?.id, student?.status]);
+
+  const openReadmitModal = async () => {
+    if (!student) return;
+    setReadmitError('');
+    setReadmitReason('');
+    setReadmitFee('0');
+    setIsReadmitOpen(true);
+    try {
+      const prev = await studentsService.getReadmitPreview(student.id);
+      setReadmitPreview(prev);
+      const firstBatch = prev?.eligibleBatches?.[0] || null;
+      setReadmitBatchId(firstBatch?.id || '');
+      setReadmitSectionId(firstBatch?.sections?.[0]?.id || '');
+    } catch (e) {
+      setReadmitError(e.response?.data?.message || e.message || 'Failed to load junior batches.');
+    }
+  };
+
+  const handleReadmitBatchChange = async (nextBatchId) => {
+    setReadmitBatchId(nextBatchId);
+    const batch = readmitPreview?.eligibleBatches?.find((b) => b.id === nextBatchId);
+    setReadmitSectionId(batch?.sections?.[0]?.id || '');
+    try {
+      const prev = await studentsService.getReadmitPreview(student.id, nextBatchId);
+      setReadmitPreview(prev);
+    } catch (e) {
+      setReadmitError(e.response?.data?.message || e.message);
+    }
+  };
+
+  const handleConfirmReadmit = async (e) => {
+    e.preventDefault();
+    if (!readmitBatchId) return;
+    setReadmitting(true);
+    setReadmitError('');
+    try {
+      await studentsService.readmitStudent(student.id, {
+        targetCohortId: readmitBatchId,
+        sectionId: readmitSectionId || undefined,
+        rejoiningFee: Number(readmitFee || 0),
+        reason: readmitReason.trim() || undefined,
+      });
+      setIsReadmitOpen(false);
+      await fetchProfile();
+      setActiveTab('history');
+    } catch (err) {
+      setReadmitError(err.response?.data?.message || err.message || 'Re-admission failed.');
+    } finally {
+      setReadmitting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -118,7 +187,17 @@ const OrgStudentsProfile = () => {
               </div>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {String(student.status || '').toLowerCase() === 'detained' && (
+              <button
+                type="button"
+                onClick={openReadmitModal}
+                className="btn btn-primary"
+                style={{ background: '#059669', border: 'none', color: '#fff', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <i className="fa-solid fa-rotate-left"></i> Re-admit
+              </button>
+            )}
             <Link 
               to={`/unilms/org/students/create_edit?id=${student.id}`} 
               className="btn btn-primary"
@@ -156,6 +235,11 @@ const OrgStudentsProfile = () => {
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               {student.total_credits ? `Total ${student.total_credits} Earned Credits` : 'Awaiting Grading'}
             </div>
+            {student.admission_type === 'LATERAL_ENTRY' && Number(student.entry_semester) > 1 && (
+              <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '4px', fontWeight: 600 }}>
+                Lateral entry (Sem {student.entry_semester}): skipped Sem 1–{Number(student.entry_semester) - 1} credits
+              </div>
+            )}
           </div>
 
           <div style={{ background: 'rgba(245, 158, 11, 0.05)', border: '1px solid rgba(245, 158, 11, 0.15)', borderRadius: '12px', padding: '16px 20px' }}>
@@ -187,7 +271,8 @@ const OrgStudentsProfile = () => {
           { key: 'academics', label: 'Academic Courses & Grades', icon: 'fa-book' },
           { key: 'fees', label: 'Fee Transactions', icon: 'fa-receipt' },
           { key: 'facilities', label: 'Transport & Hostel', icon: 'fa-bus' },
-          { key: 'guardian', label: 'Parent / Guardian Portal', icon: 'fa-people-roof' }
+          { key: 'guardian', label: 'Parent / Guardian Portal', icon: 'fa-people-roof' },
+          { key: 'history', label: `Academic History (${student.semester_history?.length || 0})`, icon: 'fa-clock-rotate-left' }
         ].map(tab => (
           <button
             key={tab.key}
@@ -482,6 +567,117 @@ const OrgStudentsProfile = () => {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: ACADEMIC HISTORY */}
+      {activeTab === 'history' && (
+        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-color)' }}>
+          <h4 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800' }}>
+            <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: '#7c3aed' }}></i> Semester Academic History
+          </h4>
+          {student.semester_history?.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {student.semester_history.map((h) => (
+                <div key={h.id} style={{ padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <div style={{ fontWeight: '700', fontSize: '14px', color: '#0F172A' }}>
+                      Semester {h.semester} &middot; {h.academicYear} &middot; {h.cohortName || student.cohort_name}
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '2px' }}>
+                      {h.regulationCode ? `Regulation ${h.regulationCode} · ` : ''}{h.reason || 'Recorded'} {h.doneBy ? `· By ${h.doneBy}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <span className="badge" style={{
+                      background: h.result === 'Detained' ? '#FEE2E2' : (h.result === 'Condoned' || h.result === 'Re-joined' ? '#FEF3C7' : '#DCFCE7'),
+                      color: h.result === 'Detained' ? '#991B1B' : (h.result === 'Condoned' || h.result === 'Re-joined' ? '#92400E' : '#166534'),
+                      fontWeight: '700',
+                      padding: '4px 10px',
+                      borderRadius: '14px',
+                      fontSize: '12px',
+                    }}>
+                      {h.result}
+                    </span>
+                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
+                      {new Date(h.recordedAt).toLocaleDateString('en-GB')}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>No semester history recorded yet.</p>
+          )}
+        </div>
+      )}
+
+      {/* RE-ADMIT DETAINED STUDENT MODAL */}
+      {isReadmitOpen && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(4px)', zIndex: 10050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+          onClick={() => setIsReadmitOpen(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '24px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 45px rgba(0,0,0,0.25)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: '800' }}>Re-admit Detained Student</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+              <strong>{student.first_name} {student.last_name}</strong> ({student.roll_number}) &mdash; roll number will be preserved.
+            </p>
+            {readmitError && (
+              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '12.5px', fontWeight: '600' }}>
+                {readmitError}
+              </div>
+            )}
+            <form onSubmit={handleConfirmReadmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '4px' }}>Target Junior Batch *</label>
+                <select className="form-control" required value={readmitBatchId} onChange={(e) => handleReadmitBatchChange(e.target.value)}>
+                  <option value="">-- Select Junior Batch (Semester {student.current_semester}) --</option>
+                  {(readmitPreview?.eligibleBatches || []).map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} ({b.regulation?.code || 'Reg'}) &mdash; {b.semesterName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {readmitBatchId && (
+                <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px' }}>
+                  <div style={{ fontWeight: '700', marginBottom: '6px' }}>
+                    Regulation Comparison ({readmitPreview?.regulationDiff?.targetRegulationCode || 'Target'})
+                  </div>
+                  <div style={{ color: '#059669', marginBottom: '4px' }}>
+                    <strong>Exempted (already passed):</strong>{' '}
+                    {readmitPreview?.regulationDiff?.exemptedSubjects?.length > 0
+                      ? readmitPreview.regulationDiff.exemptedSubjects.map((s) => s.code).join(', ')
+                      : 'None'}
+                  </div>
+                  <div style={{ color: '#1E40AF' }}>
+                    <strong>Subjects to take:</strong>{' '}
+                    {readmitPreview?.regulationDiff?.newSubjects?.length > 0
+                      ? readmitPreview.regulationDiff.newSubjects.map((s) => s.code).join(', ')
+                      : 'Same as current curriculum'}
+                  </div>
+                </div>
+              )}
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '4px' }}>Re-joining Fee (₹, optional)</label>
+                <input type="number" min="0" className="form-control" value={readmitFee} onChange={(e) => setReadmitFee(e.target.value)} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '4px' }}>Remarks / Reason</label>
+                <input type="text" className="form-control" placeholder="e.g. Re-admitted to 2027 batch for Semester 1" value={readmitReason} onChange={(e) => setReadmitReason(e.target.value)} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setIsReadmitOpen(false)}>Cancel</button>
+                <button type="submit" disabled={readmitting || !readmitBatchId} className="btn btn-primary" style={{ background: '#059669', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
+                  {readmitting ? 'Processing...' : 'Confirm Re-admission'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

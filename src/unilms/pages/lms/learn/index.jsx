@@ -25,7 +25,13 @@ const mapLearnCourses = (raw) => {
 };
 
 const mapLearnNotes = (raw) => {
-  const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
+  const list = Array.isArray(raw?.materials)
+    ? raw.materials
+    : Array.isArray(raw?.data)
+      ? raw.data
+      : Array.isArray(raw)
+        ? raw
+        : [];
   if (list.length === 0) return [];
   const grouped = {};
   list.forEach(m => {
@@ -49,6 +55,8 @@ const LmsLearnIndex = () => {
   const cachedMats = academicsService.getCachedStudyMaterials();
   const [courses, setCourses] = useState(() => mapLearnCourses(cachedCourses));
   const [notes, setNotes] = useState(() => mapLearnNotes(cachedMats));
+  const [cbtCount, setCbtCount] = useState(0);
+  const [assignmentsCount, setAssignmentsCount] = useState(0);
   const [loading, setLoading] = useState(() => !cachedCourses && !cachedMats);
 
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
@@ -58,8 +66,9 @@ const LmsLearnIndex = () => {
     let isMounted = true;
     Promise.allSettled([
       lmsService.getCourses({ isPublished: true }),
-      studentsService.getMyMaterials()
-    ]).then(([coursesRes, matsRes]) => {
+      studentsService.getMyMaterials(),
+      studentsService.getMyAssignments(),
+    ]).then(([coursesRes, matsRes, assignRes]) => {
       if (!isMounted) return;
 
       // 1. Live LMS Masterclasses created in Content Creator Studio
@@ -67,8 +76,21 @@ const LmsLearnIndex = () => {
       setCourses(mapLearnCourses(rawCourses));
 
       // 2. Live Subject Study Notes uploaded in Academics / Faculty desk
-      const rawMats = matsRes.status === 'fulfilled' ? (matsRes.value?.data || matsRes.value || []) : [];
+      const rawMats = matsRes.status === 'fulfilled' ? (matsRes.value?.materials || matsRes.value?.data || matsRes.value || []) : [];
       setNotes(mapLearnNotes(rawMats));
+
+      // 3. Live CBT Tests & Assignments counts
+      const rawAssign = assignRes.status === 'fulfilled'
+        ? (Array.isArray(assignRes.value?.assignments)
+            ? assignRes.value.assignments
+            : Array.isArray(assignRes.value?.data)
+              ? assignRes.value.data
+              : Array.isArray(assignRes.value)
+                ? assignRes.value
+                : [])
+        : [];
+      setCbtCount(rawAssign.filter((a) => String(a.type || a.assessmentType || '').toUpperCase().includes('CBT') || String(a.type || '').toUpperCase().includes('QUIZ')).length);
+      setAssignmentsCount(rawAssign.length);
     }).catch((e) => {
       console.warn('Learn fetch note:', e.message);
     }).finally(() => {
@@ -585,11 +607,11 @@ const LmsLearnIndex = () => {
               <span className="hero-stat-lbl">Subject Notes</span>
             </div>
             <div className="hero-stat-item">
-              <span className="hero-stat-val val-tests">0</span>
+              <span className="hero-stat-val val-tests">{cbtCount}</span>
               <span className="hero-stat-lbl">CBT Tests</span>
             </div>
             <div className="hero-stat-item">
-              <span className="hero-stat-val val-assignments">0</span>
+              <span className="hero-stat-val val-assignments">{assignmentsCount}</span>
               <span className="hero-stat-lbl">Assignments</span>
             </div>
           </div>
@@ -737,7 +759,7 @@ const LmsLearnIndex = () => {
             <i className="fa-solid fa-rocket" style={{ color: "#f472b6" }}></i>
             <span>Career Suite & Professional Sandboxes</span>
           </h2>
-          <p className="section-heading-sub">Direct access to AI resumes, interview preparation, and placement drives</p>
+          <p className="section-heading-sub">Direct access to your resume builder, digital portfolio, and placement drives</p>
         </div>
       </div>
 
@@ -747,8 +769,8 @@ const LmsLearnIndex = () => {
             <i className="fa-solid fa-file-invoice"></i>
           </div>
           <div>
-            <div className="sqc-title">AI Resume Builder</div>
-            <div className="sqc-desc">ATS keyword scanner, instant scorecards, and PDF export.</div>
+            <div className="sqc-title">Resume Builder</div>
+            <div className="sqc-desc">Structured resume templates, project highlights, and PDF export.</div>
           </div>
         </Link>
 

@@ -213,11 +213,11 @@ const LmsAssessmentsFileSubmit = () => {
                   Select File Deliverable
                 </label>
                 <p style={{ "fontSize": "12.5px", "color": "var(--text-muted)", "margin": "0 0 10px" }}>
-                  Allowed formats: <strong>.pdf, .docx, .pptx, .xlsx, .jpg, .png, .zip</strong> &bull; Max size: <strong>20MB</strong>
+                  Allowed formats: <strong>.pdf, .docx, .pptx, .xlsx, .jpg, .png, .zip, .c, .cpp, .py, .java, .txt, .ipynb</strong> &bull; Max size: <strong>20MB</strong>
                 </p>
                 <input
                   type="file"
-                  accept=".pdf,.docx,.pptx,.xlsx,.jpg,.jpeg,.png,.zip"
+                  accept=".pdf,.docx,.pptx,.xlsx,.jpg,.jpeg,.png,.zip,.c,.cpp,.h,.py,.java,.txt,.md,.csv,.ipynb"
                   name="submitted_file"
                   onChange={(e) => setSelectedFile(e.target.files[0])}
                   style={{ "width": "100%", "padding": "12px", "border": "1.5px dashed var(--border)", "borderRadius": "12px", "background": "var(--bg-canvas)", "fontSize": "13px" }}

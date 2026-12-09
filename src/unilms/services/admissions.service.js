@@ -101,13 +101,9 @@ class AdmissionsService {
 
   // --- DOCUMENTS ---
   async getDocuments(query = {}) {
-    try {
-      const res = await apiClient.get('/admissions/documents', { params: query });
-      return res.data || res;
-    } catch (e) {
-      console.warn('Backend documents fetch failed:', e.message);
-      return [];
-    }
+    // Let errors reach the page so it can say what went wrong instead of showing an empty list.
+    const res = await apiClient.get('/admissions/documents', { params: query });
+    return res.data || res;
   }
 
   async uploadDocument(applicationId, data) {

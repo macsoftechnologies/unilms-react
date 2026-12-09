@@ -39,7 +39,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
   const applyPayload = (payload) => {
     const assess = payload.assessment || null;
     const sub = payload.submission || null;
-    setAssessment(assess);
+    if (assess) setAssessment(assess);
     setSubmission(sub);
     setResultsPublished(Boolean(payload.resultsPublished ?? assess?.resultsPublished));
 
@@ -108,7 +108,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
       if (data.expired) {
         setSubmitBanner('Quiz time expired on the server — your saved answers were submitted automatically.');
         const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
-        applyPayload(refreshed?.data?.data || refreshed?.data || {});
+        applyPayload(refreshed?.data?.data || refreshed?.data || refreshed || {});
       } else if (typeof data.remainingSeconds === 'number') {
         setRemainingSeconds(data.remainingSeconds);
       }
@@ -143,7 +143,11 @@ const LmsAssessmentsAssignmentQuiz = () => {
         answers: answersRef.current,
       });
       const data = res?.data?.data || res?.data || res || {};
-      if (data.resultsPublished && data.autoGraded) {
+      setRemainingSeconds(null);
+      if (data.submission) setSubmission(data.submission);
+      const isPublished = Boolean(data.resultsPublished || assessment?.resultsPublished);
+      if (isPublished) setResultsPublished(true);
+      if (isPublished && data.autoGraded) {
         setSubmitBanner(
           auto
             ? `Time elapsed — quiz auto-submitted! Score: ${data.autoGraded.score} / ${assessment?.maxMarks || 0}`
@@ -157,7 +161,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
         );
       }
       const refreshed = await apiClient.get(`/academics/assessments/${assessmentId}/my-submission`);
-      applyPayload(refreshed?.data?.data || refreshed?.data || {});
+      applyPayload(refreshed?.data?.data || refreshed?.data || refreshed || {});
     } catch (err) {
       setErrorMsg(err.response?.data?.message || 'Failed to submit quiz answers.');
     } finally {
@@ -356,6 +360,9 @@ const LmsAssessmentsAssignmentQuiz = () => {
                       </span>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>
                         {q.marks || 1} {Number(q.marks || 1) === 1 ? 'Mark' : 'Marks'}
+                        {assessment?.maxMarks && questions.reduce((s, item) => s + Number(item.marks || 1), 0) !== Number(assessment.maxMarks)
+                          ? ` (scaled to ${assessment.maxMarks} Pts total)`
+                          : ''}
                       </span>
                     </div>
 

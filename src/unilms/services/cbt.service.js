@@ -4,7 +4,7 @@ let _cachedQuizzes = null;
 try {
   const stored = sessionStorage.getItem('unilms_swr_cbt_quizzes');
   if (stored) _cachedQuizzes = JSON.parse(stored);
-} catch (e) {}
+} catch (e) { console.debug('cbt cache skipped:', e?.message); }
 
 export const cbtService = {
   // Synchronous cache getters
@@ -45,7 +45,7 @@ export const cbtService = {
       _cachedQuizzes = safeList;
       try {
         sessionStorage.setItem('unilms_swr_cbt_quizzes', JSON.stringify(safeList));
-      } catch (e) {}
+      } catch (e) { console.debug('cbt cache skipped:', e?.message); }
       return list;
     } catch (e) {
       console.warn('Backend quizzes fetch failed:', e.message);

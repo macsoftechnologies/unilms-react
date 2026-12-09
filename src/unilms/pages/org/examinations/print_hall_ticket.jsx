@@ -7,6 +7,7 @@ import examinationsService from '../../../services/examinations.service';
 const OrgExaminationsPrintHallTicket = () => {
   const [searchParams] = useSearchParams();
   const studentIdParam = searchParams.get('studentId');
+  const examIdParam = searchParams.get('examId');
   const [loading, setLoading] = useState(true);
   const [ticket, setTicket] = useState({
     orgName: localStorage.getItem('unilms_tenant_name') || localStorage.getItem('unilms_org_name') || 'University Examination Authority',
@@ -17,6 +18,9 @@ const OrgExaminationsPrintHallTicket = () => {
     programName: '',
     semesterName: 'Semester 1',
     issueDate: new Date().toLocaleDateString('en-GB'),
+    isEligible: true,
+    withholdingNotice: '',
+    attendance: null,
     schedule: []
   });
 
@@ -38,17 +42,23 @@ const OrgExaminationsPrintHallTicket = () => {
           ? students.find((s) => s.id === studentIdParam)
           : null;
 
-        const activeExam = exams[0];
+        const activeExam = examIdParam ? (exams.find((e) => e.id === examIdParam) || exams[0]) : exams[0];
         const orgName = localStorage.getItem('unilms_tenant_name') || localStorage.getItem('unilms_org_name') || 'University Examination Authority';
+
+        let ht = null;
+        if (student && activeExam?.id) {
+          ht = await examinationsService.getHallTicket(student.id, activeExam.id);
+        }
 
         if (student) {
           const studentName = `${student.firstName || ''} ${student.lastName || ''}`.trim() || 'Enrolled Student';
           const prog = student.program?.name || 'Academic Degree Program';
           const roll = student.rollNumber || 'STU-ONLINE';
+          const sourceSchedules = ht?.schedules?.length ? ht.schedules : schedules;
 
-          const mappedSchedule = schedules.length > 0
-            ? schedules.map((sch) => ({
-                date: sch.examDate ? new Date(sch.examDate).toLocaleDateString('en-GB') : 'TBD',
+          const mappedSchedule = sourceSchedules.length > 0
+            ? sourceSchedules.map((sch) => ({
+                date: (sch.date || sch.examDate) ? new Date(sch.date || sch.examDate).toLocaleDateString('en-GB') : 'TBD',
                 startTime: sch.startTime || '09:30 AM',
                 endTime: sch.endTime || '12:30 PM',
                 subjectCode: sch.subject?.code || 'SUB',
@@ -58,13 +68,16 @@ const OrgExaminationsPrintHallTicket = () => {
 
           setTicket({
             orgName,
-            examName: activeExam?.name || 'End-Semester University Examinations',
-            hallTicketNumber: `HT-${new Date().getFullYear()}-${roll.replace(/[^0-9]/g, '').slice(-4) || '0001'}`,
+            examName: ht?.exam?.title || ht?.exam?.name || activeExam?.title || activeExam?.name || 'End-Semester University Examinations',
+            hallTicketNumber: ht?.ticketNumber || `HT-${new Date().getFullYear()}-${roll.replace(/[^0-9]/g, '').slice(-4) || '0001'}`,
             studentName,
             rollNumber: roll,
             programName: prog,
             semesterName: 'Semester 1',
             issueDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+            isEligible: ht ? ht.isEligible !== false : true,
+            withholdingNotice: ht?.feeClearance?.withholdingNotice || '',
+            attendance: ht?.attendance || null,
             schedule: mappedSchedule
           });
         }
@@ -252,6 +265,15 @@ const OrgExaminationsPrintHallTicket = () => {
               <i className="fa-solid fa-user" style={{ fontSize: '28px', color: '#CBD5E1' }}></i>
             </div>
           </div>
+
+          {!ticket.isEligible && (
+            <div style={{ background: '#FEE2E2', border: '1.5px solid #DC2626', color: '#991B1B', padding: '10px 14px', borderRadius: '6px', marginBottom: '14px', fontSize: '12px', fontWeight: '700' }}>
+              HALL TICKET WITHHELD / DETAINED: {ticket.withholdingNotice || 'Eligibility requirements not met.'}
+              {ticket.attendance && !ticket.attendance.isEligible && (
+                <span> (Attendance: {ticket.attendance.percentage}% / Required: {ticket.attendance.requiredPct}%)</span>
+              )}
+            </div>
+          )}
 
           <h3 style={{ fontSize: '13px', fontWeight: '800', margin: '0 0 10px', textTransform: 'uppercase' }}>
             Confirmed Examination Schedule

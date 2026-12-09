@@ -120,7 +120,7 @@ const OrgQuizzesForm = () => {
                     </option>
                   ))}
                   {subjects.length === 0 && (
-                    <option value="cs-101">Computer Science Core (CS-101)</option>
+                    <option value="" disabled>No subjects allocated</option>
                   )}
                 </select>
               </div>
@@ -140,7 +140,7 @@ const OrgQuizzesForm = () => {
                     </option>
                   ))}
                   {cohorts.length === 0 && (
-                    <option value="btech-2026">B.Tech CSE - 2026 Cohort</option>
+                    <option value="" disabled>No cohorts found</option>
                   )}
                 </select>
               </div>

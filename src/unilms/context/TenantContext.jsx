@@ -103,6 +103,13 @@ export const TenantProvider = ({ children }) => {
     setCurrentTenant(newTenantData);
   };
 
+  const updateCurrentTenant = (patch) => {
+    setCurrentTenant((prev) => (prev ? { ...prev, ...patch } : prev));
+    setTenantList((prev) =>
+      prev.map((t) => (t.id === currentTenant?.id || t.code === currentTenant?.code ? { ...t, ...patch } : t)),
+    );
+  };
+
   return (
     <TenantContext.Provider
       value={{
@@ -111,6 +118,7 @@ export const TenantProvider = ({ children }) => {
         allTenants: tenantList,
         selectTenantByCode,
         registerNewTenant,
+        updateCurrentTenant,
       }}
     >
       {children}

@@ -43,22 +43,29 @@ const OrgAdmissionsPayments = () => {
           const fee = a.offerFee !== undefined && a.offerFee !== null
             ? Number(a.offerFee)
             : (a.feeAmount !== undefined && a.feeAmount !== null ? Number(a.feeAmount) : (a.programFeeStructureAmount != null ? Number(a.programFeeStructureAmount) : null));
-          const paymentMatch = payList.find(p => p.adm_number === (a.applicationNumber || a.adm_number));
+          const appNo = a.applicationNumber || a.adm_number;
+          const candidatePayments = payList.filter(p => p.adm_number === appNo);
+          const isPaid = Boolean(a.isPaid);
+          const paidAmount = Number(a.paidAmount ?? 0);
+          const balanceDue = fee != null ? Math.max(0, fee - paidAmount) : null;
           return {
             id: a.id,
-            adm_number: a.applicationNumber || a.adm_number,
+            adm_number: appNo,
             full_name: a.fullName || a.full_name,
             program: a.programName || a.program?.name || 'Degree Program',
             fee_due: fee,
-            paid_amount: a.paidAmount || paymentMatch?.amount || 0,
-            is_paid: Boolean(a.isPaid || paymentMatch),
+            paid_amount: paidAmount,
+            balance_due: balanceDue,
+            is_paid: isPaid,
+            fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : (paidAmount > 0 ? 'Partial Payment' : 'Payment Pending')),
             due_date: (() => {
               const d = a.offerDueDate || a.dueDate || '';
               return d ? (/^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10).split('-').reverse().join('/') : d) : '—';
             })(),
             offer_sent: a.offerLetterSent,
             status: a.status,
-            payment: paymentMatch || null,
+            payment: candidatePayments[0] || null,
+            all_payments: candidatePayments,
           };
         });
 
@@ -95,7 +102,8 @@ const OrgAdmissionsPayments = () => {
     const defaultCand = validPreselected || unpaid[0] || candidatesWithOffers[0];
     if (defaultCand) {
       setSelectedOfferId(defaultCand.id.toString());
-      setAmount(defaultCand.fee_due != null ? String(defaultCand.fee_due) : '');
+      const prefill = defaultCand.balance_due != null ? defaultCand.balance_due : defaultCand.fee_due;
+      setAmount(prefill != null ? String(prefill) : '');
     } else {
       setSelectedOfferId('');
       setAmount('');
@@ -111,7 +119,8 @@ const OrgAdmissionsPayments = () => {
     setSelectedOfferId(id);
     const found = candidatesWithOffers.find((c) => c.id.toString() === id);
     if (found) {
-      setAmount(found.fee_due != null ? String(found.fee_due) : '');
+      const prefill = found.balance_due != null ? found.balance_due : found.fee_due;
+      setAmount(prefill != null ? String(prefill) : '');
     }
   };
 
@@ -153,16 +162,22 @@ const OrgAdmissionsPayments = () => {
   const ledgerRows = candidatesWithOffers.map(c => ({
     id: c.id,
     candidate: c,
-    receipt_number: c.payment?.receipt_number || '—',
+    receipt_number: c.all_payments?.length > 1
+      ? `${c.all_payments.length} Receipts (${c.all_payments[0]?.receipt_number})`
+      : (c.payment?.receipt_number || '—'),
     adm_number: c.adm_number,
     full_name: c.full_name,
     program: c.program,
-    amount: c.is_paid ? Number(c.payment?.amount || c.paid_amount) : c.fee_due,
+    amount: c.is_paid ? Number(c.paid_amount || c.payment?.amount || 0) : (c.balance_due != null ? c.balance_due : c.fee_due),
+    fee_due: c.fee_due,
+    paid_amount: c.paid_amount,
+    balance_due: c.balance_due,
     payment_mode: c.payment?.payment_mode || '—',
-    payment_status: c.is_paid ? 'Paid' : 'Pending',
+    payment_status: c.fee_status || (c.is_paid ? 'Paid in Full' : (c.paid_amount > 0 ? 'Partial Payment' : 'Pending')),
     is_paid: c.is_paid,
     date_label: c.is_paid ? (c.payment?.created_at || 'Paid') : `Due: ${c.due_date || '—'}`,
     payment: c.payment,
+    all_payments: c.all_payments || [],
   }));
 
   const filteredPayments = ledgerRows.filter((row) => {
@@ -378,6 +393,10 @@ const OrgAdmissionsPayments = () => {
           </div>
         </div>
 
+        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+          <span><i className="fa-solid fa-circle-info me-2"></i>Admission (first) fee is collected here; later fees in <Link to="/unilms/org/fees/collections" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Fees &rarr; Collections</Link>.</span>
+        </div>
+
         {/* Quick Search & Status Filter */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div style={{ position: 'relative', maxWidth: '380px', width: '100%' }}>
@@ -454,6 +473,11 @@ const OrgAdmissionsPayments = () => {
                       {row.amount != null
                         ? `₹${Number(row.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
                         : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
+                      {!row.is_paid && row.paid_amount > 0 && (
+                        <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#B45309', marginTop: '2px' }}>
+                          Paid ₹{Number(row.paid_amount).toLocaleString('en-IN')} &middot; Balance ₹{Number(row.balance_due ?? 0).toLocaleString('en-IN')}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       <span style={{ background: '#F3F4F6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
@@ -463,7 +487,11 @@ const OrgAdmissionsPayments = () => {
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       {row.is_paid ? (
                         <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                          <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '10px' }}></i> Paid
+                          <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '10px' }}></i> Paid in Full
+                        </span>
+                      ) : row.paid_amount > 0 ? (
+                        <span style={{ background: 'rgba(245, 158, 11, 0.14)', color: '#B45309', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-circle-half-stroke me-1" style={{ fontSize: '10px' }}></i> Partial Payment
                         </span>
                       ) : (
                         <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
@@ -475,50 +503,53 @@ const OrgAdmissionsPayments = () => {
                       {row.date_label}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
-                      {row.is_paid && row.payment ? (
-                        <button
-                          type="button"
-                          onClick={() => setReceiptModalData(row.payment)}
-                          className="btn btn-sm btn-outline"
-                          style={{
-                            padding: '5px 12px',
-                            fontSize: '12.5px',
-                            borderRadius: '6px',
-                            border: '1px solid #E5E7EB',
-                            color: '#374151',
-                            background: '#FFFFFF',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px'
-                          }}
-                        >
-                          <i className="fa-solid fa-receipt text-primary" style={{ color: '#7C3AED' }}></i>
-                          <span>Receipt</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenModal(row.candidate)}
-                          className="btn btn-sm btn-primary"
-                          style={{
-                            padding: '6px 14px',
-                            fontSize: '12.5px',
-                            borderRadius: '6px',
-                            border: 'none',
-                            color: '#FFFFFF',
-                            background: '#059669',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontWeight: '600'
-                          }}
-                        >
-                          <i className="fa-solid fa-indian-rupee-sign"></i>
-                          <span>Collect Fee</span>
-                        </button>
-                      )}
+                      <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        {row.all_payments?.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setReceiptModalData({ ...row.payment, all_payments: row.all_payments })}
+                            className="btn btn-sm btn-outline"
+                            style={{
+                              padding: '5px 12px',
+                              fontSize: '12.5px',
+                              borderRadius: '6px',
+                              border: '1px solid #E5E7EB',
+                              color: '#374151',
+                              background: '#FFFFFF',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px'
+                            }}
+                          >
+                            <i className="fa-solid fa-receipt text-primary" style={{ color: '#7C3AED' }}></i>
+                            <span>{row.all_payments.length > 1 ? `Receipts (${row.all_payments.length})` : 'Receipt'}</span>
+                          </button>
+                        )}
+                        {!row.is_paid && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenModal(row.candidate)}
+                            className="btn btn-sm btn-primary"
+                            style={{
+                              padding: '6px 14px',
+                              fontSize: '12.5px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              color: '#FFFFFF',
+                              background: '#059669',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              fontWeight: '600'
+                            }}
+                          >
+                            <i className="fa-solid fa-indian-rupee-sign"></i>
+                            <span>{row.paid_amount > 0 ? 'Collect Balance' : 'Collect Fee'}</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -634,7 +665,7 @@ const OrgAdmissionsPayments = () => {
                   <option value="">-- Choose Candidate --</option>
                   {candidatesWithOffers.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.adm_number} — {c.full_name} ({c.is_paid ? 'Paid' : (c.fee_due != null ? `Due: ₹${Number(c.fee_due).toLocaleString('en-IN')}` : 'Fee Not Set')})
+                      {c.adm_number} — {c.full_name} ({c.is_paid ? 'Paid in Full' : (c.paid_amount > 0 ? `Paid ₹${Number(c.paid_amount).toLocaleString('en-IN')} · Balance ₹${Number(c.balance_due ?? 0).toLocaleString('en-IN')}` : (c.fee_due != null ? `Due: ₹${Number(c.fee_due).toLocaleString('en-IN')}` : 'Fee Not Set'))})
                     </option>
                   ))}
                 </select>
@@ -870,11 +901,27 @@ const OrgAdmissionsPayments = () => {
                 <strong style={{ color: '#1E293B' }}>{receiptModalData.created_at}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: '12px', marginTop: '6px' }}>
-                <span style={{ fontSize: '15px', fontWeight: '700', color: '#1E1B4B' }}>Total Amount Paid:</span>
+                <span style={{ fontSize: '15px', fontWeight: '700', color: '#1E1B4B' }}>
+                  {receiptModalData.all_payments?.length > 1 ? 'Total Amount Paid (All Receipts):' : 'Total Amount Paid:'}
+                </span>
                 <strong style={{ fontSize: '18px', fontWeight: '800', color: '#10B981' }}>
-                  ₹{receiptModalData.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  ₹{(receiptModalData.all_payments?.length > 1
+                    ? receiptModalData.all_payments.reduce((s, p) => s + Number(p.amount || 0), 0)
+                    : Number(receiptModalData.amount || 0)
+                  ).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </strong>
               </div>
+              {receiptModalData.all_payments?.length > 1 && (
+                <div style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>Installment Receipts ({receiptModalData.all_payments.length})</div>
+                  {receiptModalData.all_payments.map((p) => (
+                    <div key={p.id || p.receipt_number} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '4px 0', borderBottom: '1px dashed #E2E8F0' }}>
+                      <span><strong>{p.receipt_number}</strong> ({p.payment_mode}) &middot; {p.created_at}</span>
+                      <strong style={{ color: '#059669' }}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', gap: '12px', marginTop: '28px', flexWrap: 'wrap' }}>

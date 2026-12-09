@@ -55,7 +55,7 @@ const OrgAssessmentsSubmissions = () => {
       const res = await apiClient.get(`/academics/assessments/${assessmentId}/submissions`);
       const payload = res?.data || res;
       setSelectedAssessment(payload?.assessment || null);
-      setSubmissions(Array.isArray(payload?.rows) ? payload.rows : []);
+      setSubmissions(Array.isArray(payload?.submissions) ? payload.submissions : (Array.isArray(payload?.rows) ? payload.rows : []));
     } catch (err) {
       setErrorMsg(err?.response?.data?.message || 'Unable to load submissions for this assessment.');
       setSubmissions([]);
@@ -157,7 +157,7 @@ const OrgAssessmentsSubmissions = () => {
             ) : (
               assessments.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name} ({a.subject?.code || 'SUB'})
+                  {a.title || a.name || 'Untitled Assignment'} ({a.subject?.code || 'SUB'})
                 </option>
               ))
             )}

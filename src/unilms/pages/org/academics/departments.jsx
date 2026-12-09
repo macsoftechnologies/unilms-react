@@ -99,8 +99,9 @@ const OrgAcademicsDepartments = () => {
       } else {
         await academicsService.createDepartment(payload);
       }
-      await loadDepartments();
+      e.target?.reset?.();
       closeModal();
+      await loadDepartments();
     } catch (err) {
       alert('Operation failed: ' + (err.response?.data?.message || err.message));
     }

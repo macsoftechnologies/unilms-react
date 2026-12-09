@@ -29,6 +29,7 @@ const OrgFeesCollections = () => {
 
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
+  const urlInvoiceId = searchParams.get('invoiceId') || '';
 
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +56,16 @@ const OrgFeesCollections = () => {
       const res = await financeService.getInvoices();
       const list = Array.isArray(res) ? res : (res?.data || []);
       setInvoices(list);
+      if (urlInvoiceId) {
+        const targetInv = list.find((inv) => inv.id === urlInvoiceId);
+        if (targetInv && Number(targetInv.balanceAmount) > 0) {
+          setSelectedInvoice(targetInv);
+          setCollectAmount(String(targetInv.balanceAmount || targetInv.totalAmount));
+          setPaymentMode('UPI');
+          setTransactionRef('');
+          setIsCollectModalOpen(true);
+        }
+      }
     } catch (e) {
       console.error('Failed to load collections invoices:', e);
     } finally {
@@ -95,7 +106,7 @@ const OrgFeesCollections = () => {
     if (filterTab === 'PAID') return inv.status === 'PAID';
     if (filterTab === 'OVERDUE') return Number(inv.balanceAmount) > 0 && new Date(inv.dueDate) < now;
     return true;
-  });
+  }).sort((a, b) => Number(Number(b.balanceAmount || 0) > 0) - Number(Number(a.balanceAmount || 0) > 0));
 
   const {
     currentPage,
@@ -215,6 +226,12 @@ const OrgFeesCollections = () => {
             <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
           </div>
         )}
+
+        {/* Help Note linking Collections to Billing */}
+        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-circle-info me-2"></i>
+          Record payments against invoices created in <Link to="/unilms/org/fees/invoicing" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Billing &amp; Invoicing</Link>.
+        </div>
 
         {/* Top Header Card */}
         <div

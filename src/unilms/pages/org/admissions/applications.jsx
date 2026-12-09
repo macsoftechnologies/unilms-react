@@ -252,6 +252,8 @@ const OrgAdmissionsApplications = () => {
         programName: selectedProg.name,
         regulationId: formData.regulation_id || null,
         admissionCategory: formData.admission_category === 'General' ? 'General Merit' : formData.admission_category,
+        admissionType: formData.admission_type || 'REGULAR',
+        entrySemester: formData.admission_type === 'LATERAL_ENTRY' ? Number(formData.entry_semester || 3) : 1,
         qualification: formData.qualification || null,
         board: formData.board || null,
         passingYear: formData.passing_year ? parseInt(formData.passing_year, 10) : null,
@@ -799,6 +801,41 @@ const OrgAdmissionsApplications = () => {
                       style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
                     />
                   </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '12px' }}>
+                  <div>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Type</label>
+                    <select
+                      value={formData.admission_type || 'REGULAR'}
+                      onChange={(e) => {
+                        const t = e.target.value;
+                        setFormData({
+                          ...formData,
+                          admission_type: t,
+                          entry_semester: t === 'LATERAL_ENTRY' ? (formData.entry_semester && Number(formData.entry_semester) > 1 ? formData.entry_semester : 3) : 1,
+                        });
+                      }}
+                      className="form-control"
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    >
+                      <option value="REGULAR">Regular (Semester 1)</option>
+                      <option value="LATERAL_ENTRY">Lateral Entry</option>
+                    </select>
+                  </div>
+                  {formData.admission_type === 'LATERAL_ENTRY' && (
+                    <div>
+                      <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Entry Semester</label>
+                      <input
+                        type="number"
+                        min="2"
+                        max="8"
+                        value={formData.entry_semester || 3}
+                        onChange={(e) => setFormData({ ...formData, entry_semester: Number(e.target.value || 3) })}
+                        className="form-control"
+                        style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

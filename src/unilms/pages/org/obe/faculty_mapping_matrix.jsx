@@ -33,8 +33,20 @@ const OrgObeFacultyMappingMatrix = () => {
     if (!subId) return;
     setLoading(true);
     try {
-      const data = await obeService.getMatrix(subId);
-      setMatrixData(data || { subject: null, cos: [], pos: [], mappings: {} });
+      const curSub = subjects.find(s => s.id === subId);
+      const [data, posFallback] = await Promise.all([
+        obeService.getMatrix(subId),
+        obeService.getPos(curSub?.programId || ''),
+      ]);
+      const resolvedPos = Array.isArray(data?.pos) && data.pos.length > 0
+        ? data.pos
+        : Array.isArray(posFallback) ? posFallback : [];
+      setMatrixData({
+        subject: data?.subject || curSub || null,
+        cos: data?.cos || [],
+        pos: resolvedPos,
+        mappings: data?.mappings || {},
+      });
     } catch (e) {
       console.error('Failed to load matrix:', e);
     } finally {
@@ -53,14 +65,16 @@ const OrgObeFacultyMappingMatrix = () => {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleCellChange = (coId, poId, val) => {
-    const key = `${coId}_${poId}`;
+  const handleCellChange = (coCode, poCode, val) => {
     setMatrixData(prev => ({
       ...prev,
       mappings: {
         ...prev.mappings,
-        [key]: val === '' ? 0 : Number(val)
-      }
+        [coCode]: {
+          ...(prev.mappings?.[coCode] || {}),
+          [poCode]: val === '' ? '' : String(val),
+        },
+      },
     }));
   };
 
@@ -69,24 +83,9 @@ const OrgObeFacultyMappingMatrix = () => {
     if (!selectedSubjectId) return;
     setSaving(true);
     try {
-      const mappingsArray = [];
-      const { cos, pos, mappings } = matrixData;
-      (cos || []).forEach(co => {
-        (pos || []).forEach(po => {
-          const val = mappings[`${co.id}_${po.id}`];
-          if (val && val > 0) {
-            mappingsArray.push({
-              coId: co.id,
-              poId: po.id,
-              correlation: Number(val),
-            });
-          }
-        });
-      });
-
       await obeService.saveMapping({
         subjectId: selectedSubjectId,
-        mappings: mappingsArray,
+        matrix: matrixData.mappings || {},
       });
 
       showToast('NBA CO-PO Articulation Matrix saved successfully!');
@@ -208,9 +207,9 @@ const OrgObeFacultyMappingMatrix = () => {
                     let sum = 0;
                     let count = 0;
                     pos.forEach(po => {
-                      const val = mappings[`${co.id}_${po.id}`] || 0;
+                      const val = Number(mappings?.[co.code]?.[po.code] || 0);
                       if (val > 0) {
-                        sum += Number(val);
+                        sum += val;
                         count++;
                       }
                     });
@@ -223,12 +222,12 @@ const OrgObeFacultyMappingMatrix = () => {
                           <small style={{ color: '#64748B' }}>{co.description}</small>
                         </td>
                         {pos.map(po => {
-                          const cellVal = mappings[`${co.id}_${po.id}`] || '';
+                          const cellVal = mappings?.[co.code]?.[po.code] || '';
                           return (
                             <td key={po.id} style={{ padding: '8px' }}>
                               <select
                                 value={cellVal}
-                                onChange={(e) => handleCellChange(co.id, po.id, e.target.value)}
+                                onChange={(e) => handleCellChange(co.code, po.code, e.target.value)}
                                 className="form-control"
                                 style={{ width: '56px', height: '34px', padding: '2px', textAlign: 'center', fontWeight: '700' }}
                               >

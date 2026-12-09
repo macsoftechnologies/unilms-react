@@ -10,14 +10,18 @@ const OrgStudentsCreateEdit = () => {
 
   const [programsList, setProgramsList] = useState([]);
   const [cohortsList, setCohortsList] = useState([]);
+  const [sectionsList, setSectionsList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [formData, setFormData] = useState({
     roll_number: '',
     first_name: '',
     last_name: '',
+    gender: '',
+    dob: '',
     program_id: '',
     cohort_id: '',
+    section_id: '',
     cohort_name: '',
     status: 'Active',
     email: '',
@@ -41,12 +45,14 @@ const OrgStudentsCreateEdit = () => {
     const init = async () => {
       try {
         setLoading(true);
-        const [progs, chs] = await Promise.all([
+        const [progs, chs, secs] = await Promise.all([
           academicsService.getPrograms(),
-          academicsService.getCohorts()
+          academicsService.getCohorts(),
+          academicsService.getSections().catch(() => [])
         ]);
         setProgramsList(Array.isArray(progs) ? progs : []);
         setCohortsList(Array.isArray(chs) ? chs : []);
+        setSectionsList(Array.isArray(secs) ? secs : []);
 
         if (editId) {
           const st = await studentsService.getStudentById(editId);
@@ -55,8 +61,11 @@ const OrgStudentsCreateEdit = () => {
               roll_number: st.rollNumber || st.roll_number || '',
               first_name: st.firstName || st.first_name || '',
               last_name: st.lastName || st.last_name || '',
+              gender: st.gender || '',
+              dob: st.dob ? String(st.dob).split('T')[0] : '',
               program_id: st.programId || st.program_id || '',
               cohort_id: st.cohortId || st.cohort_id || '',
+              section_id: st.sectionId || st.section_id || '',
               cohort_name: st.cohort?.name || st.cohort_name || '',
               status: st.status || 'Active',
               email: st.email || '',
@@ -133,8 +142,11 @@ const OrgStudentsCreateEdit = () => {
         rollNumber: formData.roll_number,
         firstName: formData.first_name,
         lastName: formData.last_name,
+        gender: formData.gender || undefined,
+        dob: formData.dob || undefined,
         programId: formData.program_id || null,
         cohortId: formData.cohort_id || null,
+        sectionId: formData.section_id || null,
         status: formData.status,
         email: formData.email,
         phone: formData.phone,
@@ -294,16 +306,72 @@ const OrgStudentsCreateEdit = () => {
               value={formData.cohort_id}
               onChange={(e) => {
                 const ch = cohortsList.find(c => c.id === e.target.value);
-                setFormData({ ...formData, cohort_id: e.target.value, cohort_name: ch?.name || '' });
+                setFormData({
+                  ...formData,
+                  cohort_id: e.target.value,
+                  cohort_name: ch?.name || '',
+                  program_id: formData.program_id || ch?.programId || ch?.program_id || '',
+                });
               }}
               className="form-control" 
               style={{ borderRadius: '8px' }}
             >
               <option value="">-- Select Cohort --</option>
               {cohortsList.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>{c.name} ({c.semesterName || 'Semester 1'})</option>
               ))}
             </select>
+            {!isEditMode && formData.cohort_id && (() => {
+              const ch = cohortsList.find(c => c.id === formData.cohort_id);
+              return ch ? (
+                <small style={{ color: '#475569', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  Student will start in <strong>{ch.semesterName || 'Semester 1'}</strong> (matching this batch).
+                </small>
+              ) : null;
+            })()}
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Section Assignment</label>
+            <select
+              value={formData.section_id}
+              onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
+              className="form-control"
+              style={{ borderRadius: '8px' }}
+            >
+              <option value="">-- Select Section --</option>
+              {sectionsList
+                .filter((s) => !formData.cohort_id || s.cohortId === formData.cohort_id)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Gender</label>
+            <select
+              value={formData.gender}
+              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+              className="form-control"
+              style={{ borderRadius: '8px' }}
+            >
+              <option value="">-- Select Gender --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Date of Birth</label>
+            <input
+              type="date"
+              value={formData.dob}
+              onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+              className="form-control"
+              style={{ borderRadius: '8px' }}
+            />
           </div>
 
           <div className="form-group">

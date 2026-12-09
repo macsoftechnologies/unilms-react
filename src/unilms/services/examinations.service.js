@@ -26,6 +26,14 @@ class ExaminationsService {
     return res.data || res;
   }
 
+  async publishResults(examId, published = true, publishDate) {
+    const res = await apiClient.post(`/examinations/${examId}/publish-results`, {
+      published,
+      ...(publishDate ? { publishDate } : {}),
+    });
+    return res.data || res;
+  }
+
   async getSchedules(examId) {
     try {
       const res = await apiClient.get('/examinations/schedules', { params: examId ? { examId } : {} });
@@ -73,6 +81,16 @@ class ExaminationsService {
     } catch (e) {
       console.warn('Backend hall ticket fetch failed:', e.message);
       return null;
+    }
+  }
+
+  async getHallTicketAttendanceSummary() {
+    try {
+      const res = await apiClient.get('/examinations/hall-tickets/attendance-summary');
+      return res.data || res || {};
+    } catch (e) {
+      console.warn('Backend hall ticket attendance summary failed:', e.message);
+      return {};
     }
   }
 

@@ -11,7 +11,7 @@ function getActiveStudentScopeKey(studentId) {
       if (u?.studentId) return String(u.studentId);
       if (u?.id) return String(u.id);
     }
-  } catch (e) {}
+  } catch (e) { console.debug('students cache skipped:', e?.message); }
   return 'anon';
 }
 
@@ -22,7 +22,7 @@ class StudentsService {
       Object.keys(sessionStorage)
         .filter((k) => k.startsWith('unilms_swr_self_service'))
         .forEach((k) => sessionStorage.removeItem(k));
-    } catch (e) {}
+    } catch (e) { console.debug('students cache skipped:', e?.message); }
   }
 
   getCachedSelfServiceSummary(studentId) {
@@ -35,7 +35,7 @@ class StudentsService {
         _cachedSelfService.set(scopeKey, parsed);
         return parsed;
       }
-    } catch (e) {}
+    } catch (e) { console.debug('students cache skipped:', e?.message); }
     return null;
   }
   async getStudents(query = {}) {
@@ -73,8 +73,26 @@ class StudentsService {
     return res.data || res;
   }
 
+  async getPromotionPreview(cohortIds = []) {
+    const ids = Array.isArray(cohortIds) ? cohortIds.join(',') : String(cohortIds || '');
+    const res = await apiClient.get('/students/promotion-preview', { params: { cohortIds: ids } });
+    return res.data || res;
+  }
+
   async bulkPromote(data) {
     const res = await apiClient.post('/students/bulk-promote', data);
+    return res.data || res;
+  }
+
+  async getReadmitPreview(studentId, targetCohortId) {
+    const res = await apiClient.get(`/students/${studentId}/readmit-preview`, {
+      params: targetCohortId ? { targetCohortId } : undefined,
+    });
+    return res.data || res;
+  }
+
+  async readmitStudent(studentId, data) {
+    const res = await apiClient.post(`/students/${studentId}/readmit`, data);
     return res.data || res;
   }
 
@@ -88,10 +106,11 @@ class StudentsService {
         _cachedSelfService.set(scopeKey, data);
         try {
           sessionStorage.setItem(`unilms_swr_self_service_${scopeKey}`, JSON.stringify(data));
-        } catch (e) {}
+        } catch (e) { console.debug('students cache skipped:', e?.message); }
       }
       return data;
     } catch (e) {
+      console.warn('Self-service summary fetch failed, using cache:', e?.message);
       return this.getCachedSelfServiceSummary(studentId);
     }
   }
@@ -206,6 +225,11 @@ class StudentsService {
   async getMyMaterials() {
     const res = await apiClient.get('/students/me/materials');
     return res?.data !== undefined && !Array.isArray(res) ? res.data : res;
+  }
+
+  async getMyAssignments() {
+    const { default: lmsStudentService } = await import('./lmsStudent.service');
+    return lmsStudentService.getAssignments();
   }
 
   async getParents(studentId) {

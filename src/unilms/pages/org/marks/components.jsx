@@ -65,7 +65,7 @@ const OrgMarksComponents = () => {
               name: a.name,
               max_marks: Number(a.maxMarks || 25),
               weightage: Number(a.weightage || 20),
-              co_ids: ['CO1', 'CO2'],
+              co_ids: Array.isArray(a.coCodesJson) ? a.coCodesJson : [],
             }))
         );
       } else {
@@ -157,6 +157,7 @@ const OrgMarksComponents = () => {
         name: newComponentName.trim(),
         maxMarks: parseFloat(newMaxMarks),
         weightage: 20,
+        coCodes: selectedCoIds,
         cohortName: programs.find(p => p.id === selectedProgram)?.name || 'Degree Cohort',
       });
 

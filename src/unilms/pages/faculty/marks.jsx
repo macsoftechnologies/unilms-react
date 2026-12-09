@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { studentsService } from '../../services/students.service';
+import obeService from '../../services/obe.service';
 
 const FacultyMarks = () => {
   const [searchParams] = useSearchParams();
@@ -13,9 +14,11 @@ const FacultyMarks = () => {
   const [selectedAssessmentId, setSelectedAssessmentId] = useState(searchParams.get('assessment_id') || '');
   const [students, setStudents] = useState([]);
   const [studentScores, setStudentScores] = useState({});
+  const [studentQuestionScores, setStudentQuestionScores] = useState({});
   const [savedScoresSnapshot, setSavedScoresSnapshot] = useState({});
   const [isEditing, setIsEditing] = useState(true);
   const [rules, setRules] = useState(null);
+  const [subjectCos, setSubjectCos] = useState([]);
 
   const [isLocked, setIsLocked] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
@@ -26,6 +29,8 @@ const FacultyMarks = () => {
     examType: 'Internal Assessment',
     maxMarks: '',
     weightage: '',
+    coCodes: [],
+    questionParts: [],
   });
 
   const selectedAlloc = allocations.find((a) => a.id === selectedAllocId) || null;
@@ -37,13 +42,12 @@ const FacultyMarks = () => {
   const loadInitialData = async () => {
     setLoading(true);
     try {
-      const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
-      const scope = activePersona === 'hod' ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty';
+      const scope = 'faculty';
       const wantedStudentId = searchParams.get('student_id');
       const [allocRes, rulesRes, stuRes] = await Promise.allSettled([
         facultyService.getAllocations({ scope }),
         facultyService.getAcademicRules(),
-        wantedStudentId ? studentsService.getStudentById(wantedStudentId) : Promise.resolve(null),
+        wantedStudentId && !searchParams.get('section_id') ? studentsService.getStudentById(wantedStudentId) : Promise.resolve(null),
       ]);
       const allocList = (allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [])
         .filter((a) => a.sectionId);
@@ -52,8 +56,10 @@ const FacultyMarks = () => {
 
       const targetStu = stuRes.status === 'fulfilled' ? (stuRes.value?.data || stuRes.value) : null;
       const wantedSubject = searchParams.get('subject_id');
+      const wantedSection = searchParams.get('section_id');
       const initial =
         (wantedSubject && allocList.find((a) => a.subjectId === wantedSubject)) ||
+        (wantedSection && allocList.find((a) => a.sectionId === wantedSection)) ||
         (targetStu?.sectionId && allocList.find((a) => a.sectionId === targetStu.sectionId)) ||
         allocList[0];
       if (initial && !selectedAllocId) setSelectedAllocId(initial.id);
@@ -72,12 +78,14 @@ const FacultyMarks = () => {
   const loadAssessments = async (alloc) => {
     if (!alloc) return;
     try {
-      const [data, roster] = await Promise.all([
+      const [data, roster, cosRes] = await Promise.all([
         facultyService.getAssessments({ subjectId: alloc.subjectId, sectionId: alloc.sectionId }),
         studentsService.getStudents({ sectionId: alloc.sectionId }),
+        obeService.getCos(alloc.subjectId).catch(() => []),
       ]);
       const list = Array.isArray(data) ? data : data?.data || [];
       const rosterList = Array.isArray(roster) ? roster : roster?.data || [];
+      setSubjectCos(Array.isArray(cosRes) ? cosRes : []);
       setStudents(
         rosterList.map((st) => ({
           id: st.id,
@@ -85,12 +93,12 @@ const FacultyMarks = () => {
           name: `${st.firstName} ${st.lastName || ''}`.trim(),
         }))
       );
-      const internals = list.filter((a) => a.kind !== 'ASSIGNMENT');
-      setAssessments(internals);
+      setAssessments(list);
       setStudentScores({});
+      setStudentQuestionScores({});
       const wanted = searchParams.get('assessment_id');
-      if (internals.length > 0) {
-        setSelectedAssessmentId(internals.some((a) => a.id === wanted) ? wanted : internals[0].id);
+      if (list.length > 0) {
+        setSelectedAssessmentId(list.some((a) => a.id === wanted) ? wanted : list[0].id);
       } else {
         setSelectedAssessmentId('');
       }
@@ -112,13 +120,19 @@ const FacultyMarks = () => {
       const details = await facultyService.getAssessmentMarks(assessId);
       if (details && details.marks) {
         const scoresMap = {};
+        const qScoresMap = {};
         details.marks.forEach((m) => {
           scoresMap[m.studentId] = Number(m.score);
+          if (m.questionScoresJson && typeof m.questionScoresJson === 'object') {
+            qScoresMap[m.studentId] = m.questionScoresJson;
+          }
         });
         setStudentScores(scoresMap);
+        setStudentQuestionScores(qScoresMap);
         setSavedScoresSnapshot(scoresMap);
         setIsEditing(details.marks.length === 0);
       } else {
+        setStudentQuestionScores({});
         setSavedScoresSnapshot({});
         setIsEditing(true);
       }
@@ -137,6 +151,9 @@ const FacultyMarks = () => {
 
   const activeAssessment = assessments.find((a) => a.id === selectedAssessmentId);
   const maxMarks = activeAssessment ? Number(activeAssessment.maxMarks) : 0;
+  const activeQuestionParts = Array.isArray(activeAssessment?.questionCoMapJson)
+    ? activeAssessment.questionCoMapJson
+    : [];
 
   const {
     currentPage,
@@ -165,6 +182,27 @@ const FacultyMarks = () => {
     }));
   };
 
+  const handleQuestionScoreChange = (studentId, partLabel, partMax, val) => {
+    if (isLocked) return;
+    const num = parseFloat(val);
+    if (val !== '' && Number(partMax) > 0 && num > Number(partMax)) {
+      alert(`${partLabel} score cannot exceed ${partMax}.`);
+      return;
+    }
+    setStudentQuestionScores((prev) => {
+      const nextStudentParts = {
+        ...(prev[studentId] || {}),
+        [partLabel]: val === '' ? '' : num,
+      };
+      const summed = activeQuestionParts.reduce((acc, p) => {
+        const v = nextStudentParts[p.label];
+        return acc + (v !== '' && v !== undefined && !Number.isNaN(Number(v)) ? Number(v) : 0);
+      }, 0);
+      setStudentScores((sPrev) => ({ ...sPrev, [studentId]: summed }));
+      return { ...prev, [studentId]: nextStudentParts };
+    });
+  };
+
   const handleSaveDraft = async (e) => {
     e.preventDefault();
     if (!selectedAssessmentId) {
@@ -175,7 +213,11 @@ const FacultyMarks = () => {
     try {
       const marksPayload = Object.entries(studentScores)
         .filter(([, score]) => score !== '' && score !== null && score !== undefined && !Number.isNaN(Number(score)))
-        .map(([stId, score]) => ({ studentId: stId, score: Number(score) }));
+        .map(([stId, score]) => ({
+          studentId: stId,
+          score: Number(score),
+          ...(studentQuestionScores[stId] ? { questionScores: studentQuestionScores[stId] } : {}),
+        }));
       if (marksPayload.length === 0) {
         alert('Enter at least one score before saving.');
         return;
@@ -202,6 +244,13 @@ const FacultyMarks = () => {
     }
 
     try {
+      const cleanedParts = (newAssessForm.questionParts || [])
+        .filter((p) => p.label?.trim() && p.coCode)
+        .map((p) => ({
+          label: p.label.trim(),
+          coCode: String(p.coCode).toUpperCase(),
+          maxMarks: Number(p.maxMarks || 0) || 10,
+        }));
       const created = await facultyService.createAssessment({
         allocationId: selectedAlloc.id,
         kind: 'INTERNAL',
@@ -210,10 +259,12 @@ const FacultyMarks = () => {
         // Blank → the college's academic rule defaults are applied by the server.
         maxMarks: newAssessForm.maxMarks === '' ? undefined : Number(newAssessForm.maxMarks),
         weightage: newAssessForm.weightage === '' ? undefined : Number(newAssessForm.weightage),
+        coCodes: newAssessForm.coCodes || [],
+        questionCoMap: cleanedParts,
       });
 
       setIsCreateModalOpen(false);
-      setNewAssessForm({ name: '', examType: 'Internal Assessment', maxMarks: '', weightage: '' });
+      setNewAssessForm({ name: '', examType: 'Internal Assessment', maxMarks: '', weightage: '', coCodes: [], questionParts: [] });
       showToast(`Created assessment "${(created?.data || created)?.name || ''}".`);
       loadAssessments(selectedAlloc);
     } catch (err) {
@@ -481,23 +532,45 @@ const FacultyMarks = () => {
                       <td style={{ padding: '12px 16px', fontWeight: '600' }}>{st.name}</td>
                       <td style={{ padding: '12px 16px' }}>
                         {isEditing ? (
-                          <input
-                            type="number"
-                            step="0.5"
-                            min="0"
-                            max={maxMarks}
-                            value={score}
-                            onChange={(e) => handleScoreChange(st.id, e.target.value)}
-                            placeholder="0.0"
-                            style={{
-                              width: '100px',
-                              padding: '6px 10px',
-                              borderRadius: '6px',
-                              border: '1px solid #cbd5e1',
-                              fontSize: '13px',
-                              fontWeight: '700',
-                            }}
-                          />
+                          activeQuestionParts.length > 0 ? (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                              {activeQuestionParts.map((part) => (
+                                <label key={part.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                  <span>{part.label} ({part.coCode}, /{part.maxMarks}):</span>
+                                  <input
+                                    type="number"
+                                    step="0.5"
+                                    min="0"
+                                    max={part.maxMarks || maxMarks}
+                                    value={studentQuestionScores[st.id]?.[part.label] ?? ''}
+                                    onChange={(e) => handleQuestionScoreChange(st.id, part.label, part.maxMarks, e.target.value)}
+                                    style={{ width: '64px', padding: '4px 6px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: '700' }}
+                                  />
+                                </label>
+                              ))}
+                              <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED' }}>
+                                = {score !== '' ? score : 0} / {maxMarks}
+                              </span>
+                            </div>
+                          ) : (
+                            <input
+                              type="number"
+                              step="0.5"
+                              min="0"
+                              max={maxMarks}
+                              value={score}
+                              onChange={(e) => handleScoreChange(st.id, e.target.value)}
+                              placeholder="0.0"
+                              style={{
+                                width: '100px',
+                                padding: '6px 10px',
+                                borderRadius: '6px',
+                                border: '1px solid #cbd5e1',
+                                fontSize: '13px',
+                                fontWeight: '700',
+                              }}
+                            />
+                          )
                         ) : (
                           <span style={{ fontWeight: '800', fontSize: '13.5px', color: '#1e293b' }}>
                             {score !== '' ? `${score} / ${maxMarks}` : '—'}
@@ -600,6 +673,119 @@ const FacultyMarks = () => {
                   />
                 </div>
               </div>
+
+              {subjectCos.length > 0 && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
+                    Map to Course Outcomes (COs)
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {subjectCos.map((co) => {
+                      const code = String(co.code || '').toUpperCase();
+                      const selected = (newAssessForm.coCodes || []).includes(code);
+                      return (
+                        <button
+                          key={co.id || code}
+                          type="button"
+                          onClick={() => {
+                            const next = selected
+                              ? newAssessForm.coCodes.filter((c) => c !== code)
+                              : [...(newAssessForm.coCodes || []), code];
+                            setNewAssessForm({ ...newAssessForm, coCodes: next });
+                          }}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            border: `1px solid ${selected ? '#7C3AED' : '#CBD5E1'}`,
+                            background: selected ? '#7C3AED' : '#F8FAFC',
+                            color: selected ? '#fff' : '#475569',
+                          }}
+                        >
+                          {selected ? '✓ ' : ''}{code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {subjectCos.length > 0 && (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <label style={{ fontSize: '12.5px', fontWeight: '700', margin: 0 }}>
+                      Per-Question CO Split (Optional, e.g. Q1→CO2, Q2→CO3)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = (newAssessForm.questionParts || []).length + 1;
+                        setNewAssessForm({
+                          ...newAssessForm,
+                          questionParts: [
+                            ...(newAssessForm.questionParts || []),
+                            { label: `Q${idx}`, coCode: subjectCos[0]?.code || 'CO1', maxMarks: 10 },
+                          ],
+                        });
+                      }}
+                      style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#F8FAFC', cursor: 'pointer' }}
+                    >
+                      + Add Question Part
+                    </button>
+                  </div>
+                  {(newAssessForm.questionParts || []).map((part, pIdx) => (
+                    <div key={pIdx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 80px 30px', gap: '6px', marginBottom: '6px', alignItems: 'center' }}>
+                      <input
+                        type="text"
+                        value={part.label}
+                        placeholder="Q1"
+                        onChange={(e) => {
+                          const next = [...newAssessForm.questionParts];
+                          next[pIdx] = { ...next[pIdx], label: e.target.value };
+                          setNewAssessForm({ ...newAssessForm, questionParts: next });
+                        }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                      />
+                      <select
+                        value={part.coCode}
+                        onChange={(e) => {
+                          const next = [...newAssessForm.questionParts];
+                          next[pIdx] = { ...next[pIdx], coCode: e.target.value };
+                          setNewAssessForm({ ...newAssessForm, questionParts: next });
+                        }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                      >
+                        {subjectCos.map((co) => (
+                          <option key={co.id || co.code} value={co.code}>{co.code}</option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        min="1"
+                        value={part.maxMarks}
+                        onChange={(e) => {
+                          const next = [...newAssessForm.questionParts];
+                          next[pIdx] = { ...next[pIdx], maxMarks: e.target.value };
+                          setNewAssessForm({ ...newAssessForm, questionParts: next });
+                        }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = newAssessForm.questionParts.filter((_, idx) => idx !== pIdx);
+                          setNewAssessForm({ ...newAssessForm, questionParts: next });
+                        }}
+                        style={{ background: 'none', border: 'none', color: '#DC2626', fontWeight: '800', cursor: 'pointer' }}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
                 <button type="button" onClick={() => setIsCreateModalOpen(false)} className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: '8px' }}>

@@ -379,10 +379,19 @@ const FacultyAttendance = () => {
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Enrolled Roster</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>{allocations.reduce((acc, a) => acc + (Number(a.section?.currentEnrolled) || 0), 0)} Students</div>
+              <div className="faculty-metric-value" style={{ color: '#D97706' }}>
+                {(() => {
+                  const selected = allocations.find((a) => a.id === allocationId);
+                  if (selected) {
+                    return `${Number(selected.section?._count?.students ?? selected.section?.currentEnrolled) || 0} Students`;
+                  }
+                  const total = Array.from(new Map(allocations.map((a) => [a.sectionId, Number(a.section?._count?.students ?? a.section?.currentEnrolled) || 0])).values()).reduce((sum, n) => sum + n, 0);
+                  return `${total} Students`;
+                })()}
+              </div>
               <div className="faculty-metric-sub" style={{ color: '#D97706' }}>
                 <i className="fa-solid fa-id-card"></i>
-                <span>In your allocated sections</span>
+                <span>{allocations.find((a) => a.id === allocationId)?.section?.name || 'In your allocated sections'}</span>
               </div>
             </div>
           </div>
@@ -419,7 +428,7 @@ const FacultyAttendance = () => {
                 <div className="form-group" style={{ marginBottom: '16px' }}>
                   <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Period *</label>
                   <select className="form-control" required value={periodNumber} onChange={(e) => setPeriodNumber(e.target.value)}>
-                    {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((p) => (
+                    {Array.from({ length: 7 }, (_, i) => String(i + 1)).map((p) => (
                       <option key={p} value={p}>
                         Period {p}
                       </option>

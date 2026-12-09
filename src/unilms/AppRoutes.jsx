@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Gateway from './pages/Gateway.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -136,9 +136,6 @@ const OrgExaminationsReports = lazy(() => import('./pages/org/examinations/repor
 const OrgExaminationsSchedules = lazy(() => import('./pages/org/examinations/schedules.jsx'));
 const OrgExaminationsSetPapers = lazy(() => import('./pages/org/examinations/set_papers.jsx'));
 const OrgFacultyAllocations = lazy(() => import('./pages/org/academics/allocations.jsx'));
-const OrgFacultyClassTeacherMonitor = lazy(() => import('./pages/faculty/class_teacher_monitor.jsx'));
-const OrgFacultyProfiles = lazy(() => import('./pages/faculty/profiles.jsx'));
-const OrgFacultyDashboard = lazy(() => import('./pages/faculty/dashboard.jsx'));
 const OrgFacultyLogin = lazy(() => import('./pages/org/faculty_login.jsx'));
 const FacultyAllocations = lazy(() => import('./pages/faculty/allocations.jsx'));
 const FacultyAssignments = lazy(() => import('./pages/faculty/assignments.jsx'));
@@ -301,6 +298,7 @@ const AppRoutes = () => {
       <Suspense fallback={<PageLoader />}>
         <Routes>
         <Route path="/" element={<Gateway />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/unilms" element={<Navigate to="/" replace />} />
         <Route path="/unilms/" element={<Navigate to="/" replace />} />
 
@@ -736,6 +734,26 @@ const AppRoutes = () => {
         <Route path="/unilms/creator/login" element={<CreatorLogin />} />
         <Route path="/unilms/faculty/invalid_token" element={<SupervisorInvalidToken />} />
         <Route path="/unilms/faculty/portal" element={<SupervisorPortal />} />
+        {/* Company supervisor links are issued as /unilms/supervisor/portal?token=... */}
+        <Route path="/unilms/supervisor/portal" element={<SupervisorPortal />} />
+        <Route path="/unilms/supervisor/invalid_token" element={<SupervisorInvalidToken />} />
+        <Route
+          path="*"
+          element={
+            <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+              <div style={{ maxWidth: '460px', width: '100%', background: '#fff', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '32px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.06)' }}>
+                <div style={{ fontSize: '42px', fontWeight: 900, color: '#4F46E5', marginBottom: '8px' }}>404</div>
+                <h2 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 8px', color: '#0F172A' }}>Page Not Found</h2>
+                <p style={{ fontSize: '14px', color: '#64748B', marginBottom: '20px' }}>
+                  The address you entered does not exist or has moved.
+                </p>
+                <a href="/unilms" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: '10px', fontWeight: 700, textDecoration: 'none', background: '#4F46E5', color: '#fff' }}>
+                  Back to Portal Home
+                </a>
+              </div>
+            </div>
+          }
+        />
         </Routes>
       </Suspense>
     </Router>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import cbtService from '../../../services/cbt.service';
+import studentsService from '../../../services/students.service';
 
 const mapQuizList = (list) => {
   if (!Array.isArray(list) || list.length === 0) return [];
@@ -45,13 +46,51 @@ const LmsQuizzesIndex = () => {
 
   useEffect(() => {
     let isMounted = true;
-    cbtService.getQuizzes()
-      .then((data) => {
+    Promise.allSettled([
+      cbtService.getQuizzes(),
+      studentsService.getMyAssignments(),
+    ])
+      .then(([cbtRes, assignRes]) => {
         if (!isMounted) return;
-        const list = Array.isArray(data) ? data : [];
-        if (list.length > 0) {
-          setQuizzes(mapQuizList(list));
-        }
+        const cbtList = cbtRes.status === 'fulfilled' && Array.isArray(cbtRes.value) ? mapQuizList(cbtRes.value) : [];
+        const rawAssign = assignRes.status === 'fulfilled'
+          ? (Array.isArray(assignRes.value?.assignments)
+              ? assignRes.value.assignments
+              : Array.isArray(assignRes.value?.data)
+                ? assignRes.value.data
+                : Array.isArray(assignRes.value)
+                  ? assignRes.value
+                  : [])
+          : [];
+        const quizAssigns = rawAssign
+          .filter((a) => String(a.submissionType || a.type || a.assessmentType || a.modality || '').toUpperCase().includes('QUIZ'))
+          .map((a, idx) => {
+            const subStatus = String(a.submissionStatus || a.mySubmission?.status || a.submission?.status || '').toUpperCase();
+            const finished = Boolean(subStatus && subStatus !== 'PENDING' && subStatus !== 'IN_PROGRESS');
+            const rawScore = a.score ?? a.mySubmission?.score ?? a.submission?.score ?? null;
+            const maxMarks = a.maxScore ?? a.maxMarks ?? 0;
+            return {
+              id: a.id,
+              code: a.courseCode || a.subject?.code || 'QUIZ',
+              courseName: a.courseName || a.subject?.name || 'Course Quiz',
+              title: a.name || a.title || 'Online Quiz',
+              description: a.description || 'Timed online MCQ assessment.',
+              timeLimit: a.durationMinutes ? `${a.durationMinutes} mins` : 'Untimed',
+              attempts: finished ? '1 / 1' : '0 / 1',
+              status: finished ? 'completed' : 'pending',
+              score: finished && rawScore !== null && rawScore !== undefined ? `${rawScore} / ${maxMarks}` : null,
+              percentage: finished && maxMarks && rawScore !== null ? Math.round((Number(rawScore) / Number(maxMarks)) * 100) : null,
+              grade: finished ? (subStatus === 'GRADED' ? 'Graded' : 'Submitted') : 'Pending',
+              accentColor: idx % 2 === 0 ? '#4F46E5' : '#0284C7',
+              badgeBg: idx % 2 === 0 ? 'rgba(79, 70, 229, 0.1)' : 'rgba(2, 132, 199, 0.1)',
+              tags: ['CBT Quiz', 'Course Assessment'],
+              questionsCount: Array.isArray(a.quizConfigJson) ? `${a.quizConfigJson.length} MCQs` : 'MCQ',
+              actionText: finished ? 'View Result' : 'Start Quiz',
+              actionLink: `/unilms/lms/assessments/quiz/${a.id}`,
+              feedback: null,
+            };
+          });
+        setQuizzes([...cbtList, ...quizAssigns]);
       })
       .catch((err) => console.warn('CBT quizzes fetch note:', err.message))
       .finally(() => { if (isMounted) setLoading(false); });

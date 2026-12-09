@@ -455,10 +455,19 @@ const OrgLibraryBooks = () => {
                       onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
                       className="form-select"
                     >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
+                      {categories.length === 0 ? (
+                        <option value="">-- No Categories Configured --</option>
+                      ) : (
+                        categories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))
+                      )}
                     </select>
+                    {categories.length === 0 && (
+                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
+                        Tip: Categories are optional, or create one in Library Settings.
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Shelf Rack Location</label>

@@ -1,13 +1,30 @@
 import apiClient from './api';
 
+let _privCache = { data: null, ts: 0, promise: null };
+
 export const facultyService = {
   // 0. Workspace Telemetry & Privileges
   getStats: async (params) => {
     return apiClient.get('/faculty/stats', { params });
   },
 
-  getPrivileges: async (params) => {
-    return apiClient.get('/faculty/me/privileges', { params });
+  getPrivileges: async () => {
+    const now = Date.now();
+    if (_privCache.data && now - _privCache.ts < 30000) {
+      return _privCache.data;
+    }
+    if (_privCache.promise) {
+      return _privCache.promise;
+    }
+    const req = apiClient.get('/faculty/me/privileges').then((res) => {
+      _privCache = { data: res, ts: Date.now(), promise: null };
+      return res;
+    }).catch((err) => {
+      _privCache.promise = null;
+      throw err;
+    });
+    _privCache.promise = req;
+    return req;
   },
 
   // 1. Subject Allocations

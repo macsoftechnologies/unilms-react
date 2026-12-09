@@ -4,7 +4,7 @@ let _cachedPos = null;
 try {
   const stored = sessionStorage.getItem('unilms_swr_pos');
   if (stored) _cachedPos = JSON.parse(stored);
-} catch (e) {}
+} catch (e) { console.debug('obe cache skipped:', e?.message); }
 
 class ObeService {
   getCachedPos() {
@@ -26,6 +26,16 @@ class ObeService {
     return res.data || res;
   }
 
+  async updateCo(id, data) {
+    const res = await apiClient.put(`/obe/cos/${id}`, data);
+    return res.data || res;
+  }
+
+  async deleteCo(id) {
+    const res = await apiClient.delete(`/obe/cos/${id}`);
+    return res.data || res;
+  }
+
   async getPos(programId) {
     try {
       const res = await apiClient.get('/obe/pos', { params: programId ? { programId } : {} });
@@ -34,7 +44,7 @@ class ObeService {
         _cachedPos = data;
         try {
           sessionStorage.setItem('unilms_swr_pos', JSON.stringify(data));
-        } catch (e) {}
+        } catch (e) { console.debug('obe cache skipped:', e?.message); }
       }
       return data;
     } catch (e) {

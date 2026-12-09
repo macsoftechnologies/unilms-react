@@ -67,6 +67,7 @@ const OrgAcademicsSubjects = () => {
   const [editingSubjectId, setEditingSubjectId] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
+  const [drawerError, setDrawerError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   // Modal Form State
@@ -361,6 +362,7 @@ const OrgAcademicsSubjects = () => {
     setFormCredits('4.0');
     setFormType('Theory');
     setShowAdvanced(false);
+    setDrawerError(null);
     setBulkRows([createEmptyBulkRow('1'), createEmptyBulkRow('1'), createEmptyBulkRow('1')]);
     setIsAddModalOpen(true);
   };
@@ -459,17 +461,21 @@ const OrgAcademicsSubjects = () => {
     setFormInternalPass(String(sub.internal_pass || 16));
     setFormExternalMax(String(sub.external_max || 60));
     setFormExternalPass(String(sub.external_pass || 24));
+    setDrawerError(null);
     setIsAddModalOpen(true);
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    setDrawerError(null);
     const isEdit = Boolean(editingSubjectId);
 
     if (!isEdit) {
       const validRows = bulkRows.filter((r) => r.code.trim() && r.name.trim());
       if (validRows.length === 0) {
-        showToast('Please enter at least one Subject Code and Subject Name (or upload an Excel file).');
+        const msg = 'Please enter at least one Subject Code and Subject Name (or upload an Excel file).';
+        setDrawerError(msg);
+        showToast(msg);
         return;
       }
       const newCreditsTotal = validRows.reduce((sum, r) => sum + (parseFloat(r.credits) || 0), 0);
@@ -524,7 +530,9 @@ const OrgAcademicsSubjects = () => {
 
       if (failedRows.length > 0) {
         setBulkRows(failedRows);
-        showToast(`Saved ${savedCount} subject(s); ${failedRows.length} failed (kept in table): ${failedRows[0]._err}`);
+        const msg = `Saved ${savedCount} subject(s); ${failedRows.length} failed (kept in table): ${failedRows[0]._err}`;
+        setDrawerError(msg);
+        showToast(msg);
       } else {
         showToast(`Successfully added ${savedCount} subject(s) to ${targetReg?.code || 'curriculum'}!`);
         setIsAddModalOpen(false);
@@ -2159,6 +2167,12 @@ const OrgAcademicsSubjects = () => {
             </div>
 
             <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1 }}>
+              {drawerError && (
+                <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 14px', borderRadius: '10px', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '13px', fontWeight: '600' }}>
+                  <span><i className="fa-solid fa-circle-exclamation me-2"></i>{drawerError}</span>
+                  <button type="button" onClick={() => setDrawerError(null)} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontSize: '14px' }}>&times;</button>
+                </div>
+              )}
               {/* Program, Regulation & Semester */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                 <div className="form-group">
@@ -2341,6 +2355,9 @@ const OrgAcademicsSubjects = () => {
                                       onChange={(e) => updateBulkRow(idx, 'name', e.target.value)}
                                       style={{ padding: '5px 8px', fontSize: '12px', height: '32px' }}
                                     />
+                                    {row._err && (
+                                      <div style={{ color: '#DC2626', fontSize: '11px', marginTop: '3px', fontWeight: '600' }}>{row._err}</div>
+                                    )}
                                   </td>
                                   <td style={{ padding: '4px 6px' }}>
                                     <input

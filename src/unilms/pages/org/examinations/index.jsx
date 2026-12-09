@@ -82,7 +82,7 @@ const OrgExaminationsIndex = () => {
   const filteredExams = exams.filter(ex => {
     const examName = (ex.title || ex.name || '').toLowerCase();
     const matchesSearch = !searchQuery || examName.includes(searchQuery.toLowerCase());
-    const matchesType = filterType === 'ALL' || (ex.type || '').toUpperCase() === filterType.toUpperCase();
+    const matchesType = filterType === 'ALL' || (ex.examType || ex.type || '').toUpperCase() === filterType.toUpperCase();
     return matchesSearch && matchesType;
   });
 
@@ -123,6 +123,7 @@ const OrgExaminationsIndex = () => {
           title: formData.title,
           name: formData.title,
           type: formData.type,
+          examType: formData.type,
           term: formData.term,
           academicYear: formData.academicYear,
           startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
@@ -136,6 +137,7 @@ const OrgExaminationsIndex = () => {
           title: formData.title,
           name: formData.title,
           type: formData.type,
+          examType: formData.type,
           term: formData.term,
           academicYear: formData.academicYear,
           startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
@@ -167,7 +169,7 @@ const OrgExaminationsIndex = () => {
     setEditingId(exam.id);
     setFormData({
       title: exam.title || exam.name || '',
-      type: (exam.type || 'REGULAR').toUpperCase(),
+      type: (exam.examType || exam.type || 'REGULAR').toUpperCase(),
       term: exam.term || 'Semester 1',
       academicYear: exam.academicYear || '',
       startDate: exam.startDate ? exam.startDate.substring(0, 10) : '2026-12-01',
@@ -213,9 +215,9 @@ const OrgExaminationsIndex = () => {
 
   // KPIs
   const totalCycles = exams.length;
-  const regularCount = exams.filter(e => (e.type || '').toUpperCase() === 'REGULAR').length;
-  const suppCount = exams.filter(e => (e.type || '').toUpperCase() === 'SUPPLEMENTARY').length;
-  const midtermCount = exams.filter(e => (e.type || '').toUpperCase().includes('MID')).length;
+  const regularCount = exams.filter(e => (e.examType || e.type || '').toUpperCase() === 'REGULAR').length;
+  const suppCount = exams.filter(e => (e.examType || e.type || '').toUpperCase() === 'SUPPLEMENTARY').length;
+  const midtermCount = exams.filter(e => (e.examType || e.type || '').toUpperCase().includes('MID')).length;
 
   return (
     <>
@@ -574,7 +576,7 @@ const OrgExaminationsIndex = () => {
                     <TableSkeletonLoader columns={5} rows={5} />
                   ) : paginatedExams.length > 0 ? (
                     paginatedExams.map(e => {
-                      const examType = (e.type || 'REGULAR').toUpperCase();
+                      const examType = (e.examType || e.type || 'REGULAR').toUpperCase();
                       const isReg = examType === 'REGULAR';
                       const isSupp = examType === 'SUPPLEMENTARY';
                       const title = e.title || e.name || 'Unnamed Exam';
@@ -607,7 +609,7 @@ const OrgExaminationsIndex = () => {
                             </span>
                           </td>
                           <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
-                            <div>{e.term || 'All Sems'}</div>
+                            <div>{e.term || (e.semester ? `Semester ${e.semester}` : 'All Sems')}</div>
                             <div style={{ fontSize: '11px', color: '#64748B' }}>{e.academicYear || getCurrentAcademicYear()}</div>
                           </td>
                           <td style={{ padding: '12px 14px', fontSize: '12px', color: '#64748B' }}>
@@ -617,6 +619,40 @@ const OrgExaminationsIndex = () => {
                           </td>
                           <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '6px' }}>
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                style={{
+                                  padding: '4px 8px',
+                                  fontSize: '11px',
+                                  borderRadius: '4px',
+                                  background: e.resultsPublished ? '#DCFCE7' : '#EFF6FF',
+                                  color: e.resultsPublished ? '#15803D' : '#1D4ED8',
+                                  borderColor: e.resultsPublished ? '#86EFAC' : '#BFDBFE',
+                                  fontWeight: '700',
+                                }}
+                                onClick={async () => {
+                                  const nextPub = !e.resultsPublished;
+                                  const ok = await confirm({
+                                    title: nextPub ? 'Publish Exam Results' : 'Unpublish Exam Results',
+                                    message: nextPub
+                                      ? `Publish results for "${title}"? Students will be able to see their marks and SGPA on their grade cards.`
+                                      : `Hide results for "${title}" from student grade cards?`,
+                                    confirmText: nextPub ? 'Publish Results' : 'Unpublish',
+                                    variant: nextPub ? 'success' : 'warning',
+                                  });
+                                  if (!ok) return;
+                                  try {
+                                    await examinationsService.publishResults(e.id, nextPub);
+                                    showToast(nextPub ? `Results published for "${title}".` : `Results unpublished for "${title}".`);
+                                    loadExams();
+                                  } catch (err) {
+                                    showToast(err?.response?.data?.message || err.message || 'Failed to update publish state.', 'danger');
+                                  }
+                                }}
+                              >
+                                {e.resultsPublished ? 'Results Published' : 'Publish Results'}
+                              </button>
                               <Link
                                 to={`/unilms/org/examinations/schedules?examId=${e.id}`}
                                 className="btn btn-outline"

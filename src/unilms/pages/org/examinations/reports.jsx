@@ -4,6 +4,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
+import { parentService } from '../../../services/parent.service';
 
 const OrgExaminationsReports = () => {
   // Master Data
@@ -20,6 +21,7 @@ const OrgExaminationsReports = () => {
   const [selectedProgramId, setSelectedProgramId] = useState('ALL');
   const [selectedExamId, setSelectedExamId] = useState('ALL');
   const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [studentGradeData, setStudentGradeData] = useState(null);
   const [activeTab, setActiveTab] = useState('defaulters');
 
   const loadReportData = async () => {
@@ -87,6 +89,17 @@ const OrgExaminationsReports = () => {
   useEffect(() => {
     loadReportData();
   }, [selectedExamId]);
+
+  useEffect(() => {
+    if (activeTab !== 'progress' || !selectedStudentId) return;
+    let cancelled = false;
+    parentService.getMarks(selectedStudentId).then((res) => {
+      if (!cancelled) setStudentGradeData(res?.data || res || null);
+    }).catch(() => {
+      if (!cancelled) setStudentGradeData(null);
+    });
+    return () => { cancelled = true; };
+  }, [activeTab, selectedStudentId]);
 
   // Filtering for Defaulters table
   const filteredDefaulters = defaulters.filter(d => {
@@ -457,10 +470,51 @@ const OrgExaminationsReports = () => {
               </div>
             )}
 
-            <div style={{ textAlign: 'center', padding: '30px', color: '#64748B' }}>
-              <i className="fa-solid fa-certificate" style={{ fontSize: '36px', color: '#059669', marginBottom: '10px', display: 'block' }}></i>
-              Official Grade Card is ready for print issuance. Click <strong>Print Grade Sheet</strong> to generate physical seal copy.
-            </div>
+            {studentGradeData?.examinationResults?.length > 0 ? (
+              <div className="table-responsive" style={{ width: '100%', overflowX: 'auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '10px 14px', background: '#EEF2FF', borderRadius: '8px' }}>
+                  <span style={{ fontWeight: '700', color: '#3730A3', fontSize: '13px' }}>
+                    {studentGradeData.sgpaPending ? 'SGPA Pending (Remaining subjects not yet published)' : `CGPA / SGPA: ${Number(studentGradeData.sgpa || 0).toFixed(2)}`}
+                  </span>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                    Credits Earned: {studentGradeData.totalCreditsEarned || 0} | Standing Backlogs: {studentGradeData.backlogsCount || 0}
+                  </span>
+                </div>
+                <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left', background: '#F8FAFC' }}>
+                      <th style={{ padding: '10px 14px', fontSize: '12px' }}>Code</th>
+                      <th style={{ padding: '10px 14px', fontSize: '12px' }}>Subject</th>
+                      <th style={{ padding: '10px 14px', fontSize: '12px' }}>Exam Cycle</th>
+                      <th style={{ padding: '10px 14px', fontSize: '12px', textAlign: 'right' }}>Marks</th>
+                      <th style={{ padding: '10px 14px', fontSize: '12px', textAlign: 'center' }}>Grade</th>
+                      <th style={{ padding: '10px 14px', fontSize: '12px', textAlign: 'center' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {studentGradeData.examinationResults.map((r, i) => (
+                      <tr key={r.id || i} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '10px 14px', fontWeight: '700', color: '#4338CA' }}>{r.courseCode}</td>
+                        <td style={{ padding: '10px 14px', fontWeight: '600' }}>{r.courseName}</td>
+                        <td style={{ padding: '10px 14px', fontSize: '12px', color: '#64748B' }}>{r.examName}</td>
+                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: '700' }}>{r.totalMarks} / {r.maxMarks}</td>
+                        <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: '800' }}>{r.grade}</td>
+                        <td style={{ padding: '10px 14px', textAlign: 'center' }}>
+                          <span style={{ padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', background: r.status === 'PASSED' ? '#DCFCE7' : '#FEE2E2', color: r.status === 'PASSED' ? '#166534' : '#DC2626' }}>
+                            {r.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '30px', color: '#64748B' }}>
+                <i className="fa-solid fa-certificate" style={{ fontSize: '36px', color: '#94A3B8', marginBottom: '10px', display: 'block' }}></i>
+                No published examination marks found for this student yet. Publish exam cycle results to generate the official grade sheet.
+              </div>
+            )}
           </div>
         )}
       </section>

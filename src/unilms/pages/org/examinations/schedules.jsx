@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
+import { staffService } from '../../../services/staff.service';
 
 const OrgExaminationsSchedules = () => {
   // Enterprise Confirmation Dialog Hook
@@ -17,6 +18,7 @@ const OrgExaminationsSchedules = () => {
   const [subjects, setSubjects] = useState([]);
   const [exams, setExams] = useState([]);
   const [schedules, setSchedules] = useState([]);
+  const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
 
@@ -32,12 +34,13 @@ const OrgExaminationsSchedules = () => {
   const [modalExamId, setModalExamId] = useState('');
   const [modalProgramId, setModalProgramId] = useState('');
   const [modalSubjectId, setModalSubjectId] = useState('');
-  const [modalDate, setModalDate] = useState('2026-12-05');
+  const [modalDate, setModalDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [modalStartTime, setModalStartTime] = useState('10:00');
   const [modalEndTime, setModalEndTime] = useState('13:00');
   const [modalVenue, setModalVenue] = useState('Main Exam Hall A-101');
   const [modalMaxMarks, setModalMaxMarks] = useState(100);
   const [modalPassMarks, setModalPassMarks] = useState(40);
+  const [modalEvaluatorId, setModalEvaluatorId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const showToast = (text, type = 'success') => {
@@ -48,12 +51,13 @@ const OrgExaminationsSchedules = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [deptRes, progRes, subRes, examRes, schRes] = await Promise.all([
+      const [deptRes, progRes, subRes, examRes, schRes, staffRes] = await Promise.all([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getSubjects(),
         examinationsService.getExams(),
         examinationsService.getSchedules(),
+        staffService.getStaff().catch(() => []),
       ]);
 
       const depts = Array.isArray(deptRes) ? deptRes : (deptRes?.data || []);
@@ -61,12 +65,18 @@ const OrgExaminationsSchedules = () => {
       const subs = Array.isArray(subRes) ? subRes : (subRes?.data || []);
       const exms = Array.isArray(examRes) ? examRes : (examRes?.data || []);
       const schs = Array.isArray(schRes) ? schRes : (schRes?.data || []);
+      const stfs = Array.isArray(staffRes) ? staffRes : (staffRes?.data || []);
+      const teachingStaff = stfs.filter((st) => {
+        const cat = String(st.staffCategory || st.role || st.designation || '').toUpperCase();
+        return !cat || cat.includes('TEACHING') || cat.includes('FACULTY') || cat.includes('PROFESSOR') || cat.includes('LECTURER');
+      });
 
       setDepartments(depts);
       setPrograms(progs);
       setSubjects(subs);
       setExams(exms);
       setSchedules(schs);
+      setFacultyList(teachingStaff);
 
       if (exms.length > 0 && !modalExamId) setModalExamId(exms[0].id);
       if (progs.length > 0 && !modalProgramId) setModalProgramId(progs[0].id);
@@ -106,6 +116,16 @@ const OrgExaminationsSchedules = () => {
       ? selectedExamId
       : (exams[0]?.id || '');
     setModalExamId(activeExam);
+
+    const activeExamObj = exams.find(e => e.id === activeExam);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const cycleStart = activeExamObj?.startDate ? new Date(activeExamObj.startDate).toISOString().slice(0, 10) : '';
+    const cycleEnd = activeExamObj?.endDate ? new Date(activeExamObj.endDate).toISOString().slice(0, 10) : '';
+    let defaultDate = cycleStart || todayIso;
+    if (cycleStart && defaultDate < cycleStart) defaultDate = cycleStart;
+    if (cycleEnd && defaultDate > cycleEnd) defaultDate = cycleEnd;
+    setModalDate(defaultDate);
+    setModalEvaluatorId('');
 
     const targetProg = (selectedProgramId !== 'ALL' && programs.some(p => p.id === selectedProgramId))
       ? selectedProgramId
@@ -173,6 +193,12 @@ const OrgExaminationsSchedules = () => {
 
     const sub = subjects.find(s => s.id === modalSubjectId);
     const exm = exams.find(e => e.id === modalExamId);
+    const exStart = exm?.startDate ? new Date(exm.startDate).toISOString().slice(0, 10) : '';
+    const exEnd = exm?.endDate ? new Date(exm.endDate).toISOString().slice(0, 10) : '';
+    if ((exStart && modalDate < exStart) || (exEnd && modalDate > exEnd)) {
+      showToast(`Exam date must be within the cycle window (${exStart || '—'} to ${exEnd || '—'}).`, 'danger');
+      return;
+    }
 
     const confirmed = await confirm({
       title: 'Confirm Exam Schedule Slot',
@@ -202,6 +228,7 @@ const OrgExaminationsSchedules = () => {
         maxMarks: Number(modalMaxMarks),
         passingMarks: Number(modalPassMarks),
         passMarks: Number(modalPassMarks),
+        ...(modalEvaluatorId ? { evaluatorStaffId: modalEvaluatorId } : {}),
       });
 
       showToast('Exam schedule slot created successfully!');
@@ -212,6 +239,17 @@ const OrgExaminationsSchedules = () => {
       showToast(err?.response?.data?.message || 'Failed to save timetable slot.', 'danger');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleAssignEvaluator = async (scheduleId, evaluatorStaffId) => {
+    try {
+      await examinationsService.updateSchedule(scheduleId, { evaluatorStaffId: evaluatorStaffId || null });
+      showToast(evaluatorStaffId ? 'Evaluator assigned to schedule.' : 'Evaluator unassigned.');
+      await loadData();
+    } catch (err) {
+      console.error('Failed to assign evaluator:', err);
+      showToast(err?.response?.data?.message || 'Failed to update evaluator assignment.', 'danger');
     }
   };
 
@@ -422,7 +460,7 @@ const OrgExaminationsSchedules = () => {
             >
               <option value="ALL">All Exam Cycles</option>
               {exams.map(e => (
-                <option key={e.id} value={e.id}>{e.title || e.name} ({e.type})</option>
+                <option key={e.id} value={e.id}>{e.title || e.name} ({e.examType || e.type || 'REGULAR'})</option>
               ))}
             </select>
           </div>
@@ -464,7 +502,7 @@ const OrgExaminationsSchedules = () => {
               ) : paginatedSchedules.length > 0 ? (
                 paginatedSchedules.map((sch) => {
                   const examTitle = sch.exam?.title || sch.exam?.name || 'Institutional Exam';
-                  const examType = sch.exam?.type || 'REGULAR';
+                  const examType = sch.exam?.examType || sch.exam?.type || 'REGULAR';
                   const subName = sch.subject?.name || 'Subject';
                   const subCode = sch.subject?.code || '—';
                   const venue = sch.hallRoomNo || sch.venue || 'Exam Hall A-101';
@@ -621,13 +659,20 @@ const OrgExaminationsSchedules = () => {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Target Examination Cycle *</label>
                 <select
                   value={modalExamId}
-                  onChange={(e) => setModalExamId(e.target.value)}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setModalExamId(nextId);
+                    const nextEx = exams.find((x) => x.id === nextId);
+                    if (nextEx?.startDate) {
+                      setModalDate(new Date(nextEx.startDate).toISOString().slice(0, 10));
+                    }
+                  }}
                   required
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
                 >
                   <option value="">-- Select Examination Cycle --</option>
                   {exams.map(e => (
-                    <option key={e.id} value={e.id}>{e.title || e.name} ({e.type})</option>
+                    <option key={e.id} value={e.id}>{e.title || e.name} ({e.examType || e.type || 'REGULAR'})</option>
                   ))}
                 </select>
               </div>
@@ -670,13 +715,22 @@ const OrgExaminationsSchedules = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Exam Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={modalDate}
-                    onChange={(e) => setModalDate(e.target.value)}
-                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
-                  />
+                  {(() => {
+                    const activeEx = exams.find((x) => x.id === modalExamId);
+                    const minD = activeEx?.startDate ? new Date(activeEx.startDate).toISOString().slice(0, 10) : undefined;
+                    const maxD = activeEx?.endDate ? new Date(activeEx.endDate).toISOString().slice(0, 10) : undefined;
+                    return (
+                      <input
+                        type="date"
+                        required
+                        min={minD}
+                        max={maxD}
+                        value={modalDate}
+                        onChange={(e) => setModalDate(e.target.value)}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
+                      />
+                    );
+                  })()}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Start Time</label>
@@ -735,6 +789,22 @@ const OrgExaminationsSchedules = () => {
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
                   />
                 </div>
+              </div>
+
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Assign Evaluator / Examiner (Optional)</label>
+                <select
+                  value={modalEvaluatorId}
+                  onChange={(e) => setModalEvaluatorId(e.target.value)}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                >
+                  <option value="">-- Exam Cell / Unassigned --</option>
+                  {facultyList.map(f => (
+                    <option key={f.id} value={f.id}>
+                      {f.firstName} {f.lastName || ''} ({f.designation || f.role || 'Faculty'})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

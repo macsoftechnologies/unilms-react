@@ -387,6 +387,7 @@ const OrgLogin = () => {
                   type="text" 
                   id="org_code" 
                   name="org_code" 
+                  autoComplete="off"
                   placeholder="e.g. AIT, SXG, HAE" 
                   value={orgCode} 
                   onChange={(e) => setOrgCode(e.target.value.toUpperCase())} 

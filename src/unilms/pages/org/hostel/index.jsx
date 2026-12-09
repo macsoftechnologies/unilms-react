@@ -14,7 +14,13 @@ const OrgHostelIndex = () => {
   const [isPolling, setIsPolling] = useState(false);
   const [lastSynced, setLastSynced] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
   const pollTimerRef = useRef(null);
+
+  const showToast = (text, type = 'danger') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   const [formData, setFormData] = useState({
     name: '',
@@ -119,7 +125,7 @@ const OrgHostelIndex = () => {
       await loadHostelData(false);
     } catch (err) {
       console.error('Failed to create hostel block:', err);
-      alert('Error creating block: ' + err.message);
+      showToast('Error creating block: ' + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -137,13 +143,18 @@ const OrgHostelIndex = () => {
       await hostelService.deleteHostel(hostel.id);
       await loadHostelData(false);
     } catch (err) {
-      alert('Failed to delete block: ' + err.message);
+      showToast('Failed to delete block: ' + (err?.response?.data?.message || err.message));
     }
   };
 
   return (
     <>
       <ConfirmDialog />
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 9999, background: toastMsg.type === 'danger' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', fontWeight: '600', boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
+          {toastMsg.text}
+        </div>
+      )}
       <section className="view-section active">
         {/* Top Header Card */}
         <div

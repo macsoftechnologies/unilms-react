@@ -46,6 +46,7 @@ const OrgAdmissionsDocuments = () => {
     } catch (e) {
       console.warn('Failed to load documents:', e);
       setItems([]);
+      showToast(`Could not load documents: ${e?.response?.data?.message || e?.message || 'server error'}`);
     } finally {
       setLoading(false);
     }

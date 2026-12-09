@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import examinationsService from '../../../services/examinations.service';
 
 const OrgAcademicsDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [hierarchyData, setHierarchyData] = useState([]);
+  const [promoReminders, setPromoReminders] = useState([]);
   const [stats, setStats] = useState({
     totalDepts: 0,
     totalPrograms: 0,
@@ -16,17 +18,49 @@ const OrgAcademicsDashboard = () => {
   const loadAcademicsData = async () => {
     setLoading(true);
     try {
-      const [depts, progs, cohorts, subjects] = await Promise.all([
+      const [depts, progs, cohorts, subjects, exams, academicYears] = await Promise.all([
         academicsService.getDepartments().catch(() => []),
         academicsService.getPrograms().catch(() => []),
         academicsService.getCohorts().catch(() => []),
         academicsService.getSubjects().catch(() => []),
+        examinationsService.getExams ? examinationsService.getExams().catch(() => []) : Promise.resolve([]),
+        academicsService.getAcademicYears ? academicsService.getAcademicYears().catch(() => []) : Promise.resolve([]),
       ]);
 
       const deptList = Array.isArray(depts) ? depts : [];
       const progList = Array.isArray(progs) ? progs : [];
       const cohortList = Array.isArray(cohorts) ? cohorts : [];
       const subjectList = Array.isArray(subjects) ? subjects : [];
+      const examList = Array.isArray(exams) ? exams : (exams?.data || []);
+      const ayList = Array.isArray(academicYears) ? academicYears : (academicYears?.data || []);
+      const activeAy = ayList.find((y) => String(y.status || '').toLowerCase() === 'active') || ayList[0] || null;
+
+      const publishedExams = examList.filter((ex) => {
+        const isPub = Boolean(ex.resultsPublished || ex.isPublished) || String(ex.status || '').toLowerCase() === 'published';
+        if (!isPub) return false;
+        if (activeAy && (ex.academicYearId || ex.academicYear)) {
+          if (ex.academicYearId && ex.academicYearId !== activeAy.id) return false;
+          if (ex.academicYear && activeAy.name && ex.academicYear !== activeAy.name) return false;
+        }
+        return true;
+      });
+      const reminders = [];
+      for (const c of cohortList) {
+        if (String(c.status || '').toLowerCase() === 'completed' || String(c.semesterName || '').toLowerCase() === 'graduated') continue;
+        const currSemMatch = String(c.semesterName || '').match(/\d+/);
+        const currSem = currSemMatch ? parseInt(currSemMatch[0], 10) : 1;
+        const hasPub = publishedExams.some((ex) => {
+          const exSemMatch = String(ex.semester || ex.semesterName || ex.title || '').match(/\d+/);
+          const exSem = exSemMatch ? parseInt(exSemMatch[0], 10) : null;
+          const matchSem = exSem === currSem;
+          const matchProg = ex.programId ? ex.programId === c.programId : true;
+          return matchSem && matchProg;
+        });
+        if (hasPub) {
+          reminders.push({ cohortId: c.id, name: c.name, semester: currSem });
+        }
+      }
+      setPromoReminders(reminders);
 
       setStats({
         totalDepts: deptList.length,
@@ -73,6 +107,21 @@ const OrgAcademicsDashboard = () => {
   return (
     <>
       <section className="view-section active">
+        {promoReminders.length > 0 && (
+          <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {promoReminders.map((r) => (
+              <div key={r.cohortId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '13px', color: '#312E81', fontWeight: '600' }}>
+                <span>
+                  <i className="fa-solid fa-graduation-cap me-2" style={{ color: '#4F46E5' }}></i>
+                  {r.name}: Semester {r.semester} results published &mdash; ready to promote
+                </span>
+                <Link to={`/unilms/org/students/bulk_promote?cohortId=${r.cohortId}`} style={{ color: '#4F46E5', fontWeight: '800', textDecoration: 'underline' }}>
+                  Open Semester Promotion &rarr;
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
         {/* Sleek High-Density Header Toolbar */}
         <div
           style={{

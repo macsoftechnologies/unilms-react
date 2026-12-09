@@ -215,11 +215,15 @@ const OrgFeesMatrix = () => {
 
   // Find saved backend structures for this program (prefer matching batch, newest first)
   const batchToken = `Batch ${batchStart}`;
+  const currentBatchLabel = `${batchStart}-${batchEnd}`;
   const matchedBackendStructures = structures
     .filter(s => s.programId === activeProgram?.id)
-    .filter(s => !s.name?.includes('Batch ') || s.name.includes(batchToken))
+    .filter(s => {
+      if (s.batchLabel) return s.batchLabel === currentBatchLabel;
+      return !s.name?.includes('Batch ') || s.name.includes(batchToken);
+    })
     .slice()
-    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
 
   // Generate full semester/annual term list dynamically
   const semesterRows = [];
@@ -232,9 +236,9 @@ const OrgFeesMatrix = () => {
     const academicYearStr = `${ayStart}-${ayEnd}`;
 
     const termRegex = new RegExp(`(?:${termUnit}|Semester)\\s+${sem}(?:\\b|\\s|\\))`, 'i');
-    // Check if backend already has this specific term saved (fallback to academicYear only for untagged legacy records)
+    // Check if backend already has this specific term saved (prefer explicit semester field, fallback to name regex)
     const backendStruct = matchedBackendStructures.find(
-      s => termRegex.test(s.name || '') || (!/(?:Semester|Year)\s+\d+/i.test(s.name || '') && s.academicYear === academicYearStr)
+      s => Number(s.semester) === sem || termRegex.test(s.name || '') || (!s.semester && !/(?:Semester|Year)\s+\d+/i.test(s.name || '') && s.academicYear === academicYearStr)
     );
 
     let tFee = semesterTuition;
@@ -317,6 +321,8 @@ const OrgFeesMatrix = () => {
         programId: activeProgram.id,
         name: `${programCode} - Batch ${batchStart}–${batchEnd} (${termUnit} 1 Package)`,
         academicYear: sem1.academicYear,
+        semester: 1,
+        batchLabel: `${batchStart}-${batchEnd}`,
         totalAmount: sem1.totalDemand,
         heads: headsPayload,
       });
@@ -383,6 +389,8 @@ const OrgFeesMatrix = () => {
         programId: activeProgram.id,
         name: `${programCode} - Batch ${batchStart}–${batchEnd} (${termUnit} ${editingSemester.semesterNum})`,
         academicYear: editingSemester.academicYear,
+        semester: editingSemester.semesterNum,
+        batchLabel: `${batchStart}-${batchEnd}`,
         totalAmount: newTotal,
         heads: headsPayload,
       });

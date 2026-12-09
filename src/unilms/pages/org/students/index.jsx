@@ -723,6 +723,14 @@ const OrgStudentsIndex = () => {
                           >
                             <i className="fa-solid fa-eye" style={{ fontSize: '12px' }}></i>
                           </Link>
+                          <Link
+                            to={`/unilms/org/students/parents?studentId=${st.id}`}
+                            className="btn-icon"
+                            title="Link Parent / Guardian"
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                          >
+                            <i className="fa-solid fa-user-shield" style={{ fontSize: '12px' }}></i>
+                          </Link>
                           <button
                             type="button"
                             onClick={() => openEditDrawer(st)}

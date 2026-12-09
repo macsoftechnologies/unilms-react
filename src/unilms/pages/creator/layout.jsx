@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTenant } from '../../context/TenantContext';
 import NotificationBell from '../../components/NotificationBell';
 
 const CreatorLayout = () => {
+  const { currentTenant, tenant } = useTenant();
+  const activeTenant = currentTenant || tenant;
+  const isLmsEnabled = Boolean(activeTenant && (activeTenant.lmsEnabled === true || activeTenant.lms_enabled === true));
   const location = useLocation();
   const navigate = useNavigate();
   const uri = location.pathname;
@@ -498,7 +502,16 @@ const CreatorLayout = () => {
 
       {/* Main Content Area */}
       <div className="content-container">
-        <Outlet />
+        {!isPlatformCreator && myRole !== 'super_admin' && !isLmsEnabled ? (
+          <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', textAlign: 'center' }}>
+            <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
+            <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '14px' }}>
+              The LMS &amp; Creator Studio module is not enabled for your institution. Contact your campus administrator to upgrade.
+            </p>
+          </div>
+        ) : (
+          <Outlet />
+        )}
       </div>
 
       {/* Logout Modal */}

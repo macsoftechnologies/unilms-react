@@ -15,7 +15,13 @@ const OrgHostelOutings = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [toastMsg, setToastMsg] = useState(null);
   const pollTimerRef = useRef(null);
+
+  const showToast = (text, type = 'danger') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   const [formData, setFormData] = useState({
     student_id: '',
@@ -115,7 +121,7 @@ const OrgHostelOutings = () => {
       await hostelService.updateOutingStatus(outing.id, 'APPROVED');
       await loadData(false);
     } catch (err) {
-      alert('Failed to approve gatepass: ' + err.message);
+      showToast('Failed to approve gatepass: ' + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -139,7 +145,7 @@ const OrgHostelOutings = () => {
       await hostelService.updateOutingStatus(outing.id, 'RETURNED');
       await loadData(false);
     } catch (err) {
-      alert('Failed to log return: ' + err.message);
+      showToast('Failed to log return: ' + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -157,7 +163,7 @@ const OrgHostelOutings = () => {
       await hostelService.updateOutingStatus(outing.id, 'REJECTED');
       await loadData(false);
     } catch (err) {
-      alert('Failed to reject gatepass: ' + err.message);
+      showToast('Failed to reject gatepass: ' + (err?.response?.data?.message || err.message));
     }
   };
 
@@ -195,13 +201,18 @@ const OrgHostelOutings = () => {
       setFormData(prev => ({ ...prev, purpose: '', out_time: '' }));
       await loadData(false);
     } catch (err) {
-      alert('Failed to create outing request: ' + err.message);
+      showToast('Failed to create outing request: ' + (err?.response?.data?.message || err.message));
     }
   };
 
   return (
     <>
       <ConfirmDialog />
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 9999, background: toastMsg.type === 'danger' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', fontWeight: '600', boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
+          {toastMsg.text}
+        </div>
+      )}
       <section className="view-section active">
         {/* Top Header Card */}
         <div

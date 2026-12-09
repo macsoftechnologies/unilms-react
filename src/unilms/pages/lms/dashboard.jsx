@@ -1,17 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import lmsStudentService from '../../services/lmsStudent.service';
+import { lmsService } from '../../services/lms.service';
 
 const LmsDashboard = () => {
   const [dashboardData, setDashboardData] = useState(() => lmsStudentService.getCachedDashboardData());
+  const [extraData, setExtraData] = useState({ timetable: null, assignments: [], attendance: null, courses: [] });
   const [loading, setLoading] = useState(() => !lmsStudentService.getCachedDashboardData());
 
   useEffect(() => {
     let isMounted = true;
     const fetchDashboard = async () => {
       try {
-        const data = await lmsStudentService.getDashboardData();
-        if (isMounted && data) setDashboardData(data);
+        const [ovRes, ttRes, asgnRes, attRes, crsRes] = await Promise.allSettled([
+          lmsStudentService.getDashboardData(),
+          lmsStudentService.getTimetable(),
+          lmsStudentService.getAssignments(),
+          lmsStudentService.getAttendance(),
+          lmsService.getCourses(),
+        ]);
+        if (!isMounted) return;
+        if (ovRes.status === 'fulfilled' && ovRes.value) setDashboardData(ovRes.value);
+        setExtraData({
+          timetable: ttRes.status === 'fulfilled' ? ttRes.value : null,
+          assignments: asgnRes.status === 'fulfilled' && Array.isArray(asgnRes.value) ? asgnRes.value : (asgnRes.value?.data || []),
+          attendance: attRes.status === 'fulfilled' ? attRes.value : null,
+          courses: crsRes.status === 'fulfilled' ? (Array.isArray(crsRes.value?.data) ? crsRes.value.data : (Array.isArray(crsRes.value) ? crsRes.value : [])) : [],
+        });
       } catch (err) {
         console.warn('Failed to load live student data:', err);
       } finally {
@@ -23,22 +38,55 @@ const LmsDashboard = () => {
   }, []);
 
   const student = dashboardData?.student || {};
-  const attendance = dashboardData?.attendance || {};
+  const metrics = dashboardData?.metrics || {};
+  const recentAttendance = Array.isArray(dashboardData?.recentAttendance) ? dashboardData.recentAttendance : [];
+  const feeInvoices = Array.isArray(dashboardData?.feeInvoices) ? dashboardData.feeInvoices : [];
+  const attendance = extraData.attendance || dashboardData?.attendance || {};
   const feeSummary = dashboardData?.fees?.summary || {};
-  const timetable = dashboardData?.timetable || {};
-  const todayClasses = Array.isArray(timetable.today) ? timetable.today : [];
-  const totalBilled = feeSummary.totalBilled !== undefined ? feeSummary.totalBilled : (feeSummary.totalFees || 0);
-  const balanceDue = feeSummary.totalBalance !== undefined ? feeSummary.totalBalance : 0;
-  const activeCieCount = dashboardData?.assessments?.activeCount || 0;
-  const videoCourses = Array.isArray(dashboardData?.courses) ? dashboardData.courses : [];
-  const assessmentsList = Array.isArray(dashboardData?.assessments?.list) ? dashboardData.assessments.list : [];
+  const todayDayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+  const todayDayShort = todayDayName.slice(0, 3);
+  const ttSlots = Array.isArray(extraData.timetable?.slots) ? extraData.timetable.slots : [];
+  const ttPeriods = Array.isArray(extraData.timetable?.periods) ? extraData.timetable.periods : [];
+  const todayClasses = ttSlots.length > 0
+    ? ttSlots
+        .filter((s) => {
+          const d = String(s.dayOfWeek || s.day || '').trim().toLowerCase();
+          return d === todayDayName || d === todayDayShort || d.startsWith(todayDayShort);
+        })
+        .sort((a, b) => Number(a.periodNumber || 0) - Number(b.periodNumber || 0))
+        .map((s) => {
+          const p = ttPeriods.find((pr) => pr.id === s.periodId || pr.id === s.period?.id || Number(pr.periodNumber) === Number(s.periodNumber || s.period?.periodNumber));
+          const resolvedTime = s.periodTime
+            || (s.period?.startTime && s.period?.endTime ? `${s.period.startTime} - ${s.period.endTime}` : '')
+            || (s.startTime && s.endTime ? `${s.startTime} - ${s.endTime}` : '')
+            || (p?.startTime && p?.endTime ? `${p.startTime} - ${p.endTime}` : '')
+            || s.time
+            || '—';
+          const parts = String(resolvedTime).split(/\s*-\s*/);
+          return {
+            subject: s.subjectName || s.subject?.name || 'Class Session',
+            time: resolvedTime,
+            startTime: s.startTime || s.period?.startTime || p?.startTime || parts[0] || '—',
+            endTime: s.endTime || s.period?.endTime || p?.endTime || parts[1] || '—',
+            period: s.periodNumber || s.period?.periodNumber || p?.periodNumber || '',
+            room: s.roomName || s.room || s.lectureHall?.name || 'Campus Room',
+            faculty: s.facultyName || (s.staff ? `${s.staff.firstName} ${s.staff.lastName || ''}`.trim() : ''),
+          };
+        })
+    : (Array.isArray(dashboardData?.timetable?.today) ? dashboardData.timetable.today : []);
+  const computedBilled = feeInvoices.reduce((sum, inv) => sum + Number(inv.totalAmount ?? inv.amount ?? 0), 0);
+  const totalBilled = feeSummary.totalBilled !== undefined ? feeSummary.totalBilled : (computedBilled || feeSummary.totalFees || 0);
+  const balanceDue = feeSummary.totalBalance !== undefined ? feeSummary.totalBalance : (metrics.feePending ?? 0);
+  const assessmentsList = extraData.assignments.length > 0 ? extraData.assignments : (Array.isArray(dashboardData?.assessments?.list) ? dashboardData.assessments.list : []);
+  const activeCieCount = assessmentsList.filter((a) => !a.submitted && !a.isCompleted).length || dashboardData?.assessments?.activeCount || 0;
+  const videoCourses = extraData.courses.length > 0 ? extraData.courses : (Array.isArray(dashboardData?.courses) ? dashboardData.courses : []);
 
   const studentName = student.name || localStorage.getItem('org_user_name') || 'Student';
   const programName = student.program || '—';
   const cohortName = student.cohort || 'General Section';
   const rollNo = student.rollNumber || '';
-  const totalAttendanceSessions = attendance?.summary?.totalSessions ?? attendance?.totalSessions ?? 0;
-  const attendanceRate = attendance?.summary?.attendanceRate ?? attendance.attendanceRate ?? attendance.attendancePercentage ?? 0;
+  const totalAttendanceSessions = attendance?.summary?.totalSessions ?? attendance?.totalSessions ?? recentAttendance.length ?? 0;
+  const attendanceRate = attendance?.summary?.attendanceRate ?? attendance.attendanceRate ?? attendance.attendancePercentage ?? metrics.attendancePct ?? 0;
   const todayFormatted = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
@@ -395,7 +443,7 @@ const LmsDashboard = () => {
                 todayClasses.map((item, idx) => (
                   <div key={idx} className="timeline-item">
                     <div style={{ fontSize: "11.5px", color: "var(--text-muted)", fontWeight: "700", marginBottom: "2px" }}>
-                      {item.startTime} - {item.endTime} {item.period ? `• Period ${item.period}` : ''}
+                      {item.time || `${item.startTime} - ${item.endTime}`} {item.period ? `• Period ${item.period}` : ''}
                     </div>
                     <div style={{ fontWeight: "700", fontSize: "13.5px", marginBottom: "2px" }}>
                       {item.subjectName || item.subject || 'Class Session'}

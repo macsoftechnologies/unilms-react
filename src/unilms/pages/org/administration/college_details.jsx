@@ -4,7 +4,7 @@ import { useTenant } from '../../../context/TenantContext';
 import apiClient from '../../../services/api';
 
 const OrgAdministrationCollegeDetails = () => {
-  const { currentTenant } = useTenant();
+  const { currentTenant, updateCurrentTenant } = useTenant();
   const initialDetails = {
     name: currentTenant?.name || '',
     affiliation: '',
@@ -117,6 +117,7 @@ const OrgAdministrationCollegeDetails = () => {
       };
       await apiClient.patch('/tenants/settings', payload);
       setDetails(formData);
+      updateCurrentTenant({ name: formData.name, logoUrl: formData.logo_url });
       setIsEditing(false);
     } catch (err) {
       console.error('Error saving college details to database:', err);
@@ -204,10 +205,10 @@ const OrgAdministrationCollegeDetails = () => {
                 <img 
                   src={details.logo_url} 
                   alt="College Logo" 
-                  style={{ maxHeight: '56px', maxWidth: '80px', objectFit: 'contain', borderRadius: '10px', border: '1px solid var(--border-color)', padding: '4px', background: '#fff' }} 
+                  style={{ maxHeight: '56px', maxWidth: '80px', objectFit: 'contain', borderRadius: '10px', border: '1px solid var(--border-color)', padding: '4px', background: 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)' }} 
                 />
               ) : (
-                <div style={{ width: '52px', height: '52px', border_radius: '12px', background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', borderRadius: '12px' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
                   <i className="fa-solid fa-building-columns"></i>
                 </div>
               )}
@@ -423,7 +424,7 @@ const OrgAdministrationCollegeDetails = () => {
                     <img 
                       src={formData.logo_url} 
                       alt="Logo Preview" 
-                      style={{ maxHeight: '38px', maxWidth: '60px', objectFit: 'contain', borderRadius: '6px', border: '1px solid var(--border-color)', padding: '2px', background: '#fff' }} 
+                      style={{ maxHeight: '38px', maxWidth: '60px', objectFit: 'contain', borderRadius: '6px', border: '1px solid var(--border-color)', padding: '2px', background: 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)' }} 
                     />
                     <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Current Logo Uploaded</span>
                     <button 

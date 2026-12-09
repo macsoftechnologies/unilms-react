@@ -50,6 +50,7 @@ const themeGradients = {
 
 const OrgLayout = () => {
   const { currentTenant } = useTenant();
+  const isLmsEnabled = Boolean(currentTenant && (currentTenant.lmsEnabled === true || currentTenant.lms_enabled === true));
   const { user, logout, refreshAccess } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -346,6 +347,7 @@ const OrgLayout = () => {
     if (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) return 'Faculty Academic Workbench';
     if (path.includes('/allocations')) return 'Subject & Faculty Allocations';
     if (path.includes('/faculty/class_teacher_monitor')) return 'Class Teacher Cohort Monitor';
+    if (path.includes('/faculty/profiles')) return 'Faculty Directory & Profiles';
     if (path.includes('/faculty/subjects')) return 'Course Subjects Directory';
     if (path.includes('/attendance')) return 'Attendance Management';
     if (path.includes('/assignments')) return 'Assignments & Tasks';
@@ -445,6 +447,7 @@ const OrgLayout = () => {
 
     // Administration
     if (path.includes('/administration/college_details') || path.includes('/administration/college-details')) return 'College Profile & Details';
+    if (path.includes('/administration/settings')) return 'Campus Settings & Academic Rules';
     if (path.includes('/administration/lecture_halls') || path.includes('/administration/lecture-halls')) return 'Lecture Halls Management';
     if (path.includes('/administration/locations')) return 'Campus Locations & Buildings';
     if (path.includes('/administration/agents')) return 'Agents & Admission Counselors';
@@ -651,9 +654,35 @@ const OrgLayout = () => {
         {/* ================= SIDEBAR NAVIGATION ================= */}
         <aside className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
           <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Link to={isFaculty ? "/unilms/faculty/dashboard" : "/unilms/org/admissions/dashboard"} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div className="logo-icon-box">
-                <i className="fa-solid fa-graduation-cap"></i>
+            <Link
+              to={
+                isFaculty
+                  ? "/unilms/faculty/dashboard"
+                  : (accessibleModules[0]?.path || "/unilms/org/admissions/dashboard")
+              }
+              style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '10px' }}
+            >
+              <div
+                className="logo-icon-box"
+                style={
+                  currentTenant?.logoUrl
+                    ? {
+                        background: 'rgba(255, 255, 255, 0.18)',
+                        padding: '3px',
+                        overflow: 'hidden',
+                      }
+                    : undefined
+                }
+              >
+                {currentTenant?.logoUrl ? (
+                  <img
+                    src={currentTenant.logoUrl}
+                    alt={currentTenant?.name || 'College Logo'}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', borderRadius: '6px' }}
+                  />
+                ) : (
+                  <i className="fa-solid fa-graduation-cap"></i>
+                )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 <span style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF', lineHeight: '1.2', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }} title={currentTenant?.name || 'Campus ERP'}>
@@ -853,12 +882,17 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/academics/subjects" className={`nav-item ${path.includes('/academics/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-book-open"></i> <span>Subjects</span>
                     </Link>
-                    <Link to="/unilms/org/students" className={`nav-item ${path.includes('/org/students') && !path.includes('/org/students/parents') ? 'active' : ''}`}>
+                    <Link to="/unilms/org/students" className={`nav-item ${path.includes('/org/students') && !path.includes('/org/students/parents') && !path.includes('/org/students/bulk_promote') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-graduate"></i> <span>Student Directory</span>
                     </Link>
                     <Link to="/unilms/org/students/parents" className={`nav-item ${path.includes('/org/students/parents') ? 'active' : ''}`}>
                       <i className="fa-solid fa-people-roof"></i> <span>Parent &amp; Guardian Accounts</span>
                     </Link>
+                    {isOrgAdmin && (
+                      <Link to="/unilms/org/students/bulk_promote" className={`nav-item ${path.includes('/org/students/bulk_promote') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-graduation-cap"></i> <span>Semester Promotion</span>
+                      </Link>
+                    )}
                     <Link to="/unilms/org/academics/allocations" className={`nav-item ${path.includes('/allocations') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-tie"></i> <span>Faculty Allocations</span>
                     </Link>
@@ -878,6 +912,9 @@ const OrgLayout = () => {
                     <div className="sidebar-section-title">OBE & NAAC Metric</div>
                     <Link to="/unilms/org/obe/admin_po_setup" className={`nav-item ${path.includes('/obe/admin_po_setup') || path.includes('/obe/po-setup') ? 'active' : ''}`}>
                       <i className="fa-solid fa-award"></i> <span>POs & PSOs Setup</span>
+                    </Link>
+                    <Link to="/unilms/org/obe/targets_setup" className={`nav-item ${path.includes('/obe/targets_setup') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-sliders"></i> <span>OBE Targets &amp; Thresholds</span>
                     </Link>
                     <Link to="/unilms/org/obe/faculty_mapping_matrix" className={`nav-item ${path.includes('/obe/faculty_mapping_matrix') || path.includes('/obe/matrix') ? 'active' : ''}`}>
                       <i className="fa-solid fa-table-cells"></i> <span>CO-PO Matrix</span>
@@ -1136,6 +1173,9 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/org/administration/college_details" className={`nav-item ${path.includes('/administration/college_details') || path.includes('/administration/college-details') ? 'active' : ''}`}>
                       <i className="fa-solid fa-building"></i> <span>College Details</span>
+                    </Link>
+                    <Link to="/unilms/org/administration/settings" className={`nav-item ${path.includes('/administration/settings') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-sliders"></i> <span>Campus Settings &amp; Academic Rules</span>
                     </Link>
                     <Link to="/unilms/org/administration/lecture_halls" className={`nav-item ${path.includes('/administration/lecture_halls') || path.includes('/administration/lecture-halls') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chalkboard"></i> <span>Lecture Halls</span>
@@ -1701,7 +1741,16 @@ const OrgLayout = () => {
           <div className="content-body" style={{ padding: '0 16px 20px' }}>
             <SubscriptionBanner />
             <ErrorBoundary>
-              <Outlet />
+              {!isLmsEnabled && path.includes('/org/lms') ? (
+                <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', textAlign: 'center' }}>
+                  <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '14px' }}>
+                    The LMS module is not enabled for your institution. Contact your campus administrator to upgrade.
+                  </p>
+                </div>
+              ) : (
+                <Outlet />
+              )}
             </ErrorBoundary>
           </div>
 

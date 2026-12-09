@@ -441,6 +441,11 @@ const OrgLibraryIssues = () => {
                       </option>
                     ))}
                   </select>
+                  {availableBooks.length === 0 && (
+                    <div style={{ fontSize: '11px', color: '#B45309', marginTop: '4px' }}>
+                      No books with available copies found. Add books in the OPAC Catalog first.
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ marginBottom: '14px' }}>
@@ -462,6 +467,11 @@ const OrgLibraryIssues = () => {
                       );
                     })}
                   </select>
+                  {members.length === 0 && (
+                    <div style={{ fontSize: '11px', color: '#B45309', marginTop: '4px' }}>
+                      No library member cards found. Register a member in Library Members first.
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>

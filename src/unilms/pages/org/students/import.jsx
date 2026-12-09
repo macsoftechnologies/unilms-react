@@ -121,6 +121,7 @@ const OrgStudentsImport = () => {
     setImportResults([]);
 
     try {
+      const selectedCohort = cohorts.find((c) => c.id === selectedCohortId);
       const payload = parsedRows.map(s => ({
         rollNumber: s.roll_number || s.rollnumber || s.roll_no || s.rollNumber,
         firstName: s.first_name || s.firstname || s.name?.split(' ')[0] || s.firstName,
@@ -131,7 +132,10 @@ const OrgStudentsImport = () => {
         parentPhone: s.parent_phone || s.parentphone || null,
         gender: s.gender || 'Other',
         status: s.status || 'Active',
-        cohortId: selectedCohortId || null
+        cohortId: selectedCohortId || null,
+        cohortName: s.cohort || s.cohort_name || s.batch || undefined,
+        programId: selectedCohort?.programId || undefined,
+        currentSemester: s.semester || s.current_semester || undefined,
       }));
 
       const res = await studentsService.bulkImport(payload);

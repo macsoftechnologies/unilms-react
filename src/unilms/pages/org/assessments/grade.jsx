@@ -73,10 +73,10 @@ const OrgAssessmentsGrade = () => {
     return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading submission...</div>;
   }
 
-  if (errorMsg && !submission) {
+  if (!submission) {
     return (
       <div style={{ maxWidth: '680px', margin: '32px auto', padding: '24px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', textAlign: 'center' }}>
-        <p style={{ color: '#991b1b', marginBottom: '16px' }}>{errorMsg}</p>
+        <p style={{ color: '#991b1b', marginBottom: '16px' }}>{errorMsg || 'Select a submission from the Submissions page to evaluate it.'}</p>
         <button type="button" className="btn btn-outline" onClick={() => navigate('/unilms/org/assessments/submissions')}>
           Go to Submissions
         </button>

@@ -4,14 +4,14 @@ let _cachedCourses = null;
 try {
   const stored = sessionStorage.getItem('unilms_swr_courses');
   if (stored) _cachedCourses = JSON.parse(stored);
-} catch (e) {}
+} catch (e) { console.debug('lms cache skipped:', e?.message); }
 
 export const lmsService = {
   clearCache: () => {
     _cachedCourses = null;
     try {
       sessionStorage.removeItem('unilms_swr_courses');
-    } catch (e) {}
+    } catch (e) { console.debug('lms cache skipped:', e?.message); }
   },
 
   getCachedCourses: () => _cachedCourses,
@@ -23,7 +23,7 @@ export const lmsService = {
       _cachedCourses = data;
       try {
         sessionStorage.setItem('unilms_swr_courses', JSON.stringify(data));
-      } catch (e) {}
+      } catch (e) { console.debug('lms cache skipped:', e?.message); }
       return res;
     } catch (e) {
       if (_cachedCourses) return { data: _cachedCourses };

@@ -18,6 +18,7 @@ const OrgFeesInvoicing = () => {
   const [invoices, setInvoices] = useState([]);
   const [students, setStudents] = useState([]);
   const [programs, setPrograms] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
   const [structures, setStructures] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -47,6 +48,7 @@ const OrgFeesInvoicing = () => {
 
   // Bulk Form State
   const [bulkProgramId, setBulkProgramId] = useState(urlProgramId || '');
+  const [bulkCohortId, setBulkCohortId] = useState('');
   const [bulkSemester, setBulkSemester] = useState(urlSemester || '1');
   const [bulkAmount, setBulkAmount] = useState('');
   const [bulkDueDate, setBulkDueDate] = useState(() => {
@@ -65,6 +67,7 @@ const OrgFeesInvoicing = () => {
     return d.toISOString().split('T')[0];
   });
   const [bulkTitle, setBulkTitle] = useState('');
+  const [bulkMatchedStructure, setBulkMatchedStructure] = useState(null);
 
   const [toastMsg, setToastMsg] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -72,36 +75,39 @@ const OrgFeesInvoicing = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [stuRes, structRes, invRes, progRes] = await Promise.all([
+      const [stuRes, structRes, invRes, progRes, cohortRes] = await Promise.all([
         studentsService.getStudents(),
         financeService.getFeeStructures(),
         financeService.getInvoices(),
         academicsService.getPrograms(),
+        academicsService.getCohorts().catch(() => []),
       ]);
 
       const stuList = Array.isArray(stuRes) ? stuRes : (stuRes?.data || []);
       const structList = Array.isArray(structRes) ? structRes : (structRes?.data || []);
       const invList = Array.isArray(invRes) ? invRes : (invRes?.data || []);
       const progList = Array.isArray(progRes) ? progRes : (progRes?.data || []);
+      const cohortList = Array.isArray(cohortRes) ? cohortRes : (cohortRes?.data || []);
 
       setStudents(stuList);
       setStructures(structList);
       setInvoices(invList);
       setPrograms(progList);
+      setCohorts(cohortList);
 
       if (stuList.length > 0 && !selectedStudentId) {
         setSelectedStudentId(stuList[0].id);
       }
-      if (progList.length > 0 && !bulkProgramId) {
-        const initProgId = urlProgramId || progList[0].id;
-        setBulkProgramId(initProgId);
+      if (progList.length > 0) {
+        const initProgId = bulkProgramId || urlProgramId || progList[0].id;
+        if (!bulkProgramId) setBulkProgramId(initProgId);
         const prog = progList.find(p => p.id === initProgId);
         const matched = structList.find(s => s.programId === initProgId);
-        if (matched && matched.totalAmount) {
+        if (matched && matched.totalAmount && !bulkAmount) {
           setBulkAmount(String(matched.totalAmount));
         }
-        if (prog) {
-          setBulkTitle(`${prog.code || prog.name} - Term 1 Fee Package`);
+        if (prog && !bulkTitle) {
+          setBulkTitle(`${prog.code || prog.name} - Term ${bulkSemester || 1} Fee Package`);
         }
       }
       if (structList.length > 0 && !selectedStructureId) {
@@ -141,15 +147,49 @@ const OrgFeesInvoicing = () => {
     }
   };
 
-  const handleProgramSelectInBulk = (progId) => {
-    setBulkProgramId(progId);
-    const prog = programs.find(p => p.id === progId);
-    const matched = structures.find(s => s.programId === progId);
-    if (matched && matched.totalAmount) {
+  const findBulkFeeStructure = (progId, cohortId, semNum, structList = structures, cohortList = cohorts) => {
+    if (!progId) return null;
+    const sem = Number(semNum) || 1;
+    const semRegex = new RegExp(`(?:Semester|Year)\\s+${sem}(?:\\b|\\s|\\))`, 'i');
+    const progMatches = (structList || []).filter((s) => s.programId === progId);
+    const semMatches = progMatches.filter((s) => {
+      if (s.semester != null) return Number(s.semester) === sem;
+      if (semRegex.test(s.name || '')) return true;
+      return sem === 1 && !/(?:Semester|Year)\s+\d+/i.test(s.name || '');
+    });
+    if (semMatches.length === 0) return null;
+
+    if (cohortId) {
+      const cohortObj = (cohortList || []).find((c) => c.id === cohortId);
+      const startYear = cohortObj?.academicYear?.name?.match(/\d{4}/)?.[0] || cohortObj?.name?.match(/\d{4}/)?.[0];
+      if (startYear) {
+        const batchMatches = semMatches.filter((s) =>
+          s.batchLabel ? String(s.batchLabel).startsWith(startYear) : String(s.name || '').includes(`Batch ${startYear}`),
+        );
+        if (batchMatches.length > 0) return batchMatches[0];
+      }
+    }
+    return semMatches[0];
+  };
+
+  useEffect(() => {
+    if (!bulkProgramId) {
+      setBulkMatchedStructure(null);
+      setBulkAmount('');
+      return;
+    }
+    const matched = findBulkFeeStructure(bulkProgramId, bulkCohortId, bulkSemester);
+    setBulkMatchedStructure(matched);
+    if (matched && matched.totalAmount != null) {
       setBulkAmount(String(matched.totalAmount));
     } else {
       setBulkAmount('');
     }
+  }, [bulkProgramId, bulkCohortId, bulkSemester, structures, cohorts]);
+
+  const handleProgramSelectInBulk = (progId) => {
+    setBulkProgramId(progId);
+    const prog = programs.find(p => p.id === progId);
     if (prog) {
       setBulkTitle(`${prog.code || prog.name} - Term ${bulkSemester} Fee Package`);
     } else {
@@ -236,13 +276,20 @@ const OrgFeesInvoicing = () => {
       alert('Please select a degree program.');
       return;
     }
+    const struct = bulkMatchedStructure || findBulkFeeStructure(bulkProgramId, bulkCohortId, bulkSemester);
+    if (!struct) {
+      alert(`No fee set for Semester ${bulkSemester} in Fee Matrix. Please configure it in Fee Matrix first.`);
+      return;
+    }
     if (!bulkAmount || Number(bulkAmount) <= 0) {
       alert('Please enter a valid billing amount.');
       return;
     }
 
     const prog = programs.find(p => p.id === bulkProgramId);
-    const struct = structures.find(s => s.programId === bulkProgramId);
+    const headDetails = Array.isArray(struct?.heads) && struct.heads.length > 0
+      ? struct.heads.map(h => `• ${h.name}: ₹${Number(h.amount || 0).toLocaleString('en-IN')}`)
+      : [];
 
     const confirmed = await confirm({
       title: 'Confirm Batch Invoice Generation',
@@ -250,6 +297,7 @@ const OrgFeesInvoicing = () => {
       details: [
         `Program: ${prog?.name || 'Selected Program'} (${prog?.code || 'DEGREE'})`,
         `Target Semester: Semester ${bulkSemester}`,
+        ...headDetails,
         `Per Student Demand: ₹${Number(bulkAmount).toLocaleString()}`,
         `Installment Plan: ${installmentPlan}`
       ],
@@ -266,6 +314,7 @@ const OrgFeesInvoicing = () => {
 
       const res = await financeService.createBulkInvoices({
         programId: bulkProgramId,
+        ...(bulkCohortId ? { cohortId: bulkCohortId } : {}),
         semester: `Semester ${bulkSemester}`,
         academicYear: struct?.academicYear || getCurrentAcademicYear(),
         totalAmount: Number(bulkAmount),
@@ -298,6 +347,12 @@ const OrgFeesInvoicing = () => {
             <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
           </div>
         )}
+
+        {/* Help Note linking Billing to Collections */}
+        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-circle-info me-2"></i>
+          Create fee demands (what students owe). Record money in <Link to="/unilms/org/fees/collections" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Collections</Link>.
+        </div>
 
         {/* Top Header Card */}
         <div
@@ -525,7 +580,10 @@ const OrgFeesInvoicing = () => {
                   </label>
                   <select
                     value={bulkProgramId}
-                    onChange={(e) => handleProgramSelectInBulk(e.target.value)}
+                    onChange={(e) => {
+                      setBulkCohortId('');
+                      handleProgramSelectInBulk(e.target.value);
+                    }}
                     className="form-control"
                     required
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '600' }}
@@ -536,6 +594,27 @@ const OrgFeesInvoicing = () => {
                         {p.name} [{p.code}] ({p.durationYears || 4} Years)
                       </option>
                     ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
+                    Target Batch / Cohort (Optional)
+                  </label>
+                  <select
+                    value={bulkCohortId}
+                    onChange={(e) => setBulkCohortId(e.target.value)}
+                    className="form-control"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '600' }}
+                  >
+                    <option value="">All Batches in Program</option>
+                    {cohorts
+                      .filter((c) => !bulkProgramId || c.programId === bulkProgramId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} {c.academicYear?.name ? `(${c.academicYear.name})` : ''}
+                        </option>
+                      ))}
                   </select>
                 </div>
 
@@ -556,15 +635,23 @@ const OrgFeesInvoicing = () => {
                     className="form-control"
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '600' }}
                   >
-                    <option value="1">Semester 1 (Includes One-Time Joining Fees)</option>
-                    <option value="2">Semester 2 (Regular Term)</option>
-                    <option value="3">Semester 3</option>
-                    <option value="4">Semester 4</option>
-                    <option value="5">Semester 5</option>
-                    <option value="6">Semester 6</option>
-                    <option value="7">Semester 7</option>
-                    <option value="8">Semester 8</option>
+                    {(() => {
+                      const selProg = programs.find(p => p.id === bulkProgramId);
+                      const isAnn = String(selProg?.termType || '').toUpperCase() === 'ANNUAL';
+                      const maxSems = Number(selProg?.totalSemesters || selProg?.total_semesters || ((Number(selProg?.durationYears || 4)) * (isAnn ? 1 : 2))) || 8;
+                      return Array.from({ length: maxSems }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={String(n)}>
+                          {isAnn ? `Year ${n}` : `Semester ${n}`}{n === 1 ? ' (Includes One-Time Joining Fees)' : ''}
+                        </option>
+                      ));
+                    })()}
                   </select>
+                  {bulkProgramId && !bulkMatchedStructure && !loading && (
+                    <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12px', fontWeight: '600' }}>
+                      <i className="fa-solid fa-triangle-exclamation me-1"></i>
+                      No fee set for Semester {bulkSemester} in Fee Matrix
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -879,13 +966,23 @@ const OrgFeesInvoicing = () => {
                       </span>
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center' }}>
-                      <Link
-                        to={`/unilms/org/fees/collections?search=${inv.invoiceNumber}`}
-                        className="btn btn-outline"
-                        style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none' }}
-                      >
-                        <i className="fa-solid fa-cash-register me-1"></i> Collect
-                      </Link>
+                      {Number(inv.balanceAmount) > 0 && inv.status !== 'PAID' ? (
+                        <Link
+                          to={`/unilms/org/fees/collections?invoiceId=${inv.id}&search=${inv.invoiceNumber}`}
+                          className="btn btn-primary"
+                          style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', background: '#059669', color: '#fff', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                        >
+                          <i className="fa-solid fa-indian-rupee-sign"></i> Collect payment
+                        </Link>
+                      ) : (
+                        <Link
+                          to={`/unilms/org/fees/collections?search=${inv.invoiceNumber}`}
+                          className="btn btn-outline"
+                          style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none' }}
+                        >
+                          <i className="fa-solid fa-receipt me-1"></i> View
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}

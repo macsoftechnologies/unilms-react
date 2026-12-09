@@ -19,6 +19,7 @@ const OrgExaminationsHallTickets = () => {
   const [cohorts, setCohorts] = useState([]);
   const [sections, setSections] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [attendanceMap, setAttendanceMap] = useState({});
   const [loading, setLoading] = useState(true);
 
   // Filter States
@@ -32,11 +33,17 @@ const OrgExaminationsHallTickets = () => {
   // Active Hall Ticket Modal State
   const [activeHallTicket, setActiveHallTicket] = useState(null);
   const [generating, setGenerating] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (text, type = 'danger') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [examList, studentList, deptList, progList, cohortList, secList, invList] = await Promise.all([
+      const [examList, studentList, deptList, progList, cohortList, secList, invList, attSummary] = await Promise.all([
         examinationsService.getExams(),
         studentsService.getStudents(),
         academicsService.getDepartments(),
@@ -44,6 +51,7 @@ const OrgExaminationsHallTickets = () => {
         academicsService.getCohorts(),
         academicsService.getSections(),
         financeService.getInvoices(),
+        examinationsService.getHallTicketAttendanceSummary(),
       ]);
 
       const exms = Array.isArray(examList) ? examList : (examList?.data || []);
@@ -61,6 +69,7 @@ const OrgExaminationsHallTickets = () => {
       setCohorts(cohs);
       setSections(secs);
       setInvoices(invs);
+      setAttendanceMap(attSummary && typeof attSummary === 'object' ? attSummary : {});
 
       if (exms.length > 0 && !selectedExamId) {
         setSelectedExamId(exms[0].id);
@@ -133,50 +142,58 @@ const OrgExaminationsHallTickets = () => {
 
   const handleGenerateAndPreview = async (student) => {
     if (!selectedExamId) {
-      alert('Please select an examination cycle first.');
+      showToast('Please select an examination cycle first.', 'danger');
       return;
     }
 
     const fee = getStudentFeeStatus(student.id);
     const activeExam = exams.find(e => e.id === selectedExamId);
 
-    if (!fee.isCleared) {
-      const confirmed = await confirm({
-        title: 'Conditional Admit Card Clearance',
-        message: `Student "${student.firstName} ${student.lastName || ''}" has pending fee dues of ₹${fee.balanceDue?.toLocaleString()}. Proceed to generate conditional admit card?`,
-        details: 'The digital hall ticket will be watermarked with conditional financial clearance.',
-        confirmText: 'Generate Conditional Pass',
-        cancelText: 'Cancel',
-        variant: 'warning',
-        icon: 'fa-solid fa-triangle-exclamation'
-      });
-      if (!confirmed) return;
-    } else {
-      const confirmed = await confirm({
-        title: 'Confirm Generate Hall Ticket',
-        message: `Generate official exam admit card for "${student.firstName} ${student.lastName || ''}" (${student.rollNumber})?`,
-        details: [
-          `Exam Cycle: ${activeExam?.title || activeExam?.name || 'Selected Examination'}`,
-          `Module 03 Fee Gate: DUES FULLY CLEARED`,
-          `Digital Signatures: QR Code verification payload embedded`
-        ],
-        confirmText: 'Generate Admit Card',
-        variant: 'success'
-      });
-      if (!confirmed) return;
-    }
-
     setGenerating(true);
     try {
       const res = await examinationsService.getHallTicket(student.id, selectedExamId);
       const ht = res?.data || res;
-      if (ht) {
-        setActiveHallTicket(ht);
-      } else {
-        alert('Could not generate hall ticket. Verify student exam registration.');
+      if (!ht) {
+        showToast('Could not generate hall ticket. Verify student exam registration.', 'danger');
+        return;
       }
+
+      const attendanceEligible = ht.attendance ? ht.attendance.isEligible !== false : true;
+      const isFullyEligible = fee.isCleared && attendanceEligible && ht.isEligible !== false;
+
+      if (!isFullyEligible) {
+        const reasons = [];
+        if (!fee.isCleared) reasons.push(`Pending fee dues of ₹${fee.balanceDue?.toLocaleString()}`);
+        if (!attendanceEligible) reasons.push(`Attendance ${ht.attendance.percentage}% is below required ${ht.attendance.requiredPct}% (Detention Rule)`);
+        const confirmed = await confirm({
+          title: !attendanceEligible ? 'Attendance Detention / Conditional Clearance' : 'Conditional Admit Card Clearance',
+          message: `Student "${student.firstName} ${student.lastName || ''}" has eligibility holds: ${reasons.join('; ')}. Preview withheld admit card?`,
+          details: 'The digital hall ticket will carry an official withholding/detention notice.',
+          confirmText: 'Preview Notice',
+          cancelText: 'Cancel',
+          variant: 'warning',
+          icon: 'fa-solid fa-triangle-exclamation'
+        });
+        if (!confirmed) return;
+      } else {
+        const confirmed = await confirm({
+          title: 'Confirm Generate Hall Ticket',
+          message: `Generate official exam admit card for "${student.firstName} ${student.lastName || ''}" (${student.rollNumber})?`,
+          details: [
+            `Exam Cycle: ${activeExam?.title || activeExam?.name || 'Selected Examination'}`,
+            `Module 03 Fee Gate: DUES FULLY CLEARED`,
+            ht.attendance ? `Attendance Gate: ${ht.attendance.percentage}% (Min ${ht.attendance.requiredPct}%) VERIFIED` : `Attendance Gate: VERIFIED`,
+            `Digital Signatures: QR Code verification payload embedded`
+          ],
+          confirmText: 'Generate Admit Card',
+          variant: 'success'
+        });
+        if (!confirmed) return;
+      }
+
+      setActiveHallTicket(ht);
     } catch (e) {
-      alert('Failed to generate hall ticket: ' + (e.response?.data?.message || e.message));
+      showToast('Failed to generate hall ticket: ' + (e.response?.data?.message || e.message), 'danger');
     } finally {
       setGenerating(false);
     }
@@ -186,6 +203,11 @@ const OrgExaminationsHallTickets = () => {
     <>
       {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 9999, background: toastMsg.type === 'danger' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', fontWeight: '600', boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
+          {toastMsg.text}
+        </div>
+      )}
 
       <section className="view-section active">
         {/* Top Header Card */}
@@ -384,6 +406,7 @@ const OrgExaminationsHallTickets = () => {
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Candidate Name</th>
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Program &amp; Cohort</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Fee Gate (Mod 03)</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'center' }}>Attendance %</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Exam Eligibility</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Admit Card Action</th>
                 </tr>
@@ -391,13 +414,17 @@ const OrgExaminationsHallTickets = () => {
               <tbody>
                 {paginatedItems.length === 0 && (
                   <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                       No candidates found matching active filters.
                     </td>
                   </tr>
                 )}
                 {paginatedItems.map((st) => {
                   const fee = getStudentFeeStatus(st.id);
+                  const att = attendanceMap[st.id];
+                  const hasAttData = att?.hasData;
+                  const attEligible = !hasAttData || att?.isEligible !== false;
+                  const eligLabel = !attEligible ? 'DETAINED' : (!fee.isCleared ? 'CONDITIONAL' : 'ELIGIBLE');
                   return (
                     <tr key={st.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
                       <td style={{ padding: '12px 14px', fontWeight: '800', color: '#2563EB' }}>
@@ -422,8 +449,23 @@ const OrgExaminationsHallTickets = () => {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <span className="badge" style={{ background: fee.isCleared ? '#EFF6FF' : '#FEF3C7', color: fee.isCleared ? '#2563EB' : '#D97706', fontSize: '11px', fontWeight: '700' }}>
-                          {fee.isCleared ? 'ELIGIBLE' : 'CONDITIONAL'}
+                        {!hasAttData ? (
+                          <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                            No data
+                          </span>
+                        ) : attEligible ? (
+                          <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                            {att.percentage}%
+                          </span>
+                        ) : (
+                          <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                            {att.percentage}% (DETAINED)
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <span className="badge" style={{ background: eligLabel === 'ELIGIBLE' ? '#EFF6FF' : eligLabel === 'DETAINED' ? '#FEE2E2' : '#FEF3C7', color: eligLabel === 'ELIGIBLE' ? '#2563EB' : eligLabel === 'DETAINED' ? '#DC2626' : '#D97706', fontSize: '11px', fontWeight: '700' }}>
+                          {eligLabel}
                         </span>
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -469,11 +511,17 @@ const OrgExaminationsHallTickets = () => {
                 <button onClick={() => setActiveHallTicket(null)} style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B' }}>&times;</button>
               </div>
 
-              {/* Fee Clearance Notice Banner */}
+              {/* Fee & Attendance Clearance Notice Banners */}
               {activeHallTicket.feeClearance && (
-                <div style={{ background: activeHallTicket.feeClearance.isCleared ? '#D1FAE5' : '#FEE2E2', border: `1px solid ${activeHallTicket.feeClearance.isCleared ? '#10B981' : '#EF4444'}`, borderRadius: '8px', padding: '10px 14px', marginBottom: '16px', fontSize: '12px', fontWeight: '700', color: activeHallTicket.feeClearance.isCleared ? '#065F46' : '#991B1B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className={`fa-solid ${activeHallTicket.feeClearance.isCleared ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
-                  {activeHallTicket.feeClearance.withholdingNotice}
+                <div style={{ background: activeHallTicket.isEligible ? '#D1FAE5' : '#FEE2E2', border: `1px solid ${activeHallTicket.isEligible ? '#10B981' : '#EF4444'}`, borderRadius: '8px', padding: '10px 14px', marginBottom: '12px', fontSize: '12px', fontWeight: '700', color: activeHallTicket.isEligible ? '#065F46' : '#991B1B', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className={`fa-solid ${activeHallTicket.isEligible ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
+                  <span>{activeHallTicket.status || (activeHallTicket.isEligible ? 'ELIGIBLE' : 'WITHHELD')}: {activeHallTicket.feeClearance.withholdingNotice}</span>
+                </div>
+              )}
+              {activeHallTicket.attendance && (
+                <div style={{ background: activeHallTicket.attendance.isEligible ? '#EFF6FF' : '#FEF2F2', border: `1px solid ${activeHallTicket.attendance.isEligible ? '#93C5FD' : '#FCA5A5'}`, borderRadius: '8px', padding: '8px 14px', marginBottom: '16px', fontSize: '12px', fontWeight: '700', color: activeHallTicket.attendance.isEligible ? '#1D4ED8' : '#B91C1C', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span><i className="fa-solid fa-user-check me-2"></i>Attendance Eligibility: {activeHallTicket.attendance.hasData ? `${activeHallTicket.attendance.percentage}%` : 'No data'} (Required: {activeHallTicket.attendance.requiredPct}%)</span>
+                  <span>{!activeHallTicket.attendance.hasData ? 'NO DATA' : activeHallTicket.attendance.isEligible ? 'ELIGIBLE' : 'DETAINED'}</span>
                 </div>
               )}
 

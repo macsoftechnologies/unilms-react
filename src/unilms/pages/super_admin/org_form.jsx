@@ -13,10 +13,11 @@ const SuperAdminOrgForm = () => {
     const [code, setCode] = useState('');
     const [domain, setDomain] = useState('');
     const [adminEmail, setAdminEmail] = useState('');
-    const [adminPassword, setAdminPassword] = useState('Password@123');
+    const [adminPassword, setAdminPassword] = useState('');
+    const [showAdminPassword, setShowAdminPassword] = useState(false);
+    const [successModal, setSuccessModal] = useState(null);
     const [cmsEnabled, setCmsEnabled] = useState(true);
     const [lmsEnabled, setLmsEnabled] = useState(true);
-    const [obeEnabled, setObeEnabled] = useState(true);
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [confirmPayment, setConfirmPayment] = useState(true);
     const [paymentMethod, setPaymentMethod] = useState(DEFAULT_PAYMENT_METHOD);
@@ -49,7 +50,6 @@ const SuperAdminOrgForm = () => {
                         setSelectedPlanId(org.planId ?? null);
                         setCmsEnabled(org.cmsEnabled ?? true);
                         setLmsEnabled(org.lmsEnabled ?? true);
-                        setObeEnabled(org.obeEnabled ?? false);
                         setLogoPreview(org.logoUrl || null);
                         setAdminPassword(''); // Leave blank unless updating
                     }
@@ -88,6 +88,10 @@ const SuperAdminOrgForm = () => {
             setError('Please create a subscription plan first (Super Admin → Plans), then select it here.');
             return;
         }
+        if (!isEdit && (!adminPassword || adminPassword.trim().length < 8)) {
+            setError('Please enter a temporary admin password of at least 8 characters (or click Generate).');
+            return;
+        }
         setLoading(true);
 
         try {
@@ -99,28 +103,38 @@ const SuperAdminOrgForm = () => {
                     planId: selectedPlanId,
                     cms_enabled: cmsEnabled,
                     lms_enabled: lmsEnabled,
-                    obe_enabled: obeEnabled,
+                    obe_enabled: cmsEnabled,
                     logoUrl: logoPreview || null,
                 });
-                alert(`Organization "${name}" was successfully updated in PostgreSQL!`);
+                setSuccessModal({
+                    title: 'Organization Updated',
+                    message: `Organization "${name}" has been updated successfully.`,
+                    code: code.toUpperCase(),
+                    adminEmail,
+                });
             } else {
                 await superAdminService.createOrganization({
                     name,
                     code,
                     domain: domain || `${code.toLowerCase()}.unilms.in`,
                     adminEmail,
-                    adminPassword: adminPassword || 'Password@123',
+                    adminPassword: adminPassword.trim(),
                     planId: selectedPlanId,
                     cms_enabled: cmsEnabled,
                     lms_enabled: lmsEnabled,
-                    obe_enabled: obeEnabled,
+                    obe_enabled: cmsEnabled,
                     confirmPayment,
                     paymentMethod,
                     logoUrl: logoPreview || null,
                 });
-                alert(`Organization "${name}" (${code.toUpperCase()}) was successfully provisioned in PostgreSQL with the ${selectedPlan.name} plan!`);
+                setSuccessModal({
+                    title: 'Organization Provisioned',
+                    message: `Organization "${name}" (${code.toUpperCase()}) was provisioned under the ${selectedPlan.name} plan.`,
+                    code: code.toUpperCase(),
+                    adminEmail,
+                    temporaryPassword: adminPassword.trim(),
+                });
             }
-            navigate('/unilms/superadmin/organizations');
         } catch (err) {
             setError(err.response?.data?.message || err.message || 'Failed to save organization');
         } finally {
@@ -281,16 +295,45 @@ const SuperAdminOrgForm = () => {
                                     <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>
                                         {isEdit ? 'Update Admin Password (Optional)' : 'Temporary Password *'}
                                     </label>
-                                    <input 
-                                        type="password" 
-                                        name="admin_password" 
-                                        className="form-control" 
-                                        required={!isEdit}
-                                        style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} 
-                                        value={adminPassword} 
-                                        onChange={(e) => setAdminPassword(e.target.value)}
-                                        placeholder={isEdit ? 'Leave blank to retain current password' : '••••••••••••'} 
-                                    />
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                        <div style={{ position: 'relative', flex: 1 }}>
+                                            <input 
+                                                type={showAdminPassword ? 'text' : 'password'} 
+                                                name="admin_password" 
+                                                autoComplete="new-password"
+                                                className="form-control" 
+                                                required={!isEdit}
+                                                style={{ width: '100%', padding: '10px 38px 10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)', boxSizing: 'border-box' }} 
+                                                value={adminPassword} 
+                                                onChange={(e) => setAdminPassword(e.target.value)}
+                                                placeholder={isEdit ? 'Leave blank to retain current password' : 'Enter min 8 chars or click Generate'} 
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAdminPassword((v) => !v)}
+                                                title={showAdminPassword ? 'Hide password' : 'Show password'}
+                                                style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+                                            >
+                                                <i className={`fa-solid ${showAdminPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                            </button>
+                                        </div>
+                                        {!isEdit && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#';
+                                                    let pwd = '';
+                                                    for (let i = 0; i < 12; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+                                                    setAdminPassword(pwd);
+                                                    setShowAdminPassword(true);
+                                                }}
+                                                className="btn btn-outline"
+                                                style={{ whiteSpace: 'nowrap', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}
+                                            >
+                                                <i className="fa-solid fa-wand-magic-sparkles me-1"></i> Generate
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
 
                                 {/* Institution Logo / Emblem Upload Option */}
@@ -560,6 +603,32 @@ const SuperAdminOrgForm = () => {
                     </div>
                 </form>
             </section>
+
+            {successModal && (
+                <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+                    <div role="dialog" aria-modal="true" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                                <i className="fa-solid fa-circle-check"></i>
+                            </div>
+                            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-main, #1e293b)' }}>{successModal.title}</h3>
+                        </div>
+                        <p style={{ margin: '0 0 14px', fontSize: '13.5px', color: 'var(--text-muted, #64748b)', lineHeight: 1.5 }}>{successModal.message}</p>
+                        <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13px' }}>
+                            <div><strong>Org Code:</strong> <code>{successModal.code}</code></div>
+                            <div><strong>Admin Email:</strong> <code>{successModal.adminEmail}</code></div>
+                            {successModal.temporaryPassword && (
+                                <div style={{ marginTop: '4px' }}><strong>Temporary Password:</strong> <code>{successModal.temporaryPassword}</code></div>
+                            )}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                            <button type="button" className="btn btn-primary" onClick={() => navigate('/unilms/superadmin/organizations')}>
+                                Go to Organizations
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 };

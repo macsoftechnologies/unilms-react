@@ -87,14 +87,18 @@ const LmsAssessmentsIndex = () => {
               shortSubject: item.courseCode || 'Subject',
               subject: item.courseName || 'Coursework Assignment',
               ...modalityMeta,
-              title: item.title,
+              title: item.title || item.name || 'Untitled Assessment',
               description: item.description || 'Coursework evaluation and lab submission module.',
-              tags: [item.courseCode || 'Course', 'Assessment'],
+              tags: [item.courseCode || item.subject?.code || 'Course', 'Assessment'],
               maxMarks: `${item.maxScore || 50}.00 Pts`,
               weightage: `${item.weightage || 20}% Grade`,
               dueDate: due ? due.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST' : 'End of Term',
               relativeDue: due ? 'Scheduled' : 'Term Work',
               isOverdue,
+              isLate: Boolean(item.isLate),
+              isGraded: showPublishedScore,
+              rawScore: item.score !== null && item.score !== undefined ? Number(item.score) : null,
+              rawMaxScore: Number(item.maxScore || 0),
               status: isPending ? 'pending' : 'submitted',
               score: showPublishedScore && item.score !== null ? `${item.score} / ${item.maxScore || 50}` : null,
               grade: showPublishedScore ? 'Graded' : !isPending ? 'Awaiting Result Publish' : null,
@@ -128,15 +132,24 @@ const LmsAssessmentsIndex = () => {
       item.courseCode.toLowerCase().includes(courseFilter.toLowerCase());
 
     const matchesSearch =
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.subject.toLowerCase().includes(search.toLowerCase()) ||
-      item.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()));
+      String(item.title || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(item.subject || '').toLowerCase().includes(search.toLowerCase()) ||
+      (item.tags || []).some(tag => String(tag || '').toLowerCase().includes(search.toLowerCase()));
 
     return matchesFilter && matchesCourse && matchesSearch;
   });
 
   const submittedCount = assessmentsData.filter(a => a.status === 'submitted').length;
   const pendingCount = assessmentsData.filter(a => a.status === 'pending').length;
+  const gradedItems = assessmentsData.filter(a => a.isGraded && a.rawScore !== null && a.rawMaxScore > 0);
+  const avgPct = gradedItems.length > 0
+    ? Math.round(gradedItems.reduce((sum, a) => sum + (a.rawScore / a.rawMaxScore) * 100, 0) / gradedItems.length)
+    : null;
+  const onTimeCount = assessmentsData.filter(a => a.status === 'submitted' && !a.isLate).length;
+  const onTimePct = submittedCount > 0 ? Math.round((onTimeCount / submittedCount) * 100) : null;
+  const courseOptions = Array.from(
+    new Map(assessmentsData.filter(a => a.courseCode).map(a => [a.courseCode, { code: a.courseCode, name: a.subject }])).values()
+  );
 
   return (
     <>
@@ -318,10 +331,10 @@ const LmsAssessmentsIndex = () => {
             Completed &amp; Graded
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {submittedCount} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Submissions</span>
+            {gradedItems.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Graded ({submittedCount} Submitted)</span>
           </div>
           <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-            <i className="fa-solid fa-circle-check me-1"></i> 100% On-Time Record
+            <i className="fa-solid fa-circle-check me-1"></i> {onTimePct !== null ? `${onTimePct}% On-Time` : 'No submissions yet'}
           </div>
         </div>
 
@@ -342,10 +355,10 @@ const LmsAssessmentsIndex = () => {
             Average Performance
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
-            92.7%
+            {avgPct !== null ? `${avgPct}%` : '—'}
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-            <i className="fa-solid fa-arrow-trend-up me-1"></i> Grade A+ (Top 5% Cohort)
+          <div style={{ fontSize: '10px', color: avgPct !== null ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
+            <i className="fa-solid fa-arrow-trend-up me-1"></i> {gradedItems.length > 0 ? `Across ${gradedItems.length} graded task(s)` : 'No graded work yet'}
           </div>
         </div>
       </div>
@@ -440,10 +453,11 @@ const LmsAssessmentsIndex = () => {
             }}
           >
             <option value="all">All Courses</option>
-            <option value="CS502">Cloud Architecture &amp; DevOps</option>
-            <option value="CS503">Database Internals</option>
-            <option value="CS505">Advanced Cloud Networks</option>
-            <option value="CS501">Advanced Algorithms / Design</option>
+            {courseOptions.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} — {c.name}
+              </option>
+            ))}
           </select>
 
           <div className="search-wrapper" style={{ position: 'relative', width: '220px', maxWidth: '300px' }}>

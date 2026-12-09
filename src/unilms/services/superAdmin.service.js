@@ -41,7 +41,7 @@ class SuperAdminService {
       code,
       domain: orgData.domain || `${code.toLowerCase()}.unilms.in`,
       adminEmail: orgData.adminEmail || `admin@${code.toLowerCase()}.edu`,
-      adminPassword: orgData.adminPassword || 'Password@123',
+      adminPassword: orgData.adminPassword,
       planId: Number(orgData.planId),
       cmsEnabled: orgData.cmsEnabled ?? orgData.cms_enabled ?? true,
       lmsEnabled: orgData.lmsEnabled ?? orgData.lms_enabled ?? true,

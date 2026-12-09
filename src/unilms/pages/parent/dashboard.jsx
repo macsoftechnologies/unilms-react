@@ -256,10 +256,10 @@ const ParentDashboard = () => {
             </span>
           </div>
           <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '8px' }}>
-            {metrics.academicPct ?? 85}%
+            {metrics.academicPct !== null && metrics.academicPct !== undefined ? `${metrics.academicPct}%` : '—'}
           </div>
-          <div style={{ fontSize: '12px', fontWeight: '700', color: '#059669', marginTop: '4px' }}>
-            <i className="fa-solid fa-arrow-trend-up me-1"></i> Continuous CIE &amp; Term Exams
+          <div style={{ fontSize: '12px', fontWeight: '700', color: metrics.academicPct != null ? '#059669' : '#64748B', marginTop: '4px' }}>
+            <i className="fa-solid fa-arrow-trend-up me-1"></i> {metrics.academicPct != null ? 'Continuous CIE & Term Exams' : 'No marks published yet'}
           </div>
         </div>
 

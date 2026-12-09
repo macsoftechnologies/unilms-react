@@ -26,7 +26,16 @@ const OrgHrPayrollStructures = () => {
     try {
       setIsLoading(true);
       const data = await payrollService.getStructures();
-      setStructures(Array.isArray(data) ? data : []);
+      const normalized = (Array.isArray(data) ? data : []).map((s) => ({
+        ...s,
+        designation_id: s.designationId ?? s.designation_id ?? '',
+        designation_name: s.designationName ?? s.designation_name ?? 'All Designations',
+        basic_salary: Number(s.basicSalary ?? s.basic_salary ?? 0),
+        total_earnings: Number(s.totalEarnings ?? s.total_earnings ?? 0),
+        total_deductions: Number(s.totalDeductions ?? s.total_deductions ?? 0),
+        net_salary: Number(s.netSalary ?? s.net_salary ?? 0),
+      }));
+      setStructures(normalized);
     } catch (err) {
       console.error('Fetch structures error:', err);
     } finally {
@@ -100,6 +109,13 @@ const OrgHrPayrollStructures = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
+    const basicVal = parseFloat(formData.basic_salary);
+    const earningsVal = parseFloat(formData.total_earnings);
+    const netVal = parseFloat(formData.net_salary);
+    if (!Number.isFinite(basicVal) || basicVal <= 0 || !Number.isFinite(earningsVal) || earningsVal <= 0 || !Number.isFinite(netVal) || netVal <= 0) {
+      alert('Basic salary, total earnings, and net salary must all be greater than 0.');
+      return;
+    }
 
     const matchedDesig = designationsList.find(d => d.id === formData.designation_id);
     const designation_name = matchedDesig ? matchedDesig.name : 'All Designations';

@@ -12,6 +12,7 @@ const OrgHrPayrollIndex = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+  const [toastType, setToastType] = useState('success');
 
   const [formEmployee, setFormEmployee] = useState('');
   const [formMonth, setFormMonth] = useState('November');
@@ -22,18 +23,31 @@ const OrgHrPayrollIndex = () => {
   const fetchPayrollData = async (isBackground = false) => {
     try {
       if (!isBackground) setLoading(true);
-      const [staffData, payslipsData] = await Promise.all([
+      const [staffData, payslipsData, structuresData] = await Promise.all([
         staffService.getStaff(),
-        payrollService.getPayslips()
+        payrollService.getPayslips(),
+        payrollService.getStructures().catch(() => [])
       ]);
 
-      const staffList = (Array.isArray(staffData) ? staffData : []).map(s => ({
-        id: s.id,
-        name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
-        code: s.employeeCode || '—',
-        dept: s.department?.name || 'General Department',
-        base: Number(s.basicSalary) || 75000
-      }));
+      const structures = (Array.isArray(structuresData) ? structuresData : []).filter(
+        (st) => String(st.status || 'Active').toLowerCase() === 'active'
+      );
+
+      const staffList = (Array.isArray(staffData) ? staffData : []).map(s => {
+        const desig = String(s.designation || '').trim().toLowerCase();
+        const matched = structures.find(
+          (st) => desig && String(st.designationName || '').trim().toLowerCase() === desig
+        ) || structures.find(
+          (st) => desig && String(st.designationName || '').trim().toLowerCase().includes(desig)
+        );
+        return {
+          id: s.id,
+          name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
+          code: s.employeeCode || '—',
+          dept: s.department?.name || 'General Department',
+          base: matched ? (Number(matched.basicSalary) || 0) : null
+        };
+      });
       setEmployees(staffList);
 
       const payslipList = (Array.isArray(payslipsData) ? payslipsData : []).map(p => ({
@@ -68,22 +82,28 @@ const OrgHrPayrollIndex = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const showToast = (msg) => {
+  const showToast = (msg, type = 'success') => {
+    setToastType(type);
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+    setTimeout(() => setToastMsg(null), 3500);
   };
 
   const handleGeneratePayslip = async (e) => {
     e.preventDefault();
-    const emp = employees.find(e => e.id === formEmployee);
-    if (!emp) {
-      showToast('Please select a valid employee.');
+    const isAllStaff = !formEmployee;
+    const emp = isAllStaff ? null : employees.find(em => em.id === formEmployee);
+    if (!isAllStaff && !emp) {
+      showToast('Please select a valid employee.', 'error');
       return;
     }
 
+    const targetDesc = isAllStaff
+      ? `all ${employees.length} active faculty and staff members`
+      : `${emp.name} (${emp.designation || 'Staff'})`;
+
     const ok = await confirm({
       title: 'Confirm Generate Payroll Run',
-      message: `Are you sure you want to generate a new institutional payroll run for ${formMonth} ${formYear}? This will calculate salaries and generate payslips for all active faculty and staff members.`,
+      message: `Are you sure you want to generate a payroll run for ${formMonth} ${formYear} for ${targetDesc}?`,
       confirmText: 'Generate Payroll',
       cancelText: 'Cancel',
       type: 'primary',
@@ -92,9 +112,14 @@ const OrgHrPayrollIndex = () => {
 
     try {
       await payrollService.generatePayrollRun({
-        title: `${formMonth} ${formYear} Staff Payroll Run`,
+        title: isAllStaff
+          ? `${formMonth} ${formYear} Staff Payroll Run`
+          : `${formMonth} ${formYear} Payroll (${emp.name})`,
         month: formMonth,
-        year: Number(formYear)
+        year: Number(formYear),
+        ...(formEmployee ? { staffId: formEmployee } : {}),
+        ...(formAllowances !== '' ? { allowances: Number(formAllowances) } : {}),
+        ...(formDeductions !== '' ? { deductions: Number(formDeductions) } : {}),
       });
       showToast(`Payroll generated successfully for ${formMonth} ${formYear}`);
       fetchPayrollData();
@@ -103,7 +128,7 @@ const OrgHrPayrollIndex = () => {
       setFormDeductions('');
     } catch (err) {
       console.error('Generate payroll error:', err);
-      showToast(err.response?.data?.message || 'Failed to generate payroll.');
+      showToast(err.response?.data?.message || 'Failed to generate payroll.', 'error');
     }
   };
 
@@ -127,7 +152,7 @@ const OrgHrPayrollIndex = () => {
       fetchPayrollData();
     } catch (err) {
       console.error('Mark paid error:', err);
-      showToast('Failed to disburse payroll.');
+      showToast('Failed to disburse payroll.', 'error');
     }
   };
 
@@ -156,8 +181,8 @@ const OrgHrPayrollIndex = () => {
   return (
     <>
       {toastMsg && (
-        <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
-          <i className="fa-solid fa-circle-check"></i>
+        <div style={{ background: toastType === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
+          <i className={`fa-solid ${toastType === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
           {toastMsg}
         </div>
       )}
@@ -240,7 +265,9 @@ const OrgHrPayrollIndex = () => {
             >
               <option value="">All Institutional Staff ({employees.length} Members)</option>
               {employees.map(e => (
-                <option key={e.id} value={e.id}>{e.name} ({e.code}) - Base: ₹{e.base.toLocaleString('en-IN')}</option>
+                <option key={e.id} value={e.id}>
+                  {e.name} ({e.code}) - {e.base !== null ? `Base: ₹${e.base.toLocaleString('en-IN')}` : 'No salary structure'}
+                </option>
               ))}
             </select>
           </div>

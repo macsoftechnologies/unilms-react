@@ -16,6 +16,10 @@ const OrgFacultyDashboard = () => {
 
   const [loading, setLoading] = useState(false);
   const [defaulterStudents, setDefaulterStudents] = useState([]);
+  const [sentAlerts, setSentAlerts] = useState({});
+  const [alertBusyId, setAlertBusyId] = useState(null);
+  const [alertToast, setAlertToast] = useState(null);
+  const [cohortTotalStudents, setCohortTotalStudents] = useState(0);
   const [deptFacultyWorkload, setDeptFacultyWorkload] = useState([]);
   const [facultyAllocations, setFacultyAllocations] = useState([]);
   const [todaySchedule, setTodaySchedule] = useState([]);
@@ -33,7 +37,8 @@ const OrgFacultyDashboard = () => {
     setLoading(true);
     try {
       const isHodView = activePersona === 'hod';
-      const todayDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+      const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const todayDay = WEEKDAYS[new Date().getDay()];
       const personaScope = isHodView ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty';
       const [defaulterRes, allocRes, statsRes, ttRes, rulesRes] = await Promise.allSettled([
         facultyService.getCohortDefaulters('all', personaScope === 'faculty' ? undefined : personaScope),
@@ -71,6 +76,7 @@ const OrgFacultyDashboard = () => {
       }
 
       if (defaulterRes.status === 'fulfilled' && Array.isArray(defaulterRes.value)) {
+        setCohortTotalStudents(defaulterRes.value.length);
         const defaulters = defaulterRes.value
           .filter((s) => s.isDefaulter)
           .map((s) => ({
@@ -78,6 +84,7 @@ const OrgFacultyDashboard = () => {
             roll: s.roll_number,
             name: s.name,
             attendance: s.attendance_pct,
+            hasParent: s.hasParent !== false,
           }));
         setDefaulterStudents(defaulters);
       }
@@ -269,6 +276,11 @@ const OrgFacultyDashboard = () => {
   return (
     <div className="faculty-workbench-container" style={{ padding: '4px 0 24px 0' }}>
       <ConfirmDialog />
+      {alertToast && (
+        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 99999, background: alertToast.type === 'err' ? '#FEF2F2' : '#ECFDF5', color: alertToast.type === 'err' ? '#B91C1C' : '#047857', border: `1px solid ${alertToast.type === 'err' ? '#FECACA' : '#A7F3D0'}`, padding: '12px 18px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)' }}>
+          {alertToast.text}
+        </div>
+      )}
       <style>{`
         .persona-banner {
           background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
@@ -863,7 +875,7 @@ const OrgFacultyDashboard = () => {
                     : 'BTECH-CSE (2026 - 2030 Batch) • Section A'}
                 </div>
                 <div className="faculty-metric-sub" style={{ color: '#059669' }}>
-                  <span>60 Enrolled Undergraduates</span>
+                  <span>{cohortTotalStudents} Enrolled Students</span>
                 </div>
               </div>
             </div>
@@ -924,7 +936,7 @@ const OrgFacultyDashboard = () => {
                     <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <i className="fa-solid fa-triangle-exclamation"></i> Cumulative Attendance Defaulters (&lt; {attendanceThreshold}%)
                     </h2>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Aggregate attendance across all 5 semester subjects</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Aggregate attendance across {facultyAllocations.length || 0} allocated subject(s)</div>
                   </div>
                   <Link to="/unilms/faculty/class_teacher_monitor" className="btn btn-outline" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', textDecoration: 'none', color: '#374151', fontWeight: '600' }}>
                     Detailed Cohort Monitor <i className="fa-solid fa-arrow-right ms-1"></i>
@@ -959,8 +971,38 @@ const OrgFacultyDashboard = () => {
                               <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '12px', fontWeight: '700', fontSize: '12px' }}>{st.attendance}%</span>
                             </td>
                             <td style={{ padding: '12px', textAlign: 'right' }}>
-                              <button type="button" onClick={() => alert(`Notice sent to guardian of ${st.name}`)} style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600', cursor: 'pointer' }}>
-                                <i className="fa-solid fa-bell me-1"></i> Send Parent Alert
+                              <button
+                                type="button"
+                                disabled={!st.hasParent || alertBusyId === st.id || Boolean(sentAlerts[st.id])}
+                                title={!st.hasParent ? 'No parent linked to this student' : 'Send in-app attendance alert to linked parent'}
+                                onClick={async () => {
+                                  setAlertBusyId(st.id);
+                                  try {
+                                    await facultyService.sendAttendanceWarning(st.id);
+                                    setSentAlerts(prev => ({ ...prev, [st.id]: true }));
+                                    setAlertToast({ type: 'ok', text: `Parent alert sent for ${st.name}.` });
+                                    setTimeout(() => setAlertToast(null), 3500);
+                                  } catch (err) {
+                                    setAlertToast({ type: 'err', text: err?.response?.data?.message || err?.message || 'Could not send parent alert.' });
+                                    setTimeout(() => setAlertToast(null), 4500);
+                                  } finally {
+                                    setAlertBusyId(null);
+                                  }
+                                }}
+                                id={`ct-alert-btn-${st.id}`}
+                                style={{
+                                  background: sentAlerts[st.id] ? '#DCFCE7' : !st.hasParent ? '#F1F5F9' : '#fee2e2',
+                                  color: sentAlerts[st.id] ? '#166534' : !st.hasParent ? '#94A3B8' : '#b91c1c',
+                                  border: `1px solid ${sentAlerts[st.id] ? '#86EFAC' : !st.hasParent ? '#CBD5E1' : '#fca5a5'}`,
+                                  padding: '4px 10px',
+                                  borderRadius: '6px',
+                                  fontSize: '11.5px',
+                                  fontWeight: '600',
+                                  cursor: !st.hasParent || sentAlerts[st.id] ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                <i className="fa-solid fa-bell me-1"></i>
+                                {sentAlerts[st.id] ? 'Sent' : alertBusyId === st.id ? 'Sending...' : 'Send Parent Alert'}
                               </button>
                             </td>
                           </tr>

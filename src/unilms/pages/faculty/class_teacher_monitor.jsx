@@ -110,28 +110,37 @@ const OrgFacultyClassTeacherMonitor = () => {
     try {
       const [allocRes, studentRes, rulesRes] = await Promise.allSettled([
         facultyService.getAllocations({ scope }),
-        facultyService.getCohortDefaulters(undefined, scope, selectedSection === 'all' ? undefined : selectedSection),
+        facultyService.getCohortDefaulters('all', scope, selectedSection === 'all' ? undefined : selectedSection),
         facultyService.getAcademicRules(),
       ]);
 
+      const secMap = new Map();
       if (allocRes.status === 'fulfilled') {
         const list = Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || [];
-        const map = new Map();
         list.forEach((a) => {
-          if (a.sectionId && !map.has(a.sectionId)) {
-            map.set(a.sectionId, {
+          if (a.sectionId && !secMap.has(a.sectionId)) {
+            secMap.set(a.sectionId, {
               id: a.sectionId,
               name: a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.section?.name || '',
             });
           }
         });
-        setSections(Array.from(map.values()));
       }
       if (studentRes.status === 'fulfilled') {
-        setStudents(Array.isArray(studentRes.value) ? studentRes.value : studentRes.value?.data || []);
+        const stuList = Array.isArray(studentRes.value) ? studentRes.value : studentRes.value?.data || [];
+        setStudents(stuList);
+        stuList.forEach((s) => {
+          if (s.sectionId && !secMap.has(s.sectionId)) {
+            secMap.set(s.sectionId, {
+              id: s.sectionId,
+              name: s.cohortName && s.sectionName ? `${s.cohortName} • ${s.sectionName}` : (s.sectionName || s.cohort || 'Section'),
+            });
+          }
+        });
       } else {
         setStudents([]);
       }
+      setSections(Array.from(secMap.values()));
       if (rulesRes.status === 'fulfilled' && rulesRes.value) {
         const r = rulesRes.value.data || rulesRes.value;
         if (r?.attendanceThresholdPct) setThreshold(Number(r.attendanceThresholdPct));
@@ -562,7 +571,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <Link
-                        to={`/unilms/faculty/marks?student_id=${st.id}`}
+                        to={`/unilms/faculty/marks?student_id=${st.id}${st.section_id ? `&section_id=${st.section_id}` : ''}`}
                         style={{
                           textDecoration: 'none',
                           color: '#4F46E5',

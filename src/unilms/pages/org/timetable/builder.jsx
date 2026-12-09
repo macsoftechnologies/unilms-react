@@ -60,8 +60,15 @@ const OrgTimetableBuilder = () => {
       const secList = Array.isArray(sectionsRes) ? sectionsRes : [];
       const subList = Array.isArray(subjectsRes) ? subjectsRes : [];
       const prdList = Array.isArray(periodsRes) ? periodsRes : [];
-      const stfList = Array.isArray(staffRes) ? staffRes : [];
-      const hallsList = Array.isArray(hallsRes) ? hallsRes : (Array.isArray(hallsRes?.data) ? hallsRes.data : []);
+      const rawStfList = Array.isArray(staffRes) ? staffRes : [];
+      const stfList = rawStfList.filter(
+        (st) => !st.staffType || ['teaching', 'faculty'].includes(String(st.staffType).toLowerCase())
+      );
+      let rawHalls = hallsRes?.value ?? hallsRes?.data?.value ?? hallsRes?.data ?? hallsRes;
+      if (typeof rawHalls === 'string') {
+        try { rawHalls = JSON.parse(rawHalls); } catch { rawHalls = []; }
+      }
+      const hallsList = Array.isArray(rawHalls) ? rawHalls : [];
       setAllocations(Array.isArray(allocRes) ? allocRes : []);
       setLectureHalls(hallsList);
 
@@ -133,6 +140,13 @@ const OrgTimetableBuilder = () => {
     : null;
   const cohortSubjects = subjects.filter((sub) => {
     if (!selectedCohort) return true;
+    const isAllocatedToCohort = allocations.some(
+      (a) =>
+        a.subjectId === sub.id &&
+        (!selectedCohortId || !a.cohortId || a.cohortId === selectedCohortId) &&
+        (!selectedSectionId || !a.sectionId || a.sectionId === selectedSectionId),
+    );
+    if (isAllocatedToCohort) return true;
     const matchProg = !selectedCohort.programId || !sub.programId || sub.programId === selectedCohort.programId;
     const matchReg = !selectedCohort.regulationId || !sub.regulationId || sub.regulationId === selectedCohort.regulationId;
     const matchTerm = !selectedTermNum || !sub.semester || Number(sub.semester) === selectedTermNum;
@@ -193,7 +207,7 @@ const OrgTimetableBuilder = () => {
                   (sub?.type || '').toLowerCase().includes('practical') ||
                   (sub?.name || '').toLowerCase().includes('lab') ||
                   (sub?.name || '').toLowerCase().includes('practical');
-    const finalRoom = isLab ? (drawerSlot.room?.trim() || null) : null;
+    const finalRoom = drawerSlot.room?.trim() || null;
 
     const details = [
       `Day & Period: ${drawerSlot.day} • ${per?.name || 'Slot'} (${per?.startTime || ''} - ${per?.endTime || ''})`,
@@ -640,43 +654,56 @@ const OrgTimetableBuilder = () => {
                                 >
                                   {slot.subject?.code} - {slot.subject?.name}
                                 </span>
-                                {slot.staff && (
-                                  <span
-                                    style={{
-                                      fontSize: '11px',
-                                      color: '#64748b',
-                                      display: 'block',
-                                      marginTop: '2px',
-                                      whiteSpace: 'nowrap',
-                                      overflow: 'hidden',
-                                      textOverflow: 'ellipsis'
-                                    }}
-                                  >
-                                    <i className="fa-solid fa-user-tie me-1" style={{ color: '#8b5cf6' }}></i>
-                                    {slot.staff.firstName || slot.staff.name} {slot.staff.lastName || ''}
-                                  </span>
-                                )}
+                                {(() => {
+                                  const matchedStaff = slot.staff || staffList.find((st) => st.id === slot.staffId);
+                                  const staffName = matchedStaff?.firstName
+                                    ? `${matchedStaff.firstName} ${matchedStaff.lastName || ''}`.trim()
+                                    : (matchedStaff?.user?.name || matchedStaff?.name || '');
+                                  if (!staffName) return null;
+                                  return (
+                                    <span
+                                      style={{
+                                        fontSize: '11px',
+                                        color: '#64748b',
+                                        display: 'block',
+                                        marginTop: '2px',
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis'
+                                      }}
+                                    >
+                                      <i className="fa-solid fa-user-tie me-1" style={{ color: '#8b5cf6' }}></i>
+                                      {staffName}
+                                    </span>
+                                  );
+                                })()}
                               </div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                                {slot.room ? (
-                                  <span
-                                    style={{
-                                      background: '#f0fdf4',
-                                      border: '1px solid #bbf7d0',
-                                      padding: '1px 6px',
-                                      borderRadius: '4px',
-                                      fontSize: '10px',
-                                      color: '#15803d',
-                                      fontWeight: '700',
-                                      whiteSpace: 'nowrap'
-                                    }}
-                                  >
-                                    <i className="fa-solid fa-flask me-1"></i>
-                                    {slot.room}
-                                  </span>
-                                ) : (
+                                {slot.room ? (() => {
+                                  const matchedHall = lectureHalls.find(
+                                    (h) => String(h.name || '').toLowerCase() === String(slot.room || '').toLowerCase()
+                                  );
+                                  const isLabRoom = /lab|practical/i.test(matchedHall?.hall_type || slot.room || '');
+                                  return (
+                                    <span
+                                      style={{
+                                        background: isLabRoom ? '#f0fdf4' : '#eff6ff',
+                                        border: isLabRoom ? '1px solid #bbf7d0' : '1px solid #bfdbfe',
+                                        padding: '1px 6px',
+                                        borderRadius: '4px',
+                                        fontSize: '10px',
+                                        color: isLabRoom ? '#15803d' : '#1d4ed8',
+                                        fontWeight: '700',
+                                        whiteSpace: 'nowrap'
+                                      }}
+                                    >
+                                      <i className={`fa-solid ${isLabRoom ? 'fa-flask' : 'fa-door-open'} me-1`}></i>
+                                      {slot.room}
+                                    </span>
+                                  );
+                                })() : (
                                   <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '500' }}>
-                                    Theory
+                                    Classroom
                                   </span>
                                 )}
                                 <i className="fa-solid fa-pen" style={{ fontSize: '10px', color: '#a855f7' }}></i>
@@ -827,14 +854,17 @@ const OrgTimetableBuilder = () => {
                                   (selSub?.type || '').toLowerCase().includes('practical') ||
                                   (selSub?.name || '').toLowerCase().includes('lab') ||
                                   (selSub?.name || '').toLowerCase().includes('practical');
-                    if (!isLab) return null;
-                    const labHalls = lectureHalls.filter((h) => String(h.hall_type || '').toLowerCase().includes('lab'));
-                    const hallOptions = labHalls.length > 0 ? labHalls : lectureHalls;
+                    const slotRooms = Array.from(
+                      new Set(slots.map((s) => String(s.room || '').trim()).filter((r) => r && !['classroom', 'theory'].includes(r.toLowerCase())))
+                    ).filter((name) => !lectureHalls.some((h) => String(h.name || '').toLowerCase() === name.toLowerCase()))
+                      .map((name, idx) => ({ id: `slot-room-${idx}`, name, hall_type: name.toLowerCase().includes('lab') ? 'Laboratory' : 'Room', capacity: 60 }));
+                    const allRooms = [...lectureHalls, ...slotRooms];
+                    const labHalls = allRooms.filter((h) => String(h.hall_type || '').toLowerCase().includes('lab'));
+                    const hallOptions = isLab && labHalls.length > 0 ? labHalls : allRooms;
                     return (
                       <div className="form-group" style={{ margin: 0 }}>
                         <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                          <i className="fa-solid fa-flask text-emerald me-1" style={{ color: '#059669' }}></i>
-                          Laboratory / Practical Venue <span style={{ color: '#64748b', fontWeight: '500', fontSize: '11.5px' }}>(Optional)</span>
+                          {isLab ? 'Laboratory / Practical Room' : 'Lecture Hall / Classroom'} <span style={{ color: '#64748b', fontWeight: '500', fontSize: '11.5px' }}>(Optional)</span>
                         </label>
                         <select
                           className="form-control"
@@ -844,13 +874,13 @@ const OrgTimetableBuilder = () => {
                           <option value="">-- Same Section Classroom --</option>
                           {hallOptions.map((h, i) => (
                             <option key={h.id || `${h.name}-${i}`} value={h.name}>
-                              {h.name} ({h.hall_type || 'Lab'} &bull; Cap: {h.capacity || 60})
+                              {h.name} ({h.hall_type || 'Hall'} &bull; Cap: {h.capacity || 60})
                             </option>
                           ))}
                         </select>
-                        {lectureHalls.length === 0 && (
+                        {allRooms.length === 0 && (
                           <small style={{ color: '#64748b', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
-                            No labs configured yet. <Link to="/unilms/org/administration/lecture_halls" style={{ color: '#7C3AED', fontWeight: '600' }}>Add Labs / Halls &rarr;</Link>
+                            No rooms/halls configured yet. <Link to="/unilms/org/administration/lecture_halls" style={{ color: '#7C3AED', fontWeight: '600' }}>Add Halls / Rooms &rarr;</Link>
                           </small>
                         )}
                       </div>

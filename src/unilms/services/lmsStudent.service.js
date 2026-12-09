@@ -1,7 +1,5 @@
 import apiClient from './api';
 import parentService from './parent.service';
-import studentsService from './students.service';
-import academicsService from './academics.service';
 
 // In-memory + sessionStorage SWR Cache keyed by active studentId
 const _swrCache = new Map();
@@ -14,7 +12,7 @@ function getActiveScopeKey() {
       if (parsed.studentId) return String(parsed.studentId);
       if (parsed.id) return String(parsed.id);
     }
-  } catch (e) {}
+  } catch (e) { console.debug('swr cache skipped:', e?.message); }
   return 'anon';
 }
 
@@ -29,7 +27,7 @@ function getCachedItem(key) {
       _swrCache.set(scopedKey, { data: parsed, time: Date.now() });
       return parsed;
     }
-  } catch (e) {}
+  } catch (e) { console.debug('swr cache skipped:', e?.message); }
   return null;
 }
 
@@ -39,7 +37,7 @@ function setCachedItem(key, data) {
     _swrCache.set(scopedKey, { data, time: Date.now() });
     try {
       sessionStorage.setItem(`unilms_swr_${scopedKey}`, JSON.stringify(data));
-    } catch (e) {}
+    } catch (e) { console.debug('swr cache skipped:', e?.message); }
   }
 }
 
@@ -50,7 +48,7 @@ class LmsStudentService {
       Object.keys(sessionStorage)
         .filter((k) => k.startsWith('unilms_swr_'))
         .forEach((k) => sessionStorage.removeItem(k));
-    } catch (e) {}
+    } catch (e) { console.debug('swr cache skipped:', e?.message); }
   }
   /**
    * Resolve active student ID from session token context.
@@ -63,7 +61,7 @@ class LmsStudentService {
         if (parsed.studentId) return parsed.studentId;
         if (parsed.role === 'student' && parsed.id) return parsed.id;
       }
-    } catch {}
+    } catch (e) { console.debug('studentId read fallback:', e?.message); }
     return null;
   }
 
@@ -205,12 +203,42 @@ class LmsStudentService {
     if (!studentId) return getCachedItem('assignments') || { assignments: [], materials: [] };
 
     try {
-      const res = await parentService.getHomework(studentId);
-      const data = (res && res.data) ? res.data : res;
-      const payload = {
-        assignments: Array.isArray(data?.assignments) ? data.assignments : [],
-        materials: Array.isArray(data?.materials) ? data.materials : []
-      };
+      const storedUser = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || 'null'); } catch { return null; } })();
+      const isParent = String(storedUser?.role || '').toUpperCase() === 'PARENT';
+      let payload;
+      if (isParent) {
+        const res = await parentService.getHomework(studentId);
+        const data = (res && res.data) ? res.data : res;
+        payload = {
+          assignments: Array.isArray(data?.assignments) ? data.assignments : [],
+          materials: Array.isArray(data?.materials) ? data.materials : []
+        };
+      } else {
+        const [assignRes, matRes] = await Promise.all([
+          apiClient.get('/students/me/assignments'),
+          apiClient.get('/students/me/materials').catch(() => [])
+        ]);
+        const aData = (assignRes && assignRes.data) ? assignRes.data : assignRes;
+        const mData = (matRes && matRes.data) ? matRes.data : matRes;
+        const rawAssignments = Array.isArray(aData) ? aData : (Array.isArray(aData?.assignments) ? aData.assignments : []);
+        const normalizedAssignments = rawAssignments.map((a) => ({
+          ...a,
+          title: a.title || a.name || 'Untitled Assessment',
+          courseCode: a.courseCode || a.subject?.code || 'SUB',
+          courseName: a.courseName || a.subject?.name || 'Coursework',
+          maxScore: a.maxScore ?? a.maxMarks ?? 0,
+          dueDate: a.dueDate || a.dueAt || null,
+          submissionStatus: a.submissionStatus || a.submission?.status || 'PENDING',
+          score: a.score ?? a.submission?.score ?? null,
+          isLate: a.isLate ?? Boolean(a.submission?.isLate),
+          remarks: a.remarks ?? a.submission?.feedback ?? null,
+        }));
+        const rawMaterials = Array.isArray(mData) ? mData : (Array.isArray(mData?.materials) ? mData.materials : []);
+        payload = {
+          assignments: normalizedAssignments,
+          materials: rawMaterials,
+        };
+      }
       setCachedItem('assignments', payload);
       return payload;
     } catch (err) {

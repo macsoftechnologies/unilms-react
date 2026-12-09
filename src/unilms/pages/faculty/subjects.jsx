@@ -118,6 +118,7 @@ const FacultySubjects = () => {
             semester_name: rawSem,
             credits: Number(s.credits ?? 0),
             syllabus_progress: progress,
+            status: subAllocs.length > 0 ? 'Allocated' : 'Unallocated',
           };
         })
       );
@@ -191,11 +192,8 @@ const FacultySubjects = () => {
     window.dispatchEvent(new Event('faculty_persona_changed'));
   };
 
-  const handleManualRefresh = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 450);
+  const handleManualRefresh = async () => {
+    await loadData();
   };
 
   // Filtered data & pagination hooks
@@ -886,12 +884,19 @@ const FacultySubjects = () => {
 
             <div className="faculty-metric-card" style={{ borderLeft: '3.5px solid #10B981' }}>
               <div className="faculty-metric-info" style={{ width: '100%' }}>
-                <div className="faculty-metric-label">NBA OBE ATTAINMENT</div>
-                <div className="faculty-metric-value" style={{ color: hodSubjects.length > 0 ? '#10B981' : '#94A3B8' }}>
-                  {hodSubjects.length > 0 ? `${Math.round((hodSubjects.filter(s => s.status === 'Allocated').length / hodSubjects.length) * 100)}%` : '—'}
+                <div className="faculty-metric-label">SYLLABUS PROGRESS</div>
+                <div className="faculty-metric-value" style={{ color: '#10B981' }}>
+                  {(() => {
+                    const tracked = hodSubjects.filter((s) => s.syllabus_progress !== null && s.syllabus_progress !== undefined);
+                    return tracked.length > 0
+                      ? `${Math.round(tracked.reduce((sum, s) => sum + Number(s.syllabus_progress), 0) / tracked.length)}%`
+                      : '—';
+                  })()}
                 </div>
-                <div className="faculty-metric-sub" style={{ color: hodSubjects.length > 0 ? '#059669' : 'var(--text-muted, #64748b)' }}>
-                  {hodSubjects.length > 0 ? <><i className="fa-solid fa-arrow-trend-up"></i> Target Met</> : 'Awaiting Faculty Allocation'}
+                <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
+                  {hodSubjects.filter((s) => s.syllabus_progress !== null && s.syllabus_progress !== undefined).length > 0
+                    ? 'Average Lesson Plan Completion'
+                    : 'No Lesson Plans Logged Yet'}
                 </div>
               </div>
             </div>

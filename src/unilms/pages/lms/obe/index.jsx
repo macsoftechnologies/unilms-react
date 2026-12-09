@@ -47,12 +47,16 @@ const mapPosList = (list) => {
   if (!Array.isArray(list) || list.length === 0) {
     return [];
   }
-  return list.map(p => ({
-    code: p.code || 'PO',
-    title: p.title || p.name || 'Graduate Attribute',
-    desc: p.description || p.desc || 'Accredited engineering outcome.',
-    status: 'Accredited'
-  }));
+  return list.map(p => {
+    const code = p.code || 'PO';
+    const isPso = code.toUpperCase().startsWith('PSO');
+    return {
+      code,
+      title: p.title || p.name || 'Graduate Attribute',
+      desc: p.description || p.desc || 'Program learning outcome.',
+      outcomeType: isPso ? 'PSO' : 'PO',
+    };
+  });
 };
 
 const LmsObeIndex = () => {
@@ -145,10 +149,10 @@ const LmsObeIndex = () => {
             Target Attainment
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
-            — <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 3.00</span>
+            2.00 <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 3.00</span>
           </div>
           <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
-            <i className="fa-solid fa-clock me-1"></i> Continuous Evaluation In Progress
+            <i className="fa-solid fa-bullseye me-1"></i> NBA Benchmark Target
           </div>
         </div>
 
@@ -240,8 +244,8 @@ const LmsObeIndex = () => {
                     <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: '800', fontSize: '15px', color: 'var(--primary, #4F46E5)' }}>
                       {po.code}: {po.title}
                     </span>
-                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #10B981)', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '8px' }}>
-                      {po.status}
+                    <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '8px' }}>
+                      {po.outcomeType || 'PO'}
                     </span>
                   </div>
                   <p style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748B)', lineHeight: '1.5', margin: '0' }}>

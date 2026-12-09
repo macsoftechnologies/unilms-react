@@ -9,6 +9,7 @@ const OrgSystemsUsers = () => {
   const [accessGroups, setAccessGroups] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [cohorts, setCohorts] = useState([]);
+  const [sectionsList, setSectionsList] = useState([]);
   const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'staff' | 'student' | 'parent'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
@@ -40,11 +41,12 @@ const OrgSystemsUsers = () => {
       if (!isBackground) setLoading(true);
       else setIsSyncing(true);
 
-      const [usersData, groupsData, deptsRes, cohortsRes] = await Promise.all([
+      const [usersData, groupsData, deptsRes, cohortsRes, sectionsRes] = await Promise.all([
         systemsService.getUsers(),
         systemsService.getAccessGroups(),
         academicsService.getDepartments().catch(() => []),
-        academicsService.getCohorts().catch(() => [])
+        academicsService.getCohorts().catch(() => []),
+        academicsService.getSections().catch(() => [])
       ]);
 
       setUsers(Array.isArray(usersData) ? usersData : []);
@@ -56,6 +58,9 @@ const OrgSystemsUsers = () => {
       }
       if (Array.isArray(cohortsRes)) {
         setCohorts(cohortsRes);
+      }
+      if (Array.isArray(sectionsRes)) {
+        setSectionsList(sectionsRes);
       }
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (err) {
@@ -133,9 +138,12 @@ const OrgSystemsUsers = () => {
       .filter((c) => classModalBatchId === 'all' || c.id === classModalBatchId)
       .map((c) => {
         const deptName = c.program?.department?.name || c.program?.name || '';
-        const sections = Array.isArray(c.sections) && c.sections.length > 0
-          ? c.sections.map((s) => `${c.name} • ${s.name}`)
-          : [c.name];
+        const batchSections = Array.isArray(c.sections) && c.sections.length > 0
+          ? c.sections
+          : sectionsList.filter((s) => s.cohortId === c.id);
+        const sections = batchSections.length > 0
+          ? batchSections.map((s) => `${c.name} • ${s.name}`)
+          : [];
         const filteredSections = q
           ? sections.filter((label) => label.toLowerCase().includes(q) || deptName.toLowerCase().includes(q))
           : sections;
@@ -144,10 +152,11 @@ const OrgSystemsUsers = () => {
           cohortName: c.name,
           deptName,
           sections: filteredSections,
+          hasAnySections: batchSections.length > 0,
         };
       })
-      .filter((g) => g.sections.length > 0);
-  }, [deptScopedBatches, classModalBatchId, classModalSearch]);
+      .filter((g) => g.sections.length > 0 || !g.hasAnySections);
+  }, [deptScopedBatches, classModalBatchId, classModalSearch, sectionsList]);
 
   const toggleClassSection = (label) => {
     const curr = formData.class_teacher_sections || [];
@@ -349,10 +358,9 @@ const OrgSystemsUsers = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
+            <Link
+              to="/unilms/org/hr/employees"
               className="btn btn-primary"
-              onClick={openAddModal}
               style={{
                 background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
                 color: '#ffffff',
@@ -361,7 +369,7 @@ const OrgSystemsUsers = () => {
                 borderRadius: '10px',
                 fontSize: '13px',
                 fontWeight: '700',
-                cursor: 'pointer',
+                textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -370,8 +378,8 @@ const OrgSystemsUsers = () => {
               }}
             >
               <i className="fa-solid fa-user-plus"></i>
-              <span>Add User Account</span>
-            </button>
+              <span>Onboard Staff in HR Directory</span>
+            </Link>
             <Link
               to="/unilms/org/systems/access_groups"
               className="btn btn-outline"
@@ -831,6 +839,7 @@ const OrgSystemsUsers = () => {
                   type="password"
                   name="password"
                   id="user_password"
+                  autoComplete="new-password"
                   className="form-control"
                   required={!editingUser}
                   placeholder={editingUser ? '••••••••' : 'Enter account password'}
@@ -1292,34 +1301,40 @@ const OrgSystemsUsers = () => {
                       )}
                     </div>
                     <div style={{ padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {group.sections.map((secLabel) => {
-                        const checked = (formData.class_teacher_sections || []).includes(secLabel);
-                        const shortSec = secLabel.includes('•') ? secLabel.split('•').slice(1).join('•').trim() : secLabel;
-                        return (
-                          <button
-                            key={secLabel}
-                            type="button"
-                            onClick={() => toggleClassSection(secLabel)}
-                            style={{
-                              padding: '7px 14px',
-                              borderRadius: '8px',
-                              border: checked ? '1.5px solid #059669' : '1px solid #CBD5E1',
-                              background: checked ? '#ECFDF5' : '#FFFFFF',
-                              color: checked ? '#065F46' : '#334155',
-                              fontSize: '12.5px',
-                              fontWeight: '700',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '7px',
-                              transition: 'all 0.15s'
-                            }}
-                          >
-                            <i className={`fa-solid ${checked ? 'fa-square-check' : 'fa-square'}`} style={{ color: checked ? '#059669' : '#CBD5E1', fontSize: '14px' }}></i>
-                            <span>{shortSec}</span>
-                          </button>
-                        );
-                      })}
+                      {group.sections.length > 0 ? (
+                        group.sections.map((secLabel) => {
+                          const checked = (formData.class_teacher_sections || []).includes(secLabel);
+                          const shortSec = secLabel.includes('•') ? secLabel.split('•').slice(1).join('•').trim() : secLabel;
+                          return (
+                            <button
+                              key={secLabel}
+                              type="button"
+                              onClick={() => toggleClassSection(secLabel)}
+                              style={{
+                                padding: '7px 14px',
+                                borderRadius: '8px',
+                                border: checked ? '1.5px solid #059669' : '1px solid #CBD5E1',
+                                background: checked ? '#ECFDF5' : '#FFFFFF',
+                                color: checked ? '#065F46' : '#334155',
+                                fontSize: '12.5px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '7px',
+                                transition: 'all 0.15s'
+                              }}
+                            >
+                              <i className={`fa-solid ${checked ? 'fa-square-check' : 'fa-square'}`} style={{ color: checked ? '#059669' : '#CBD5E1', fontSize: '14px' }}></i>
+                              <span>{shortSec}</span>
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <div style={{ fontSize: '12px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', padding: '8px 10px', width: '100%' }}>
+                          No sections for this batch &mdash; add them in <Link to="/unilms/org/academics/cohorts" style={{ color: '#92400E', fontWeight: '700', textDecoration: 'underline' }}>Academics &rarr; Batches</Link>.
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))

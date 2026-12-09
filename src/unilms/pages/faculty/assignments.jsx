@@ -277,7 +277,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           status: a.status === 'ACTIVE' ? 'Published & Live' : 'Draft',
           is_published: a.status === 'ACTIVE',
           results_published: Boolean(a.resultsPublished),
-          co_link: '',
+          co_link: Array.isArray(a.coCodesJson) && a.coCodesJson.length > 0 ? a.coCodesJson.join(', ') : '',
         };
       });
 
@@ -406,7 +406,15 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
     setViewMode('create');
   };
 
-  const handleOpenEdit = (a) => {
+  const toLocalDateTimeInput = (val) => {
+  if (!val) return '';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val).slice(0, 16);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const handleOpenEdit = (a) => {
     setEditingAssessment(a);
     setSelectedModality(a.type || 'file_upload');
     if (Array.isArray(a.quiz_questions) && a.quiz_questions.length > 0) {
@@ -463,7 +471,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       description: a.description || '',
       max_marks: a.max_marks ?? '',
       weightage: a.weightage ?? '',
-      due_date: a.due_date ? String(a.due_date).slice(0, 16) : '',
+      due_date: toLocalDateTimeInput(a.due_date),
       time_limit_mins: a.duration_minutes ?? '',
       video_url: a.video_url || '',
       is_published: a.is_published !== undefined ? a.is_published : true,
@@ -584,8 +592,13 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
           maxMarks: parseFloat(formData.max_marks),
+          co_link: formData.co_link || '',
+          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
-          dueDate: formData.due_date,
+          dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
+          dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
+          co_link: formData.co_link || '',
+          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
         showToast(`Assessment "${formData.title}" updated successfully!`);
@@ -614,9 +627,13 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
           maxMarks: parseFloat(formData.max_marks),
+          co_link: formData.co_link || '',
+          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
-          dueDate: formData.due_date,
+          dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
+          co_link: formData.co_link || '',
+          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
         showToast(`Assessment "${formData.title}" created & published!`);
@@ -921,7 +938,14 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
               <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                 <div>
                   <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>OBE Outcome Link</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>CO1, CO2, CO3</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
+                    {(() => {
+                      const linked = Array.from(new Set(
+                        assessments.flatMap((a) => String(a.co_link || '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean))
+                      )).sort();
+                      return linked.length > 0 ? linked.join(', ') : 'No CO linked';
+                    })()}
+                  </div>
                 </div>
                 <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                   <i className="fa-solid fa-bullseye"></i>

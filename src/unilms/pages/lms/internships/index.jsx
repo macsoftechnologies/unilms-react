@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import placementsService from '../../../services/placements.service';
+import filesService from '../../../services/files.service';
 
 // Student: open internships posted by the TPO, and the student's own applications.
 // Flow: Apply → TPO selects → student accepts (or declines) → workspace with milestones.
@@ -23,6 +24,12 @@ const LmsInternshipsIndex = () => {
   const [myApps, setMyApps] = useState([]);
   const [busyId, setBusyId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [respondModal, setRespondModal] = useState(null); // { app, decision }
+  const [joiningFileId, setJoiningFileId] = useState('');
+  const [joiningFileName, setJoiningFileName] = useState('');
+  const [joiningUploading, setJoiningUploading] = useState(false);
+  const [joiningUploadError, setJoiningUploadError] = useState('');
+  const [declineReason, setDeclineReason] = useState('');
 
   const showToast = (msg, kind = 'ok') => {
     setToast({ msg, kind });
@@ -44,12 +51,30 @@ const LmsInternshipsIndex = () => {
   const appliedPostingIds = useMemo(() => new Set(myApps.map((a) => a.postingId)), [myApps]);
   const active = myApps.find((a) => ['Selected', 'Accepted', 'Completed'].includes(a.status));
 
-  const respond = async (app, decision) => {
-    if (!window.confirm(`${decision === 'Accepted' ? 'Accept' : 'Decline'} the internship at ${app.posting?.companyName}? This cannot be changed.`)) return;
+  const openRespondModal = (app, decision) => {
+    setRespondModal({ app, decision });
+    setJoiningFileId('');
+    setJoiningFileName('');
+    setJoiningUploadError('');
+    setDeclineReason('');
+  };
+
+  const handleConfirmRespond = async (e) => {
+    e.preventDefault();
+    if (!respondModal) return;
+    const { app, decision } = respondModal;
+    if (decision === 'Declined' && !declineReason.trim()) {
+      showToast('Please provide a brief reason for declining.', 'err');
+      return;
+    }
     setBusyId(app.id);
     try {
-      await placementsService.respondToInternship(app.id, decision);
+      await placementsService.respondToInternship(app.id, decision, {
+        ...(joiningFileId ? { joiningLetterFileId: joiningFileId } : {}),
+        ...(declineReason.trim() ? { reason: declineReason.trim(), declineReason: declineReason.trim() } : {}),
+      });
       showToast(decision === 'Accepted' ? 'Accepted. Your workspace and milestones are now open.' : 'You declined this internship.');
+      setRespondModal(null);
       await load();
     } catch (e) {
       showToast(e?.response?.data?.message || e?.message || 'Could not save your response.', 'err');
@@ -108,15 +133,30 @@ const LmsInternshipsIndex = () => {
                     Applied {day(a.createdAt)} · {money(a.posting?.stipendAmount)}
                     {a.mentor ? ` · Mentor: ${a.mentor.firstName} ${a.mentor.lastName || ''}` : ''}
                   </div>
+                  {a.status === 'Rejected' && (a.rejectionReason || a.remarks) && (
+                    <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '3px' }}>
+                      Reason: {a.rejectionReason || a.remarks}
+                    </div>
+                  )}
                 </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                   <span style={{ background: st.bg, color: st.fg, padding: '3px 9px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>{st.text}</span>
+                  {a.offerLetterFileId && (
+                    <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '11.5px', borderRadius: '6px' }} onClick={() => filesService.downloadFile(a.offerLetterFileId, 'offer-letter.pdf')}>
+                      Offer PDF
+                    </button>
+                  )}
+                  {a.joiningLetterFileId && (
+                    <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '11.5px', borderRadius: '6px' }} onClick={() => filesService.downloadFile(a.joiningLetterFileId, 'joining-letter.pdf')}>
+                      Joining PDF
+                    </button>
+                  )}
                   {a.status === 'Selected' && (
                     <>
-                      <button type="button" disabled={busyId === a.id} className="btn btn-primary" style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px' }} onClick={() => respond(a, 'Accepted')}>
+                      <button type="button" disabled={busyId === a.id} className="btn btn-primary" style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px' }} onClick={() => openRespondModal(a, 'Accepted')}>
                         Accept
                       </button>
-                      <button type="button" disabled={busyId === a.id} className="btn btn-outline" style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', color: '#B91C1C' }} onClick={() => respond(a, 'Declined')}>
+                      <button type="button" disabled={busyId === a.id} className="btn btn-outline" style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', color: '#B91C1C' }} onClick={() => openRespondModal(a, 'Declined')}>
                         Decline
                       </button>
                     </>
@@ -136,8 +176,14 @@ const LmsInternshipsIndex = () => {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
           {openings.map((p) => {
-            const applied = appliedPostingIds.has(p.id);
+            const existingApp = myApps.find((a) => a.postingId === p.id);
+            const applied = Boolean(existingApp);
             const full = Number(p.availableSeats) <= 0;
+            const eligParts = [];
+            if (p.minCgpa !== null && p.minCgpa !== undefined) eligParts.push(`Min CGPA ${p.minCgpa}`);
+            if (p.maxBacklogs !== null && p.maxBacklogs !== undefined) eligParts.push(`Max Backlogs ${p.maxBacklogs}`);
+            if (p.eligibleYear) eligParts.push(`Year ${p.eligibleYear}`);
+            if (p.applicationDeadline) eligParts.push(`Deadline ${day(p.applicationDeadline)}`);
             return (
               <div key={p.id} style={card}>
                 <div style={{ fontWeight: 800 }}>{p.roleTitle}</div>
@@ -150,9 +196,26 @@ const LmsInternshipsIndex = () => {
                   <br />
                   {p.startDate ? `${day(p.startDate)} – ${day(p.endDate)}` : 'Dates to be announced'}
                   {Array.isArray(p.milestones) && p.milestones.length ? ` · ${p.milestones.length} milestones` : ''}
+                  {eligParts.length > 0 && (
+                    <>
+                      <br />
+                      <span style={{ color: '#475569', fontWeight: 600 }}>Eligibility: {eligParts.join(' · ')}</span>
+                    </>
+                  )}
+                  {Array.isArray(p.milestones) && p.milestones.length > 0 && (
+                    <div style={{ marginTop: '4px', fontSize: '11.5px', color: '#475569' }}>
+                      {p.milestones.map((m, idx) => (
+                        <div key={m.id || idx}>
+                          • {m.title} ({m.weight}%{m.dueDate ? `, due ${day(m.dueDate)}` : ''})
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 {applied ? (
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#047857' }}>Applied</span>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: existingApp.status === 'Completed' ? '#6D28D9' : existingApp.status === 'Rejected' ? '#B91C1C' : '#047857' }}>
+                    {existingApp.status}
+                  </span>
                 ) : full ? (
                   <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8' }}>All seats filled</span>
                 ) : (
@@ -163,6 +226,70 @@ const LmsInternshipsIndex = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {respondModal && (
+        <div onClick={() => setRespondModal(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 800 }}>
+              {respondModal.decision === 'Accepted' ? 'Accept Internship Offer' : 'Decline Internship Offer'}
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+              {respondModal.app.posting?.roleTitle} at <strong>{respondModal.app.posting?.companyName}</strong>
+            </p>
+            <form onSubmit={handleConfirmRespond} style={{ display: 'grid', gap: '12px' }}>
+              {respondModal.decision === 'Accepted' ? (
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Joining Letter / Signed Offer PDF (Optional)</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setJoiningUploading(true);
+                      setJoiningUploadError('');
+                      try {
+                        const uploaded = await filesService.uploadFile(f, 'internship');
+                        setJoiningFileId(uploaded.id);
+                        setJoiningFileName(uploaded.originalName || f.name);
+                        showToast('Joining letter uploaded.');
+                      } catch (err) {
+                        const msg = err?.response?.data?.message || 'Upload failed.';
+                        setJoiningFileId('');
+                        setJoiningFileName('');
+                        setJoiningUploadError(msg);
+                        showToast(msg, 'err');
+                      } finally {
+                        setJoiningUploading(false);
+                      }
+                    }}
+                  />
+                  {joiningFileName && <div style={{ fontSize: '12px', color: '#047857', marginTop: '4px' }}>Attached: {joiningFileName}</div>}
+                  {joiningUploadError && <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px', fontWeight: 600 }}>{joiningUploadError}</div>}
+                </div>
+              ) : (
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Reason for declining *</label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={declineReason}
+                    onChange={(e) => setDeclineReason(e.target.value)}
+                    placeholder="Explain why you are declining this offer..."
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  />
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setRespondModal(null)}>Cancel</button>
+                <button type="submit" disabled={busyId === respondModal.app.id || joiningUploading} className="btn btn-primary" style={{ background: respondModal.decision === 'Accepted' ? '#059669' : '#DC2626', color: '#fff', border: 'none' }}>
+                  {joiningUploading ? 'Uploading...' : respondModal.decision === 'Accepted' ? 'Confirm Acceptance' : 'Confirm Decline'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </>

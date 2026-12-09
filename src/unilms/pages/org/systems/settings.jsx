@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
 import { useAuth } from '../../../context/AuthContext';
 import apiClient from '../../../services/api';
@@ -72,6 +72,13 @@ const OrgSystemsSettings = () => {
   return (
     <>
       <section className="view-section active">
+        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+          <i className="fa-solid fa-sliders me-2"></i>
+          Attendance, condonation and marks rules are in{' '}
+          <Link to="/unilms/org/administration/settings" style={{ color: '#4F46E5', fontWeight: '700', textDecoration: 'underline' }}>
+            Administration &rarr; Campus Settings &amp; Academic Rules
+          </Link>.
+        </div>
         {/* Top Header Card matching Reference UI (Image 1 & 2) */}
         <div
           style={{

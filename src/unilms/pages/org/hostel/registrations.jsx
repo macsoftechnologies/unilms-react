@@ -20,7 +20,14 @@ const OrgHostelRegistrations = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [hostelFilter, setHostelFilter] = useState('all');
+  const [toastMsg, setToastMsg] = useState(null);
+  const [modalError, setModalError] = useState('');
   const pollTimerRef = useRef(null);
+
+  const showToast = (text, type = 'success') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
 
@@ -68,12 +75,12 @@ const OrgHostelRegistrations = () => {
       setRooms(Array.isArray(rList) ? rList : []);
       setStudents(Array.isArray(sList) ? sList : []);
 
-      if (sList && sList.length > 0 && !formData.student_id) {
+      if (sList && sList.length > 0) {
         setFormData(prev => ({
           ...prev,
-          student_id: sList[0].id,
-          hostel_id: hList[0]?.id || '',
-          room_id: rList[0]?.id || '',
+          student_id: prev.student_id || sList[0].id,
+          hostel_id: prev.hostel_id || hList[0]?.id || '',
+          room_id: prev.room_id || rList[0]?.id || '',
         }));
       }
 
@@ -140,6 +147,7 @@ const OrgHostelRegistrations = () => {
   const handleOpenAllocate = () => {
     const firstHostel = hostels[0];
     const matchedRooms = rooms.filter(r => r.hostelId === firstHostel?.id);
+    setModalError('');
     setFormData({
       student_id: students[0]?.id || '',
       hostel_id: firstHostel?.id || '',
@@ -152,8 +160,11 @@ const OrgHostelRegistrations = () => {
 
   const handleAllocateSubmit = async (e) => {
     e.preventDefault();
+    setModalError('');
     if (!formData.student_id || !formData.room_id) {
-      alert('Please select both an enrolled student and a hostel room.');
+      const msg = 'Please select both an enrolled student and a hostel room.';
+      setModalError(msg);
+      showToast(msg, 'danger');
       return;
     }
 
@@ -188,9 +199,13 @@ const OrgHostelRegistrations = () => {
       });
 
       setIsModalOpen(false);
+      setModalError('');
+      showToast(`Hostel bed allocated to ${studentName} successfully!`, 'success');
       await loadData(false);
     } catch (err) {
-      alert('Failed to allocate hostel bed: ' + err.message);
+      const msg = err?.response?.data?.message || err.message || 'Failed to allocate hostel bed.';
+      setModalError(Array.isArray(msg) ? msg.join(', ') : msg);
+      showToast('Failed to allocate hostel bed: ' + (Array.isArray(msg) ? msg.join(', ') : msg), 'danger');
     }
   };
 
@@ -212,15 +227,21 @@ const OrgHostelRegistrations = () => {
 
     try {
       await hostelService.deleteAllocation(item.id);
+      showToast(`Vacated bed for ${item.student_name}.`, 'success');
       await loadData(false);
     } catch (err) {
-      alert('Failed to vacate bed: ' + err.message);
+      showToast('Failed to vacate bed: ' + (err?.response?.data?.message || err.message), 'danger');
     }
   };
 
   return (
     <>
       <ConfirmDialog />
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 99999, background: toastMsg.type === 'danger' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', fontWeight: '600', boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
+          {toastMsg.text}
+        </div>
+      )}
       <section className="view-section active">
         {/* Top Header Card */}
         <div
@@ -429,9 +450,10 @@ const OrgHostelRegistrations = () => {
                               onClick={async () => {
                                 try {
                                   await hostelService.decideRequest(req.id, { decision: 'Approved', roomId: chosenRoomId, bedNumber: chosenBed });
+                                  showToast('Hostel room allotted and request approved!', 'success');
                                   await loadData(false);
                                 } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to allot room.');
+                                  showToast(err?.response?.data?.message || err.message || 'Failed to allot room.', 'danger');
                                 }
                               }}
                               style={{ padding: '5px 10px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
@@ -445,9 +467,10 @@ const OrgHostelRegistrations = () => {
                                 if (!rejectReason || !rejectReason.trim()) return;
                                 try {
                                   await hostelService.decideRequest(req.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
+                                  showToast('Hostel request rejected.', 'success');
                                   await loadData(false);
                                 } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to reject request.');
+                                  showToast(err?.response?.data?.message || err.message || 'Failed to reject request.', 'danger');
                                 }
                               }}
                               style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
@@ -645,6 +668,12 @@ const OrgHostelRegistrations = () => {
                     />
                   </div>
                 </div>
+
+                {modalError && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '600', marginBottom: '14px' }}>
+                    {modalError}
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                   <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: '#475569' }}>Cancel</button>
