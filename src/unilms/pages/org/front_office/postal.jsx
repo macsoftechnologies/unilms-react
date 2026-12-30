@@ -36,7 +36,7 @@ const OrgFrontOfficePostal = () => {
       setRecords(Array.isArray(data) ? data : []);
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
-      console.warn('Failed to load postal dispatches from PostgreSQL:', e);
+      console.warn('Failed to load postal dispatches:', e);
     } finally {
       if (!isBackground) setLoading(false);
       else setIsSyncing(false);
@@ -120,7 +120,7 @@ const OrgFrontOfficePostal = () => {
   const handleDelete = (r) => {
     confirmAction({
       title: 'Delete Postal Dispatch Record',
-      message: `Delete consignment record "${r.trackingNumber || 'Postal item'}" (${r.sender} -> ${r.recipient})? This removes dispatch audit logs from PostgreSQL.`,
+      message: `Delete consignment record "${r.trackingNumber || 'Postal item'}" (${r.sender} -> ${r.recipient})? This permanently deletes the dispatch record.`,
       confirmText: 'Delete Record',
       confirmVariant: 'danger',
       onConfirm: async () => {
@@ -393,7 +393,7 @@ const OrgFrontOfficePostal = () => {
                 ) : (
                   <tr>
                     <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                      No postal / courier dispatches registered in PostgreSQL.
+                      No postal or courier dispatches recorded yet.
                     </td>
                   </tr>
                 )}

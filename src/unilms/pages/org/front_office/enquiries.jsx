@@ -72,7 +72,7 @@ const OrgFrontOfficeEnquiries = () => {
       setEnquiries(Array.isArray(data) ? data : []);
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
-      console.warn('Failed to load enquiries from PostgreSQL:', e);
+      console.warn('Failed to load enquiries:', e);
     } finally {
       if (!isBackground) setLoading(false);
       else setIsSyncing(false);
@@ -488,7 +488,7 @@ const OrgFrontOfficeEnquiries = () => {
                 ) : (
                   <tr>
                     <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                      No admission inquiries found in PostgreSQL.
+                      No admission enquiries yet.
                     </td>
                   </tr>
                 )}

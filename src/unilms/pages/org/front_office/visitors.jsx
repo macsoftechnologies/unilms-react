@@ -34,7 +34,7 @@ const OrgFrontOfficeVisitors = () => {
       setVisitors(Array.isArray(data) ? data : []);
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
-      console.warn('Failed to load visitors from PostgreSQL:', e);
+      console.warn('Failed to load visitors:', e);
     } finally {
       if (!isBackground) setLoading(false);
       else setIsSyncing(false);
@@ -54,7 +54,7 @@ const OrgFrontOfficeVisitors = () => {
   const handleCheckout = (v) => {
     confirmAction({
       title: 'Record Visitor Departure',
-      message: `Record departure checkout for visitor "${v.visitorName || v.visitor_name}" (Gate Pass: ${v.passNumber || v.pass_number})? Exit timestamp will be stamped in PostgreSQL.`,
+      message: `Record departure checkout for visitor "${v.visitorName || v.visitor_name}" (Gate Pass: ${v.passNumber || v.pass_number})? The exit time will be recorded now.`,
       confirmText: 'Check Out Visitor',
       confirmVariant: 'primary',
       onConfirm: async () => {
@@ -71,7 +71,7 @@ const OrgFrontOfficeVisitors = () => {
   const handleDelete = (v) => {
     confirmAction({
       title: 'Delete Visitor Gatepass Record',
-      message: `Are you sure you want to permanently delete gatepass "${v.passNumber || v.pass_number}" for ${v.visitorName || v.visitor_name}? This removes security audit logs from PostgreSQL.`,
+      message: `Are you sure you want to permanently delete gatepass "${v.passNumber || v.pass_number}" for ${v.visitorName || v.visitor_name}? This permanently deletes the gate pass record.`,
       confirmText: 'Delete Pass',
       confirmVariant: 'danger',
       onConfirm: async () => {
@@ -366,7 +366,7 @@ const OrgFrontOfficeVisitors = () => {
                 ) : (
                   <tr>
                     <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                      No visitor passes found in PostgreSQL. Issue a gate pass above.
+                      No visitor passes yet. Issue a gate pass above.
                     </td>
                   </tr>
                 )}

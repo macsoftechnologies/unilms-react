@@ -112,7 +112,7 @@ const SuperAdminCreators = () => {
                     status: form.status
                 });
                 setShowCreatorModal(false);
-                setFlashMessage({ type: 'success', text: `Content Creator "${form.name}" created successfully in PostgreSQL.` });
+                setFlashMessage({ type: 'success', text: `Content Creator "${form.name}" created.` });
                 await loadCreators();
             } else {
                 const payload = {
@@ -126,7 +126,7 @@ const SuperAdminCreators = () => {
 
                 await superAdminService.updateCreator(form.id, payload);
                 setShowCreatorModal(false);
-                setFlashMessage({ type: 'success', text: `Content Creator "${form.name}" updated successfully in PostgreSQL.` });
+                setFlashMessage({ type: 'success', text: `Content Creator "${form.name}" updated.` });
                 await loadCreators();
             }
         } catch (err) {
@@ -148,7 +148,7 @@ const SuperAdminCreators = () => {
         try {
             await superAdminService.deleteCreator(creatorToDelete.id);
             setShowDeleteModal(false);
-            setFlashMessage({ type: 'success', text: `Content Creator "${creatorToDelete.name}" deleted successfully from PostgreSQL.` });
+            setFlashMessage({ type: 'success', text: `Content Creator "${creatorToDelete.name}" deleted.` });
             setCreatorToDelete(null);
             await loadCreators();
         } catch (err) {

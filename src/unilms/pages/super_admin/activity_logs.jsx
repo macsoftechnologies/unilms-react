@@ -114,7 +114,7 @@ const SuperAdminActivityLogs = () => {
                                 Activity Logs
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Immutable audit trail of administrative logins, provisioning events, and security actions from PostgreSQL.
+                                Audit trail of administrator sign-ins, college set-up events and security actions.
                             </p>
                         </div>
                     </div>

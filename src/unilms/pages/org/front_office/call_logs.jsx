@@ -34,7 +34,7 @@ const OrgFrontOfficeCallLogs = () => {
       setCalls(Array.isArray(data) ? data : []);
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
-      console.warn('Failed to load call logs from PostgreSQL:', e);
+      console.warn('Failed to load call logs:', e);
     } finally {
       if (!isBackground) setLoading(false);
       else setIsSyncing(false);
@@ -111,7 +111,7 @@ const OrgFrontOfficeCallLogs = () => {
   const handleDelete = (call) => {
     confirmAction({
       title: 'Delete Telephonic Call Log',
-      message: `Delete call record with "${call.callerName || call.caller_name}" (${call.phone || call.phone_number})? This action removes reception telephony records from PostgreSQL.`,
+      message: `Delete call record with "${call.callerName || call.caller_name}" (${call.phone || call.phone_number})? This permanently deletes the call record.`,
       confirmText: 'Delete Record',
       confirmVariant: 'danger',
       onConfirm: async () => {
@@ -370,7 +370,7 @@ const OrgFrontOfficeCallLogs = () => {
                 ) : (
                   <tr>
                     <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                      No telephonic call logs found in PostgreSQL.
+                      No call logs recorded yet.
                     </td>
                   </tr>
                 )}

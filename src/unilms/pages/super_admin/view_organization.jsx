@@ -47,7 +47,7 @@ const SuperAdminViewOrganization = () => {
             <section className="view-section active" style={{ padding: 'clamp(12px, 3vw, 24px) clamp(10px, 2.5vw, 20px)' }}>
                 <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', marginBottom: '16px', color: '#6366f1' }}></i>
-                    <div>Loading organization records from PostgreSQL...</div>
+                    <div>Loading organisation details...</div>
                 </div>
             </section>
         );
@@ -291,7 +291,7 @@ const SuperAdminViewOrganization = () => {
                             Campus Users & Accounts
                         </h3>
                         <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
-                            Registered users belonging to this institutional tenant in PostgreSQL
+                            Registered users of this institution
                         </p>
                     </div>
                 </div>

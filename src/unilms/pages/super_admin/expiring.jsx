@@ -111,7 +111,7 @@ const SuperAdminExpiring = () => {
                 amount: Number(renewAmount),
                 paymentMethod
             });
-            notify(`Subscription for "${selectedOrg.name}" successfully renewed in PostgreSQL!`);
+            notify(`Subscription for "${selectedOrg.name}" renewed.`);
             setShowRenewModal(false);
             await loadExpiring();
         } catch (err) {

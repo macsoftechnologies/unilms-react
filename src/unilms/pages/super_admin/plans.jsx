@@ -130,10 +130,10 @@ const SuperAdminPlans = () => {
             });
             setShowCreateModal(false);
             setCreateForm({ name: '', price: '', duration_months: 1, features: '', ...PLAN_DEFAULTS });
-            setFlashMessage({ type: 'success', text: `Plan "${created.name}" created successfully in PostgreSQL.` });
+            setFlashMessage({ type: 'success', text: `Plan "${created.name}" created.` });
             await loadPlans();
         } catch (err) {
-            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Failed to create plan in PostgreSQL.' });
+            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Could not create the plan.' });
         } finally {
             setSubmitting(false);
         }
@@ -173,10 +173,10 @@ const SuperAdminPlans = () => {
                 obeEnabled: Boolean(editForm.obeEnabled),
             });
             setShowEditModal(false);
-            setFlashMessage({ type: 'success', text: `Plan "${editForm.name}" updated successfully in PostgreSQL.` });
+            setFlashMessage({ type: 'success', text: `Plan "${editForm.name}" updated.` });
             await loadPlans();
         } catch (err) {
-            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Failed to update plan in PostgreSQL.' });
+            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Could not update the plan.' });
         } finally {
             setSubmitting(false);
         }
@@ -197,11 +197,11 @@ const SuperAdminPlans = () => {
         try {
             await superAdminService.deletePlan(deletePlan.id);
             setShowDeleteModal(false);
-            setFlashMessage({ type: 'success', text: `Plan "${deletePlan.name}" was removed from PostgreSQL.` });
+            setFlashMessage({ type: 'success', text: `Plan "${deletePlan.name}" deleted.` });
             setDeletePlan(null);
             await loadPlans();
         } catch (err) {
-            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Failed to delete plan from PostgreSQL.' });
+            setFlashMessage({ type: 'error', text: err.response?.data?.message || err.message || 'Could not delete the plan.' });
         } finally {
             setSubmitting(false);
         }
@@ -210,7 +210,7 @@ const SuperAdminPlans = () => {
     // Reload all plans from database
     const handleResetDefaults = () => {
         loadPlans();
-        setFlashMessage({ type: 'success', text: 'Refreshed all subscription plans from PostgreSQL.' });
+        setFlashMessage({ type: 'success', text: 'Subscription plans refreshed.' });
     };
 
     return (

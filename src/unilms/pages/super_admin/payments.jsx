@@ -121,7 +121,7 @@ const SuperAdminPayments = () => {
                                 Payment History
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Track all subscription license renewals, incoming tenant receipts, and transaction invoices from PostgreSQL.
+                                Subscription renewals, payments received from colleges, and invoices.
                             </p>
                         </div>
                     </div>

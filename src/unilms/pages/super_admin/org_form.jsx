@@ -94,7 +94,7 @@ const SuperAdminOrgForm = () => {
                 })
                 .catch(err => {
                     console.error('Failed to load org for edit:', err);
-                    setError('Failed to load organization record from PostgreSQL.');
+                    setError('Could not load the organisation details.');
                 })
                 .finally(() => setInitialLoading(false));
         }
@@ -803,7 +803,7 @@ const SuperAdminOrgForm = () => {
                                     style={{ width: '100%', padding: '13px', fontSize: '15px', fontWeight: '700', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: loading ? 'not-allowed' : 'pointer' }}
                                 >
                                     <i className={loading ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-check"}></i>
-                                    <span>{loading ? (isEdit ? 'Updating in PostgreSQL...' : 'Provisioning Campus in PostgreSQL...') : (isEdit ? 'Save Changes' : 'Provision Campus & Launch')}</span>
+                                    <span>{loading ? (isEdit ? 'Saving changes...' : 'Setting up the college...') : (isEdit ? 'Save Changes' : 'Provision Campus & Launch')}</span>
                                 </button>
                             </div>
                         </div>

@@ -54,7 +54,7 @@ const OrgFrontOfficePassPrint = () => {
     return (
       <div style={{ padding: '40px', textAlign: 'center' }}>
         <h3>No Visitor Gate Pass Found</h3>
-        <p style={{ color: '#64748b' }}>The requested gate pass could not be retrieved from PostgreSQL.</p>
+        <p style={{ color: '#64748b' }}>This gate pass could not be found.</p>
         <Link to="/unilms/org/front_office/visitors" className="btn btn-primary" style={{ padding: '8px 16px', textDecoration: 'none' }}>
           Back to Visitors Book
         </Link>

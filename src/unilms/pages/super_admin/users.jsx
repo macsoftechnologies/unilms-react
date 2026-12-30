@@ -42,7 +42,7 @@ const SuperAdminUsers = () => {
             setAdmins(formatted);
         } catch (e) {
             console.error('Failed to load admins:', e);
-            setFlashMessage({ type: 'error', text: 'Failed to load administrators from PostgreSQL: ' + (e.response?.data?.message || e.message) });
+            setFlashMessage({ type: 'error', text: 'Could not load administrators: ' + (e.response?.data?.message || e.message) });
         } finally {
             setLoading(false);
         }
@@ -113,7 +113,7 @@ const SuperAdminUsers = () => {
                     password: form.password,
                     name: form.name || 'Platform Admin'
                 });
-                setFlashMessage({ type: 'success', text: `Administrator "${form.email}" provisioned in PostgreSQL.` });
+                setFlashMessage({ type: 'success', text: `Administrator "${form.email}" created.` });
             } else {
                 await superAdminService.updateAdmin(form.id, {
                     email: form.email.trim(),
@@ -121,7 +121,7 @@ const SuperAdminUsers = () => {
                     currentPassword: form.currentPassword || undefined,
                     password: form.password || undefined
                 });
-                setFlashMessage({ type: 'success', text: `Administrator "${form.email}" updated in PostgreSQL.` });
+                setFlashMessage({ type: 'success', text: `Administrator "${form.email}" updated.` });
             }
             setShowModal(false);
             await loadAdmins();
@@ -150,7 +150,7 @@ const SuperAdminUsers = () => {
         setSubmitting(true);
         try {
             await superAdminService.deleteAdmin(adminToDelete.id);
-            setFlashMessage({ type: 'success', text: `Administrator "${adminToDelete.email}" deleted from PostgreSQL.` });
+            setFlashMessage({ type: 'success', text: `Administrator "${adminToDelete.email}" deleted.` });
             setShowDeleteModal(false);
             setAdminToDelete(null);
             await loadAdmins();

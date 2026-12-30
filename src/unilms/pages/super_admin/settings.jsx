@@ -460,7 +460,7 @@ const SuperAdminSettings = () => {
                   saveToDatabase('sms', smsSettings),
                   saveToDatabase('degree_streams', degreeStreams),
                 ]);
-                triggerToast('All platform settings and credentials saved to PostgreSQL database!');
+                triggerToast('Platform settings saved.');
               }}
               className="btn btn-primary"
               style={{
