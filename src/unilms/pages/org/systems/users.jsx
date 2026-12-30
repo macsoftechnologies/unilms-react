@@ -2,24 +2,46 @@ import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { systemsService } from '../../../services/systems.service';
 import academicsService from '../../../services/academics.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 
 const OrgSystemsUsers = () => {
-  const [users, setUsers] = useState([]);
   const [accessGroups, setAccessGroups] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [cohorts, setCohorts] = useState([]);
   const [sectionsList, setSectionsList] = useState([]);
-  const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'staff' | 'student' | 'parent'
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    items: paginatedUsers,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts: statusCounts,
+    loading: listLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadUsers,
+  } = usePagedList({
+    fetcher: (params) => systemsService.getUsers(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [isClassModalOpen, setIsClassModalOpen] = useState(false);
   const [classModalDeptId, setClassModalDeptId] = useState('all');
   const [classModalBatchId, setClassModalBatchId] = useState('all');
   const [classModalSearch, setClassModalSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [lookupsLoading, setLookupsLoading] = useState(true);
+  const loading = lookupsLoading || listLoading;
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
+  const [userError, setUserError] = useState('');
   const { confirmAction, ConfirmModal } = useConfirmDialog();
 
   const [formData, setFormData] = useState({
@@ -36,20 +58,18 @@ const OrgSystemsUsers = () => {
     class_teacher_sections: []
   });
 
-  const loadData = useCallback(async (isBackground = false) => {
+  const loadLookups = useCallback(async (isBackground = false) => {
     try {
-      if (!isBackground) setLoading(true);
+      if (!isBackground) setLookupsLoading(true);
       else setIsSyncing(true);
 
-      const [usersData, groupsData, deptsRes, cohortsRes, sectionsRes] = await Promise.all([
-        systemsService.getUsers(),
+      const [groupsData, deptsRes, cohortsRes, sectionsRes] = await Promise.all([
         systemsService.getAccessGroups(),
         academicsService.getDepartments().catch(() => []),
         academicsService.getCohorts().catch(() => []),
         academicsService.getSections().catch(() => [])
       ]);
 
-      setUsers(Array.isArray(usersData) ? usersData : []);
       if (Array.isArray(groupsData) && groupsData.length > 0) {
         setAccessGroups(groupsData);
       }
@@ -64,17 +84,24 @@ const OrgSystemsUsers = () => {
       }
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (err) {
-      console.error('Failed to load users from PostgreSQL:', err);
+      console.error('Failed to load users lookups from PostgreSQL:', err);
     } finally {
-      setLoading(false);
+      setLookupsLoading(false);
       setIsSyncing(false);
     }
   }, []);
 
+  const loadData = useCallback(async (isBackground = false) => {
+    if (isBackground) setIsSyncing(true);
+    await reloadUsers();
+    setLastSyncTime(new Date().toLocaleTimeString());
+    setIsSyncing(false);
+  }, [reloadUsers]);
+
   // Initial load
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadLookups();
+  }, [loadLookups]);
 
   // 30s Smart Background Polling
   useEffect(() => {
@@ -83,38 +110,6 @@ const OrgSystemsUsers = () => {
     }, 30000);
     return () => clearInterval(timer);
   }, [loadData]);
-
-  // Dynamic filter counts
-  const counts = useMemo(() => {
-    return {
-      all: users.length,
-      staff: users.filter(u => u.role === 'admin' || u.role === 'staff' || u.role === 'faculty').length,
-      student: users.filter(u => u.role === 'student').length,
-      parent: users.filter(u => u.role === 'parent').length
-    };
-  }, [users]);
-
-  // Filtered users
-  const filteredUsers = useMemo(() => {
-    if (roleFilter === 'all') return users;
-    if (roleFilter === 'staff') return users.filter(u => u.role === 'admin' || u.role === 'staff' || u.role === 'faculty');
-    if (roleFilter === 'student') return users.filter(u => u.role === 'student');
-    if (roleFilter === 'parent') return users.filter(u => u.role === 'parent');
-    return users;
-  }, [users, roleFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedUsers,
-    totalItems
-  } = useTablePagination(filteredUsers, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [roleFilter, setCurrentPage]);
 
   const openClassPickerModal = (deptOverride) => {
     const targetDept = deptOverride !== undefined ? deptOverride : (formData.department_id || 'all');
@@ -215,7 +210,7 @@ const OrgSystemsUsers = () => {
           await loadData();
         } catch (err) {
           console.error('Delete user error:', err);
-          alert('Failed to delete user account: ' + (err.response?.data?.message || err.message));
+          setUserError('Failed to delete user account: ' + (err.response?.data?.message || err.message));
         }
       }
     });
@@ -223,15 +218,16 @@ const OrgSystemsUsers = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setUserError('');
     try {
       const cleanedPhone = (formData.phone || '').trim();
       if (cleanedPhone && !/^\d{10}$/.test(cleanedPhone)) {
-        alert('Phone number must be exactly 10 digits (numbers only).');
+        setUserError('Phone number must be exactly 10 digits (numbers only).');
         return;
       }
       const pw = formData.password || '';
       if ((pw || !editingUser) && (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw))) {
-        alert('Password must be at least 8 characters and contain at least one letter and one number.');
+        setUserError('Password must be at least 8 characters and contain at least one letter and one number.');
         return;
       }
 
@@ -264,6 +260,25 @@ const OrgSystemsUsers = () => {
         ...(formData.password ? { password: formData.password } : {}),
       };
 
+      if (hasCT && Array.isArray(formData.class_teacher_sections)) {
+        for (const label of formData.class_teacher_sections) {
+          const matchedSec = sectionsList.find((s) => {
+            const full = `${String(s.cohort?.name || '').trim()} • ${String(s.name || '').trim()}`.toLowerCase();
+            return full === String(label).trim().toLowerCase();
+          });
+          const currentCt = matchedSec?.classTeacher;
+          if (currentCt && (!editingUser?.staffId || currentCt.staffId !== editingUser.staffId)) {
+            const ok = await confirmAction({
+              title: 'Replace Class Teacher?',
+              message: `Replace ${currentCt.name} with ${formData.full_name} as class teacher of ${label}?`,
+              confirmText: 'Yes, Replace',
+              variant: 'warning',
+            });
+            if (!ok) return;
+          }
+        }
+      }
+
       if (editingUser) {
         await systemsService.updateUser(editingUser.id, payload);
       } else {
@@ -273,7 +288,7 @@ const OrgSystemsUsers = () => {
       await loadData();
     } catch (err) {
       console.error('Save user error:', err);
-      alert('Failed to save user account: ' + (err.response?.data?.message || err.message));
+      setUserError('Failed to save user account: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -310,6 +325,13 @@ const OrgSystemsUsers = () => {
 
   return (
     <>
+      {userError && (
+        <div style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 10005, background: '#EF4444', color: '#fff', padding: '12px 18px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.18)', fontSize: '13.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <i className="fa-solid fa-circle-exclamation"></i>
+          <span>{userError}</span>
+          <button type="button" onClick={() => setUserError('')} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
+        </div>
+      )}
       <section className="view-section active">
         {/* Top Header Card */}
         <div
@@ -441,100 +463,45 @@ const OrgSystemsUsers = () => {
           </Link>
         </div>
 
-        {/* Filter Tabs (All, Staff & Faculty, Students, Parents) */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setRoleFilter('all')}
-            style={{
-              border: 'none',
-              fontSize: '13px',
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontWeight: roleFilter === 'all' ? '700' : '500',
-              background: roleFilter === 'all' ? '#7C3AED' : '#F1F5F9',
-              color: roleFilter === 'all' ? '#ffffff' : '#475569',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <span>All Accounts</span>
-            <span style={{ background: roleFilter === 'all' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)', padding: '1px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
-              {counts.all}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleFilter('staff')}
-            style={{
-              border: 'none',
-              fontSize: '13px',
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontWeight: roleFilter === 'staff' ? '700' : '500',
-              background: roleFilter === 'staff' ? '#7C3AED' : '#F1F5F9',
-              color: roleFilter === 'staff' ? '#ffffff' : '#475569',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <span>Staff &amp; Faculty</span>
-            <span style={{ background: roleFilter === 'staff' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)', padding: '1px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
-              {counts.staff}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleFilter('student')}
-            style={{
-              border: 'none',
-              fontSize: '13px',
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontWeight: roleFilter === 'student' ? '700' : '500',
-              background: roleFilter === 'student' ? '#7C3AED' : '#F1F5F9',
-              color: roleFilter === 'student' ? '#ffffff' : '#475569',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <span>Students</span>
-            <span style={{ background: roleFilter === 'student' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)', padding: '1px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
-              {counts.student}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleFilter('parent')}
-            style={{
-              border: 'none',
-              fontSize: '13px',
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontWeight: roleFilter === 'parent' ? '700' : '500',
-              background: roleFilter === 'parent' ? '#7C3AED' : '#F1F5F9',
-              color: roleFilter === 'parent' ? '#ffffff' : '#475569',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <span>Parents</span>
-            <span style={{ background: roleFilter === 'parent' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)', padding: '1px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
-              {counts.parent}
-            </span>
-          </button>
-        </div>
+        {/* Search, Role & Status Filters */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search users by name, email, employee code, roll no, or phone..."
+          statusOptions={[
+            { value: 'ALL', label: 'All Statuses' },
+            { value: 'active', label: 'Active' },
+            { value: 'pending_provisioning', label: 'Setup Required' },
+            { value: 'suspended', label: 'Suspended' },
+          ]}
+          counts={statusCounts}
+          extra={
+            <select
+              className="form-control"
+              style={{ width: 'auto', minWidth: '165px', height: '36px' }}
+              value={filters.role || 'ALL'}
+              onChange={(e) => setFilters({ role: e.target.value })}
+            >
+              <option value="ALL">All Account Roles</option>
+              <option value="STAFF_FACULTY">Staff &amp; Faculty</option>
+              <option value="FACULTY">Faculty Only</option>
+              <option value="STAFF">Staff Only</option>
+              <option value="ADMIN">Org Admins</option>
+              <option value="STUDENT">Students</option>
+              <option value="PARENT">Parents</option>
+            </select>
+          }
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/auth/users/export', { ...filters, format: fmt }, `users_export.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* User Directory Table */}
         <div className="table-container card" style={{ padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)', overflowX: 'auto' }}>
@@ -792,10 +759,12 @@ const OrgSystemsUsers = () => {
                   type="text"
                   name="employee_code"
                   className="form-control"
+                  disabled={Boolean(editingUser)}
+                  readOnly={Boolean(editingUser)}
                   placeholder="Leave blank to auto-generate (e.g. EMP-101 / 2026-UG-53)"
                   value={formData.employee_code}
                   onChange={(e) => setFormData({ ...formData, employee_code: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
                 />
               </div>
 
@@ -808,10 +777,12 @@ const OrgSystemsUsers = () => {
                   name="full_name"
                   className="form-control"
                   required
+                  disabled={Boolean(editingUser)}
+                  readOnly={Boolean(editingUser)}
                   placeholder="e.g. Dr. Rajesh Kumar / Aditya Sharma"
                   value={formData.full_name}
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
                 />
               </div>
 
@@ -824,11 +795,18 @@ const OrgSystemsUsers = () => {
                   name="email"
                   className="form-control"
                   required
+                  disabled={Boolean(editingUser)}
+                  readOnly={Boolean(editingUser)}
                   placeholder="user@campus.edu"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
                 />
+                {editingUser && (
+                  <small style={{ display: 'block', marginTop: '6px', fontSize: '11.5px', color: '#64748B' }}>
+                    Identity fields are managed via HR Directory or Student Profile.
+                  </small>
+                )}
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>

@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { IndianDateInput } from '../../../components';
+import { useTenant } from '../../../context/TenantContext';
 import studentsService from '../../../services/students.service';
 
 const CERTIFICATE_TEMPLATES = [
@@ -9,7 +12,19 @@ const CERTIFICATE_TEMPLATES = [
   { id: 'merit', name: 'Dean\'s Academic Excellence & Merit Award', category: 'Honors & Recognition' }
 ];
 
+// Maps a student's certificate request type to a template here.
+const templateForType = (type) => {
+  const t = String(type || '').toLowerCase();
+  if (t.includes('transfer') || t.includes('tc')) return 'transfer';
+  if (t.includes('noc') || t.includes('objection')) return 'noc';
+  if (t.includes('character') || t.includes('completion') || t.includes('conduct')) return 'completion';
+  if (t.includes('merit')) return 'merit';
+  return 'bonafide';
+};
+
 const OrgCertificatesGenerate = () => {
+  const { tenant } = useTenant();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
@@ -22,13 +37,23 @@ const OrgCertificatesGenerate = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const liveStudents = await studentsService.getStudents();
-        const list = Array.isArray(liveStudents) ? liveStudents : (liveStudents?.data || []);
-        setStudents(list);
-        if (list.length > 0) {
-          setSelectedStudentId(list[0].id);
+        const liveStudents = await studentsService.lookupStudents({ limit: 100 });
+        const list = Array.isArray(liveStudents) ? liveStudents : (liveStudents?.items || liveStudents?.data || []);
+        const wantedId = searchParams.get('studentId');
+        let finalList = list;
+        if (wantedId && !list.some((x) => x.id === wantedId)) {
+          // Opened from a student's request: make sure that student is in the list.
+          const one = await studentsService.getStudentById(wantedId).catch(() => null);
+          const st = one?.data || one;
+          if (st?.id) finalList = [st, ...list];
         }
-        setSelectedTemplateId('bonafide');
+        setStudents(finalList);
+        if (wantedId && finalList.some((x) => x.id === wantedId)) {
+          setSelectedStudentId(wantedId);
+        } else if (finalList.length > 0) {
+          setSelectedStudentId(finalList[0].id);
+        }
+        setSelectedTemplateId(searchParams.get('type') ? templateForType(searchParams.get('type')) : 'bonafide');
       } catch (e) {
         console.warn('Failed to load students for certificate generation:', e);
       } finally {
@@ -147,10 +172,9 @@ const OrgCertificatesGenerate = () => {
                 <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-main, #0F172A)' }}>
                   3. Official Issue Date
                 </label>
-                <input
-                  type="date"
+                <IndianDateInput
                   value={issuingDate}
-                  onChange={(e) => setIssuingDate(e.target.value)}
+                  onChange={(val) => setIssuingDate(val)}
                   className="form-control"
                   style={{ height: '42px', width: '100%', borderRadius: '8px', padding: '0 12px' }}
                 />
@@ -197,7 +221,7 @@ const OrgCertificatesGenerate = () => {
                 }}
               >
                 <div style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '2px', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
-                  Apex University of Technology &amp; Higher Education
+                  {tenant?.name || 'Institution'}
                 </div>
                 <h1 style={{ fontSize: '22px', fontWeight: '800', margin: '0 0 10px', color: '#1E1B4B', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   {previewDoc.template.name}
@@ -220,7 +244,7 @@ const OrgCertificatesGenerate = () => {
                   </div>
                   <div style={{ textAlign: 'center', width: '160px' }}>
                     <div style={{ fontSize: '12px', fontWeight: '700' }}>Dean of Academics</div>
-                    <div style={{ fontSize: '10px', color: '#64748B' }}>Apex University</div>
+                    <div style={{ fontSize: '10px', color: '#64748B' }}>{tenant?.name || 'Institution'}</div>
                   </div>
                 </div>
               </div>

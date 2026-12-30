@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
+import { notify } from '../../../utils/notify';
+import { approveApplicationWithDocCheck } from '../../../utils/approveApplication';
 
 const readResizedPhotoDataUrl = (file, maxSize = 240) =>
   new Promise((resolve, reject) => {
@@ -30,13 +33,58 @@ const readResizedPhotoDataUrl = (file, maxSize = 240) =>
 
 const OrgAdmissionsApplications = () => {
   // Enterprise Confirmation Dialog Hook
-  const { confirm, ConfirmDialog } = useConfirmDialog();
+  const { confirm, promptDialog, ConfirmDialog } = useConfirmDialog();
 
-  const [applications, setApplications] = useState([]);
   const [programsList, setProgramsList] = useState([]);
+  const [departmentsList, setDepartmentsList] = useState([]);
   const [regulationsList, setRegulationsList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    items: rawApps,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: fetchApplications,
+  } = usePagedList({
+    fetcher: (params) => admissionsService.getApplications(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+
+  const paginatedApps = useMemo(
+    () =>
+      (Array.isArray(rawApps) ? rawApps : []).map((a) => ({
+        id: a.id,
+        adm_number: a.applicationNumber || a.adm_number,
+        full_name: a.fullName || a.full_name,
+        photo_url: a.photoUrl || a.photo_url || '',
+        phone: a.phone,
+        email: a.email,
+        program_id: a.programId || a.program_id,
+        program_name: a.programName || a.program?.name || a.program_name || 'B.Tech CSE',
+        regulation_id: a.regulationId || a.regulation?.id || '',
+        regulation_code: a.regulation?.code || '',
+        admission_category: a.admissionCategory || a.admission_category || 'General',
+        status: a.status || 'Submitted',
+        created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : a.created_at || '—',
+        qualification: a.qualification || '',
+        board: a.board || '',
+        passing_year: a.passingYear || a.passing_year || '',
+        marks: a.marks ? `${a.marks}%` : a.marks || '',
+        offer_letter_sent: a.offerLetterSent || a.offer_letter_sent || false,
+      })),
+    [rawApps],
+  );
+  const applications = paginatedApps;
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [selectedApp, setSelectedApp] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
@@ -46,6 +94,10 @@ const OrgAdmissionsApplications = () => {
     admission_category: 'General',
     email: '',
     phone: '',
+    dob: '',
+    gender: '',
+    parent_name: '',
+    parent_phone: '',
     program_id: '',
     photo_url: '',
     regulation_id: '',
@@ -70,6 +122,10 @@ const OrgAdmissionsApplications = () => {
       admission_category: app.admission_category || 'General',
       email: app.email || '',
       phone: app.phone || '',
+      dob: app.dob ? String(app.dob).slice(0, 10) : '',
+      gender: app.gender || '',
+      parent_name: app.parent_name || app.parentName || '',
+      parent_phone: app.parent_phone || app.parentPhone || '',
       program_id: app.program_id || '',
       photo_url: app.photo_url || '',
       regulation_id: app.regulation_id || '',
@@ -91,6 +147,10 @@ const OrgAdmissionsApplications = () => {
         admissionCategory: academicForm.admission_category || 'General',
         email: academicForm.email?.trim() || null,
         phone: academicForm.phone.trim(),
+        dob: academicForm.dob || null,
+        gender: academicForm.gender || null,
+        parentName: academicForm.parent_name?.trim() || null,
+        parentPhone: academicForm.parent_phone?.trim() || null,
         programId: academicForm.program_id || undefined,
         programName: selectedProg?.name || undefined,
         photoUrl: academicForm.photo_url || null,
@@ -121,50 +181,20 @@ const OrgAdmissionsApplications = () => {
       setIsEditingAcademic(false);
       fetchApplications();
     } catch (err) {
-      alert('Failed to update academic details: ' + (err.response?.data?.message || err.message));
+      notify('Failed to update academic details: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSavingAcademic(false);
     }
   };
 
-  const fetchApplications = async () => {
-    try {
-      setLoading(true);
-      const data = await admissionsService.getApplications();
-      const normalized = (Array.isArray(data) ? data : []).map(a => ({
-        id: a.id,
-        adm_number: a.applicationNumber || a.adm_number,
-        full_name: a.fullName || a.full_name,
-        photo_url: a.photoUrl || a.photo_url || '',
-        phone: a.phone,
-        email: a.email,
-        program_id: a.programId || a.program_id,
-        program_name: a.programName || a.program?.name || a.program_name || 'B.Tech CSE',
-        regulation_id: a.regulationId || a.regulation?.id || '',
-        regulation_code: a.regulation?.code || '',
-        admission_category: a.admissionCategory || a.admission_category || 'General',
-        status: a.status || 'Submitted',
-        created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : (a.created_at || '—'),
-        qualification: a.qualification || '',
-        board: a.board || '',
-        passing_year: a.passingYear || a.passing_year || '',
-        marks: a.marks ? `${a.marks}%` : (a.marks || ''),
-        offer_letter_sent: a.offerLetterSent || a.offer_letter_sent || false
-      }));
-      setApplications(normalized);
-    } catch (err) {
-      console.error('Fetch applications error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const fetchPrograms = async () => {
     try {
-      const [progs, regs] = await Promise.all([
+      const [depts, progs, regs] = await Promise.all([
+        academicsService.getDepartments().catch(() => []),
         academicsService.getPrograms(),
         academicsService.getRegulations().catch(() => []),
       ]);
+      setDepartmentsList(Array.isArray(depts) ? depts : []);
       setProgramsList(Array.isArray(progs) ? progs : []);
       setRegulationsList(Array.isArray(regs) ? regs : (regs?.data || []));
     } catch (e) {
@@ -222,7 +252,7 @@ const OrgAdmissionsApplications = () => {
     e.preventDefault();
     const selectedProg = programsList.find(p => p.id === formData.program_id);
     if (!selectedProg) {
-      alert('Please select a valid degree program.');
+      notify('Please select a valid degree program.', 'warning');
       return;
     }
 
@@ -258,13 +288,14 @@ const OrgAdmissionsApplications = () => {
         board: formData.board || null,
         passingYear: formData.passing_year ? parseInt(formData.passing_year, 10) : null,
         marks: formData.marks ? parseFloat(formData.marks) : null,
+        consentAccepted: Boolean(formData.consent_accepted),
       });
       setIsManualModalOpen(false);
       showToast('Application registered successfully!');
       fetchApplications();
     } catch (err) {
       console.error('Submit application error:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to submit application');
+      notify(err.response?.data?.message || err.message || 'Failed to submit application', 'error');
     }
   };
 
@@ -285,33 +316,20 @@ const OrgAdmissionsApplications = () => {
     });
     if (!confirmed) return;
 
+    // D3: approvals go through the mandatory-documents check (admin may approve anyway with a reason).
+    if (isApprove) {
+      const ok = await approveApplicationWithDocCheck({ appId, candidateName: app?.full_name, promptDialog });
+      if (ok) fetchApplications();
+      return;
+    }
     try {
       await admissionsService.updateApplicationStatus(appId, newStatus);
       fetchApplications();
     } catch (err) {
       console.error('Update status error:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to update status');
+      notify(err.response?.data?.message || err.message || 'Failed to update status', 'error');
     }
   };
-
-  const filteredApps = applications.filter((app) =>
-    app.full_name.toLowerCase().includes(search.toLowerCase()) ||
-    app.adm_number.toLowerCase().includes(search.toLowerCase()) ||
-    app.program_name.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedApps,
-    totalItems
-  } = useTablePagination(filteredApps, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, setCurrentPage]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -430,20 +448,37 @@ const OrgAdmissionsApplications = () => {
           </div>
         </div>
 
-        {/* Search */}
-        <div style={{ marginBottom: '16px', maxWidth: '380px' }}>
-          <div style={{ position: 'relative' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
-            <input
-              type="text"
-              placeholder="Search by app number or applicant name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
-            />
-          </div>
-        </div>
+        {/* Search & Filters */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search by app number, name, email or phone..."
+          departments={departmentsList}
+          programs={programsList}
+          showDateRange
+          statusOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'Submitted', label: 'Submitted' },
+            { value: 'Under Review', label: 'Under Review' },
+            { value: 'Documents Pending', label: 'Docs Pending' },
+            { value: 'Approved', label: 'Approved' },
+            { value: 'Offer Issued', label: 'Offer Issued' },
+            { value: 'Accepted', label: 'Accepted' },
+            { value: 'Enrolled', label: 'Enrolled' },
+            { value: 'Rejected', label: 'Rejected' },
+          ]}
+          counts={counts}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/admissions/applications/export', { ...filters, format: fmt }, `admissions_applications.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         <div className="table-container" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table className="data-table" style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -627,7 +662,7 @@ const OrgAdmissionsApplications = () => {
                             setFormData((prev) => ({ ...prev, photo_url: url }));
                             showToast('Student photo ready!');
                           } catch (err) {
-                            alert('Failed to process photo: ' + (err.message || 'Invalid image'));
+                            notify('Failed to process photo: ' + (err.message || 'Invalid image'), 'error');
                           } finally {
                             setUploadingPhoto(false);
                           }
@@ -838,6 +873,20 @@ const OrgAdmissionsApplications = () => {
                   )}
                 </div>
               </div>
+
+              <div className="form-check mt-3 p-3 rounded" style={{ background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                <input
+                  id="appDpdpConsent"
+                  type="checkbox"
+                  className="form-check-input"
+                  checked={Boolean(formData.consent_accepted)}
+                  onChange={(e) => setFormData({ ...formData, consent_accepted: e.target.checked })}
+                  required
+                />
+                <label htmlFor="appDpdpConsent" className="form-check-label" style={{ fontSize: '12.5px', color: '#334155', fontWeight: '600' }}>
+                  Applicant (or Guardian if under 18) consents to the institution&apos;s Privacy Notice for admission &amp; academic processing (DPDP). *
+                </label>
+              </div>
             </div>
 
             <div className="drawer-footer" style={{ padding: '16px 28px', borderTop: '1px solid #E5E7EB', display: 'flex', gap: '10px', justifyContent: 'flex-end', background: '#F9FAFB' }}>
@@ -980,6 +1029,10 @@ const OrgAdmissionsApplications = () => {
                             admission_category: selectedApp.admission_category || 'General',
                             email: selectedApp.email || '',
                             phone: selectedApp.phone || '',
+                            dob: selectedApp.dob ? String(selectedApp.dob).slice(0, 10) : '',
+                            gender: selectedApp.gender || '',
+                            parent_name: selectedApp.parent_name || selectedApp.parentName || '',
+                            parent_phone: selectedApp.parent_phone || selectedApp.parentPhone || '',
                             program_id: selectedApp.program_id || '',
                             photo_url: selectedApp.photo_url || '',
                             regulation_id: selectedApp.regulation_id || '',
@@ -1040,7 +1093,7 @@ const OrgAdmissionsApplications = () => {
                                       setAcademicForm((prev) => ({ ...prev, photo_url: url }));
                                       showToast('Photo ready! Click Save Changes to persist.');
                                     } catch (err) {
-                                      alert('Failed to process photo: ' + (err.message || 'Invalid image'));
+                                      notify('Failed to process photo: ' + (err.message || 'Invalid image'), 'error');
                                     } finally {
                                       setUploadingPhoto(false);
                                     }
@@ -1181,6 +1234,47 @@ const OrgAdmissionsApplications = () => {
                             value={academicForm.marks}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, marks: e.target.value }))}
                             placeholder="e.g. 88.5"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Date of Birth</label>
+                          <IndianDateInput
+                            value={academicForm.dob || ''}
+                            onChange={(val) => setAcademicForm(prev => ({ ...prev, dob: val }))}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Gender</label>
+                          <select
+                            value={academicForm.gender || ''}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, gender: e.target.value }))}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                          >
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Parent / Guardian Name</label>
+                          <input
+                            type="text"
+                            value={academicForm.parent_name || ''}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, parent_name: e.target.value }))}
+                            placeholder="Parent full name"
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Parent Phone</label>
+                          <input
+                            type="tel"
+                            value={academicForm.parent_phone || ''}
+                            onChange={(e) => setAcademicForm(prev => ({ ...prev, parent_phone: e.target.value }))}
+                            placeholder="10-digit phone"
                             style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
                           />
                         </div>

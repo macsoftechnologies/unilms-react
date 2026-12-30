@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import financeService from '../../../services/finance.service';
+import academicsService from '../../../services/academics.service';
+import { notify } from '../../../utils/notify';
 
 const numberToWords = (num) => {
   if (!num || isNaN(num)) return 'Zero Rupees Only';
@@ -25,23 +28,42 @@ const numberToWords = (num) => {
 
 const OrgFeesCollections = () => {
   // Enterprise Confirmation Dialog Hook
-  const { confirm, ConfirmDialog } = useConfirmDialog();
+  const { confirm, promptDialog, ConfirmDialog } = useConfirmDialog();
 
   const [searchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
   const urlInvoiceId = searchParams.get('invoiceId') || '';
 
-  const [invoices, setInvoices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState(initialSearch);
-  const [filterTab, setFilterTab] = useState('ALL'); // 'ALL' | 'PENDING' | 'PARTIAL' | 'PAID' | 'OVERDUE'
+  const [programs, setPrograms] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
+  const [exporting, setExporting] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
+
+  const {
+    items: paginatedInvoices,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadInvoices,
+  } = usePagedList({
+    fetcher: (params) => financeService.getInvoices(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+  const invoices = paginatedInvoices;
 
   // Collect Payment Modal State
   const [isCollectModalOpen, setIsCollectModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [collectAmount, setCollectAmount] = useState('');
-  const [paymentMode, setPaymentMode] = useState('UPI');
+  const [paymentMode, setPaymentMode] = useState('Cash');
   const [transactionRef, setTransactionRef] = useState('');
   const [collecting, setCollecting] = useState(false);
 
@@ -50,39 +72,39 @@ const OrgFeesCollections = () => {
   const [receiptData, setReceiptData] = useState(null);
   const [loadingReceipt, setLoadingReceipt] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await financeService.getInvoices();
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      setInvoices(list);
-      if (urlInvoiceId) {
-        const targetInv = list.find((inv) => inv.id === urlInvoiceId);
-        if (targetInv && Number(targetInv.balanceAmount) > 0) {
-          setSelectedInvoice(targetInv);
-          setCollectAmount(String(targetInv.balanceAmount || targetInv.totalAmount));
-          setPaymentMode('UPI');
-          setTransactionRef('');
-          setIsCollectModalOpen(true);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load collections invoices:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadData = useCallback(async () => {
+    await reloadInvoices();
+  }, [reloadInvoices]);
 
   useEffect(() => {
-    loadData();
+    Promise.all([
+      academicsService.getPrograms().catch(() => []),
+      academicsService.getCohorts().catch(() => []),
+    ]).then(([progs, cohs]) => {
+      setPrograms(Array.isArray(progs) ? progs : []);
+      setCohorts(Array.isArray(cohs) ? cohs : []);
+    });
   }, []);
+
+  useEffect(() => {
+    if (urlInvoiceId && invoices.length > 0) {
+      const targetInv = invoices.find((inv) => inv.id === urlInvoiceId);
+      if (targetInv && Number(targetInv.balanceAmount) > 0) {
+        setSelectedInvoice(targetInv);
+        setCollectAmount(String(targetInv.balanceAmount || targetInv.totalAmount));
+        setPaymentMode('Cash');
+        setTransactionRef('');
+        setIsCollectModalOpen(true);
+      }
+    }
+  }, [urlInvoiceId, invoices]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 4000);
   };
 
-  // KPI Calculations
+  // KPI Calculations (current page summary)
   const totalBilled = invoices.reduce((sum, inv) => sum + Number(inv.totalAmount || 0), 0);
   const totalCollected = invoices.reduce((sum, inv) => sum + Number(inv.paidAmount || 0), 0);
   const pendingDues = invoices.reduce((sum, inv) => sum + Number(inv.balanceAmount || 0), 0);
@@ -90,38 +112,11 @@ const OrgFeesCollections = () => {
   const overdueInvoices = invoices.filter(inv => Number(inv.balanceAmount) > 0 && new Date(inv.dueDate) < now);
   const overdueCount = overdueInvoices.length;
 
-  // Filter & Search Logic
-  const filteredInvoices = invoices.filter((inv) => {
-    const sName = `${inv.student?.firstName || ''} ${inv.student?.lastName || ''}`.toLowerCase();
-    const roll = (inv.student?.rollNumber || '').toLowerCase();
-    const invNum = (inv.invoiceNumber || '').toLowerCase();
-    const term = searchTerm.toLowerCase();
-
-    const matchesSearch = !term || sName.includes(term) || roll.includes(term) || invNum.includes(term);
-    if (!matchesSearch) return false;
-
-    if (filterTab === 'ALL') return true;
-    if (filterTab === 'PENDING') return inv.status === 'PENDING';
-    if (filterTab === 'PARTIAL') return inv.status === 'PARTIAL';
-    if (filterTab === 'PAID') return inv.status === 'PAID';
-    if (filterTab === 'OVERDUE') return Number(inv.balanceAmount) > 0 && new Date(inv.dueDate) < now;
-    return true;
-  }).sort((a, b) => Number(Number(b.balanceAmount || 0) > 0) - Number(Number(a.balanceAmount || 0) > 0));
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredInvoices, 10);
-
   // Open Collect Payment Modal
   const openCollectModal = (inv) => {
     setSelectedInvoice(inv);
     setCollectAmount(String(inv.balanceAmount || inv.totalAmount));
-    setPaymentMode('UPI');
+    setPaymentMode('Cash');
     setTransactionRef('');
     setIsCollectModalOpen(true);
   };
@@ -133,11 +128,11 @@ const OrgFeesCollections = () => {
 
     const amt = Number(collectAmount);
     if (!amt || amt <= 0) {
-      alert('Please enter a valid payment amount.');
+      notify('Please enter a valid payment amount.', 'warning');
       return;
     }
     if (amt > Number(selectedInvoice.balanceAmount)) {
-      alert(`Amount (₹${amt.toLocaleString()}) cannot exceed balance due (₹${Number(selectedInvoice.balanceAmount).toLocaleString()}).`);
+      notify(`Amount (₹${amt.toLocaleString()}) cannot exceed balance due (₹${Number(selectedInvoice.balanceAmount).toLocaleString()}).`, 'warning');
       return;
     }
 
@@ -175,7 +170,7 @@ const OrgFeesCollections = () => {
       }
       await loadData();
     } catch (err) {
-      alert('Payment collection failed: ' + (err.response?.data?.message || err.message));
+      notify('Payment collection failed: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setCollecting(false);
     }
@@ -191,7 +186,7 @@ const OrgFeesCollections = () => {
       setReceiptData(data);
     } catch (err) {
       console.error('Failed to load receipt:', err);
-      alert('Could not fetch receipt: ' + (err.response?.data?.message || err.message));
+      notify('Could not fetch receipt: ' + (err.response?.data?.message || err.message), 'error');
       setIsReceiptModalOpen(false);
     } finally {
       setLoadingReceipt(false);
@@ -203,12 +198,33 @@ const OrgFeesCollections = () => {
     if (inv.payments && inv.payments.length > 0) {
       openReceiptModal(inv.payments[0].receiptNumber || inv.payments[0].id);
     } else {
-      alert('No payments recorded for this invoice yet.');
+      notify('No payments recorded for this invoice yet.', 'warning');
     }
   };
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleCancelReceipt = async () => {
+    if (!receiptData?.id) return;
+    const reason = await promptDialog({
+      title: 'Cancel Official Receipt',
+      message: `Enter mandatory reason for cancelling receipt ${receiptData.receipt_no}. This will reverse the payment and restore the invoice balance.`,
+      placeholder: 'Reason for cancellation...',
+      confirmText: 'Cancel Receipt',
+      variant: 'danger',
+      required: true,
+    });
+    if (!reason || !reason.trim()) return;
+    try {
+      await financeService.cancelPayment(receiptData.id, reason.trim());
+      showToast(`Receipt ${receiptData.receipt_no} cancelled and invoice balance restored.`);
+      setReceiptData((prev) => (prev ? { ...prev, status: 'CANCELLED', cancel_reason: reason.trim() } : prev));
+      reloadInvoices();
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Failed to cancel receipt.', 'error');
+    }
   };
 
   return (
@@ -349,98 +365,33 @@ const OrgFeesCollections = () => {
           </div>
         </div>
 
-        {/* Filter Tabs & Search Bar */}
-        <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '14px 18px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => setFilterTab('ALL')}
-              style={{
-                border: 'none',
-                background: filterTab === 'ALL' ? '#2563EB' : 'transparent',
-                color: filterTab === 'ALL' ? '#fff' : 'var(--text-primary)',
-                fontWeight: '700',
-                fontSize: '12.5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer'
-              }}
-            >
-              All Invoices ({invoices.length})
-            </button>
-            <button
-              onClick={() => setFilterTab('PENDING')}
-              style={{
-                border: 'none',
-                background: filterTab === 'PENDING' ? '#DC2626' : 'transparent',
-                color: filterTab === 'PENDING' ? '#fff' : 'var(--text-primary)',
-                fontWeight: '700',
-                fontSize: '12.5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer'
-              }}
-            >
-              Pending ({invoices.filter(i => i.status === 'PENDING').length})
-            </button>
-            <button
-              onClick={() => setFilterTab('PARTIAL')}
-              style={{
-                border: 'none',
-                background: filterTab === 'PARTIAL' ? '#D97706' : 'transparent',
-                color: filterTab === 'PARTIAL' ? '#fff' : 'var(--text-primary)',
-                fontWeight: '700',
-                fontSize: '12.5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer'
-              }}
-            >
-              Partial Installments ({invoices.filter(i => i.status === 'PARTIAL').length})
-            </button>
-            <button
-              onClick={() => setFilterTab('PAID')}
-              style={{
-                border: 'none',
-                background: filterTab === 'PAID' ? '#059669' : 'transparent',
-                color: filterTab === 'PAID' ? '#fff' : 'var(--text-primary)',
-                fontWeight: '700',
-                fontSize: '12.5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer'
-              }}
-            >
-              Settled / Paid ({invoices.filter(i => i.status === 'PAID').length})
-            </button>
-            <button
-              onClick={() => setFilterTab('OVERDUE')}
-              style={{
-                border: 'none',
-                background: filterTab === 'OVERDUE' ? '#7F1D1D' : 'transparent',
-                color: filterTab === 'OVERDUE' ? '#fff' : '#DC2626',
-                fontWeight: '700',
-                fontSize: '12.5px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer'
-              }}
-            >
-              <i className="fa-solid fa-bell me-1"></i> Overdue Defaulters ({overdueCount})
-            </button>
-          </div>
-
-          <div style={{ position: 'relative', minWidth: '260px' }}>
-            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }}></i>
-            <input
-              type="text"
-              placeholder="Search by student, roll, or inv #"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '34px', fontSize: '13px', borderRadius: '8px' }}
-            />
-          </div>
-        </div>
+        {/* Filter Tabs, Search Bar & Export */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search by student name, roll number, or invoice #..."
+          programs={programs}
+          cohorts={cohorts}
+          showSemester
+          showDateRange
+          statusOptions={[
+            { value: 'ALL', label: 'All Invoices' },
+            { value: 'PENDING', label: 'Pending' },
+            { value: 'PARTIAL', label: 'Partial' },
+            { value: 'PAID', label: 'Paid' },
+          ]}
+          counts={counts}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/finance/invoices/export', { ...filters, format: fmt }, `fee_collections.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* Invoices Table */}
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
@@ -460,14 +411,14 @@ const OrgFeesCollections = () => {
                 </tr>
               </thead>
               <tbody>
-                {paginatedItems.length === 0 && !loading && (
+                {paginatedInvoices.length === 0 && !loading && (
                   <tr>
                     <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                       No invoices found matching criteria. Go to Billing Desk to issue demands.
                     </td>
                   </tr>
                 )}
-                {paginatedItems.map((inv) => {
+                {paginatedInvoices.map((inv) => {
                   const isOverdue = Number(inv.balanceAmount) > 0 && new Date(inv.dueDate) < now;
                   const hasPayments = inv.payments && inv.payments.length > 0;
 
@@ -675,9 +626,9 @@ const OrgFeesCollections = () => {
                       className="form-control"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '600' }}
                     >
+                      <option value="Cash">Cash Counter</option>
                       <option value="UPI">UPI / QR Code</option>
-                      <option value="CASH">Cash Counter</option>
-                      <option value="NETBANKING">Netbanking / NEFT</option>
+                      <option value="NEFT">Netbanking / NEFT / RTGS</option>
                       <option value="CHEQUE">Bank Cheque</option>
                       <option value="DD">Demand Draft (DD)</option>
                     </select>
@@ -754,10 +705,25 @@ const OrgFeesCollections = () => {
             >
               {/* Close and Print Bar (Hidden on window.print) */}
               <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #E5E7EB' }}>
-                <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
-                  <i className="fa-solid fa-circle-check me-1"></i> Transaction Settled &bull; Official Voucher
-                </span>
+                {receiptData?.status === 'CANCELLED' ? (
+                  <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
+                    <i className="fa-solid fa-ban me-1"></i> CANCELLED RECEIPT
+                  </span>
+                ) : (
+                  <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
+                    <i className="fa-solid fa-circle-check me-1"></i> Transaction Settled &bull; Official Voucher
+                  </span>
+                )}
                 <div style={{ display: 'flex', gap: '8px' }}>
+                  {receiptData?.id && receiptData?.status !== 'CANCELLED' && (
+                    <button
+                      onClick={handleCancelReceipt}
+                      className="btn btn-outline"
+                      style={{ padding: '7px 14px', fontSize: '13px', fontWeight: '700', borderRadius: '8px', color: '#DC2626', borderColor: '#DC2626', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <i className="fa-solid fa-ban"></i> Cancel Receipt
+                    </button>
+                  )}
                   <button
                     onClick={handlePrint}
                     className="btn btn-primary"
@@ -790,7 +756,7 @@ const OrgFeesCollections = () => {
                         <i className="fa-solid fa-building-columns"></i>
                       </div>
                       <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '900', color: '#111827', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
-                        {receiptData.college_name || 'UniLMS University Campus'}
+                        {receiptData.college_name || 'Institution'}
                       </h2>
                     </div>
                     <div style={{ fontSize: '12px', color: '#4B5563' }}>
@@ -808,10 +774,18 @@ const OrgFeesCollections = () => {
                       <div><strong style={{ color: '#4B5563' }}>Invoice Reference:</strong> <span style={{ color: '#111827' }}>{receiptData.invoice_number}</span></div>
                       <div><strong style={{ color: '#4B5563' }}>Transaction Date:</strong> <span style={{ color: '#111827' }}>{receiptData.date}</span></div>
                     </div>
-                    <div>
-                      <div><strong style={{ color: '#4B5563' }}>Student Name:</strong> <span style={{ color: '#111827', fontWeight: '800' }}>{receiptData.student_name}</span></div>
-                      <div><strong style={{ color: '#4B5563' }}>Roll / Enrollment:</strong> <span style={{ color: '#2563EB', fontWeight: '800' }}>{receiptData.roll_number}</span></div>
-                      <div><strong style={{ color: '#4B5563' }}>Program / Term:</strong> <span style={{ color: '#111827' }}>{receiptData.program_name} ({receiptData.semester})</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                      <div>
+                        <div><strong style={{ color: '#4B5563' }}>Student Name:</strong> <span style={{ color: '#111827', fontWeight: '800' }}>{receiptData.student_name}</span></div>
+                        <div><strong style={{ color: '#4B5563' }}>Roll / Enrollment:</strong> <span style={{ color: '#2563EB', fontWeight: '800' }}>{receiptData.roll_number}</span></div>
+                        <div><strong style={{ color: '#4B5563' }}>Program / Term:</strong> <span style={{ color: '#111827' }}>{receiptData.program_name} ({receiptData.semester})</span></div>
+                      </div>
+                      {receiptData.qr?.qrDataUri && (
+                        <div style={{ textAlign: 'center' }}>
+                          <img src={receiptData.qr.qrDataUri} alt="Receipt verification QR" style={{ width: '80px', height: '80px' }} />
+                          <div style={{ fontSize: '9px', color: '#6B7280' }}>Scan to verify</div>
+                        </div>
+                      )}
                     </div>
                   </div>
 

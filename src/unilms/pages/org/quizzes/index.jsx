@@ -4,6 +4,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import academicsService from '../../../services/academics.service';
 import cbtService from '../../../services/cbt.service';
 import facultyService from '../../../services/faculty.service';
+import { notify } from '../../../utils/notify';
 
 // Maps a quiz from the database (cbt_quizzes) to the fields this table displays.
 const toRow = (q, subjects, cohorts, programs) => {
@@ -202,7 +203,7 @@ const OrgQuizzesIndex = () => {
       await reloadQuizzes();
       showToast('Quiz deleted.');
     } catch (err) {
-      alert('Failed to delete quiz: ' + err.message);
+      notify('Failed to delete quiz: ' + err.message, 'error');
     }
   };
 
@@ -223,7 +224,7 @@ const OrgQuizzesIndex = () => {
     if (!confirmed) return;
 
     if (nextStatus === 'Published' && !quiz?.total_questions) {
-      alert('Add questions in the Builder before publishing this quiz.');
+      notify('Add questions in the Builder before publishing this quiz.', 'info');
       return;
     }
     try {
@@ -231,14 +232,14 @@ const OrgQuizzesIndex = () => {
       await reloadQuizzes();
       showToast(`Quiz status changed to ${nextStatus}.`);
     } catch (err) {
-      alert('Failed to change status: ' + err.message);
+      notify('Failed to change status: ' + err.message, 'error');
     }
   };
 
   const handleCreateQuiz = async (e) => {
     e.preventDefault();
     if (!modalTitle.trim()) {
-      alert('Please enter a quiz title.');
+      notify('Please enter a quiz title.', 'warning');
       return;
     }
 
@@ -272,7 +273,7 @@ const OrgQuizzesIndex = () => {
       setModalTitle('');
       showToast(`Quiz "${created?.title || modalTitle.trim()}" created as Draft. Open the Builder to add questions.`);
     } catch (err) {
-      alert('Failed to create quiz: ' + err.message);
+      notify('Failed to create quiz: ' + err.message, 'error');
     }
   };
 

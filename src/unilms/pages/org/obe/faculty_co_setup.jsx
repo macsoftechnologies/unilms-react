@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import obeService from '../../../services/obe.service';
 import academicsService from '../../../services/academics.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgObeFacultyCoSetup = () => {
   const [subjects, setSubjects] = useState([]);
@@ -75,7 +76,7 @@ const OrgObeFacultyCoSetup = () => {
       setTargetPercent(60);
       loadCos(selectedSubject);
     } catch (err) {
-      alert(`Failed to ${editingCoId ? 'update' : 'create'} Course Outcome: ` + err.message);
+      notify(`Failed to ${editingCoId ? 'update' : 'create'} Course Outcome: ` + err.message, 'error');
     }
   };
 
@@ -88,7 +89,7 @@ const OrgObeFacultyCoSetup = () => {
   };
 
   const handleDeleteCo = async (co) => {
-    if (!window.confirm(`Delete Course Outcome "${co.code}"?`)) return;
+    if (!(await confirmText(`Delete Course Outcome "${co.code}"?`))) return;
     try {
       await obeService.deleteCo(co.id);
       if (editingCoId === co.id) {
@@ -99,7 +100,7 @@ const OrgObeFacultyCoSetup = () => {
       }
       loadCos(selectedSubject);
     } catch (err) {
-      alert('Failed to delete Course Outcome: ' + err.message);
+      notify('Failed to delete Course Outcome: ' + err.message, 'error');
     }
   };
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
 import { facultyService } from '../../../services/faculty.service';
+import { notify } from '../../../utils/notify';
 
 const OrgAssessmentsSubmissions = () => {
   const [assessments, setAssessments] = useState([]);
@@ -114,7 +115,7 @@ const OrgAssessmentsSubmissions = () => {
       setGradingItem(null);
       await loadSubmissions(selectedAssessmentId);
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to save grade.');
+      notify(err?.response?.data?.message || 'Failed to save grade.', 'error');
     } finally {
       setSaving(false);
     }

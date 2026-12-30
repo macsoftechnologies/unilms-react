@@ -2,19 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../../components';
 import payrollService from '../../../../services/payroll.service';
+import staffService from '../../../../services/staff.service';
+import { notify } from '../../../../utils/notify';
 
-const designationsList = [
-  { id: '1', name: 'Professor' },
-  { id: '2', name: 'Associate Professor' },
-  { id: '3', name: 'Assistant Professor' },
-  { id: '4', name: 'Lecturer' },
-  { id: '5', name: 'Lab Superintendent' },
-  { id: '6', name: 'Administrative Staff' }
-];
+const fallbackDesignations = [
+  'Professor', 'Associate Professor', 'Assistant Professor', 'Lecturer',
+  'Lab Assistant', 'Lab Superintendent', 'Training & Placement Officer',
+  'Librarian', 'Administrative Staff', 'Accountant', 'Office Assistant',
+  'Driver', 'Warden', 'Other',
+].map((name) => ({ id: name, name }));
 
 const OrgHrPayrollStructures = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
+  const [designationsList, setDesignationsList] = useState(fallbackDesignations);
   const [structures, setStructures] = useState([]);
+  const [payComponents, setPayComponents] = useState([]);
+  const [componentAmounts, setComponentAmounts] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStructure, setEditingStructure] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,6 +48,27 @@ const OrgHrPayrollStructures = () => {
 
   useEffect(() => {
     fetchStructures();
+    Promise.allSettled([
+      payrollService.getDesignations(),
+      staffService.getStaff(),
+    ]).then(([desigRes, staffRes]) => {
+      const fromHr = desigRes.status === 'fulfilled' && Array.isArray(desigRes.value) ? desigRes.value : [];
+      const fromStaff = staffRes.status === 'fulfilled' && Array.isArray(staffRes.value)
+        ? staffRes.value.map((s) => String(s.designation || '').trim()).filter(Boolean)
+        : [];
+      const merged = Array.from(new Set([
+        ...fallbackDesignations.map((d) => d.name),
+        ...fromHr,
+        ...fromStaff,
+      ])).sort((a, b) => a.localeCompare(b));
+      if (merged.length > 0) {
+        setDesignationsList(merged.map((name) => ({ id: name, name })));
+      }
+    });
+    payrollService.getComponents().then((list) => {
+      const active = (Array.isArray(list) ? list : list?.data || []).filter((c) => c.isActive !== false);
+      setPayComponents(active);
+    }).catch(() => {});
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden) {
         fetchStructures();
@@ -57,10 +81,10 @@ const OrgHrPayrollStructures = () => {
   const [formData, setFormData] = useState({
     name: '',
     designation_id: '',
-    basic_salary: 50000,
-    total_earnings: 65000,
-    total_deductions: 6000,
-    net_salary: 59000,
+    basic_salary: '',
+    total_earnings: '',
+    total_deductions: 0,
+    net_salary: 0,
     status: 'Active'
   });
 
@@ -80,17 +104,70 @@ const OrgHrPayrollStructures = () => {
 
   const openAddModal = () => {
     setEditingStructure(null);
+    setComponentAmounts({});
     setFormData({
       name: '',
       designation_id: '',
-      basic_salary: 50000,
-      total_earnings: 65000,
-      total_deductions: 6000,
-      net_salary: 59000,
+      basic_salary: '',
+      total_earnings: '',
+      total_deductions: 0,
+      net_salary: 0,
       status: 'Active'
     });
     setIsModalOpen(true);
   };
+
+  // S1: gross = basic + earning components (BASIC row counts as basic), deductions = deduction components, net = gross - deductions.
+  const recomputeTotals = (nextMap, basicInput) => {
+    let basicVal = parseFloat(basicInput) || 0;
+    let otherEarnings = 0;
+    let deductionsSum = 0;
+    let anyComponent = false;
+    payComponents.forEach((c) => {
+      const amt = parseFloat(nextMap[c.id]) || 0;
+      if (amt > 0) anyComponent = true;
+      const isDeduction = String(c.type || '').toUpperCase() === 'DEDUCTION';
+      if (String(c.code || '').toUpperCase() === 'BASIC' && !isDeduction) {
+        if (amt > 0) basicVal = amt;
+      } else if (isDeduction) {
+        // Deductions are worked out at payroll time (S1), so they are not counted here.
+      } else {
+        otherEarnings += amt;
+      }
+    });
+    return { basicVal, anyComponent, gross: basicVal + otherEarnings, deductionsSum };
+  };
+
+  const handleComponentAmountChange = (comp, rawVal) => {
+    const val = rawVal === '' ? '' : parseFloat(rawVal) || 0;
+    const nextMap = { ...componentAmounts, [comp.id]: val };
+    setComponentAmounts(nextMap);
+    const t = recomputeTotals(nextMap, formData.basic_salary);
+    setFormData((prev) => ({
+      ...prev,
+      basic_salary: t.basicVal || prev.basic_salary,
+      total_earnings: t.gross,
+      total_deductions: t.deductionsSum,
+      net_salary: Math.max(0, t.gross - t.deductionsSum),
+    }));
+  };
+
+  const handleBasicChange = (rawVal) => {
+    const basic = parseFloat(rawVal) || 0;
+    const t = recomputeTotals(componentAmounts, basic);
+    setFormData((prev) => {
+      if (t.anyComponent) {
+        return { ...prev, basic_salary: basic, total_earnings: t.gross, total_deductions: t.deductionsSum, net_salary: Math.max(0, t.gross - t.deductionsSum) };
+      }
+      // No components: gross is at least basic, and net follows.
+      const gross = Math.max(basic, parseFloat(prev.total_earnings) || 0);
+      const ded = parseFloat(prev.total_deductions) || 0;
+      return { ...prev, basic_salary: basic, total_earnings: gross, net_salary: Math.max(0, gross - ded) };
+    });
+  };
+
+  const earningComponents = payComponents.filter((c) => String(c.type || '').toUpperCase() !== 'DEDUCTION');
+  const componentsInUse = earningComponents.some((c) => (parseFloat(componentAmounts[c.id]) || 0) > 0);
 
   const openEditModal = (s) => {
     setEditingStructure(s);
@@ -111,9 +188,12 @@ const OrgHrPayrollStructures = () => {
     if (!formData.name.trim()) return;
     const basicVal = parseFloat(formData.basic_salary);
     const earningsVal = parseFloat(formData.total_earnings);
-    const netVal = parseFloat(formData.net_salary);
-    if (!Number.isFinite(basicVal) || basicVal <= 0 || !Number.isFinite(earningsVal) || earningsVal <= 0 || !Number.isFinite(netVal) || netVal <= 0) {
-      alert('Basic salary, total earnings, and net salary must all be greater than 0.');
+    if (!Number.isFinite(basicVal) || basicVal <= 0 || !Number.isFinite(earningsVal) || earningsVal <= 0) {
+      notify('Basic pay and gross pay must both be greater than 0.', 'warning');
+      return;
+    }
+    if (earningsVal < basicVal) {
+      notify('Total earnings (gross) cannot be less than the basic pay.', 'warning');
       return;
     }
 
@@ -139,8 +219,9 @@ const OrgHrPayrollStructures = () => {
         designationName: designation_name,
         basicSalary: parseFloat(formData.basic_salary) || 0,
         totalEarnings: parseFloat(formData.total_earnings) || 0,
-        totalDeductions: parseFloat(formData.total_deductions) || 0,
-        netSalary: parseFloat(formData.net_salary) || 0,
+        // S1: statutory deductions are applied at payroll time, so the structure stores gross only.
+        totalDeductions: 0,
+        netSalary: parseFloat(formData.total_earnings) || 0,
         status: formData.status
       };
 
@@ -194,7 +275,7 @@ const OrgHrPayrollStructures = () => {
   // Calculate Statistical Cards Data
   const totalBands = structures.length;
   const avgBasic = totalBands ? Math.round(structures.reduce((acc, curr) => acc + curr.basic_salary, 0) / totalBands) : 0;
-  const avgNet = totalBands ? Math.round(structures.reduce((acc, curr) => acc + curr.net_salary, 0) / totalBands) : 0;
+  const avgNet = totalBands ? Math.round(structures.reduce((acc, curr) => acc + curr.total_earnings, 0) / totalBands) : 0;
   const activeCount = structures.filter(s => s.status === 'Active').length;
 
   return (
@@ -318,13 +399,13 @@ const OrgHrPayrollStructures = () => {
           <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Avg Net Monthly CTC
+                Avg Gross Monthly Pay
               </div>
               <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
                 ₹{avgNet.toLocaleString('en-IN')}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                Net after standard deductions
+                Before PF, ESI and TDS
               </div>
             </div>
             <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
@@ -338,7 +419,7 @@ const OrgHrPayrollStructures = () => {
                 Highest Grade Band
               </div>
               <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
-                ₹{structures.length ? Math.max(...structures.map(s => s.net_salary)).toLocaleString('en-IN') : 0}
+                ₹{structures.length ? Math.max(...structures.map(s => s.total_earnings)).toLocaleString('en-IN') : 0}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 Prof Level 14 Senior CTC
@@ -398,16 +479,14 @@ const OrgHrPayrollStructures = () => {
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Structure Name</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Target Designation</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Basic Pay</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Earnings</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Deductions</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Net Monthly CTC</th>
+                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Gross Pay (Monthly)</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <TableSkeletonLoader columns={8} rows={5} />
+                  <TableSkeletonLoader columns={7} rows={5} />
                 ) : pagination.paginatedItems.length > 0 ? (
                   pagination.paginatedItems.map((s) => (
                     <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
@@ -429,14 +508,6 @@ const OrgHrPayrollStructures = () => {
                       </td>
                       <td style={{ padding: '14px 20px', color: '#10B981', fontWeight: '700' }}>
                         ₹{Number(s.total_earnings).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </td>
-                      <td style={{ padding: '14px 20px', color: '#EF4444', fontWeight: '700' }}>
-                        ₹{Number(s.total_deductions).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#4F46E5', fontSize: '15px' }}>
-                          ₹{Number(s.net_salary).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                        </strong>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
@@ -469,7 +540,7 @@ const OrgHrPayrollStructures = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                    <td colSpan="7" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
                       <div style={{ maxWidth: '340px', margin: '0 auto' }}>
                         <div style={{ width: '56px', height: '56px', background: 'rgba(79, 70, 229, 0.08)', color: '#4F46E5', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', margin: '0 auto 16px' }}>
                           <i className="fa-solid fa-network-wired"></i>
@@ -513,12 +584,15 @@ const OrgHrPayrollStructures = () => {
           <div 
             className="drawer-content" 
             style={{ 
+              height: 'auto',
+              maxHeight: 'calc(100dvh - 40px)',
+              transform: 'none',
               maxWidth: '560px', 
               width: '100%', 
               background: '#fff', 
               borderRadius: '16px', 
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', 
-              overflow: 'hidden',
+              overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column'
             }}
@@ -596,7 +670,7 @@ const OrgHrPayrollStructures = () => {
                       className="form-control" 
                       required 
                       value={formData.basic_salary}
-                      onChange={(e) => setFormData({ ...formData, basic_salary: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => handleBasicChange(e.target.value)}
                       style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                     />
                   </div>
@@ -610,41 +684,43 @@ const OrgHrPayrollStructures = () => {
                       name="total_earnings" 
                       className="form-control" 
                       value={formData.total_earnings}
+                      readOnly={componentsInUse}
+                      title={componentsInUse ? 'Worked out from the pay components below' : undefined}
                       onChange={(e) => handleEarningsDeductionsChange('total_earnings', e.target.value)}
                       style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                     />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Total Deductions (PF/Tax ₹)
-                    </label>
-                    <input 
-                      type="number" 
-                      step="100" 
-                      name="total_deductions" 
-                      className="form-control" 
-                      value={formData.total_deductions}
-                      onChange={(e) => handleEarningsDeductionsChange('total_deductions', e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-                    />
+                {payComponents.length > 0 && (
+                  <div style={{ marginBottom: '16px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '8px' }}>
+                      <i className="fa-solid fa-calculator me-1"></i> Pay Components Breakdown (Optional — auto-calculates totals)
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                      {earningComponents.map((c) => (
+                        <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#fff', padding: '6px 10px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 600, color: String(c.type || '').toUpperCase() === 'DEDUCTION' ? '#DC2626' : '#059669' }}>
+                            {c.name} ({String(c.type || '').toUpperCase() === 'DEDUCTION' ? '−' : '+'})
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="10"
+                            placeholder="0"
+                            value={componentAmounts[c.id] ?? ''}
+                            onChange={(e) => handleComponentAmountChange(c, e.target.value)}
+                            style={{ width: '90px', padding: '4px 6px', fontSize: '12px', borderRadius: '4px', border: '1px solid #CBD5E1', textAlign: 'right' }}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Net Monthly Salary (₹)
-                    </label>
-                    <input 
-                      type="number" 
-                      step="100" 
-                      name="net_salary" 
-                      className="form-control" 
-                      readOnly 
-                      value={formData.net_salary}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#F1F5F9', fontWeight: '700', color: '#4F46E5' }}
-                    />
-                  </div>
+                )}
+
+                {/* S1: deductions are not taken from the structure; PF, ESI and TDS are worked out when payroll is run. */}
+                <div style={{ marginBottom: '16px', padding: '10px 12px', background: '#EEF2FF', borderRadius: '8px', fontSize: '12.5px', color: '#3730A3' }}>
+                  <i className="fa-solid fa-circle-info me-1"></i> PF, ESI and TDS are calculated when payroll is run. Gross pay above is the monthly amount before those deductions.
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '10px' }}>

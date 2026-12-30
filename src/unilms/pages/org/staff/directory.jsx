@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import staffService from '../../../services/staff.service';
 import academicsService from '../../../services/academics.service';
 import {
   staffRoles
-} from './staffData';
+} from './staffData';import { notify } from '../../../utils/notify';
+
 
 const readResizedPhotoDataUrl = (file, maxSize = 240) =>
   new Promise((resolve, reject) => {
@@ -31,23 +33,94 @@ const readResizedPhotoDataUrl = (file, maxSize = 240) =>
 
 const OrgStaffDirectory = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [staff, setStaff] = useState([]);
   const [departmentsList, setDepartmentsList] = useState([]);
   const [duties, setDuties] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [checklists, setChecklists] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [lookupsLoading, setLookupsLoading] = useState(true);
   const [oneTimeCreds, setOneTimeCreds] = useState(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState('All');
-  const [roleFilter, setRoleFilter] = useState('All');
+  const {
+    items: rawStaff,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshStaff,
+  } = usePagedList(
+    (params) => staffService.getStaff(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'employeeCode',
+      defaultSortOrder: 'asc',
+    }
+  );
+
+  const departmentFilter = filters.departmentId || 'All';
+  const roleFilter = filters.staffType || 'All';
+  const statusFilter = filters.status || 'All';
+  const loading = lookupsLoading || listLoading;
+
+  const staff = useMemo(() => {
+    return (Array.isArray(rawStaff) ? rawStaff : []).map(s => ({
+      id: s.id,
+      employee_code: s.employeeCode || s.employee_code,
+      full_name: `${s.firstName || s.first_name || ''} ${s.lastName || s.last_name || ''}`.trim(),
+      first_name: s.firstName || s.first_name,
+      last_name: s.lastName || s.last_name,
+      email: s.email,
+      phone: s.phone || '',
+      role: s.staffType || s.role || 'Faculty',
+      designation: s.designation || '',
+      department_id: s.departmentId || s.department_id,
+      department: s.department?.name || s.departmentName || s.department || 'General Department',
+      qualification: s.qualification || '',
+      specialization: s.specialization || '',
+      photo_url: s.photoUrl || s.photo_url || '',
+      experience_years: s.experienceYears != null ? String(s.experienceYears) : (s.experience_years != null ? String(s.experience_years) : ''),
+      joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : (s.joining_date || ''),
+      basic_salary: s.basicSalary || s.basic_salary,
+      status: s.status || 'Active'
+    }));
+  }, [rawStaff]);
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/staff/export', {
+        format,
+        search: search || undefined,
+        departmentId: departmentFilter !== 'All' ? departmentFilter : undefined,
+        staffType: roleFilter !== 'All' ? roleFilter : undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+      }, `staff-directory.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      console.error('Staff export error:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const fetchStaff = async (isBackground = false) => {
     try {
-      if (!isBackground) setLoading(true);
-      const [staffData, deptsData, dutiesData, certsData, checksData] = await Promise.all([
-        staffService.getStaff(),
+      if (!isBackground) setLookupsLoading(true);
+      const [deptsData, dutiesData, certsData, checksData] = await Promise.all([
         academicsService.getDepartments(),
         staffService.getDuties(),
         staffService.getCertificates(),
@@ -58,32 +131,11 @@ const OrgStaffDirectory = () => {
       setDuties(Array.isArray(dutiesData) ? dutiesData : []);
       setCertificates(Array.isArray(certsData) ? certsData : []);
       setChecklists(Array.isArray(checksData) ? checksData : []);
-
-      const normalized = (Array.isArray(staffData) ? staffData : []).map(s => ({
-        id: s.id,
-        employee_code: s.employeeCode || s.employee_code,
-        full_name: `${s.firstName || s.first_name || ''} ${s.lastName || s.last_name || ''}`.trim(),
-        first_name: s.firstName || s.first_name,
-        last_name: s.lastName || s.last_name,
-        email: s.email,
-        phone: s.phone || '',
-        role: s.staffType || s.role || 'Faculty',
-        designation: s.designation || '',
-        department_id: s.departmentId || s.department_id,
-        department: s.department?.name || s.departmentName || s.department || 'General Department',
-        qualification: s.qualification || '',
-        specialization: s.specialization || '',
-        photo_url: s.photoUrl || s.photo_url || '',
-        experience_years: s.experienceYears != null ? String(s.experienceYears) : (s.experience_years != null ? String(s.experience_years) : ''),
-        joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : (s.joining_date || ''),
-        basic_salary: s.basicSalary || s.basic_salary,
-        status: s.status || 'Active'
-      }));
-      setStaff(normalized);
+      if (isBackground) await refreshStaff();
     } catch (err) {
       console.error('Fetch staff error:', err);
     } finally {
-      if (!isBackground) setLoading(false);
+      if (!isBackground) setLookupsLoading(false);
     }
   };
 
@@ -123,7 +175,7 @@ const OrgStaffDirectory = () => {
   });
 
   // KPI Calculations ("satacal evethig")
-  const totalStaff = staff.length;
+  const totalStaff = counts?.all ?? totalItems;
   const isFacultyMember = (s) => {
     const r = String(s.role || '').toLowerCase();
     const d = String(s.designation || '').toLowerCase();
@@ -133,42 +185,7 @@ const OrgStaffDirectory = () => {
   const adminCount = staff.filter((s) => !isFacultyMember(s)).length;
   const activeDutiesCount = duties.filter(d => d.status !== 'Completed').length;
 
-  const filteredStaff = useMemo(() => {
-    return staff.filter((s) => {
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        (s.full_name && s.full_name.toLowerCase().includes(q)) ||
-        (s.email && s.email.toLowerCase().includes(q)) ||
-        (s.phone && s.phone.includes(q)) ||
-        (s.department && s.department.toLowerCase().includes(q)) ||
-        (s.designation && s.designation.toLowerCase().includes(q));
-
-      const matchesDept = departmentFilter === 'All' || s.department === departmentFilter;
-      const matchesRole = roleFilter === 'All' || s.role === roleFilter;
-
-      return matchesSearch && matchesDept && matchesRole;
-    });
-  }, [staff, searchQuery, departmentFilter, roleFilter]);
-
-
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedStaff,
-    totalItems
-  } = useTablePagination(filteredStaff, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-    setLoading(true);
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchQuery, departmentFilter, roleFilter, setCurrentPage]);
+  const paginatedStaff = staff;
 
   const handleOpenAddModal = () => {
     setEditingStaff(null);
@@ -229,7 +246,7 @@ const OrgStaffDirectory = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.full_name.trim() || !formData.email.trim()) {
-      alert('Full Name and Email are required.');
+      notify('Full Name and Email are required.', 'warning');
       return;
     }
 
@@ -290,7 +307,7 @@ const OrgStaffDirectory = () => {
       fetchStaff();
     } catch (err) {
       console.error('Save staff error:', err);
-      alert(err.response?.data?.message || err.message || 'Operation failed');
+      notify(err.response?.data?.message || err.message || 'Operation failed', 'error');
     }
   };
 
@@ -314,7 +331,7 @@ const OrgStaffDirectory = () => {
         });
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to reset password.');
+      notify(err.response?.data?.message || err.message || 'Failed to reset password.', 'error');
     }
   };
 
@@ -333,7 +350,7 @@ const OrgStaffDirectory = () => {
       fetchStaff();
     } catch (err) {
       console.error('Delete staff error:', err);
-      alert('Failed to delete staff member');
+      notify('Failed to delete staff member', 'error');
     }
   };
 
@@ -562,82 +579,54 @@ const OrgStaffDirectory = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div style={{
-        background: '#ffffff',
-        borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-        padding: '16px 20px',
-        marginBottom: '20px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1', minWidth: '280px' }}>
-          <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
-            <input
-              type="text"
-              placeholder="Search by faculty name, email, designation, phone..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-control"
-              style={{
-                paddingLeft: '36px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13.5px',
-                width: '100%'
-              }}
-            />
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Department:</span>
-            <select
-              value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="form-control"
-              style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
-            >
-              <option value="All">All Departments</option>
-              {departmentsList.length > 0 ? (
-                departmentsList.map((d) => (
-                  <option key={d.id} value={d.name}>{d.name}</option>
-                ))
-              ) : (
-                Array.from(new Set(staff.map(s => s.department).filter(Boolean))).map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))
-              )}
-            </select>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Role:</span>
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="form-control"
-              style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
-            >
-              <option value="All">All Roles</option>
-              {staffRoles.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+      <div style={{ marginBottom: '20px' }}>
+        <ListFilters
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search by faculty name, email, designation, phone, or code..."
+          statusChips={[
+            { value: 'All', label: 'All Statuses', count: counts?.all },
+            { value: 'active', label: 'Active', count: counts?.ACTIVE },
+            { value: 'inactive', label: 'Inactive', count: counts?.INACTIVE },
+          ]}
+          activeStatus={statusFilter}
+          onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+          extraFilters={[
+            {
+              key: 'departmentId',
+              label: 'Department',
+              value: departmentFilter,
+              options: [
+                { value: 'All', label: 'All Departments' },
+                ...departmentsList.map((d) => ({ value: d.id, label: d.name })),
+              ],
+              onChange: (val) => setFilter('departmentId', val === 'All' ? '' : val),
+            },
+            {
+              key: 'staffType',
+              label: 'Role',
+              value: roleFilter,
+              options: [
+                { value: 'All', label: 'All Roles' },
+                ...staffRoles.map((r) => ({ value: r, label: r })),
+              ],
+              onChange: (val) => setFilter('staffType', val === 'All' ? '' : val),
+            },
+          ]}
+          onReset={resetFilters}
+          onExport={handleExport}
+          exporting={exporting}
+          exportWarning={exportWarning}
+          isTruncated={isTruncated}
+          total={totalItems}
+        />
       </div>
 
       {/* Main Table matching php_source/app/Views/org/staff/directory.php */}
       <div style={{
         background: '#ffffff',
-        borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+        borderRadius: '16px',
+        padding: '0',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
         border: '1px solid #e2e8f0',
         overflow: 'hidden'
@@ -871,7 +860,7 @@ const OrgStaffDirectory = () => {
                               const url = await readResizedPhotoDataUrl(file);
                               setFormData(prev => ({ ...prev, photo_url: url }));
                             } catch (err) {
-                              alert('Failed to process image: ' + err.message);
+                              notify('Failed to process image: ' + err.message, 'error');
                             }
                           }}
                         />
@@ -1044,11 +1033,10 @@ const OrgStaffDirectory = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Joining Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       name="joining_date"
                       value={formData.joining_date}
-                      onChange={(e) => setFormData({ ...formData, joining_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, joining_date: val })}
                       className="form-control"
                       style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
                     />

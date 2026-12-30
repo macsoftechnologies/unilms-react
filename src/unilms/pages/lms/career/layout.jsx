@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
+import { useAuth } from '../../../context/AuthContext';
+import { isLmsFeatureOn } from '../../../utils/lmsFeatures';
 import NotificationBell from '../../../components/NotificationBell';
 import '../../../career.css';
 
@@ -10,6 +12,7 @@ const LmsCareerLayout = () => {
   const isLmsEnabled = Boolean(activeTenant && (activeTenant.lmsEnabled === true || activeTenant.lms_enabled === true));
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const path = location.pathname;
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
   const studentInitial = (user.name || user.firstName || 'Student').charAt(0).toUpperCase();
@@ -91,13 +94,91 @@ const LmsCareerLayout = () => {
   return (
     <div className="career-layout-container">
       <style>{`
+        .career-shell {
+          display: flex;
+          min-height: 100vh;
+        }
+        .career-sidebar {
+          width: 224px;
+          flex-shrink: 0;
+          background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #1e3a8a 100%);
+          color: #fff;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 20px 14px;
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          height: 100vh;
+          z-index: 200;
+          box-sizing: border-box;
+        }
+        .career-sidebar-link {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 14px;
+          border-radius: 10px;
+          color: rgba(255,255,255,0.78);
+          text-decoration: none;
+          font-size: 13.5px;
+          font-weight: 600;
+          transition: all 0.18s;
+        }
+        .career-sidebar-link:hover {
+          background: rgba(255,255,255,0.1);
+          color: #fff;
+        }
+        .career-sidebar-link.active {
+          background: rgba(255,255,255,0.16);
+          color: #fff;
+          font-weight: 700;
+          box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+        .career-body-wrap {
+          flex: 1;
+          min-width: 0;
+          margin-left: 224px;
+          display: flex;
+          flex-direction: column;
+        }
+        @media (max-width: 959px) {
+          .career-sidebar {
+            display: none;
+          }
+          .career-body-wrap {
+            margin-left: 0;
+          }
+        }
         .career-topbar {
-          padding: 0 32px;
-          height: 64px;
+          padding: 0 24px !important;
+          height: 60px !important;
+        }
+        .career-topbar .ct-left {
+          gap: 16px !important;
+        }
+        .career-topbar .ct-nav {
+          gap: 18px !important;
+        }
+        .career-topbar .ct-nav-link {
+          color: #475569 !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          border-radius: 0 !important;
+          padding: 18px 4px !important;
+          border-bottom: 2px solid transparent !important;
+        }
+        .career-topbar .ct-nav-link.active {
+          color: #533afd !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          border-bottom: 2px solid #533afd !important;
         }
         .career-main-content {
-          padding: 32px 36px;
-          max-width: 1400px;
+          padding: 24px 28px;
+          max-width: 1280px;
           margin: 0 auto;
           width: 100%;
           box-sizing: border-box;
@@ -141,45 +222,95 @@ const LmsCareerLayout = () => {
           }
         }
       `}</style>
-      {/* Top Navbar matching Image 2 */}
+      <div className="career-shell">
+        {/* Left Navy-Indigo Sidebar (Showcase Layout) */}
+        <aside className="career-sidebar d-none d-md-flex">
+          <div>
+            <Link to="/unilms/lms/career" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', padding: '4px 8px 20px', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '16px' }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#533afd', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '15px' }}>
+                <i className="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', color: '#ffffff' }}>
+                UniLMS
+              </div>
+            </Link>
+
+            <div style={{ display: 'grid', gap: '6px' }}>
+              {isLmsFeatureOn(activeTenant, 'careerHub') && (
+                <Link to="/unilms/lms/career" className={`career-sidebar-link ${path === '/unilms/lms/career' ? 'active' : ''}`}>
+                  <i className="fa-solid fa-house"></i> <span>Home</span>
+                </Link>
+              )}
+              {isLmsFeatureOn(activeTenant, 'masterclasses') && (
+                <Link to="/unilms/lms/learn" className={`career-sidebar-link ${path.includes('/learn') ? 'active' : ''}`}>
+                  <i className="fa-solid fa-play-circle"></i> <span>Masterclasses</span>
+                </Link>
+              )}
+              {isLmsFeatureOn(activeTenant, 'resumeBuilder') && (
+                <Link to="/unilms/lms/career/resume" className={`career-sidebar-link ${path.includes('/resume') ? 'active' : ''}`}>
+                  <i className="fa-solid fa-file-lines"></i> <span>Resume</span>
+                </Link>
+              )}
+              {isLmsFeatureOn(activeTenant, 'portfolio') && (
+                <Link to="/unilms/lms/career/portfolio" className={`career-sidebar-link ${path.includes('/portfolio') ? 'active' : ''}`}>
+                  <i className="fa-solid fa-globe"></i> <span>Portfolio</span>
+                </Link>
+              )}
+              {isLmsFeatureOn(activeTenant, 'interviewPrep') && (
+                <Link to="/unilms/lms/career/interview" className={`career-sidebar-link ${path.includes('/interview') ? 'active' : ''}`}>
+                  <i className="fa-solid fa-comments"></i> <span>Interview Prep</span>
+                </Link>
+              )}
+              <Link to="/unilms/lms/dashboard" className="career-sidebar-link">
+                <i className="fa-solid fa-arrow-left"></i> <span>Student Portal</span>
+              </Link>
+            </div>
+          </div>
+
+          <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '14px', textAlign: 'center' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #f97316)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', marginBottom: '8px' }}>
+              <i className="fa-solid fa-rocket"></i>
+            </div>
+            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#fff' }}>Your Career</div>
+            <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.75)' }}>Our Support</div>
+          </div>
+        </aside>
+
+        <div className="career-body-wrap">
+      {/* Crisp White Top Navbar (Showcase Layout) */}
       <nav className="career-topbar" style={{
         position: 'sticky',
         top: 0,
         zIndex: 1000,
-        background: 'rgba(15, 23, 42, 0.95)',
-        backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'var(--surface, #ffffff)',
+        borderBottom: '1px solid var(--border, #e3e8ee)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-          <Link to="/unilms/lms/learn" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <Link to="/unilms/lms/career" className="d-md-none" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             <div style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: '#533afd',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#ffffff',
-              fontSize: '15px',
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)'
+              fontSize: '14px',
             }}>
               <i className="fa-solid fa-graduation-cap"></i>
             </div>
-            <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: '17px', fontWeight: '800', color: '#ffffff' }}>
-              Uni<span style={{
-                background: 'linear-gradient(135deg, #a78bfa, #f472b6)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
-              }}>LMS</span>
+            <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: '16px', fontWeight: '800', color: 'var(--text-main, #0d253d)' }}>
+              UniLMS
             </div>
           </Link>
 
           {/* Desktop Nav Links */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }} className="d-none d-md-flex">
+            {isLmsFeatureOn(activeTenant, 'masterclasses') && (
             <Link
               to="/unilms/lms/learn"
               className={`ct-nav-link ${path.includes('/learn') ? 'active' : ''}`}
@@ -201,7 +332,9 @@ const LmsCareerLayout = () => {
               <i className="fa-solid fa-play-circle" style={{ color: path.includes('/learn') ? '#a78bfa' : 'inherit' }}></i>
               <span>Masterclasses</span>
             </Link>
+            )}
 
+            {isLmsFeatureOn(activeTenant, 'resumeBuilder') && (
             <Link
               to="/unilms/lms/career/resume"
               className={`ct-nav-link ${path.includes('/resume') ? 'active' : ''}`}
@@ -223,7 +356,9 @@ const LmsCareerLayout = () => {
               <i className="fa-solid fa-file-lines"></i>
               <span>Resume</span>
             </Link>
+            )}
 
+            {isLmsFeatureOn(activeTenant, 'portfolio') && (
             <Link
               to="/unilms/lms/career/portfolio"
               className={`ct-nav-link ${path.includes('/portfolio') ? 'active' : ''}`}
@@ -245,7 +380,33 @@ const LmsCareerLayout = () => {
               <i className="fa-solid fa-globe"></i>
               <span>Portfolio</span>
             </Link>
+            )}
 
+            {isLmsFeatureOn(activeTenant, 'interviewPrep') && (
+            <Link
+              to="/unilms/lms/career/interview"
+              className={`ct-nav-link ${path.includes('/interview') ? 'active' : ''}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 16px',
+                borderRadius: '10px',
+                fontSize: '13px',
+                fontWeight: '700',
+                textDecoration: 'none',
+                color: path.includes('/interview') ? '#ffffff' : '#94a3b8',
+                background: path.includes('/interview') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
+                boxShadow: path.includes('/interview') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
+                transition: 'all 0.2s'
+              }}
+            >
+              <i className="fa-solid fa-comments"></i>
+              <span>Interview Prep</span>
+            </Link>
+            )}
+
+            {isLmsFeatureOn(activeTenant, 'careerHub') && (
             <Link
               to="/unilms/lms/career"
               className={`ct-nav-link ${path === '/unilms/lms/career' ? 'active' : ''}`}
@@ -267,6 +428,7 @@ const LmsCareerLayout = () => {
               <i className="fa-solid fa-th-large"></i>
               <span>Hub</span>
             </Link>
+            )}
           </div>
         </div>
 
@@ -466,10 +628,21 @@ const LmsCareerLayout = () => {
           flexDirection: 'column',
           gap: '8px'
         }}>
-          <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/learn" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-play-circle me-2"></i> Masterclasses</Link>
-          <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/resume" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-file-lines me-2"></i> Resume Builder</Link>
-          <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/portfolio" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-globe me-2"></i> Digital Portfolio</Link>
-          <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-th-large me-2"></i> Career Hub</Link>
+          {isLmsFeatureOn(activeTenant, 'masterclasses') && (
+            <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/learn" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-play-circle me-2"></i> Masterclasses</Link>
+          )}
+          {isLmsFeatureOn(activeTenant, 'resumeBuilder') && (
+            <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/resume" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-file-lines me-2"></i> Resume Builder</Link>
+          )}
+          {isLmsFeatureOn(activeTenant, 'portfolio') && (
+            <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/portfolio" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-globe me-2"></i> Digital Portfolio</Link>
+          )}
+          {isLmsFeatureOn(activeTenant, 'interviewPrep') && (
+            <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career/interview" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-comments me-2"></i> Interview Prep</Link>
+          )}
+          {isLmsFeatureOn(activeTenant, 'careerHub') && (
+            <Link onClick={() => setMobileOpen(false)} to="/unilms/lms/career" style={{ color: '#fff', textDecoration: 'none', padding: '8px 0', fontWeight: '600' }}><i className="fa-solid fa-th-large me-2"></i> Career Hub</Link>
+          )}
         </div>
       )}
 
@@ -483,6 +656,8 @@ const LmsCareerLayout = () => {
           <Outlet />
         </React.Suspense>
       </main>
+        </div>
+      </div>
 
       {/* Logout Confirmation Modal */}
       {showLogoutModal && (
@@ -495,7 +670,7 @@ const LmsCareerLayout = () => {
             <p style={{ margin: '0 0 24px', fontSize: '14px', color: '#64748B', lineHeight: '1.5' }}>Are you sure you want to end your student session?</p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
               <button type="button" onClick={() => setShowLogoutModal(false)} className="btn btn-outline" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: '1.5px solid #E2E8F0', background: 'transparent', color: '#374151', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
-              <button type="button" onClick={() => { setShowLogoutModal(false); navigate('/unilms/lms/login'); }} className="btn btn-primary" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}>Sign Out</button>
+              <button type="button" onClick={() => { setShowLogoutModal(false); logout(); navigate('/unilms/lms/login', { replace: true }); }} className="btn btn-primary" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}>Sign Out</button>
             </div>
           </div>
         </div>

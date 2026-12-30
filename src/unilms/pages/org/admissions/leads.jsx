@@ -1,16 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import React, { useState, useEffect, useMemo } from 'react';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
+import { formatDate, formatDateTime } from '../../../utils/date';
+
 
 const OrgAdmissionsLeads = () => {
-  const [leads, setLeads] = useState([]);
   const [programsList, setProgramsList] = useState([]);
   const [staffList, setStaffList] = useState(['-- Unassigned --']);
-  const [loading, setLoading] = useState(true);
-  const [searchFilter, setSearchFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    items: rawLeads,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: fetchLeads,
+  } = usePagedList({
+    fetcher: (params) => admissionsService.getLeads(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+
+  const paginatedLeads = useMemo(
+    () =>
+      (Array.isArray(rawLeads) ? rawLeads : []).map((l) => ({
+        id: l.id,
+        full_name: l.fullName || l.full_name,
+        phone: l.phone,
+        email: l.email,
+        city: l.city,
+        program_id: l.programId || l.program_id,
+        program_name: l.programName || l.program?.name || l.program_name || '-- Undecided --',
+        source: l.source || 'Website',
+        status: l.status || 'New',
+        assigned_name: l.assignedTo || l.assigned_name || '-- Unassigned --',
+        follow_up_date: l.followUpDate ? l.followUpDate.split('T')[0] : l.follow_up_date || '',
+        stageHistoryJson: Array.isArray(l.stageHistoryJson) ? l.stageHistoryJson : [],
+      })),
+    [rawLeads],
+  );
 
   // Right-side Drawer Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,13 +59,18 @@ const OrgAdmissionsLeads = () => {
 
   // Delete Confirm State
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  // F06-02: stage history timeline for one lead.
+  const [historyLead, setHistoryLead] = useState(null);
+
+  // Convert Lead Modal State
+  const [convertLeadModal, setConvertLeadModal] = useState(null); // { id, fullName, admission_type, entry_semester }
 
   // Toast notification state
   const [toastMsg, setToastMsg] = useState(null);
 
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+  const showToast = (msg, type = 'success') => {
+    setToastMsg({ msg, type });
+    setTimeout(() => setToastMsg(null), 3500);
   };
 
   // Form State
@@ -41,31 +86,6 @@ const OrgAdmissionsLeads = () => {
     follow_up_date: ''
   });
 
-  const fetchLeads = async () => {
-    try {
-      setLoading(true);
-      const data = await admissionsService.getLeads();
-      const normalized = (Array.isArray(data) ? data : []).map(l => ({
-        id: l.id,
-        full_name: l.fullName || l.full_name,
-        phone: l.phone,
-        email: l.email,
-        city: l.city,
-        program_id: l.programId || l.program_id,
-        program_name: l.programName || l.program?.name || l.program_name || '-- Undecided --',
-        source: l.source || 'Website',
-        status: l.status || 'New',
-        assigned_name: l.assignedTo || l.assigned_name || '-- Unassigned --',
-        follow_up_date: l.followUpDate ? l.followUpDate.split('T')[0] : (l.follow_up_date || '')
-      }));
-      setLeads(normalized);
-    } catch (e) {
-      console.error('Failed to load leads:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const fetchPrograms = async () => {
     try {
       const progs = await academicsService.getPrograms();
@@ -79,16 +99,9 @@ const OrgAdmissionsLeads = () => {
     try {
       const data = await staffService.getStaff();
       if (Array.isArray(data) && data.length > 0) {
-        const nonTeaching = data.filter((s) => {
-          const type = String(s.staffType || '').toLowerCase();
-          if (type === 'teaching' || type === 'faculty') return false;
-          if (type === 'non-teaching' || type === 'non_teaching' || type === 'admin' || type === 'administrative') return true;
-          const desig = String(s.designation || '').toLowerCase();
-          return !/(professor|lecturer|hod|dean|instructor|faculty|teacher)/.test(desig);
-        });
         setStaffList([
           '-- Unassigned --',
-          ...nonTeaching.map((s) => `${s.firstName} ${s.lastName || ''} (${s.designation || 'Staff'})`.trim())
+          ...data.map((s) => `${s.firstName} ${s.lastName || ''} (${s.designation || 'Staff'})`.trim())
         ]);
       }
     } catch (e) {
@@ -122,7 +135,7 @@ const OrgAdmissionsLeads = () => {
 
   const handleOpenEdit = (lead) => {
     if (lead.status === 'Converted') {
-      alert('This lead has already been converted to an official Application and is locked for editing.');
+      showToast('This lead has already been converted to an official Application and is locked for editing.', 'error');
       return;
     }
     const matchedProg = programsList.find(p =>
@@ -172,13 +185,19 @@ const OrgAdmissionsLeads = () => {
     e.preventDefault();
 
     if (!formData.full_name.trim() || !formData.phone.trim()) {
-      alert('Please fill in Full Name and Phone Number');
+      notify('Please fill in Full Name and Phone Number', 'warning');
       return;
     }
 
     try {
+      const cleanAssigned =
+        formData.assigned_name && formData.assigned_name !== '-- Unassigned --' && formData.assigned_name !== 'Unassigned'
+          ? formData.assigned_name
+          : null;
       const payload = {
         ...formData,
+        assigned_name: cleanAssigned,
+        assignedTo: cleanAssigned,
         programId: formData.program_id || null,
         programName: formData.program_id ? formData.program_name : null,
       };
@@ -193,7 +212,7 @@ const OrgAdmissionsLeads = () => {
       fetchLeads();
     } catch (err) {
       console.error('Lead submit error:', err);
-      alert(err.response?.data?.message || err.message || 'Operation failed');
+      notify(err.response?.data?.message || err.message || 'Operation failed', 'error');
     }
   };
 
@@ -205,47 +224,39 @@ const OrgAdmissionsLeads = () => {
       fetchLeads();
     } catch (err) {
       console.error('Delete lead error:', err);
-      alert('Failed to delete lead.');
+      notify('Failed to delete lead.', 'error');
     }
   };
 
-  const handleConvertToApplication = async (id) => {
+  const handleConvertToApplication = (lead) => {
+    setConvertLeadModal({
+      id: lead.id,
+      fullName: lead.full_name || 'Applicant',
+      admission_type: 'REGULAR',
+      entry_semester: 1,
+      consentAccepted: false,
+    });
+  };
+
+  const confirmConvertLead = async (e) => {
+    e.preventDefault();
+    if (!convertLeadModal) return;
     try {
-      await admissionsService.convertLead(id);
+      await admissionsService.convertLead(convertLeadModal.id, {
+        admissionType: convertLeadModal.admission_type,
+        entrySemester: convertLeadModal.admission_type === 'LATERAL_ENTRY'
+          ? Number(convertLeadModal.entry_semester || 3)
+          : 1,
+        consentAccepted: Boolean(convertLeadModal.consentAccepted),
+      });
+      setConvertLeadModal(null);
       showToast('Lead converted to formal application successfully!');
       fetchLeads();
     } catch (err) {
       console.error('Convert lead error:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to convert lead.');
+      showToast(err.response?.data?.message || err.message || 'Failed to convert lead.', 'error');
     }
   };
-
-  // Filtered leads
-  const filteredLeads = leads.filter((lead) => {
-    const matchesSearch =
-      (lead.full_name || '').toLowerCase().includes(searchFilter.toLowerCase()) ||
-      (lead.phone || '').includes(searchFilter) ||
-      (lead.email || '').toLowerCase().includes(searchFilter.toLowerCase()) ||
-      (lead.program_name || '').toLowerCase().includes(searchFilter.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === 'ALL' || lead.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedLeads,
-    totalItems
-  } = useTablePagination(filteredLeads, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchFilter, statusFilter, setCurrentPage]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -266,13 +277,6 @@ const OrgAdmissionsLeads = () => {
 
   return (
     <div className="leads-page-container">
-      {/* Toast Notification */}
-      {toastMsg && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
-          <i className="fa-solid fa-circle-check"></i>
-          <span>{toastMsg}</span>
-        </div>
-      )}
 
       <section className="view-section active">
         {/* View Header */}
@@ -321,19 +325,6 @@ const OrgAdmissionsLeads = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-control"
-              style={{ height: '42px', width: 'auto', minWidth: '130px', fontSize: '13px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)' }}
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="New">New</option>
-              <option value="Contacted">Contacted</option>
-              <option value="Interested">Interested</option>
-              <option value="Converted">Converted</option>
-              <option value="Not Interested">Not Interested</option>
-            </select>
             <button
               type="button"
               className="btn btn-primary"
@@ -359,20 +350,33 @@ const OrgAdmissionsLeads = () => {
           </div>
         </div>
 
-        {/* Quick Search Bar */}
-        <div style={{ marginBottom: '16px', display: 'flex', gap: '12px' }}>
-          <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
-            <input
-              type="text"
-              placeholder="Search leads by name, phone, email, program..."
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px' }}
-            />
-          </div>
-        </div>
+        {/* Shared Filter Bar */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search leads by name, phone, email, city or program..."
+          programs={programsList}
+          showDateRange
+          statusOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'New', label: 'New' },
+            { value: 'Contacted', label: 'Contacted' },
+            { value: 'Interested', label: 'Interested' },
+            { value: 'Converted', label: 'Converted' },
+            { value: 'Not Interested', label: 'Not Interested' },
+          ]}
+          counts={counts}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/admissions/leads/export', { ...filters, format: fmt }, `admissions_leads.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* Leads Data Table */}
         <div className="table-container" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
@@ -438,7 +442,7 @@ const OrgAdmissionsLeads = () => {
                         )}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--text-primary)' }}>
-                        {lead.follow_up_date || '—'}
+                        {lead.follow_up_date ? formatDate(lead.follow_up_date) : '—'}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                         <div className="action-buttons" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -447,7 +451,7 @@ const OrgAdmissionsLeads = () => {
                               type="button"
                               className="btn-icon text-success"
                               title="Convert to Application"
-                              onClick={() => handleConvertToApplication(lead.id)}
+                              onClick={() => handleConvertToApplication(lead)}
                               style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#059669', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                             >
                               <i className="fa-solid fa-file-signature"></i>
@@ -485,6 +489,15 @@ const OrgAdmissionsLeads = () => {
                               <i className="fa-solid fa-pen"></i>
                             </button>
                           )}
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            title="Stage History"
+                            onClick={() => setHistoryLead(lead)}
+                            style={{ background: 'rgba(14, 165, 233, 0.1)', border: '1px solid rgba(14, 165, 233, 0.25)', color: '#0284C7', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          >
+                            <i className="fa-solid fa-clock-rotate-left"></i>
+                          </button>
                           <button
                             type="button"
                             className="btn-icon text-danger"
@@ -543,7 +556,7 @@ const OrgAdmissionsLeads = () => {
           }}
         >
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            
+
             {/* Header Matching Image 1 */}
             <div
               className="drawer-header"
@@ -586,7 +599,7 @@ const OrgAdmissionsLeads = () => {
 
             {/* Body Matching Image 1 Form Layout */}
             <div className="drawer-body" style={{ flexGrow: 1, padding: '28px', background: '#FFFFFF', overflowY: 'auto' }}>
-              
+
               {/* Row 1: Full Name | Phone Number */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
                 <div className="form-group">
@@ -813,7 +826,10 @@ const OrgAdmissionsLeads = () => {
                       boxSizing: 'border-box'
                     }}
                   >
-                    {staffList.map((staff, idx) => (
+                    {Array.from(new Set([
+                      ...staffList,
+                      ...(formData.assigned_name && formData.assigned_name !== '-- Unassigned --' ? [formData.assigned_name] : []),
+                    ])).map((staff, idx) => (
                       <option key={idx} value={staff}>
                         {staff}
                       </option>
@@ -825,11 +841,10 @@ const OrgAdmissionsLeads = () => {
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
                     Next Follow-up Date
                   </label>
-                  <input
-                    type="date"
+                  <IndianDateInput
                     name="follow_up_date"
                     value={formData.follow_up_date}
-                    onChange={handleInputChange}
+                    onChange={(val) => setFormData((prev) => ({ ...prev, follow_up_date: val }))}
                     className="form-control"
                     style={{
                       width: '100%',
@@ -902,6 +917,43 @@ const OrgAdmissionsLeads = () => {
       </div>
 
       {/* ================= DELETE CONFIRMATION MODAL ================= */}
+
+      {historyLead && (() => {
+        const hist = Array.isArray(historyLead.stageHistoryJson) ? historyLead.stageHistoryJson : (Array.isArray(historyLead.stageHistory) ? historyLead.stageHistory : []);
+        const rows = [...hist].sort((a, b) => new Date(b.date) - new Date(a.date));
+        return (
+          <div
+            onClick={(e) => { if (e.target === e.currentTarget) setHistoryLead(null); }}
+            style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+          >
+            <div style={{ background: 'var(--surface, #fff)', borderRadius: '14px', width: '100%', maxWidth: '480px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Stage History</h3>
+                  <div style={{ fontSize: '12.5px', color: '#64748b' }}>{historyLead.full_name} · now <strong>{historyLead.status}</strong></div>
+                </div>
+                <button type="button" onClick={() => setHistoryLead(null)} style={{ background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+              </div>
+              <div style={{ padding: '16px 20px', overflowY: 'auto' }}>
+                {rows.length === 0 ? (
+                  <div style={{ fontSize: '13px', color: '#64748b' }}>No stage changes recorded yet.</div>
+                ) : (
+                  <div style={{ borderLeft: '2px solid #e2e8f0', marginLeft: '6px', paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    {rows.map((h, i) => (
+                      <div key={i} style={{ position: 'relative' }}>
+                        <span style={{ position: 'absolute', left: '-23px', top: '3px', width: '12px', height: '12px', borderRadius: '50%', background: i === 0 ? '#7C3AED' : '#cbd5e1' }}></span>
+                        <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{h.from ? `${h.from} → ${h.status}` : h.status}</div>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}>{h.date ? formatDateTime(h.date) : '—'}{h.by ? ` · by ${h.by}` : ''}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {deleteConfirmId && (
         <div
           style={{
@@ -985,6 +1037,81 @@ const OrgAdmissionsLeads = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {toastMsg && (
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600' }}>
+          <i className={`fa-solid ${toastMsg.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
+          <span>{toastMsg.msg || toastMsg}</span>
+        </div>
+      )}
+
+      {convertLeadModal && (
+        <div
+          style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(17, 24, 39, 0.5)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+          onClick={() => setConvertLeadModal(null)}
+        >
+          <form
+            onSubmit={confirmConvertLead}
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: '#FFFFFF', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '24px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'grid', gap: '14px' }}
+          >
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#111827' }}>Convert Lead to Application</h3>
+            <div style={{ fontSize: '13px', color: '#4B5563' }}>
+              Applicant: <strong>{convertLeadModal.fullName}</strong>
+            </div>
+            <div>
+              <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Type</label>
+              <select
+                value={convertLeadModal.admission_type}
+                onChange={(e) => {
+                  const t = e.target.value;
+                  setConvertLeadModal((prev) => ({
+                    ...prev,
+                    admission_type: t,
+                    entry_semester: t === 'LATERAL_ENTRY' ? (prev.entry_semester > 1 ? prev.entry_semester : 3) : 1,
+                  }));
+                }}
+                className="form-control"
+                style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid #E5E7EB' }}
+              >
+                <option value="REGULAR">Regular (Semester 1)</option>
+                <option value="LATERAL_ENTRY">Lateral Entry</option>
+              </select>
+            </div>
+            {convertLeadModal.admission_type === 'LATERAL_ENTRY' && (
+              <div>
+                <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Entry Semester</label>
+                <input
+                  type="number"
+                  min="2"
+                  max="8"
+                  value={convertLeadModal.entry_semester}
+                  onChange={(e) => setConvertLeadModal((prev) => ({ ...prev, entry_semester: Number(e.target.value || 3) }))}
+                  className="form-control"
+                  style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid #E5E7EB' }}
+                />
+              </div>
+            )}
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12.5px', color: '#374151', background: '#F9FAFB', padding: '10px 12px', borderRadius: '10px', border: '1px solid #E5E7EB', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={Boolean(convertLeadModal.consentAccepted)}
+                onChange={(e) => setConvertLeadModal((prev) => ({ ...prev, consentAccepted: e.target.checked }))}
+                style={{ marginTop: '2px' }}
+              />
+              <span>Applicant (or guardian if under 18) has accepted the institution&apos;s Privacy Notice &amp; Data Processing Consent.</span>
+            </label>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '6px' }}>
+              <button type="button" onClick={() => setConvertLeadModal(null)} className="btn btn-outline-secondary">
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" style={{ background: '#059669', border: 'none' }}>
+                Convert to Application
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

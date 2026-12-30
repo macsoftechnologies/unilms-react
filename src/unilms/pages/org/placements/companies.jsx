@@ -480,7 +480,7 @@ const OrgPlacementsCompanies = () => {
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: '#64748B' }}>
-                      <i className="fa-solid fa-location-dot me-1" style={{ color: '#94A3B8' }}></i> {c.location || 'Pan-India'}
+                      <i className="fa-solid fa-location-dot me-1" style={{ color: '#94A3B8' }}></i> {c.location || '—'}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {c.mou_signed === 1 || c.mou_signed === true ? (

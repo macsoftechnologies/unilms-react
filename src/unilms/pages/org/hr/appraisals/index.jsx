@@ -24,9 +24,9 @@ const OrgHrAppraisalsIndex = () => {
   const [formData, setFormData] = useState({
     staffId: '',
     cycle: defaultCycle,
-    selfScore: '8.0',
-    reviewerScore: '8.5',
-    finalRating: 'Meets Expectations',
+    selfScore: '',
+    reviewerScore: '',
+    finalRating: '',
     strengths: '',
     improvements: '',
   });
@@ -87,11 +87,11 @@ const OrgHrAppraisalsIndex = () => {
   const openCreateModal = () => {
     setEditingItem(null);
     setFormData({
-      staffId: liveStaff[0]?.id || '',
+      staffId: '',
       cycle: defaultCycle,
-      selfScore: '8.0',
-      reviewerScore: '8.5',
-      finalRating: 'Meets Expectations',
+      selfScore: '',
+      reviewerScore: '',
+      finalRating: '',
       strengths: '',
       improvements: '',
     });
@@ -115,6 +115,15 @@ const OrgHrAppraisalsIndex = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    for (const [label, raw] of [['Self Score', formData.selfScore], ['Reviewer Score', formData.reviewerScore]]) {
+      if (raw !== '' && raw !== null && raw !== undefined) {
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num < 0 || num > 10) {
+          setErrorMsg(`${label} must be between 0 and 10.`);
+          return;
+        }
+      }
+    }
     try {
       if (editingItem) {
         await staffService.updateAppraisal(editingItem.id, {
@@ -246,11 +255,12 @@ const OrgHrAppraisalsIndex = () => {
 
       {isModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <form onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
+          <form noValidate onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
             <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>{editingItem ? 'Edit Appraisal' : 'New Staff Appraisal'}</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Staff Member *</label>
               <select disabled={Boolean(editingItem)} required value={formData.staffId} onChange={(e) => setFormData({ ...formData, staffId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <option value="">-- Select Staff Member --</option>
                 {liveStaff.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
               </select>
             </div>

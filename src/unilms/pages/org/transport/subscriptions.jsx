@@ -3,23 +3,69 @@ import { Link } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
 import transportService from '../../../services/transport.service';
 import { studentsService } from '../../../services/students.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { formatDate } from '../../../utils/date';
+import { notify, promptDialog } from '../../../utils/notify';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import { getCurrentAcademicYear } from '../../../utils/date';
 
 const OrgTransportSubscriptions = () => {
   const { currentTenant } = useTenant();
-  const [subscriptions, setSubscriptions] = useState([]);
   const [transportRequests, setTransportRequests] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [halts, setHalts] = useState([]);
   const [students, setStudents] = useState([]);
+  const [exporting, setExporting] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [routeFilter, setRouteFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [metaLoading, setMetaLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
+
+  const {
+    items: rawSubs,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading: listLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadSubscriptions,
+  } = usePagedList({
+    fetcher: (params) => transportService.getSubscriptions(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+  const loading = metaLoading || listLoading;
+
+  const subscriptions = useMemo(
+    () =>
+      (Array.isArray(rawSubs) ? rawSubs : []).map((s) => ({
+        id: s.id,
+        student_id: s.studentId,
+        full_name: s.student ? `${s.student.firstName} ${s.student.lastName || ''}`.trim() : 'Enrolled Student',
+        roll_no: s.student?.rollNumber || 'N/A',
+        program_name: s.student?.program?.name || 'B.Tech CSE',
+        route_id: s.routeId,
+        route_name: s.route ? `${s.route.routeNumber} - ${s.route.routeName}` : 'Assigned Route',
+        halt_id: s.stopId,
+        halt_name: s.stop?.stopName || 'Boarding Halt',
+        pickup_time: s.stop?.pickupTime || '07:30 AM',
+        drop_time: s.stop?.dropTime || '04:30 PM',
+        annual_fee: Number(s.annualFee ?? s.stop?.stopFee ?? 0),
+        fee_status: s.feeStatus || 'Pending',
+        rfid_card_no: s.rfidCardNo || '',
+        pass_number: s.passNumber || `BUS-PASS-${s.id.slice(0, 6)}`,
+        status: s.status || 'Active',
+        valid_till: s.validTill ? formatDate(s.validTill) : '—',
+      })),
+    [rawSubs],
+  );
+  const paginatedSubs = subscriptions;
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,41 +89,16 @@ const OrgTransportSubscriptions = () => {
     status: 'Active'
   });
 
-  const loadData = useCallback(async (isBackground = false) => {
-    if (!isBackground) setLoading(true);
-    else setIsSyncing(true);
-
+  const loadLookups = useCallback(async () => {
+    setMetaLoading(true);
     try {
-      const [subsData, routesData, stopsData, studentsData, reqData] = await Promise.all([
-        transportService.getSubscriptions(),
+      const [routesData, stopsData, studentsData, reqData] = await Promise.all([
         transportService.getRoutes(),
         transportService.getStops(),
-        studentsService.getStudents(),
+        studentsService.lookupStudents({ limit: 100 }),
         transportService.getRequests().catch(() => [])
       ]);
       setTransportRequests(Array.isArray(reqData) ? reqData : []);
-
-      const mappedSubs = (subsData || []).map(s => ({
-        id: s.id,
-        student_id: s.studentId,
-        full_name: s.student ? `${s.student.firstName} ${s.student.lastName || ''}`.trim() : 'Enrolled Student',
-        roll_no: s.student?.rollNumber || 'N/A',
-        program_name: s.student?.program?.name || 'B.Tech CSE',
-        route_id: s.routeId,
-        route_name: s.route ? `${s.route.routeNumber} - ${s.route.routeName}` : 'Assigned Route',
-        halt_id: s.stopId,
-        halt_name: s.stop?.stopName || 'Boarding Halt',
-        pickup_time: s.stop?.pickupTime || '07:30 AM',
-        drop_time: s.stop?.dropTime || '04:30 PM',
-        annual_fee: Number(s.annualFee || s.stop?.stopFee || 15000),
-        fee_status: s.feeStatus || 'Paid',
-        rfid_card_no: s.rfidCardNo || `RFID-${s.id.slice(0, 6).toUpperCase()}`,
-        pass_number: s.passNumber || `BUS-PASS-${s.id.slice(0, 6)}`,
-        status: s.status || 'Active',
-        valid_till: s.validTill ? new Date(s.validTill).toLocaleDateString() : '31/05/2027',
-      }));
-
-      setSubscriptions(mappedSubs);
       setRoutes(Array.isArray(routesData) ? routesData : []);
       setHalts(Array.isArray(stopsData) ? stopsData : []);
 
@@ -91,16 +112,25 @@ const OrgTransportSubscriptions = () => {
 
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
-      console.error('Failed to load transport subscriptions from PostgreSQL:', e);
+      console.error('Failed to load transport lookups from PostgreSQL:', e);
     } finally {
-      setLoading(false);
-      setIsSyncing(false);
+      setMetaLoading(false);
     }
   }, []);
 
+  const loadData = useCallback(async (isBackground = false) => {
+    if (isBackground) setIsSyncing(true);
+    await reloadSubscriptions();
+    if (!isBackground) {
+      transportService.getRequests().then((r) => setTransportRequests(Array.isArray(r) ? r : [])).catch(() => {});
+    }
+    setLastSyncTime(new Date().toLocaleTimeString());
+    setIsSyncing(false);
+  }, [reloadSubscriptions]);
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadLookups();
+  }, [loadLookups]);
 
   // 30s background sync
   useEffect(() => {
@@ -110,43 +140,17 @@ const OrgTransportSubscriptions = () => {
     return () => clearInterval(timer);
   }, [loadData]);
 
-  // KPI Calculations
-  const totalPasses = subscriptions.length;
-  const activePasses = subscriptions.filter(s => s.status === 'Active').length;
-  const totalRevenue = subscriptions.reduce((sum, s) => sum + (s.fee_status === 'Paid' ? Number(s.annual_fee || 0) : 0), 0);
-  const pendingRevenue = subscriptions.reduce((sum, s) => sum + (s.fee_status === 'Pending' ? Number(s.annual_fee || 0) : 0), 0);
+  // KPI Calculations (current page / server totals)
+  const totalPasses = totalItems;
+  const activePasses = counts?.Active ?? subscriptions.filter(s => s.status === 'Active').length;
+  const totalRevenue = subscriptions.reduce((sum, s) => sum + (String(s.fee_status || '').toUpperCase() === 'PAID' ? Number(s.annual_fee || 0) : 0), 0);
+  const pendingRevenue = subscriptions.reduce((sum, s) => sum + (['PENDING', 'PAYMENT PENDING', 'UNPAID'].includes(String(s.fee_status || '').toUpperCase()) ? Number(s.annual_fee || 0) : 0), 0);
 
   // Filtered Halts based on currently selected Route in Modal
   const availableHalts = useMemo(() => {
     if (!formData.route_id) return halts;
     return halts.filter(h => String(h.routeId || h.route_id) === String(formData.route_id));
   }, [halts, formData.route_id]);
-
-  // Filtered List
-  const filteredSubs = useMemo(() => {
-    return subscriptions.filter(s => {
-      const matchesSearch = 
-        s.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.roll_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.route_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.halt_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (s.rfid_card_no && s.rfid_card_no.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const matchesStatus = statusFilter === 'All' || s.status === statusFilter;
-      const matchesRoute = routeFilter === 'All' || String(s.route_id) === String(routeFilter);
-
-      return matchesSearch && matchesStatus && matchesRoute;
-    });
-  }, [subscriptions, searchQuery, statusFilter, routeFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedSubs,
-    totalItems
-  } = useTablePagination(filteredSubs, 10);
 
   const handleOpenAddModal = () => {
     setEditingSub(null);
@@ -264,7 +268,7 @@ const OrgTransportSubscriptions = () => {
       handleCloseModal();
       loadData();
     } catch (err) {
-      alert('Failed to save subscription: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save subscription: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -279,7 +283,7 @@ const OrgTransportSubscriptions = () => {
           await transportService.deleteSubscription(sub.id);
           loadData();
         } catch (err) {
-          alert('Failed to revoke pass: ' + (err.response?.data?.message || err.message));
+          notify('Failed to revoke pass: ' + (err.response?.data?.message || err.message), 'error');
         }
       }
     });
@@ -422,7 +426,7 @@ const OrgTransportSubscriptions = () => {
           </div>
           <div>
             <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>RFID Smart Cards</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{activePasses} Issued</div>
+            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{subscriptions.filter(s => Boolean(s.rfid_card_no)).length} Issued</div>
             <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>Contactless Tapping</div>
           </div>
         </div>
@@ -430,68 +434,53 @@ const OrgTransportSubscriptions = () => {
 
       {/* Main Table */}
       <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
               Student Transport Passes Directory
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
-              Showing {filteredSubs.length} of {subscriptions.length} student passes
+              Showing {paginatedSubs.length} of {totalItems} student passes
             </p>
           </div>
+        </div>
 
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative' }}>
-              <input
-                type="text"
-                placeholder="Search student, roll no, halt..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                style={{
-                  padding: '7px 12px 7px 32px',
-                  borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  width: '240px'
-                }}
-              />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
-            </div>
-
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search student, roll no, pass no, route or halt..."
+          statusOptions={[
+            { value: 'ALL', label: 'All Statuses' },
+            { value: 'Active', label: 'Active' },
+            { value: 'Inactive', label: 'Inactive' },
+          ]}
+          counts={counts}
+          extra={
             <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '6px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                background: '#ffffff'
-              }}
+              className="form-control"
+              style={{ width: 'auto', minWidth: '170px', height: '36px' }}
+              value={filters.routeId || 'ALL'}
+              onChange={(e) => setFilters({ routeId: e.target.value })}
             >
-              <option value="All">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-
-            <select
-              value={routeFilter}
-              onChange={e => setRouteFilter(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '6px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                background: '#ffffff'
-              }}
-            >
-              <option value="All">All Routes</option>
-              {routes.map(r => (
-                <option key={r.id} value={r.id}>{r.routeNumber || r.id} - {r.routeName || r.name}</option>
+              <option value="ALL">All Routes</option>
+              {routes.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.routeNumber || r.id} - {r.routeName || r.name}
+                </option>
               ))}
             </select>
-          </div>
-        </div>
+          }
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/transport/subscriptions/export', { ...filters, format: fmt }, `transport_subscriptions.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {transportRequests.filter(r => r.status === 'Pending').length > 0 && (
           <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
@@ -515,7 +504,7 @@ const OrgTransportSubscriptions = () => {
                       <div style={{ fontSize: '11.5px', color: '#64748B' }}>{req.student?.rollNumber}</div>
                     </td>
                     <td style={{ padding: '8px' }}>
-                      Route {req.route?.routeNumber}: {req.route?.routeName} (₹{Number(req.route?.annualFee || 0)})
+                      Route {req.route?.routeNumber}: {req.route?.routeName} (₹{Number(req.stop?.stopFee ?? req.route?.annualFee ?? 0).toLocaleString('en-IN')})
                     </td>
                     <td style={{ padding: '8px', color: '#64748B' }}>{req.reason || '—'}</td>
                     <td style={{ padding: '8px', textAlign: 'right' }}>
@@ -527,7 +516,7 @@ const OrgTransportSubscriptions = () => {
                               await transportService.decideRequest(req.id, { decision: 'Approved' });
                               await loadData(false);
                             } catch (err) {
-                              alert(err?.response?.data?.message || err.message || 'Failed to approve.');
+                              notify(err?.response?.data?.message || err.message || 'Failed to approve.', 'error');
                             }
                           }}
                           style={{ padding: '5px 10px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
@@ -537,13 +526,18 @@ const OrgTransportSubscriptions = () => {
                         <button
                           type="button"
                           onClick={async () => {
-                            const rejectReason = window.prompt('Enter rejection reason:');
+                            const rejectReason = await promptDialog({
+                              title: 'Reject Transport Pass',
+                              message: 'Enter rejection reason:',
+                              placeholder: 'Reason...',
+                              confirmText: 'Reject',
+                            });
                             if (!rejectReason || !rejectReason.trim()) return;
                             try {
                               await transportService.decideRequest(req.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
                               await loadData(false);
                             } catch (err) {
-                              alert(err?.response?.data?.message || err.message || 'Failed to reject.');
+                              notify(err?.response?.data?.message || err.message || 'Failed to reject.', 'error');
                             }
                           }}
                           style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
@@ -829,7 +823,7 @@ const OrgTransportSubscriptions = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => alert(`Printing Official Bus Pass Card for ${previewPass.full_name} (${previewPass.pass_number})...`)}
+                  onClick={() => notify(`Printing Official Bus Pass Card for ${previewPass.full_name} (${previewPass.pass_number})...`, 'info')}
                   style={{
                     background: '#0D9488',
                     border: 'none',

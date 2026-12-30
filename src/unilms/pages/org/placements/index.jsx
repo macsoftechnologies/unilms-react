@@ -2,12 +2,15 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import placementsService from '../../../services/placements.service';
+import studentsService from '../../../services/students.service';
+import { formatDate } from '../../../utils/date';
 
 const OrgPlacementsIndex = () => {
   const [companies, setCompanies] = useState([]);
   const [drives, setDrives] = useState([]);
   const [offers, setOffers] = useState([]);
   const [internships, setInternships] = useState([]);
+  const [deptStudentCounts, setDeptStudentCounts] = useState({});
   const [loading, setLoading] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -17,12 +20,20 @@ const OrgPlacementsIndex = () => {
     const loadDashboard = async () => {
       try {
         setLoading(true);
-        const [cRes, dRes, oRes, iRes] = await Promise.all([
+        const [cRes, dRes, oRes, iRes, sRes] = await Promise.all([
           placementsService.getCompanies().catch(() => []),
           placementsService.getDrives().catch(() => []),
           placementsService.getOffers().catch(() => []),
-          placementsService.getInternships().catch(() => [])
+          placementsService.getInternships().catch(() => []),
+          studentsService.getStudents({ status: 'Active', pageSize: 1000 }).catch(() => ({ items: [] })),
         ]);
+        const sList = Array.isArray(sRes) ? sRes : (sRes?.items || sRes?.data || []);
+        const stuCountByDept = {};
+        sList.forEach((s) => {
+          const dName = s.program?.name || s.department?.name || 'General';
+          stuCountByDept[dName] = (stuCountByDept[dName] || 0) + 1;
+        });
+        setDeptStudentCounts(stuCountByDept);
         const normOffers = (Array.isArray(oRes) ? oRes : []).map((o) => {
           const rawCtc = Number(o.ctc || 0);
           return {
@@ -84,23 +95,31 @@ const OrgPlacementsIndex = () => {
 
   const highestStipendVal = highestStipendInternship ? Number(highestStipendInternship.stipend_amount || 0) : 0;
 
-  // Department Placement Breakdown from live offers
+  // Department Placement Breakdown from live offers & enrolled students
   const departmentPlacementStats = useMemo(() => {
     if (!offers || offers.length === 0) return [];
     const deptsMap = {};
     offers.forEach(o => {
       const dName = o.department || 'General';
       if (!deptsMap[dName]) {
-        deptsMap[dName] = { name: dName, total: 0, accepted: 0 };
+        deptsMap[dName] = { name: dName, total: 0, placedSet: new Set() };
       }
       deptsMap[dName].total += 1;
-      if (o.status === 'Accepted') deptsMap[dName].accepted += 1;
+      if (o.status === 'Accepted') {
+        deptsMap[dName].placedSet.add(o.studentId || o.roll_number || o.id);
+      }
     });
-    return Object.values(deptsMap).map(d => ({
-      ...d,
-      pct: d.total > 0 ? ((d.accepted / d.total) * 100).toFixed(1) : '0.0'
-    }));
-  }, [offers]);
+    return Object.values(deptsMap).map(d => {
+      const accepted = d.placedSet.size;
+      const denom = deptStudentCounts[d.name] || d.total;
+      return {
+        name: d.name,
+        total: denom,
+        accepted,
+        pct: denom > 0 ? ((accepted / denom) * 100).toFixed(1) : '0.0'
+      };
+    });
+  }, [offers, deptStudentCounts]);
 
   // Filter recent offers
   const filteredOffers = useMemo(() => {
@@ -508,7 +527,7 @@ const OrgPlacementsIndex = () => {
                 paginatedOffers.map(offer => (
                   <tr key={offer.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px', whiteSpace: 'nowrap', fontSize: '13px', color: '#64748B' }}>
-                      {offer.offer_date}
+                      {offer.offer_date && offer.offer_date !== '—' ? formatDate(offer.offer_date) : '—'}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '13px' }}>

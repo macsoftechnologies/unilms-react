@@ -1,12 +1,15 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../components';
 import apiClient from '../../services/api';
 import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
 import studentsService from '../../services/students.service';
 import filesService from '../../services/files.service';
 import obeService from '../../services/obe.service';
+import { ActivityOptions, GroupGradingPanel, emptyActivity, activityFromAssessment, activityPayload, rubricTotal } from '../../components/LearningActivityFields';
+import { ACTIVITY_TYPE_LABELS } from '../../services/learningActivities.service';
 
 const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [searchParams] = useSearchParams();
@@ -28,6 +31,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [submissionRows, setSubmissionRows] = useState([]);
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [attachmentMeta, setAttachmentMeta] = useState({ fileId: null, url: '', name: '' });
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
 
   // 4-Tier Cascading Filter State
   const [selectedDeptId, setSelectedDeptId] = useState('ALL');
@@ -62,6 +67,8 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
   const [formSemester, setFormSemester] = useState('ALL');
   const [subjectCos, setSubjectCos] = useState([]);
   const [quizQuestions, setQuizQuestions] = useState([emptyQuizItem(1)]);
+  const [activity, setActivity] = useState(emptyActivity()); // Phase 2: group work, rubric, task kind
+  const [submissionGroups, setSubmissionGroups] = useState([]);
   const [formData, setFormData] = useState({
     allocation_id: '',
     dept_id: '',
@@ -137,7 +144,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         facultyService.getAcademicRules(),
       ]);
       const mine = myAllocRes.status === 'fulfilled' ? (Array.isArray(myAllocRes.value) ? myAllocRes.value : myAllocRes.value?.data || []) : [];
-      setMyAllocations(mine.filter((a) => a.sectionId));
+      setMyAllocations(mine.filter((a) => a.sectionId || a.electiveClassId));
       if (rulesRes.status === 'fulfilled' && rulesRes.value) setRules(rulesRes.value.data || rulesRes.value);
 
       let dList = deptRes.status === 'fulfilled' && Array.isArray(deptRes.value) ? deptRes.value : [];
@@ -233,8 +240,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
         const dept = dList.find(d => d.id === prog.departmentId || d.id === sub.departmentId) || {};
 
         const dDate = (a.dueAt || a.assessmentDate) ? new Date(a.dueAt || a.assessmentDate) : new Date();
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const dueDisplay = `${months[dDate.getMonth()]} ${String(dDate.getDate()).padStart(2, '0')}, ${dDate.getFullYear()}`;
+        const dueDisplay = `${String(dDate.getDate()).padStart(2, '0')}/${String(dDate.getMonth() + 1).padStart(2, '0')}/${dDate.getFullYear()}`; // dd/mm/yyyy
         let hours = dDate.getHours();
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12 || 12;
@@ -278,6 +284,12 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
           is_published: a.status === 'ACTIVE',
           results_published: Boolean(a.resultsPublished),
           co_link: Array.isArray(a.coCodesJson) && a.coCodesJson.length > 0 ? a.coCodesJson.join(', ') : '',
+          section_id: a.sectionId || '',
+          activityType: a.activityType || 'STANDARD',
+          isGroupAssignment: Boolean(a.isGroupAssignment),
+          groupSetId: a.groupSetId || '',
+          peerRatingEnabled: Boolean(a.peerRatingEnabled),
+          rubricJson: Array.isArray(a.rubricJson) ? a.rubricJson : [],
         };
       });
 
@@ -403,6 +415,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
       min_word_count: ar.minWordCount || '',
       max_word_count: ar.maxWordCount || '',
     });
+    setActivity(emptyActivity());
     setViewMode('create');
   };
 
@@ -416,6 +429,7 @@ const FacultyAssignments = ({ defaultView = 'list' }) => {
 
 const handleOpenEdit = (a) => {
     setEditingAssessment(a);
+    setActivity(activityFromAssessment(a));
     setSelectedModality(a.type || 'file_upload');
     if (Array.isArray(a.quiz_questions) && a.quiz_questions.length > 0) {
       setQuizQuestions(
@@ -483,45 +497,76 @@ const handleOpenEdit = (a) => {
   const handleSaveAssessment = async (e) => {
     e.preventDefault();
     if (!formData.title.trim()) {
-      alert('Please enter an assessment title.');
+      notify('Please enter an assessment title.');
       return;
     }
 
     const chosenAlloc = editingAssessment ? null : myAllocations.find((al) => al.id === formData.allocation_id);
     if (!editingAssessment && !chosenAlloc) {
-      alert('Select one of your allocated subjects and sections.');
+      notify('Select one of your allocated subjects and sections.');
       return;
     }
-    if (formData.max_marks === '' || Number(formData.max_marks) <= 0) {
-      alert('Enter maximum marks.');
+    const quizLike = selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video';
+    const activityToSave = quizLike ? { ...activity, isGroupAssignment: false, peerRatingEnabled: false, rubric: [] } : activity;
+    const hasRubric = (activityToSave.rubric || []).some((c) => String(c.criterion || '').trim());
+    if (hasRubric) {
+      const bad = activityToSave.rubric.find((c) => String(c.criterion || '').trim() && !(Number(c.max) > 0));
+      if (bad) { notify(`Enter marks for the rubric criterion "${bad.criterion}".`); return; }
+    } else if (activity.activityType === 'SELF_STUDY' && (formData.max_marks === '' || Number(formData.max_marks) === 0)) {
+      // A self-study task may carry 0 marks.
+    } else if (formData.max_marks === '' || Number(formData.max_marks) <= 0) {
+      notify('Enter maximum marks.');
       return;
     }
+    if (activityToSave.isGroupAssignment && !activityToSave.groupSetId) {
+      notify('Choose the group set for this group assignment, or untick Group work.');
+      return;
+    }
+    const effectiveMaxMarks = hasRubric ? rubricTotal(activityToSave.rubric.filter((c) => String(c.criterion || '').trim())) : formData.max_marks === '' ? 0 : parseFloat(formData.max_marks);
+    if (!formData.due_date) {
+      notify('Please select a due date.');
+      return;
+    }
+    const dDate = new Date(formData.due_date);
+    if (Number.isNaN(dDate.getTime())) {
+      notify('Please enter a valid deadline date.');
+      return;
+    }
+    if (!editingAssessment && dDate.getTime() < Date.now()) {
+      notify('Deadline cannot be in the past. Please choose a future date and time.');
+      return;
+    }
+    const dueDisplay = `${String(dDate.getDate()).padStart(2, '0')}/${String(dDate.getMonth() + 1).padStart(2, '0')}/${dDate.getFullYear()}`; // dd/mm/yyyy
+    let hours = dDate.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    const dueTimeDisplay = `${String(hours).padStart(2, '0')}:${String(dDate.getMinutes()).padStart(2, '0')} ${ampm}`;
 
     const isQuizMode = selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video';
     let preparedQuizPayload = [];
     if (isQuizMode) {
       if (selectedModality === 'interactive_video' && !String(formData.video_url || '').trim()) {
-        alert('Please enter a YouTube or Vimeo video URL for Interactive Video.');
+        notify('Please enter a YouTube or Vimeo video URL for Interactive Video.');
         return;
       }
       if (!quizQuestions.length) {
-        alert(selectedModality === 'interactive_video' ? 'Add at least one video-pause MCQ checkpoint.' : 'Add at least one MCQ question.');
+        notify(selectedModality === 'interactive_video' ? 'Add at least one video-pause MCQ checkpoint.' : 'Add at least one MCQ question.');
         return;
       }
       for (let i = 0; i < quizQuestions.length; i++) {
         const q = quizQuestions[i];
         if (!String(q.question || '').trim()) {
-          alert(`Question ${i + 1} text cannot be empty.`);
+          notify(`Question ${i + 1} text cannot be empty.`);
           return;
         }
         const cleanedOpts = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
         if (cleanedOpts.length < 2) {
-          alert(`Question ${i + 1} needs at least 2 options.`);
+          notify(`Question ${i + 1} needs at least 2 options.`);
           return;
         }
         const pauseTotalSec = Number(q.pauseMinutes || 0) * 60 + Number(q.pauseSeconds || 0);
         if (selectedModality === 'interactive_video' && pauseTotalSec < 1) {
-          alert(`Checkpoint ${i + 1} must pause at 1 second or later.`);
+          notify(`Checkpoint ${i + 1} must pause at 1 second or later.`);
           return;
         }
         preparedQuizPayload.push({
@@ -553,20 +598,14 @@ const handleOpenEdit = (a) => {
         `Subject: ${sub.code} - ${sub.name}`,
         `Target Cohort: ${coh.name}`,
         `Evaluation Modality: ${modeLabels[selectedModality]}`,
-        `Max Marks: ${formData.max_marks} | Weightage: ${formData.weightage}%`
+        `Kind: ${ACTIVITY_TYPE_LABELS[activity.activityType] || 'Assignment'}${activityToSave.isGroupAssignment ? ' (group work)' : ''}${hasRubric ? ' • marked with a rubric' : ''}`,
+        `Max Marks: ${effectiveMaxMarks} | Weightage: ${formData.weightage}%`,
+        `Deadline: ${dueDisplay} at ${dueTimeDisplay}`
       ],
       confirmText: editingAssessment ? 'Yes, Update' : 'Yes, Deploy & Notify',
       variant: editingAssessment ? 'primary' : 'success'
     });
     if (!confirmed) return;
-
-    const dDate = new Date(formData.due_date);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const dueDisplay = `${months[dDate.getMonth()]} ${String(dDate.getDate()).padStart(2, '0')}, ${dDate.getFullYear()}`;
-    let hours = dDate.getHours();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    const dueTimeDisplay = `${String(hours).padStart(2, '0')}:${String(dDate.getMinutes()).padStart(2, '0')} ${ampm}`;
 
     const submissionTypeVal =
       selectedModality === 'essay'
@@ -591,10 +630,14 @@ const handleOpenEdit = (a) => {
           durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
-          maxMarks: parseFloat(formData.max_marks),
+          maxMarks: effectiveMaxMarks,
+          ...activityPayload(activityToSave),
           co_link: formData.co_link || '',
           coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
+          attachmentFileId: attachmentMeta.fileId || null,
+          attachmentUrl: attachmentMeta.url || null,
+          attachmentName: attachmentMeta.name || null,
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           co_link: formData.co_link || '',
@@ -626,10 +669,14 @@ const handleOpenEdit = (a) => {
           durationMinutes: selectedModality === 'cbt_quiz' && formData.time_limit_mins ? Number(formData.time_limit_mins) : null,
           quizConfigJson: isQuizMode ? preparedQuizPayload : [],
           resultsPublished: isQuizMode ? Boolean(formData.results_published) : false,
-          maxMarks: parseFloat(formData.max_marks),
+          maxMarks: effectiveMaxMarks,
+          ...activityPayload(activityToSave),
           co_link: formData.co_link || '',
           coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           weightage: formData.weightage === '' ? undefined : parseFloat(formData.weightage),
+          attachmentFileId: attachmentMeta.fileId || null,
+          attachmentUrl: attachmentMeta.url || null,
+          attachmentName: attachmentMeta.name || null,
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           co_link: formData.co_link || '',
@@ -723,6 +770,7 @@ const handleOpenEdit = (a) => {
       const payload = res?.data?.data || res?.data || res || {};
       const rows = Array.isArray(payload.submissions) ? payload.submissions : [];
       setSubmissionRows(rows);
+      setSubmissionGroups(Array.isArray(payload.groups) ? payload.groups : []);
 
       const gradeMap = {};
       rows.forEach((r) => {
@@ -769,7 +817,7 @@ const handleOpenEdit = (a) => {
     });
 
     if (toGrade.length === 0) {
-      alert('Enter marks for at least one submitted student before saving.');
+      notify('Enter marks for at least one submitted student before saving.');
       return;
     }
 
@@ -800,7 +848,7 @@ const handleOpenEdit = (a) => {
       setActiveSubmissionsModal(null);
       await loadAllData();
     } catch (e) {
-      alert('Failed to grade submission: ' + (e.response?.data?.message || e.message));
+      notify('Failed to grade submission: ' + (e.response?.data?.message || e.message));
     } finally {
       setSavingGrades(false);
     }
@@ -1155,6 +1203,13 @@ const handleOpenEdit = (a) => {
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                             Max Marks: <strong>{a.max_marks}</strong> &bull; Weightage: <strong>{a.weightage}%</strong>
                           </div>
+                          {(a.activityType !== 'STANDARD' || a.isGroupAssignment || a.rubricJson?.length > 0) && (
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                              {a.activityType !== 'STANDARD' && <span className="badge" style={{ background: '#ECFDF5', color: '#047857', fontSize: '10.5px' }}>{ACTIVITY_TYPE_LABELS[a.activityType]}</span>}
+                              {a.isGroupAssignment && <span className="badge" style={{ background: '#F5F3FF', color: '#6D28D9', fontSize: '10.5px' }}><i className="fa-solid fa-people-group me-1"></i>Group work</span>}
+                              {a.rubricJson?.length > 0 && <span className="badge" style={{ background: '#EFF6FF', color: '#1D4ED8', fontSize: '10.5px' }}>Rubric</span>}
+                            </div>
+                          )}
                           <div style={{ fontSize: '11px', color: '#7C3AED', fontWeight: '600', marginTop: '4px' }}>
                             <i className="fa-solid fa-bullseye me-1"></i> {a.co_link || 'No CO linked'}
                           </div>
@@ -1468,6 +1523,45 @@ const handleOpenEdit = (a) => {
                   />
                 </div>
 
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    Question Paper / Reference Attachment (Optional PDF)
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                      disabled={uploadingAttachment}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingAttachment(true);
+                        try {
+                          const up = await filesService.uploadFile(file, 'assignments');
+                          const fObj = up?.data || up;
+                          setAttachmentMeta({
+                            fileId: fObj?.id || null,
+                            url: fObj?.url || fObj?.fileUrl || '',
+                            name: fObj?.originalName || file.name,
+                          });
+                        } catch (err) {
+                          notify(err?.response?.data?.message || 'Failed to upload attachment.', 'error');
+                        } finally {
+                          setUploadingAttachment(false);
+                        }
+                      }}
+                      className="form-control"
+                      style={{ maxWidth: '340px' }}
+                    />
+                    {uploadingAttachment && <span style={{ fontSize: '12px', color: '#6366F1' }}>Uploading...</span>}
+                    {attachmentMeta.name && !uploadingAttachment && (
+                      <span style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>
+                        Attached: {attachmentMeta.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 {/* Modality-Specific Builder: CBT Quiz or Interactive Video Checkpoints */}
                 {(selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video') && (
                   <div style={{
@@ -1706,6 +1800,16 @@ const handleOpenEdit = (a) => {
                   </div>
                 )}
 
+                {/* Phase 2: kind of task, group work, peer rating, rubric */}
+                <ActivityOptions
+                  value={activity}
+                  onChange={setActivity}
+                  subjectId={editingAssessment ? editingAssessment.subject_id : (myAllocations.find((al) => al.id === formData.allocation_id)?.subjectId || myAllocations.find((al) => al.id === formData.allocation_id)?.subject?.id)}
+                  sectionId={editingAssessment ? editingAssessment.section_id : myAllocations.find((al) => al.id === formData.allocation_id)?.sectionId}
+                  isQuizMode={selectedModality === 'cbt_quiz' || selectedModality === 'interactive_video'}
+                  groupLocked={Boolean(editingAssessment && editingAssessment.submission_count > 0)}
+                />
+
                 {/* Score, Weightage & Due Date */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px', marginBottom: '20px' }}>
                   <div>
@@ -1715,12 +1819,16 @@ const handleOpenEdit = (a) => {
                     <input
                       type="number"
                       step="0.5"
-                      value={formData.max_marks}
+                      value={(activity.rubric || []).length && selectedModality !== 'cbt_quiz' && selectedModality !== 'interactive_video' ? rubricTotal(activity.rubric) : formData.max_marks}
                       onChange={(e) => setFormData({ ...formData, max_marks: e.target.value })}
                       className="form-control"
                       style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
-                      required
+                      disabled={(activity.rubric || []).length > 0 && selectedModality !== 'cbt_quiz' && selectedModality !== 'interactive_video'}
+                      required={activity.activityType !== 'SELF_STUDY' && !(activity.rubric || []).length}
                     />
+                    {activity.activityType === 'SELF_STUDY' && !(activity.rubric || []).length && (
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>Leave empty or 0 for no marks.</div>
+                    )}
                   </div>
 
                   <div>
@@ -1740,14 +1848,27 @@ const handleOpenEdit = (a) => {
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
                       Submission Deadline
                     </label>
-                    <input
-                      type="datetime-local"
-                      value={formData.due_date}
-                      onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                      className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
-                      required
-                    />
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <IndianDateInput
+                        value={(formData.due_date || '').split('T')[0] || ''}
+                        onChange={(dateVal) => {
+                          const timePart = (formData.due_date || '').split('T')[1] || '23:59';
+                          setFormData({ ...formData, due_date: dateVal ? `${dateVal}T${timePart}` : '' });
+                        }}
+                        style={{ flex: 1, height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                        required
+                      />
+                      <input
+                        type="time"
+                        value={(formData.due_date || '').split('T')[1]?.slice(0, 5) || '23:59'}
+                        onChange={(e) => {
+                          const datePart = (formData.due_date || '').split('T')[0] || new Date().toISOString().split('T')[0];
+                          setFormData({ ...formData, due_date: `${datePart}T${e.target.value || '23:59'}` });
+                        }}
+                        className="form-control"
+                        style={{ width: '130px', height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -1884,6 +2005,14 @@ const handleOpenEdit = (a) => {
                 </div>
               </div>
 
+              {activeSubmissionsModal.isGroupAssignment && (
+                <GroupGradingPanel
+                  assessment={activeSubmissionsModal}
+                  rows={submissionRows}
+                  groups={submissionGroups}
+                  onSaved={() => handleOpenSubmissions(activeSubmissionsModal)}
+                />
+              )}
               <div className="table-responsive" style={{ border: '1px solid var(--border-color)', borderRadius: '10px', overflowX: 'auto', marginBottom: '20px' }}>
                 <table className="data-table" style={{ width: '100%', minWidth: '600px', margin: 0 }}>
                   <thead>
@@ -1912,6 +2041,7 @@ const handleOpenEdit = (a) => {
                             </td>
                             <td style={{ padding: '12px 16px', fontWeight: '600', color: 'var(--text-primary)' }}>
                               <div>{r.studentName}</div>
+                              {r.groupName && <div style={{ fontSize: '11px', color: '#6D28D9', fontWeight: 700 }}>{r.groupName}{r.submittedBy ? ` · submitted by ${r.submittedBy}` : ''}{r.peerRating ? ` · peer ${r.peerRating.average}/5` : ''}</div>}
                               <div style={{ fontSize: '11px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'In progress' ? '#0284C7' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
                                 {r.displayStatus}
                               </div>

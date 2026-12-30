@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
+import { useAuth } from '../../context/AuthContext';
 import NotificationBell from '../../components/NotificationBell';
+import DpdpConsentGate from '../../components/DpdpConsentGate';
 
 const ParentLayout = () => {
   const { currentTenant } = useTenant();
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [showLogout, setShowLogout] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [parentInfo, setParentInfo] = useState({
@@ -55,7 +58,8 @@ const ParentLayout = () => {
   const handleLogout = (e) => {
     e.preventDefault();
     setShowLogout(false);
-    navigate('/unilms/parent/login');
+    logout();
+    navigate('/unilms/parent/login', { replace: true });
   };
 
   return (
@@ -282,6 +286,23 @@ const ParentLayout = () => {
                 <i className="fa-solid fa-calendar-days" style={{ width: '20px' }}></i>
                 <span>Class Timetable</span>
               </Link>
+              <Link to="/unilms/parent/hostel" className={`parent-nav-item ${path.includes('hostel') ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                <i className="fa-solid fa-hotel" style={{ width: '20px' }}></i>
+                <span>Hostel &amp; Outings</span>
+              </Link>
+              <Link to="/unilms/parent/surveys" className={`parent-nav-item ${path.includes('surveys') ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                <i className="fa-solid fa-square-poll-vertical" style={{ width: '20px' }}></i>
+                <span>Feedback Surveys</span>
+              </Link>
+              <Link to="/unilms/parent/privacy" className={`parent-nav-item ${path.includes('privacy') ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                <i className="fa-solid fa-user-shield" style={{ width: '20px' }}></i>
+                <span>My Data &amp; Privacy</span>
+              </Link>
+              {/* F17-07: parents can change their own password */}
+              <Link to="/unilms/change-password" className="parent-nav-item" onClick={() => setMobileMenuOpen(false)}>
+                <i className="fa-solid fa-key" style={{ width: '20px' }}></i>
+                <span>Change Password</span>
+              </Link>
             </nav>
           </div>
 
@@ -325,8 +346,8 @@ const ParentLayout = () => {
 
         {/* Main Content Area */}
         <div className="parent-main-content">
-          <header className="parent-topbar" style={{ padding: '12px clamp(12px, 3vw, 24px)', flexWrap: 'wrap', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <header className="parent-topbar" style={{ padding: '12px clamp(12px, 3vw, 24px)', flexWrap: 'nowrap', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 0' }}>
               <button
                 type="button"
                 className="d-lg-none"
@@ -356,20 +377,24 @@ const ParentLayout = () => {
                       path.includes('marks') ? 'Grade Card & Examination Marks' :
                         path.includes('homework') ? 'Homework & Lab Milestones' :
                           path.includes('timetable') ? 'Weekly Class Timetable' :
-                            'Parent Guardian Dashboard'}
+                            path.includes('hostel') ? 'Hostel & Outings' :
+                              path.includes('surveys') ? 'Feedback Surveys' :
+                                path.includes('privacy') ? 'My Data & Privacy' :
+                                  'Parent Guardian Dashboard'}
                 </h1>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
               <NotificationBell scope="college" buttonStyle={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155' }} />
-              <span className="badge" style={{ background: '#ECFDF5', color: '#059669', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', border: '1px solid #A7F3D0', whiteSpace: 'nowrap' }}>
+              <span className="badge d-none d-sm-inline-flex" style={{ background: '#ECFDF5', color: '#059669', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', border: '1px solid #A7F3D0', whiteSpace: 'nowrap', alignItems: 'center' }}>
                 <i className="fa-solid fa-circle-check me-1"></i> Active Enrolled Ward
               </span>
             </div>
           </header>
 
           <main style={{ padding: 'clamp(12px, 2.5vw, 24px)', flex: 1, width: '100%', maxWidth: '100%', boxSizing: 'border-box', minWidth: 0 }}>
+            <DpdpConsentGate />
             <Outlet />
           </main>
         </div>

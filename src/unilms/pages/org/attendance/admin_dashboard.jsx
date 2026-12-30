@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import attendanceService from '../../../services/attendance.service';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
@@ -78,6 +78,17 @@ const OrgAttendanceAdminDashboard = () => {
 
   useEffect(() => { loadMeta(); }, [loadMeta]);
   useEffect(() => { loadShortage(); }, [loadShortage]);
+  // F08-10: pending recommendations from class teachers / HODs.
+  const [condRecs, setCondRecs] = useState([]);
+  const loadCondRecs = useCallback(async () => {
+    try {
+      setCondRecs(await attendanceService.getCondonationRecommendations({ status: 'PENDING' }));
+    } catch {
+      setCondRecs([]);
+    }
+  }, []);
+  useEffect(() => { loadCondRecs(); }, [loadCondRecs]);
+  const recForStudent = (studentId) => condRecs.find((r) => r.studentId === studentId);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -153,6 +164,7 @@ const OrgAttendanceAdminDashboard = () => {
       setCondoneReason('');
       showToast(`Condonation approved for ${condoneTarget.studentName}.`);
       await loadShortage();
+      loadCondRecs();
     } catch (err) {
       showToast(err?.response?.data?.message || 'Condonation rejected.', 'danger');
     }
@@ -246,9 +258,14 @@ const OrgAttendanceAdminDashboard = () => {
                   <td style={{ padding: 12 }}>
                     <div style={{ fontWeight: 700 }}>{row.studentName}</div>
                     <div style={{ fontSize: 11, color: '#64748B' }}>{row.sectionName}</div>
+                    {!row.condoned && recForStudent(row.studentId) && (
+                      <div title={recForStudent(row.studentId).reason} style={{ marginTop: 4, fontSize: 11, fontWeight: 700, color: '#6D28D9' }}>
+                        <i className="fa-solid fa-hand-holding-medical me-1"></i>Recommended by {recForStudent(row.studentId).by}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: 12 }}>{row.subjectCode} {row.subjectName}</td>
-                  <td style={{ padding: 12 }}>{row.present} / {row.classesHeld} {row.onDutyCredited > 0 ? `(OD +${row.onDutyCredited})` : ''}</td>
+                  <td style={{ padding: 12 }}>{row.classesHeld} / {row.present} {row.onDutyCredited > 0 ? `(OD +${row.onDutyCredited})` : ''}</td>
                   <td style={{ padding: 12, fontWeight: 800, color: row.condoned ? '#059669' : '#DC2626' }}>{row.percentage}%</td>
                   <td style={{ padding: 12 }}>
                     {row.condoned ? (
@@ -266,7 +283,7 @@ const OrgAttendanceAdminDashboard = () => {
                       Correct
                     </button>
                     {row.condonable && !row.condoned && (
-                      <button type="button" className="btn btn-primary" onClick={() => { setCondoneTarget(row); setCondoneReason(''); }} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
+                      <button type="button" className="btn btn-primary" onClick={() => { setCondoneTarget(row); setCondoneReason(recForStudent(row.studentId) ? `Recommended by ${recForStudent(row.studentId).by}: ${recForStudent(row.studentId).reason}` : ''); }} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
                         Condone
                       </button>
                     )}
@@ -313,11 +330,11 @@ const OrgAttendanceAdminDashboard = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>From Date *</label>
-                <input type="date" required value={odForm.fromDate} onChange={(e) => setOdForm({ ...odForm, fromDate: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+                <IndianDateInput required value={odForm.fromDate} onChange={(val) => setOdForm({ ...odForm, fromDate: val })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>To Date *</label>
-                <input type="date" required value={odForm.toDate} onChange={(e) => setOdForm({ ...odForm, toDate: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
+                <IndianDateInput required value={odForm.toDate} onChange={(val) => setOdForm({ ...odForm, toDate: val })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }} />
               </div>
             </div>
             <div style={{ marginBottom: 12 }}>

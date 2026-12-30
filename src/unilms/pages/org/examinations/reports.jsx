@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, downloadTableExport } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
 import { parentService } from '../../../services/parent.service';
+import apiClient from '../../../services/api';
 
 const OrgExaminationsReports = () => {
   // Master Data
@@ -23,22 +24,24 @@ const OrgExaminationsReports = () => {
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentGradeData, setStudentGradeData] = useState(null);
   const [activeTab, setActiveTab] = useState('defaulters');
+  const [reportError, setReportError] = useState('');
 
   const loadReportData = async () => {
     setLoading(true);
+    setReportError('');
     try {
       const [deptRes, progRes, examRes, stuRes, reportRes] = await Promise.all([
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         examinationsService.getExams(),
-        studentsService.getStudents(),
+        studentsService.lookupStudents({ limit: 100 }),
         examinationsService.getReports(selectedExamId !== 'ALL' ? selectedExamId : undefined),
       ]);
 
       const depts = Array.isArray(deptRes) ? deptRes : (deptRes?.data || []);
       const progs = Array.isArray(progRes) ? progRes : (progRes?.data || []);
       const exms = Array.isArray(examRes) ? examRes : (examRes?.data || []);
-      const stus = Array.isArray(stuRes) ? stuRes : (stuRes?.data || []);
+      const stus = Array.isArray(stuRes) ? stuRes : (stuRes?.items || stuRes?.data || []);
 
       setDepartments(depts);
       setPrograms(progs);
@@ -67,7 +70,7 @@ const OrgExaminationsReports = () => {
             });
           });
 
-          const passRate = totalMarksCount > 0 ? `${Math.round((passCount / totalMarksCount) * 100)}%` : '100%';
+          const passRate = totalMarksCount > 0 ? `${Math.round((passCount / totalMarksCount) * 100)}%` : '—';
           return {
             id: e.id,
             exam_name: e.title || e.name || 'Exam Cycle',
@@ -81,6 +84,14 @@ const OrgExaminationsReports = () => {
       }
     } catch (err) {
       console.error('Failed to load exam report data:', err);
+      const status = err?.response?.status;
+      setReportError(
+        status === 403
+          ? 'Access denied: you do not have permission to view Examination Reports & Gazette.'
+          : err?.response?.data?.message || 'Failed to load examination reports.',
+      );
+      setDefaulters([]);
+      setExamSummaries([]);
     } finally {
       setLoading(false);
     }
@@ -93,7 +104,7 @@ const OrgExaminationsReports = () => {
   useEffect(() => {
     if (activeTab !== 'progress' || !selectedStudentId) return;
     let cancelled = false;
-    parentService.getMarks(selectedStudentId).then((res) => {
+    apiClient.get(`/examinations/student-grade-card/${selectedStudentId}`).then((res) => {
       if (!cancelled) setStudentGradeData(res?.data || res || null);
     }).catch(() => {
       if (!cancelled) setStudentGradeData(null);
@@ -198,6 +209,28 @@ const OrgExaminationsReports = () => {
               <i className="fa-solid fa-ticket" style={{ color: '#059669' }}></i>
               <span>Hall Tickets</span>
             </Link>
+            <button
+              type="button"
+              disabled={selectedExamId === 'ALL'}
+              title={selectedExamId === 'ALL' ? 'Select a specific Exam Cycle below first' : 'Export results in official NAD CSV format'}
+              onClick={() => downloadTableExport('/examinations/results/nad-export', { examId: selectedExamId, mode: 'nad' }, `nad-results-${selectedExamId.slice(0, 8)}.csv`)}
+              className="btn btn-primary"
+              style={{ background: selectedExamId === 'ALL' ? '#94A3B8' : '#059669', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: selectedExamId === 'ALL' ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            >
+              <i className="fa-solid fa-file-csv"></i>
+              <span>Export for NAD</span>
+            </button>
+            <button
+              type="button"
+              disabled={selectedExamId === 'ALL'}
+              title={selectedExamId === 'ALL' ? 'Select a specific Exam Cycle below first' : 'Download students missing APAAR ID for this exam'}
+              onClick={() => downloadTableExport('/examinations/results/nad-export', { examId: selectedExamId, mode: 'missing' }, `nad-missing-apaar-${selectedExamId.slice(0, 8)}.csv`)}
+              className="btn btn-outline"
+              style={{ background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', padding: '10px 14px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: selectedExamId === 'ALL' ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <i className="fa-solid fa-user-slash"></i>
+              <span>Missing APAAR</span>
+            </button>
           </div>
         </div>
 
@@ -340,6 +373,13 @@ const OrgExaminationsReports = () => {
                         </td>
                       </tr>
                     ))
+                  ) : reportError ? (
+                    <tr>
+                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: '#DC2626', fontWeight: '600' }}>
+                        <i className="fa-solid fa-lock" style={{ fontSize: '28px', display: 'block', marginBottom: '8px' }}></i>
+                        {reportError}
+                      </td>
+                    </tr>
                   ) : (
                     <tr>
                       <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: '#16A34A', fontWeight: '600' }}>
@@ -474,7 +514,7 @@ const OrgExaminationsReports = () => {
               <div className="table-responsive" style={{ width: '100%', overflowX: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '10px 14px', background: '#EEF2FF', borderRadius: '8px' }}>
                   <span style={{ fontWeight: '700', color: '#3730A3', fontSize: '13px' }}>
-                    {studentGradeData.sgpaPending ? 'SGPA Pending (Remaining subjects not yet published)' : `CGPA / SGPA: ${Number(studentGradeData.sgpa || 0).toFixed(2)}`}
+                    {studentGradeData.sgpaPending ? 'SGPA Pending (Remaining subjects not yet published)' : `CGPA: ${Number(studentGradeData.cgpa || 0).toFixed(2)} · Latest SGPA: ${Number(studentGradeData.sgpa || 0).toFixed(2)}${Array.isArray(studentGradeData.semesters) && studentGradeData.semesters.length > 1 ? ` (${studentGradeData.semesters.map((sg) => `Sem ${sg.semester}: ${Number(sg.sgpa).toFixed(2)}`).join(', ')})` : ''}`}
                   </span>
                   <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
                     Credits Earned: {studentGradeData.totalCreditsEarned || 0} | Standing Backlogs: {studentGradeData.backlogsCount || 0}

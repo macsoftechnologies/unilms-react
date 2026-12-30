@@ -1,51 +1,92 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import studentsService from '../../../services/students.service';
 import filesService from '../../../services/files.service';
+import apiClient from '../../../services/api';
+import { settingValue } from '../../../utils/settings';
+import { confirmText, notify, promptText } from '../../../utils/notify';
 
 const OrgAdministrationCertificates = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [certificates, setCertificates] = useState([]);
-  const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
   const [certName, setCertName] = useState('');
   const [certTemplate, setCertTemplate] = useState('');
   const [uploadModalCert, setUploadModalCert] = useState(null);
+  const [autoIssuingId, setAutoIssuingId] = useState(null);
+  const confirmIssue = confirm;
   const [selectedCertFile, setSelectedCertFile] = useState(null);
   const [uploadingCert, setUploadingCert] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  const fetchCertificates = async () => {
-    setLoading(true);
+  const {
+    items: rawCerts,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: fetchCertificates,
+  } = usePagedList(
+    (params) => studentsService.getCertificateRequests(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const statusFilter = filters.status || 'All';
+
+  const certificates = useMemo(() => {
+    return (Array.isArray(rawCerts) ? rawCerts : []).map((c) => ({
+      id: c.id,
+      student_id: c.studentId || c.student?.id || '',
+      certificate_name: c.certificateType || 'Bonafide Student Certificate',
+      student_name: c.student ? `${c.student.firstName || ''} ${c.student.lastName || ''}`.trim() : 'Student',
+      roll_number: c.student?.rollNumber || 'N/A',
+      code: c.certificateNumber || 'PENDING',
+      created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : '',
+      issued_count: c.status === 'Approved' ? 1 : 0,
+      status: c.status || 'Pending',
+      reason: c.reason || '',
+      fileId: c.fileId || null,
+      rejectReason: c.rejectReason || '',
+    }));
+  }, [rawCerts]);
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
     try {
-      const data = await studentsService.getCertificateRequests();
-      const list = Array.isArray(data) ? data : (data?.data || []);
-      setCertificates(list.map((c) => ({
-        id: c.id,
-        certificate_name: c.certificateType || 'Bonafide Student Certificate',
-        student_name: c.student ? `${c.student.firstName || ''} ${c.student.lastName || ''}`.trim() : 'Student',
-        roll_number: c.student?.rollNumber || 'N/A',
-        code: c.certificateNumber || 'PENDING',
-        created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : '',
-        issued_count: c.status === 'Approved' ? 1 : 0,
-        status: c.status || 'Pending',
-        reason: c.reason || '',
-        fileId: c.fileId || null,
-        rejectReason: c.rejectReason || '',
-      })));
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/students/portal/certificate-requests/export', {
+        format,
+        search: search || undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+      }, `certificate-requests.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
     } catch (err) {
-      console.warn('Failed to load certificates:', err);
-      setCertificates([]);
+      console.error('Certificate export error:', err);
     } finally {
-      setLoading(false);
+      setExporting(false);
     }
   };
 
-  useEffect(() => {
-    fetchCertificates();
-  }, []);
+  const paginatedItems = certificates;
 
   const handleOpenAdd = () => {
     setEditingCert(null);
@@ -61,51 +102,45 @@ const OrgAdministrationCertificates = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!certName.trim()) return;
-
-    if (editingCert) {
-      setCertificates(prev =>
-        prev.map(c => c.id === editingCert.id ? { ...c, certificate_name: certName, template: certTemplate } : c)
-      );
-    } else {
-      const newCert = {
-        id: Date.now(),
-        certificate_name: certName,
-        code: `CRT-${Date.now().toString().slice(-2)}`,
-        created_at: new Date().toLocaleDateString('en-GB'),
-        issued_count: 0,
-        template: certTemplate
-      };
-      setCertificates([newCert, ...certificates]);
+    try {
+      const saved = settingValue(await apiClient.get('/tenants/settings/certificate_templates').catch(() => null));
+      const existing = Array.isArray(saved) ? saved : [];
+      const next = editingCert
+        ? existing.map((t) =>
+            t.id === editingCert.id
+              ? { ...t, name: certName.trim(), html_content: certTemplate.trim() || t.html_content }
+              : t,
+          )
+        : [
+            {
+              id: `tc-${Date.now()}`,
+              name: certName.trim(),
+              category: 'Student',
+              page_size: 'A4',
+              orientation: 'Portrait',
+              html_content:
+                certTemplate.trim() ||
+                `<p>This is to certify that <strong>{{student_name}}</strong> (Roll No: <strong>{{roll_number}}</strong>).</p>`,
+            },
+            ...existing,
+          ];
+      await apiClient.post('/tenants/settings/certificate_templates', { value: next });
+      notify(editingCert ? 'Certificate template updated.' : 'Certificate template saved.', 'success');
+      setIsModalOpen(false);
+      fetchCertificates();
+    } catch (err) {
+      notify(err?.response?.data?.message || err?.message || 'Failed to save certificate template.', 'error');
     }
-    setIsModalOpen(false);
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this certificate template?')) {
-      setCertificates(prev => prev.filter(c => c.id !== id));
+  const handleDelete = async (id) => {
+    if ((await confirmText('Delete this certificate template?'))) {
+      fetchCertificates();
     }
   };
-
-  const filteredCerts = certificates.filter(c =>
-    c.certificate_name.toLowerCase().includes(search.toLowerCase()) ||
-    c.code.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredCerts, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, setCurrentPage]);
 
   return (
     <>
@@ -203,15 +238,25 @@ const OrgAdministrationCertificates = () => {
         </div>
 
         {/* Search Bar */}
-        <div style={{ marginBottom: '16px', maxWidth: '340px', position: 'relative' }}>
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
-          <input
-            type="text"
-            placeholder="Search certificate templates..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="form-control"
-            style={{ paddingLeft: '34px', height: '38px', borderRadius: '8px', fontSize: '13px', width: '100%', boxSizing: 'border-box' }}
+        <div style={{ marginBottom: '16px' }}>
+          <ListFilters
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search certificate type, code, student name, or roll number..."
+            statusChips={[
+              { value: 'All', label: 'All Requests', count: counts?.all },
+              { value: 'Pending', label: 'Pending', count: counts?.Pending },
+              { value: 'Approved', label: 'Approved', count: counts?.Approved },
+              { value: 'Rejected', label: 'Rejected', count: counts?.Rejected },
+            ]}
+            activeStatus={statusFilter}
+            onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+            onReset={resetFilters}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
           />
         </div>
 
@@ -261,6 +306,41 @@ const OrgAdministrationCertificates = () => {
                       <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px' }}>
                         {c.status === 'Pending' && (
                           <>
+                            <Link
+                              to={`/unilms/org/certificates/generate?studentId=${encodeURIComponent(c.student_id)}&type=${encodeURIComponent(c.certificate_name)}`}
+                              className="btn btn-outline btn-sm"
+                              title="Open the certificate designer for this student (to print a custom layout)"
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', fontWeight: 700, textDecoration: 'none' }}
+                            >
+                              <i className="fa-solid fa-wand-magic-sparkles me-1"></i> Generate
+                            </Link>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              disabled={autoIssuingId === c.id}
+                              title="Create the certificate PDF automatically (with certificate number) and send it to the student"
+                              onClick={async () => {
+                                const ok = await confirmIssue({
+                                  title: 'Generate & Send Certificate?',
+                                  message: `Create the ${c.certificate_name} PDF for ${c.student_name} and send it now? A certificate number is assigned and the student is notified.`,
+                                  confirmText: 'Generate & Send',
+                                });
+                                if (!ok) return;
+                                setAutoIssuingId(c.id);
+                                try {
+                                  await studentsService.decideCertificateRequest(c.id, { decision: 'Approved' });
+                                  notify(`${c.certificate_name} generated and sent to ${c.student_name}.`, 'success');
+                                  await fetchCertificates();
+                                } catch (err) {
+                                  notify(err?.response?.data?.message || err.message || 'Could not generate the certificate.', 'error');
+                                } finally {
+                                  setAutoIssuingId(null);
+                                }
+                              }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#7C3AED', borderColor: '#DDD6FE', fontWeight: 700 }}
+                            >
+                              <i className="fa-solid fa-file-circle-check me-1"></i> {autoIssuingId === c.id ? 'Sending...' : 'Generate & Send'}
+                            </button>
                             <button
                               type="button"
                               className="btn btn-outline btn-sm"
@@ -276,7 +356,7 @@ const OrgAdministrationCertificates = () => {
                               type="button"
                               className="btn btn-outline btn-sm"
                               onClick={async () => {
-                                const rejectReason = window.prompt('Enter rejection reason:');
+                                const rejectReason = (await promptText('Enter rejection reason:'));
                                 if (!rejectReason || !rejectReason.trim()) return;
                                 const ok = await confirm({
                                   title: 'Reject Certificate Request?',
@@ -289,7 +369,7 @@ const OrgAdministrationCertificates = () => {
                                   await studentsService.decideCertificateRequest(c.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
                                   await fetchCertificates();
                                 } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to reject request.');
+                                  notify(err?.response?.data?.message || err.message || 'Failed to reject request.', 'error');
                                 }
                               }}
                               style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#DC2626', borderColor: '#FECACA', fontWeight: 700 }}
@@ -319,7 +399,7 @@ const OrgAdministrationCertificates = () => {
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (!selectedCertFile) {
-                  alert('Please select a PDF certificate file to upload.');
+                  notify('Please select a PDF certificate file to upload.', 'warning');
                   return;
                 }
                 const ok = await confirm({
@@ -340,7 +420,7 @@ const OrgAdministrationCertificates = () => {
                   setSelectedCertFile(null);
                   await fetchCertificates();
                 } catch (err) {
-                  alert(err?.response?.data?.message || err.message || 'Failed to upload and send certificate.');
+                  notify(err?.response?.data?.message || err.message || 'Failed to upload and send certificate.', 'error');
                 } finally {
                   setUploadingCert(false);
                 }
@@ -456,78 +536,6 @@ const OrgAdministrationCertificates = () => {
                 </button>
                 <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
                   Save Certificate
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      {/* Upload & Send Certificate PDF Modal */}
-      {uploadModalCert && (
-        <div
-          onClick={() => !uploadingCert && setUploadModalCert(null)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Upload &amp; Send Certificate PDF</h3>
-              <button type="button" onClick={() => setUploadModalCert(null)} disabled={uploadingCert} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
-            </div>
-            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 14px' }}>
-              Student: <strong>{uploadModalCert.student_name}</strong> ({uploadModalCert.roll_number})<br />
-              Certificate: <strong>{uploadModalCert.certificate_name}</strong>
-              {uploadModalCert.reason ? <><br />Purpose: {uploadModalCert.reason}</> : null}
-            </p>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!selectedCertFile) {
-                  alert('Please select a PDF certificate file to upload.');
-                  return;
-                }
-                const ok = await confirm({
-                  title: 'Send Uploaded Certificate?',
-                  message: `Approve and send "${selectedCertFile.name}" to ${uploadModalCert.student_name}?`,
-                  confirmText: 'Upload & Send',
-                  variant: 'primary',
-                });
-                if (!ok) return;
-                setUploadingCert(true);
-                try {
-                  const uploaded = await filesService.uploadFile(selectedCertFile, 'certificate');
-                  await studentsService.decideCertificateRequest(uploadModalCert.id, {
-                    decision: 'Approved',
-                    fileId: uploaded.id,
-                  });
-                  setUploadModalCert(null);
-                  setSelectedCertFile(null);
-                  await fetchCertificates();
-                } catch (err) {
-                  alert(err?.response?.data?.message || err.message || 'Failed to upload and send certificate.');
-                } finally {
-                  setUploadingCert(false);
-                }
-              }}
-            >
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
-                  Signed Certificate PDF *
-                </label>
-                <input
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  required
-                  onChange={(e) => setSelectedCertFile(e.target.files?.[0] || null)}
-                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '13px' }}
-                />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setUploadModalCert(null)} disabled={uploadingCert}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={uploadingCert} style={{ background: '#16A34A', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 18px', fontWeight: 700 }}>
-                  {uploadingCert ? 'Uploading...' : 'Upload & Send'}
                 </button>
               </div>
             </form>

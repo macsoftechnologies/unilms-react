@@ -5,6 +5,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import academicsService from '../../../services/academics.service';
 import { facultyService } from '../../../services/faculty.service';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const OrgAcademicsSubjects = () => {
   // Enterprise Confirmation Dialog Hook
@@ -426,7 +427,7 @@ const OrgAcademicsSubjects = () => {
           const name = String(norm.name ?? norm.subjectname ?? norm.title ?? '').trim();
           const shortName = String(norm.shortname ?? norm.alias ?? code).trim();
           const typeRaw = String(norm.type ?? norm.subjecttype ?? 'Theory').trim();
-          const validTypes = ['Theory', 'Lab', 'Specialization', 'Mini-Project', 'Project'];
+          const validTypes = ['Theory', 'Lab', 'Specialization', 'Professional Elective', 'Mini-Project', 'Project'];
           const matchedType = validTypes.find((t) => t.toLowerCase() === typeRaw.toLowerCase()) || 'Theory';
           const credits = String(norm.credits ?? '4.0').trim() || '4.0';
           return { semester: rawSem, code, name, shortName, type: matchedType, credits };
@@ -511,13 +512,13 @@ const OrgAcademicsSubjects = () => {
             departmentId: deptId,
             credits: parseFloat(row.credits) || 3.0,
             type: row.type || 'Theory',
-            sessions: 45,
-            units: 5,
-            outcomes: 6,
-            internalMax: 40,
-            internalPass: 16,
-            externalMax: 60,
-            externalPass: 24,
+            sessions: parseInt(formSessions, 10) || 45,
+            units: parseInt(formUnits, 10) || 5,
+            outcomes: parseInt(formOutcomes, 10) || 6,
+            internalMax: parseInt(formInternalMax, 10) || 40,
+            internalPass: parseInt(formInternalPass, 10) || 16,
+            externalMax: parseInt(formExternalMax, 10) || 60,
+            externalPass: parseInt(formExternalPass, 10) || 24,
           });
           savedCount += 1;
         } catch (err) {
@@ -586,7 +587,7 @@ const OrgAcademicsSubjects = () => {
       await loadSubjectsData();
       setIsAddModalOpen(false);
     } catch (err) {
-      alert('Failed to save subject: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save subject: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -606,7 +607,7 @@ const OrgAcademicsSubjects = () => {
       showToast(`Subject ${code} removed.`);
       await loadSubjectsData();
     } catch (err) {
-      alert('Failed to delete subject: ' + (err.response?.data?.message || err.message));
+      notify('Failed to delete subject: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -2379,6 +2380,7 @@ const OrgAcademicsSubjects = () => {
                                       <option value="Theory">Theory</option>
                                       <option value="Lab">Lab</option>
                                       <option value="Specialization">Specialization</option>
+                                      <option value="Professional Elective">Professional Elective</option>
                                       <option value="Mini-Project">Mini-Project</option>
                                       <option value="Project">Project</option>
                                     </select>
@@ -2498,14 +2500,17 @@ const OrgAcademicsSubjects = () => {
                     <option value="Theory">Theory</option>
                     <option value="Lab">Lab</option>
                     <option value="Specialization">Specialization</option>
+                    <option value="Professional Elective">Professional Elective</option>
                     <option value="Mini-Project">Mini-Project</option>
                     <option value="Project">Project</option>
                   </select>
                 </div>
               </div>
+                </>
+              )}
 
-              {/* Advanced Settings Accordion */}
-              <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-main, #f8fafc)' }}>
+              {/* Advanced Settings Accordion (available for both Create and Edit) */}
+              <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-main, #f8fafc)', marginTop: '14px' }}>
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(!showAdvanced)}
@@ -2562,8 +2567,6 @@ const OrgAcademicsSubjects = () => {
                   </div>
                 </div>
               </div>
-                </>
-              )}
             </div>
 
             <div className="drawer-footer" style={{ padding: '16px 24px', display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>

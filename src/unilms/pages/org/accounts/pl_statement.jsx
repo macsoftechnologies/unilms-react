@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import accountsService from '../../../services/accounts.service';
-import { TableSkeletonLoader } from '../../../components';
+import { TableSkeletonLoader, IndianDateInput } from '../../../components';
 
 const OrgAccountsPlStatement = () => {
   const [startDate, setStartDate] = useState('2026-01-01');
@@ -146,10 +146,9 @@ const OrgAccountsPlStatement = () => {
         <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
             <label style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B', display: 'block', marginBottom: '6px' }}>Start Date</label>
-            <input 
-              type="date" 
+            <IndianDateInput 
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(val) => setStartDate(val)}
               className="form-control" 
               style={{ height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', minWidth: '180px' }} 
             />
@@ -157,10 +156,9 @@ const OrgAccountsPlStatement = () => {
 
           <div>
             <label style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B', display: 'block', marginBottom: '6px' }}>End Date</label>
-            <input 
-              type="date" 
+            <IndianDateInput 
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(val) => setEndDate(val)}
               className="form-control" 
               style={{ height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', minWidth: '180px' }} 
             />
@@ -236,7 +234,7 @@ const OrgAccountsPlStatement = () => {
 
           {loading ? (
             <div style={{ padding: '20px' }}>
-              <TableSkeletonLoader columns={2} rows={4} />
+              <TableSkeletonLoader standalone columns={2} rows={4} />
             </div>
           ) : incomeItems.length > 0 ? (
             <div style={{ padding: '8px 0' }}>
@@ -273,7 +271,7 @@ const OrgAccountsPlStatement = () => {
 
           {loading ? (
             <div style={{ padding: '20px' }}>
-              <TableSkeletonLoader columns={2} rows={4} />
+              <TableSkeletonLoader standalone columns={2} rows={4} />
             </div>
           ) : expenseItems.length > 0 ? (
             <div style={{ padding: '8px 0' }}>

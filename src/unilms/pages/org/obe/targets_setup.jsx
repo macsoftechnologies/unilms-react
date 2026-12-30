@@ -18,15 +18,29 @@ const DEFAULT_OBE_TARGETS = {
   },
   weights: {
     direct_weight: 80,
-    indirect_weight: 20
+    indirect_weight: 20,
+    cie_weight: 40,
+    see_weight: 60
+  },
+  levels: {
+    co_target: 2,
+    po_target: 2
   }
 };
+
+const withDefaults = (t) => ({
+  cie: { ...DEFAULT_OBE_TARGETS.cie, ...(t?.cie || {}) },
+  see: { ...DEFAULT_OBE_TARGETS.see, ...(t?.see || {}) },
+  weights: { ...DEFAULT_OBE_TARGETS.weights, ...(t?.weights || {}) },
+  levels: { ...DEFAULT_OBE_TARGETS.levels, ...(t?.levels || {}) },
+});
 
 const OrgObeTargetsSetup = () => {
   const [targets, setTargets] = useState(DEFAULT_OBE_TARGETS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     const loadTargets = async () => {
@@ -34,7 +48,7 @@ const OrgObeTargetsSetup = () => {
         setLoading(true);
         const saved = settingValue(await apiClient.get('/tenants/settings/obe_attainment_targets'));
         if (saved && typeof saved === 'object') {
-          setTargets(saved);
+          setTargets(withDefaults(saved));
         } else {
           setTargets(DEFAULT_OBE_TARGETS);
         }
@@ -50,6 +64,25 @@ const OrgObeTargetsSetup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaveError('');
+    const dWeight = Number(targets.weights?.direct_weight ?? 80);
+    const iWeight = Number(targets.weights?.indirect_weight ?? 20);
+    if (dWeight + iWeight !== 100) {
+      setSaveError('Direct and Indirect weights must total 100.');
+      return;
+    }
+    const cWeight = Number(targets.weights?.cie_weight ?? 40);
+    const sWeight = Number(targets.weights?.see_weight ?? 60);
+    if (cWeight + sWeight !== 100) {
+      setSaveError('Internal (CIE) and University exam (SEE) weights must total 100.');
+      return;
+    }
+    const coT = Number(targets.levels?.co_target ?? 2);
+    const poT = Number(targets.levels?.po_target ?? 2);
+    if (!(coT >= 0 && coT <= 3) || !(poT >= 0 && poT <= 3)) {
+      setSaveError('Target levels must be between 0 and 3.');
+      return;
+    }
     setSaving(true);
     try {
       await apiClient.post('/tenants/settings/obe_attainment_targets', { value: targets });
@@ -57,6 +90,7 @@ const OrgObeTargetsSetup = () => {
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
       console.error('Failed to save OBE targets', err);
+      setSaveError(err?.response?.data?.message || 'Failed to save OBE targets.');
     } finally {
       setSaving(false);
     }
@@ -163,7 +197,7 @@ const OrgObeTargetsSetup = () => {
                     max="100"
                     step="0.5"
                     className="form-control"
-                    value={targets.cie?.target_percentage || 60}
+                    value={targets.cie?.target_percentage ?? 60}
                     onChange={(e) => setTargets({ ...targets, cie: { ...targets.cie, target_percentage: Number(e.target.value) } })}
                     required
                   />
@@ -179,7 +213,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.cie?.level_1 || 50}
+                    value={targets.cie?.level_1 ?? 50}
                     onChange={(e) => setTargets({ ...targets, cie: { ...targets.cie, level_1: Number(e.target.value) } })}
                     required
                   />
@@ -192,7 +226,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.cie?.level_2 || 65}
+                    value={targets.cie?.level_2 ?? 65}
                     onChange={(e) => setTargets({ ...targets, cie: { ...targets.cie, level_2: Number(e.target.value) } })}
                     required
                   />
@@ -205,7 +239,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.cie?.level_3 || 80}
+                    value={targets.cie?.level_3 ?? 80}
                     onChange={(e) => setTargets({ ...targets, cie: { ...targets.cie, level_3: Number(e.target.value) } })}
                     required
                   />
@@ -230,7 +264,7 @@ const OrgObeTargetsSetup = () => {
                     max="100"
                     step="0.5"
                     className="form-control"
-                    value={targets.see?.target_percentage || 50}
+                    value={targets.see?.target_percentage ?? 50}
                     onChange={(e) => setTargets({ ...targets, see: { ...targets.see, target_percentage: Number(e.target.value) } })}
                     required
                   />
@@ -246,7 +280,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.see?.level_1 || 50}
+                    value={targets.see?.level_1 ?? 50}
                     onChange={(e) => setTargets({ ...targets, see: { ...targets.see, level_1: Number(e.target.value) } })}
                     required
                   />
@@ -259,7 +293,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.see?.level_2 || 60}
+                    value={targets.see?.level_2 ?? 60}
                     onChange={(e) => setTargets({ ...targets, see: { ...targets.see, level_2: Number(e.target.value) } })}
                     required
                   />
@@ -272,7 +306,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.see?.level_3 || 75}
+                    value={targets.see?.level_3 ?? 75}
                     onChange={(e) => setTargets({ ...targets, see: { ...targets.see, level_3: Number(e.target.value) } })}
                     required
                   />
@@ -291,7 +325,7 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.weights?.direct_weight || 80}
+                    value={targets.weights?.direct_weight ?? 80}
                     onChange={(e) => setTargets({ ...targets, weights: { ...targets.weights, direct_weight: Number(e.target.value) } })}
                   />
                 </div>
@@ -302,11 +336,68 @@ const OrgObeTargetsSetup = () => {
                     min="0"
                     max="100"
                     className="form-control"
-                    value={targets.weights?.indirect_weight || 20}
+                    value={targets.weights?.indirect_weight ?? 20}
                     onChange={(e) => setTargets({ ...targets, weights: { ...targets.weights, indirect_weight: Number(e.target.value) } })}
+                  />
+                  <small style={{ color: '#64748b', fontSize: '11.5px' }}>Indirect = course exit survey. Used only when the survey has answers.</small>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '14px' }}>
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Internal (CIE) share of Direct (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={targets.weights?.cie_weight ?? 40}
+                    onChange={(e) => setTargets({ ...targets, weights: { ...targets.weights, cie_weight: Number(e.target.value) } })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>University exam (SEE) share of Direct (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    className="form-control"
+                    value={targets.weights?.see_weight ?? 60}
+                    onChange={(e) => setTargets({ ...targets, weights: { ...targets.weights, see_weight: Number(e.target.value) } })}
                   />
                 </div>
               </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '14px' }}>
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>CO target level (0–3)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="3"
+                    step="0.1"
+                    className="form-control"
+                    value={targets.levels?.co_target ?? 2}
+                    onChange={(e) => setTargets({ ...targets, levels: { ...targets.levels, co_target: Number(e.target.value) } })}
+                  />
+                  <small style={{ color: '#64748b', fontSize: '11.5px' }}>A CO is attained when its final level reaches this.</small>
+                </div>
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>PO target level (0–3)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="3"
+                    step="0.1"
+                    className="form-control"
+                    value={targets.levels?.po_target ?? 2}
+                    onChange={(e) => setTargets({ ...targets, levels: { ...targets.levels, po_target: Number(e.target.value) } })}
+                  />
+                </div>
+              </div>
+              {saveError && (
+                <div style={{ color: '#DC2626', fontSize: '13px', fontWeight: '600', marginTop: '10px' }}>
+                  {saveError}
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

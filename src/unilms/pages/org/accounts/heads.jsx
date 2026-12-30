@@ -9,6 +9,7 @@ const OrgAccountsHeads = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [toastMsg, setToastMsg] = useState(null);
+  const [toastType, setToastType] = useState('success');
   const [loading, setLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(null);
@@ -21,9 +22,10 @@ const OrgAccountsHeads = () => {
     gl_code: ''
   });
 
-  const showToast = (msg) => {
+  const showToast = (msg, type = 'success') => {
+    setToastType(type);
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
+    setTimeout(() => setToastMsg(null), 4000);
   };
 
   const loadHeads = useCallback(async (isBackground = false) => {
@@ -75,7 +77,7 @@ const OrgAccountsHeads = () => {
       handleClear();
       await loadHeads();
     } catch (err) {
-      showToast(err.message || 'Operation failed');
+      showToast(err?.response?.data?.message || err.message || 'Operation failed', 'error');
     }
   };
 
@@ -103,7 +105,7 @@ const OrgAccountsHeads = () => {
       showToast(`Account head "${head.head_name || head.name}" deleted.`);
       await loadHeads();
     } catch (err) {
-      showToast(err.message || 'Deletion failed');
+      showToast(err?.response?.data?.message || err.message || 'Deletion failed', 'error');
     }
   };
 
@@ -151,7 +153,7 @@ const OrgAccountsHeads = () => {
           position: 'fixed',
           bottom: '24px',
           right: '24px',
-          background: '#1e293b',
+          background: toastType === 'error' ? '#991b1b' : '#1e293b',
           color: '#fff',
           padding: '12px 20px',
           borderRadius: '10px',
@@ -163,7 +165,7 @@ const OrgAccountsHeads = () => {
           fontSize: '13px',
           fontWeight: '600'
         }}>
-          <i className="fa-solid fa-circle-check" style={{ color: '#10b981' }}></i>
+          <i className={`fa-solid ${toastType === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} style={{ color: toastType === 'error' ? '#fecaca' : '#10b981' }}></i>
           {toastMsg}
         </div>
       )}

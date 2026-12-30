@@ -7,6 +7,8 @@ const initialEndSemesterResults = [];
 const initialCiaBreakdown = [];
 
 const LmsPortalGradeCard = () => {
+  const [semesterGpas, setSemesterGpas] = useState([]);
+  const [cgpa, setCgpa] = useState(null);
   const [loading, setLoading] = useState(false);
   const [endSemesterResults, setEndSemesterResults] = useState(initialEndSemesterResults);
   const [ciaBreakdown, setCiaBreakdown] = useState(initialCiaBreakdown);
@@ -55,17 +57,31 @@ const LmsPortalGradeCard = () => {
 
         if (data && isMounted) {
           const examRows = Array.isArray(data.examinationResults)
-            ? data.examinationResults.map((r, idx) => ({
+            ? data.examinationResults.map((r, idx) => {
+                const withheld = r.status === 'RW';
+                const cancelled = r.status === 'CANCELLED';
+                return {
                 id: r.id || idx + 1,
                 name: r.courseName || 'Academic Subject',
                 code: r.courseCode || 'SUB',
-                cycle: r.examName || 'Semester Examination',
-                date: 'Published',
-                marks: r.totalMarks ?? 85,
-                grade: r.grade || 'A+',
-                status: r.status === 'PASSED' ? 'Pass' : (r.status || 'Pass')
-              }))
+                cycle: `${r.examName || 'Semester Examination'}${r.semester ? ` · Sem ${r.semester}` : ''}${r.isSupplementary ? ' (Supplementary)' : ''}`,
+                date: r.examDate ? r.examDate.split('-').reverse().join('/') : '—',
+                marks: (withheld || cancelled) ? '—' : (r.totalMarks ?? 0),
+                detail: cancelled
+                  ? 'Subject cancelled (Malpractice)'
+                  : withheld
+                  ? ''
+                  : r.maxInternal > 0
+                    ? `Internal ${r.internalMarks}/${r.maxInternal} + External ${r.externalMarks}/${r.maxExternal}`
+                    : `External ${r.externalRawMarks ?? r.externalMarks}/${r.externalRawMax ?? r.maxExternal}`,
+                failReason: r.failReason || '',
+                grade: r.grade || '—',
+                status: cancelled ? 'Cancelled' : withheld ? 'Withheld' : r.status === 'PASSED' ? 'Pass' : r.status === 'ABSENT' ? 'Absent' : r.status === 'FAILED' ? 'Fail' : (r.status || 'Pass')
+              };
+              })
             : [];
+          setSemesterGpas(Array.isArray(data.semesters) ? data.semesters : []);
+          setCgpa(data.sgpaPending || data.cgpa === null || data.cgpa === undefined ? null : Number(data.cgpa));
           const combined = [...examRows, ...internRows];
           if (combined.length > 0) {
             setEndSemesterResults(combined);
@@ -185,7 +201,7 @@ const LmsPortalGradeCard = () => {
           }}
         >
           <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-            Semester SGPA
+            Latest term SGPA
           </div>
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
             {endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'Pending' : metrics.sgpa}{' '}
@@ -193,12 +209,14 @@ const LmsPortalGradeCard = () => {
               <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 10</span>
             )}
           </div>
-          <div style={{ fontSize: '10px', color: endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'var(--text-muted, #64748B)' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-            <i className={`fa-solid ${endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'fa-clock' : 'fa-arrow-trend-up'} me-1`}></i>
+          <div style={{ fontSize: '10px', color: endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'var(--text-muted, #64748B)' : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB') ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+            <i className={`fa-solid ${endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'fa-clock' : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB') ? 'fa-triangle-exclamation' : 'fa-arrow-trend-up'} me-1`}></i>
             {endSemesterResults.length === 0
               ? 'Results not yet published'
               : metrics.sgpa === 'Pending'
               ? 'Pending remaining subjects'
+              : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB')
+              ? 'Arrear / Fail Standing'
               : Number(metrics.sgpa) >= 7.5
               ? 'First Class with Distinction'
               : Number(metrics.sgpa) >= 6.0
@@ -250,8 +268,8 @@ const LmsPortalGradeCard = () => {
           <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
             {metrics.clearedSubjects} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ {metrics.totalSubjects}</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-            <i className="fa-solid fa-circle-check me-1"></i> {metrics.standingArrears} Standing Arrears
+          <div style={{ fontSize: '10px', color: Number(metrics.standingArrears) > 0 ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+            <i className={`fa-solid ${Number(metrics.standingArrears) > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'} me-1`}></i> {metrics.standingArrears} Standing Arrears
           </div>
         </div>
 
@@ -293,6 +311,18 @@ const LmsPortalGradeCard = () => {
         </div>
 
         <div style={{ overflowX: 'auto', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px' }}>
+          {(semesterGpas.length > 0 || cgpa !== null) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 4px 10px', fontSize: '11.5px' }}>
+              {semesterGpas.map((sg) => (
+                <span key={sg.semester} style={{ padding: '3px 9px', borderRadius: '999px', background: '#EEF2FF', color: '#3730A3', fontWeight: 700 }}>
+                  Sem {sg.semester || '—'}: SGPA {Number(sg.sgpa).toFixed(2)} · {sg.earnedCredits}/{sg.credits} credits
+                </span>
+              ))}
+              {cgpa !== null && (
+                <span style={{ padding: '3px 9px', borderRadius: '999px', background: '#DCFCE7', color: '#166534', fontWeight: 800 }}>CGPA {cgpa.toFixed(2)}</span>
+              )}
+            </div>
+          )}
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
             <thead>
               <tr style={{ background: 'var(--bg-canvas, #F8FAFC)' }}>
@@ -331,6 +361,8 @@ const LmsPortalGradeCard = () => {
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '800', fontSize: '12.5px', color: 'var(--text-main, #0F172A)' }}>
                       {m.marks}
+                      {m.detail && <div style={{ fontSize: '10px', fontWeight: '500', color: 'var(--text-muted, #64748B)' }}>{m.detail}</div>}
+                      {m.failReason && <div style={{ fontSize: '10px', fontWeight: '600', color: '#B91C1C' }}>{m.failReason}</div>}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', fontSize: '11.5px', color: 'var(--primary, #4F46E5)' }}>
                       {m.grade}
@@ -339,8 +371,8 @@ const LmsPortalGradeCard = () => {
                       <span
                         className="badge"
                         style={{
-                          background: 'rgba(16, 185, 129, 0.12)',
-                          color: 'var(--success, #10B981)',
+                          background: m.status === 'Withheld' ? 'rgba(245, 158, 11, 0.14)' : (m.status === 'Fail' || m.status === 'Absent' || m.status === 'Cancelled') ? 'rgba(220, 38, 38, 0.10)' : 'rgba(16, 185, 129, 0.12)',
+                          color: m.status === 'Withheld' ? '#B45309' : (m.status === 'Fail' || m.status === 'Absent' || m.status === 'Cancelled') ? '#B91C1C' : 'var(--success, #10B981)',
                           padding: '2px 8px',
                           borderRadius: '6px',
                           fontWeight: '800',
@@ -350,7 +382,7 @@ const LmsPortalGradeCard = () => {
                           gap: '4px'
                         }}
                       >
-                        <i className="fa-solid fa-circle-check"></i> {m.status}
+                        <i className={`fa-solid ${m.status === 'Withheld' ? 'fa-hourglass-half' : m.status === 'Cancelled' ? 'fa-ban' : (m.status === 'Fail' || m.status === 'Absent') ? 'fa-circle-xmark' : 'fa-circle-check'}`}></i> {m.status}
                       </span>
                     </td>
                   </tr>

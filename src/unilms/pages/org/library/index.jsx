@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import libraryService from '../../../services/library.service';
+import { formatDate } from '../../../utils/date';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 
 const OrgLibraryIndex = () => {
@@ -348,7 +349,7 @@ const OrgLibraryIndex = () => {
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <span style={{ color: isOverdue ? '#DC2626' : '#334155', fontWeight: isOverdue ? '700' : '500' }}>
-                            {i.dueDate ? new Date(i.dueDate).toLocaleDateString() : 'N/A'}
+                            {i.dueDate ? formatDate(i.dueDate) : 'N/A'}
                           </span>
                           {isOverdue && <div style={{ fontSize: '11px', color: '#DC2626', fontWeight: '700' }}>Overdue</div>}
                         </td>

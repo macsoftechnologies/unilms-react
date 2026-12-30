@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { studioService, studioError, STATUS_STYLE } from '../../services/studio.service';
+import { confirmText, promptText } from '../../utils/notify';
 
 // My Courses: the author's real courses with status, licences, enrolments and completions.
 // College reviewers (administrators / LMS course permission) also see the college's review queue.
@@ -66,8 +67,8 @@ const CreatorCourses = () => {
     }
   };
 
-  const review = (c, decision) => {
-    const note = decision === 'changes' ? window.prompt('What should the author change?') : window.prompt('Note for the author (optional):') || '';
+  const review = async (c, decision) => {
+    const note = decision === 'changes' ? (await promptText('What should the author change?')) : (await promptText('Note for the author (optional):')) || '';
     if (decision === 'changes' && !note) return;
     act(() => studioService.review(c.id, decision, note), decision === 'approve' ? 'Course published.' : 'Sent back to the author.');
   };
@@ -211,7 +212,7 @@ const CreatorCourses = () => {
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger"
-                          onClick={() => window.confirm(`Archive "${c.title}"? Students will no longer see it.`) && act(() => studioService.archive(c.id), 'Course archived.')}
+                          onClick={async () => (await confirmText(`Archive "${c.title}"? Students will no longer see it.`)) && act(() => studioService.archive(c.id), 'Course archived.')}
                         >
                           Archive
                         </button>
@@ -222,7 +223,7 @@ const CreatorCourses = () => {
                         type="button"
                         className="btn btn-sm btn-outline-danger"
                         title="Delete draft"
-                        onClick={() => window.confirm(`Delete the draft "${c.title}"?`) && act(() => studioService.deleteCourse(c.id), 'Draft deleted.')}
+                        onClick={async () => (await confirmText(`Delete the draft "${c.title}"?`)) && act(() => studioService.deleteCourse(c.id), 'Draft deleted.')}
                       >
                         <i className="fa-solid fa-trash"></i>
                       </button>

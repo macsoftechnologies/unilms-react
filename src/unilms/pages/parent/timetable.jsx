@@ -22,7 +22,9 @@ const ParentTimetable = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -101,7 +103,7 @@ const ParentTimetable = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
@@ -173,7 +175,7 @@ const ParentTimetable = () => {
       )}
 
       {/* Day Filter Pills */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingBottom: '8px', marginBottom: '20px' }}>
         <button
           type="button"
           onClick={() => setSelectedDay('ALL')}
@@ -217,7 +219,7 @@ const ParentTimetable = () => {
       </div>
 
       {loading ? (
-        <TableSkeletonLoader rows={4} columns={3} />
+        <TableSkeletonLoader standalone rows={4} columns={3} />
       ) : displayedDays.length === 0 ? (
         <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '48px 20px', textAlign: 'center', color: '#64748B' }}>
           <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '40px', color: '#CBD5E1', marginBottom: '14px' }}></i>

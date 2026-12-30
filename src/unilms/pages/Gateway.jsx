@@ -445,12 +445,7 @@ const Gateway = () => {
                     </div>
                 </Link>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div className="header-badge">
-                        <span className="dot"></span>
-                        <span>Enterprise Cloud Active</span>
-                    </div>
-                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }} />
             </header>
 
             {/* Main Hero */}
@@ -558,8 +553,8 @@ const Gateway = () => {
                         <p>Outcome Attainment & CO-PO Matrices</p>
                     </div>
                     <div className="highlight-item">
-                        <h4>99.9% Uptime</h4>
-                        <p>Secure Enterprise Architecture</p>
+                        <h4>Role-Based Portals</h4>
+                        <p>Admin, Faculty, Student &amp; Parent Access</p>
                     </div>
                 </div>
             </div>

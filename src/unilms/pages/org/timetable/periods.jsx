@@ -136,7 +136,7 @@ const OrgTimetablePeriods = () => {
       showToast(`Slot "${periodName.trim()}" added successfully.`);
       await loadPeriods();
     } catch (err) {
-      alert('Error creating period: ' + err.message);
+      showToast('Error creating period: ' + err.message);
     }
   };
 
@@ -172,7 +172,7 @@ const OrgTimetablePeriods = () => {
       showToast('Period updated successfully.');
       await loadPeriods();
     } catch (err) {
-      alert('Error updating period: ' + err.message);
+      showToast('Error updating period: ' + err.message);
     }
   };
 
@@ -252,7 +252,7 @@ const OrgTimetablePeriods = () => {
       showToast(`Slot "${name}" removed.`);
       await loadPeriods();
     } catch (err) {
-      alert('Error deleting period: ' + err.message);
+      showToast('Error deleting period: ' + err.message);
     }
   };
 

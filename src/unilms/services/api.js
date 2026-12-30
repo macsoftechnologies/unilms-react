@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { appPath } from '../utils/appUrl';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
 
@@ -114,7 +115,7 @@ apiClient.interceptors.response.use(
             localStorage.removeItem('unilms_refresh_token');
             localStorage.removeItem('unilms_user');
             if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-              window.location.href = '/unilms';
+              window.location.href = appPath('/unilms');
             }
           }
         }
@@ -139,7 +140,7 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('unilms_refresh_token');
       localStorage.removeItem('unilms_user');
       window.alert(resData?.message || 'Your institution account is not active. Please contact the administrator.');
-      window.location.href = '/unilms';
+      window.location.href = appPath('/unilms');
     }
 
     // A password set by the admin / IT desk must be replaced before anything else.
@@ -149,7 +150,7 @@ apiClient.interceptors.response.use(
       typeof window !== 'undefined' &&
       !window.location.pathname.includes('/change-password')
     ) {
-      window.location.href = '/unilms/change-password';
+      window.location.href = appPath('/unilms/change-password');
     }
 
     let errorMessage = 'An unexpected network error occurred.';

@@ -68,6 +68,31 @@ class ObeService {
     return res.data || res;
   }
 
+  async importCos(payload) {
+    const res = await apiClient.post('/obe/import/cos', payload);
+    return res.data || res;
+  }
+
+  async importMappings(payload) {
+    const res = await apiClient.post('/obe/import/mappings', payload);
+    return res.data || res;
+  }
+
+  async createExitSurvey(subjectId, academicYear) {
+    const res = await apiClient.post('/obe/exit-survey', { subjectId, academicYear });
+    return res.data || res;
+  }
+
+  async freezeAttainment(subjectId, academicYear) {
+    const res = await apiClient.post('/obe/attainment/freeze', { subjectId, academicYear });
+    return res.data || res;
+  }
+
+  async freezePoAttainment(programId, academicYear) {
+    const res = await apiClient.post('/obe/po-attainment/freeze', { programId, academicYear });
+    return res.data || res;
+  }
+
   async seedStandardPos(programId, force = false) {
     const res = await apiClient.post(`/obe/pos/seed/${programId}${force ? '?force=true' : ''}`);
     return res.data || res;

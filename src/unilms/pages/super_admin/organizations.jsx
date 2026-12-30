@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import superAdminService, { PAYMENT_METHODS, DEFAULT_PAYMENT_METHOD } from '../../services/superAdmin.service';
+import { notify, confirmDialog } from '../../utils/notify';
+import { formatDate } from '../../utils/date';
 
 const SuperAdminOrganizations = () => {
     const navigate = useNavigate();
@@ -36,12 +38,12 @@ const SuperAdminOrganizations = () => {
                 plan_name: org.plan?.name || org.plan_name || 'Professional',
                 cms_enabled: org.cmsEnabled ?? org.cms_enabled ?? true,
                 lms_enabled: org.lmsEnabled ?? org.lms_enabled ?? true,
-                subscription_end_date: org.subscriptionEndDate ? new Date(org.subscriptionEndDate).toLocaleDateString() : 'N/A',
+                subscription_end_date: org.subscriptionEndDate ? formatDate(org.subscriptionEndDate) : 'N/A',
                 status: (org.status || 'active').toLowerCase(),
                 in_grace: Boolean(org.lifecycle?.inGracePeriod),
                 days_remaining: org.lifecycle?.daysRemaining ?? null,
                 access_blocked: org.lifecycle ? !org.lifecycle.allowed : false,
-                deleted_at: org.deletedAt ? new Date(org.deletedAt).toLocaleDateString() : null
+                deleted_at: org.deletedAt ? formatDate(org.deletedAt) : null
             })) : [];
             setOrgs(formatted);
         } catch (err) {
@@ -77,12 +79,18 @@ const SuperAdminOrganizations = () => {
     };
 
     const handleRestore = async (org) => {
-        if (!window.confirm(`Restore "${org.name}" from Trash? Its users will be able to log in again (if the subscription is still valid).`)) return;
+        const ok = await confirmDialog({
+            title: 'Restore Organization',
+            message: `Restore "${org.name}" from Trash? Its users will be able to log in again (if the subscription is still valid).`,
+            confirmText: 'Restore',
+            variant: 'primary',
+        });
+        if (!ok) return;
         try {
             await superAdminService.restoreOrganization(org.id);
             await loadTenants(true);
         } catch (err) {
-            alert('Failed to restore organization: ' + (err.response?.data?.message || err.message));
+            notify('Failed to restore organization: ' + (err.response?.data?.message || err.message), 'error');
         }
     };
 
@@ -102,7 +110,7 @@ const SuperAdminOrganizations = () => {
                 return org;
             }));
         } catch (err) {
-            alert('Failed to update tenant status: ' + (err.response?.data?.message || err.message));
+            notify('Failed to update tenant status: ' + (err.response?.data?.message || err.message));
         }
     };
 
@@ -130,7 +138,7 @@ const SuperAdminOrganizations = () => {
             setConfirmCodeInput('');
             await loadTenants();
         } catch (err) {
-            alert('Failed to delete organization: ' + (err.response?.data?.message || err.message));
+            notify('Failed to delete organization: ' + (err.response?.data?.message || err.message));
         } finally {
             setDeleteLoading(false);
         }
@@ -138,7 +146,7 @@ const SuperAdminOrganizations = () => {
 
     const handleExportCSV = () => {
         if (filteredOrgs.length === 0) {
-            alert('No organizations to export.');
+            notify('No organizations to export.');
             return;
         }
         const headers = ['Name', 'Code', 'Domain', 'Plan', 'CMS', 'LMS', 'Subscription End Date', 'Status'];
@@ -181,11 +189,11 @@ const SuperAdminOrganizations = () => {
                 amount: Number(renewAmount),
                 paymentMethod
             });
-            alert(`Successfully renewed subscription for ${selectedOrg.name}!`);
+            notify(`Successfully renewed subscription for ${selectedOrg.name}!`);
             setShowRenewModal(false);
             await loadTenants();
         } catch (err) {
-            alert('Renewal failed: ' + (err.response?.data?.message || err.message));
+            notify('Renewal failed: ' + (err.response?.data?.message || err.message));
         } finally {
             setActionLoading(false);
         }
@@ -445,7 +453,7 @@ const SuperAdminOrganizations = () => {
                                         </td>
                                         <td style={{ padding: '14px 20px' }}>
                                             {viewTrash ? (
-                                                <span className="badge badge-danger">In Trash{org.deleted_at ? ` · ${org.deleted_at}` : ''}</span>
+                                                <span className="badge badge-danger">In Trash{org.deleted_at ? ` · ${formatDate(org.deleted_at)}` : ''}</span>
                                             ) : org.status === 'active' && org.access_blocked ? (
                                                 <span className="badge badge-danger" title="Grace period over – access blocked until renewal">Expired</span>
                                             ) : org.status === 'active' && org.in_grace ? (
@@ -634,7 +642,7 @@ const SuperAdminOrganizations = () => {
                                             >
                                                 <div style={{ fontWeight: '700', fontSize: '13.5px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
                                                 <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--primary, #6366f1)' }}>
-                                                    ₹{p.price} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
+                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
                                                 </div>
                                                 {selectedPlanId === p.id && (
                                                     <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '14px' }}>

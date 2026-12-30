@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { academicsService } from '../../../services/academics.service';
 import { cbtService } from '../../../services/cbt.service';
+import { notify } from '../../../utils/notify';
 
 const OrgQuizzesForm = () => {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ const OrgQuizzesForm = () => {
       const res = await cbtService.createQuiz(payload);
       navigate(`/unilms/org/quizzes/builder?id=${res.id}`);
     } catch (err) {
-      alert('Failed to create quiz: ' + err.message);
+      notify('Failed to create quiz: ' + err.message, 'error');
     } finally {
       setSubmitting(false);
     }

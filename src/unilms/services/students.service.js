@@ -48,8 +48,23 @@ class StudentsService {
     }
   }
 
+  async lookupStudents(query = {}) {
+    try {
+      const res = await apiClient.get('/students/lookup', { params: query });
+      return res.data || res;
+    } catch (e) {
+      console.warn('Backend students lookup failed:', e.message);
+      return [];
+    }
+  }
+
   async getStudentById(id) {
     const res = await apiClient.get(`/students/${id}`);
+    return res.data || res;
+  }
+
+  async getStudentAttendance(id) {
+    const res = await apiClient.get(`/students/${id}/attendance`);
     return res.data || res;
   }
 
@@ -232,10 +247,14 @@ class StudentsService {
     return lmsStudentService.getAssignments();
   }
 
-  async getParents(studentId) {
-    const res = await apiClient.get('/students/parents', {
-      params: studentId ? { studentId } : undefined,
-    });
+  async getParents(studentIdOrParams) {
+    const params =
+      studentIdOrParams && typeof studentIdOrParams === 'object'
+        ? studentIdOrParams
+        : studentIdOrParams
+        ? { studentId: studentIdOrParams }
+        : undefined;
+    const res = await apiClient.get('/students/parents', { params });
     return res.data || res;
   }
 
@@ -252,6 +271,11 @@ class StudentsService {
   async resetParentPassword(parentId) {
     const res = await apiClient.post(`/students/parents/${parentId}/reset-password`, {});
     return res.data || res;
+  }
+
+  async getApaarStatusReport(params = {}) {
+    const res = await apiClient.get('/students/apaar-status', { params });
+    return res.data?.data || res.data || res;
   }
 }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { transportService } from '../../../services/transport.service';
 import { getCurrentAcademicYear } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
 
 const LmsPortalTransport = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
@@ -73,13 +74,27 @@ const LmsPortalTransport = () => {
   } = useTablePagination(subscriptions, 5);
 
   const selectedRouteObj = routes.find(r => r.id === routeId) || routes[0] || null;
+  const routeStops = selectedRouteObj?.stops || [];
+  const [selectedStopId, setSelectedStopId] = useState('');
+
+  useEffect(() => {
+    if (routeStops.length > 0) {
+      if (!routeStops.some(s => s.id === selectedStopId)) {
+        setSelectedStopId(routeStops[0].id);
+      }
+    } else if (selectedStopId) {
+      setSelectedStopId('');
+    }
+  }, [routeId, routeStops, selectedStopId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!routeId) return;
 
+    const chosenStop = routeStops.find(s => s.id === selectedStopId) || null;
     const routeName = selectedRouteObj ? `${selectedRouteObj.routeNumber}: ${selectedRouteObj.routeName}` : 'Selected Campus Route';
-    const boardingHalt = halt.trim() || 'Designated Campus Halt';
+    const boardingHalt = chosenStop?.stopName || halt.trim() || 'Designated Campus Halt';
+    const yearlyFare = Number(chosenStop?.annualFee ?? chosenStop?.fee ?? selectedRouteObj?.annualFee ?? 0);
 
     const confirmed = await confirm({
       title: 'Confirm Bus Pass Subscription',
@@ -87,6 +102,7 @@ const LmsPortalTransport = () => {
       details: [
         `Transport Route: ${routeName}`,
         `Designated Boarding Halt: ${boardingHalt}`,
+        `Yearly Fare: ${yearlyFare > 0 ? `₹${yearlyFare.toLocaleString('en-IN')} / year` : 'As per Transport Office'}`,
         `Pass Validity: Academic Year ${getCurrentAcademicYear()}`,
         'Verification: Digital Boarding Pass will be generated in database'
       ],
@@ -97,8 +113,7 @@ const LmsPortalTransport = () => {
     if (!confirmed) return;
 
     try {
-      const stops = selectedRouteObj?.stops || [];
-      const stopId = stops[0]?.id || undefined;
+      const stopId = chosenStop?.id || undefined;
 
       await transportService.createRequest({
         routeId: selectedRouteObj.id,
@@ -111,7 +126,7 @@ const LmsPortalTransport = () => {
       setHalt('');
       await loadTransportData();
     } catch (err) {
-      alert('Failed to submit transport request: ' + (err?.response?.data?.message || err.message));
+      notify('Failed to submit transport request: ' + (err?.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -214,15 +229,40 @@ const LmsPortalTransport = () => {
 
             <div className="form-group" style={{ marginBottom: "18px" }}>
               <label style={{ fontSize: "12.5px", fontWeight: "700", display: "block", marginBottom: "6px", color: "var(--text-main)" }}>Designated Boarding Halt *</label>
-              <input
-                type="text"
-                value={halt}
-                onChange={(e) => setHalt(e.target.value)}
-                required
-                placeholder="e.g. Marathahalli Bridge Junction, Near Metro Pillar #42"
-                className="form-control"
-                style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }}
-              />
+              {routeStops.length > 0 ? (
+                <select
+                  value={selectedStopId}
+                  onChange={(e) => setSelectedStopId(e.target.value)}
+                  required
+                  className="form-control"
+                  style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }}
+                >
+                  {routeStops.map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.stopName}{s.pickupTime ? ` (${s.pickupTime})` : ''}{Number(s.annualFee ?? s.fee ?? 0) > 0 ? ` — ₹${Number(s.annualFee ?? s.fee).toLocaleString('en-IN')}/yr` : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  value={halt}
+                  onChange={(e) => setHalt(e.target.value)}
+                  required
+                  placeholder="e.g. Marathahalli Bridge Junction, Near Metro Pillar #42"
+                  className="form-control"
+                  style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }}
+                />
+              )}
+              {(() => {
+                const st = routeStops.find((s) => s.id === selectedStopId);
+                const fare = Number(st?.annualFee ?? st?.fee ?? selectedRouteObj?.annualFee ?? 0);
+                return fare > 0 ? (
+                  <div style={{ marginTop: '6px', fontSize: '12.5px', fontWeight: 700, color: '#059669' }}>
+                    Yearly Bus Fare: ₹{fare.toLocaleString('en-IN')} / year
+                  </div>
+                ) : null;
+              })()}
             </div>
 
             <div style={{ background: "var(--bg-canvas)", border: "1px solid var(--border)", borderRadius: "12px", padding: "12px 14px", marginBottom: "18px", fontSize: "12px", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "10px" }}>
@@ -256,26 +296,33 @@ const LmsPortalTransport = () => {
                     <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>{r.reason || ''} {r.decisionNote ? `• ${r.decisionNote}` : ''}</div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: r.status === 'Approved' ? '#DCFCE7' : r.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7', color: r.status === 'Approved' ? '#16A34A' : r.status === 'Rejected' ? '#DC2626' : '#D97706' }}>
-                      {r.status}
-                    </span>
-                    {r.status === 'Pending' && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            await transportService.cancelRequest(r.id);
-                            showToast('Transport request cancelled.');
-                            await loadTransportData();
-                          } catch (err) {
-                            alert(err?.response?.data?.message || err.message);
-                          }
-                        }}
-                        style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}
-                      >
-                        Cancel
-                      </button>
-                    )}
+                    {(() => {
+                      const st = String(r.status || 'PENDING').toUpperCase();
+                      return (
+                        <>
+                          <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: st === 'APPROVED' ? '#DCFCE7' : st === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: st === 'APPROVED' ? '#16A34A' : st === 'REJECTED' ? '#DC2626' : '#D97706' }}>
+                            {r.status}
+                          </span>
+                          {st === 'PENDING' && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await transportService.cancelRequest(r.id);
+                                  showToast('Transport request cancelled.');
+                                  await loadTransportData();
+                                } catch (err) {
+                                  notify(err?.response?.data?.message || err.message, 'error');
+                                }
+                              }}
+                              style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               ))}

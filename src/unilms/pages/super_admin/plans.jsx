@@ -14,11 +14,13 @@ const SuperAdminPlans = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     // Form States
+    const PLAN_DEFAULTS = { max_students: 1000, cmsEnabled: true, lmsEnabled: true, obeEnabled: false };
     const [createForm, setCreateForm] = useState({
         name: '',
         price: '',
         duration_months: 1,
-        features: ''
+        features: '',
+        ...PLAN_DEFAULTS
     });
 
     const [editForm, setEditForm] = useState({
@@ -26,8 +28,36 @@ const SuperAdminPlans = () => {
         name: '',
         price: '',
         duration_months: 1,
-        features: ''
+        features: '',
+        max_students: 1000,
+        cmsEnabled: true,
+        lmsEnabled: true,
+        obeEnabled: false
     });
+
+    // F01-04: student limit and module switches, shared by the create and edit forms.
+    const renderPlanLimits = (form, setForm) => (
+        <div className="form-group" style={{ margin: 0 }}>
+            <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>Student Limit</label>
+            <input
+                type="number"
+                min="1"
+                className="form-control"
+                required
+                value={form.max_students}
+                onChange={e => setForm({ ...form, max_students: e.target.value })}
+                style={{ width: '100%', boxSizing: 'border-box' }}
+            />
+            <div style={{ display: 'flex', gap: '18px', marginTop: '12px', flexWrap: 'wrap', fontSize: '13px', fontWeight: '600' }}>
+                {[['cmsEnabled', 'CMS'], ['lmsEnabled', 'LMS'], ['obeEnabled', 'OBE']].map(([key, label]) => (
+                    <label key={key} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={Boolean(form[key])} onChange={e => setForm({ ...form, [key]: e.target.checked })} />
+                        {label} module
+                    </label>
+                ))}
+            </div>
+        </div>
+    );
 
     const [deletePlan, setDeletePlan] = useState(null);
     const [flashMessage, setFlashMessage] = useState(null);
@@ -93,9 +123,13 @@ const SuperAdminPlans = () => {
                 price: parseFloat(createForm.price) || 0,
                 durationMonths: parseInt(createForm.duration_months, 10) || 1,
                 features: createForm.features.trim(),
+                maxStudents: parseInt(createForm.max_students, 10) || 1000,
+                cmsEnabled: Boolean(createForm.cmsEnabled),
+                lmsEnabled: Boolean(createForm.lmsEnabled),
+                obeEnabled: Boolean(createForm.obeEnabled),
             });
             setShowCreateModal(false);
-            setCreateForm({ name: '', price: '', duration_months: 1, features: '' });
+            setCreateForm({ name: '', price: '', duration_months: 1, features: '', ...PLAN_DEFAULTS });
             setFlashMessage({ type: 'success', text: `Plan "${created.name}" created successfully in PostgreSQL.` });
             await loadPlans();
         } catch (err) {
@@ -112,7 +146,11 @@ const SuperAdminPlans = () => {
             name: plan.name || '',
             price: plan.price !== undefined ? plan.price : '',
             duration_months: plan.duration_months || plan.duration || 1,
-            features: plan.features || ''
+            features: plan.features || '',
+            max_students: plan.maxStudents || plan.max_students || 1000,
+            cmsEnabled: plan.cmsEnabled ?? true,
+            lmsEnabled: plan.lmsEnabled ?? true,
+            obeEnabled: plan.obeEnabled ?? false
         });
         setShowEditModal(true);
     };
@@ -129,6 +167,10 @@ const SuperAdminPlans = () => {
                 price: parseFloat(editForm.price) || 0,
                 durationMonths: parseInt(editForm.duration_months, 10) || 1,
                 features: editForm.features.trim(),
+                maxStudents: parseInt(editForm.max_students, 10) || 1000,
+                cmsEnabled: Boolean(editForm.cmsEnabled),
+                lmsEnabled: Boolean(editForm.lmsEnabled),
+                obeEnabled: Boolean(editForm.obeEnabled),
             });
             setShowEditModal(false);
             setFlashMessage({ type: 'success', text: `Plan "${editForm.name}" updated successfully in PostgreSQL.` });
@@ -487,6 +529,8 @@ const SuperAdminPlans = () => {
                                     </div>
                                 </div>
 
+                                {renderPlanLimits(createForm, setCreateForm)}
+
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>Features</label>
@@ -631,6 +675,8 @@ const SuperAdminPlans = () => {
                                     </div>
                                 </div>
 
+                                {renderPlanLimits(editForm, setEditForm)}
+
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>Features</label>
@@ -733,7 +779,7 @@ const SuperAdminPlans = () => {
                                         Are you sure you want to delete the plan <span style={{ color: 'var(--danger, #ef4444)' }}>"{deletePlan?.name}"</span>?
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
-                                        Price: <strong>₹{deletePlan?.price}</strong> · Duration: <strong>{deletePlan?.durationMonths || deletePlan?.duration_months || 1} months</strong>
+                                        Price: <strong>₹{Number(deletePlan?.price || 0).toLocaleString('en-IN')}</strong> · Duration: <strong>{deletePlan?.durationMonths || deletePlan?.duration_months || 1} months</strong>
                                     </p>
                                 </div>
                                 <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.6' }}>

@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
@@ -122,7 +123,7 @@ const OrgLibraryBooks = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.accession_no || !formData.title || !formData.author) {
-      alert('Accession No, Title, and Author are mandatory fields.');
+      notify('Accession No, Title, and Author are mandatory fields.');
       return;
     }
 
@@ -155,7 +156,7 @@ const OrgLibraryBooks = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to save book record: ' + err.message);
+      notify('Failed to save book record: ' + err.message);
     }
   };
 
@@ -170,7 +171,7 @@ const OrgLibraryBooks = () => {
           await libraryService.deleteBook(book.id);
           await loadData();
         } catch (err) {
-          alert('Failed to delete book: ' + err.message);
+          notify('Failed to delete book: ' + err.message);
         }
       }
     });

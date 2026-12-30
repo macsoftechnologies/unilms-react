@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
 import examinationsService from '../../../services/examinations.service';
@@ -17,17 +18,29 @@ const OrgExaminationsBacklogs = () => {
   const [subjects, setSubjects] = useState([]);
   const [students, setStudents] = useState([]);
   const [exams, setExams] = useState([]);
-  const [backlogs, setBacklogs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [metaLoading, setMetaLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
-  // 4-Tier Cascading Filter Bar State
-  const [selectedDeptId, setSelectedDeptId] = useState('ALL');
-  const [selectedProgramId, setSelectedProgramId] = useState('ALL');
-  const [selectedCohortId, setSelectedCohortId] = useState('ALL');
-  const [selectedSectionId, setSelectedSectionId] = useState('ALL');
-  const [selectedSemester, setSelectedSemester] = useState('ALL');
-  const [selectedStatus, setSelectedStatus] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const {
+    items: rawBacklogs,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading: listLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadBacklogs,
+  } = usePagedList({
+    fetcher: (params) => examinationsService.getBacklogs(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+  const loading = metaLoading || listLoading;
 
   // Drawer / Modal State for Recording Backlog
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -39,9 +52,9 @@ const OrgExaminationsBacklogs = () => {
   const [formAttempt, setFormAttempt] = useState(2);
   const [formStatus, setFormStatus] = useState('Pending');
 
-  // Load all master data
-  const loadData = async () => {
-    setLoading(true);
+  // Load master data for filters and modal
+  const loadMasterData = useCallback(async () => {
+    setMetaLoading(true);
     try {
       const [deptRes, progRes, cohortRes, secRes, subRes, stuRes, examRes] = await Promise.all([
         academicsService.getDepartments(),
@@ -49,7 +62,7 @@ const OrgExaminationsBacklogs = () => {
         academicsService.getCohorts(),
         academicsService.getSections(),
         academicsService.getSubjects(),
-        studentsService.getStudents(),
+        studentsService.lookupStudents({ limit: 100 }),
         examinationsService.getExams(),
       ]);
 
@@ -72,127 +85,62 @@ const OrgExaminationsBacklogs = () => {
       if (stus.length > 0 && !formStudentId) setFormStudentId(stus[0].id);
       if (subs.length > 0 && !formSubjectId) setFormSubjectId(subs[0].id);
       if (exms.length > 0 && !formExamId) setFormExamId(exms[0].id);
-
-      // Load real backlogs from PostgreSQL backend
-      try {
-        const dbBacklogs = await examinationsService.getBacklogs();
-        if (Array.isArray(dbBacklogs) && dbBacklogs.length > 0) {
-          const mapped = dbBacklogs.map(b => ({
-            id: b.id,
-            studentId: b.studentId || b.student?.id,
-            studentName: b.student ? `${b.student.firstName} ${b.student.lastName || ''}`.trim() : 'Unassigned Student',
-            rollNumber: b.student?.rollNumber || 'N/A',
-            departmentId: b.student?.program?.departmentId || depts[0]?.id || '',
-            departmentName: depts.find(d => d.id === b.student?.program?.departmentId)?.name || 'General Department',
-            programId: b.student?.programId || b.student?.program?.id || '',
-            programCode: b.student?.program?.code || 'PROGRAM',
-            programName: b.student?.program?.name || 'Degree Program',
-            cohortId: b.student?.cohortId || cohs[0]?.id || '',
-            cohortName: cohs.find(c => c.id === b.student?.cohortId)?.name || 'Batch Cohort',
-            sectionId: b.student?.sectionId || secs[0]?.id || '',
-            sectionName: secs.find(s => s.id === b.student?.sectionId)?.name || 'General Section',
-            subjectCode: b.subject?.code || 'N/A',
-            subjectName: b.subject?.name || 'Academic Course',
-            originalExam: b.exam?.title || 'Semester Examination',
-            semester: b.semester || 1,
-            attempt: b.attempt || 1,
-            status: b.status || 'Pending',
-            remarks: b.remarks || 'Supplementary exam application.'
-          }));
-          setBacklogs(mapped);
-          return;
-        }
-      } catch (err) {
-        console.warn('Backend backlogs fetch:', err);
-      }
-
-      setBacklogs([]);
     } catch (e) {
       console.error('Failed to load backlogs master data:', e);
-      setBacklogs([]);
     } finally {
-      setLoading(false);
+      setMetaLoading(false);
     }
-  };
+  }, [formStudentId, formSubjectId, formExamId]);
+
+  const loadData = useCallback(async () => {
+    await reloadBacklogs();
+  }, [reloadBacklogs]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadMasterData();
+  }, [loadMasterData]);
+
+  const paginatedItems = useMemo(
+    () =>
+      (Array.isArray(rawBacklogs) ? rawBacklogs : []).map((b) => ({
+        id: b.id,
+        studentId: b.studentId || b.student?.id,
+        studentName: b.student ? `${b.student.firstName} ${b.student.lastName || ''}`.trim() : 'Unassigned Student',
+        rollNumber: b.student?.rollNumber || 'N/A',
+        departmentId: b.student?.program?.departmentId || '',
+        departmentName: departments.find((d) => d.id === b.student?.program?.departmentId)?.name || 'General Department',
+        programId: b.student?.programId || b.student?.program?.id || '',
+        programCode: b.student?.program?.code || 'PROGRAM',
+        programName: b.student?.program?.name || 'Degree Program',
+        cohortId: b.student?.cohortId || '',
+        cohortName: b.student?.cohort?.name || cohorts.find((c) => c.id === b.student?.cohortId)?.name || 'Batch Cohort',
+        sectionId: b.student?.sectionId || '',
+        sectionName: b.student?.section?.name || sections.find((s) => s.id === b.student?.sectionId)?.name || 'General Section',
+        subjectCode: b.subject?.code || 'N/A',
+        subjectName: b.subject?.name || 'Academic Course',
+        originalExam: b.exam?.title || 'Semester Examination',
+        semester: b.semester || 1,
+        attempt: b.attempt || 1,
+        status: b.status || 'Pending',
+        remarks: b.remarks || 'Supplementary exam application.',
+      })),
+    [rawBacklogs, departments, cohorts, sections],
+  );
 
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  // Sync program dropdown when department changes
-  const handleDeptFilterChange = (deptId) => {
-    setSelectedDeptId(deptId);
-    setSelectedProgramId('ALL');
-    setSelectedCohortId('ALL');
-    setSelectedSectionId('ALL');
-  };
-
-  // Filtered Programs based on selected Department
-  const filteredPrograms = programs.filter(p => {
-    if (selectedDeptId === 'ALL') return true;
-    return p.departmentId === selectedDeptId || p.department?.id === selectedDeptId;
-  });
-
-  // Filtered Cohorts based on selected Program
-  const filteredCohorts = cohorts.filter(c => {
-    if (selectedProgramId === 'ALL') return true;
-    return c.programId === selectedProgramId;
-  });
-
-  // Filtered Sections based on selected Cohort
-  const filteredSections = sections.filter(s => {
-    if (selectedCohortId === 'ALL') return true;
-    return s.cohortId === selectedCohortId;
-  });
-
-  // Final filtered backlogs list
-  const filteredBacklogs = backlogs.filter((bkl) => {
-    // 1. Department Filter
-    if (selectedDeptId !== 'ALL' && bkl.departmentId !== selectedDeptId) return false;
-    // 2. Program Filter
-    if (selectedProgramId !== 'ALL' && bkl.programId !== selectedProgramId) return false;
-    // 3. Cohort Filter
-    if (selectedCohortId !== 'ALL' && bkl.cohortId !== selectedCohortId) return false;
-    // 4. Section Filter
-    if (selectedSectionId !== 'ALL' && bkl.sectionId !== selectedSectionId) return false;
-    // 5. Semester Filter
-    if (selectedSemester !== 'ALL' && String(bkl.semester) !== selectedSemester) return false;
-    // 6. Status Filter
-    if (selectedStatus !== 'ALL' && bkl.status !== selectedStatus) return false;
-    // 7. Search Query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = bkl.studentName?.toLowerCase().includes(q);
-      const matchRoll = bkl.rollNumber?.toLowerCase().includes(q);
-      const matchSub = bkl.subjectCode?.toLowerCase().includes(q) || bkl.subjectName?.toLowerCase().includes(q);
-      if (!matchName && !matchRoll && !matchSub) return false;
-    }
-    return true;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredBacklogs, 10);
-
-  // Statistics
-  const totalCount = backlogs.length;
-  const pendingCount = backlogs.filter(b => b.status === 'Pending').length;
-  const clearedCount = backlogs.filter(b => b.status === 'Cleared').length;
+  // Statistics (from server counts when available)
+  const pendingCount = counts?.Pending ?? paginatedItems.filter(b => b.status === 'Pending').length;
+  const clearedCount = counts?.Cleared ?? paginatedItems.filter(b => b.status === 'Cleared').length;
+  const totalCount = counts ? (pendingCount + clearedCount) : totalItems;
   const clearanceRate = totalCount > 0 ? Math.round((clearedCount / totalCount) * 100) : 0;
 
   // Toggle Clear / Remediate Backlog
   const handleToggleStatus = async (bklId) => {
-    const b = backlogs.find(x => x.id === bklId);
+    const b = paginatedItems.find(x => x.id === bklId);
     const nextStatus = b?.status === 'Pending' ? 'Cleared' : 'Pending';
 
     const confirmed = await confirm({
@@ -209,18 +157,12 @@ const OrgExaminationsBacklogs = () => {
 
     try {
       await examinationsService.updateBacklog(bklId, { status: nextStatus });
+      await reloadBacklogs();
+      showToast('Backlog clearance status updated successfully!');
     } catch (err) {
       console.warn('Could not update backlog on server:', err);
+      showToast('Could not update backlog status on server.');
     }
-
-    const updated = backlogs.map((item) => {
-      if (item.id === bklId) {
-        return { ...item, status: nextStatus };
-      }
-      return item;
-    });
-    setBacklogs(updated);
-    showToast('Backlog clearance status updated successfully!');
   };
 
   // Add new Backlog Record
@@ -231,7 +173,7 @@ const OrgExaminationsBacklogs = () => {
     const exm = exams.find(e => e.id === formExamId);
 
     if (!stu || !sub) {
-      alert('Please select both a student and a course subject.');
+      showToast('Please select both a student and a course subject.');
       return;
     }
 
@@ -388,162 +330,41 @@ const OrgExaminationsBacklogs = () => {
         </div>
 
         {/* 🌟 4-TIER CASCADING ACADEMIC FILTER BAR 🌟 */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '14px',
-            padding: '16px 20px',
-            marginBottom: '20px',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search by student name, roll number, or subject code..."
+          departments={departments}
+          programs={programs}
+          cohorts={cohorts}
+          sections={sections}
+          showSemester
+          statusOptions={[
+            { value: 'ALL', label: 'All Statuses' },
+            { value: 'Pending', label: 'Pending Retest' },
+            { value: 'Cleared', label: 'Cleared' },
+          ]}
+          counts={counts}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/examinations/backlogs/export', { ...filters, format: fmt }, `exam_backlogs.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
           }}
-        >
-          <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-filter" style={{ color: '#7C3AED' }}></i>
-            Academic Hierarchy Filters
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '12px' }}>
-            {/* 1. Department */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                1. Department
-              </label>
-              <select
-                value={selectedDeptId}
-                onChange={(e) => handleDeptFilterChange(e.target.value)}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px', fontWeight: '600' }}
-              >
-                <option value="ALL">All Departments</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
-                ))}
-              </select>
-            </div>
-
-            {/* 2. Degree Program */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                2. Degree Program
-              </label>
-              <select
-                value={selectedProgramId}
-                onChange={(e) => { setSelectedProgramId(e.target.value); setSelectedCohortId('ALL'); setSelectedSectionId('ALL'); }}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px', fontWeight: '600' }}
-              >
-                <option value="ALL">All Programs</option>
-                {filteredPrograms.map((p) => (
-                  <option key={p.id} value={p.id}>{p.code} &bull; {p.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* 3. Batch / Cohort */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                3. Admitted Batch
-              </label>
-              <select
-                value={selectedCohortId}
-                onChange={(e) => { setSelectedCohortId(e.target.value); setSelectedSectionId('ALL'); }}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px', fontWeight: '600' }}
-              >
-                <option value="ALL">All Batches</option>
-                {filteredCohorts.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name || 'Cohort Batch'}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* 4. Class Section */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                4. Class Section
-              </label>
-              <select
-                value={selectedSectionId}
-                onChange={(e) => setSelectedSectionId(e.target.value)}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px', fontWeight: '600' }}
-              >
-                <option value="ALL">All Sections</option>
-                {filteredSections.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Secondary Filters: Semester, Status, Live Search */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', alignItems: 'flex-end' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Semester Level
-              </label>
-              <select
-                value={selectedSemester}
-                onChange={(e) => setSelectedSemester(e.target.value)}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Semesters</option>
-                <option value="1">Semester 1</option>
-                <option value="2">Semester 2</option>
-                <option value="3">Semester 3</option>
-                <option value="4">Semester 4</option>
-                <option value="5">Semester 5</option>
-                <option value="6">Semester 6</option>
-                <option value="7">Semester 7</option>
-                <option value="8">Semester 8</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Remediation Status
-              </label>
-              <select
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="Pending">Pending Retest</option>
-                <option value="Cleared">Cleared</option>
-              </select>
-            </div>
-
-            <div style={{ minWidth: '200px', flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Search Student or Subject
-              </label>
-              <div style={{ position: 'relative' }}>
-                <i className="fa-solid fa-search" style={{ position: 'absolute', left: '10px', top: '9px', color: 'var(--text-muted)', fontSize: '12px' }}></i>
-                <input
-                  type="text"
-                  placeholder="Search by student name, roll number, or code..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="form-control"
-                  style={{ width: '100%', paddingLeft: '30px', fontSize: '12.5px', borderRadius: '8px' }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        />
 
         {/* Backlogs Table */}
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px 20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>
-              Backlog Registry ({filteredBacklogs.length} Records)
+              Backlog Registry ({totalItems} Records)
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Showing {paginatedItems.length} of {filteredBacklogs.length} cases
+              Showing {paginatedItems.length} of {totalItems} cases
             </span>
           </div>
 

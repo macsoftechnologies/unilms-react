@@ -22,6 +22,11 @@ class SuperAdminService {
     return res.data || res;
   }
 
+  async getLmsFeaturesCatalog() {
+    const res = await apiClient.get('/superadmin/lms-features/catalog');
+    return res.data || res;
+  }
+
   // --- ORGANIZATIONS (TENANTS) ---
   async getOrganizations({ deleted = false } = {}) {
     const res = await apiClient.get('/superadmin/tenants', { params: deleted ? { deleted: 'true' } : {} });
@@ -46,9 +51,11 @@ class SuperAdminService {
       cmsEnabled: orgData.cmsEnabled ?? orgData.cms_enabled ?? true,
       lmsEnabled: orgData.lmsEnabled ?? orgData.lms_enabled ?? true,
       obeEnabled: orgData.obeEnabled ?? orgData.obe_enabled ?? false,
+      lmsFeatures: orgData.lmsFeatures ?? orgData.lms_features,
       primaryColor: orgData.primaryColor || '#7C3AED',
       confirmPayment: orgData.confirmPayment ?? true,
       paymentMethod: orgData.paymentMethod || DEFAULT_PAYMENT_METHOD,
+      logoUrl: orgData.logoUrl || null,
     };
 
     const res = await apiClient.post('/superadmin/tenants', payload);
@@ -65,7 +72,10 @@ class SuperAdminService {
       cmsEnabled: orgData.cmsEnabled ?? orgData.cms_enabled,
       lmsEnabled: orgData.lmsEnabled ?? orgData.lms_enabled,
       obeEnabled: orgData.obeEnabled ?? orgData.obe_enabled,
+      lmsFeatures: orgData.lmsFeatures ?? orgData.lms_features,
       status: orgData.status,
+      logoUrl: orgData.logoUrl !== undefined ? orgData.logoUrl : undefined,
+      adminPassword: orgData.adminPassword ? String(orgData.adminPassword).trim() : undefined,
     };
 
     const res = await apiClient.patch(`/superadmin/tenants/${id}`, payload);
@@ -177,6 +187,8 @@ class SuperAdminService {
       email: adminData.email,
       name: adminData.name,
       password: adminData.password || undefined,
+      // Needed by the server when a Super Admin changes their own password.
+      currentPassword: adminData.currentPassword || undefined,
     };
     const res = await apiClient.patch(`/superadmin/admins/${id}`, payload);
     return res.data || res;
@@ -250,6 +262,43 @@ class SuperAdminService {
 
   async saveSetting(key, data) {
     const res = await apiClient.post(`/superadmin/settings/${key}`, data);
+    return res.data || res;
+  }
+
+  // --- DEGREE CATALOGUE (programs are created from it) ---
+  async getOfferedDegrees(tenantId) {
+    const res = await apiClient.get(`/superadmin/tenants/${tenantId}/offered-degrees`);
+    return res?.catalog ? res : (res?.data || res);
+  }
+
+  async saveOfferedDegrees(tenantId, offer) {
+    const res = await apiClient.put(`/superadmin/tenants/${tenantId}/offered-degrees`, offer);
+    return res?.data || res;
+  }
+
+  async getDegreeCatalog() {
+    const res = await apiClient.get('/superadmin/degree-catalog');
+    return res.data || res;
+  }
+
+  async saveDegreeCatalog(catalog) {
+    const res = await apiClient.post('/superadmin/degree-catalog', { catalog });
+    return res.data || res;
+  }
+
+  // --- OUTCOME TEMPLATES (official PO wording per program type) ---
+  async getOutcomeTemplates() {
+    const res = await apiClient.get('/superadmin/outcome-templates');
+    return res.data || res;
+  }
+
+  async saveOutcomeTemplates(templates) {
+    const res = await apiClient.post('/superadmin/outcome-templates', templates);
+    return res.data || res;
+  }
+
+  async applyOutcomeTemplates(dryRun = false) {
+    const res = await apiClient.post(`/superadmin/outcome-templates/apply${dryRun ? '?dryRun=true' : ''}`);
     return res.data || res;
   }
 }

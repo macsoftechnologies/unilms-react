@@ -7,12 +7,17 @@ const OrgLogin = () => {
   const navigate = useNavigate();
   const { login, logout } = useAuth();
   const { tenant } = useTenant();
-  const [orgCode, setOrgCode] = useState(tenant?.code || localStorage.getItem('unilms_tenant_code') || '');
+  const [orgCode, setOrgCode] = useState(sessionStorage.getItem('unilms_last_org_code') || tenant?.code || localStorage.getItem('unilms_tenant_code') || '');
   const [employeeCode, setEmployeeCode] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [error, setError] = useState(null);
+  const [loginNotice] = useState(() => {
+    const n = sessionStorage.getItem('unilms_login_notice');
+    sessionStorage.removeItem('unilms_login_notice');
+    return n;
+  });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -324,7 +329,9 @@ const OrgLogin = () => {
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                College Admin Console
+                {new URLSearchParams(window.location.search).get('portal') === 'faculty' || new URLSearchParams(window.location.search).get('role') === 'faculty'
+                  ? 'Faculty & Staff Console'
+                  : 'College Admin & Staff Console'}
               </span>
             </div>
             <h2 style={{
@@ -335,13 +342,20 @@ const OrgLogin = () => {
               color: isDarkMode ? '#FFFFFF' : '#0F172A',
               letterSpacing: '-0.3px'
             }}>
-              Campus Admin Login
+              {new URLSearchParams(window.location.search).get('portal') === 'faculty' || new URLSearchParams(window.location.search).get('role') === 'faculty'
+                ? 'Faculty & Staff Login'
+                : 'Institution Login'}
             </h2>
             <div style={{ fontSize: '12.5px', color: isDarkMode ? '#94A3B8' : '#64748B' }}>
               Sign in to manage admissions, academics, finances and ERP operations
             </div>
           </div>
 
+          {loginNotice && (
+            <div role="status" style={{ background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
+              <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }}></i>{loginNotice}
+            </div>
+          )}
           {error && (
             <div style={{
               background: 'rgba(239, 68, 68, 0.12)',
@@ -480,9 +494,9 @@ const OrgLogin = () => {
                 >
                   PASSWORD
                 </label>
-                <a href="#forgot" onClick={(e) => { e.preventDefault(); setError('Forgot your password? Ask your institution\'s IT desk or administrator to reset it. You will choose a new one when you next sign in.'); }} style={{ fontSize: '12px', color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
+                <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
                   Forgot?
-                </a>
+                </Link>
               </div>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <i className="fa-solid fa-lock" style={{

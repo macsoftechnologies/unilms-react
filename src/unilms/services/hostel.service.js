@@ -53,12 +53,11 @@ class HostelService {
     return res?.data || res;
   }
 
-  async getAllocations(roomId) {
+  async getAllocations(roomIdOrParams) {
     try {
-      const res = await apiClient.get('/hostel/allocations', {
-        params: roomId ? { roomId } : {},
-      });
-      return Array.isArray(res) ? res : (res?.data || []);
+      const params = typeof roomIdOrParams === 'object' ? (roomIdOrParams || {}) : (roomIdOrParams ? { roomId: roomIdOrParams } : {});
+      const res = await apiClient.get('/hostel/allocations', { params });
+      return res?.data?.data ?? res?.data ?? res ?? [];
     } catch (e) {
       console.warn('Backend hostel allocations fetch failed:', e.message);
       return [];
@@ -75,12 +74,13 @@ class HostelService {
     return res?.data || res;
   }
 
-  async getOutings(status) {
+  async getOutings(statusOrParams) {
     try {
-      const res = await apiClient.get('/hostel/outings', {
-        params: status && status !== 'all' ? { status } : {},
-      });
-      return Array.isArray(res) ? res : (res?.data || []);
+      const params = typeof statusOrParams === 'object'
+        ? (statusOrParams || {})
+        : (statusOrParams && statusOrParams !== 'all' ? { status: statusOrParams } : {});
+      const res = await apiClient.get('/hostel/outings', { params });
+      return res?.data?.data ?? res?.data ?? res ?? [];
     } catch (e) {
       console.warn('Backend hostel outings fetch failed:', e.message);
       return [];
@@ -99,6 +99,12 @@ class HostelService {
 
   async getMyRequests() {
     const res = await apiClient.get('/hostel/my-requests');
+    return Array.isArray(res) ? res : (res?.data || []);
+  }
+
+  // D5: room types from the college's own hostel rooms.
+  async getRoomOptions() {
+    const res = await apiClient.get('/hostel/room-options');
     return Array.isArray(res) ? res : (res?.data || []);
   }
 

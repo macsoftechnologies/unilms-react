@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import { GroupSubmitBanner } from '../../../components/LearningActivityFields';
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const LmsAssessmentsEssayEditor = () => {
   const navigate = useNavigate();
@@ -28,6 +31,9 @@ const LmsAssessmentsEssayEditor = () => {
   const [isEditing, setIsEditing] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [rawAssessment, setRawAssessment] = useState(null); // Phase 2: group and rubric details
+  const [groupInfo, setGroupInfo] = useState(null);
+  const [rubricScores, setRubricScores] = useState(null);
 
   useEffect(() => {
     if (!assessmentId) return;
@@ -39,12 +45,15 @@ const LmsAssessmentsEssayEditor = () => {
         const assess = payload.assessment || {};
         const sub = payload.submission || null;
         const textVal = sub?.text || '';
+        setRawAssessment(assess);
+        setGroupInfo({ group: payload.group || null, submittedBy: payload.submittedBy || null });
+        setRubricScores(sub?.rubricScoresJson || null);
         setEssayText(textVal);
         setIsEditing(!sub || sub.status !== 'GRADED');
         setAssessment({
           title: assess.name || 'Assignment',
           courseName: assess.subject ? `${assess.subject.code}: ${assess.subject.name}` : '',
-          maxMarks: Number(assess.maxMarks || 25),
+          maxMarks: Number(assess.maxMarks ?? 25),
           minWordCount: 1,
           maxWordCount: 5000,
           description: assess.description || '',
@@ -82,7 +91,7 @@ const LmsAssessmentsEssayEditor = () => {
       return;
     }
     if (!isWithinLimits) {
-      alert(`Word count must be between ${assessment.minWordCount} and ${assessment.maxWordCount} words (currently ${wordCount} words).`);
+      notify(`Word count must be between ${assessment.minWordCount} and ${assessment.maxWordCount} words (currently ${wordCount} words).`, 'warning');
       return;
     }
     try {
@@ -100,6 +109,7 @@ const LmsAssessmentsEssayEditor = () => {
           status: sub.status || 'SUBMITTED',
         },
       }));
+      if (rawAssessment?.isGroupAssignment) setGroupInfo((g) => ({ ...(g || {}), submittedBy: 'you' }));
       setIsEditing(false);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
@@ -143,6 +153,12 @@ const LmsAssessmentsEssayEditor = () => {
         </div>
       </div>
 
+      {errorMsg && (
+        <div style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: '600' }} data-testid="essay-error">
+          <i className="fa-solid fa-triangle-exclamation me-2"></i>{errorMsg}
+        </div>
+      )}
+      <GroupSubmitBanner assessment={rawAssessment} info={groupInfo} rubricScores={rubricScores} />
       {saveSuccess && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <i className="fa-solid fa-circle-check"></i>
@@ -174,13 +190,15 @@ const LmsAssessmentsEssayEditor = () => {
                 <i className="fa-solid fa-circle-check me-1"></i> Essay Evaluated
               </span>
               <span style={{ fontSize: '12.5px', color: '#64748B' }}>
-                Submitted on {new Date(assessment.submission.submittedAt).toLocaleDateString()} &bull; <strong>{assessment.submission.essayWordCount} words</strong>
+                Submitted on {formatDate(assessment.submission.submittedAt)} &bull; <strong>{assessment.submission.essayWordCount} words</strong>
               </span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{ background: '#F8FAFC', padding: '6px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', fontWeight: '800', fontSize: '15px', color: '#059669' }}>
-                Score: {assessment.submission.score} / {assessment.maxMarks}
+                {assessment.submission.score !== null && assessment.submission.score !== undefined
+                  ? `Score: ${assessment.submission.score} / ${assessment.maxMarks}`
+                  : 'Not graded yet'}
               </div>
               <button 
                 type="button" 

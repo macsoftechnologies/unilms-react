@@ -1,9 +1,11 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { studentsService } from '../../services/students.service';
 import obeService from '../../services/obe.service';
+import { useConfirmDialog } from '../../components/ConfirmModal';
 
 const FacultyMarks = () => {
   const [searchParams] = useSearchParams();
@@ -21,6 +23,8 @@ const FacultyMarks = () => {
   const [subjectCos, setSubjectCos] = useState([]);
 
   const [isLocked, setIsLocked] = useState(false);
+  const [viewScope, setViewScope] = useState('faculty');
+  const { confirm, promptDialog, ConfirmDialog } = useConfirmDialog();
   const [toastMsg, setToastMsg] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -34,6 +38,8 @@ const FacultyMarks = () => {
   });
 
   const selectedAlloc = allocations.find((a) => a.id === selectedAllocId) || null;
+  // D2: weightage only counts when the subject's regulation uses the Weighted internal method; otherwise hide it.
+  const weightageCounts = String(selectedAlloc?.subject?.regulation?.internalMethod || '').toUpperCase() === 'WEIGHTED';
   const allocLabel = (a) => {
     const sec = a.cohort?.name && a.section?.name ? `${a.cohort.name} • ${a.section.name}` : a.section?.name || a.cohortName || '';
     return `${a.subject?.code || ''} - ${a.subject?.name || ''}${sec ? ` (${sec})` : ''}`;
@@ -42,7 +48,13 @@ const FacultyMarks = () => {
   const loadInitialData = async () => {
     setLoading(true);
     try {
-      const scope = 'faculty';
+      const activePersona = localStorage.getItem('faculty_persona') || 'faculty';
+      const scope = searchParams.get('scope') === 'hod' || activePersona === 'hod'
+        ? 'hod'
+        : (activePersona === 'class_teacher' || searchParams.get('scope') === 'class_teacher')
+        ? 'class_teacher'
+        : 'faculty';
+      setViewScope(scope);
       const wantedStudentId = searchParams.get('student_id');
       const [allocRes, rulesRes, stuRes] = await Promise.allSettled([
         facultyService.getAllocations({ scope }),
@@ -50,7 +62,7 @@ const FacultyMarks = () => {
         wantedStudentId && !searchParams.get('section_id') ? studentsService.getStudentById(wantedStudentId) : Promise.resolve(null),
       ]);
       const allocList = (allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [])
-        .filter((a) => a.sectionId);
+        .filter((a) => a.sectionId || a.electiveClassId);
       setAllocations(allocList);
       if (rulesRes.status === 'fulfilled' && rulesRes.value) setRules(rulesRes.value.data || rulesRes.value);
 
@@ -79,7 +91,11 @@ const FacultyMarks = () => {
     if (!alloc) return;
     try {
       const [data, roster, cosRes] = await Promise.all([
-        facultyService.getAssessments({ subjectId: alloc.subjectId, sectionId: alloc.sectionId }),
+        facultyService.getAssessments({
+          subjectId: alloc.subjectId,
+          sectionId: alloc.sectionId,
+          ...(viewScope === 'hod' || searchParams.get('scope') === 'hod' ? { scope: 'hod' } : {}),
+        }),
         studentsService.getStudents({ sectionId: alloc.sectionId }),
         obeService.getCos(alloc.subjectId).catch(() => []),
       ]);
@@ -150,6 +166,52 @@ const FacultyMarks = () => {
   }, [selectedAssessmentId]);
 
   const activeAssessment = assessments.find((a) => a.id === selectedAssessmentId);
+  const isOrgAdmin = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('unilms_user') || '{}');
+      const r = String(u.role || '').toUpperCase();
+      return r === 'CAMPUS_ADMIN' || r === 'SUPER_ADMIN' || Boolean(u.is_org_admin || u.isOrgAdmin);
+    } catch {
+      return false;
+    }
+  })();
+  // HOD review (scope=hod) and admins can approve & lock; the server checks this again.
+  const canLock = viewScope === 'hod' || searchParams.get('scope') === 'hod' || isOrgAdmin;
+
+  useEffect(() => {
+    setIsLocked(String(activeAssessment?.status || '').toUpperCase() === 'LOCKED');
+  }, [activeAssessment?.id, activeAssessment?.status]);
+
+  const handleLockToggle = async (lock) => {
+    if (!activeAssessment) return;
+    let reason = '';
+    if (lock) {
+      const ok = await confirm({
+        title: 'Approve & Lock Marks',
+        message: `Lock ${activeAssessment.name}? Faculty will not be able to change these marks until they are unlocked with a reason.`,
+        confirmText: 'Approve & Lock',
+      });
+      if (!ok) return;
+    } else {
+      reason = await promptDialog({
+        title: 'Unlock Marks',
+        message: `Why are the ${activeAssessment.name} marks being unlocked? This is recorded in the audit trail.`,
+        placeholder: 'Reason for unlocking...',
+        confirmText: 'Unlock',
+        required: true,
+      });
+      if (!reason) return;
+    }
+    try {
+      const updated = await facultyService.lockAssessment(activeAssessment.id, { locked: lock, reason });
+      const nextStatus = updated?.status || (lock ? 'LOCKED' : 'ACTIVE');
+      setAssessments((prev) => prev.map((a) => (a.id === activeAssessment.id ? { ...a, status: nextStatus } : a)));
+      if (lock) setIsEditing(false);
+      showToast(lock ? 'Marks approved and locked.' : 'Marks unlocked.');
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not change the lock.');
+    }
+  };
   const maxMarks = activeAssessment ? Number(activeAssessment.maxMarks) : 0;
   const activeQuestionParts = Array.isArray(activeAssessment?.questionCoMapJson)
     ? activeAssessment.questionCoMapJson
@@ -173,7 +235,7 @@ const FacultyMarks = () => {
     if (isLocked) return;
     const num = parseFloat(val);
     if (val !== '' && num > maxMarks) {
-      alert(`Score cannot exceed maximum marks (${maxMarks}).`);
+      notify(`Score cannot exceed maximum marks (${maxMarks}).`);
       return;
     }
     setStudentScores((prev) => ({
@@ -186,7 +248,7 @@ const FacultyMarks = () => {
     if (isLocked) return;
     const num = parseFloat(val);
     if (val !== '' && Number(partMax) > 0 && num > Number(partMax)) {
-      alert(`${partLabel} score cannot exceed ${partMax}.`);
+      notify(`${partLabel} score cannot exceed ${partMax}.`);
       return;
     }
     setStudentQuestionScores((prev) => {
@@ -206,20 +268,24 @@ const FacultyMarks = () => {
   const handleSaveDraft = async (e) => {
     e.preventDefault();
     if (!selectedAssessmentId) {
-      alert('Please select or create an assessment first.');
+      notify('Please select or create an assessment first.');
       return;
     }
 
     try {
       const marksPayload = Object.entries(studentScores)
-        .filter(([, score]) => score !== '' && score !== null && score !== undefined && !Number.isNaN(Number(score)))
+        .filter(([stId, score]) => {
+          const hasScore = score !== '' && score !== null && score !== undefined && !Number.isNaN(Number(score));
+          const wasSaved = savedScoresSnapshot[stId] !== undefined && savedScoresSnapshot[stId] !== '';
+          return hasScore || (score === '' && wasSaved);
+        })
         .map(([stId, score]) => ({
           studentId: stId,
-          score: Number(score),
-          ...(studentQuestionScores[stId] ? { questionScores: studentQuestionScores[stId] } : {}),
+          score: score === '' ? null : Number(score),
+          ...(score !== '' && studentQuestionScores[stId] ? { questionScores: studentQuestionScores[stId] } : {}),
         }));
       if (marksPayload.length === 0) {
-        alert('Enter at least one score before saving.');
+        notify('Enter at least one score before saving.');
         return;
       }
 
@@ -228,18 +294,18 @@ const FacultyMarks = () => {
       setIsEditing(false);
       showToast(`Marks saved for ${marksPayload.length} student(s).`);
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to save marks.');
+      notify(err?.response?.data?.message || err.message || 'Failed to save marks.');
     }
   };
 
   const handleCreateAssessment = async (e) => {
     e.preventDefault();
     if (!selectedAlloc) {
-      alert('Please select a subject and section first.');
+      notify('Please select a subject and section first.');
       return;
     }
     if (!newAssessForm.name.trim()) {
-      alert('Enter the assessment name.');
+      notify('Enter the assessment name.');
       return;
     }
 
@@ -258,7 +324,7 @@ const FacultyMarks = () => {
         examType: newAssessForm.examType,
         // Blank → the college's academic rule defaults are applied by the server.
         maxMarks: newAssessForm.maxMarks === '' ? undefined : Number(newAssessForm.maxMarks),
-        weightage: newAssessForm.weightage === '' ? undefined : Number(newAssessForm.weightage),
+        weightage: !weightageCounts || newAssessForm.weightage === '' ? undefined : Number(newAssessForm.weightage),
         coCodes: newAssessForm.coCodes || [],
         questionCoMap: cleanedParts,
       });
@@ -268,7 +334,7 @@ const FacultyMarks = () => {
       showToast(`Created assessment "${(created?.data || created)?.name || ''}".`);
       loadAssessments(selectedAlloc);
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to create assessment.');
+      notify(err.response?.data?.message || err.message || 'Failed to create assessment.');
     }
   };
 
@@ -446,8 +512,31 @@ const FacultyMarks = () => {
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
-            {!isEditing ? (
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {activeAssessment && isLocked && (
+              <span style={{ background: '#FEF3C7', color: '#92400E', padding: '6px 12px', borderRadius: '999px', fontSize: '12px', fontWeight: 700 }}>
+                <i className="fa-solid fa-lock me-1"></i> Locked
+              </span>
+            )}
+            {activeAssessment && canLock && (
+              isLocked ? (
+                <button type="button" onClick={() => handleLockToggle(false)} className="btn btn-outline" style={{ padding: '9px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13px' }}>
+                  <i className="fa-solid fa-lock-open me-1"></i> Unlock
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleLockToggle(true)}
+                  disabled={Object.keys(savedScoresSnapshot).length === 0}
+                  title={Object.keys(savedScoresSnapshot).length === 0 ? 'No saved marks to approve yet' : 'Approve & Lock'}
+                  className="btn btn-primary"
+                  style={{ background: '#059669', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: '8px', fontWeight: '700', fontSize: '13px' }}
+                >
+                  <i className="fa-solid fa-check-double me-1"></i> Approve &amp; Lock
+                </button>
+              )
+            )}
+            {isLocked ? null : !isEditing ? (
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
@@ -648,7 +737,7 @@ const FacultyMarks = () => {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: weightageCounts ? '1fr 1fr' : '1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>Max Marks</label>
                   <input
@@ -660,8 +749,9 @@ const FacultyMarks = () => {
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                   />
                 </div>
+                {weightageCounts && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>Weightage %</label>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }} title="Splits this subject's internal marks between its assessments">Weightage % (share of internal marks)</label>
                   <input
                     type="number"
                     value={newAssessForm.weightage}
@@ -672,6 +762,7 @@ const FacultyMarks = () => {
                     style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                   />
                 </div>
+                )}
               </div>
 
               {subjectCos.length > 0 && (
@@ -799,6 +890,7 @@ const FacultyMarks = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog />
     </section>
   );
 };

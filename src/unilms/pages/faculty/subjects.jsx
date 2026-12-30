@@ -12,6 +12,7 @@ const FacultySubjects = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [facultySubjects, setFacultySubjects] = useState([]);
   const [batchSubjects, setBatchSubjects] = useState([]);
+  const [classDefaulterCount, setClassDefaulterCount] = useState(0);
   const [hodSubjects, setHodSubjects] = useState([]);
 
   // Persona 1: Faculty search & filter states
@@ -47,7 +48,7 @@ const FacultySubjects = () => {
             name: a.subject?.name || '',
             short_name: a.subject?.shortName || a.subject?.code || '',
             cohort_name: sectionLabel(a),
-            enrolled_count: Number(a.section?.currentEnrolled ?? 0),
+            enrolled_count: Number(a.isElectiveClass || a.electiveClassId ? (a.electiveClassStudentCount ?? 0) : (a.section?._count?.studentProfiles ?? a.section?._count?.students ?? a.section?.currentEnrolled ?? 0)),
             type: a.subject?.type || '',
             credits: Number(a.subject?.credits ?? 0),
             sessions: Number(a.subject?.sessions ?? 0),
@@ -59,12 +60,15 @@ const FacultySubjects = () => {
       }
 
       if (activePersona === 'class_teacher') {
-        const [allocRes, sessRes] = await Promise.allSettled([
+        const [allocRes, sessRes, defRes] = await Promise.allSettled([
           facultyService.getAllocations({ scope: 'class_teacher' }),
           facultyService.getSessions({ scope: 'class_teacher' }),
+          facultyService.getCohortDefaulters('all', 'class_teacher').catch(() => []),
         ]);
         const allocs = allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [];
         const sessions = sessRes.status === 'fulfilled' ? (Array.isArray(sessRes.value) ? sessRes.value : sessRes.value?.data || []) : [];
+        const defs = defRes.status === 'fulfilled' ? (Array.isArray(defRes.value) ? defRes.value : defRes.value?.data || []) : [];
+        setClassDefaulterCount(defs.filter((d) => d.isDefaulter).length);
         setBatchSubjects(
           allocs.map((a) => {
             const mine = sessions.filter((s) => s.allocationId === a.id || (s.subjectId === a.subjectId && s.sectionId === a.sectionId));
@@ -95,7 +99,21 @@ const FacultySubjects = () => {
       const allocs = allocRes.status === 'fulfilled' ? (Array.isArray(allocRes.value) ? allocRes.value : allocRes.value?.data || []) : [];
       const subs = subRes.status === 'fulfilled' ? (Array.isArray(subRes.value) ? subRes.value : subRes.value?.data || []) : [];
       const hodDeptId = privileges?.departmentId;
-      const deptSubs = hodDeptId ? subs.filter((s) => s.departmentId === hodDeptId) : [];
+      let deptSubs = hodDeptId ? subs.filter((s) => s.departmentId === hodDeptId) : [];
+      // Deduplicate by subject code if multiple regulations exist, preferring subjects with allocations or active regulation
+      const byCode = new Map();
+      deptSubs.forEach((s) => {
+        const key = s.code || s.id;
+        const prev = byCode.get(key);
+        if (!prev) {
+          byCode.set(key, s);
+        } else {
+          const prevHasAlloc = allocs.some((a) => a.subjectId === prev.id);
+          const curHasAlloc = allocs.some((a) => a.subjectId === s.id);
+          if (curHasAlloc && !prevHasAlloc) byCode.set(key, s);
+        }
+      });
+      deptSubs = Array.from(byCode.values());
 
       setHodSubjects(
         deptSubs.map((s) => {
@@ -682,8 +700,12 @@ const FacultySubjects = () => {
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">DEFAULTERS WATCHLIST</div>
-                <div className="faculty-metric-value" style={{ color: '#10B981' }}>0 Students</div>
-                <div className="faculty-metric-sub" style={{ color: '#10B981' }}>No Attendance Defaulters</div>
+                <div className="faculty-metric-value" style={{ color: classDefaulterCount > 0 ? '#EF4444' : '#10B981' }}>
+                  {classDefaulterCount} {classDefaulterCount === 1 ? 'Student' : 'Students'}
+                </div>
+                <div className="faculty-metric-sub" style={{ color: classDefaulterCount > 0 ? '#EF4444' : '#10B981' }}>
+                  {classDefaulterCount > 0 ? 'Below Attendance Threshold' : 'No Attendance Defaulters'}
+                </div>
               </div>
             </div>
 

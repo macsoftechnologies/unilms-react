@@ -1,3 +1,4 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
@@ -6,6 +7,17 @@ import academicsService from '../../services/academics.service';
 
 const FacultyPoSetup = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
+  const canManagePos = (() => {
+    try {
+      const user = JSON.parse(localStorage.getItem('unilms_user') || '{}');
+      const role = String(user?.role || '').toUpperCase();
+      if (role === 'CAMPUS_ADMIN' || role === 'ADMIN' || role === 'SUPER_ADMIN' || user?.isOrgAdmin) return true;
+      const privs = JSON.parse(localStorage.getItem('unilms_privileges') || 'null');
+      return Boolean(privs?.isHOD);
+    } catch {
+      return false;
+    }
+  })();
 
   const [programs, setPrograms] = useState([]);
   const [selectedProgram, setSelectedProgram] = useState('');
@@ -102,10 +114,9 @@ const FacultyPoSetup = () => {
       title: 'Provision Discipline-Specific Outcomes',
       message: `Reset and align accredited standard outcomes for "${progName}"?`,
       details: [
-        'Engineering / B.Tech: 14 Outcomes (12 NBA Washington Accord POs + 2 PSOs)',
-        'Management / MBA: 10 Outcomes (8 NBA Management POs + 2 PSOs)',
-        'Pharmacy / B.Pharm: 13 Outcomes (11 PCI Pharmacy POs + 2 PSOs)',
-        'General Sciences / Commerce / Arts: 8 Outcomes (6 UGC / NAAC POs + 2 PSOs)',
+        "Uses the standard list for the program's Accreditation Type (set on the Programs page), with the official wording saved by the Super Admin.",
+        'Engineering: NBA SAR 2025 — PO1 to PO11.',
+        'Only POs are replaced. Your PSOs are kept. Refused if any PO already has CO–PO mappings.',
       ],
       confirmText: 'Yes, Provision Standard Outcomes',
       variant: 'primary',
@@ -165,7 +176,7 @@ const FacultyPoSetup = () => {
       showToast(`Outcome ${outcome.code} deleted successfully.`);
       loadPos(selectedProgram);
     } catch (err) {
-      alert('Failed to delete outcome: ' + (err.response?.data?.message || err.message));
+      notify('Failed to delete outcome: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -197,7 +208,7 @@ const FacultyPoSetup = () => {
       setEditingOutcome(null);
       loadPos(selectedProgram);
     } catch (err) {
-      alert('Failed to save PO: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save PO: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -235,25 +246,27 @@ const FacultyPoSetup = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={handleSeedStandard}
-              className="btn"
-              style={{ padding: '10px 16px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', border: '1px solid rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              title="Ensure standard NBA/NAAC POs (PO1-PO12, PSO1-PSO2) are saved in the database"
-            >
-              <i className="fa-solid fa-wand-magic-sparkles"></i> Provision Standard POs
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="btn btn-primary"
-              style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-            >
-              <i className="fa-solid fa-plus-circle"></i> Add Outcome
-            </button>
-          </div>
+          {canManagePos && (
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleSeedStandard}
+                className="btn"
+                style={{ padding: '10px 16px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', border: '1px solid rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                title="Load the standard POs for this program's Accreditation Type (Engineering: NBA 2025, PO1–PO11). PSOs are added by the department."
+              >
+                <i className="fa-solid fa-wand-magic-sparkles"></i> Provision Standard POs
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenAdd}
+                className="btn btn-primary"
+                style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <i className="fa-solid fa-plus-circle"></i> Add Outcome
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Program Filter Card */}
@@ -293,12 +306,12 @@ const FacultyPoSetup = () => {
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>Code</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>Type</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px' }}>Description / Graduate Attribute</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px', textAlign: 'center' }}>Actions</th>
+                  {canManagePos && <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px', textAlign: 'center' }}>Actions</th>}
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonLoader columns={4} rows={5} />
+                  <TableSkeletonLoader columns={canManagePos ? 4 : 3} rows={5} />
                 ) : paginatedOutcomes.length > 0 ? (
                   paginatedOutcomes.map((o) => {
                     const isPso = (o.type === 'PSO' || o.code?.toUpperCase().startsWith('PSO'));
@@ -324,35 +337,37 @@ const FacultyPoSetup = () => {
                           )}
                           {o.description}
                         </td>
-                        <td style={{ padding: '14px 18px', textAlign: 'center' }}>
-                          <div style={{ display: 'inline-flex', gap: '8px' }}>
-                            <button
-                              type="button"
-                              className="btn-icon"
-                              onClick={() => handleEdit(o)}
-                              title="Edit Outcome"
-                              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}
-                            >
-                              <i className="fa-solid fa-pen"></i>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-icon text-danger"
-                              onClick={() => handleDelete(o)}
-                              title="Delete Outcome"
-                              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#ef4444' }}
-                            >
-                              <i className="fa-solid fa-trash"></i>
-                            </button>
-                          </div>
-                        </td>
+                        {canManagePos && (
+                          <td style={{ padding: '14px 18px', textAlign: 'center' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                className="btn-icon"
+                                onClick={() => handleEdit(o)}
+                                title="Edit Outcome"
+                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}
+                              >
+                                <i className="fa-solid fa-pen"></i>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-icon text-danger"
+                                onClick={() => handleDelete(o)}
+                                title="Delete Outcome"
+                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#ef4444' }}
+                              >
+                                <i className="fa-solid fa-trash"></i>
+                              </button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                      No program outcomes configured yet for this program. Click 'Add Outcome' above.
+                    <td colSpan={canManagePos ? 4 : 3} style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                      No program outcomes configured yet for this program.{canManagePos ? " Click 'Add Outcome' above." : ''}
                     </td>
                   </tr>
                 )}

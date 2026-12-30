@@ -30,7 +30,7 @@ const OrgAssessmentsGrade = () => {
         const payload = res?.data || res;
         if (!active) return;
         setAssessment(payload?.assessment || null);
-        const found = (payload?.rows || []).find((r) => r.submissionId === submissionId);
+        const found = (payload?.submissions || payload?.rows || []).find((r) => r.submissionId === submissionId);
         if (!found) {
           setErrorMsg('Submission not found.');
         } else {

@@ -4687,3 +4687,21 @@ span.badge {
     font-size: 11px !important;
     margin-top: 6px !important;
 }
+/* A2: centred pop-ups never grow taller than the window; they scroll instead of being cut off. */
+div[style*="position: fixed"][style*="align-items: center"][style*="inset: 0"] > div,
+div[style*="position: fixed"][style*="align-items: center"][style*="inset: 0"] > form {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+/* N11-14: on phones the outing date and time fields stack at full width. */
+@media (max-width: 480px) {
+  .outing-datetime { flex-direction: column; }
+  .outing-datetime > * { width: 100% !important; flex: 1 1 auto !important; min-width: 0 !important; }
+}
+
+/* Teaching methods report and lesson plans: stack on narrow screens. */
+@media (max-width: 900px) {
+  .tm-report-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .lp-form-row { grid-template-columns: 1fr 1fr !important; }
+}

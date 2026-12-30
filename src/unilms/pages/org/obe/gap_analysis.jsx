@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
+import { formatDate } from '../../../utils/date';
 import academicsService from '../../../services/academics.service';
 import apiClient from '../../../services/api';
 import { settingValue } from '../../../utils/settings';
+import { confirmText } from '../../../utils/notify';
 
 const OrgObeGapAnalysis = () => {
   const [gaps, setGaps] = useState([]);
@@ -18,6 +20,8 @@ const OrgObeGapAnalysis = () => {
     target_value: '60.0',
     gap_identified: '',
     action_plan: '',
+    owner: '',
+    target_date: '',
     status: 'IDENTIFIED'
   });
 
@@ -78,6 +82,7 @@ const OrgObeGapAnalysis = () => {
   const handleRecordGap = async (e) => {
     e.preventDefault();
     if (!formData.gap_identified.trim() || !formData.action_plan.trim()) return;
+    if (!formData.owner.trim() || !formData.target_date) { showToast('Enter the owner and target date for this action plan.'); return; }
 
     const parts = formData.subject.split(' - ');
     const code = parts[0] || 'SUB';
@@ -92,6 +97,8 @@ const OrgObeGapAnalysis = () => {
       target_value: parseFloat(formData.target_value) || 60,
       gap_identified: formData.gap_identified.trim(),
       action_plan: formData.action_plan.trim(),
+      owner: formData.owner.trim(),
+      target_date: formData.target_date || '',
       status: formData.status
     };
 
@@ -101,13 +108,15 @@ const OrgObeGapAnalysis = () => {
       ...prev,
       gap_identified: '',
       action_plan: '',
+      owner: '',
+      target_date: '',
       status: 'IDENTIFIED'
     }));
     showToast(`Action plan recorded for ${code} ${formData.co_code}!`);
   };
 
   const handleDelete = async (id, co_code) => {
-    if (window.confirm(`Delete gap entry for ${co_code}?`)) {
+    if ((await confirmText(`Delete gap entry for ${co_code}?`))) {
       const updated = gaps.filter(g => g.id !== id);
       if (!(await persistGaps(updated))) return;
       showToast(`Gap record for ${co_code} deleted.`);
@@ -324,6 +333,29 @@ const OrgObeGapAnalysis = () => {
                 ></textarea>
               </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+                <div className="form-group">
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Owner *</label>
+                  <input
+                    required
+                    type="text"
+                    className="form-control"
+                    placeholder="Faculty responsible"
+                    value={formData.owner}
+                    onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Target Date *</label>
+                  <IndianDateInput
+                    required
+                    className="form-control"
+                    value={formData.target_date}
+                    onChange={(val) => setFormData({ ...formData, target_date: val })}
+                  />
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -380,6 +412,13 @@ const OrgObeGapAnalysis = () => {
                           <td style={{ padding: '14px 16px', fontSize: '12.5px', maxWidth: '300px' }}>
                             <div style={{ marginBottom: '3px' }}><strong>Gap:</strong> {g.gap_identified}</div>
                             <div style={{ color: 'var(--text-secondary)' }}><strong>Action:</strong> {g.action_plan}</div>
+                            {(g.owner || g.target_date) && (
+                              <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '3px' }}>
+                                {g.owner ? <><strong>Owner:</strong> {g.owner}</> : null}
+                                {g.owner && g.target_date ? ' · ' : ''}
+                                {g.target_date ? <><strong>Target:</strong> {formatDate(g.target_date)}</> : null}
+                              </div>
+                            )}
                           </td>
                           <td style={{ padding: '14px 14px' }}>
                             <span style={{

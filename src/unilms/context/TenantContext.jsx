@@ -13,6 +13,7 @@ export const DEFAULT_TENANTS = [
     cms_enabled: false,
     lms_enabled: false,
     obe_enabled: false,
+    lms_features: {},
     branding: {
       primaryColor: '#7C3AED',
       primaryHover: '#6D28D9',
@@ -60,6 +61,8 @@ export const TenantProvider = ({ children }) => {
       localStorage.setItem('unilms_tenant_code', currentTenant.code);
       localStorage.setItem('active_org_code', currentTenant.code);
       localStorage.setItem('unilms_active_tenant_id', currentTenant.id);
+      // Printed documents (visitor pass, hall ticket) read the college name from here.
+      if (currentTenant.name) localStorage.setItem('unilms_tenant_name', currentTenant.name);
     }
 
     const branding = currentTenant.branding || {};

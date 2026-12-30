@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import { GroupSubmitBanner } from '../../../components/LearningActivityFields';
 import filesService from '../../../services/files.service';
 
 const LmsAssessmentsFileSubmit = () => {
@@ -21,6 +22,8 @@ const LmsAssessmentsFileSubmit = () => {
   const [submissionScore, setSubmissionScore] = useState(null);
   const [submissionFeedback, setSubmissionFeedback] = useState(null);
   const [submissionDate, setSubmissionDate] = useState(null);
+  const [groupInfo, setGroupInfo] = useState(null); // Phase 2
+  const [rubricScores, setRubricScores] = useState(null);
 
   useEffect(() => {
     if (!assessmentId) return;
@@ -30,6 +33,8 @@ const LmsAssessmentsFileSubmit = () => {
         if (!isMounted) return;
         const payload = res?.data?.data || res?.data || res || {};
         if (payload.assessment) setAssessmentInfo(payload.assessment);
+        setGroupInfo({ group: payload.group || null, submittedBy: payload.submittedBy || null });
+        if (payload.submission?.rubricScoresJson) setRubricScores(payload.submission.rubricScoresJson);
         const sub = payload.submission || null;
         if (sub) {
           setSubmitted(true);
@@ -83,6 +88,7 @@ const LmsAssessmentsFileSubmit = () => {
       setSubmissionDate(
         new Date(sub.submittedAt || Date.now()).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST',
       );
+      if (assessmentInfo?.isGroupAssignment) setGroupInfo((g) => ({ ...(g || {}), submittedBy: 'you' }));
       setToastMsg(sub.isLate ? 'Assignment submitted (marked Late).' : 'Assignment deliverable submitted successfully!');
       setTimeout(() => setToastMsg(null), 4000);
     } catch (err) {
@@ -131,7 +137,7 @@ const LmsAssessmentsFileSubmit = () => {
             </div>
             <div style={{ "background": "var(--card-bg)", "padding": "10px 18px", "borderRadius": "12px", "border": "1px solid var(--border)", "boxShadow": "var(--shadow-sm)", "textAlign": "center" }}>
               <div style={{ "fontSize": "11px", "color": "var(--text-muted)", "fontWeight": "600" }}>Max Marks</div>
-              <div style={{ "fontSize": "16px", "fontWeight": "800", "color": "var(--primary)" }}>{Number(assessmentInfo?.maxMarks || 50)} Pts</div>
+              <div style={{ "fontSize": "16px", "fontWeight": "800", "color": "var(--primary)" }}>{Number(assessmentInfo?.maxMarks ?? 50)} Pts</div>
             </div>
           </div>
         </div>
@@ -141,6 +147,8 @@ const LmsAssessmentsFileSubmit = () => {
             <i className="fa-solid fa-triangle-exclamation me-2"></i>{errorMsg}
           </div>
         )}
+
+        <GroupSubmitBanner assessment={assessmentInfo} info={groupInfo} rubricScores={rubricScores} />
 
         {assessmentInfo?.description && (
           <div className="card" style={{ "borderRadius": "16px", "border": "1px solid var(--border)", "padding": "22px", "marginBottom": "24px", "background": "var(--card-bg)", "boxShadow": "var(--shadow-sm)" }}>

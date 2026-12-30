@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgAcademicsSemesters = () => {
   const [semesters, setSemesters] = useState([]);
@@ -9,12 +10,20 @@ const OrgAcademicsSemesters = () => {
   const [editingId, setEditingId] = useState(null);
   const [sequence, setSequence] = useState(1);
   const [name, setName] = useState('');
+  const [academicYearId, setAcademicYearId] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [academicYears, setAcademicYears] = useState([]);
 
   const loadSemesters = async () => {
     setLoading(true);
     try {
-      const data = await academicsService.getSemesters();
+      const [data, yrs] = await Promise.all([
+        academicsService.getSemesters(),
+        academicsService.getAcademicYears().catch(() => []),
+      ]);
       setSemesters(Array.isArray(data) ? data : []);
+      setAcademicYears(Array.isArray(yrs) ? yrs : yrs?.data || []);
     } catch (e) {
       console.warn('Backend fetch failed for semesters:', e.message);
       setSemesters([]);
@@ -40,6 +49,9 @@ const OrgAcademicsSemesters = () => {
     setEditingId(null);
     setSequence(semesters.length + 1);
     setName(`Semester ${semesters.length + 1}`);
+    setAcademicYearId('');
+    setStartDate('');
+    setEndDate('');
     setIsModalOpen(true);
   };
 
@@ -47,6 +59,9 @@ const OrgAcademicsSemesters = () => {
     setEditingId(sem.id);
     setSequence(sem.sequence);
     setName(sem.name);
+    setAcademicYearId(sem.academicYearId || '');
+    setStartDate(sem.startDate ? String(sem.startDate).slice(0, 10) : '');
+    setEndDate(sem.endDate ? String(sem.endDate).slice(0, 10) : '');
     setIsModalOpen(true);
   };
 
@@ -65,27 +80,33 @@ const OrgAcademicsSemesters = () => {
         await academicsService.updateSemester(editingId, {
           sequence: Number(sequence),
           name: name.trim(),
+          academicYearId: academicYearId || null,
+          startDate: startDate || null,
+          endDate: endDate || null,
         });
       } else {
         await academicsService.createSemester({
           sequence: Number(sequence),
           name: name.trim(),
+          academicYearId: academicYearId || null,
+          startDate: startDate || null,
+          endDate: endDate || null,
         });
       }
       await loadSemesters();
       closeModal();
     } catch (err) {
-      alert('Failed to save semester: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save semester: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this semester?')) {
+    if ((await confirmText('Are you sure you want to delete this semester?'))) {
       try {
         await academicsService.deleteSemester(id);
         await loadSemesters();
       } catch (err) {
-        alert('Failed to delete semester: ' + (err.response?.data?.message || err.message));
+        notify('Failed to delete semester: ' + (err.response?.data?.message || err.message), 'error');
       }
     }
   };
@@ -343,6 +364,43 @@ const OrgAcademicsSemesters = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Academic Year
+                  </label>
+                  <select
+                    className="form-control"
+                    value={academicYearId}
+                    onChange={(e) => setAcademicYearId(e.target.value)}
+                  >
+                    <option value="">-- Select Academic Year --</option>
+                    {academicYears.map((y) => (
+                      <option key={y.id} value={y.id}>{y.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                      Start Date
+                    </label>
+                    <IndianDateInput
+                      className="form-control"
+                      value={startDate}
+                      onChange={(val) => setStartDate(val)}
+                    />
+                  </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                      End Date
+                    </label>
+                    <IndianDateInput
+                      className="form-control"
+                      value={endDate}
+                      onChange={(val) => setEndDate(val)}
+                    />
+                  </div>
                 </div>
               </div>
 

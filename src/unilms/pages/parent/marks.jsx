@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { parentService } from '../../services/parent.service';
+import { termLabel } from '../../utils/term';
 
 const ParentMarks = () => {
   const [children, setChildren] = useState([]);
@@ -21,7 +22,9 @@ const ParentMarks = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -106,7 +109,7 @@ const ParentMarks = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
@@ -170,21 +173,21 @@ const ParentMarks = () => {
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
           <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Cumulative GPA (CGPA)</div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#4F46E5', marginTop: '6px' }}>
-            {marksData?.cgpa ? Number(marksData.cgpa).toFixed(2) : '9.00'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
+            {marksData?.cgpa ? Number(marksData.cgpa).toFixed(2) : '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: '#059669', marginTop: '3px' }}>
-            <i className="fa-solid fa-star me-1"></i> First Class with Distinction
+          <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', marginTop: '3px' }}>
+            {marksData?.cgpa ? 'From published results' : 'No published results yet'}
           </div>
         </div>
 
         {/* SGPA */}
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Semester GPA (SGPA)</div>
+          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Latest term GPA (SGPA)</div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#1E293B', marginTop: '6px' }}>
-            {marksData?.sgpa ? Number(marksData.sgpa).toFixed(2) : '9.00'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
+            {marksData?.sgpa ? Number(marksData.sgpa).toFixed(2) : '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
           </div>
           <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
-            Current Semester 1
+            {student?.currentSemester ? termLabel(student.currentSemester, student.program) : ''}
           </div>
         </div>
 
@@ -192,7 +195,7 @@ const ParentMarks = () => {
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #06B6D4' }}>
           <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Credits Earned</div>
           <div style={{ fontSize: '26px', fontWeight: '800', color: '#0891B2', marginTop: '6px' }}>
-            {marksData?.totalCreditsEarned ?? 24} <span style={{ fontSize: '14px', color: '#64748B' }}>Credits</span>
+            {marksData?.totalCreditsEarned ?? '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>Credits</span>
           </div>
           <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
             Curriculum Path on Schedule
@@ -218,7 +221,7 @@ const ParentMarks = () => {
         </h3>
 
         {loading ? (
-          <TableSkeletonLoader rows={4} columns={7} />
+          <TableSkeletonLoader standalone rows={4} columns={7} />
         ) : paginatedExams.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
             <i className="fa-solid fa-file-lines" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
@@ -253,7 +256,7 @@ const ParentMarks = () => {
                         {ex.internalMarks} / {ex.maxInternal}
                       </td>
                       <td style={{ padding: '12px 14px', color: '#64748B' }}>
-                        {ex.externalMarks} / {ex.maxExternal}
+                        {ex.externalRawMarks ?? ex.externalMarks} / {ex.externalRawMax ?? ex.maxExternal}
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: '800', color: '#1E293B' }}>
                         {ex.totalMarks} / {ex.maxMarks || 100}
@@ -293,9 +296,9 @@ const ParentMarks = () => {
 
             <TablePagination
               currentPage={examPage}
-              setCurrentPage={setExamPage}
+              onPageChange={setExamPage}
               pageSize={examSize}
-              setPageSize={setExamSize}
+              onPageSizeChange={setExamSize}
               totalItems={totalExams}
             />
           </>

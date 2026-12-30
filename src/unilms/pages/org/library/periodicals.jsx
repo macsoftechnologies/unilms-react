@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import { Link } from 'react-router-dom';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
@@ -145,7 +146,7 @@ const OrgLibraryPeriodicals = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to save periodical subscription: ' + err.message);
+      notify('Failed to save periodical subscription: ' + err.message);
     }
   };
 
@@ -160,7 +161,7 @@ const OrgLibraryPeriodicals = () => {
           await libraryService.deletePeriodical(p.id);
           await loadData();
         } catch (err) {
-          alert('Failed to delete periodical: ' + err.message);
+          notify('Failed to delete periodical: ' + err.message);
         }
       }
     });

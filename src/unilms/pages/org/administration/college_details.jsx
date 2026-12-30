@@ -1,13 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
 import apiClient from '../../../services/api';
+import { confirmDialog, notify } from '../../../utils/notify';
 
 const OrgAdministrationCollegeDetails = () => {
+  const navigate = useNavigate();
   const { currentTenant, updateCurrentTenant } = useTenant();
   const initialDetails = {
     name: currentTenant?.name || '',
     affiliation: '',
+    aishe_code: '',
     naac_grade: '',
     contact_email: currentTenant?.contactEmail || '',
     contact_phone: currentTenant?.contactPhone || '',
@@ -15,9 +18,15 @@ const OrgAdministrationCollegeDetails = () => {
     address: currentTenant?.address || '',
   };
   const [details, setDetails] = useState(initialDetails);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState(details);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3500);
+  };
 
   useEffect(() => {
     const fetchTenantDetails = async () => {
@@ -33,6 +42,7 @@ const OrgAdministrationCollegeDetails = () => {
         const live = {
           name: data?.name || currentTenant?.name || '',
           affiliation: collegeSetting?.affiliation || data?.affiliation || '',
+          aishe_code: collegeSetting?.aishe_code || collegeSetting?.aisheCode || data?.aisheCode || '',
           naac_grade: collegeSetting?.naac_grade || collegeSetting?.naacGrade || data?.naacGrade || '',
           contact_email: collegeSetting?.contact_email || data?.contactEmail || data?.email || currentTenant?.contactEmail || '',
           contact_phone: collegeSetting?.contact_phone || data?.contactPhone || data?.phone || currentTenant?.contactPhone || '',
@@ -50,12 +60,65 @@ const OrgAdministrationCollegeDetails = () => {
     fetchTenantDetails();
   }, [currentTenant]);
 
+  const isDirty = useMemo(
+    () => isEditing && JSON.stringify(formData) !== JSON.stringify(details),
+    [isEditing, formData, details],
+  );
+
+  // Warn on tab close / browser refresh when there are unsaved edits
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDirty]);
+
+  // Warn in-page before leaving via sidebar / header links when there are unsaved edits
+  useEffect(() => {
+    if (!isDirty) return;
+    const onDocClick = async (e) => {
+      const anchor = e.target?.closest?.('a[href]');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#') || anchor.target === '_blank') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ok = await confirmDialog({
+        title: 'Unsaved Changes',
+        message: 'You have unsaved changes on College Details. Discard changes and leave this page?',
+        confirmText: 'Discard Changes',
+        cancelText: 'Stay on Page',
+        variant: 'warning',
+      });
+      if (ok) {
+        setIsEditing(false);
+        if (href.startsWith('http')) window.location.href = href;
+        else navigate(href);
+      }
+    };
+    document.addEventListener('click', onDocClick, true);
+    return () => document.removeEventListener('click', onDocClick, true);
+  }, [isDirty, navigate]);
+
   const handleEditClick = () => {
     setFormData(details);
     setIsEditing(true);
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (isDirty) {
+      const ok = await confirmDialog({
+        title: 'Discard Unsaved Changes?',
+        message: 'You have unsaved changes on College Details. Discard them?',
+        confirmText: 'Discard',
+        cancelText: 'Keep Editing',
+        variant: 'warning',
+      });
+      if (!ok) return;
+    }
     setIsEditing(false);
   };
 
@@ -63,7 +126,7 @@ const OrgAdministrationCollegeDetails = () => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        alert('File size exceeds the 2 MB limit. Please select an image file under 2 MB.');
+        showToast('File size exceeds the 2 MB limit. Please select an image file under 2 MB.', 'error');
         e.target.value = '';
         return;
       }
@@ -101,7 +164,7 @@ const OrgAdministrationCollegeDetails = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.contact_phone && formData.contact_phone.length !== 10) {
-      alert('Official Contact Phone must be exactly 10 digits.');
+      showToast('Official Contact Phone must be exactly 10 digits.', 'error');
       return;
     }
     setLoading(true);
@@ -109,6 +172,7 @@ const OrgAdministrationCollegeDetails = () => {
       const payload = {
         name: formData.name,
         affiliation: formData.affiliation,
+        aishe_code: formData.aishe_code,
         naac_grade: formData.naac_grade,
         contact_email: formData.contact_email,
         contact_phone: formData.contact_phone,
@@ -119,10 +183,12 @@ const OrgAdministrationCollegeDetails = () => {
       setDetails(formData);
       updateCurrentTenant({ name: formData.name, logoUrl: formData.logo_url });
       setIsEditing(false);
+      showToast('College details saved.', 'success');
+      notify('College details saved successfully.', 'success');
     } catch (err) {
       console.error('Error saving college details to database:', err);
       const msg = err.response?.data?.message || err.message || 'Server error occurred while saving details.';
-      alert('Failed to save college details: ' + msg);
+      showToast('Failed to save college details: ' + msg, 'error');
       return;
     } finally {
       setLoading(false);
@@ -131,6 +197,12 @@ const OrgAdministrationCollegeDetails = () => {
 
   return (
     <>
+      {toast && (
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toast.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600' }}>
+          <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
+          <span>{toast.msg}</span>
+        </div>
+      )}
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
       <div
         style={{
@@ -282,6 +354,15 @@ const OrgAdministrationCollegeDetails = () => {
               </strong>
             </div>
 
+            <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-fingerprint" style={{ color: '#7C3AED', marginRight: '6px' }}></i> AISHE Code
+              </div>
+              <strong style={{ fontSize: '14px', color: details.aishe_code ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                {details.aishe_code || 'Not Configured'}
+              </strong>
+            </div>
+
             <div style={{ gridColumn: '1 / -1', background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                 <i className="fa-solid fa-location-dot" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Campus Physical Address
@@ -315,17 +396,22 @@ const OrgAdministrationCollegeDetails = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
               {/* Row 1, Col 1: College Name */}
               <div className="form-group" style={{ margin: 0 }}>
-                <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                  College / Institution Legal Name <span style={{ color: '#ef4444' }}>*</span>
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
+                    College / Institution Legal Name <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <span style={{ fontSize: '11px', color: '#6366f1', background: 'rgba(99, 102, 241, 0.08)', padding: '2px 8px', borderRadius: '4px', fontWeight: '600' }}>
+                    <i className="fa-solid fa-lock me-1"></i> Managed by Super Admin
+                  </span>
+                </div>
                 <input 
                   type="text" 
                   value={formData.name} 
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
+                  disabled
+                  readOnly
                   className="form-control" 
-                  required 
                   placeholder="e.g. National Institute of Technology"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle, #f8fafc)', color: 'var(--text-secondary, #64748b)', cursor: 'not-allowed' }}
                 />
               </div>
 
@@ -356,6 +442,21 @@ const OrgAdministrationCollegeDetails = () => {
                   className="form-control" 
                   placeholder="e.g. A+ / 1-3512891"
                   style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #7C3AED', outline: 'none' }}
+                />
+              </div>
+
+              {/* AISHE Code */}
+              <div className="form-group" style={{ margin: 0 }}>
+                <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
+                  AISHE Code
+                </label>
+                <input 
+                  type="text" 
+                  value={formData.aishe_code || ''} 
+                  onChange={(e) => setFormData({ ...formData, aishe_code: e.target.value })} 
+                  className="form-control" 
+                  placeholder="e.g. C-12345"
+                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
                 />
               </div>
 

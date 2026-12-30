@@ -6,8 +6,12 @@ import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { facultyService } from '../../services/faculty.service';
+import api from '../../services/api';
 import NotificationBell from '../../components/NotificationBell';
+import DpdpConsentGate from '../../components/DpdpConsentGate';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
+import { isLmsFeatureOn } from '../../utils/lmsFeatures';
+import { appPath } from '../../utils/appUrl';
 
 const themeGradients = {
   purple: {
@@ -104,9 +108,19 @@ const OrgLayout = () => {
     };
   });
 
+  const [staffAttendanceEnabled, setStaffAttendanceEnabled] = useState(true);
+
   // Fetch verified privileges from backend for faculty
   useEffect(() => {
     if (isFaculty) {
+      setPrivileges({
+        isFaculty: true,
+        isClassTeacher: false,
+        isHOD: false,
+        designation: '',
+        department: '',
+        assignedSections: [],
+      });
       const fetchPrivs = async () => {
         try {
           const res = await facultyService.getPrivileges({
@@ -131,8 +145,17 @@ const OrgLayout = () => {
         }
       };
       fetchPrivs();
+    } else {
+      setPrivileges({
+        isFaculty: false,
+        isClassTeacher: false,
+        isHOD: false,
+        designation: '',
+        department: '',
+        assignedSections: [],
+      });
     }
-  }, [isFaculty, currentUser]);
+  }, [isFaculty, currentUser?.id]);
 
   // Immediate Session & Route Protection Guard (Prevents back-button access after sign out)
   useEffect(() => {
@@ -324,6 +347,8 @@ const OrgLayout = () => {
     activeModule = 'transport';
   } else if (path.includes('/org/library')) {
     activeModule = 'library';
+  } else if (path.includes('/org/stores')) {
+    activeModule = 'stores';
   } else if (path.includes('/org/staff')) {
     activeModule = 'staff';
   } else if (path.includes('/org/correspondence')) {
@@ -345,6 +370,16 @@ const OrgLayout = () => {
   // Determine dynamic page title
   const getPageTitle = () => {
     if (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) return 'Faculty Academic Workbench';
+    if (path.includes('/mentor_allocation')) return 'Mentor Allocation';
+    if (path.includes('/faculty/my_mentees')) return 'My Mentees';
+    if (path.includes('/surveys')) return 'Feedback Surveys';
+    if (path.includes('/events')) return 'Events & Extension Activities';
+    if (path.includes('/faculty/my_research')) return 'My Research & Publications';
+    if (path.includes('/academics/research')) return 'Research & Publications';
+    if (path.includes('/academics/alumni')) return 'Alumni Directory & Progression';
+    if (path.includes('/systems/dpdp')) return 'Data Protection (DPDP)';
+    if (path.includes('/privacy')) return 'My Data & Privacy';
+    if (path.includes('/accreditation')) return 'Accreditation (NAAC / NBA / NIRF)';
     if (path.includes('/allocations')) return 'Subject & Faculty Allocations';
     if (path.includes('/faculty/class_teacher_monitor')) return 'Class Teacher Cohort Monitor';
     if (path.includes('/faculty/profiles')) return 'Faculty Directory & Profiles';
@@ -355,7 +390,13 @@ const OrgLayout = () => {
     if (path.includes('/faculty/timetable')) return 'Weekly Teaching Timetable';
     if (path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup')) return 'POs & PSOs Setup';
     if (path.includes('/faculty/co_po_matrix')) return 'CO-PO Articulation Matrix';
+    if (path.includes('/faculty/po_attainment')) return 'PO Attainment Report';
+    if (path.includes('/faculty/my-attendance')) return 'My Attendance';
+    if (path.includes('/faculty/malpractice')) return 'Malpractice Cases';
+    if (path.includes('/faculty/payslips')) return 'My Payslips';
+    if (path.includes('/internships')) return 'Internships';
     if (path.includes('/faculty/attainment')) return 'OBE Attainment Report';
+    if (path.includes('/faculty/electives-approval')) return 'Department Elective Approvals';
     if (path.includes('/faculty/leaves')) {
       return currPersona === 'hod'
         ? 'Faculty Leaves & OD Approvals'
@@ -363,6 +404,10 @@ const OrgLayout = () => {
         ? 'Student Leaves & Absence Approvals'
         : 'My Leaves & Leave Applications';
     }
+    if (path.includes('/faculty/groups')) return 'Student Groups';
+    if (path.includes('/faculty/lesson_plans')) return 'Lesson Plans';
+    if (path.includes('/faculty/projects')) return 'My Projects';
+    if (path.includes('/org/academics/projects')) return 'Student Projects';
     if (path.includes('/admissions/joining_analytics') || path.includes('/admissions/joining-analytics') || path.includes('/admissions/funnel')) return 'Admission ➔ Joining Analytics & Funnel';
     if (path.includes('/academics/student_analysis') || path.includes('/academics/student-analysis') || path.includes('/students/analysis')) return 'Student 360° Analysis & Early Warning';
     if (path.includes('/mis/dashboard') || path === '/unilms/org/mis') return 'Institutional MIS & Executive Cockpit';
@@ -385,6 +430,8 @@ const OrgLayout = () => {
     if (path.includes('/academics/programs')) return 'Degree Programs';
     if (path.includes('/academics/regulations')) return 'Academic Regulations';
     if (path.includes('/academics/academic_years')) return 'Academic Years';
+    if (path.includes('/academics/rollover')) return 'Year-End Rollover';
+    if (path.includes('/academics/setup')) return 'College Setup Checklist';
     if (path.includes('/academics/semesters')) return 'Semesters Setup';
     if (path.includes('/academics/cohorts')) return 'Batches & Cohorts';
     if (path.includes('/academics/sections')) return 'Class Sections';
@@ -393,6 +440,8 @@ const OrgLayout = () => {
     if (path.includes('/attendance')) return 'Attendance & Roll Call';
     if (path.includes('/students')) return 'Student Directory';
     if (path.includes('/materials')) return 'Study Materials & Content Library';
+    if (path.includes('/obe/bulk_upload')) return 'Upload COs & CO-PO Mapping';
+    if (path.includes('/obe/po_report')) return 'PO Attainment Report';
     if (path.includes('/obe/admin_po_setup') || path.includes('/po_setup')) return 'POs & PSOs Setup';
     if (path.includes('/obe/faculty_mapping_matrix') || path.includes('/co_po_matrix')) return 'CO-PO Matrix';
     if (path.includes('/obe/attainment_report') || path.includes('/attainment')) return 'Attainment Report';
@@ -462,6 +511,7 @@ const OrgLayout = () => {
     if (path.includes('/systems/users')) return 'User Management';
     if (path.includes('/systems/access_groups') || path.includes('/systems/access-groups')) return 'Access Groups & Permissions';
     if (path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs')) return 'Security Audit Trail';
+    if (path.includes('/systems/data_import')) return 'Go-Live Data Import';
     if (path.includes('/systems')) return 'System Settings';
 
     const moduleFallbacks = {
@@ -498,6 +548,8 @@ const OrgLayout = () => {
     { id: 'transport', label: 'Transport', path: '/unilms/org/transport/vehicles', icon: 'fa-solid fa-bus', bg: '#CCFBF1', color: '#0D9488', groupKeywords: ['transport', 'vehicle', 'bus'] },
     { id: 'mis', label: 'MIS & Reports', path: '/unilms/org/mis/dashboard', icon: 'fa-solid fa-chart-pie', bg: '#EEF2FF', color: '#4338CA', groupKeywords: ['mis', 'executive', 'cockpit'] },
     { id: 'library', label: 'Library', path: '/unilms/org/library', icon: 'fa-solid fa-book-bookmark', bg: '#ECFDF5', color: '#059669', groupKeywords: ['library', 'books'] },
+    // N11-01: Stores & Assets is its own module so a Stores-only user lands there.
+    { id: 'stores', label: 'Stores & Assets', path: '/unilms/org/stores', icon: 'fa-solid fa-boxes-stacked', bg: '#FFF7ED', color: '#C2410C', groupKeywords: ['stores', 'purchase', 'asset'] },
     { id: 'staff', label: 'Academic Staff', path: '/unilms/org/staff/directory', icon: 'fa-solid fa-user-tie', bg: '#F5F3FF', color: '#7C3AED', groupKeywords: ['staff directory', 'staff'] },
     { id: 'correspondence', label: 'Correspondence', path: '/unilms/org/correspondence', icon: 'fa-solid fa-bullhorn', bg: '#FFF1F2', color: '#E11D48', groupKeywords: ['correspondence', 'notice', 'circular'] },
     { id: 'front_office', label: 'Front Office', path: '/unilms/org/front_office', icon: 'fa-solid fa-headset', bg: '#F0F9FF', color: '#0284C7', groupKeywords: ['front office', 'visitor'] },
@@ -526,6 +578,131 @@ const OrgLayout = () => {
     (perm) => isOrgAdmin || (Array.isArray(perm) ? perm : [perm]).some((p) => userPermissions.includes(p)),
     [isOrgAdmin, userPermissions],
   );
+
+  useEffect(() => {
+    const canReadHrSettings = isOrgAdmin || isFaculty || can('hr_attendance') || can('hr_employees') || can('hr_payroll');
+    if (!canReadHrSettings) return;
+    api.get('/hr/attendance/settings').then((r) => setStaffAttendanceEnabled(r.data?.enabled !== false)).catch(() => {});
+  }, [isOrgAdmin, isFaculty, can]);
+  // ---- Academics menu: grouped, collapsible, permission-aware ----
+  const ACADEMICS_MENU = useMemo(() => {
+    const STU = ['stu_view', 'stu_manage'];
+    return [
+      {
+        key: 'setup',
+        title: 'Curriculum setup',
+        icon: 'fa-solid fa-sitemap',
+        items: [
+          { to: '/unilms/org/academics/setup', label: 'Setup Checklist', icon: 'fa-solid fa-list-check', perm: 'acad_structure', match: (p) => p.includes('/academics/setup') },
+          { to: '/unilms/org/academics/departments', label: 'Departments', icon: 'fa-solid fa-building', perm: 'acad_structure', match: (p) => p.includes('/academics/departments') },
+          { to: '/unilms/org/academics/programs', label: 'Programs', icon: 'fa-solid fa-certificate', perm: 'acad_structure', match: (p) => p.includes('/academics/programs') },
+          { to: '/unilms/org/academics/regulations', label: 'Academic Regulations', icon: 'fa-solid fa-scroll', perm: 'acad_syllabus', match: (p) => p.includes('/academics/regulations') },
+          { to: '/unilms/org/academics/academic_years', label: 'Academic Years', icon: 'fa-solid fa-calendar', perm: 'acad_structure', match: (p) => p.includes('/academics/academic_years') },
+          { to: '/unilms/org/academics/semesters', label: 'Semesters', icon: 'fa-solid fa-layer-group', perm: 'acad_structure', match: (p) => p.includes('/academics/semesters') },
+          { to: '/unilms/org/academics/subjects', label: 'Subjects', icon: 'fa-solid fa-book-open', perm: 'acad_syllabus', match: (p) => p.includes('/academics/subjects') },
+          { to: '/unilms/org/academics/electives', label: 'Electives & Tracks', icon: 'fa-solid fa-diagram-project', perm: ['acad_structure', 'acad_syllabus'], match: (p) => p.includes('/academics/electives') },
+        ],
+      },
+      {
+        key: 'students',
+        title: 'Students',
+        icon: 'fa-solid fa-user-graduate',
+        items: [
+          {
+            to: '/unilms/org/students',
+            label: 'Student Directory',
+            icon: 'fa-solid fa-user-graduate',
+            perm: STU,
+            match: (p) => p.includes('/org/students') && !p.includes('/org/students/parents') && !p.includes('/org/students/bulk_promote') && !p.includes('/org/students/apaar_status'),
+          },
+          { to: '/unilms/org/students/parents', label: 'Parent & Guardian Accounts', icon: 'fa-solid fa-people-roof', perm: STU, match: (p) => p.includes('/org/students/parents') },
+          { to: '/unilms/org/students/apaar_status', label: 'APAAR / ABC ID Status', icon: 'fa-solid fa-fingerprint', perm: STU, match: (p) => p.includes('/org/students/apaar_status') },
+          { to: '/unilms/org/academics/mentor_allocation', label: 'Mentor Allocation', icon: 'fa-solid fa-people-arrows', perm: 'acad_faculty', match: (p) => p.includes('/mentor_allocation') },
+        ],
+      },
+      {
+        key: 'teaching',
+        title: 'Classes & teaching',
+        icon: 'fa-solid fa-chalkboard-user',
+        items: [
+          { to: '/unilms/org/academics/cohorts', label: 'Batches (Cohorts)', icon: 'fa-solid fa-users', perm: 'acad_structure', match: (p) => p.includes('/academics/cohorts') },
+          { to: '/unilms/org/academics/sections', label: 'Class Sections', icon: 'fa-solid fa-people-line', perm: 'acad_structure', match: (p) => p.includes('/academics/sections') },
+          { to: '/unilms/org/academics/allocations', label: 'Faculty Allocations', icon: 'fa-solid fa-user-tie', perm: ['acad_faculty', 'acad_timetable'], match: (p) => p.includes('/academics/allocations') },
+          { to: '/unilms/org/timetable', label: 'Timetable & Periods', icon: 'fa-solid fa-calendar-days', perm: 'acad_timetable', match: (p) => p.includes('/org/timetable') },
+          { to: '/unilms/org/academics/timetable-generator', label: 'Auto Timetable', icon: 'fa-solid fa-wand-magic-sparkles', perm: 'acad_timetable', match: (p) => p.includes('/timetable-generator') },
+          { to: '/unilms/org/attendance', label: 'Attendance', icon: 'fa-solid fa-clipboard-user', perm: ['acad_attendance', 'acad_student_analysis'], match: (p) => p.includes('/org/attendance') },
+          { to: '/unilms/org/marks/components', label: 'Marks & Assessments', icon: 'fa-solid fa-list-check', perm: null, match: (p) => p.includes('/org/marks') || p.includes('/org/assessments') },
+          { to: '/unilms/org/materials', label: 'Study Materials', icon: 'fa-solid fa-book', perm: null, match: (p) => p.includes('/org/materials') },
+        ],
+      },
+      {
+        key: 'yearend',
+        title: 'Year-end',
+        icon: 'fa-solid fa-flag-checkered',
+        hint: 'Once a year. Affects every student — check before running.',
+        items: [
+          { to: '/unilms/org/students/bulk_promote', label: 'Semester Promotion', icon: 'fa-solid fa-graduation-cap', perm: 'stu_promote', adminOnly: true, match: (p) => p.includes('/org/students/bulk_promote') },
+          { to: '/unilms/org/academics/rollover', label: 'Year-End Rollover', icon: 'fa-solid fa-forward-step', perm: 'acad_structure', match: (p) => p.includes('/academics/rollover') },
+        ],
+      },
+      {
+        key: 'iqac',
+        title: 'Accreditation & engagement',
+        icon: 'fa-solid fa-award',
+        items: [
+          { to: '/unilms/org/academics/teaching_methods', label: 'Teaching Methods', icon: 'fa-solid fa-people-group', perm: 'acad_teaching_methods', match: (p) => p.includes('/academics/teaching_methods') && !p.includes('teaching_methods_report') },
+          { to: '/unilms/org/academics/teaching_methods_report', label: 'Teaching Methods Report', icon: 'fa-solid fa-chart-column', perm: ['acad_teaching_report', 'mis_compliance_naac', 'iqac_manage'], match: (p) => p.includes('/academics/teaching_methods_report') },
+          { to: '/unilms/org/academics/projects', label: 'Student Projects', icon: 'fa-solid fa-diagram-project', perm: ['acad_projects', 'acad_projects_view'], match: (p) => p.includes('/academics/projects') },
+          { to: '/unilms/org/academics/surveys', label: 'Feedback Surveys', icon: 'fa-solid fa-square-poll-vertical', perm: ['acad_faculty', 'acad_structure', 'stu_view'], match: (p) => p.includes('/academics/surveys') },
+          { to: '/unilms/org/academics/research', label: 'Research & Publications', icon: 'fa-solid fa-flask', perm: ['acad_faculty', 'research_manage', 'acad_structure'], match: (p) => p.includes('/academics/research') },
+          { to: '/unilms/org/academics/events', label: 'Events & Activities', icon: 'fa-solid fa-calendar-check', perm: ['acad_structure', 'acad_faculty', 'stu_view', 'sys_users'], match: (p) => p.includes('/academics/events') },
+          { to: '/unilms/org/academics/alumni', label: 'Alumni Directory', icon: 'fa-solid fa-user-clock', perm: ['stu_view', 'place_drives', 'mis_compliance_naac', 'acad_structure'], match: (p) => p.includes('/academics/alumni') },
+        ],
+      },
+    ];
+  }, []);
+
+  const visibleAcademicsMenu = useMemo(
+    () => ACADEMICS_MENU
+      .map((g) => ({ ...g, items: g.items.filter((it) => (it.adminOnly ? isOrgAdmin : (!it.perm || can(it.perm)))) }))
+      .filter((g) => g.items.length > 0),
+    [ACADEMICS_MENU, can, isOrgAdmin],
+  );
+
+  // Which groups are open. Remembered per browser; the group of the current page is always open.
+  const [acadMenuOpen, setAcadMenuOpen] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('unilms_acad_menu_open') || 'null');
+      return saved && typeof saved === 'object' ? saved : {};
+    } catch {
+      return {};
+    }
+  });
+  const [acadSetupComplete, setAcadSetupComplete] = useState(false);
+  const toggleAcadGroup = useCallback((key, currentlyOpen) => {
+    setAcadMenuOpen((prev) => {
+      const next = { ...prev, [key]: !currentlyOpen };
+      try { localStorage.setItem('unilms_acad_menu_open', JSON.stringify(next)); } catch { /* storage unavailable */ }
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    if (activeModule !== 'academics' || !can('acad_structure')) return undefined;
+    let cancelled = false;
+    api.get('/academics/setup-status')
+      .then((res) => { if (!cancelled) setAcadSetupComplete(Number(res?.percent) === 100); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [activeModule, can]);
+  const isAcadGroupOpen = (g) => {
+    if (isCollapsed) return true; // icon-only sidebar: show every item, headings are hidden
+    if (g.items.some((it) => it.match(path))) return true;
+    if (acadMenuOpen[g.key] !== undefined) return acadMenuOpen[g.key];
+    if (g.key === 'setup') return !acadSetupComplete; // collapse setup once the checklist is complete
+    if (g.key === 'yearend') return false;
+    return true;
+  };
+
   const canManageUsers = can('sys_users');
   const canManageAccessGroups = can('sys_access_groups');
   const canViewAuditLogs = can('sys_audit_logs');
@@ -543,6 +720,7 @@ const OrgLayout = () => {
     transport: ['tr_'],
     mis: ['mis_'],
     library: ['lib_'],
+    stores: ['stores_', 'assets_'],
     staff: ['staff_'],
     correspondence: ['corr_'],
     front_office: ['fo_'],
@@ -566,6 +744,16 @@ const OrgLayout = () => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOrgAdmin, userPermissions, ALL_MODULES, canManageUsers, canManageAccessGroups, canViewAuditLogs]);
+
+  // N11-01: login lands every staff user on the Admissions dashboard. Someone without Admissions
+  // access (e.g. a Stores-only user) is sent to the first module they can use instead of seeing 403s.
+  useEffect(() => {
+    if (isOrgAdmin || !currentUser) return;
+    const onDefaultLanding = path === '/unilms/org/admissions/dashboard' || path === '/unilms/org/admissions';
+    if (!onDefaultLanding) return;
+    if (accessibleModules.some((m) => m.id === 'admissions')) return;
+    if (accessibleModules.length > 0) navigate(accessibleModules[0].path, { replace: true });
+  }, [isOrgAdmin, currentUser, path, accessibleModules, navigate]);
 
   // Split into primary tabs (up to 8) and overflow "More" dropdown
   const { primaryModules, moreModules } = useMemo(() => {
@@ -598,7 +786,7 @@ const OrgLayout = () => {
   useEffect(() => {
     if (!path.startsWith('/unilms/org/')) return;
     if (path.includes('/login') || path.includes('/profile') || path.includes('/gateway')) return;
-    if (isFaculty && (path.startsWith('/unilms/org/quizzes') || path.startsWith('/unilms/org/internships/faculty_mentorship') || path.startsWith('/unilms/org/internships/review_student'))) return;
+    if (isFaculty && (path.startsWith('/unilms/org/quizzes') || path.startsWith('/unilms/org/internships/faculty_mentorship') || path.startsWith('/unilms/org/internships/review_student') || path.startsWith('/unilms/org/internships/v2/mentor') || path.startsWith('/unilms/faculty/internships/v2') || (currPersona === 'hod' && (path.startsWith('/unilms/org/academics/mentor_allocation') || path.startsWith('/unilms/org/timetable/builder') || path.startsWith('/unilms/org/academics/teaching_methods_report') || path.startsWith('/unilms/org/academics/projects'))))) return;
     if (isOrgAdmin) return;
 
     // Check if current target module is within accessibleModules
@@ -623,12 +811,20 @@ const OrgLayout = () => {
     } catch (e) {
       console.warn('Logout hook error:', e);
     }
+    try {
+      logout();
+    } catch (e) {
+      console.warn('Logout hook error:', e);
+    }
     // Completely clear all session, credential tokens, and user profile cache
     localStorage.removeItem('unilms_access_token');
     localStorage.removeItem('unilms_refresh_token');
     localStorage.removeItem('unilms_user');
     localStorage.removeItem('org_user_role');
     localStorage.removeItem('user_role');
+    localStorage.removeItem('unilms_privileges');
+    localStorage.removeItem('org_user_name');
+    localStorage.removeItem('org_user_email');
     localStorage.removeItem('adminEmail');
     localStorage.removeItem('facultyEmail');
     localStorage.removeItem('faculty_persona');
@@ -722,6 +918,9 @@ const OrgLayout = () => {
                       <i className="fa-solid fa-calendar-check"></i> <span>Student Leaves Approval</span>
                       {renderBadge('/unilms/faculty/leaves')}
                     </Link>
+                    <Link to="/unilms/faculty/payslips" className={`nav-item ${path.includes('/faculty/payslips') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-invoice-dollar"></i> <span>My Payslips</span>
+                    </Link>
                   </>
                 ) : currPersona === 'hod' ? (
                   <>
@@ -732,6 +931,21 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/allocations" className={`nav-item ${path.includes('allocations') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-tie"></i> <span>Subject Allocations</span>
                     </Link>
+                    <Link to="/unilms/faculty/marks?scope=hod" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-circle-check"></i> <span>Marks Review &amp; Lock</span>
+                    </Link>
+                    <Link to="/unilms/faculty/electives-approval" className={`nav-item ${path.includes('electives-approval') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-list-check"></i> <span>Elective Approvals</span>
+                    </Link>
+                    <Link to="/unilms/org/academics/teaching_methods_report" className={`nav-item ${path.includes('teaching_methods_report') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chart-column"></i> <span>Teaching Methods Report</span>
+                    </Link>
+                    <Link to="/unilms/org/academics/projects" className={`nav-item ${path.includes('/academics/projects') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-diagram-project"></i> <span>Student Projects</span>
+                    </Link>
+                    <Link to="/unilms/org/academics/mentor_allocation" className={`nav-item ${path.includes('mentor_allocation') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-people-arrows"></i> <span>Mentor Allocation</span>
+                    </Link>
                     <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-network-wired"></i> <span>Syllabus &amp; Workload</span>
                     </Link>
@@ -741,6 +955,14 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>Faculty Leaves Approval</span>
                       {renderBadge('/unilms/faculty/leaves')}
+                    </Link>
+                    {staffAttendanceEnabled && (
+                      <Link to="/unilms/faculty/my-attendance" className={`nav-item ${path.includes('/faculty/my-attendance') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-fingerprint"></i> <span>My Attendance</span>
+                      </Link>
+                    )}
+                    <Link to="/unilms/faculty/payslips" className={`nav-item ${path.includes('/faculty/payslips') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-invoice-dollar"></i> <span>My Payslips</span>
                     </Link>
 
                     <div className="sidebar-section-title" style={{ color: '#A5B4FC' }}><i className="fa-solid fa-award me-1"></i> Department OBE &amp; NBA</div>
@@ -753,6 +975,9 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') || path.includes('/org/obe/attainment') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
                     </Link>
+                    <Link to="/unilms/faculty/po_attainment" className={`nav-item ${path.includes('/faculty/po_attainment') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-bullseye"></i> <span>PO Attainment</span>
+                    </Link>
                   </>
                 ) : (
                   <>
@@ -763,11 +988,32 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('/faculty/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-book-open"></i> <span>My Subjects</span>
                     </Link>
+                    <Link to="/unilms/faculty/my_mentees" className={`nav-item ${path.includes('/faculty/my_mentees') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-user-group"></i> <span>My Mentees</span>
+                    </Link>
+                    <Link to="/unilms/faculty/surveys" className={`nav-item ${path.includes('/faculty/surveys') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-square-poll-vertical"></i> <span>Feedback Surveys</span>
+                    </Link>
+                    <Link to="/unilms/faculty/my_research" className={`nav-item ${path.includes('/faculty/my_research') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-flask"></i> <span>My Research</span>
+                    </Link>
+                    <Link to="/unilms/faculty/privacy" className={`nav-item ${path.includes('/faculty/privacy') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-shield-halved"></i> <span>My Data &amp; Privacy</span>
+                    </Link>
                     <Link to="/unilms/faculty/attendance" className={`nav-item ${path.includes('/attendance') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clipboard-user"></i> <span>Session Attendance</span>
                     </Link>
+                    <Link to="/unilms/faculty/lesson_plans" className={`nav-item ${path.includes('/faculty/lesson_plans') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-list-ol"></i> <span>Lesson Plans</span>
+                    </Link>
                     <Link to="/unilms/faculty/assignments" className={`nav-item ${path.includes('/faculty/assignments') || path.includes('/org/assignments') || path.includes('/org/assessments') ? 'active' : ''}`}>
                       <i className="fa-solid fa-list-check"></i> <span>Assignments &amp; Tasks</span>
+                    </Link>
+                    <Link to="/unilms/faculty/groups" className={`nav-item ${path.includes('/faculty/groups') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-people-group"></i> <span>Student Groups</span>
+                    </Link>
+                    <Link to="/unilms/faculty/projects" className={`nav-item ${path.includes('/faculty/projects') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-diagram-project"></i> <span>My Projects</span>
                     </Link>
                     <Link to="/unilms/org/quizzes" className={`nav-item ${path.includes('/org/quizzes') ? 'active' : ''}`}>
                       <i className="fa-solid fa-stopwatch"></i> <span>CBT Quizzes</span>
@@ -778,6 +1024,9 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/marks" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
                       <i className="fa-solid fa-file-pen"></i> <span>Enter Marks</span>
                     </Link>
+                    <Link to="/unilms/faculty/malpractice" className={`nav-item ${path.includes('/faculty/malpractice') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-triangle-exclamation"></i> <span>Report Malpractice</span>
+                    </Link>
                     <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('/faculty/timetable') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
                     </Link>
@@ -786,14 +1035,27 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
                       <i className="fa-solid fa-table-cells"></i> <span>My CO-PO Matrix</span>
                     </Link>
+                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chart-line"></i> <span>My Attainment</span>
+                    </Link>
 
                     <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
-                    <Link to="/unilms/org/internships/faculty_mentorship" className={`nav-item ${path.includes('/internships/faculty_mentorship') || path.includes('/internships/review_student') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-briefcase"></i> <span>Internship Mentorship</span>
-                      {renderBadge('/unilms/org/internships/faculty_mentorship')}
+                    {staffAttendanceEnabled && (
+                      <Link to="/unilms/faculty/my-attendance" className={`nav-item ${path.includes('/faculty/my-attendance') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-fingerprint"></i> <span>My Attendance</span>
+                      </Link>
+                    )}
+                    <Link to="/unilms/faculty/payslips" className={`nav-item ${path.includes('/faculty/payslips') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-invoice-dollar"></i> <span>My Payslips</span>
+                    </Link>
+                    <Link to="/unilms/faculty/internships/v2" className={`nav-item ${path.includes('/internships/v2') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-route"></i> <span>Internships (Mentor)</span>
                     </Link>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
+                    </Link>
+                    <Link to="/unilms/faculty/payslips" className={`nav-item ${path.includes('/faculty/payslips') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-invoice-dollar"></i> <span>My Payslips</span>
                     </Link>
                   </>
                 )}
@@ -854,64 +1116,48 @@ const OrgLayout = () => {
 
                 {activeModule === 'academics' && (
                   <>
+                    <style>{`
+                      .acad-nav-group { margin: 2px 0 4px; }
+                      .acad-nav-group-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 9px 14px 5px; margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: inherit; opacity: .62; cursor: pointer; text-align: left; border-radius: 6px; }
+                      .acad-nav-group-head:hover { opacity: .95; }
+                      .acad-nav-group-head.has-active { opacity: .95; }
+                      .acad-nav-chevron { font-size: 9px; opacity: .8; }
+                      .sidebar-collapsed .acad-nav-group-head { display: none; }
+                    `}</style>
                     <div className="sidebar-section-title">CMS — Academics</div>
                     <Link to="/unilms/org/academics/dashboard" className={`nav-item ${path.includes('/academics/dashboard') || path === '/unilms/org/academics' ? 'active' : ''}`}>
                       <i className="fa-solid fa-graduation-cap"></i> <span>Overview</span>
                     </Link>
-                    <Link to="/unilms/org/academics/departments" className={`nav-item ${path.includes('/academics/departments') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-building"></i> <span>Departments</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/programs" className={`nav-item ${path.includes('/academics/programs') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-certificate"></i> <span>Programs</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/regulations" className={`nav-item ${path.includes('/academics/regulations') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-scroll"></i> <span>Academic Regulations</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/academic_years" className={`nav-item ${path.includes('/academics/academic_years') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-calendar"></i> <span>Academic Years</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/semesters" className={`nav-item ${path.includes('/academics/semesters') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-layer-group"></i> <span>Semesters</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/cohorts" className={`nav-item ${path.includes('/academics/cohorts') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-users"></i> <span>Batches (Cohorts)</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/sections" className={`nav-item ${path.includes('/academics/sections') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-people-line"></i> <span>Class Sections</span>
-                    </Link>
-                    <Link to="/unilms/org/academics/subjects" className={`nav-item ${path.includes('/academics/subjects') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-book-open"></i> <span>Subjects</span>
-                    </Link>
-                    <Link to="/unilms/org/students" className={`nav-item ${path.includes('/org/students') && !path.includes('/org/students/parents') && !path.includes('/org/students/bulk_promote') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-user-graduate"></i> <span>Student Directory</span>
-                    </Link>
-                    <Link to="/unilms/org/students/parents" className={`nav-item ${path.includes('/org/students/parents') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-people-roof"></i> <span>Parent &amp; Guardian Accounts</span>
-                    </Link>
-                    {isOrgAdmin && (
-                      <Link to="/unilms/org/students/bulk_promote" className={`nav-item ${path.includes('/org/students/bulk_promote') ? 'active' : ''}`}>
-                        <i className="fa-solid fa-graduation-cap"></i> <span>Semester Promotion</span>
-                      </Link>
-                    )}
-                    <Link to="/unilms/org/academics/allocations" className={`nav-item ${path.includes('/allocations') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-user-tie"></i> <span>Faculty Allocations</span>
-                    </Link>
-                    <Link to="/unilms/org/timetable" className={`nav-item ${path.includes('/org/timetable') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-calendar-days"></i> <span>Timetable & Periods</span>
-                    </Link>
-                    <Link to="/unilms/org/attendance" className={`nav-item ${path.includes('/org/attendance') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-clipboard-user"></i> <span>Attendance</span>
-                    </Link>
-                    <Link to="/unilms/org/marks/components" className={`nav-item ${path.includes('/org/marks') || path.includes('/org/assessments') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-list-check"></i> <span>Marks & Assessments</span>
-                    </Link>
-                    <Link to="/unilms/org/materials" className={`nav-item ${path.includes('/org/materials') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-book"></i> <span>Study Materials</span>
-                    </Link>
+                    {visibleAcademicsMenu.map((g) => {
+                      const open = isAcadGroupOpen(g);
+                      const hasActive = g.items.some((it) => it.match(path));
+                      return (
+                        <div key={g.key} className="acad-nav-group">
+                          <button
+                            type="button"
+                            className={`acad-nav-group-head ${hasActive ? 'has-active' : ''}`}
+                            onClick={() => toggleAcadGroup(g.key, open)}
+                            aria-expanded={open}
+                            title={g.hint || ''}
+                          >
+                            <span><i className={`${g.icon} me-2`}></i>{g.title}</span>
+                            <i className={`fa-solid fa-chevron-${open ? 'down' : 'right'} acad-nav-chevron`}></i>
+                          </button>
+                          {open && g.items.map((it) => (
+                            <Link key={it.to} to={it.to} className={`nav-item acad-nav-item ${it.match(path) ? 'active' : ''}`}>
+                              <i className={it.icon}></i> <span>{it.label}</span>
+                            </Link>
+                          ))}
+                        </div>
+                      );
+                    })}
 
                     <div className="sidebar-section-title">OBE & NAAC Metric</div>
                     <Link to="/unilms/org/obe/admin_po_setup" className={`nav-item ${path.includes('/obe/admin_po_setup') || path.includes('/obe/po-setup') ? 'active' : ''}`}>
                       <i className="fa-solid fa-award"></i> <span>POs & PSOs Setup</span>
+                    </Link>
+                    <Link to="/unilms/org/obe/bulk_upload" className={`nav-item ${path.includes('/obe/bulk_upload') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-arrow-up"></i> <span>Upload COs &amp; Mapping</span>
                     </Link>
                     <Link to="/unilms/org/obe/targets_setup" className={`nav-item ${path.includes('/obe/targets_setup') ? 'active' : ''}`}>
                       <i className="fa-solid fa-sliders"></i> <span>OBE Targets &amp; Thresholds</span>
@@ -919,11 +1165,17 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/obe/faculty_mapping_matrix" className={`nav-item ${path.includes('/obe/faculty_mapping_matrix') || path.includes('/obe/matrix') ? 'active' : ''}`}>
                       <i className="fa-solid fa-table-cells"></i> <span>CO-PO Matrix</span>
                     </Link>
-                    <Link to="/unilms/org/obe/attainment_report" className={`nav-item ${path.includes('/obe/attainment') ? 'active' : ''}`}>
+                    <Link to="/unilms/org/obe/attainment_report" className={`nav-item ${path.includes('/obe/attainment') && !path.includes('/obe/po_report') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chart-line"></i> <span>Attainment Report</span>
+                    </Link>
+                    <Link to="/unilms/org/obe/po_report" className={`nav-item ${path.includes('/obe/po_report') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-bullseye"></i> <span>PO Attainment</span>
                     </Link>
                     <Link to="/unilms/org/obe/gap_analysis" className={`nav-item ${path.includes('/obe/gap_analysis') || path.includes('/obe/gap-analysis') ? 'active' : ''}`}>
                       <i className="fa-solid fa-triangle-exclamation"></i> <span>Gap Analysis</span>
+                    </Link>
+                    <Link to="/unilms/org/obe/s5_reports" className={`nav-item ${path.includes('/obe/s5_reports') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-table-cells"></i> <span>Surveys, Action &amp; Matrix</span>
                     </Link>
                   </>
                 )}
@@ -946,15 +1198,35 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/examinations/invigilation" className={`nav-item ${path.includes('/invigilation') ? 'active' : ''}`}>
                       <i className="fa-solid fa-user-shield"></i> <span>Invigilation Duties</span>
                     </Link>
+                    <Link to="/unilms/org/examinations/seating" className={`nav-item ${path.includes('/examinations/seating') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chair"></i> <span>Seating Plan</span>
+                    </Link>
                     <Link to="/unilms/org/examinations/marks_entry" className={`nav-item ${path.includes('/marks_entry') ? 'active' : ''}`}>
                       <i className="fa-solid fa-pen"></i> <span>Marks Entry</span>
+                    </Link>
+                    <Link to="/unilms/org/examinations/set_papers" className={`nav-item ${path.includes('/examinations/set_papers') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-signature"></i> <span>Question Paper Setting</span>
+                    </Link>
+                    <Link to="/unilms/org/examinations/external_registrations" className={`nav-item ${path.includes('/external_registrations') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-user-plus"></i> <span>External Candidates</span>
+                    </Link>
+                    <Link to="/unilms/org/examinations/finance" className={`nav-item ${path.includes('/examinations/finance') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-indian-rupee-sign"></i> <span>Exam Finance</span>
                     </Link>
                     <Link to="/unilms/org/examinations/backlogs" className={`nav-item ${path.includes('/backlogs') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clock-rotate-left"></i> <span>Backlogs</span>
                     </Link>
-                    <Link to="/unilms/org/examinations/reports" className={`nav-item ${path.includes('/reports') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-line"></i> <span>Reports &amp; Gazette</span>
+                    <Link to="/unilms/org/examinations/revaluations" className={`nav-item ${path.includes('/examinations/revaluations') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-magnifying-glass-chart"></i> <span>Revaluation</span>
                     </Link>
+                    <Link to="/unilms/org/examinations/s5_ops" className={`nav-item ${path.includes('/examinations/s5_ops') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-scroll"></i> <span>Transcripts, Grace &amp; Malpractice</span>
+                    </Link>
+                    {(isOrgAdmin || can('exam_ratify') || can('mis_academic_reports')) && (
+                      <Link to="/unilms/org/examinations/reports" className={`nav-item ${path.includes('/reports') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-chart-line"></i> <span>Reports &amp; Gazette</span>
+                      </Link>
+                    )}
                   </>
                 )}
 
@@ -969,6 +1241,9 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/org/fees/collections" className={`nav-item ${path.includes('/collections') || path.includes('/dues_list') || path.includes('/receipt_pdf') ? 'active' : ''}`}>
                       <i className="fa-solid fa-cash-register"></i> <span>Collections Counter</span>
+                    </Link>
+                    <Link to="/unilms/org/fees/settings" className={`nav-item ${path.includes('/fees/settings') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-sliders"></i> <span>Fee Settings & Ops</span>
                     </Link>
                   </>
                 )}
@@ -985,14 +1260,28 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/hr/leaves" className={`nav-item ${path.includes('/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-person-walking-arrow-right"></i> <span>Leaves</span>
                     </Link>
+                    {staffAttendanceEnabled && (
+                      <Link to="/unilms/org/hr/attendance" className={`nav-item ${path.includes('/hr/attendance') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-fingerprint"></i> <span>Staff Attendance</span>
+                      </Link>
+                    )}
+                    <Link to="/unilms/org/hr/payroll" className={`nav-item ${path === '/unilms/org/hr/payroll' ? 'active' : ''}`}>
+                      <i className="fa-solid fa-play"></i> <span>Run Payroll</span>
+                    </Link>
                     <Link to="/unilms/org/hr/payroll/payslips" className={`nav-item ${path.includes('/payslips') ? 'active' : ''}`}>
                       <i className="fa-solid fa-file-invoice-dollar"></i> <span>Payslips</span>
+                    </Link>
+                    <Link to="/unilms/org/hr/payroll/statutory" className={`nav-item ${path.includes('/payroll/statutory') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-scale-balanced"></i> <span>Statutory Payroll</span>
                     </Link>
                     <Link to="/unilms/org/hr/payroll/structures" className={`nav-item ${path.includes('/structures') ? 'active' : ''}`}>
                       <i className="fa-solid fa-network-wired"></i> <span>Salary Structures</span>
                     </Link>
                     <Link to="/unilms/org/hr/payroll/components" className={`nav-item ${path.includes('/components') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calculator"></i> <span>Pay Components</span>
+                    </Link>
+                    <Link to="/unilms/org/hr/settings" className={`nav-item ${path.includes('/hr/settings') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-gear"></i> <span>HR Settings</span>
                     </Link>
                   </>
                 )}
@@ -1018,6 +1307,12 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/accounts/pl-statement" className={`nav-item ${path.includes('/pl') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chart-line"></i> <span>Profit & Loss</span>
                     </Link>
+                    <Link to="/unilms/org/accounts/tally" className={`nav-item ${path.includes('/accounts/tally') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-code"></i> <span>Tally Export</span>
+                    </Link>
+                    <Link to="/unilms/org/stores" className={`nav-item ${path.includes('/org/stores') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-boxes-stacked"></i> <span>Stores &amp; Assets</span>
+                    </Link>
                   </>
                 )}
 
@@ -1027,8 +1322,8 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/placements" className={`nav-item ${path === '/unilms/org/placements' ? 'active' : ''}`}>
                       <i className="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
                     </Link>
-                    <Link to="/unilms/org/internships" className={`nav-item ${path.includes('/internships') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-map-signs"></i> <span>Internship Roadmaps</span>
+                    <Link to="/unilms/org/internships/v2" className={`nav-item ${path.includes('/internships/v2') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-briefcase"></i> <span>Internships (TPO)</span>
                     </Link>
                     <Link to="/unilms/org/placements/companies" className={`nav-item ${path.includes('/companies') ? 'active' : ''}`}>
                       <i className="fa-solid fa-building"></i> <span>Partners / Companies</span>
@@ -1059,6 +1354,15 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/org/transport/logbook" className={`nav-item ${path.includes('/logbook') ? 'active' : ''}`}>
                       <i className="fa-solid fa-gas-pump"></i> <span>Log Book & Fuel</span>
+                    </Link>
+                  </>
+                )}
+
+                {activeModule === 'stores' && (
+                  <>
+                    <div className="sidebar-section-title">Stores &amp; Assets</div>
+                    <Link to="/unilms/org/stores" className={`nav-item ${path.includes('/org/stores') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-boxes-stacked"></i> <span>Stores &amp; Assets</span>
                     </Link>
                   </>
                 )}
@@ -1203,7 +1507,7 @@ const OrgLayout = () => {
                   </>
                 )}
 
-                {activeModule === 'lms' && (
+                {activeModule === 'lms' && (isLmsFeatureOn(currentTenant, 'creatorContent') || isLmsFeatureOn(currentTenant, 'masterclasses')) && (
                   <>
                     <div className="sidebar-section-title">CMS — LMS</div>
                     <Link to="/unilms/org/lms/courses" className={`nav-item ${path.includes('/lms/courses') || path === '/unilms/org/lms' ? 'active' : ''}`}>
@@ -1224,6 +1528,9 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/mis/reports" className={`nav-item ${path.includes('/mis/reports') ? 'active' : ''}`}>
                       <i className="fa-solid fa-table-list"></i> <span>Cross-Module Reports</span>
                     </Link>
+                    <Link to="/unilms/org/accreditation/dashboard" className={`nav-item ${path.includes('/accreditation') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-award"></i> <span>Accreditation (IQAC)</span>
+                    </Link>
 
                     <div className="sidebar-section-title">EXECUTIVE DRILL-DOWN</div>
                     <Link to="/unilms/org/admissions/joining_analytics" className={`nav-item ${path.includes('/admissions/joining_analytics') ? 'active' : ''}`}>
@@ -1243,6 +1550,15 @@ const OrgLayout = () => {
                         <i className="fa-solid fa-building"></i> <span>Global Settings</span>
                       </Link>
                     )}
+                    <Link to="/unilms/org/systems/events" className={`nav-item ${path.includes('/systems/events') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-days"></i> <span>Events &amp; Activities</span>
+                    </Link>
+                    <Link to="/unilms/org/systems/dpdp" className={`nav-item ${path.includes('/systems/dpdp') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-user-shield"></i> <span>Data Protection (DPDP)</span>
+                    </Link>
+                    <Link to="/unilms/org/systems/s5_ops" className={`nav-item ${path.includes('/systems/s5_ops') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-id-card"></i> <span>ID Cards, Ops &amp; Jobs</span>
+                    </Link>
                     {canManageUsers && (
                       <Link to="/unilms/org/systems/users" className={`nav-item ${path.includes('/systems/users') ? 'active' : ''}`}>
                         <i className="fa-solid fa-users-gear"></i> <span>Users</span>
@@ -1256,6 +1572,11 @@ const OrgLayout = () => {
                     {canViewAuditLogs && (
                       <Link to="/unilms/org/systems/audit_logs" className={`nav-item ${path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs') ? 'active' : ''}`}>
                         <i className="fa-solid fa-clock-rotate-left"></i> <span>Audit Trail</span>
+                      </Link>
+                    )}
+                    {canManageUsers && (
+                      <Link to="/unilms/org/systems/data_import" className={`nav-item ${path.includes('/systems/data_import') ? 'active' : ''}`}>
+                        <i className="fa-solid fa-file-import"></i> <span>Data Import</span>
                       </Link>
                     )}
                   </>
@@ -1470,7 +1791,7 @@ const OrgLayout = () => {
                             </div>
 
                             <a
-                              href="/unilms/analytics/dashboard"
+                              href={appPath('/unilms/analytics/dashboard')}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setShowUserDropdown(false)}
@@ -1502,7 +1823,7 @@ const OrgLayout = () => {
                             </a>
 
                             <a
-                              href="/unilms/analytics/joining_analytics"
+                              href={appPath('/unilms/analytics/joining_analytics')}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setShowUserDropdown(false)}
@@ -1534,7 +1855,7 @@ const OrgLayout = () => {
                             </a>
 
                             <a
-                              href="/unilms/analytics/student_analysis"
+                              href={appPath('/unilms/analytics/student_analysis')}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setShowUserDropdown(false)}
@@ -1566,7 +1887,7 @@ const OrgLayout = () => {
                             </a>
 
                             <a
-                              href="/unilms/analytics/reports"
+                              href={appPath('/unilms/analytics/reports')}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setShowUserDropdown(false)}
@@ -1624,6 +1945,43 @@ const OrgLayout = () => {
                           </Link>
                         )}
 
+{/* F17-07: separate entries for privacy and a working change-password page */}
+                                                <Link
+                          to="/unilms/faculty/privacy"
+                          onClick={() => setShowUserDropdown(false)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            padding: '7px 10px',
+                            borderRadius: '8px',
+                            textDecoration: 'none',
+                            color: 'var(--text-main)',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                          }}
+                        >
+                          <i className="fa-solid fa-user-shield" style={{ width: '16px', color: '#6366F1' }}></i>
+                          <span>My Privacy &amp; Consent</span>
+                        </Link>
+                                                <Link
+                          to="/unilms/change-password"
+                          onClick={() => setShowUserDropdown(false)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            padding: '7px 10px',
+                            borderRadius: '8px',
+                            textDecoration: 'none',
+                            color: 'var(--text-main)',
+                            fontSize: '12px',
+                            fontWeight: '600',
+                          }}
+                        >
+                          <i className="fa-solid fa-key" style={{ width: '16px', color: '#6366F1' }}></i>
+                          <span>Change Password</span>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => {
@@ -1739,7 +2097,7 @@ const OrgLayout = () => {
 
           {/* Page Child Content via Outlet with Error Boundary Recovery */}
           <div className="content-body" style={{ padding: '0 16px 20px' }}>
-            <SubscriptionBanner />
+            {isOrgAdmin && <SubscriptionBanner />}
             <ErrorBoundary>
               {!isLmsEnabled && path.includes('/org/lms') ? (
                 <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', textAlign: 'center' }}>
@@ -1749,7 +2107,7 @@ const OrgLayout = () => {
                   </p>
                 </div>
               ) : (
-                <Outlet />
+                <><DpdpConsentGate /><Outlet /></>
               )}
             </ErrorBoundary>
           </div>

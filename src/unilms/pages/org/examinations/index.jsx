@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
+import { formatDate } from '../../../utils/date';
 import { getCurrentAcademicYear } from '../../../utils/date';
 
 const getPreferredAcademicYear = (years) => {
@@ -15,6 +16,8 @@ const OrgExaminationsIndex = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [exams, setExams] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [regulations, setRegulations] = useState([]);
   const [academicYears, setAcademicYears] = useState([]);
   const [academicYearsLoading, setAcademicYearsLoading] = useState(true);
   const [academicYearsError, setAcademicYearsError] = useState('');
@@ -30,6 +33,9 @@ const OrgExaminationsIndex = () => {
     type: 'REGULAR',
     term: 'Semester 1',
     academicYear: '',
+    examFee: '',
+    programId: '',
+    regulationId: '',
     startDate: '2026-12-01',
     endDate: '2026-12-20',
     description: ''
@@ -44,10 +50,20 @@ const OrgExaminationsIndex = () => {
     setLoading(true);
     setAcademicYearsLoading(true);
     setAcademicYearsError('');
-    const [examsResult, yearsResult] = await Promise.allSettled([
+    const [examsResult, yearsResult, progResult, regResult] = await Promise.allSettled([
       examinationsService.getExams(),
-      academicsService.getAcademicYears()
+      academicsService.getAcademicYears(),
+      academicsService.getPrograms(),
+      academicsService.getRegulations(),
     ]);
+    if (progResult.status === 'fulfilled') {
+      const pd = progResult.value;
+      setPrograms(Array.isArray(pd) ? pd : pd?.data || []);
+    }
+    if (regResult.status === 'fulfilled') {
+      const rd = regResult.value;
+      setRegulations(Array.isArray(rd) ? rd : rd?.data || []);
+    }
 
     if (examsResult.status === 'fulfilled') {
       const data = examsResult.value;
@@ -109,7 +125,7 @@ const OrgExaminationsIndex = () => {
       details: [
         `Examination Type: ${formData.type}`,
         `Academic Term: ${formData.term} (${formData.academicYear})`,
-        `Schedule Window: ${formData.startDate} to ${formData.endDate}`
+        `Schedule Window: ${formatDate(formData.startDate)} to ${formatDate(formData.endDate)}`
       ],
       confirmText: editingId ? 'Yes, Update Cycle' : 'Yes, Create Cycle',
       variant: editingId ? 'primary' : 'success'
@@ -126,6 +142,9 @@ const OrgExaminationsIndex = () => {
           examType: formData.type,
           term: formData.term,
           academicYear: formData.academicYear,
+          examFee: formData.examFee !== '' ? Number(formData.examFee) : 0,
+          programId: formData.programId || null,
+          regulationId: formData.regulationId || null,
           startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
           endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
           description: formData.description
@@ -140,6 +159,9 @@ const OrgExaminationsIndex = () => {
           examType: formData.type,
           term: formData.term,
           academicYear: formData.academicYear,
+          examFee: formData.examFee !== '' ? Number(formData.examFee) : 0,
+          programId: formData.programId || null,
+          regulationId: formData.regulationId || null,
           startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
           endDate: formData.endDate ? new Date(formData.endDate).toISOString() : undefined,
           description: formData.description
@@ -152,6 +174,9 @@ const OrgExaminationsIndex = () => {
         type: 'REGULAR',
         term: 'Semester 1',
         academicYear: getPreferredAcademicYear(academicYears),
+        examFee: '',
+        programId: '',
+        regulationId: '',
         startDate: '2026-12-01',
         endDate: '2026-12-20',
         description: ''
@@ -170,10 +195,13 @@ const OrgExaminationsIndex = () => {
     setFormData({
       title: exam.title || exam.name || '',
       type: (exam.examType || exam.type || 'REGULAR').toUpperCase(),
-      term: exam.term || 'Semester 1',
+      term: exam.term || (exam.semester ? `Semester ${exam.semester}` : 'Semester 1'),
       academicYear: exam.academicYear || '',
       startDate: exam.startDate ? exam.startDate.substring(0, 10) : '2026-12-01',
       endDate: exam.endDate ? exam.endDate.substring(0, 10) : '2026-12-20',
+      examFee: exam.examFee !== undefined && exam.examFee !== null ? String(exam.examFee) : '',
+      programId: exam.programId || '',
+      regulationId: exam.regulationId || '',
       description: exam.description || ''
     });
   };
@@ -442,37 +470,86 @@ const OrgExaminationsIndex = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Target Term / Semester</label>
-                <input 
-                  type="text"
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Semester / Year *</label>
+                <select
                   className="form-control"
                   value={formData.term}
                   onChange={(e) => setFormData({ ...formData, term: e.target.value })}
-                  placeholder="e.g. Semester 1, 3, 5 or All Semesters"
                   style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', fontSize: '13px' }}
-                />
+                >
+                  {Array.from({ length: 12 }, (_, i) => `Semester ${i + 1}`).map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                  {Array.from({ length: 6 }, (_, i) => `Year ${i + 1}`).map((t) => (
+                    <option key={t} value={t}>{t} (annual programs)</option>
+                  ))}
+                  {formData.term && !/^(Semester|Year) \d+$/.test(formData.term) && (
+                    <option value={formData.term}>{formData.term} (old value)</option>
+                  )}
+                </select>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div className="form-group">
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Window Start</label>
-                  <input 
-                    type="date"
+                  <IndianDateInput
                     className="form-control"
                     value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                    onChange={(val) => setFormData({ ...formData, startDate: val })}
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 8px', fontSize: '13px' }}
                   />
                 </div>
                 <div className="form-group">
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Window End</label>
-                  <input 
-                    type="date"
+                  <IndianDateInput
                     className="form-control"
                     value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                    onChange={(val) => setFormData({ ...formData, endDate: val })}
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 8px', fontSize: '13px' }}
                   />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Exam Fee (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-control"
+                    placeholder="e.g. 1500"
+                    value={formData.examFee}
+                    onChange={(e) => setFormData({ ...formData, examFee: e.target.value })}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 10px', fontSize: '13px' }}
+                  />
+                </div>
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Program (Optional)</label>
+                  <select
+                    className="form-control"
+                    value={formData.programId}
+                    onChange={(e) => setFormData({ ...formData, programId: e.target.value })}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 8px', fontSize: '13px' }}
+                  >
+                    <option value="">All Programs</option>
+                    {programs.map((p) => (
+                      <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Regulation (Optional)</label>
+                  <select
+                    className="form-control"
+                    value={formData.regulationId}
+                    onChange={(e) => setFormData({ ...formData, regulationId: e.target.value })}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 8px', fontSize: '13px' }}
+                  >
+                    <option value="">All Regulations</option>
+                    {regulations.map((r) => (
+                      <option key={r.id} value={r.id}>{r.code} — {r.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -613,9 +690,9 @@ const OrgExaminationsIndex = () => {
                             <div style={{ fontSize: '11px', color: '#64748B' }}>{e.academicYear || getCurrentAcademicYear()}</div>
                           </td>
                           <td style={{ padding: '12px 14px', fontSize: '12px', color: '#64748B' }}>
-                            {e.startDate ? new Date(e.startDate).toLocaleDateString() : 'TBD'}
+                            {e.startDate ? formatDate(e.startDate) : 'TBD'}
                             {' - '}
-                            {e.endDate ? new Date(e.endDate).toLocaleDateString() : 'TBD'}
+                            {e.endDate ? formatDate(e.endDate) : 'TBD'}
                           </td>
                           <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '6px' }}>

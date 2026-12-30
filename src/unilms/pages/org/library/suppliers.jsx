@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import { Link } from 'react-router-dom';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
@@ -114,7 +115,7 @@ const OrgLibrarySuppliers = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      alert('Supplier / Publisher Name is required.');
+      notify('Supplier / Publisher Name is required.');
       return;
     }
 
@@ -137,7 +138,7 @@ const OrgLibrarySuppliers = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to save supplier. Please check connection and try again.');
+      notify('Failed to save supplier. Please check connection and try again.');
       console.error(err);
     }
   };
@@ -153,7 +154,7 @@ const OrgLibrarySuppliers = () => {
           await libraryService.deleteSupplier(sup.id);
           await loadData();
         } catch (err) {
-          alert('Failed to delete supplier: ' + (err.message || 'Server error'));
+          notify('Failed to delete supplier: ' + (err.message || 'Server error'));
         }
       }
     });

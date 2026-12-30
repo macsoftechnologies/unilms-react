@@ -68,7 +68,9 @@ class LibraryService {
   async getIssues(query = {}) {
     try {
       const res = await apiClient.get('/library/issues', { params: query });
-      return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res.items)) return res;
+      return res?.data?.data || res?.data || [];
     } catch (e) {
       console.warn('Backend library issues fetch failed:', e.message);
       return [];
@@ -82,6 +84,12 @@ class LibraryService {
 
   async returnBook(id, fineAmount = 0) {
     const res = await apiClient.put(`/library/issues/${id}/return`, { fineAmount });
+    return res?.data?.data || res?.data || res;
+  }
+
+  async markLost(id, fineAmount) {
+    const body = fineAmount !== undefined && fineAmount !== '' ? { fineAmount: Number(fineAmount) } : {};
+    const res = await apiClient.put(`/library/issues/${id}/lost`, body);
     return res?.data?.data || res?.data || res;
   }
 
@@ -99,7 +107,9 @@ class LibraryService {
   async getMembers(query = {}) {
     try {
       const res = await apiClient.get('/library/members', { params: query });
-      return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res.items)) return res;
+      return res?.data?.data || res?.data || [];
     } catch (e) {
       console.warn('Backend library members fetch failed:', e.message);
       return [];

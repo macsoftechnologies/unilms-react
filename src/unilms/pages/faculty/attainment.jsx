@@ -4,9 +4,10 @@ import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../
 import obeService from '../../services/obe.service';
 import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../utils/date';
+import { formatDate } from '../../utils/date';
+import { notify } from '../../utils/notify';
 
-const FacultyAttainment = () => {
+const FacultyAttainment = ({ isAdminView = false }) => {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [academicYears, setAcademicYears] = useState([]);
@@ -14,6 +15,17 @@ const FacultyAttainment = () => {
   const [reportData, setReportData] = useState({ attainments: [], poAttainments: {} });
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const canSaveAttainment = (() => {
+    if (isAdminView) return true;
+    if ((localStorage.getItem('faculty_persona') || 'faculty') === 'hod') return true;
+    try {
+      const cached = JSON.parse(localStorage.getItem('unilms_privileges') || 'null');
+      return Boolean(cached?.isHOD);
+    } catch {
+      return false;
+    }
+  })();
 
   useEffect(() => {
     const fetchMasterData = async () => {
@@ -32,7 +44,7 @@ const FacultyAttainment = () => {
         const [subList, yearsList, allocRes, allCosRes] = await Promise.all([
           academicsService.getSubjects().catch(() => []),
           academicsService.getAcademicYears().catch(() => []),
-          facultyService.getAllocations(activePersona === 'hod' ? { scope: 'hod' } : undefined).catch(() => []),
+          facultyService.getAllocations({ scope: activePersona === 'hod' ? 'hod' : 'faculty' }).catch(() => []),
           obeService.getCos().catch(() => []),
         ]);
 
@@ -41,20 +53,21 @@ const FacultyAttainment = () => {
         const allCos = Array.isArray(allCosRes) ? allCosRes : [];
         const subIdsWithCos = new Set(allCos.map((c) => c.subjectId || c.subject?.id).filter(Boolean));
 
-        if (activePersona === 'hod') {
+        if (isAdminView) {
+          // Admin attainment report shows all subjects across the institution.
+        } else if (activePersona === 'hod') {
           const hodDeptId = storedPrivs?.departmentId;
           const hodDeptName = (storedPrivs?.department || '').toLowerCase();
           if (hodDeptId || hodDeptName) {
             filteredSubs = filteredSubs.filter(s => (hodDeptId && s.departmentId === hodDeptId) || (hodDeptName && (s.department?.name || '').toLowerCase() === hodDeptName));
           }
         } else {
-          if (allocList.length > 0) {
-            const subMap = new Map();
-            allocList.forEach(a => {
-              if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
-            });
-            if (subMap.size > 0) filteredSubs = Array.from(subMap.values());
-          }
+          // A teacher sees only the subjects allocated to them (never the whole college list).
+          const subMap = new Map();
+          allocList.forEach(a => {
+            if (a.subject && a.subject.id) subMap.set(a.subject.id, a.subject);
+          });
+          filteredSubs = Array.from(subMap.values());
         }
 
         setSubjects(filteredSubs);
@@ -111,11 +124,44 @@ const FacultyAttainment = () => {
     window.print();
   };
 
+  const handleExitSurvey = async () => {
+    if (!selectedSubjectId) return;
+    setBusy(true);
+    try {
+      const res = await obeService.createExitSurvey(selectedSubjectId, academicYear);
+      notify(res?.created
+        ? 'Course exit survey created and opened for the students of this subject.'
+        : `The exit survey already exists (${res?.responses || 0} answers so far).`, 'success');
+      await loadReport(selectedSubjectId, academicYear);
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not create the exit survey.', 'error', 7000);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!selectedSubjectId) return;
+    setBusy(true);
+    try {
+      const res = await obeService.freezeAttainment(selectedSubjectId, academicYear);
+      notify(`CO attainment saved for ${res?.academicYear || academicYear}.${res?.notAssessed?.length ? ` Not assessed: ${res.notAssessed.join(', ')}.` : ''}`, 'success', 6000);
+      await loadReport(selectedSubjectId, academicYear);
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not save attainment.', 'error', 7000);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const coAttainments = reportData.attainments || [];
+  const coTargetLevel = Number(reportData.coTargetLevel ?? 2);
+  const poTargetLevel = Number(reportData.poTargetLevel ?? 2);
+  const fmtLevel = (v) => (v === null || v === undefined ? '—' : Number(v).toFixed(2));
   const poAttainmentsList = Object.entries(reportData.poAttainments || {}).map(([code, score]) => ({
     po_code: code,
     score: Number(score).toFixed(2),
-    status: Number(score) >= 2.0 ? 'Target Met' : 'Need Improvement',
+    status: Number(score) >= poTargetLevel ? 'Target Met' : 'Need Improvement',
   }));
 
   const {
@@ -219,7 +265,7 @@ const FacultyAttainment = () => {
             >
               <option value="">-- Choose Subject --</option>
               {subjects.map(s => (
-                <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
+                <option key={s.id} value={s.id}>{s.name} ({s.code}){s.regulation?.code ? ` [${s.regulation.code}]` : ''}</option>
               ))}
             </select>
           </div>
@@ -248,7 +294,32 @@ const FacultyAttainment = () => {
         {/* CO Attainment Table */}
         <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden', marginBottom: '24px' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Direct Course Outcome (CO) Attainment</h3>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Course Outcome (CO) Attainment — {reportData.academicYear || academicYear}</h3>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginTop: '10px' }}>
+              <button type="button" className="btn btn-outline" disabled={busy || !selectedSubjectId} onClick={handleExitSurvey} style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700 }}>
+                <i className="fa-solid fa-clipboard-question me-1"></i>
+                {reportData.exitSurvey ? `Exit survey: ${reportData.exitSurvey.responses} answers (${String(reportData.exitSurvey.status || '').toLowerCase()})` : 'Create course exit survey'}
+              </button>
+              {canSaveAttainment ? (
+                <button type="button" className="btn btn-primary" disabled={busy || !selectedSubjectId} onClick={handleSave} style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700, background: '#4F46E5', color: '#fff', border: 'none' }}>
+                  <i className="fa-solid fa-floppy-disk me-1"></i> {reportData.saved ? 'Save again for the year' : 'Save attainment for the year'}
+                </button>
+              ) : (
+                <span style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic' }}>
+                  Note: Only your Head of Department (HOD) or College Admin can save attainment for the year.
+                </span>
+              )}
+              {reportData.saved && (
+                <span style={{ fontSize: '12.5px', color: '#047857', fontWeight: 600 }}>
+                  Saved on {formatDate(reportData.saved.savedAt)}{reportData.saved.savedBy ? ` by ${reportData.saved.savedBy}` : ''} — accreditation uses the saved values
+                </span>
+              )}
+            </div>
+            {reportData.method && (
+              <div style={{ marginTop: '8px', fontSize: '12px', color: '#64748b', lineHeight: 1.5 }}>
+                <strong>How this is calculated:</strong> {reportData.method} CO target level: {coTargetLevel}.
+              </div>
+            )}
           </div>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
@@ -256,24 +327,28 @@ const FacultyAttainment = () => {
                 <tr style={{ background: '#f8fafc' }}>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>CO Code</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px' }}>Outcome Statement</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '120px', textAlign: 'right' }}>Target (%)</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '120px', textAlign: 'right' }}>Attained (%)</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '120px', textAlign: 'center' }}>NBA Level</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '90px', textAlign: 'right' }}>Target marks (%)</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '80px', textAlign: 'center' }}>CIE level</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '80px', textAlign: 'center' }}>SEE level</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '80px', textAlign: 'center' }}>Direct</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '90px', textAlign: 'center' }}>Indirect (survey)</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', width: '120px', textAlign: 'center' }}>Final level</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonLoader columns={5} rows={5} />
+                  <TableSkeletonLoader columns={8} rows={5} />
                 ) : paginatedCos.length > 0 ? (
                   paginatedCos.map((c, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '14px 18px', fontWeight: '800', color: '#7C3AED' }}>{c.coCode}</td>
                       <td style={{ padding: '14px 18px' }}>{c.description}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700' }}>{c.targetPercent}%</td>
-                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '800', color: c.attainedPercent === null || c.status === 'NOT_ASSESSED' ? '#64748B' : Number(c.attainedPercent) >= Number(c.targetPercent) ? '#059669' : '#DC2626' }}>
-                        {c.attainedPercent === null || c.status === 'NOT_ASSESSED'
-                          ? 'Not assessed'
-                          : `${Number(c.attainedPercent).toFixed(1)}%`}
+                      <td style={{ padding: '14px 18px', textAlign: 'center' }}>{fmtLevel(c.cieLevel)}</td>
+                      <td style={{ padding: '14px 18px', textAlign: 'center' }}>{fmtLevel(c.seeLevel)}</td>
+                      <td style={{ padding: '14px 18px', textAlign: 'center', fontWeight: '700' }}>{fmtLevel(c.directLevel)}</td>
+                      <td style={{ padding: '14px 18px', textAlign: 'center' }}>
+                        {c.indirectLevel === null || c.indirectLevel === undefined ? <span style={{ color: '#94a3b8' }}>Not collected</span> : `${fmtLevel(c.indirectLevel)} (${c.indirectResponses})`}
                       </td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>
                         {c.level === null || c.status === 'NOT_ASSESSED' ? (
@@ -281,8 +356,8 @@ const FacultyAttainment = () => {
                             Not assessed
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '4px', fontWeight: '800' }}>
-                            Level {c.level}
+                          <span className="badge" style={{ background: c.status === 'ATTAINED' ? '#DCFCE7' : '#FEF3C7', color: c.status === 'ATTAINED' ? '#166534' : '#92400E', padding: '4px 10px', borderRadius: '4px', fontWeight: '800' }}>
+                            {fmtLevel(c.level)} · {c.status === 'ATTAINED' ? 'Attained' : 'Not attained'}
                           </span>
                         )}
                       </td>
@@ -290,7 +365,7 @@ const FacultyAttainment = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
                       No CO attainment records computed yet for this course. Define COs and enter marks first.
                     </td>
                   </tr>

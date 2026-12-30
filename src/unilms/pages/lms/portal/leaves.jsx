@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import { studentsService } from '../../../services/students.service';
 import { filesService } from '../../../services/files.service';
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const LmsPortalLeaves = () => {
   const [loading, setLoading] = useState(true);
@@ -50,7 +52,7 @@ const LmsPortalLeaves = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fromDate || !toDate || !reason.trim()) {
-      alert('Please enter From Date, To Date, and Reason.');
+      notify('Please enter From Date, To Date, and Reason.', 'warning');
       return;
     }
     setSubmitting(true);
@@ -74,7 +76,7 @@ const LmsPortalLeaves = () => {
       showToast('Leave application submitted to your Class Teacher.');
       await loadLeaves();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to submit leave request.');
+      notify(err?.response?.data?.message || err.message || 'Failed to submit leave request.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -93,7 +95,7 @@ const LmsPortalLeaves = () => {
       showToast('Leave application cancelled.');
       await loadLeaves();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to cancel leave.');
+      notify(err?.response?.data?.message || err.message || 'Failed to cancel leave.', 'error');
     }
   };
 
@@ -126,11 +128,11 @@ const LmsPortalLeaves = () => {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>From Date</label>
-              <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+              <IndianDateInput value={fromDate} onChange={(val) => setFromDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>To Date</label>
-              <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+              <IndianDateInput value={toDate} onChange={(val) => setToDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Sessions</label>
@@ -165,15 +167,16 @@ const LmsPortalLeaves = () => {
           </form>
         </div>
 
-        <div className="lms-card" style={{ background: '#fff', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
+        <div className="lms-card" style={{ background: 'var(--surface, #fff)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border, #e2e8f0)' }}>
           <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 700 }}>My Leave History</h3>
           {loading ? (
-            <TableSkeletonLoader rows={4} cols={5} />
+            <TableSkeletonLoader rows={4} columns={5} standalone />
           ) : leaves.length === 0 ? (
             <p style={{ color: '#64748b', fontSize: '13.5px' }}>No leave requests submitted yet.</p>
           ) : (
             <>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', minWidth: '540px', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#64748b' }}>
                     <th style={{ padding: '8px' }}>Dates</th>
@@ -189,7 +192,7 @@ const LmsPortalLeaves = () => {
                     return (
                       <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '10px 8px', fontWeight: 600 }}>
-                          {String(l.fromDate).slice(0, 10)} to {String(l.toDate).slice(0, 10)}
+                          {formatDate(l.fromDate)} to {formatDate(l.toDate)}
                         </td>
                         <td style={{ padding: '10px 8px' }}>{l.sessions || 'FULL'}</td>
                         <td style={{ padding: '10px 8px' }}>
@@ -231,6 +234,7 @@ const LmsPortalLeaves = () => {
                   })}
                 </tbody>
               </table>
+              </div>
               <TablePagination
                 currentPage={currentPage}
                 totalItems={totalItems}

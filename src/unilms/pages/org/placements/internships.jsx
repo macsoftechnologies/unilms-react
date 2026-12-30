@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import placementsService from '../../../services/placements.service';
 import academicsService from '../../../services/academics.service';
 
@@ -321,7 +321,7 @@ const OrgPlacementsInternships = () => {
       await placementsService.deleteInternship(id);
       await fetchInternships();
     } catch (err) {
-      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the internship.');
+      setSaveError(err?.response?.data?.message || err?.message || 'Could not delete the internship.');
     }
   };
 
@@ -329,6 +329,12 @@ const OrgPlacementsInternships = () => {
     <div className="placements-internships">
       {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
+      {saveError && (
+        <div style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', padding: '10px 14px', borderRadius: '10px', marginBottom: '14px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>{saveError}</span>
+          <button type="button" onClick={() => setSaveError('')} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+        </div>
+      )}
 
       {/* Header Banner */}
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
@@ -909,11 +915,10 @@ const OrgPlacementsInternships = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Start Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       className="form-control"
                       value={formData.start_date}
-                      onChange={e => setFormData({ ...formData, start_date: e.target.value })}
+                      onChange={val => setFormData({ ...formData, start_date: val })}
                     />
                   </div>
 
@@ -921,11 +926,10 @@ const OrgPlacementsInternships = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       End Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       className="form-control"
                       value={formData.end_date}
-                      onChange={e => setFormData({ ...formData, end_date: e.target.value })}
+                      onChange={val => setFormData({ ...formData, end_date: val })}
                     />
                   </div>
 
@@ -933,11 +937,10 @@ const OrgPlacementsInternships = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Application Deadline
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       className="form-control"
                       value={formData.application_deadline}
-                      onChange={e => setFormData({ ...formData, application_deadline: e.target.value })}
+                      onChange={val => setFormData({ ...formData, application_deadline: val })}
                     />
                   </div>
 
@@ -1033,13 +1036,12 @@ const OrgPlacementsInternships = () => {
                               setFormData({ ...formData, milestonesList: next });
                             }}
                           />
-                          <input
-                            type="date"
+                          <IndianDateInput
                             className="form-control"
                             value={m.dueDate}
-                            onChange={e => {
+                            onChange={val => {
                               const next = [...formData.milestonesList];
-                              next[idx] = { ...next[idx], dueDate: e.target.value };
+                              next[idx] = { ...next[idx], dueDate: val };
                               setFormData({ ...formData, milestonesList: next });
                             }}
                           />

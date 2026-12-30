@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../../../services/api';
 import { settingValue } from '../../../utils/settings';
+import { confirmText } from '../../../utils/notify';
 
 const DEFAULT_TEMPLATES = [
   {
@@ -106,7 +107,7 @@ const OrgCertificatesTemplates = () => {
   };
 
   const handleDeleteTemplate = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this certificate template?')) return;
+    if (!(await confirmText('Are you sure you want to delete this certificate template?'))) return;
     const updated = templates.filter((t) => t.id !== id);
     await syncTemplates(updated);
   };

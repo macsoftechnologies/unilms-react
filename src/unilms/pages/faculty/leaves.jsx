@@ -1,9 +1,15 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
+import { Navigate } from 'react-router-dom';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../components';
+import { formatDate } from '../../utils/date';
 import { facultyService } from '../../services/faculty.service';
 import { filesService } from '../../services/files.service';
+import { promptDialog } from '../../utils/notify';
 
 const FacultyLeaves = () => {
+  const storedRole = (localStorage.getItem('org_user_role') || '').toLowerCase();
+  const isNonStaffAdmin = (storedRole === 'admin' || storedRole === 'campus_admin' || storedRole === 'super_admin')
+    && !window.location.pathname.includes('/unilms/faculty');
   const { confirmAction, ConfirmModal } = useConfirmDialog();
   const [currPersona, setCurrPersona] = useState(() => localStorage.getItem('faculty_persona') || 'faculty');
   const [leaves, setLeaves] = useState([]);
@@ -15,6 +21,7 @@ const FacultyLeaves = () => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const [leaveBalance, setLeaveBalance] = useState(null);
   const [applyForm, setApplyForm] = useState({
     leave_type: 'Casual Leave (CL)',
     start_date: '',
@@ -90,6 +97,29 @@ const FacultyLeaves = () => {
     loadLeaves();
   }, [loadLeaves, currPersona]);
 
+  // Leave types and yearly balance from HR → HR Settings → Leave Policies.
+  const loadBalance = useCallback(async () => {
+    // S9: an admin with no staff profile has no leave balance; skip the call instead of showing a 403.
+    try {
+      const u = JSON.parse(localStorage.getItem('unilms_user') || 'null');
+      const isAdminUser = u && (u.is_org_admin || ['admin', 'campus_admin', 'super_admin'].includes(String(u.role || '').toLowerCase()));
+      if (isAdminUser && !(u.staffId || u.staff_id || u.staffProfile?.id)) { setLeaveBalance(null); return; }
+    } catch { /* fall through */ }
+    try {
+      const bal = await facultyService.getLeaveBalance();
+      setLeaveBalance(bal && Array.isArray(bal.types) ? bal : null);
+      if (bal?.enforced && bal.types.length > 0) {
+        setApplyForm((f) => (bal.types.some((t) => t.leaveType === f.leave_type) || /loss of pay/i.test(f.leave_type) ? f : { ...f, leave_type: bal.types[0].leaveType }));
+      }
+    } catch {
+      setLeaveBalance(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currPersona === 'faculty') loadBalance();
+  }, [currPersona, loadBalance]);
+
   // 30s Background Sync Polling for faculty & hod
   useEffect(() => {
     if (currPersona === 'class_teacher') return;
@@ -105,13 +135,18 @@ const FacultyLeaves = () => {
       showToast('Please provide start date, end date, and reason.');
       return;
     }
+    if (applyForm.start_date > applyForm.end_date) {
+      showToast('End date cannot be earlier than start date.');
+      return;
+    }
 
     setSubmitting(true);
     try {
       await facultyService.applyLeave(applyForm);
       showToast('Leave application submitted to HOD successfully.');
+      loadBalance();
       setApplyForm({
-        leave_type: 'Casual Leave (CL)',
+        leave_type: leaveBalance?.enforced && leaveBalance.types[0] ? leaveBalance.types[0].leaveType : 'Casual Leave (CL)',
         start_date: '',
         end_date: '',
         reason: '',
@@ -134,7 +169,21 @@ const FacultyLeaves = () => {
       confirmVariant: newStatus === 'Approved' ? 'primary' : 'danger',
       onConfirm: async () => {
         try {
-          await facultyService.updateLeaveStatus(id, newStatus);
+          let rejectReason;
+          if (newStatus === 'Rejected') {
+            rejectReason = await promptDialog({
+              title: 'Reject Leave Application',
+              message: 'Enter rejection reason (required):',
+              placeholder: 'e.g. No alternate faculty arranged for classes',
+              confirmLabel: 'Reject Leave',
+              confirmVariant: 'danger',
+            });
+            if (!rejectReason || !rejectReason.trim()) {
+              showToast('Rejection reason is required.');
+              return;
+            }
+          }
+          await facultyService.updateLeaveStatus(id, newStatus, rejectReason?.trim());
           showToast(`Leave application marked as ${newStatus}.`);
           await loadLeaves();
         } catch (e) {
@@ -176,7 +225,12 @@ const FacultyLeaves = () => {
         try {
           let rejectReason;
           if (newStatus === 'Rejected') {
-            rejectReason = window.prompt('Enter rejection reason:');
+            rejectReason = await promptDialog({
+              title: 'Reject Leave Request',
+              message: 'Enter rejection reason:',
+              placeholder: 'Reason for rejection...',
+              confirmText: 'Reject',
+            });
             if (!rejectReason || !rejectReason.trim()) {
               showToast('Rejection reason is required.');
               return;
@@ -236,6 +290,10 @@ const FacultyLeaves = () => {
     paginatedItems: paginatedLeaves,
     totalItems,
   } = useTablePagination(activeRecords, 10);
+
+  if (isNonStaffAdmin) {
+    return <Navigate to="/unilms/org/hr/leaves" replace />;
+  }
 
   return (
     <>
@@ -352,6 +410,18 @@ const FacultyLeaves = () => {
             <div style={{ fontSize: '14px', fontWeight: '800', marginBottom: '12px', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-pen-to-square text-indigo"></i> Apply for Institutional Leave / On-Duty (OD)
             </div>
+            {leaveBalance?.enforced && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, alignSelf: 'center' }}>
+                  Leave balance {leaveBalance.year} ({leaveBalance.appliedEmploymentType}):
+                </span>
+                {leaveBalance.types.map((t) => (
+                  <span key={t.leaveType} style={{ fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: t.remaining > 0 ? '#ECFDF5' : '#FEF2F2', color: t.remaining > 0 ? '#047857' : '#B91C1C', border: `1px solid ${t.remaining > 0 ? '#A7F3D0' : '#FECACA'}` }}>
+                    {t.leaveType}: {t.remaining} of {t.annualQuota} left{t.pending ? ` (${t.pending} pending)` : ''}
+                  </span>
+                ))}
+              </div>
+            )}
 
             <form
               onSubmit={handleApply}
@@ -372,11 +442,23 @@ const FacultyLeaves = () => {
                   className="form-control"
                   style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                 >
-                  <option value="Casual Leave (CL)">Casual Leave (CL)</option>
-                  <option value="Duty Leave (DL)">Duty Leave (DL) - Conference / Exam</option>
-                  <option value="Sick Leave (SL)">Sick Leave (SL) / Medical</option>
-                  <option value="Earned Leave (EL)">Earned Leave (EL)</option>
-                  <option value="Compensatory Off (CO)">Compensatory Off (CO)</option>
+                  {leaveBalance?.enforced ? (
+                    <>
+                      {leaveBalance.types.map((t) => (
+                        <option key={t.leaveType} value={t.leaveType}>{t.leaveType} — {t.remaining} of {t.annualQuota} left</option>
+                      ))}
+                      <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="Casual Leave (CL)">Casual Leave (CL)</option>
+                      <option value="Duty Leave (DL)">Duty Leave (DL) - Conference / Exam</option>
+                      <option value="Sick Leave (SL)">Sick Leave (SL) / Medical</option>
+                      <option value="Earned Leave (EL)">Earned Leave (EL)</option>
+                      <option value="Compensatory Off (CO)">Compensatory Off (CO)</option>
+                      <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
+                    </>
+                  )}
                 </select>
               </div>
 
@@ -384,10 +466,9 @@ const FacultyLeaves = () => {
                 <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
                   From Date
                 </label>
-                <input
-                  type="date"
+                <IndianDateInput
                   value={applyForm.start_date}
-                  onChange={(e) => setApplyForm({ ...applyForm, start_date: e.target.value })}
+                  onChange={(val) => setApplyForm({ ...applyForm, start_date: val })}
                   className="form-control"
                   required
                   style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
@@ -398,10 +479,9 @@ const FacultyLeaves = () => {
                 <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
                   To Date
                 </label>
-                <input
-                  type="date"
+                <IndianDateInput
                   value={applyForm.end_date}
-                  onChange={(e) => setApplyForm({ ...applyForm, end_date: e.target.value })}
+                  onChange={(val) => setApplyForm({ ...applyForm, end_date: val })}
                   className="form-control"
                   required
                   style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
@@ -529,7 +609,7 @@ const FacultyLeaves = () => {
                           </span>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
-                          {l.start_date} &bull; {l.end_date}
+                          {formatDate(l.start_date)} &bull; {formatDate(l.end_date)}
                           <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
@@ -648,7 +728,7 @@ const FacultyLeaves = () => {
                           {l.leave_type}
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
-                          {l.start_date} &bull; {l.end_date}
+                          {formatDate(l.start_date)} &bull; {formatDate(l.end_date)}
                           <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>

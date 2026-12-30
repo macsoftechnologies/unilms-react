@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import academicsService from '../../../services/academics.service';
 import apiClient from '../../../services/api';
 import { settingValue } from '../../../utils/settings';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
 
 const OrgAdministrationSettings = () => {
   const [academicYears, setAcademicYears] = useState([]);
@@ -11,10 +11,11 @@ const OrgAdministrationSettings = () => {
   const [savingGeneral, setSavingGeneral] = useState(false);
   const [savingRules, setSavingRules] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState('');
+  const [rulesSavedMsg, setRulesSavedMsg] = useState('');
   const [saveError, setSaveError] = useState('');
 
   const [formData, setFormData] = useState({
-    default_academic_year: getCurrentAcademicYear(),
+    default_academic_year: '',
     timezone: 'Asia/Kolkata',
     sms_api_key: '',
     pg_api_key: '',
@@ -27,6 +28,7 @@ const OrgAdministrationSettings = () => {
     condonationMinPct: 65,
     onDutyCapPct: 10,
     hallTicketOnShortage: 'BLOCK',
+    attendanceEditWindowDays: 7,
     internalAssessment: { maxMarks: 30, weightage: 40 },
     assignment: { maxMarks: 20, weightage: 20, maxFileSizeMb: 10 },
   });
@@ -49,7 +51,7 @@ const OrgAdministrationSettings = () => {
           setFormData((prev) => ({ ...prev, ...savedGeneral }));
         } else if (years.length > 0) {
           const activeYear = years.find((y) => y.status === 'Active' || y.isCurrent) || years[0];
-          setFormData((prev) => ({ ...prev, default_academic_year: activeYear.name || activeYear.year || getCurrentAcademicYear() }));
+          setFormData((prev) => ({ ...prev, default_academic_year: activeYear.name || activeYear.year || '' }));
         }
         const acadPayload = settingValue(acadRulesRes);
         if (acadPayload && typeof acadPayload === 'object') {
@@ -59,6 +61,7 @@ const OrgAdministrationSettings = () => {
             condonationMinPct: Number(acadPayload.condonationMinPct ?? prev.condonationMinPct),
             onDutyCapPct: Number(acadPayload.onDutyCapPct ?? prev.onDutyCapPct),
             hallTicketOnShortage: acadPayload.hallTicketOnShortage === 'PROVISIONAL' ? 'PROVISIONAL' : 'BLOCK',
+            attendanceEditWindowDays: Number(acadPayload.attendanceEditWindowDays ?? prev.attendanceEditWindowDays),
             internalAssessment: { ...prev.internalAssessment, ...(acadPayload.internalAssessment || {}) },
             assignment: { ...prev.assignment, ...(acadPayload.assignment || {}) },
           }));
@@ -94,10 +97,13 @@ const OrgAdministrationSettings = () => {
     setSavingRules(true);
     setSaveError('');
     setSaveSuccess('');
+    setRulesSavedMsg('');
     try {
       await apiClient.post('/tenants/settings/acad_rules', acadRules);
       setSaveSuccess('Academic rules saved.');
-      setTimeout(() => setSaveSuccess(''), 3000);
+      setRulesSavedMsg('Academic rules saved.');
+      notify('Academic rules saved.', 'success');
+      setTimeout(() => { setSaveSuccess(''); setRulesSavedMsg(''); }, 3500);
     } catch (err) {
       setSaveError(err?.response?.data?.message || 'Failed to save academic rules.');
     } finally {
@@ -240,7 +246,7 @@ const OrgAdministrationSettings = () => {
                     className="form-control"
                     value={formData.default_academic_year}
                     onChange={(e) => setFormData({ ...formData, default_academic_year: e.target.value })}
-                    required
+                    required={academicYears.length > 0}
                   >
                     {academicYears.map((ay) => (
                       <option key={ay.id} value={ay.name || ay.year}>
@@ -248,9 +254,7 @@ const OrgAdministrationSettings = () => {
                       </option>
                     ))}
                     {academicYears.length === 0 && (
-                      getAcademicYearOptions().map(opt => (
-                        <option key={opt} value={opt}>AY {opt}</option>
-                      ))
+                      <option value="">No Academic Years Configured</option>
                     )}
                   </select>
                 </div>
@@ -381,6 +385,11 @@ const OrgAdministrationSettings = () => {
                     value={acadRules.condonationMinPct}
                     onChange={(e) => setAcadRules((r) => ({ ...r, condonationMinPct: Number(e.target.value) || 0 }))}
                   />
+                  {Number(acadRules.condonationMinPct) >= Number(acadRules.attendanceThresholdPct) && (
+                    <div style={{ color: '#DC2626', fontSize: '12px', fontWeight: '600', marginTop: '4px' }}>
+                      Condonation minimum must be lower than the minimum attendance threshold.
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group">
@@ -405,6 +414,18 @@ const OrgAdministrationSettings = () => {
                     <option value="BLOCK">Block hall ticket</option>
                     <option value="PROVISIONAL">Issue marked Provisional</option>
                   </select>
+                </div>
+
+                <div className="form-group">
+                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Attendance Back-date / Edit Window (Days)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="365"
+                    className="form-control"
+                    value={acadRules.attendanceEditWindowDays}
+                    onChange={(e) => setAcadRules((r) => ({ ...r, attendanceEditWindowDays: Number(e.target.value) || 0 }))}
+                  />
                 </div>
 
                 <div className="form-group">
@@ -468,10 +489,15 @@ const OrgAdministrationSettings = () => {
                 </div>
               </div>
 
-              <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                {rulesSavedMsg && (
+                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '6px 12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <i className="fa-solid fa-circle-check"></i> {rulesSavedMsg}
+                  </span>
+                )}
                 <button
                   type="submit"
-                  disabled={savingRules}
+                  disabled={savingRules || Number(acadRules.condonationMinPct) >= Number(acadRules.attendanceThresholdPct)}
                   className="btn btn-primary"
                   style={{
                     background: 'linear-gradient(135deg, #059669, #047857)',

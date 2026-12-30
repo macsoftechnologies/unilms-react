@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTenant } from '../../context/TenantContext';
 import lmsStudentService from '../../services/lmsStudent.service';
 import { lmsService } from '../../services/lms.service';
+import { formatDate } from '../../utils/date';
 
 const LmsDashboard = () => {
+  const { tenant } = useTenant();
+  const isLmsEnabled = Boolean(tenant?.lmsEnabled);
   const [dashboardData, setDashboardData] = useState(() => lmsStudentService.getCachedDashboardData());
   const [extraData, setExtraData] = useState({ timetable: null, assignments: [], attendance: null, courses: [] });
   const [loading, setLoading] = useState(() => !lmsStudentService.getCachedDashboardData());
@@ -17,13 +21,17 @@ const LmsDashboard = () => {
           lmsStudentService.getTimetable(),
           lmsStudentService.getAssignments(),
           lmsStudentService.getAttendance(),
-          lmsService.getCourses(),
+          isLmsEnabled ? lmsService.getCourses() : Promise.resolve([]),
         ]);
         if (!isMounted) return;
         if (ovRes.status === 'fulfilled' && ovRes.value) setDashboardData(ovRes.value);
         setExtraData({
           timetable: ttRes.status === 'fulfilled' ? ttRes.value : null,
-          assignments: asgnRes.status === 'fulfilled' && Array.isArray(asgnRes.value) ? asgnRes.value : (asgnRes.value?.data || []),
+          assignments: asgnRes.status === 'fulfilled'
+            ? (Array.isArray(asgnRes.value)
+                ? asgnRes.value
+                : (asgnRes.value?.assignments || asgnRes.value?.data?.assignments || asgnRes.value?.data || []))
+            : [],
           attendance: attRes.status === 'fulfilled' ? attRes.value : null,
           courses: crsRes.status === 'fulfilled' ? (Array.isArray(crsRes.value?.data) ? crsRes.value.data : (Array.isArray(crsRes.value) ? crsRes.value : [])) : [],
         });
@@ -43,7 +51,7 @@ const LmsDashboard = () => {
   const feeInvoices = Array.isArray(dashboardData?.feeInvoices) ? dashboardData.feeInvoices : [];
   const attendance = extraData.attendance || dashboardData?.attendance || {};
   const feeSummary = dashboardData?.fees?.summary || {};
-  const todayDayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+  const todayDayName = new Date().toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).toLowerCase();
   const todayDayShort = todayDayName.slice(0, 3);
   const ttSlots = Array.isArray(extraData.timetable?.slots) ? extraData.timetable.slots : [];
   const ttPeriods = Array.isArray(extraData.timetable?.periods) ? extraData.timetable.periods : [];
@@ -84,10 +92,11 @@ const LmsDashboard = () => {
   const studentName = student.name || localStorage.getItem('org_user_name') || 'Student';
   const programName = student.program || '—';
   const cohortName = student.cohort || 'General Section';
+  const sectionName = student.section && student.section !== 'Not set' ? student.section : '';
   const rollNo = student.rollNumber || '';
   const totalAttendanceSessions = attendance?.summary?.totalSessions ?? attendance?.totalSessions ?? recentAttendance.length ?? 0;
   const attendanceRate = attendance?.summary?.attendanceRate ?? attendance.attendanceRate ?? attendance.attendancePercentage ?? metrics.attendancePct ?? 0;
-  const todayFormatted = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const todayFormatted = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
   return (
     <>
@@ -124,7 +133,7 @@ const LmsDashboard = () => {
                 marginBottom: '5px'
               }}
             >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> {programName} &bull; {cohortName} {rollNo ? `• Roll: ${rollNo}` : ''}
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> {programName} &bull; {cohortName}{sectionName ? ` • ${sectionName}` : ''} {rollNo ? `• Roll: ${rollNo}` : ''}
             </div>
             <h1
               style={{
@@ -149,24 +158,26 @@ const LmsDashboard = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <Link
-              to="/unilms/lms/learn"
-              style={{
-                background: '#FFFFFF',
-                color: '#1E1B4B',
-                padding: '5px 12px',
-                borderRadius: '7px',
-                fontSize: '10.5px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
-              }}
-            >
-              <i className="fa-solid fa-play" style={{ fontSize: '9px' }}></i> Continue Learning
-            </Link>
+            {isLmsEnabled && (
+              <Link
+                to="/unilms/lms/learn"
+                style={{
+                  background: '#FFFFFF',
+                  color: '#1E1B4B',
+                  padding: '5px 12px',
+                  borderRadius: '7px',
+                  fontSize: '10.5px',
+                  fontWeight: '700',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+                }}
+              >
+                <i className="fa-solid fa-play" style={{ fontSize: '9px' }}></i> Continue Learning
+              </Link>
+            )}
             <Link
               to="/unilms/lms/timetable"
               style={{
@@ -220,7 +231,7 @@ const LmsDashboard = () => {
             }}
           >
             <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-              Semester Attendance
+              Attendance (current term)
             </div>
             <div style={{ fontSize: '16.5px', fontWeight: '800', color: totalAttendanceSessions > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
               {totalAttendanceSessions > 0 ? `${attendanceRate}%` : '—'}{' '}
@@ -328,6 +339,7 @@ const LmsDashboard = () => {
 
       <div className="lms-dashboard-main-grid">
         <div>
+          {isLmsEnabled && (
           <div className="card" style={{ marginBottom: "24px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
               <div>
@@ -382,6 +394,7 @@ const LmsDashboard = () => {
               </div>
             )}
           </div>
+          )}
 
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
@@ -408,7 +421,7 @@ const LmsDashboard = () => {
                         {asm.title}
                       </div>
                       <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                        Due: {asm.dueDate || 'End of Term'} &bull; Max Marks: {asm.maxMarks || 25.00}
+                        Due: {asm.dueDate ? formatDate(asm.dueDate) : 'End of Term'} &bull; Max Marks: {asm.maxMarks || 25.00}
                       </div>
                     </div>
                     <Link to="/unilms/lms/assessments" className="btn btn-outline" style={{ fontSize: "12px", padding: "6px 14px", borderRadius: "10px" }}>
@@ -434,7 +447,7 @@ const LmsDashboard = () => {
                 <i className="fa-solid fa-calendar-day me-2" style={{ color: "var(--primary)" }}></i> Today's Schedule
               </h2>
               <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>
-                Today • {new Date().toLocaleDateString('en-US', { weekday: 'long' })}
+                Today • {new Date().toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}
               </span>
             </div>
 
@@ -479,7 +492,7 @@ const LmsDashboard = () => {
                   NBA OBE Attainment Matrix Live
                 </h4>
                 <p style={{ fontSize: "12.5px", color: "var(--text-muted)", lineHeight: "1.4", marginBottom: "10px" }}>
-                  Your continuous assessment marks are automatically aggregated for PO1–PO12 NBA Graduate Attributes.
+                  Your assessment marks are aggregated into your program's outcomes (POs and PSOs).
                 </p>
                 <Link to="/unilms/lms/obe" style={{ fontSize: "12px", fontWeight: "700", color: "var(--primary)", textDecoration: "none" }}>
                   View My Attainment Scorecard <i className="fa-solid fa-chevron-right ms-1"></i>

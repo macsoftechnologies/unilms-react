@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTenant } from '../../../context/TenantContext';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const OrgStaffCertificates = () => {
   const { currentTenant } = useTenant();
@@ -141,7 +142,7 @@ const OrgStaffCertificates = () => {
       fetchData();
     } catch (err) {
       console.error('Issue certificate error:', err);
-      alert('Failed to issue certificate');
+      notify('Failed to issue certificate', 'error');
     }
   };
 
@@ -160,7 +161,7 @@ const OrgStaffCertificates = () => {
       fetchData();
     } catch (err) {
       console.error('Delete certificate error:', err);
-      alert('Failed to delete certificate');
+      notify('Failed to delete certificate', 'error');
     }
   };
 
@@ -495,12 +496,11 @@ const OrgStaffCertificates = () => {
                   <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                     Issue Date *
                   </label>
-                  <input 
-                    type="date"
+                  <IndianDateInput
                     name="issue_date"
                     required
                     value={formData.issue_date}
-                    onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
+                    onChange={(val) => setFormData({ ...formData, issue_date: val })}
                     className="form-control"
                     style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
                   />

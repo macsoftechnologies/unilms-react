@@ -16,15 +16,6 @@ const ADMISSION_REPORTS_DATA = [];
 const FINANCE_REPORTS_DATA = [];
 const ACADEMIC_REPORTS_DATA = [];
 
-const NAAC_METRICS_DATA = [
-  { criterion: 'Criterion 1: Curricular Aspects', metricCode: '1.1.2 & 1.2.1', description: 'Percentage of syllabus revised & CBCS implementation', value: 'CBCS / NEP-2020 Framework Active', status: 'Compliant' },
-  { criterion: 'Criterion 2: Teaching-Learning', metricCode: '2.1.1 & 2.2.2', description: 'Enrolment percentage & Student-Full time Teacher ratio', value: 'Faculty-Student Ratio Tracked via ERP', status: 'Compliant' },
-  { criterion: 'Criterion 2: Evaluation Process', metricCode: '2.6.2 & 2.6.3', description: 'Attainment of Program Outcomes & Pass percentage', value: 'OBE CO-PO Attainment Framework Active', status: 'Compliant' },
-  { criterion: 'Criterion 3: Research & Extension', metricCode: '3.1.1 & 3.3.2', description: 'Grants received & Scopus/WoS journal publications', value: 'Research & Faculty Grants Module Active', status: 'On Track' },
-  { criterion: 'Criterion 5: Student Support', metricCode: '5.1.1 & 5.2.1', description: 'Scholarship beneficiaries & Campus Placement %', value: 'Placements & Scholarship Gatekeeper Active', status: 'Compliant' },
-  { criterion: 'Criterion 6: Governance & Leadership', metricCode: '6.2.2 & 6.3.2', description: 'Implementation of e-governance ERP across operations', value: '100% ERP Digitized via UniLMS', status: 'Compliant' }
-];
-
 const OrgMisReports = () => {
   const location = useLocation();
   const isAnalyticsPortal = location.pathname.includes('/analytics');
@@ -138,11 +129,13 @@ const OrgMisReports = () => {
       }
       return data.filter(r => r.dept.toLowerCase().includes(term));
     } else {
+      const totalStudents = liveDepts.reduce((s, d) => s + (d._count?.students || 0), 0);
+      const totalFaculty = liveDepts.reduce((s, d) => s + (d._count?.professors || 0) + (d._count?.associates || 0) + (d._count?.faculty || 0), 0);
+      const totalPrograms = liveDepts.reduce((s, d) => s + (d._count?.programs || 0), 0);
+      const sfrText = totalFaculty > 0 ? `1 : ${(totalStudents / totalFaculty).toFixed(1)}` : 'Not computed';
       return liveDepts.length > 0 ? [
-        { criterion: 'Criterion 1: Curricular Aspects', metricCode: '1.1.2 & 1.2.1', description: 'Percentage of syllabus revised & CBCS implementation', value: 'NEP-2020 / CBCS Active', status: 'Compliant' },
-        { criterion: 'Criterion 2: Teaching-Learning', metricCode: '2.1.1 & 2.2.2', description: 'Enrolment percentage & Student-Full time Teacher ratio', value: 'SFR Tracked via ERP', status: 'Compliant' },
-        { criterion: 'Criterion 2: Evaluation Process', metricCode: '2.6.2 & 2.6.3', description: 'Attainment of Program Outcomes & Pass percentage', value: 'OBE CO-PO Attainment Active', status: 'Compliant' },
-        { criterion: 'Criterion 6: Governance & Leadership', metricCode: '6.2.2 & 6.3.2', description: 'Implementation of e-governance ERP across operations', value: 'UniLMS ERP Digitized', status: 'Compliant' }
+        { criterion: 'Criterion 1: Curricular Aspects', metricCode: '1.1.2 & 1.2.1', description: 'Active academic programs & departments configured', value: `${totalPrograms} programs across ${liveDepts.length} departments`, status: totalPrograms > 0 ? 'Compliant' : 'Pending' },
+        { criterion: 'Criterion 2: Teaching-Learning', metricCode: '2.1.1 & 2.2.2', description: 'Enrolment & Student-Full time Teacher Ratio (SFR)', value: `${totalStudents} students / ${totalFaculty} faculty (${sfrText})`, status: totalFaculty > 0 ? 'Compliant' : 'Pending' },
       ].filter(r => r.criterion.toLowerCase().includes(term) || r.description.toLowerCase().includes(term)) : [];
     }
   }, [activeCategory, searchTerm, liveDepts]);

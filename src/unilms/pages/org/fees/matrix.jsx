@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import financeService from '../../../services/finance.service';
+import { notify } from '../../../utils/notify';
 
 const OrgFeesMatrix = () => {
   const navigate = useNavigate();
@@ -200,7 +201,6 @@ const OrgFeesMatrix = () => {
   const totalSemestersCount = isAnnual ? durationYears : durationYears * 2;
   const programCode = activeProgram?.code || 'DEGREE';
   const programName = activeProgram?.name || 'Academic Degree Program';
-  const isPostGrad = activeProgram?.type === 'PG' || durationYears === 2;
   const programCohorts = cohorts.filter(
     (c) => !selectedProgramId || c.programId === selectedProgramId || c.program?.id === selectedProgramId
   );
@@ -241,26 +241,40 @@ const OrgFeesMatrix = () => {
       s => Number(s.semester) === sem || termRegex.test(s.name || '') || (!s.semester && !/(?:Semester|Year)\s+\d+/i.test(s.name || '') && s.academicYear === academicYearStr)
     );
 
+    if (!backendStruct) {
+      semesterRows.push({
+        semesterNum: sem,
+        yearNum: yrNum,
+        academicYear: academicYearStr,
+        tuition: null,
+        lab: null,
+        misc: null,
+        joiningFee: 0,
+        totalDemand: null,
+        isConfigured: false,
+        structId: null,
+      });
+      continue;
+    }
+
     let tFee = semesterTuition;
     let lFee = semesterLab;
     let mFee = semesterExamMisc;
     let joiningAmt = sem === 1 ? oneTimeJoiningSubtotal : 0;
 
-    if (backendStruct) {
-      const heads = backendStruct.heads || [];
-      const tuitionHead = heads.find(h => h.name?.toLowerCase().includes('tuition'));
-      const labHead = heads.find(h => h.name?.toLowerCase().includes('lab'));
-      const miscHead = heads.find(h => h.name?.toLowerCase().includes('exam') || h.name?.toLowerCase().includes('misc') || h.name?.toLowerCase().includes('library'));
-      const bldgHead = heads.find(h => h.name?.toLowerCase().includes('building'));
-      const depositHead = heads.find(h => h.name?.toLowerCase().includes('caution') || h.name?.toLowerCase().includes('deposit'));
-      const admHead = heads.find(h => h.name?.toLowerCase().includes('admission'));
+    const heads = backendStruct.heads || [];
+    const tuitionHead = heads.find(h => h.name?.toLowerCase().includes('tuition'));
+    const labHead = heads.find(h => h.name?.toLowerCase().includes('lab'));
+    const miscHead = heads.find(h => h.name?.toLowerCase().includes('exam') || h.name?.toLowerCase().includes('misc') || h.name?.toLowerCase().includes('library'));
+    const bldgHead = heads.find(h => h.name?.toLowerCase().includes('building'));
+    const depositHead = heads.find(h => h.name?.toLowerCase().includes('caution') || h.name?.toLowerCase().includes('deposit'));
+    const admHead = heads.find(h => h.name?.toLowerCase().includes('admission'));
 
-      if (tuitionHead) tFee = Number(tuitionHead.amount);
-      if (labHead) lFee = Number(labHead.amount);
-      if (miscHead) mFee = Number(miscHead.amount);
-      if (sem === 1 && (bldgHead || depositHead || admHead)) {
-        joiningAmt = Number(bldgHead?.amount || 0) + Number(depositHead?.amount || 0) + Number(admHead?.amount || 0);
-      }
+    if (tuitionHead) tFee = Number(tuitionHead.amount);
+    if (labHead) lFee = Number(labHead.amount);
+    if (miscHead) mFee = Number(miscHead.amount);
+    if (sem === 1 && (bldgHead || depositHead || admHead)) {
+      joiningAmt = Number(bldgHead?.amount || 0) + Number(depositHead?.amount || 0) + Number(admHead?.amount || 0);
     }
 
     const termTotal = tFee + lFee + mFee + joiningAmt;
@@ -275,19 +289,23 @@ const OrgFeesMatrix = () => {
       misc: mFee,
       joiningFee: joiningAmt,
       totalDemand: termTotal,
-      isConfigured: !!backendStruct,
-      structId: backendStruct?.id || null,
+      isConfigured: true,
+      structId: backendStruct.id,
     });
   }
 
   // Save the entire Matrix package to backend (Semester 1 package + component heads)
   const handleSaveMatrix = async () => {
     if (!activeProgram) {
-      alert('Please select a program first.');
+      notify('Please select a program first.', 'warning');
       return;
     }
 
     const sem1 = semesterRows[0];
+    if (!sem1 || sem1.totalDemand == null) {
+      notify(`Set the ${termUnit} 1 fees first: click "Apply to ${termUnit} 1" in the table below, enter tuition, lab and exam fees, then save.`, 'warning'); // S6
+      return;
+    }
     const fourYearCumulativeTotal = semesterRows.reduce((sum, row) => sum + (Number(row.totalDemand) || 0), 0);
 
     const confirmed = await confirm({
@@ -296,7 +314,7 @@ const OrgFeesMatrix = () => {
       details: [
         `Degree Program: ${activeProgram.name} (${programCode})`,
         `Admitted Batch: ${batchLabel}`,
-        `${termUnit} 1 Fee Package: ₹${sem1.totalDemand.toLocaleString()}`,
+        `${termUnit} 1 Fee Package: ₹${(Number(sem1.totalDemand) || 0).toLocaleString()}`,
         `${durationYears}-Year Total Investment: ₹${fourYearCumulativeTotal.toLocaleString()}`
       ],
       confirmText: 'Yes, Save Fee Structure',
@@ -310,7 +328,7 @@ const OrgFeesMatrix = () => {
       // 1. Create or update Semester 1 Fee Structure with full heads (including Building Fund)
       const headsPayload = [
         { name: 'Tuition Fee', amount: sem1.tuition },
-        { name: isPostGrad ? 'Corporate Immersion & Sim Lab' : 'Lab & Practical Fee', amount: sem1.lab },
+        { name: 'Lab & Practical Fee', amount: sem1.lab },
         { name: 'Examination & Digital Library Fee', amount: sem1.misc },
         { name: 'Building & Infrastructure Development Fund', amount: Number(joiningFees.bldgFund) },
         { name: 'Caution & Security Deposit (Refundable)', amount: Number(joiningFees.cautionDeposit) },
@@ -331,7 +349,7 @@ const OrgFeesMatrix = () => {
       await loadData();
     } catch (err) {
       console.error(err);
-      alert('Failed to save fee matrix: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save fee matrix: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSaving(false);
     }
@@ -341,9 +359,9 @@ const OrgFeesMatrix = () => {
   const openEditModal = (semRow) => {
     setEditingSemester(semRow);
     setEditForm({
-      tuition: semRow.tuition,
-      lab: semRow.lab,
-      misc: semRow.misc,
+      tuition: semRow.tuition ?? semesterTuition,
+      lab: semRow.lab ?? semesterLab,
+      misc: semRow.misc ?? semesterExamMisc,
     });
     setIsEditModalOpen(true);
   };
@@ -399,7 +417,7 @@ const OrgFeesMatrix = () => {
       showToast(`${termUnit} ${editingSemester.semesterNum} fee schedule updated to ₹${newTotal.toLocaleString()}!`);
       await loadData();
     } catch (err) {
-      alert('Failed to update semester fee: ' + (err.response?.data?.message || err.message));
+      notify('Failed to update semester fee: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSaving(false);
     }
@@ -409,7 +427,7 @@ const OrgFeesMatrix = () => {
   const handleCreateFeeType = async (e) => {
     e.preventDefault();
     if (!newFeeTypeName) {
-      alert('Please enter fee type name.');
+      notify('Please enter fee type name.', 'warning');
       return;
     }
 
@@ -438,7 +456,7 @@ const OrgFeesMatrix = () => {
       const updatedTypes = await financeService.getFeeTypes();
       setFeeTypes(Array.isArray(updatedTypes) ? updatedTypes : (updatedTypes?.data || []));
     } catch (err) {
-      alert('Failed to add fee type: ' + (err.response?.data?.message || err.message));
+      notify('Failed to add fee type: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -829,13 +847,13 @@ const OrgFeesMatrix = () => {
                       {row.academicYear}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700' }}>
-                      ₹{row.tuition.toLocaleString()}
+                      {row.tuition != null ? `₹${row.tuition.toLocaleString()}` : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                      ₹{row.lab.toLocaleString()}
+                      {row.lab != null ? `₹${row.lab.toLocaleString()}` : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                      ₹{row.misc.toLocaleString()}
+                      {row.misc != null ? `₹${row.misc.toLocaleString()}` : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       {row.joiningFee > 0 ? (
@@ -846,8 +864,8 @@ const OrgFeesMatrix = () => {
                         <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>—</span>
                       )}
                     </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', color: '#7C3AED', fontSize: '14.5px' }}>
-                      ₹{row.totalDemand.toLocaleString()}
+                    <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', color: row.totalDemand != null ? '#7C3AED' : 'var(--text-muted)', fontSize: '14.5px' }}>
+                      {row.totalDemand != null ? `₹${row.totalDemand.toLocaleString()}` : '—'}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                       {row.isConfigured ? (
@@ -855,8 +873,8 @@ const OrgFeesMatrix = () => {
                           <i className="fa-solid fa-circle-check me-1"></i> Saved
                         </span>
                       ) : (
-                        <span className="badge" style={{ background: 'rgba(0,0,0,0.06)', color: 'var(--text-muted)', fontWeight: '600', fontSize: '11px' }}>
-                          Template
+                        <span className="badge" style={{ background: 'rgba(100,116,139,0.12)', color: '#64748B', fontWeight: '600', fontSize: '11px' }}>
+                          Not set
                         </span>
                       )}
                     </td>
@@ -865,9 +883,9 @@ const OrgFeesMatrix = () => {
                         onClick={() => openEditModal(row)}
                         className="btn btn-outline"
                         style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px' }}
-                        title="Edit Semester Heads"
+                        title={row.isConfigured ? 'Edit Semester Heads' : `Apply to ${termUnit} ${row.semesterNum}`}
                       >
-                        <i className="fa-solid fa-pen-to-square me-1"></i> Edit
+                        <i className="fa-solid fa-pen-to-square me-1"></i> {row.isConfigured ? 'Edit' : `Apply to ${termUnit} ${row.semesterNum}`}
                       </button>
                     </td>
                   </tr>
@@ -938,7 +956,7 @@ const OrgFeesMatrix = () => {
 
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '5px' }}>
-                    {isPostGrad ? 'Corporate Simulation & Immersion Lab (₹)' : 'Lab & Practical Computing Fee (₹)'}
+                    Lab & Practical Fee (₹)
                   </label>
                   <input
                     type="number"

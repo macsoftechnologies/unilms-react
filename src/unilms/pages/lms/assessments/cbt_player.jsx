@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { cbtService } from '../../../services/cbt.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const LmsAssessmentsCbtPlayer = () => {
   const [searchParams] = useSearchParams();
@@ -81,7 +82,7 @@ const LmsAssessmentsCbtPlayer = () => {
       }
     } catch (err) {
       submittingRef.current = false;
-      alert(err.message || 'Failed to submit the exam. Please try again.');
+      notify(err.message || 'Failed to submit the exam. Please try again.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -164,7 +165,7 @@ const LmsAssessmentsCbtPlayer = () => {
     const msg = unanswered > 0
       ? `You have ${unanswered} unanswered question(s). Submit anyway? You cannot change answers after submitting.`
       : 'Submit your exam? You cannot change answers after submitting.';
-    if (!window.confirm(msg)) return;
+    if (!(await confirmText(msg))) return;
     await submitAttempt();
   };
 

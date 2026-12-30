@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { superAdminService } from '../../services/superAdmin.service';
+import { confirmDialog } from '../../utils/notify';
+import OutcomeTemplatesEditor from './outcome_templates';
+import DegreeCatalogEditor from './degree_catalog';
+import SuperAdminScheduledJobs from './scheduled_jobs';
 
 // Default Gateways Configuration with Test & Live Keys support (Clean empty fields for user input)
 const initialGateways = [
@@ -170,6 +174,7 @@ const SuperAdminSettings = () => {
   const [editingStream, setEditingStream] = useState(null);
   const [newStream, setNewStream] = useState({ code: '', name: '', examples: '', defaultDuration: 4 });
   const [showAddStream, setShowAddStream] = useState(false);
+  const [streamsEdit, setStreamsEdit] = useState(false);
 
   // UI States
   const [expandedGateway, setExpandedGateway] = useState('razorpay');
@@ -689,7 +694,31 @@ const SuperAdminSettings = () => {
               {degreeStreams.length}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('jobs')}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '6px',
+              fontSize: '12px',
+              fontWeight: '700',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.2s',
+              background: activeTab === 'jobs' ? '#4F46E5' : 'transparent',
+              color: activeTab === 'jobs' ? '#ffffff' : 'var(--text-main, #334155)'
+            }}
+          >
+            <i className="fa-solid fa-clock-rotate-left"></i>
+            <span>Scheduled Jobs</span>
+          </button>
         </div>
+
+        {activeTab === 'jobs' && <SuperAdminScheduledJobs />}
 
         {/* Honest status: which settings the platform actually uses today */}
         {['gateways', 'smtp', 'sms', 'security', 'general'].includes(activeTab) && (
@@ -733,7 +762,7 @@ const SuperAdminSettings = () => {
             style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: '10px', border: '1px solid #a7f3d0', background: '#ecfdf5', color: '#065f46', fontSize: '12.5px', lineHeight: 1.55 }}
           >
             <i className="fa-solid fa-circle-check me-1"></i>
-            <strong>Connected.</strong> Degree streams saved here are published to every institution (College Admin → Academics → Programs).
+            <strong>Shared by every college.</strong> The Degree Catalogue, Outcome Templates and Academic Levels here are used by all institutions (College Admin → Academics → Programs). Each section opens read-only — click Edit to change it.
           </div>
         )}
 
@@ -2222,11 +2251,14 @@ const SuperAdminSettings = () => {
         {/* ========================================================
             TAB 6: MASTER DATA (DEGREE STREAMS, ACADEMIC LEVELS)
             ======================================================== */}
+        {activeTab === 'masterdata' && <DegreeCatalogEditor />}
+        {activeTab === 'masterdata' && <OutcomeTemplatesEditor />}
         {activeTab === 'masterdata' && (
           <div
             style={{
               background: 'var(--bg-card, #ffffff)',
               padding: '16px 20px',
+              marginTop: '16px',
               borderRadius: '14px',
               border: '1px solid var(--border-color, #e2e8f0)',
               maxWidth: '960px',
@@ -2234,9 +2266,31 @@ const SuperAdminSettings = () => {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
-              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
-                Degree Streams &amp; Academic Levels
-              </h3>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
+                  Academic Levels
+                </h3>
+                <div style={{ fontSize: '12px', color: '#64748b', marginTop: '3px' }}>
+                  Used only when a college creates a program that is not in the Degree Catalogue ("Other"). Catalogue degrees carry their own level.
+                </div>
+              </div>
+              {!streamsEdit ? (
+                <button
+                  type="button"
+                  onClick={() => setStreamsEdit(true)}
+                  style={{ padding: '6px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, background: '#EEF2FF', color: '#4F46E5', border: '1px solid #C7D2FE', cursor: 'pointer' }}
+                >
+                  <i className="fa-solid fa-pen me-1"></i> Edit
+                </button>
+              ) : (
+              <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => { setStreamsEdit(false); setShowAddStream(false); setEditingStream(null); }}
+                style={{ padding: '6px 12px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, background: '#fff', border: '1px solid #cbd5e1', color: '#334155', cursor: 'pointer' }}
+              >
+                Done
+              </button>
               <button
                 type="button"
                 onClick={() => setShowAddStream(true)}
@@ -2255,12 +2309,14 @@ const SuperAdminSettings = () => {
                   gap: '6px'
                 }}
               >
-                <i className="fa-solid fa-plus"></i> Add Degree Stream
+                <i className="fa-solid fa-plus"></i> Add Level
               </button>
+              </div>
+              )}
             </div>
 
             {/* Add New Stream Drawer/Card */}
-            {showAddStream && (
+            {streamsEdit && showAddStream && (
               <div style={{
                 background: '#F8FAFC',
                 border: '1px solid #CBD5E1',
@@ -2437,6 +2493,7 @@ const SuperAdminSettings = () => {
                         </span>
                       </td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}>
+                        {!streamsEdit ? <span style={{ color: '#94a3b8', fontSize: '11px' }}>—</span> : (
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '6px' }}>
                           {editingStream === stream.id ? (
                             <button
@@ -2473,8 +2530,14 @@ const SuperAdminSettings = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.confirm(`Delete degree stream "${stream.name}"? Existing programs with this code will retain their code.`)) {
+                            onClick={async () => {
+                              const ok = await confirmDialog({
+                                title: 'Delete Degree Stream',
+                                message: `Delete degree stream "${stream.name}"? Existing programs with this code will retain their code.`,
+                                confirmText: 'Delete',
+                                variant: 'danger',
+                              });
+                              if (ok) {
                                 const updated = degreeStreams.filter(s => s.id !== stream.id);
                                 setDegreeStreams(updated);
                                 saveToDatabase('degree_streams', updated, `"${stream.name}" removed from database.`);
@@ -2486,6 +2549,7 @@ const SuperAdminSettings = () => {
                             <i className="fa-solid fa-trash"></i>
                           </button>
                         </div>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -2493,6 +2557,7 @@ const SuperAdminSettings = () => {
               </table>
             </div>
 
+            {streamsEdit && (
             <div style={{ marginTop: '16px' }}>
               <button
                 type="button"
@@ -2502,11 +2567,13 @@ const SuperAdminSettings = () => {
                 className="btn btn-primary"
                 style={{ padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: '#4F46E5', border: 'none', color: '#fff', cursor: 'pointer' }}
               >
-                <i className="fa-solid fa-floppy-disk me-1"></i> Save Master Data
+                <i className="fa-solid fa-floppy-disk me-1"></i> Save Levels
               </button>
             </div>
+            )}
           </div>
         )}
+
 
         {/* ========================================================
             DRAWER: ADD CUSTOM PAYMENT GATEWAY (Right-Side Slide-Over)

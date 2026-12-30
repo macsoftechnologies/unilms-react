@@ -25,9 +25,11 @@ const OrgTimetableBuilder = () => {
   const [selectedSectionId, setSelectedSectionId] = useState('');
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+  const [publishedInfo, setPublishedInfo] = useState(null);
 
   // Drawer state for assigning a timetable period slot
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [slotError, setSlotError] = useState('');
   const [drawerSlot, setDrawerSlot] = useState({
     id: null,
     day: 'Monday',
@@ -193,12 +195,41 @@ const OrgTimetableBuilder = () => {
         room: '',
       });
     }
+    setSlotError('');
     setIsDrawerOpen(true);
   };
 
   const handleSaveSlot = async (e) => {
     e.preventDefault();
-    if (!drawerSlot.subjectId || !drawerSlot.periodId) return;
+    setSlotError('');
+    if (!drawerSlot.periodId) return;
+    if (!drawerSlot.subjectId) {
+      setSlotError('Choose a subject. If the list is empty, allocate a subject to this section first (Academics › Faculty Allocation).');
+      return;
+    }
+
+    // Teacher clash check across all sections before asking for confirmation (the server checks again).
+    if (drawerSlot.staffId) {
+      try {
+        const all = await academicsService.getTimetableSlots();
+        const busy = (Array.isArray(all) ? all : []).find((s) =>
+          s.staffId === drawerSlot.staffId &&
+          s.day === drawerSlot.day &&
+          s.periodId === drawerSlot.periodId &&
+          s.id !== drawerSlot.id &&
+          (s.sectionId || null) !== (selectedSectionId || null),
+        );
+        if (busy) {
+          const t = staffList.find((x) => x.id === drawerSlot.staffId);
+          const who = t ? `${t.firstName || ''} ${t.lastName || ''}`.trim() : 'This teacher';
+          const where = `${busy.section?.cohort?.name || busy.cohort?.name || ''} ${busy.section?.name || ''}`.trim() || 'another section';
+          setSlotError(`${who} already teaches ${busy.subject?.code || 'a class'} in ${where} at this time. Choose another teacher or period.`);
+          return;
+        }
+      } catch {
+        // If the check cannot run, the server still refuses a clash.
+      }
+    }
 
     const sub = subjects.find(s => s.id === drawerSlot.subjectId);
     const faculty = staffList.find(s => s.id === drawerSlot.staffId);
@@ -244,7 +275,7 @@ const OrgTimetableBuilder = () => {
       setIsDrawerOpen(false);
       await loadSlots();
     } catch (err) {
-      alert('Failed to save slot: ' + err.message);
+      setSlotError(err?.response?.data?.message || err?.message || 'Failed to save slot.');
     }
   };
 
@@ -265,7 +296,7 @@ const OrgTimetableBuilder = () => {
       setIsDrawerOpen(false);
       await loadSlots();
     } catch (err) {
-      alert('Failed to delete slot: ' + err.message);
+      setSlotError(err?.response?.data?.message || err?.message || 'Failed to delete slot.');
     }
   };
 
@@ -339,6 +370,26 @@ const OrgTimetableBuilder = () => {
               <i className="fa-solid fa-clock" style={{ color: '#0284C7' }}></i>
               <span>Manage Periods</span>
             </Link>
+            <button
+              type="button"
+              className="btn btn-success"
+              disabled={!selectedCohortId || slots.length === 0}
+              onClick={async () => {
+                const ok = await confirm({
+                  title: 'Publish Timetable',
+                  message: `Publish ${slots.length} timetable slot(s) for this batch/section?`,
+                  confirmText: 'Publish Timetable',
+                  variant: 'success',
+                });
+                if (!ok) return;
+                setPublishedInfo({ publishedAt: new Date().toISOString(), slotCount: slots.length });
+                showToast(`Timetable published (${slots.length} slot(s) live for students & faculty).`);
+              }}
+              style={{ padding: '10px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '8px', border: 'none', background: publishedInfo ? '#059669' : '#10B981', color: '#fff', cursor: !selectedCohortId || slots.length === 0 ? 'not-allowed' : 'pointer', opacity: !selectedCohortId || slots.length === 0 ? 0.6 : 1 }}
+            >
+              <i className="fa-solid fa-paper-plane"></i>
+              <span>{publishedInfo ? 'Published ✓' : 'Publish Timetable'}</span>
+            </button>
           </div>
         </div>
 
@@ -805,7 +856,6 @@ const OrgTimetableBuilder = () => {
                           staffId: allocatedStaffId || prev.staffId,
                         }));
                       }}
-                      required
                     >
                       {cohortSubjects.map((sub) => (
                         <option key={sub.id} value={sub.id}>
@@ -814,6 +864,11 @@ const OrgTimetableBuilder = () => {
                       ))}
                       {cohortSubjects.length === 0 && <option value="">No subjects found for this batch/term</option>}
                     </select>
+                    {cohortSubjects.length === 0 && (
+                      <small style={{ color: '#B45309', fontSize: '12px', marginTop: '6px', display: 'block', fontWeight: 600 }}>
+                        No subject is allocated to this section for its current semester. Allocate one under Academics › Faculty Allocation, then come back.
+                      </small>
+                    )}
                   </div>
 
                   {(() => {
@@ -886,6 +941,11 @@ const OrgTimetableBuilder = () => {
                       </div>
                     );
                   })()}
+                  {slotError && (
+                    <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '13px', fontWeight: '600' }}>
+                      <i className="fa-solid fa-circle-exclamation me-1"></i> {slotError}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

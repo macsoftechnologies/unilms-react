@@ -1,25 +1,32 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 
 import placementsService from '../../../services/placements.service';
-import { getCurrentAcademicYear } from '../../../utils/date';
+import academicsService from '../../../services/academics.service';
+import { getCurrentAcademicYear, formatDate } from '../../../utils/date';
 
 const OrgPlacementsDrives = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const navigate = useNavigate();
   const [drives, setDrives] = useState([]);
   const [companies, setCompanies] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [cohorts, setCohorts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [oneOfferRule, setOneOfferRule] = useState(true);
 
   const fetchDrivesAndCompanies = async () => {
     setLoading(true);
     try {
-      const [dbDrives, dbCompanies] = await Promise.all([
+      const [dbDrives, dbCompanies, dbPrograms, dbCohorts] = await Promise.all([
         placementsService.getDrives(),
-        placementsService.getCompanies()
+        placementsService.getCompanies(),
+        academicsService.getPrograms().catch(() => []),
+        academicsService.getCohorts().catch(() => []),
       ]);
+      setPrograms(Array.isArray(dbPrograms) ? dbPrograms : (dbPrograms?.data || []));
+      setCohorts(Array.isArray(dbCohorts) ? dbCohorts : (dbCohorts?.data || []));
 
       if (Array.isArray(dbCompanies) && dbCompanies.length > 0) {
         const normComps = dbCompanies.map(c => ({
@@ -47,6 +54,7 @@ const OrgPlacementsDrives = () => {
           max_backlogs: d.maxBacklogs !== undefined ? String(d.maxBacklogs) : (d.max_backlogs || '0'),
           description: d.description || '',
           status: d.status || 'Upcoming',
+          eligibilities: d.eligibilities || [],
           applicant_count: d._count?.applications || d.applicant_count || 0,
           selected_count: d.selected_count || 0
         }));
@@ -88,6 +96,8 @@ const OrgPlacementsDrives = () => {
     deadline_date: '',
     required_cgpa: '6.5',
     max_backlogs: '0',
+    program_ids: [],
+    cohort_ids: [],
     description: '',
     status: 'Upcoming'
   });
@@ -144,6 +154,8 @@ const OrgPlacementsDrives = () => {
       deadline_date: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
       required_cgpa: '6.5',
       max_backlogs: '0',
+      program_ids: [],
+      cohort_ids: [],
       description: 'Round 1: Online Aptitude & Coding, Round 2: Technical Interview, Round 3: HR Interview',
       status: 'Upcoming'
     });
@@ -164,6 +176,8 @@ const OrgPlacementsDrives = () => {
       deadline_date: d.deadline_date,
       required_cgpa: d.required_cgpa,
       max_backlogs: d.max_backlogs,
+      program_ids: (d.eligibilities || []).filter(e => e.programId && !e.cohortId).map(e => e.programId),
+      cohort_ids: (d.eligibilities || []).filter(e => e.cohortId).map(e => e.cohortId),
       description: d.description || '',
       status: d.status
     });
@@ -196,7 +210,7 @@ const OrgPlacementsDrives = () => {
       details: [
         `Company: ${formData.company_name}`,
         `Job Role: ${formData.job_role || 'Not specified'} (${formData.ctc_details || 'N/A'})`,
-        `Drive Date: ${formData.drive_date || 'N/A'} | Venue: ${formData.location || 'Campus'}`,
+        `Drive Date: ${formData.drive_date ? formatDate(formData.drive_date) : 'N/A'} | Venue: ${formData.location || 'Campus'}`,
         `Eligibility: Min CGPA ${formData.required_cgpa || '0.0'} & Max Backlogs: ${formData.max_backlogs ?? 0}`
       ],
       confirmText: editingDrive ? 'Yes, Update Drive' : 'Yes, Schedule Drive',
@@ -217,7 +231,11 @@ const OrgPlacementsDrives = () => {
           maxBacklogs: formData.max_backlogs,
           location: formData.location,
           status: formData.status,
-          description: formData.description
+          description: formData.description,
+          eligibilities: [
+            ...(formData.program_ids || []).map(pid => ({ programId: pid, cohortId: null })),
+            ...(formData.cohort_ids || []).map(cid => ({ programId: null, cohortId: cid })),
+          ],
         });
       } else {
         await placementsService.createDrive({
@@ -231,7 +249,11 @@ const OrgPlacementsDrives = () => {
           maxBacklogs: formData.max_backlogs,
           location: formData.location,
           status: formData.status,
-          description: formData.description
+          description: formData.description,
+          eligibilities: [
+            ...(formData.program_ids || []).map(pid => ({ programId: pid, cohortId: null })),
+            ...(formData.cohort_ids || []).map(cid => ({ programId: null, cohortId: cid })),
+          ],
         });
       }
       await fetchDrivesAndCompanies();
@@ -505,9 +527,9 @@ const OrgPlacementsDrives = () => {
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B' }}>{d.drive_date}</div>
+                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B' }}>{d.drive_date ? formatDate(d.drive_date) : '—'}</div>
                       <div style={{ fontSize: '11px', color: '#DC2626' }}>
-                        Deadline: {d.deadline_date}
+                        Deadline: {d.deadline_date ? formatDate(d.deadline_date) : '—'}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
@@ -755,12 +777,11 @@ const OrgPlacementsDrives = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Drive Date *
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       className="form-control"
                       required
                       value={formData.drive_date}
-                      onChange={e => setFormData({ ...formData, drive_date: e.target.value })}
+                      onChange={val => setFormData({ ...formData, drive_date: val })}
                     />
                   </div>
 
@@ -768,12 +789,11 @@ const OrgPlacementsDrives = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Application Deadline *
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       className="form-control"
                       required
                       value={formData.deadline_date}
-                      onChange={e => setFormData({ ...formData, deadline_date: e.target.value })}
+                      onChange={val => setFormData({ ...formData, deadline_date: val })}
                     />
                   </div>
 
@@ -800,6 +820,46 @@ const OrgPlacementsDrives = () => {
                       value={formData.max_backlogs}
                       onChange={e => setFormData({ ...formData, max_backlogs: e.target.value })}
                     />
+                  </div>
+
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Eligible Programmes (Blank = All)
+                    </label>
+                    <select
+                      multiple
+                      className="form-control"
+                      style={{ minHeight: '84px' }}
+                      value={formData.program_ids || []}
+                      onChange={(e) => {
+                        const vals = Array.from(e.target.selectedOptions).map(o => o.value);
+                        setFormData({ ...formData, program_ids: vals });
+                      }}
+                    >
+                      {programs.map(p => (
+                        <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                      Eligible Batches (Blank = All)
+                    </label>
+                    <select
+                      multiple
+                      className="form-control"
+                      style={{ minHeight: '84px' }}
+                      value={formData.cohort_ids || []}
+                      onChange={(e) => {
+                        const vals = Array.from(e.target.selectedOptions).map(o => o.value);
+                        setFormData({ ...formData, cohort_ids: vals });
+                      }}
+                    >
+                      {cohorts.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>

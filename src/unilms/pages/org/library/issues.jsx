@@ -1,21 +1,72 @@
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import libraryService from '../../../services/library.service';
 
 const OrgLibraryIssues = () => {
-  const [issues, setIssues] = useState([]);
   const [books, setBooks] = useState([]);
   const [members, setMembers] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loadingLookups, setLoadingLookups] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
 
+  const {
+    items: paginatedIssues,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshIssues,
+  } = usePagedList(
+    (params) => libraryService.getIssues(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'issueDate',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const statusFilter = filters.status || 'All';
+  const loading = loadingLookups || listLoading;
+  const issues = paginatedIssues;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/library/issues/export', {
+        format,
+        search: search || undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+      }, `library-issues.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      notify.error(err.message || 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { confirmAction, ConfirmModal } = useConfirmDialog();
+  const { confirmAction, promptDialog, ConfirmModal } = useConfirmDialog();
 
   const todayStr = new Date().toISOString().split('T')[0];
   const defaultDueDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -29,26 +80,25 @@ const OrgLibraryIssues = () => {
   });
 
   const loadData = useCallback(async (isBackground = false) => {
-    if (!isBackground) setLoading(true);
+    if (!isBackground) setLoadingLookups(true);
     else setIsSyncing(true);
 
     try {
-      const [issueList, bookList, memberList] = await Promise.all([
-        libraryService.getIssues(),
+      const [bookList, memberList] = await Promise.all([
         libraryService.getBooks(),
         libraryService.getMembers()
       ]);
-      setIssues(Array.isArray(issueList) ? issueList : []);
-      setBooks(Array.isArray(bookList) ? bookList : []);
-      setMembers(Array.isArray(memberList) ? memberList : []);
+      setBooks(Array.isArray(bookList) ? bookList : (bookList?.items || []));
+      setMembers(Array.isArray(memberList) ? memberList : (memberList?.items || []));
+      if (isBackground) await refreshIssues();
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
       console.warn('Failed to load library issues from PostgreSQL:', e);
     } finally {
-      if (!isBackground) setLoading(false);
+      if (!isBackground) setLoadingLookups(false);
       else setIsSyncing(false);
     }
-  }, []);
+  }, [refreshIssues]);
 
   useEffect(() => {
     loadData();
@@ -60,47 +110,14 @@ const OrgLibraryIssues = () => {
     return () => clearInterval(interval);
   }, [loadData]);
 
-  const filteredIssues = useMemo(() => {
-    return issues.filter((i) => {
-      const q = searchQuery.toLowerCase();
-      const borrowerName = i.student ? `${i.student.firstName} ${i.student.lastName || ''}`.trim() : (i.staff ? `${i.staff.firstName} ${i.staff.lastName || ''}`.trim() : '');
-      const rollOrCode = i.student?.rollNumber || i.staff?.employeeCode || '';
-      const bookTitle = i.book?.title || '';
-      const accNo = i.book?.accessionNo || '';
-
-      const matchesSearch = 
-        accNo.toLowerCase().includes(q) ||
-        bookTitle.toLowerCase().includes(q) ||
-        borrowerName.toLowerCase().includes(q) ||
-        rollOrCode.toLowerCase().includes(q);
-
-      const isOverdue = i.status === 'OVERDUE' || (i.status === 'ISSUED' && new Date(i.dueDate) < new Date());
-      let matchesStatus = true;
-      if (statusFilter === 'ISSUED') matchesStatus = i.status === 'ISSUED' && !isOverdue;
-      else if (statusFilter === 'RETURNED') matchesStatus = i.status === 'RETURNED';
-      else if (statusFilter === 'OVERDUE') matchesStatus = isOverdue;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [issues, searchQuery, statusFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedIssues,
-    totalItems
-  } = useTablePagination(filteredIssues, 10);
-
   const availableBooks = useMemo(() => {
     return books.filter(b => (b.availableCopies || 0) > 0);
   }, [books]);
 
   const handleOpenIssueModal = () => {
     setFormData({
-      book_id: availableBooks[0]?.id || '',
-      member_id: members[0]?.id || '',
+      book_id: '',
+      member_id: '',
       issue_date: todayStr,
       due_date: defaultDueDate,
       remarks: ''
@@ -115,7 +132,7 @@ const OrgLibraryIssues = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.book_id || !formData.member_id) {
-      alert('Please select both a book title and a library member.');
+      notify('Please select both a book title and a library member.');
       return;
     }
 
@@ -136,7 +153,37 @@ const OrgLibraryIssues = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to issue book: ' + err.message);
+      notify('Failed to issue book: ' + err.message);
+    }
+  };
+
+  const handleMarkLost = async (issue) => {
+    const borrower = issue.student
+      ? `${issue.student.firstName} ${issue.student.lastName || ''}`.trim()
+      : `${issue.staff?.firstName || ''} ${issue.staff?.lastName || ''}`.trim();
+    const price = Number(issue.book?.price || 0);
+    const input = await promptDialog({
+      title: 'Mark Book as Lost',
+      message: `Mark "${issue.book?.title || 'this book'}" as LOST for ${borrower}? Stock goes down by 1 and the charge below is added to the borrower's dues. Leave it blank to use the book price plus the processing fee from Library Settings.`,
+      placeholder: price > 0 ? `Lost-book charge in ₹ (book price ₹${price.toLocaleString('en-IN')})` : 'Lost-book charge in ₹, e.g. 450',
+      confirmText: 'Confirm Lost',
+    });
+    if (input === null || input === undefined || input === false) return;
+    const raw = String(input).trim();
+    let fineAmount;
+    if (raw !== '') {
+      fineAmount = Number(raw.replace(/[₹,\s]/g, ''));
+      if (!Number.isFinite(fineAmount) || fineAmount < 0) {
+        notify('Enter the lost-book charge as a number, e.g. 450.', 'error');
+        return;
+      }
+    }
+    try {
+      await libraryService.markLost(issue.id, fineAmount);
+      notify('Book marked as LOST and stock/dues updated.', 'success');
+      await loadData();
+    } catch (err) {
+      notify(err?.response?.data?.message || err.message || 'Failed to mark book as lost.', 'error');
     }
   };
 
@@ -158,7 +205,7 @@ const OrgLibraryIssues = () => {
           await libraryService.returnBook(issue.id, assessedFine);
           await loadData();
         } catch (err) {
-          alert('Failed to return book: ' + err.message);
+          notify('Failed to return book: ' + err.message);
         }
       }
     });
@@ -175,7 +222,7 @@ const OrgLibraryIssues = () => {
           await libraryService.renewBook(issue.id, 14);
           await loadData();
         } catch (err) {
-          alert('Failed to renew book: ' + err.message);
+          notify('Failed to renew book: ' + err.message);
         }
       }
     });
@@ -273,32 +320,25 @@ const OrgLibraryIssues = () => {
         </div>
 
         {/* Filter Toolbar */}
-        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}></i>
-            <input
-              type="text"
-              placeholder="Search by book title, accession no, borrower name or roll number..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '42px', borderRadius: '10px' }}
-            />
-          </div>
-          <div style={{ minWidth: '180px' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-select"
-              style={{ height: '42px', borderRadius: '10px' }}
-            >
-              <option value="All">All Loan Statuses ({issues.length})</option>
-              <option value="ISSUED">Active Loans</option>
-              <option value="OVERDUE">Overdue Books</option>
-              <option value="RETURNED">Returned History</option>
-            </select>
-          </div>
-        </div>
+        <ListFilters
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search by book title, accession no, borrower name or roll number..."
+          statusChips={[
+            { value: 'All', label: 'All Loan Statuses', count: counts?.all },
+            { value: 'ISSUED', label: 'Active Loans', count: counts?.ISSUED },
+            { value: 'OVERDUE', label: 'Overdue Books', count: counts?.OVERDUE },
+            { value: 'RETURNED', label: 'Returned History', count: counts?.RETURNED },
+          ]}
+          activeStatus={statusFilter}
+          onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+          onReset={resetFilters}
+          onExport={handleExport}
+          exporting={exporting}
+          exportWarning={exportWarning}
+          isTruncated={isTruncated}
+          total={totalItems}
+        />
 
         {/* Circulation Table */}
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
@@ -345,11 +385,11 @@ const OrgLibraryIssues = () => {
                           </span>
                         </td>
                         <td style={{ padding: '12px 16px', color: '#64748B' }}>
-                          {i.issueDate ? new Date(i.issueDate).toLocaleDateString() : 'N/A'}
+                          {i.issueDate ? formatDate(i.issueDate) : 'N/A'}
                         </td>
                         <td style={{ padding: '12px 16px' }}>
                           <span style={{ color: isOverdue ? '#DC2626' : '#334155', fontWeight: isOverdue ? '800' : '600' }}>
-                            {i.dueDate ? new Date(i.dueDate).toLocaleDateString() : 'N/A'}
+                            {i.dueDate ? formatDate(i.dueDate) : 'N/A'}
                           </span>
                           {isOverdue && <div style={{ fontSize: '11px', color: '#DC2626', fontWeight: '700' }}>Past Due Date</div>}
                         </td>
@@ -359,8 +399,8 @@ const OrgLibraryIssues = () => {
                             fontWeight: '700',
                             padding: '4px 8px',
                             borderRadius: '12px',
-                            background: i.status === 'RETURNED' ? '#DCFCE7' : (isOverdue ? '#FEE2E2' : '#FEF3C7'),
-                            color: i.status === 'RETURNED' ? '#16A34A' : (isOverdue ? '#DC2626' : '#D97706')
+                            background: i.status === 'RETURNED' ? '#DCFCE7' : i.status === 'LOST' ? '#FEE2E2' : (isOverdue ? '#FEE2E2' : '#FEF3C7'),
+                            color: i.status === 'RETURNED' ? '#16A34A' : i.status === 'LOST' ? '#991B1B' : (isOverdue ? '#DC2626' : '#D97706')
                           }}>
                             {i.status}
                           </span>
@@ -369,7 +409,7 @@ const OrgLibraryIssues = () => {
                           {Number(i.fineAmount) > 0 ? `₹${i.fineAmount}` : '₹0'}
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                          {i.status !== 'RETURNED' ? (
+                          {i.status !== 'RETURNED' && i.status !== 'LOST' ? (
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
                               <button
                                 onClick={() => handleReturn(i)}
@@ -387,9 +427,19 @@ const OrgLibraryIssues = () => {
                               >
                                 <i className="fa-solid fa-rotate"></i>
                               </button>
+                              <button
+                                onClick={() => handleMarkLost(i)}
+                                className="btn btn-outline"
+                                style={{ padding: '5px 10px', borderRadius: '8px', fontSize: '11.5px', background: '#FEF2F2', borderColor: '#FECACA', color: '#DC2626', fontWeight: '700' }}
+                                title="Mark Book as Lost"
+                              >
+                                Lost
+                              </button>
                             </div>
+                          ) : i.status === 'LOST' ? (
+                            <span style={{ fontSize: '11px', color: '#DC2626', fontWeight: '700' }}>Marked Lost</span>
                           ) : (
-                            <span style={{ fontSize: '11px', color: '#94A3B8' }}>Returned on {new Date(i.returnDate).toLocaleDateString()}</span>
+                            <span style={{ fontSize: '11px', color: '#94A3B8' }}>Returned on {formatDate(i.returnDate)}</span>
                           )}
                         </td>
                       </tr>
@@ -477,19 +527,17 @@ const OrgLibraryIssues = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Issue Date</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.issue_date}
-                      onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, issue_date: val })}
                       className="form-control"
                     />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Due Date (+14 days)</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.due_date}
-                      onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, due_date: val })}
                       className="form-control"
                     />
                   </div>

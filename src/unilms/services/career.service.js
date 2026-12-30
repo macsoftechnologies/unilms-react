@@ -6,8 +6,18 @@ class CareerService {
     return res.data || res;
   }
 
+  async getMySummary() {
+    const res = await apiClient.get('/career/me/summary');
+    return res.data || res;
+  }
+
   async saveMyProfile(payload) {
     const res = await apiClient.put('/career/me', payload);
+    return res.data || res;
+  }
+
+  async saveMyPortfolioContent(payload) {
+    const res = await apiClient.put('/career/me/portfolio-content', payload);
     return res.data || res;
   }
 

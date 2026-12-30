@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatDate } from '../../../../utils/date';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, downloadTableExport } from '../../../../components';
 import payrollService from '../../../../services/payroll.service';
 import staffService from '../../../../services/staff.service';
 
@@ -33,13 +34,16 @@ const OrgHrPayrollIndex = () => {
         (st) => String(st.status || 'Active').toLowerCase() === 'active'
       );
 
+      const wildcard = structures.find(
+        (st) => !st.designationName || ['any', 'all', 'all designations'].includes(String(st.designationName).trim().toLowerCase())
+      );
       const staffList = (Array.isArray(staffData) ? staffData : []).map(s => {
         const desig = String(s.designation || '').trim().toLowerCase();
+        // M7: exact designation match only, the same as the payroll run on the server
+        // (a partial match gave Professors the Assistant Professor structure).
         const matched = structures.find(
           (st) => desig && String(st.designationName || '').trim().toLowerCase() === desig
-        ) || structures.find(
-          (st) => desig && String(st.designationName || '').trim().toLowerCase().includes(desig)
-        );
+        ) || wildcard;
         return {
           id: s.id,
           name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
@@ -61,7 +65,8 @@ const OrgHrPayrollIndex = () => {
         year: String(p.payrollRun?.year || formYear),
         base_salary: Number(p.basicSalary) || 0,
         net_salary: Number(p.netSalary) || 0,
-        status: p.status === 'PAID' ? 'Paid' : 'Draft',
+        status: p.status === 'PAID' ? 'Paid' : (String(p.payrollRun?.status || '').toUpperCase() === 'APPROVED' ? 'Approved' : 'Draft'),
+        run_status: String(p.payrollRun?.status || 'DRAFT').toUpperCase(),
         payment_date: p.paidAt ? p.paidAt.split('T')[0] : null
       }));
       setPayslips(payslipList);
@@ -111,7 +116,7 @@ const OrgHrPayrollIndex = () => {
     if (!ok) return;
 
     try {
-      await payrollService.generatePayrollRun({
+      const result = await payrollService.generatePayrollRun({
         title: isAllStaff
           ? `${formMonth} ${formYear} Staff Payroll Run`
           : `${formMonth} ${formYear} Payroll (${emp.name})`,
@@ -121,7 +126,17 @@ const OrgHrPayrollIndex = () => {
         ...(formAllowances !== '' ? { allowances: Number(formAllowances) } : {}),
         ...(formDeductions !== '' ? { deductions: Number(formDeductions) } : {}),
       });
-      showToast(`Payroll generated successfully for ${formMonth} ${formYear}`);
+      const genCount = result?.generated ?? 1;
+      const skippedList = Array.isArray(result?.skipped) ? result.skipped : [];
+      if (skippedList.length > 0) {
+        const names = skippedList.map((s) => `${s.name} (${s.designation})`).join(', ');
+        showToast(
+          `Generated ${genCount} payslip(s). Skipped ${skippedList.length} without salary structure: ${names}`,
+          genCount > 0 ? 'success' : 'error',
+        );
+      } else {
+        showToast(`Payroll generated successfully for ${formMonth} ${formYear}`);
+      }
       fetchPayrollData();
       setFormEmployee('');
       setFormAllowances('');
@@ -129,6 +144,39 @@ const OrgHrPayrollIndex = () => {
     } catch (err) {
       console.error('Generate payroll error:', err);
       showToast(err.response?.data?.message || 'Failed to generate payroll.', 'error');
+    }
+  };
+
+  const handleApproveRun = async (runId) => {
+    const ok = await confirm({
+      title: 'Approve Payroll Run',
+      message: 'Approve and lock this payroll run so salaries can be disbursed?',
+      confirmText: 'Approve Run',
+      cancelText: 'Cancel',
+      type: 'primary',
+    });
+    if (!ok) return;
+
+    try {
+      await payrollService.approveRun(runId);
+      showToast('Payroll Run approved and locked.');
+      fetchPayrollData();
+    } catch (err) {
+      console.error('Approve run error:', err);
+      showToast(err.response?.data?.message || 'Failed to approve payroll run.', 'error');
+    }
+  };
+
+  const handleDownloadRegister = async (p) => {
+    if (!p.run_id) {
+      showToast('No payroll run found for this payslip.', 'error');
+      return;
+    }
+    try {
+      await downloadTableExport(`/payroll/runs/${p.run_id}/register`, {}, `salary-register-${p.year}-${p.month}.xlsx`);
+    } catch (err) {
+      console.error('Salary register download error:', err);
+      showToast(err.response?.data?.message || 'Failed to download salary register.', 'error');
     }
   };
 
@@ -400,7 +448,11 @@ const OrgHrPayrollIndex = () => {
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                       {p.status === 'Paid' ? (
                         <span style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-                          Paid {p.payment_date ? `on ${p.payment_date}` : ''}
+                          Paid {p.payment_date ? `on ${formatDate(p.payment_date)}` : ''}
+                        </span>
+                      ) : p.status === 'Approved' ? (
+                        <span style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#2563EB', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                          Approved
                         </span>
                       ) : (
                         <span style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
@@ -410,7 +462,17 @@ const OrgHrPayrollIndex = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        {p.status === 'Draft' && (
+                        {p.status === 'Draft' && p.run_id && (
+                          <button 
+                            type="button" 
+                            onClick={() => handleApproveRun(p.run_id)} 
+                            className="btn btn-outline" 
+                            style={{ padding: '4px 10px', fontSize: '12px', color: '#2563EB', borderColor: '#2563EB', borderRadius: '6px', cursor: 'pointer' }}
+                          >
+                            Approve
+                          </button>
+                        )}
+                        {p.status === 'Approved' && p.run_id && (
                           <button 
                             type="button" 
                             onClick={() => handleMarkPaid(p.run_id)} 
@@ -424,7 +486,8 @@ const OrgHrPayrollIndex = () => {
                           type="button" 
                           className="btn btn-outline" 
                           style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer' }} 
-                          onClick={() => showToast(`Generating PDF Payslip for ${p.full_name} (${p.month} ${p.year})...`)}
+                          title="Download Salary Register (Excel)"
+                          onClick={() => handleDownloadRegister(p)}
                         >
                           <i className="fa-solid fa-download"></i>
                         </button>

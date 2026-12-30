@@ -69,12 +69,16 @@ class PlacementsService {
   }
 
   // --- CANDIDATE APPLICATIONS ---
-  async getApplications(driveId) {
+  async getApplications(driveIdOrParams) {
     try {
-      const res = await apiClient.get('/placements/applications', {
-        params: driveId ? { driveId } : {},
-      });
-      return Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+      const params =
+        driveIdOrParams && typeof driveIdOrParams === 'object'
+          ? driveIdOrParams
+          : driveIdOrParams
+          ? { driveId: driveIdOrParams }
+          : {};
+      const res = await apiClient.get('/placements/applications', { params });
+      return res?.data?.data || res?.data || res || [];
     } catch (e) {
       console.warn('Backend applications fetch failed:', e.message);
       return [];
@@ -196,9 +200,9 @@ class PlacementsService {
     return res.data || res;
   }
 
-  async getInternshipApplications() {
-    const res = await apiClient.get('/placements/internships/applications');
-    return res.data || res;
+  async getInternshipApplications(params = {}) {
+    const res = await apiClient.get('/placements/internships/applications', { params });
+    return res?.data?.data || res?.data || res;
   }
 
   async updateInternshipApplication(id, data) {

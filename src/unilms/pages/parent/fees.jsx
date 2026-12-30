@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { parentService } from '../../services/parent.service';
-import { getCurrentAcademicYear } from '../../utils/date';
+import { getCurrentAcademicYear, formatDate } from '../../utils/date';
 
 const ParentFees = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -25,7 +25,9 @@ const ParentFees = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -125,7 +127,7 @@ const ParentFees = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
@@ -237,7 +239,7 @@ const ParentFees = () => {
         </h3>
 
         {loading ? (
-          <TableSkeletonLoader rows={4} columns={7} />
+          <TableSkeletonLoader standalone rows={4} columns={7} />
         ) : paginatedInvoices.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
             <i className="fa-solid fa-receipt" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
@@ -252,6 +254,7 @@ const ParentFees = () => {
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Invoice No</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Fee Description</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Term</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Due Date</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Billed</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Paid</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Balance</th>
@@ -274,6 +277,9 @@ const ParentFees = () => {
                         </td>
                         <td style={{ padding: '12px 14px', color: '#64748B' }}>
                           {inv.semester || 'Semester 1'}
+                        </td>
+                        <td style={{ padding: '12px 14px', color: '#64748B', whiteSpace: 'nowrap' }}>
+                          {inv.dueDate ? formatDate(inv.dueDate) : '—'}
                         </td>
                         <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
                           ₹{inv.totalAmount?.toLocaleString('en-IN')}
@@ -342,10 +348,12 @@ const ParentFees = () => {
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Receipt No</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Date</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Mode</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Txn Reference</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Amount</th>
                     <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Receipt</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -353,6 +361,9 @@ const ParentFees = () => {
                     <tr key={p.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669' }}>
                         {p.receiptNumber}
+                      </td>
+                      <td style={{ padding: '12px 14px', color: '#64748B', whiteSpace: 'nowrap' }}>
+                        {formatDate(p.paymentDate || p.createdAt)}
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
                         {p.paymentMode || 'UPI'}
@@ -367,6 +378,20 @@ const ParentFees = () => {
                         <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', background: '#DCFCE7', color: '#15803D' }}>
                           SUCCESSFUL
                         </span>
+                      </td>
+                      <td style={{ padding: '12px 14px', textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const win = window.open('', '_blank', 'width=620,height=460');
+                            if (!win) return;
+                            win.document.write(`<html><head><title>Fee Receipt ${p.receiptNumber}</title><style>body{font-family:sans-serif;padding:28px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:8px;border:1px solid #ddd;font-size:13px}</style></head><body><h2>Official Fee Payment Receipt</h2><table><tr><td><strong>Receipt No</strong></td><td>${p.receiptNumber}</td></tr><tr><td><strong>Date</strong></td><td>${formatDate(p.paymentDate || p.createdAt)}</td></tr><tr><td><strong>Amount Paid</strong></td><td>₹${Number(p.amountPaid || 0).toLocaleString('en-IN')}</td></tr><tr><td><strong>Payment Mode</strong></td><td>${p.paymentMode || '—'}</td></tr><tr><td><strong>Reference</strong></td><td>${p.transactionRef || '—'}</td></tr></table><script>window.print();</script></body></html>`);
+                            win.document.close();
+                          }}
+                          style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#fff', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', color: '#334155' }}
+                        >
+                          <i className="fa-solid fa-print me-1"></i> View / Print
+                        </button>
                       </td>
                     </tr>
                   ))}

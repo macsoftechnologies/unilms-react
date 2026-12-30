@@ -3,13 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
-import { getCurrentAcademicYear, getAcademicYearOptions } from '../../../utils/date';
 
 const OrgAdmissionsJoiningAnalytics = () => {
   const location = useLocation();
   const isAnalyticsPortal = location.pathname.includes('/analytics');
 
-  const [session, setSession] = useState(getCurrentAcademicYear());
+  const [session, setSession] = useState('');
   const [academicYears, setAcademicYears] = useState([]);
   const [activeTab, setActiveTab] = useState('funnel');
   const [showFollowupModal, setShowFollowupModal] = useState(false);
@@ -44,6 +43,21 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
       setFunnelStages(Array.isArray(funnel) ? funnel : []);
 
+      // Offers per program come from real applications (offer issued, accepted or enrolled)
+      const isOfferStatus = (st) => {
+        const u = String(st || '').toUpperCase();
+        return ['OFFER ISSUED', 'OFFER SENT', 'OFFERED', 'ACCEPTED', 'ENROLLED', 'JOINED'].includes(u);
+      };
+      const isJoinedStatus = (st) => ['ENROLLED', 'JOINED'].includes(String(st || '').toUpperCase());
+      const offersByProgram = new Map();
+      (Array.isArray(apps) ? apps : []).forEach((a) => {
+        if (!isOfferStatus(a.status)) return;
+        const keys = [a.programId, a.program?.id, a.programName, a.program?.name]
+          .filter(Boolean)
+          .map((k) => String(k).trim().toLowerCase());
+        keys.forEach((k) => offersByProgram.set(k, (offersByProgram.get(k) || 0) + 1));
+      });
+
       // Program capacities from live strength
       const progs = (Array.isArray(strength) ? strength : []).map(p => {
         const pct = p.intake > 0 ? parseFloat(((p.enrolled / p.intake) * 100).toFixed(1)) : 0;
@@ -51,7 +65,13 @@ const OrgAdmissionsJoiningAnalytics = () => {
           program: p.name,
           intake: p.intake,
           joined: p.enrolled,
-          offers: Math.round(p.enrolled * 1.2),
+          offers: (() => {
+            const keys = [p.id, p.programId, p.name].filter(Boolean).map((k) => String(k).trim().toLowerCase());
+            for (const k of keys) {
+              if (offersByProgram.has(k)) return offersByProgram.get(k);
+            }
+            return 0;
+          })(),
           pct,
           status: pct >= 100 ? 'Full (100%)' : pct >= 80 ? `Nearly Full (${pct}%)` : `Open (${pct}%)`,
           color: pct >= 80 ? '#10B981' : pct >= 50 ? '#3B82F6' : '#F59E0B'
@@ -61,7 +81,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
       // Pending students: applications where offer sent or accepted but not enrolled
       const pending = (Array.isArray(apps) ? apps : [])
-        .filter(a => a.status === 'Offer Sent' || a.status === 'Accepted' || (a.status !== 'Enrolled' && a.status !== 'Rejected' && a.offerDate))
+        .filter(a => a.status === 'Offer Issued' || a.status === 'Offer Sent' || a.status === 'Accepted' || (a.status !== 'Enrolled' && a.status !== 'Rejected' && a.offerDate))
         .map(a => ({
           id: a.applicationNumber || a.adm_number || 'APP-2026',
           name: a.fullName || a.full_name || 'Candidate',
@@ -75,21 +95,40 @@ const OrgAdmissionsJoiningAnalytics = () => {
         }));
       setPendingStudents(pending);
 
-      // Channel conversion data
-      const leadCount = Array.isArray(leads) ? leads.length : 0;
-      const appCount = Array.isArray(apps) ? apps.length : 0;
-      if (leadCount > 0 || appCount > 0) {
-        const directDeskLeads = Math.round(leadCount * 0.4);
-        const webLeads = leadCount - directDeskLeads;
-        const directApps = Math.round(appCount * 0.4);
-        const webApps = appCount - directApps;
-        setChannelsData([
-          { id: 1, name: 'Campus Walk-ins & Direct Desk', leads: directDeskLeads, apps: directApps, offers: Math.round(directApps * 0.7), joined: Math.round(directApps * 0.5), yield: directApps > 0 ? parseFloat(((Math.round(directApps * 0.5) / directApps) * 100).toFixed(1)) : 0, cpa: 'Direct', rating: 'Direct Desk', color: '#10B981' },
-          { id: 2, name: 'Institutional Portal & Website', leads: webLeads, apps: webApps, offers: Math.round(webApps * 0.7), joined: Math.round(webApps * 0.5), yield: webApps > 0 ? parseFloat(((Math.round(webApps * 0.5) / webApps) * 100).toFixed(1)) : 0, cpa: 'Organic', rating: 'Portal Direct', color: '#6366F1' }
-        ]);
-      } else {
-        setChannelsData([]);
-      }
+      // Channel conversion data grouped by real enquiry/application source
+      const leadsArr = Array.isArray(leads) ? leads : [];
+      const appsArr = Array.isArray(apps) ? apps : [];
+      const sourceMap = new Map();
+      const addSource = (src, key) => {
+        const name = String(src || 'Direct / Walk-in').trim() || 'Direct / Walk-in';
+        const cur = sourceMap.get(name) || { name, leads: 0, apps: 0, offers: 0, joined: 0 };
+        cur[key] += 1;
+        sourceMap.set(name, cur);
+      };
+      leadsArr.forEach((l) => addSource(l.source || l.leadSource, 'leads'));
+      appsArr.forEach((a) => {
+        const name = String(a.source || a.admissionSource || a.category || 'Direct / Walk-in').trim() || 'Direct / Walk-in';
+        const cur = sourceMap.get(name) || { name, leads: 0, apps: 0, offers: 0, joined: 0 };
+        cur.apps += 1;
+        const st = String(a.status || '').toUpperCase();
+        if (isOfferStatus(st)) cur.offers += 1;
+        if (isJoinedStatus(st)) cur.joined += 1;
+        sourceMap.set(name, cur);
+      });
+      const palette = ['#10B981', '#6366F1', '#0EA5E9', '#F59E0B', '#EC4899'];
+      const computedChannels = Array.from(sourceMap.values()).map((c, idx) => ({
+        id: idx + 1,
+        name: c.name,
+        leads: c.leads,
+        apps: c.apps,
+        offers: c.offers,
+        joined: c.joined,
+        yield: c.apps > 0 ? Number(((c.joined / c.apps) * 100).toFixed(1)) : 0,
+        cpa: c.name,
+        rating: c.apps > 0 && c.joined / c.apps >= 0.5 ? 'High Yield' : 'Standard',
+        color: palette[idx % palette.length],
+      }));
+      setChannelsData(computedChannels);
     } catch (e) {
       console.warn('Failed to load funnel analytics:', e);
     } finally {
@@ -202,9 +241,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                 </option>
               ))
             ) : (
-              getAcademicYearOptions().map(opt => (
-                <option key={opt} value={opt}>Academic Cycle {opt}</option>
-              ))
+              <option value="">No Academic Years Configured</option>
             )}
           </select>
 
@@ -373,9 +410,10 @@ const OrgAdmissionsJoiningAnalytics = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {funnelStages.length > 0 ? (
                 funnelStages.map((st, idx) => {
-                  const safePct = totalLeads > 0 && st.count > 0 ? parseFloat(((st.count / totalLeads) * 100).toFixed(1)) : 0;
+                  const pipelineBase = Math.max(totalLeads, totalApps, totalJoined, 0);
+                  const safePct = pipelineBase > 0 && st.count > 0 ? Math.min(100, parseFloat(((st.count / pipelineBase) * 100).toFixed(1))) : 0;
                   const widthPct = Math.max(16, safePct);
-                  const velocityDisplay = st.count > 0 ? st.velocity : '—';
+                  const velocityDisplay = st.count > 0 && st.velocity ? st.velocity : '—';
                   return (
                     <div key={st.stage} style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>

@@ -460,9 +460,9 @@ const OrgFacultyLogin = () => {
                 >
                   PASSWORD
                 </label>
-                <a href="#forgot" onClick={(e) => e.preventDefault()} style={{ fontSize: '12px', color: isDarkMode ? '#818CF8' : '#4F46E5', textDecoration: 'none', fontWeight: '600' }}>
+                <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: isDarkMode ? '#818CF8' : '#4F46E5', textDecoration: 'none', fontWeight: '600' }}>
                   Forgot?
-                </a>
+                </Link>
               </div>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <i className="fa-solid fa-lock" style={{

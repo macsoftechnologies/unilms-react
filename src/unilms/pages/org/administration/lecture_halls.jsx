@@ -1,12 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import apiClient from '../../../services/api';
+import { notify } from '../../../utils/notify';
+
+const DEFAULT_ROOM_TYPES = [
+  'Lecture Hall',
+  'Computer/Engineering Lab',
+  'Electronics Lab',
+  'Chemistry Lab',
+  'Physics Lab',
+  'Drawing Hall',
+  'Seminar Hall',
+  'Auditorium',
+];
 
 const initialHalls = [];
 
 const OrgAdministrationLectureHalls = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [halls, setHalls] = useState([]);
+  const [roomTypes, setRoomTypes] = useState(DEFAULT_ROOM_TYPES);
+  const [newRoomType, setNewRoomType] = useState('');
+  const [showRoomTypesPanel, setShowRoomTypesPanel] = useState(false);
+  const [savingTypes, setSavingTypes] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingHall, setEditingHall] = useState(null);
@@ -18,10 +35,17 @@ const OrgAdministrationLectureHalls = () => {
     const fetchHalls = async () => {
       try {
         setLoading(true);
-        const res = await apiClient.get('/tenants/settings/org_lecture_halls');
+        const [res, typesRes] = await Promise.all([
+          apiClient.get('/tenants/settings/org_lecture_halls'),
+          apiClient.get('/tenants/settings/room_types').catch(() => null),
+        ]);
         const list = Array.isArray(res) ? res : (res?.data && Array.isArray(res.data) ? res.data : []);
+        const rawTypes = typesRes?.data?.value ?? typesRes?.value ?? typesRes?.data ?? typesRes;
         if (isMounted) {
           setHalls(list);
+          if (Array.isArray(rawTypes) && rawTypes.length > 0) {
+            setRoomTypes(rawTypes);
+          }
         }
       } catch (err) {
         console.warn('Could not load lecture halls from database:', err);
@@ -38,6 +62,40 @@ const OrgAdministrationLectureHalls = () => {
     hall_type: 'Lecture Hall',
     capacity: 60
   });
+
+  const persistRoomTypes = async (nextTypes) => {
+    setSavingTypes(true);
+    try {
+      await apiClient.post('/tenants/settings/room_types', nextTypes);
+      setRoomTypes(nextTypes);
+      notify('Room types updated.', 'success');
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Failed to save room types.', 'error');
+    } finally {
+      setSavingTypes(false);
+    }
+  };
+
+  const handleAddRoomType = async (e) => {
+    e.preventDefault();
+    const trimmed = newRoomType.trim();
+    if (!trimmed) return;
+    if (roomTypes.some((t) => t.toLowerCase() === trimmed.toLowerCase())) {
+      notify('This room type already exists.', 'warning');
+      return;
+    }
+    const next = [...roomTypes, trimmed];
+    setNewRoomType('');
+    await persistRoomTypes(next);
+  };
+
+  const handleRemoveRoomType = async (typeToRemove) => {
+    if (roomTypes.length <= 1) {
+      notify('At least one room type must remain.', 'warning');
+      return;
+    }
+    await persistRoomTypes(roomTypes.filter((t) => t !== typeToRemove));
+  };
 
   const handleOpenAdd = () => {
     setEditingHall(null);
@@ -68,8 +126,14 @@ const OrgAdministrationLectureHalls = () => {
     }
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this classroom / lab?')) {
+  const handleDelete = async (id) => {
+    const confirmed = await confirm({
+      title: 'Delete Classroom / Lab',
+      message: 'Delete this classroom / lab?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       const updated = halls.filter(h => h.id !== id);
       persistHalls(updated);
     }
@@ -121,6 +185,7 @@ const OrgAdministrationLectureHalls = () => {
 
   return (
     <>
+      <ConfirmDialog />
       {/* Top Header Card matching Reference UI (Image 1 & 2) */}
       <div
         style={{
@@ -166,6 +231,15 @@ const OrgAdministrationLectureHalls = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setShowRoomTypesPanel((v) => !v)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', cursor: 'pointer', whiteSpace: 'nowrap' }}
+          >
+            <i className="fa-solid fa-tags" style={{ color: '#7C3AED' }}></i>
+            <span>Room Types ({roomTypes.length})</span>
+          </button>
           <button 
             type="button" 
             className="btn btn-primary" 
@@ -185,6 +259,46 @@ const OrgAdministrationLectureHalls = () => {
           </Link>
         </div>
       </div>
+
+      {showRoomTypesPanel && (
+        <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', marginBottom: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
+            <div>
+              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>College Room Types</h4>
+              <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Add or remove room categories available when creating classrooms and labs.</p>
+            </div>
+            <form onSubmit={handleAddRoomType} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="New room type (e.g. Robotics Lab)"
+                value={newRoomType}
+                onChange={(e) => setNewRoomType(e.target.value)}
+                style={{ width: '240px', height: '36px' }}
+              />
+              <button type="submit" disabled={savingTypes || !newRoomType.trim()} className="btn btn-primary btn-sm" style={{ height: '36px' }}>
+                Add Type
+              </button>
+            </form>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            {roomTypes.map((rt) => (
+              <span key={rt} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: '#f1f5f9', border: '1px solid #e2e8f0', fontSize: '12.5px', fontWeight: '600' }}>
+                {rt}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveRoomType(rt)}
+                  disabled={savingTypes}
+                  title="Remove room type"
+                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '0 2px', fontSize: '12px' }}
+                >
+                  &times;
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '22px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
@@ -340,10 +454,9 @@ const OrgAdministrationLectureHalls = () => {
                   required 
                   style={{ width: '100%', fontSize: '13.5px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 >
-                  <option value="Lecture Hall">Smart Lecture Hall / Classroom</option>
-                  <option value="Lab">Computer / Engineering Lab</option>
-                  <option value="Seminar Hall">Department Seminar Hall</option>
-                  <option value="Auditorium">Main Campus Auditorium</option>
+                  {Array.from(new Set([...roomTypes, ...(formData.hall_type ? [formData.hall_type] : [])])).map((rt) => (
+                    <option key={rt} value={rt}>{rt}</option>
+                  ))}
                 </select>
               </div>
 

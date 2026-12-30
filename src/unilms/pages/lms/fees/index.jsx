@@ -18,7 +18,7 @@ const formatInvoices = (rawInvoices) => {
       name: inv.title || 'Term Academic Tuition & Package',
       academicYear: inv.academicYear || getCurrentAcademicYear(),
       semester: inv.semester || 'Semester 1',
-      dueDate: inv.dueDate ? new Date(inv.dueDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+      dueDate: inv.dueDate ? new Date(inv.dueDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—',
       due: billed.toLocaleString('en-IN', { minimumFractionDigits: 2 }),
       paid: paid.toLocaleString('en-IN', { minimumFractionDigits: 2 }),
       balance: bal.toLocaleString('en-IN', { minimumFractionDigits: 2 }),
@@ -38,10 +38,10 @@ const formatReceipts = (rawInvoices) => {
       inv.payments.forEach((p) => {
         extractedReceipts.push({
           id: p.id,
-          receiptNo: p.receiptNumber || 'RCP-ONLINE',
-          date: p.paidAt ? new Date(p.paidAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
-          method: `${p.paymentMode || 'Digital'} Gateway`,
-          transactionRef: p.transactionRef || 'TXN-SETTLED',
+          receiptNo: p.receiptNumber || '—',
+          date: p.paidAt ? new Date(p.paidAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—',
+          method: String(p.paymentMode || '').trim().toLowerCase() === 'cash' ? 'Cash' : (p.paymentMode || '—'),
+          transactionRef: p.transactionRef || '—',
           amount: Number(p.amountPaid || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }),
           status: 'Verified'
         });
@@ -248,10 +248,10 @@ const LmsFeesIndex = () => {
         {Array.isArray(paymentInstructions.bankAccounts) && paymentInstructions.bankAccounts.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
             {paymentInstructions.bankAccounts.map((b) => (
-              <div key={b.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px' }}>
-                <div style={{ fontWeight: '800', color: '#1E293B' }}>{b.accountName}</div>
-                <div style={{ color: '#475569' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
-                {b.branch && <div style={{ color: '#64748B', fontSize: '11.5px' }}>{b.branch}</div>}
+              <div key={b.id} style={{ background: 'var(--bg-canvas, #F8FAFC)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '10px 14px', fontSize: '12.5px' }}>
+                <div style={{ fontWeight: '800', color: 'var(--text-main, #1E293B)' }}>{b.accountName}</div>
+                <div style={{ color: 'var(--text-muted, #475569)' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
+                {b.branch && <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '11.5px' }}>{b.branch}</div>}
               </div>
             ))}
           </div>

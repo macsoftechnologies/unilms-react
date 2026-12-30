@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const OrgStaffChecklists = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -141,7 +142,7 @@ const OrgStaffChecklists = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.item_name.trim()) {
-      alert('Item Description is required.');
+      notify('Item Description is required.', 'warning');
       return;
     }
 
@@ -180,7 +181,7 @@ const OrgStaffChecklists = () => {
       fetchData();
     } catch (err) {
       console.error('Save checklist error:', err);
-      alert('Failed to save checklist item');
+      notify('Failed to save checklist item', 'error');
     }
   };
 
@@ -202,7 +203,7 @@ const OrgStaffChecklists = () => {
       fetchData();
     } catch (err) {
       console.error('Toggle checklist error:', err);
-      alert('Failed to update status');
+      notify('Failed to update status', 'error');
     }
   };
 
@@ -221,7 +222,7 @@ const OrgStaffChecklists = () => {
       fetchData();
     } catch (err) {
       console.error('Delete checklist error:', err);
-      alert('Failed to delete checklist item');
+      notify('Failed to delete checklist item', 'error');
     }
   };
 

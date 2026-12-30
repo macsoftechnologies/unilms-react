@@ -133,7 +133,7 @@ const OrgExaminationsApplications = () => {
     totalItems
   } = useTablePagination(filteredApplications, 10);
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     const st = students.find(s => s.id === formStudentId);
     const ex = exams.find(x => x.id === formExamId);
@@ -142,26 +142,19 @@ const OrgExaminationsApplications = () => {
       return;
     }
 
-    const newApp = {
-      id: `app-${st.id}-${Date.now()}`,
-      student_id: st.id,
-      first_name: st.firstName,
-      last_name: st.lastName || '',
-      roll_number: st.rollNumber || st.enrollmentNumber || '—',
-      program_id: st.programId,
-      program_name: st.program?.name || 'Program',
-      cohort_id: st.cohortId,
-      cohort_name: st.cohort?.name || 'Batch 2026',
-      exam_id: ex.id,
-      exam_name: ex.title || ex.name,
-      created_at: new Date().toISOString().substring(0, 10),
-      fee_paid: Boolean(formFeePaid),
-      status: formStatus
-    };
-
-    persistApps([newApp, ...applications]);
-    showToast(`Registered examination candidature for ${st.firstName} ${st.lastName}!`);
-    setIsRegisterModalOpen(false);
+    try {
+      await examinationsService.createApplication({
+        studentId: st.id,
+        examId: ex.id,
+        status: formStatus,
+        feePaid: Boolean(formFeePaid),
+      });
+      showToast(`Registered examination candidature for ${st.firstName} ${st.lastName}!`);
+      setIsRegisterModalOpen(false);
+      await loadData();
+    } catch (err) {
+      showToast(err?.response?.data?.message || err.message || 'Failed to register candidature.', 'danger');
+    }
   };
 
   const handleStatusUpdate = async (id, newStatus) => {
@@ -185,10 +178,16 @@ const OrgExaminationsApplications = () => {
     }
   };
 
-  const handleToggleFee = (id) => {
-    const updated = applications.map(a => a.id === id ? { ...a, fee_paid: !a.fee_paid } : a);
-    persistApps(updated);
-    showToast('Student fee clearance status updated.');
+  const handleToggleFee = async (id) => {
+    const target = applications.find(a => a.id === id);
+    if (!target) return;
+    try {
+      await examinationsService.toggleApplicationFee(id, { feePaid: !target.fee_paid });
+      showToast('Student fee clearance status updated.');
+      await loadData();
+    } catch (err) {
+      showToast(err?.response?.data?.message || err.message || 'Failed to update fee clearance.', 'danger');
+    }
   };
 
   return (
@@ -197,9 +196,9 @@ const OrgExaminationsApplications = () => {
       {toastMsg && (
         <div style={{
           position: 'fixed',
-          top: '20px',
+          bottom: '20px',
           right: '24px',
-          zIndex: 9999,
+          zIndex: 99999,
           background: toastMsg.type === 'danger' ? '#EF4444' : '#10B981',
           color: '#fff',
           padding: '12px 20px',
@@ -379,7 +378,7 @@ const OrgExaminationsApplications = () => {
             >
               <option value="ALL">All Statuses</option>
               <option value="Approved">Approved</option>
-              <option value="Applied">Applied / Pending</option>
+              <option value="Pending">Applied / Pending</option>
               <option value="Rejected">Rejected</option>
             </select>
           </div>
@@ -601,7 +600,7 @@ const OrgExaminationsApplications = () => {
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
                   >
                     <option value="Approved">Approved</option>
-                    <option value="Applied">Applied / Pending</option>
+                    <option value="Pending">Applied / Pending</option>
                   </select>
                 </div>
                 <div>

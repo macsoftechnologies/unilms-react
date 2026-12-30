@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import apiClient from '../../../services/api';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import { getCurrentAcademicYear } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
 
 const OrgAcademicsCohorts = () => {
   // Enterprise Confirmation Dialog Hook
@@ -14,6 +16,12 @@ const OrgAcademicsCohorts = () => {
   const [semesters, setSemesters] = useState([]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  // "Create from previous batch"
+  const [searchParams] = useSearchParams();
+  const [cloneOpen, setCloneOpen] = useState(false);
+  const [cloneForm, setCloneForm] = useState({ sourceCohortId: '', academicYearId: '', name: '', copyFeeStructure: true, copyAllocations: true, copyTimetable: true, copyClassTeachers: false });
+  const [clonePreview, setClonePreview] = useState(null);
+  const [cloneBusy, setCloneBusy] = useState(false);
   const [isSectionModalOpen, setIsSectionModalOpen] = useState(false);
   const [editingCohortId, setEditingCohortId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -150,7 +158,7 @@ const OrgAcademicsCohorts = () => {
     e.preventDefault();
     if (!cohortName.trim()) return;
     if (duplicateCohort && !editingCohortId) {
-      alert(`Conflict: A cohort for this Degree Program in academic year ${selectedAyObj?.name} already exists ("${duplicateCohort.name}"). To create more class divisions, please add sections (e.g. Section B) to the existing batch.`);
+      notify(`Conflict: A cohort for this Degree Program in academic year ${selectedAyObj?.name} already exists ("${duplicateCohort.name}"). To create more class divisions, please add sections (e.g. Section B) to the existing batch.`, 'warning');
       return;
     }
 
@@ -164,7 +172,8 @@ const OrgAcademicsCohorts = () => {
         `Batch Name: ${cohortName.trim()}`,
         `Degree Program: ${prog?.name || 'Selected Program'} (${prog?.code || ''})`,
         `Academic Year: ${academicYears.find(y => y.id === academicYearId)?.name || getCurrentAcademicYear()}`,
-        `Current Term: ${semesterName || 'Semester 1'}`
+        `Current Term: ${semesterName || 'Semester 1'}`,
+        ...(isEdit ? [] : ['Section A is created automatically; add B, C… from Sections.']),
       ],
       confirmText: isEdit ? 'Yes, Update Batch' : 'Yes, Create Batch',
       variant: isEdit ? 'primary' : 'success',
@@ -193,7 +202,7 @@ const OrgAcademicsCohorts = () => {
       await loadData();
       closeAddModal();
     } catch (err) {
-      alert('Error saving cohort: ' + (err.response?.data?.message || err.message));
+      notify('Error saving cohort: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -226,7 +235,7 @@ const OrgAcademicsCohorts = () => {
       await loadData();
       closeSectionModal();
     } catch (err) {
-      alert('Error creating section: ' + (err.response?.data?.message || err.message));
+      notify('Error creating section: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -246,7 +255,60 @@ const OrgAcademicsCohorts = () => {
       await academicsService.deleteCohort(id);
       await loadData();
     } catch (err) {
-      alert('Error deleting cohort: ' + (err.response?.data?.message || err.message));
+      notify('Error deleting cohort: ' + (err.response?.data?.message || err.message), 'error');
+    }
+  };
+
+  const suggestCloneName = (sourceId, yearId) => {
+    const src = cohorts.find((c) => c.id === sourceId);
+    const ay = academicYears.find((y) => y.id === yearId);
+    if (!src || !ay) return '';
+    const newStart = Number((/(\d{4})/.exec(ay.name || '') || [])[1]);
+    const years = String(src.name || '').match(/\d{4}/g) || [];
+    if (!newStart || years.length === 0) return '';
+    const shift = newStart - Number(years[0]);
+    return String(src.name).replace(/\d{4}/g, (y) => String(Number(y) + shift));
+  };
+
+  const openClone = () => {
+    setClonePreview(null);
+    setCloneForm({ sourceCohortId: '', academicYearId: academicYears[0]?.id || '', name: '', copyFeeStructure: true, copyAllocations: true, copyTimetable: true, copyClassTeachers: false });
+    setCloneOpen(true);
+  };
+
+  useEffect(() => {
+    if (searchParams.get('clone') === '1' && !isLoading && !cloneOpen) openClone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading]);
+
+  const updateClone = (patch) => {
+    const next = { ...cloneForm, ...patch };
+    if ((patch.sourceCohortId !== undefined || patch.academicYearId !== undefined) && (!cloneForm.name || cloneForm.name === suggestCloneName(cloneForm.sourceCohortId, cloneForm.academicYearId))) {
+      next.name = suggestCloneName(next.sourceCohortId, next.academicYearId) || next.name;
+    }
+    setCloneForm(next);
+    setClonePreview(null);
+  };
+
+  const runClone = async (preview) => {
+    if (!cloneForm.sourceCohortId || !cloneForm.academicYearId || !cloneForm.name.trim()) {
+      notify('Choose the previous batch, the new academic year and a name.', 'warning');
+      return;
+    }
+    setCloneBusy(true);
+    try {
+      const res = await apiClient.post('/academics/cohorts/clone-from-previous', { ...cloneForm, name: cloneForm.name.trim(), preview });
+      if (preview) {
+        setClonePreview(res);
+      } else {
+        notify(`Batch "${res.newBatch}" created with ${res.sections.length} section(s), ${res.allocations} allocation(s)${res.timetableSlots ? `, timetable saved as a draft in Timetable Generator` : ''}${res.feeStructures ? `, ${res.feeStructures} fee structure(s)` : ''}.`, 'success', 8000);
+        setCloneOpen(false);
+        await loadData();
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || err.message || 'Could not create the batch.', 'error');
+    } finally {
+      setCloneBusy(false);
     }
   };
 
@@ -318,6 +380,16 @@ const OrgAcademicsCohorts = () => {
               }}
             >
               <i className="fa-solid fa-plus-circle"></i> Add Batch (Cohort)
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={openClone}
+              disabled={cohorts.length === 0}
+              title="Copy sections, fees, allocations and timetable from an earlier batch"
+              style={{ padding: '10px 16px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            >
+              <i className="fa-solid fa-copy"></i> Create from previous batch
             </button>
           </div>
         </div>
@@ -967,6 +1039,74 @@ const OrgAcademicsCohorts = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {cloneOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '16px' }}>
+          <div style={{ background: '#fff', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: 800 }}>Create batch from previous batch</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748B' }}>
+              The new batch gets the same sections. Subjects are shared automatically when it uses the same regulation.
+              First-term allocations and timetable are copied as a starting point; change teachers where needed.
+            </p>
+            <div style={{ display: 'grid', gap: '10px' }}>
+              <div>
+                <label className="form-label">Copy from batch *</label>
+                <select className="form-control" value={cloneForm.sourceCohortId} onChange={(e) => updateClone({ sourceCohortId: e.target.value })}>
+                  <option value="">Select a batch</option>
+                  {cohorts.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}{c.program?.code ? ` (${c.program.code})` : ''}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="form-label">Academic year of the new batch *</label>
+                <select className="form-control" value={cloneForm.academicYearId} onChange={(e) => updateClone({ academicYearId: e.target.value })}>
+                  {academicYears.map((ay) => (
+                    <option key={ay.id} value={ay.id}>{ay.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="form-label">New batch name *</label>
+                <input className="form-control" value={cloneForm.name} onChange={(e) => { setCloneForm({ ...cloneForm, name: e.target.value }); setClonePreview(null); }} placeholder="e.g. CSE 2026-2030" />
+              </div>
+              <div style={{ display: 'grid', gap: '6px', fontSize: '13px' }}>
+                <label><input type="checkbox" checked={cloneForm.copyFeeStructure} onChange={(e) => updateClone({ copyFeeStructure: e.target.checked })} /> Copy fee structure (only if the new batch has none)</label>
+                <label><input type="checkbox" checked={cloneForm.copyAllocations} onChange={(e) => updateClone({ copyAllocations: e.target.checked })} /> Copy first-term subject allocations (who teaches what)</label>
+                <label><input type="checkbox" checked={cloneForm.copyTimetable} onChange={(e) => updateClone({ copyTimetable: e.target.checked })} /> Copy first-term timetable as a draft (review and publish in Timetable Generator)</label>
+                <label><input type="checkbox" checked={cloneForm.copyClassTeachers} onChange={(e) => updateClone({ copyClassTeachers: e.target.checked })} /> Copy class teachers (usually off: they move with the old batch)</label>
+              </div>
+            </div>
+
+            {clonePreview && (
+              <div style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '13px' }}>
+                <div style={{ fontWeight: 700, marginBottom: '6px' }}>What will be created</div>
+                <div>Batch <strong>{clonePreview.newBatch}</strong> ({clonePreview.academicYear}, {clonePreview.term})</div>
+                <div>Sections: {clonePreview.sections.join(', ') || '—'}</div>
+                <div>Subject allocations: {clonePreview.allocations}</div>
+                <div>Timetable slots (draft): {clonePreview.timetableSlots}</div>
+                <div>Fee structures: {clonePreview.feeStructures}</div>
+                {clonePreview.clashes > 0 && (
+                  <div style={{ marginTop: '6px', color: '#B45309' }}>
+                    {clonePreview.clashes} clash(es) with batches already running — fix them in the draft before publishing:
+                    <ul style={{ margin: '4px 0 0 18px' }}>{clonePreview.clashList.slice(0, 8).map((c, i) => <li key={i}>{c}</li>)}</ul>
+                  </div>
+                )}
+                {clonePreview.warnings?.length > 0 && (
+                  <ul style={{ margin: '6px 0 0 18px', color: '#475569' }}>{clonePreview.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                )}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setCloneOpen(false)} disabled={cloneBusy}>Cancel</button>
+              <button type="button" className="btn btn-outline" onClick={() => runClone(true)} disabled={cloneBusy}>Preview</button>
+              <button type="button" className="btn btn-primary" onClick={() => runClone(false)} disabled={cloneBusy || !clonePreview}>
+                {cloneBusy ? 'Working…' : 'Create batch'}
+              </button>
+            </div>
           </div>
         </div>
       )}

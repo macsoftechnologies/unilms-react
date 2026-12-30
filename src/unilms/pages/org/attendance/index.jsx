@@ -1,54 +1,80 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import attendanceService from '../../../services/attendance.service';
 import academicsService from '../../../services/academics.service';
+import { formatDate } from '../../../utils/date';
 
 const OrgAttendanceIndex = () => {
   const navigate = useNavigate();
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [cohorts, setCohorts] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [sections, setSections] = useState([]);
   const [subjects, setSubjects] = useState([]);
-  const [records, setRecords] = useState([]);
   const [telemetry, setTelemetry] = useState({ totalRecords: 0, presentCount: 0, absentCount: 0, lateCount: 0, attendanceRate: 0 });
+  const [exporting, setExporting] = useState(false);
 
   const [cohort, setCohort] = useState('');
   const [subject, setSubject] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0]);
-  const [loading, setLoading] = useState(true);
+  const [metaLoading, setMetaLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+
+  const {
+    items: paginatedItems,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading: recordsLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadRecords,
+  } = usePagedList({
+    fetcher: (params) => attendanceService.getRecords({ date: sessionDate, ...params }),
+    defaultPageSize: 25,
+    defaultSort: 'date:desc',
+    withCounts: true,
+  });
+  const loading = metaLoading || recordsLoading;
 
   const fetchMetadata = async () => {
     try {
-      setLoading(true);
-      const [cohortsData, subjectsData] = await Promise.all([
+      setMetaLoading(true);
+      const [cohortsData, subjectsData, progsData, secsData] = await Promise.all([
         academicsService.getCohorts(),
-        academicsService.getSubjects()
+        academicsService.getSubjects(),
+        academicsService.getPrograms().catch(() => []),
+        academicsService.getSections().catch(() => []),
       ]);
       setCohorts(Array.isArray(cohortsData) ? cohortsData : []);
       setSubjects(Array.isArray(subjectsData) ? subjectsData : []);
+      setPrograms(Array.isArray(progsData) ? progsData : []);
+      setSections(Array.isArray(secsData) ? secsData : []);
       if (Array.isArray(cohortsData) && cohortsData.length > 0) setCohort(cohortsData[0].id);
       if (Array.isArray(subjectsData) && subjectsData.length > 0) setSubject(subjectsData[0].id);
     } catch (err) {
       console.error('Fetch attendance metadata error:', err);
     } finally {
-      setLoading(false);
+      setMetaLoading(false);
     }
   };
 
-  const pollTelemetryAndRecords = async () => {
+  const pollTelemetryAndRecords = useCallback(async () => {
     try {
-      const [summary, recs] = await Promise.all([
-        attendanceService.getSummary(sessionDate),
-        attendanceService.getRecords({ date: sessionDate })
-      ]);
+      const summary = await attendanceService.getSummary(sessionDate);
       if (summary) setTelemetry(summary);
-      setRecords(Array.isArray(recs) ? recs : []);
+      reloadRecords();
     } catch (err) {
       console.warn('Attendance telemetry poll error:', err.message);
     }
-  };
+  }, [sessionDate, reloadRecords]);
 
   useEffect(() => {
     fetchMetadata();
@@ -63,7 +89,7 @@ const OrgAttendanceIndex = () => {
       }
     }, 12000);
     return () => clearInterval(interval);
-  }, [sessionDate]);
+  }, [pollTelemetryAndRecords]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -85,7 +111,7 @@ const OrgAttendanceIndex = () => {
       details: [
         `Academic Cohort: ${cohortObj ? cohortObj.name : 'Selected Batch'}`,
         `Subject Course: ${subObj ? `${subObj.name} (${subObj.code})` : 'Operating system (CS111)'}`,
-        `Session Date: ${sessionDate}`,
+        `Session Date: ${formatDate(sessionDate)}`,
         'Action: Initializes live period roll-call matrix'
       ],
       confirmText: 'Yes, Open Register',
@@ -96,15 +122,6 @@ const OrgAttendanceIndex = () => {
 
     navigate(`/unilms/org/attendance/take?cohort=${cohort}&subject=${subject}&date=${sessionDate}`);
   };
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(records, 10);
 
   return (
     <>
@@ -171,20 +188,20 @@ const OrgAttendanceIndex = () => {
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <Link
-              to="/unilms/org/attendance/mark_session"
+              to="/unilms/org/attendance/admin_dashboard"
               className="btn btn-outline"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', color: 'var(--text-primary)', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', textDecoration: 'none', whiteSpace: 'nowrap' }}
             >
-              <i className="fa-solid fa-check-double text-success"></i>
-              <span>Mark Session Register</span>
+              <i className="fa-solid fa-triangle-exclamation text-warning"></i>
+              <span>Attendance Intelligence</span>
             </Link>
             <Link
-              to="/unilms/org/attendance/take"
+              to="/unilms/org/attendance/report"
               className="btn btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(2, 132, 199, 0.25)', whiteSpace: 'nowrap' }}
             >
-              <i className="fa-solid fa-user-check"></i>
-              <span>Take Live Attendance</span>
+              <i className="fa-solid fa-file-excel"></i>
+              <span>Monthly Register</span>
             </Link>
           </div>
         </div>
@@ -193,9 +210,6 @@ const OrgAttendanceIndex = () => {
         <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
           <Link to="/unilms/org/attendance" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: '#0284C7', color: '#fff', border: '1px solid #0284C7', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <i className="fa-solid fa-chart-pie"></i> Attendance Hub
-          </Link>
-          <Link to="/unilms/org/attendance/mark_session" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: 'var(--card-bg, #fff)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-check-double"></i> Mark Session Register
           </Link>
           <Link to="/unilms/org/attendance/admin_dashboard" style={{ padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '700', background: 'var(--card-bg, #fff)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <i className="fa-solid fa-triangle-exclamation"></i> Campus Attendance Intelligence &amp; Defaulters
@@ -210,7 +224,9 @@ const OrgAttendanceIndex = () => {
           const rate = telemetry.attendanceRate ?? telemetry.students?.percentage ?? 0;
           const present = telemetry.presentCount ?? telemetry.students?.present ?? 0;
           const absent = telemetry.absentCount ?? telemetry.students?.absent ?? 0;
-          const total = telemetry.totalRecords ?? telemetry.students?.total ?? 0;
+          const selectedCohortObj = cohorts.find((c) => c.id === cohort);
+          const enrolledInCohort = selectedCohortObj?._count?.students ?? cohorts.reduce((sum, c) => sum + Number(c._count?.students || 0), 0);
+          const total = telemetry.totalRecords || telemetry.students?.total || enrolledInCohort || 0;
 
           return (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
@@ -229,7 +245,7 @@ const OrgAttendanceIndex = () => {
                 <div>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '700', textTransform: 'uppercase' }}>Present Marks</div>
                   <div style={{ fontSize: '24px', fontWeight: '800', color: '#10B981', marginTop: '4px' }}>{present}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>Total on {sessionDate}</div>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>Total on {formatDate(sessionDate)}</div>
                 </div>
                 <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                   <i className="fa-solid fa-user-check"></i>
@@ -306,9 +322,17 @@ const OrgAttendanceIndex = () => {
                     style={{ width: '100%', height: '40px', borderRadius: '8px', padding: '0 12px' }}
                   >
                     <option value="">Select Subject...</option>
-                    {subjects.map(s => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
-                    ))}
+                    {(() => {
+                      const selCohort = cohorts.find((c) => c.id === cohort);
+                      const filteredSubs = selCohort?.regulationId
+                        ? subjects.filter((s) => !s.regulationId || s.regulationId === selCohort.regulationId)
+                        : subjects;
+                      return filteredSubs.map(s => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.code}){s.regulation?.code ? ` [${s.regulation.code}]` : ''}
+                        </option>
+                      ));
+                    })()}
                   </select>
                 </div>
 
@@ -316,12 +340,11 @@ const OrgAttendanceIndex = () => {
                   <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
                     Session Date
                   </label>
-                  <input
-                    type="date"
+                  <IndianDateInput
                     className="form-control"
                     required
                     value={sessionDate}
-                    onChange={(e) => setSessionDate(e.target.value)}
+                    onChange={(val) => setSessionDate(val)}
                     style={{ width: '100%', height: '40px', borderRadius: '8px', padding: '0 12px' }}
                   />
                 </div>
@@ -354,9 +377,36 @@ const OrgAttendanceIndex = () => {
           {/* Real Attendance Records Table Card */}
           <div>
             <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-              <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
-                Live Attendance Logs for {sessionDate}
+              <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '12px', color: 'var(--text-primary)' }}>
+                Live Attendance Logs ({totalItems})
               </h2>
+
+              <ListFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+                onReset={resetFilters}
+                searchPlaceholder="Search by roll no, student or staff name..."
+                programs={programs}
+                cohorts={cohorts}
+                sections={sections}
+                showDateRange
+                statusOptions={[
+                  { value: 'ALL', label: 'All' },
+                  { value: 'PRESENT', label: 'Present' },
+                  { value: 'ABSENT', label: 'Absent' },
+                  { value: 'LATE', label: 'Late' },
+                ]}
+                counts={counts}
+                exporting={exporting}
+                onExport={async (fmt) => {
+                  try {
+                    setExporting(true);
+                    await downloadTableExport('/attendance/records/export', { date: sessionDate, ...filters, format: fmt }, `attendance_records.${fmt}`);
+                  } finally {
+                    setExporting(false);
+                  }
+                }}
+              />
 
               <div className="table-container" style={{ border: '1px solid var(--border-color)', borderRadius: '10px', overflow: 'hidden' }}>
                 <table className="data-table" style={{ width: '100%' }}>
@@ -381,7 +431,7 @@ const OrgAttendanceIndex = () => {
                             <div style={{ fontSize: '11px', color: '#64748b' }}>{r.student?.rollNumber || r.staff?.employeeCode || ''}</div>
                           </td>
                           <td style={{ padding: '12px 16px', color: 'var(--text-primary)' }}>{r.subject?.name || 'General Session'}</td>
-                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>{r.date ? r.date.split('T')[0] : sessionDate}</td>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>{formatDate(r.date || sessionDate)}</td>
                           <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                             <span style={{
                               padding: '3px 10px',

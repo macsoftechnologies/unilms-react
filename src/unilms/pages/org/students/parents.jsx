@@ -1,21 +1,100 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import studentsService from '../../../services/students.service';
+import { notify } from '../../../utils/notify';
 
 const OrgStudentsParents = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const [searchParams] = useSearchParams();
   const prefillStudentId = searchParams.get('studentId') || '';
-  const [parents, setParents] = useState([]);
   const [studentsList, setStudentsList] = useState([]);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [studentLookupQuery, setStudentLookupQuery] = useState('');
+  const [lookupsLoading, setLookupsLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [createdCreds, setCreatedCreds] = useState(null);
+
+  const {
+    items: rawParents,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    loading: listLoading,
+    isTruncated,
+    search,
+    setSearch,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshParents,
+  } = usePagedList(
+    (params) => studentsService.getParents(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const loading = lookupsLoading || listLoading;
+
+  const parents = useMemo(() => {
+    const rows = Array.isArray(rawParents) ? rawParents : [];
+    const grouped = new Map();
+    rows.forEach((p) => {
+      const key = p.userId || (p.email ? `email:${String(p.email).toLowerCase()}` : `id:${p.id}`);
+      const child = {
+        student_name: p.student ? `${p.student.firstName} ${p.student.lastName || ''}`.trim() : '—',
+        roll_number: p.student?.rollNumber || '—',
+        relationship: p.relationship || 'Parent',
+      };
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          id: p.id,
+          parent_name: p.fatherName || 'Guardian',
+          mother_name: p.motherName || '',
+          parent_email: p.email || '—',
+          parent_phone: p.phone || '—',
+          student_name: child.student_name,
+          roll_number: child.roll_number,
+          relationship: child.relationship,
+          children: [child],
+          status: p.user?.status === 'active' ? 'Active' : p.user ? p.user.status : 'Linked',
+          mustChangePassword: Boolean(p.user?.mustChangePassword),
+        });
+      } else {
+        grouped.get(key).children.push(child);
+      }
+    });
+    return Array.from(grouped.values());
+  }, [rawParents]);
+
+  const paginatedItems = parents;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/students/parents/export', {
+        format,
+        search: search || undefined,
+      }, `parent-accounts.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Export failed.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const [form, setForm] = useState({
     studentId: '',
@@ -29,27 +108,11 @@ const OrgStudentsParents = () => {
 
   const loadParents = useCallback(async () => {
     try {
-      setLoading(true);
-      const [parentRows, studentsRes] = await Promise.all([
-        studentsService.getParents(),
-        studentsService.getStudents().catch(() => []),
+      setLookupsLoading(true);
+      const [studentsRes] = await Promise.all([
+        studentsService.lookupStudents({ limit: 100, withParent: 'true' }).catch(() => []),
       ]);
-      const rows = Array.isArray(parentRows) ? parentRows : (parentRows?.data || []);
-      setParents(
-        rows.map((p) => ({
-          id: p.id,
-          parent_name: p.fatherName || 'Guardian',
-          mother_name: p.motherName || '',
-          parent_email: p.email || '—',
-          parent_phone: p.phone || '—',
-          student_name: p.student ? `${p.student.firstName} ${p.student.lastName || ''}`.trim() : '—',
-          roll_number: p.student?.rollNumber || '—',
-          relationship: p.relationship || 'Parent',
-          status: p.user?.status === 'active' ? 'Active' : p.user ? p.user.status : 'Linked',
-          mustChangePassword: Boolean(p.user?.mustChangePassword),
-        })),
-      );
-      const stList = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.data || []);
+      const stList = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.items || studentsRes?.data || []);
       setStudentsList(stList);
       if (prefillStudentId && stList.some((s) => s.id === prefillStudentId)) {
         const st = stList.find((s) => s.id === prefillStudentId);
@@ -65,13 +128,26 @@ const OrgStudentsParents = () => {
         });
         setShowAddModal(true);
       }
+      await refreshParents();
     } catch (err) {
       console.error('Failed to load parents from DB:', err);
-      setParents([]);
     } finally {
-      setLoading(false);
+      setLookupsLoading(false);
     }
-  }, []);
+  }, [prefillStudentId, refreshParents]);
+
+  useEffect(() => {
+    if (!showAddModal) return;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await studentsService.lookupStudents({ q: studentLookupQuery.trim(), limit: 100, withParent: 'true' });
+        setStudentsList(Array.isArray(res) ? res : (res?.items || []));
+      } catch {
+        // Keep existing list on lookup error
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [studentLookupQuery, showAddModal]);
 
   useEffect(() => {
     loadParents();
@@ -98,7 +174,7 @@ const OrgStudentsParents = () => {
         temporaryPassword: res?.temporaryPassword || null,
       });
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to reset parent password.');
+      notify(err?.response?.data?.message || err.message || 'Failed to reset parent password.', 'error');
     }
   };
 
@@ -108,10 +184,11 @@ const OrgStudentsParents = () => {
     setForm((f) => ({
       ...f,
       studentId,
-      fatherName: st?.parentName || st?.parent_name || '',
-      motherName: st?.motherName || st?.mother_name || '',
-      email: st?.parentEmail || st?.parent_email || '',
-      phone: cleanPhone,
+      // S13: keep what was typed when the student record has no value.
+      fatherName: st?.parentName || st?.parent_name || f.fatherName,
+      motherName: st?.motherName || st?.mother_name || f.motherName,
+      email: st?.parentEmail || st?.parent_email || f.email,
+      phone: cleanPhone || f.phone,
     }));
   };
 
@@ -155,22 +232,7 @@ const OrgStudentsParents = () => {
     }
   };
 
-  const filteredParents = parents.filter((p) => {
-    const q = search.toLowerCase();
-    return (
-      !q ||
-      p.parent_name.toLowerCase().includes(q) ||
-      p.student_name.toLowerCase().includes(q) ||
-      p.roll_number.toLowerCase().includes(q) ||
-      p.parent_email.toLowerCase().includes(q) ||
-      p.parent_phone.includes(q)
-    );
-  });
-
-  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(
-    filteredParents,
-    10,
-  );
+  // Parent rows come pre-filtered and paginated from server via usePagedList
 
   return (
     <section className="view-section active">
@@ -237,18 +299,18 @@ const OrgStudentsParents = () => {
       </div>
 
       <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 20px' }}>
-        <div style={{ marginBottom: '14px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search by parent name, student name, roll number, email, or phone..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ maxWidth: '420px' }}
+        <div style={{ marginBottom: '14px' }}>
+          <ListFilters
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search by parent name, student name, roll number, email, or phone..."
+            onReset={resetFilters}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
           />
-          <button type="button" className="btn btn-outline btn-sm" onClick={loadParents}>
-            <i className="fa-solid fa-rotate"></i> Refresh
-          </button>
         </div>
 
         <div className="table-responsive">
@@ -284,10 +346,18 @@ const OrgStudentsParents = () => {
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p.parent_phone}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{p.student_name}</div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p.roll_number}</div>
+                      {(p.children || [{ student_name: p.student_name, roll_number: p.roll_number, relationship: p.relationship }]).map((ch, idx) => (
+                        <div key={idx} style={{ marginBottom: idx < (p.children?.length || 1) - 1 ? '4px' : 0 }}>
+                          <div style={{ fontWeight: 600 }}>{ch.student_name}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{ch.roll_number}</div>
+                        </div>
+                      ))}
                     </td>
-                    <td>{p.relationship}</td>
+                    <td>
+                      {(p.children || [{ relationship: p.relationship }]).map((ch, idx) => (
+                        <div key={idx}>{ch.relationship}</div>
+                      ))}
+                    </td>
                     <td>
                       <span className="badge" style={{ background: '#ecfdf5', color: '#047857' }}>
                         {p.status} {p.mustChangePassword ? '(OTP Pending)' : ''}
@@ -335,6 +405,14 @@ const OrgStudentsParents = () => {
             <form onSubmit={handleAddParent} style={{ display: 'grid', gap: '12px' }}>
               <div>
                 <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Student *</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={studentLookupQuery}
+                  onChange={(e) => setStudentLookupQuery(e.target.value)}
+                  placeholder="Search student by name or roll no..."
+                  style={{ marginBottom: '6px' }}
+                />
                 <select
                   className="form-control"
                   value={form.studentId}

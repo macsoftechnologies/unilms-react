@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
+import { formatDate } from '../../../utils/date';
 import { staffService } from '../../../services/staff.service';
 
 const OrgExaminationsSchedules = () => {
@@ -196,13 +197,13 @@ const OrgExaminationsSchedules = () => {
     const exStart = exm?.startDate ? new Date(exm.startDate).toISOString().slice(0, 10) : '';
     const exEnd = exm?.endDate ? new Date(exm.endDate).toISOString().slice(0, 10) : '';
     if ((exStart && modalDate < exStart) || (exEnd && modalDate > exEnd)) {
-      showToast(`Exam date must be within the cycle window (${exStart || '—'} to ${exEnd || '—'}).`, 'danger');
+      showToast(`Exam date must be within the cycle window (${exStart ? formatDate(exStart) : '—'} to ${exEnd ? formatDate(exEnd) : '—'}).`, 'danger');
       return;
     }
 
     const confirmed = await confirm({
       title: 'Confirm Exam Schedule Slot',
-      message: `Schedule "${sub?.name || 'Subject'}" on ${modalDate}?`,
+      message: `Schedule "${sub?.name || 'Subject'}" on ${formatDate(modalDate)}?`,
       details: [
         `Examination Cycle: ${exm?.title || exm?.name || 'Cycle'}`,
         `Course Subject: ${sub?.code} - ${sub?.name}`,
@@ -542,7 +543,7 @@ const OrgExaminationsSchedules = () => {
                       <td style={{ padding: '12px 14px', fontSize: '12px' }}>
                         <div style={{ fontWeight: '600', color: '#0F172A' }}>
                           <i className="fa-regular fa-calendar" style={{ marginRight: '6px', color: '#16A34A' }}></i>
-                          {sch.date ? new Date(sch.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}
+                          {sch.date ? formatDate(sch.date) : 'TBD'}
                         </div>
                         <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
                           <i className="fa-regular fa-clock" style={{ marginRight: '6px' }}></i>
@@ -720,13 +721,12 @@ const OrgExaminationsSchedules = () => {
                     const minD = activeEx?.startDate ? new Date(activeEx.startDate).toISOString().slice(0, 10) : undefined;
                     const maxD = activeEx?.endDate ? new Date(activeEx.endDate).toISOString().slice(0, 10) : undefined;
                     return (
-                      <input
-                        type="date"
+                      <IndianDateInput
                         required
                         min={minD}
                         max={maxD}
                         value={modalDate}
-                        onChange={(e) => setModalDate(e.target.value)}
+                        onChange={(val) => setModalDate(val)}
                         style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
                       />
                     );

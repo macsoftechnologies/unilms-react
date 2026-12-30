@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as XLSX from 'xlsx';
 import { useAuth } from '../../../context/AuthContext';
 import { systemsService } from '../../../services/systems.service';
+import { downloadTableExport, IndianDateInput } from '../../../components';
 
 const MODULE_META = {
   'Users & Security': { icon: 'fa-user-shield', color: '#7C3AED', bg: '#EDE9FE' },
@@ -151,7 +151,7 @@ function humanizeValue(val) {
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str)) {
     const d = new Date(str);
     if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
   }
   return str;
@@ -172,12 +172,14 @@ function formatDateTime(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
   if (isNaN(d.getTime())) return '—';
+  // F17-09: dd/mm/yyyy, hh:mm am/pm
   return d.toLocaleString('en-IN', {
     day: '2-digit',
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: true,
   });
 }
 
@@ -361,33 +363,22 @@ const OrgSystemsAuditLogs = () => {
     }
   };
 
-  const handleExportExcel = () => {
-    if (!logs.length) return;
-    const rows = logs.map((r) => {
-      const badge = getActionBadge(r.action);
-      const masked = isSensitiveMaskedRow(r);
-      return {
-        'Date & Time': formatDateTime(r.performedAt),
-        Module: r.module,
-        Section: r.subModule || '',
-        'Activity Type': badge.label,
-        Record: r.recordLabel || r.recordId || '',
-        'Done By': r.performedBy,
-        'What Changed': humanizeFieldName(r.fieldChanged),
-        'Previous Value': masked ? 'Previous Password (Hidden)' : humanizeValue(r.oldValue),
-        'New Value': masked ? 'Updated securely (hidden for privacy)' : humanizeValue(r.newValue),
-        'IP Address': r.ipAddress || '',
-      };
-    });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = [
-      { wch: 22 }, { wch: 22 }, { wch: 20 }, { wch: 18 }, { wch: 42 },
-      { wch: 24 }, { wch: 22 }, { wch: 26 }, { wch: 30 }, { wch: 16 },
-    ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Audit Trail Logs');
-    const safeName = selectedModule.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    XLSX.writeFile(wb, `UniLMS-Audit-Trail-${safeName}.xlsx`);
+  const handleExportExcel = async () => {
+    try {
+      const safeName = selectedModule.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await downloadTableExport('/auth/audit-logs/export', {
+        format: 'xlsx',
+        module: selectedModule !== 'ALL' ? selectedModule : undefined,
+        subModule: selectedSubModule !== 'ALL' ? selectedSubModule : undefined,
+        action: selectedAction !== 'ALL' ? selectedAction : undefined,
+        performedBy: selectedActor !== 'ALL' ? selectedActor : undefined,
+        search: debouncedSearch || undefined,
+        startDate: activeDates?.startDate || undefined,
+        endDate: activeDates?.endDate || undefined,
+      }, `UniLMS-Audit-Trail-${safeName}.xlsx`);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Export failed.');
+    }
   };
 
   const filteredGuideModules = useMemo(() => {
@@ -606,21 +597,19 @@ const OrgSystemsAuditLogs = () => {
 
         {datePreset === 'custom' && (
           <div style={{ display: 'flex', gap: '10px', marginBottom: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <input
-              type="date"
+            <IndianDateInput
               value={customStart}
-              onChange={(e) => {
-                setCustomStart(e.target.value);
+              onChange={(val) => {
+                setCustomStart(val);
                 setPage(1);
               }}
               style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
             />
             <span style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: '600' }}>to</span>
-            <input
-              type="date"
+            <IndianDateInput
               value={customEnd}
-              onChange={(e) => {
-                setCustomEnd(e.target.value);
+              onChange={(val) => {
+                setCustomEnd(val);
                 setPage(1);
               }}
               style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}

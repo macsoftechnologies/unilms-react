@@ -99,16 +99,19 @@ class ExaminationsService {
       const res = await apiClient.get('/examinations/reports', { params: examId ? { examId } : {} });
       return res.data || res;
     } catch (e) {
+      if (e?.response?.status === 403) throw e;
       console.warn('Backend examination reports fetch failed:', e.message);
       return null;
     }
   }
 
   // --- ACADEMIC BACKLOGS & ARREARS ---
-  async getBacklogs() {
+  async getBacklogs(params = {}) {
     try {
-      const res = await apiClient.get('/examinations/backlogs');
-      return Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+      const res = await apiClient.get('/examinations/backlogs', { params });
+      const payload = res?.data ?? res;
+      if (payload && Array.isArray(payload.items)) return payload;
+      return Array.isArray(payload) ? payload : [];
     } catch (e) {
       console.warn('Backend backlogs fetch failed:', e.message);
       return [];
@@ -117,7 +120,19 @@ class ExaminationsService {
 
   async getApplications(params = {}) {
     const res = await apiClient.get('/examinations/applications', { params });
-    return Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+    const payload = res?.data ?? res;
+    if (payload && Array.isArray(payload.items)) return payload;
+    return Array.isArray(payload) ? payload : [];
+  }
+
+  async createApplication(data) {
+    const res = await apiClient.post('/examinations/applications', data);
+    return res.data || res;
+  }
+
+  async toggleApplicationFee(id, data = {}) {
+    const res = await apiClient.patch(`/examinations/applications/${id}/fee`, data);
+    return res.data || res;
   }
 
   async decideApplication(id, data) {

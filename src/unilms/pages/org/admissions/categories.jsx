@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgAdmissionsCategories = () => {
   const [categories, setCategories] = useState([]);
@@ -85,20 +86,20 @@ const OrgAdmissionsCategories = () => {
       handleReset();
       await loadCategories();
     } catch (err) {
-      alert('Failed to save category: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save category: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
   const handleDelete = async (id) => {
     const target = categories.find((c) => c.id === id);
-    if (window.confirm(`Are you sure you want to delete category "${target?.name}"?`)) {
+    if ((await confirmText(`Are you sure you want to delete category "${target?.name}"?`))) {
       try {
         await admissionsService.deleteCategory(id);
         showToast('Category deleted successfully.');
         if (editingId === id) handleReset();
         await loadCategories();
       } catch (err) {
-        alert('Failed to delete category: ' + (err.response?.data?.message || err.message));
+        notify('Failed to delete category: ' + (err.response?.data?.message || err.message), 'error');
       }
     }
   };

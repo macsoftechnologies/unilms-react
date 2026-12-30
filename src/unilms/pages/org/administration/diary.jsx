@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import studentsService from '../../../services/students.service';
+import { confirmText, notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const OrgAdministrationDiary = () => {
   const [notices, setNotices] = useState([]);
@@ -28,9 +30,9 @@ const OrgAdministrationDiary = () => {
         title: n.title,
         content: n.description ?? n.content ?? '',
         target_audience: n.category || n.targetAudience || 'All',
-        publish_date: n.createdAt ? n.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
+        publish_date: (n.publishedAt || n.createdAt) ? (n.publishedAt || n.createdAt).split('T')[0] : new Date().toISOString().split('T')[0],
         expiry_date: n.expiryDate ? n.expiryDate.split('T')[0] : '',
-        created_by_name: n.author || n.createdBy || '—'
+        created_by_name: n.author || n.createdBy || n.createdByName || 'Campus Admin'
       })));
     } catch (err) {
       console.warn('Failed to load academic notices:', err);
@@ -76,6 +78,8 @@ const OrgAdministrationDiary = () => {
       title: formData.title,
       description: formData.content,
       category: formData.target_audience,
+      publishDate: formData.publish_date || undefined,
+      expiryDate: formData.expiry_date || null,
     };
     try {
       if (editingNotice?.id) {
@@ -86,17 +90,17 @@ const OrgAdministrationDiary = () => {
       await fetchNotices();
       setIsDrawerOpen(false);
     } catch (err) {
-      window.alert(err?.response?.data?.message || err?.message || 'Could not save the notice.');
+      notify(err?.response?.data?.message || err?.message || 'Could not save the notice.', 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this circular announcement?')) return;
+    if (!(await confirmText('Delete this circular announcement?'))) return;
     try {
       await studentsService.deleteAcademicNotice(id);
       setNotices(prev => prev.filter(n => n.id !== id));
     } catch (err) {
-      window.alert(err?.response?.data?.message || err?.message || 'Could not delete the notice.');
+      notify(err?.response?.data?.message || err?.message || 'Could not delete the notice.', 'error');
     }
   };
 
@@ -283,10 +287,10 @@ const OrgAdministrationDiary = () => {
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      {d.publish_date}
+                      {d.publish_date ? formatDate(d.publish_date) : '—'}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      {d.expiry_date || <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Permanent</span>}
+                      {d.expiry_date ? formatDate(d.expiry_date) : <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Permanent</span>}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '12.5px', fontWeight: '600', color: 'var(--text-primary)' }}>
                       {d.created_by_name}
@@ -385,10 +389,9 @@ const OrgAdministrationDiary = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                   <div className="form-group">
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Publish Date *</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.publish_date}
-                      onChange={(e) => setFormData({ ...formData, publish_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, publish_date: val })}
                       className="form-control"
                       required
                       style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', boxSizing: 'border-box' }}
@@ -396,10 +399,9 @@ const OrgAdministrationDiary = () => {
                   </div>
                   <div className="form-group">
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Expiry Date (Optional)</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.expiry_date}
-                      onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, expiry_date: val })}
                       className="form-control"
                       style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', boxSizing: 'border-box' }}
                     />

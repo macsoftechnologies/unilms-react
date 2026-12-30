@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import obeService from '../../../services/obe.service';
 import academicsService from '../../../services/academics.service';
+import { notify } from '../../../utils/notify';
 
 const OrgObeFacultyMappingMatrix = () => {
   const [subjects, setSubjects] = useState([]);
@@ -91,7 +92,7 @@ const OrgObeFacultyMappingMatrix = () => {
       showToast('NBA CO-PO Articulation Matrix saved successfully!');
       loadMatrix(selectedSubjectId);
     } catch (err) {
-      alert('Failed to save CO-PO matrix: ' + err.message);
+      notify('Failed to save CO-PO matrix: ' + err.message, 'error');
     } finally {
       setSaving(false);
     }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import careerService from '../../../services/career.service';
 
 const LmsCareerPortfolio = () => {
+  const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -23,7 +24,7 @@ const LmsCareerPortfolio = () => {
     let active = true;
     (async () => {
       try {
-        const data = await careerService.getMyProfile();
+        const data = await careerService.getMySummary();
         if (!active || !data) return;
         setEducation(data.computedEducation || null);
         setIsPublic(Boolean(data.isPortfolioPublic));
@@ -46,7 +47,7 @@ const LmsCareerPortfolio = () => {
 
   const portfolioUrl =
     isPublic && portfolioSlug
-      ? `${typeof window !== 'undefined' ? window.location.origin : ''}/api/career/portfolio/${portfolioSlug}`
+      ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portfolio/${portfolioSlug}`
       : '';
 
   const handleCopy = () => {
@@ -63,7 +64,7 @@ const LmsCareerPortfolio = () => {
       const updated = await careerService.togglePortfolio(!isPublic);
       setIsPublic(Boolean(updated?.isPortfolioPublic));
       setPortfolioSlug(updated?.portfolioSlug || portfolioSlug);
-      setStatusMsg(updated?.isPortfolioPublic ? 'Portfolio is now public.' : 'Portfolio sharing turned off (403 for visitors).');
+      setStatusMsg(updated?.isPortfolioPublic ? 'Portfolio is now public.' : 'Portfolio sharing turned off. Visitors can no longer open your link.');
     } catch (err) {
       setStatusMsg(err?.response?.data?.message || 'Failed to update visibility.');
     } finally {
@@ -75,7 +76,7 @@ const LmsCareerPortfolio = () => {
     setSaving(true);
     setStatusMsg('');
     try {
-      await careerService.saveMyProfile({
+      await careerService.saveMyPortfolioContent({
         projectsJson: nextProjects,
         portfolioJson: { theme: selectedTheme, headline, bio },
       });
@@ -108,7 +109,7 @@ const LmsCareerPortfolio = () => {
             <div className="portfolio-hero-badge">
               <i className="fa-solid fa-globe"></i> Digital Portfolio
             </div>
-            <span style={{ background: isPublic ? 'rgba(16,185,129,0.15)' : 'rgba(100,116,139,0.15)', color: isPublic ? '#059669' : '#475569', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+            <span style={{ background: 'rgba(255,255,255,0.22)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.35)', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
               {isPublic ? 'Public Link Active' : 'Private (Default)'}
             </span>
           </div>
@@ -117,24 +118,68 @@ const LmsCareerPortfolio = () => {
             Showcase your verified academic record, projects, and skills. Sharing is opt-in and never exposes your phone or email.
           </p>
         </div>
-        <div className="share-controls" style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-end' }}>
-          <button
-            type="button"
-            className={`btn btn-sm ${isPublic ? 'btn-outline' : 'btn-primary'}`}
-            onClick={handleToggleVisibility}
-            disabled={toggling}
-          >
-            <i className={`fa-solid ${isPublic ? 'fa-lock' : 'fa-share-nodes'}`}></i>{' '}
-            {toggling ? 'Updating...' : isPublic ? 'Turn Off Public Sharing' : 'Enable Public Share Link'}
-          </button>
+        <div className="share-controls" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={handleToggleVisibility}
+              disabled={toggling}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                padding: '7px 14px', borderRadius: '999px', fontSize: '12.5px', fontWeight: 700,
+                border: '1px solid rgba(255,255,255,0.28)',
+                background: isPublic ? '#10b981' : 'rgba(255,255,255,0.14)',
+                color: '#ffffff', cursor: 'pointer',
+              }}
+            >
+              <span style={{
+                width: '18px', height: '10px', borderRadius: '999px',
+                background: 'rgba(255,255,255,0.35)', position: 'relative', display: 'inline-block',
+              }}>
+                <span style={{
+                  width: '8px', height: '8px', borderRadius: '50%', background: '#ffffff',
+                  position: 'absolute', top: '1px', left: isPublic ? '9px' : '1px', transition: 'left 0.15s',
+                }} />
+              </span>
+              <span>{toggling ? 'Updating...' : isPublic ? 'Public' : 'Private'}</span>
+            </button>
+            {isPublic && portfolioUrl && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: '6px',
+                    padding: '7px 14px', borderRadius: '999px', fontSize: '12.5px', fontWeight: 700,
+                    border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.14)',
+                    color: '#ffffff', cursor: 'pointer',
+                  }}
+                >
+                  <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`}></i>
+                  <span>{copied ? 'Copied' : 'Copy Link'}</span>
+                </button>
+                <a
+                  href={portfolioUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: '6px',
+                    padding: '7px 14px', borderRadius: '999px', fontSize: '12.5px', fontWeight: 700,
+                    background: '#ffffff', color: '#1e1b4b', textDecoration: 'none',
+                  }}
+                >
+                  <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  <span>Preview</span>
+                </a>
+              </>
+            )}
+          </div>
           {isPublic && portfolioUrl ? (
-            <div className="share-url-box" onClick={handleCopy} title="Click to copy URL">
-              <i className="fa-solid fa-link"></i>
-              <span>{portfolioUrl.replace(/^https?:\/\//, '')}</span>
-              <i className={`fa-solid ${copied ? 'fa-check text-green-400' : 'fa-copy'}`}></i>
+            <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.82)' }}>
+              {portfolioUrl.replace(/^https?:\/\//, '')}
             </div>
           ) : (
-            <div style={{ fontSize: '12px', color: '#64748b' }}>Sharing is off. Public link requests return 403.</div>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>Sharing is off. Public link requests return 403.</div>
           )}
         </div>
       </div>
@@ -177,58 +222,105 @@ const LmsCareerPortfolio = () => {
       </div>
 
       <div className="section-title">Portfolio Theme & Bio</div>
-      <div className="themes-row">
-        {['minimal', 'developer', 'creative', 'academic'].map((theme) => (
-          <div
-            key={theme}
-            className={`theme-card ${selectedTheme === theme ? 'selected' : ''}`}
-            onClick={() => setSelectedTheme(theme)}
-          >
-            <div className="theme-selected-check"><i className="fa-solid fa-check"></i></div>
-            <div className={`theme-preview tp-${theme}`}>
-              <div className="tp-mock-layout">
-                <div className="tp-mock-nav"></div>
-                <div className="tp-mock-hero"></div>
-                <div className="tp-mock-grid">
-                  <div className="tp-mock-card"></div>
-                  <div className="tp-mock-card"></div>
-                </div>
-              </div>
-            </div>
-            <div className="theme-info">
-              <div className="theme-name" style={{ textTransform: 'capitalize' }}>{theme}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px', marginBottom: '24px', alignItems: 'start' }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 10px rgba(0,55,112,0.05)' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '8px', color: '#475569' }}>Theme Selector</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              {[
+                { key: 'minimal', label: 'Navy', color: '#1e3a8a' },
+                { key: 'developer', label: 'Emerald', color: '#10b981' },
+                { key: 'creative', label: 'Indigo', color: '#533afd' },
+                { key: 'academic', label: 'Amber', color: '#f59e0b' },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setSelectedTheme(t.key)}
+                  title={t.label}
+                  style={{
+                    width: '32px', height: '32px', borderRadius: '50%',
+                    background: t.color, border: selectedTheme === t.key ? '3px solid #0f172a' : '2px solid #ffffff',
+                    boxShadow: selectedTheme === t.key ? '0 0 0 2px #533afd' : '0 1px 4px rgba(0,0,0,0.18)',
+                    cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: '#ffffff', fontSize: '12px',
+                  }}
+                >
+                  {selectedTheme === t.key && <i className="fa-solid fa-check"></i>}
+                </button>
+              ))}
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'capitalize' }}>
+                {selectedTheme}
+              </span>
             </div>
           </div>
-        ))}
-      </div>
+          <div style={{ display: 'grid', gap: '12px' }}>
+            <div>
+              <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Headline</label>
+              <input
+                type="text"
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                placeholder="e.g., Final Year B.Tech CSE Student | Full-Stack Developer"
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>About Me</label>
+              <textarea
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Short introduction for recruiters (do not include phone/email here; public view hides contact info)..."
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+              />
+            </div>
+            <div>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => handleSavePortfolio()} disabled={saving}>
+                {saving ? 'Saving...' : 'Save Portfolio Details'}
+              </button>
+            </div>
+          </div>
+        </div>
 
-      <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e2e8f0)', borderRadius: '14px', padding: '20px', marginBottom: '24px' }}>
-        <div style={{ display: 'grid', gap: '12px' }}>
-          <div>
-            <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Headline</label>
-            <input
-              type="text"
-              value={headline}
-              onChange={(e) => setHeadline(e.target.value)}
-              placeholder="e.g., Final Year B.Tech CSE Student | Full-Stack Developer"
-              style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-            />
+        {/* Live Portfolio Card Preview */}
+        <div
+          style={{
+            borderRadius: '18px',
+            background: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #2563eb 100%)',
+            color: '#fff',
+            padding: '24px',
+            display: 'grid',
+            gap: '12px',
+            textAlign: 'center',
+            boxShadow: '0 12px 28px rgba(37, 99, 235, 0.22)',
+          }}
+        >
+          <div style={{ width: '64px', height: '64px', borderRadius: '999px', background: 'rgba(255,255,255,0.2)', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 800 }}>
+            {(user?.name || 'S').charAt(0).toUpperCase()}
           </div>
           <div>
-            <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>About Me</label>
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Short introduction for recruiters (do not include phone/email here; public view hides contact info)..."
-              style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-            />
+            <div style={{ fontSize: '20px', fontWeight: 800 }}>{user?.name || 'Student Portfolio'}</div>
+            <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.88)', marginTop: '4px' }}>
+              {headline || `${education?.program || 'Undergraduate'} Student`}
+            </div>
           </div>
-          <div>
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => handleSavePortfolio()} disabled={saving}>
-              {saving ? 'Saving...' : 'Save Portfolio Details'}
-            </button>
-          </div>
+          {skills.length > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              {skills.slice(0, 6).map((s, i) => (
+                <span key={i} style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(255,255,255,0.16)', fontSize: '11.5px', fontWeight: 700 }}>
+                  {String(s?.name || s)}
+                </span>
+              ))}
+            </div>
+          )}
+          {isPublic && portfolioUrl && (
+            <div>
+              <a href={portfolioUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '6px 14px', borderRadius: '999px', background: '#fff', color: '#1e3a8a', fontSize: '12px', fontWeight: 800, textDecoration: 'none' }}>
+                Preview Public Page →
+              </a>
+            </div>
+          )}
         </div>
       </div>
 

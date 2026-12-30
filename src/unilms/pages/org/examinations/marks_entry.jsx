@@ -3,8 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, useConfirmDialog } from '../../../components';
 import examinationsService from '../../../services/examinations.service';
 import academicsService from '../../../services/academics.service';
+import { formatDate } from '../../../utils/date';
 import studentsService from '../../../services/students.service';
 import apiClient from '../../../services/api';
+import { notify } from '../../../utils/notify';
 
 const DEFAULT_PRESETS = {
   UGC_10: {
@@ -66,6 +68,7 @@ const OrgExaminationsMarksEntry = () => {
   const [allStudents, setAllStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isScheduleLocked, setIsScheduleLocked] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
   // 4-Tier Cascading Filter State
@@ -204,7 +207,7 @@ const OrgExaminationsMarksEntry = () => {
       return { grade: '—', status: 'PENDING', badgeColor: '#D97706', bg: '#FEF3C7' };
     }
     const num = Number(marks);
-    if (isNaN(num) || num < 0) {
+    if (isNaN(num) || num < 0 || num > maxM) {
       return { grade: '—', status: 'INVALID', badgeColor: '#EF4444', bg: '#FEE2E2' };
     }
 
@@ -249,18 +252,30 @@ const OrgExaminationsMarksEntry = () => {
     const fetchMarks = async () => {
       setLoading(true);
       try {
-        const existingMarks = await examinationsService.getMarks(selectedScheduleId);
+        const currentSchedule = schedules.find(s => s.id === selectedScheduleId);
+        const [existingMarks, appList] = await Promise.all([
+          examinationsService.getMarks(selectedScheduleId),
+          currentSchedule?.examId
+            ? examinationsService.getApplications({ examId: currentSchedule.examId }).catch(() => [])
+            : Promise.resolve([]),
+        ]);
+        const marksArr = Array.isArray(existingMarks) ? existingMarks : [];
+        setIsScheduleLocked(Boolean(marksArr[0]?.isScheduleLocked));
         const marksMap = {};
-        (Array.isArray(existingMarks) ? existingMarks : []).forEach(m => {
+        marksArr.forEach(m => {
           marksMap[m.studentId] = m;
         });
 
-        // Filter eligible students (skipping detained/inactive and exempted subjects for re-admitted students)
-        const currentSchedule = schedules.find(s => s.id === selectedScheduleId);
+        const approvedRegs = (Array.isArray(appList) ? appList : (appList?.data || []))
+          .filter((a) => a.status === 'Approved' && (!currentSchedule?.examId || a.examId === currentSchedule.examId));
+        const approvedStudentIds = approvedRegs.length > 0 ? new Set(approvedRegs.map((a) => a.studentId)) : null;
+
+        // Filter eligible students (skipping detained/inactive, unapproved when registrations exist, and exempted subjects)
         const currentSubjectId = currentSchedule?.subjectId || currentSchedule?.subject?.id || null;
         let eligible = allStudents.filter((s) => {
           const st = String(s.status || '').toLowerCase();
           if (['detained', 'discontinued', 'graduated'].includes(st)) return false;
+          if (approvedStudentIds && !approvedStudentIds.has(s.id)) return false;
           if (currentSubjectId && Array.isArray(s.exemptedSubjectIds) && s.exemptedSubjectIds.includes(currentSubjectId)) {
             return false;
           }
@@ -387,7 +402,7 @@ const OrgExaminationsMarksEntry = () => {
 
   const handleRemoveBand = (index) => {
     if (customScale.bands.length <= 2) {
-      alert('A minimum of 2 grade bands (Pass/Fail) is required.');
+      notify('A minimum of 2 grade bands (Pass/Fail) is required.', 'error');
       return;
     }
     const updated = customScale.bands.filter((_, i) => i !== index);
@@ -435,6 +450,11 @@ const OrgExaminationsMarksEntry = () => {
     }
 
     const activeSchedule = schedules.find(s => s.id === selectedScheduleId);
+    const invalidRows = ledgerRows.filter((r) => !r.isAbsent && r.marksObtained !== '' && (Number(r.marksObtained) < 0 || Number(r.marksObtained) > maxMarks || Number.isNaN(Number(r.marksObtained))));
+    if (invalidRows.length > 0) {
+      showToast(`Invalid marks found (must be between 0 and ${maxMarks}). Fix highlighted rows before saving.`, 'danger');
+      return;
+    }
     const evaluatedCount = ledgerRows.filter(r => r.marksObtained !== '' || r.isAbsent).length;
 
     const confirmed = await confirm({
@@ -765,7 +785,7 @@ const OrgExaminationsMarksEntry = () => {
                 const exTitle = sch.exam?.title || sch.exam?.name || 'Exam';
                 const subName = sch.subject?.name || 'Subject';
                 const subCode = sch.subject?.code || '';
-                const date = sch.date ? new Date(sch.date).toLocaleDateString() : 'TBD';
+                const date = sch.date ? formatDate(sch.date) : 'TBD';
                 return (
                   <option key={sch.id} value={sch.id}>
                     {subName} ({subCode}) — {exTitle} &bull; {date} ({sch.maxMarks || 100} Marks)
@@ -884,7 +904,7 @@ const OrgExaminationsMarksEntry = () => {
                         type="number"
                         min="0"
                         max={maxMarks}
-                        disabled={row.isAbsent}
+                        disabled={row.isAbsent || isScheduleLocked}
                         value={row.marksObtained}
                         onChange={(e) => handleMarksChange(row.studentId, e.target.value)}
                         placeholder={`0 - ${maxMarks}`}
@@ -904,6 +924,7 @@ const OrgExaminationsMarksEntry = () => {
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                       <input
                         type="checkbox"
+                        disabled={isScheduleLocked}
                         checked={row.isAbsent}
                         onChange={() => handleAbsentToggle(row.studentId)}
                         style={{ width: '18px', height: '18px', accentColor: '#DC2626', cursor: 'pointer' }}
@@ -940,6 +961,11 @@ const OrgExaminationsMarksEntry = () => {
                       >
                         {row.status}
                       </span>
+                      {row.status === 'FAILED' && (row.failReason || (Number(row.marksObtained) >= Number(passMarksThreshold))) && (
+                        <div style={{ fontSize: '10.5px', color: '#B91C1C', fontWeight: 600, marginTop: '3px' }}>
+                          {row.failReason || 'Below overall pass %'}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <input
@@ -974,26 +1000,70 @@ const OrgExaminationsMarksEntry = () => {
         <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ fontSize: '12px', color: '#64748B' }}>
             Evaluated using <strong style={{ color: '#0F172A' }}>{customScale.name}</strong>. Pass threshold: <strong>{customScale.passMarksPct}%</strong>.
+            {isScheduleLocked && (
+              <span className="badge" style={{ marginLeft: '10px', background: '#FEE2E2', color: '#DC2626', padding: '3px 8px', borderRadius: '6px', fontWeight: '700' }}>
+                <i className="fa-solid fa-lock me-1"></i> Marks Locked
+              </span>
+            )}
           </div>
-          <button
-            onClick={handleSaveLedger}
-            disabled={saving || ledgerRows.length === 0}
-            className="btn btn-primary"
-            style={{
-              padding: '10px 24px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)',
-              color: '#fff',
-              border: 'none',
-              fontWeight: '700',
-              fontSize: '13px',
-              cursor: saving || ledgerRows.length === 0 ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 14px rgba(22, 163, 74, 0.25)'
-            }}
-          >
-            <i className="fa-solid fa-floppy-disk" style={{ marginRight: '8px' }}></i>
-            {saving ? 'Saving...' : 'Commit Marks Ledger'}
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              disabled={!selectedScheduleId || saving}
+              onClick={async () => {
+                if (isScheduleLocked) {
+                  const reason = window.prompt('Enter reason to unlock external marks:');
+                  if (!reason || !reason.trim()) return;
+                  try {
+                    await apiClient.post(`/examinations/schedules/${selectedScheduleId}/lock`, { locked: false, reason: reason.trim() });
+                    setIsScheduleLocked(false);
+                    showToast('External marks unlocked.');
+                  } catch (e) {
+                    showToast(e?.response?.data?.message || 'Failed to unlock marks.', 'danger');
+                  }
+                } else {
+                  const ok = await confirm({
+                    title: 'Lock External Marks',
+                    message: 'Lock external marks for this exam schedule? Locked marks cannot be edited until unlocked with a reason.',
+                    confirmText: 'Lock Marks',
+                    variant: 'warning',
+                  });
+                  if (!ok) return;
+                  try {
+                    await apiClient.post(`/examinations/schedules/${selectedScheduleId}/lock`, { locked: true });
+                    setIsScheduleLocked(true);
+                    showToast('External marks locked.');
+                  } catch (e) {
+                    showToast(e?.response?.data?.message || 'Failed to lock marks.', 'danger');
+                  }
+                }
+              }}
+              className="btn btn-outline"
+              style={{ padding: '10px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', border: '1px solid #CBD5E1', background: '#fff', color: isScheduleLocked ? '#DC2626' : '#334155', cursor: 'pointer' }}
+            >
+              <i className={`fa-solid ${isScheduleLocked ? 'fa-lock-open' : 'fa-lock'}`} style={{ marginRight: '6px' }}></i>
+              {isScheduleLocked ? 'Unlock Marks' : 'Lock Marks'}
+            </button>
+            <button
+              onClick={handleSaveLedger}
+              disabled={saving || isScheduleLocked || ledgerRows.length === 0}
+              className="btn btn-primary"
+              style={{
+                padding: '10px 24px',
+                borderRadius: '8px',
+                background: isScheduleLocked ? '#94A3B8' : 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)',
+                color: '#fff',
+                border: 'none',
+                fontWeight: '700',
+                fontSize: '13px',
+                cursor: saving || isScheduleLocked || ledgerRows.length === 0 ? 'not-allowed' : 'pointer',
+                boxShadow: isScheduleLocked ? 'none' : '0 4px 14px rgba(22, 163, 74, 0.25)'
+              }}
+            >
+              <i className="fa-solid fa-floppy-disk" style={{ marginRight: '8px' }}></i>
+              {saving ? 'Saving...' : isScheduleLocked ? 'Marks Locked' : 'Commit Marks Ledger'}
+            </button>
+          </div>
         </div>
       </div>
 

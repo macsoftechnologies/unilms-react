@@ -4,6 +4,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../
 import academicsService from '../../../services/academics.service';
 import facultyService from '../../../services/faculty.service';
 import obeService from '../../../services/obe.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgMarksComponents = () => {
   const [programs, setPrograms] = useState([]);
@@ -13,6 +14,10 @@ const OrgMarksComponents = () => {
   const [selectedRegulation, setSelectedRegulation] = useState('');
   const [selectedTerm, setSelectedTerm] = useState('1');
   const [selectedSubject, setSelectedSubject] = useState('');
+  const [cohorts, setCohorts] = useState([]);
+  const [sections, setSections] = useState([]);
+  const [selectedCohort, setSelectedCohort] = useState('');
+  const [selectedSection, setSelectedSection] = useState('');
 
   const [availableCos, setAvailableCos] = useState([]);
   const [components, setComponents] = useState([]);
@@ -26,11 +31,15 @@ const OrgMarksComponents = () => {
   useEffect(() => {
     const fetchMasterData = async () => {
       try {
-        const [progsRes, regsRes, subsRes] = await Promise.allSettled([
+        const [progsRes, regsRes, subsRes, cohRes, secRes] = await Promise.allSettled([
           academicsService.getPrograms(),
           academicsService.getRegulations(),
           academicsService.getSubjects(),
+          academicsService.getCohorts(),
+          academicsService.getSections(),
         ]);
+        setCohorts(cohRes.status === 'fulfilled' && Array.isArray(cohRes.value) ? cohRes.value : []);
+        setSections(secRes.status === 'fulfilled' && Array.isArray(secRes.value) ? secRes.value : []);
         const progList = progsRes.status === 'fulfilled' && Array.isArray(progsRes.value) ? progsRes.value : [];
         const regList = regsRes.status === 'fulfilled' && Array.isArray(regsRes.value) ? regsRes.value : [];
         const subList = subsRes.status === 'fulfilled' && Array.isArray(subsRes.value) ? subsRes.value : [];
@@ -117,6 +126,9 @@ const OrgMarksComponents = () => {
     }
   }, [selectedProgram, termCount, selectedTerm]);
 
+  const availableCohorts = cohorts.filter(c => !selectedProgram || !c.programId || c.programId === selectedProgram);
+  const availableSections = sections.filter(s => selectedCohort && s.cohortId === selectedCohort);
+
   const availableSubjects = subjects.filter(s => {
     const matchProg = !selectedProgram || (s.programId ? s.programId === selectedProgram : s.departmentId === activeProgObj?.departmentId);
     const matchReg = !selectedRegulation || !s.regulationId || s.regulationId === selectedRegulation;
@@ -150,6 +162,10 @@ const OrgMarksComponents = () => {
   const handleAddComponent = async (e) => {
     e.preventDefault();
     if (!newComponentName.trim() || !newMaxMarks || !selectedSubject) return;
+    if (!selectedCohort) {
+      notify('Please choose the Batch the component is for.', 'error');
+      return;
+    }
 
     try {
       await facultyService.createAssessment({
@@ -158,7 +174,9 @@ const OrgMarksComponents = () => {
         maxMarks: parseFloat(newMaxMarks),
         weightage: 20,
         coCodes: selectedCoIds,
-        cohortName: programs.find(p => p.id === selectedProgram)?.name || 'Degree Cohort',
+        cohortId: selectedCohort,
+        sectionId: selectedSection || undefined,
+        cohortName: cohorts.find(c => c.id === selectedCohort)?.name || programs.find(p => p.id === selectedProgram)?.name || 'Degree Cohort',
       });
 
       showToast(`Component "${newComponentName.trim()}" saved successfully!`);
@@ -166,19 +184,19 @@ const OrgMarksComponents = () => {
       setNewMaxMarks('25');
       await loadAssessments(selectedSubject);
     } catch (err) {
-      alert('Error creating assessment: ' + err.message);
+      notify('Error creating assessment: ' + err.message, 'error');
     }
   };
 
   // Deletes the assessment on the server. The server refuses once marks or submissions exist.
   const handleDeleteComponent = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to delete component "${name}"?`)) return;
+    if (!(await confirmText(`Are you sure you want to delete component "${name}"?`))) return;
     try {
       await facultyService.deleteAssessment(id);
       setComponents(prev => prev.filter(c => c.id !== id));
       showToast(`Component "${name}" removed.`);
     } catch (err) {
-      window.alert(err?.response?.data?.message || err?.message || `Could not delete "${name}".`);
+      notify(err?.response?.data?.message || err?.message || `Could not delete "${name}".`, 'error');
     }
   };
 
@@ -367,6 +385,41 @@ const OrgMarksComponents = () => {
                 <option key={sub.id} value={sub.id}>{sub.code} — {sub.name}</option>
               ))}
               {availableSubjects.length === 0 && <option value="">No subjects for this term/regulation</option>}
+            </select>
+          </div>
+
+          <div className="form-group" style={{ margin: 0 }}>
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
+              Batch *
+            </label>
+            <select
+              value={selectedCohort}
+              onChange={(e) => { setSelectedCohort(e.target.value); setSelectedSection(''); }}
+              className="form-control"
+              style={{ height: '42px', borderRadius: '10px', border: '1px solid var(--border-color)' }}
+            >
+              <option value="">Select batch</option>
+              {availableCohorts.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group" style={{ margin: 0 }}>
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
+              Section (blank = whole batch)
+            </label>
+            <select
+              value={selectedSection}
+              onChange={(e) => setSelectedSection(e.target.value)}
+              className="form-control"
+              disabled={!selectedCohort}
+              style={{ height: '42px', borderRadius: '10px', border: '1px solid var(--border-color)' }}
+            >
+              <option value="">All sections</option>
+              {availableSections.map(s => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
             </select>
           </div>
         </div>

@@ -69,14 +69,24 @@ const IndianDateInput = ({
   };
 
   const handleTextChange = (e) => {
-    let input = e.target.value;
+    const input = e.target.value;
     setDisplayText(input);
 
-    // If matches complete DD/MM/YYYY, trigger onChange
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(input.trim())) {
-      const converted = toIsoFormat(input.trim());
-      if (onChange) {
-        onChange(converted);
+    const trimmed = input.trim();
+    if (!trimmed) {
+      if (onChange) onChange('');
+      return;
+    }
+
+    // If matches complete DD/MM/YYYY, validate and trigger onChange with YYYY-MM-DD
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+    if (m) {
+      const dd = Number(m[1]);
+      const mm = Number(m[2]);
+      const yyyy = Number(m[3]);
+      const dt = new Date(yyyy, mm - 1, dd);
+      if (dt.getFullYear() === yyyy && dt.getMonth() === mm - 1 && dt.getDate() === dd) {
+        if (onChange) onChange(`${m[3]}-${m[2]}-${m[1]}`);
       }
     }
   };

@@ -1,9 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { TableSkeletonLoader, TablePagination, ListFilters, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import admissionsService from '../../../services/admissions.service';
+import academicsService from '../../../services/academics.service';
 import filesService from '../../../services/files.service';
+import { notify } from '../../../utils/notify';
+import { approveApplicationWithDocCheck } from '../../../utils/approveApplication';
 
+import { formatDate, formatDateTime } from '../../../utils/date';
 const STANDARD_DOCUMENTS = [
   '10th Standard Marksheet',
   '12th / Diploma Certificate',
@@ -12,14 +17,91 @@ const STANDARD_DOCUMENTS = [
   'Aadhaar / National ID Proof'
 ];
 
+// D3: which documents must be in before an application can be approved (admins / admission set-up only).
+const MandatoryDocsPanel = () => {
+  const [cfg, setCfg] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
+  const canEdit = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('unilms_user') || 'null');
+      return Boolean(u?.is_org_admin) || ['admin', 'campus_admin', 'super_admin'].includes(String(u?.role || '').toLowerCase())
+        || (Array.isArray(u?.permissions) && u.permissions.includes('adm_setup'));
+    } catch { return false; }
+  })();
+  useEffect(() => {
+    admissionsService.getMandatoryDocuments()
+      .then((r) => { setCfg(r); setPicked(r?.documentTypes || []); })
+      .catch(() => setCfg(null));
+  }, []);
+  if (!cfg) return null;
+  const save = async () => {
+    setSaving(true);
+    try {
+      const r = await admissionsService.setMandatoryDocuments(picked);
+      setCfg(r); setPicked(r.documentTypes || []); setOpen(false);
+      notify('Mandatory documents saved.', 'success');
+    } catch (err) {
+      notify(err?.response?.data?.message || err?.message || 'Could not save.', 'error');
+    } finally { setSaving(false); }
+  };
+  return (
+    <div data-testid="mandatory-docs" style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', fontSize: '13px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div>
+          <strong>Needed before approval:</strong>{' '}
+          {(cfg.documentTypes || []).length ? cfg.documentTypes.join(', ') : 'none'}
+          {cfg.isDefault && <span style={{ color: '#64748B' }}> (default)</span>}
+        </div>
+        {canEdit && (
+          <button type="button" className="btn btn-outline" onClick={() => setOpen((v) => !v)} style={{ padding: '4px 12px', fontSize: '12.5px', borderRadius: '6px' }}>
+            {open ? 'Close' : 'Change'}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '10px 18px', alignItems: 'center' }}>
+          {(cfg.availableTypes || []).map((t) => (
+            <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+              <input type="checkbox" checked={picked.includes(t)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, t] : p.filter((x) => x !== t)))} />
+              {t}
+            </label>
+          ))}
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={save} style={{ padding: '5px 14px', fontSize: '12.5px', borderRadius: '6px' }}>
+            {saving ? 'Saving...' : 'Save'}
+          </button>
+          <span style={{ color: '#64748B', fontSize: '12px' }}>An admin can still approve without them by giving a reason (saved in the audit trail).</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const OrgAdmissionsDocuments = () => {
-  const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [searchParams] = useSearchParams();
-  const [items, setItems] = useState([]);
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [loading, setLoading] = useState(true);
+  const { confirm, promptDialog, ConfirmDialog } = useConfirmDialog();
+  const [programsList, setProgramsList] = useState([]);
   const [toastMsg, setToastMsg] = useState(null);
+
+  const {
+    items: paginatedItems,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadDocuments,
+  } = usePagedList({
+    fetcher: (params) => admissionsService.getDocuments(params),
+    defaultPageSize: 25,
+    withCounts: true,
+  });
+  const items = paginatedItems;
 
   // Scrutiny & Upload Modal State
   const [selectedScrutinyApp, setSelectedScrutinyApp] = useState(null);
@@ -34,27 +116,20 @@ const OrgAdmissionsDocuments = () => {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const loadDocuments = async () => {
-    try {
-      setLoading(true);
-      const data = await admissionsService.getDocuments({ search, status: statusFilter });
-      setItems(Array.isArray(data) ? data : []);
-      if (selectedScrutinyApp) {
-        const updatedApp = (Array.isArray(data) ? data : []).find(a => a.id === selectedScrutinyApp.id);
-        if (updatedApp) setSelectedScrutinyApp(updatedApp);
-      }
-    } catch (e) {
-      console.warn('Failed to load documents:', e);
-      setItems([]);
-      showToast(`Could not load documents: ${e?.response?.data?.message || e?.message || 'server error'}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadDocuments = useCallback(async () => {
+    await reloadDocuments();
+  }, [reloadDocuments]);
 
   useEffect(() => {
-    loadDocuments();
-  }, [search, statusFilter]);
+    academicsService.getPrograms().then((p) => setProgramsList(Array.isArray(p) ? p : [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (selectedScrutinyApp) {
+      const updatedApp = items.find((a) => a.id === selectedScrutinyApp.id);
+      if (updatedApp) setSelectedScrutinyApp(updatedApp);
+    }
+  }, [items, selectedScrutinyApp]);
 
   const handleApprove = async (id) => {
     const targetApp = items.find(a => a.id === id) || selectedScrutinyApp;
@@ -78,12 +153,19 @@ const OrgAdmissionsDocuments = () => {
     if (!confirmed) return false;
 
     try {
-      await admissionsService.updateDocumentVerification(id, { status: 'Verified' });
-      showToast(`All documents for "${candidateName}" successfully approved & verified!`);
+      const res = await admissionsService.updateDocumentVerification(id, { status: 'Verified' });
+      if (res?.applicationApproved) {
+        showToast(`All documents for "${candidateName}" successfully approved & verified!`);
+        await loadDocuments();
+        return true;
+      }
+      // D3: documents verified, but the application is not approved yet (mandatory documents missing).
+      const approved = await approveApplicationWithDocCheck({ appId: id, candidateName, promptDialog });
+      if (approved) showToast(`"${candidateName}" approved.`);
       await loadDocuments();
-      return true;
+      return approved;
     } catch (e) {
-      alert('Verification update failed: ' + (e.response?.data?.message || e.message));
+      notify('Verification update failed: ' + (e.response?.data?.message || e.message), 'error');
       return false;
     }
   };
@@ -97,7 +179,7 @@ const OrgAdmissionsDocuments = () => {
       showToast('Document resubmission notification sent to applicant.');
       await loadDocuments();
     } catch (e) {
-      alert('Notification failed: ' + (e.response?.data?.message || e.message));
+      notify('Notification failed: ' + (e.response?.data?.message || e.message), 'error');
     }
   };
 
@@ -119,7 +201,7 @@ const OrgAdmissionsDocuments = () => {
       showToast(`${docType} marked as physical copy verified!`);
       await loadDocuments();
     } catch (err) {
-      alert('Failed to mark document: ' + (err.response?.data?.message || err.message));
+      notify('Failed to mark document: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -145,7 +227,7 @@ const OrgAdmissionsDocuments = () => {
       showToast(`Added "${docName}" to candidate documents!`);
       await loadDocuments();
     } catch (err) {
-      alert('Failed to add certificate: ' + (err.response?.data?.message || err.message));
+      notify('Failed to add certificate: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSavingCustomDoc(false);
     }
@@ -166,7 +248,7 @@ const OrgAdmissionsDocuments = () => {
       showToast(`Uploaded "${file.name}" for ${docType}`);
       await loadDocuments();
     } catch (err) {
-      alert('Failed to upload document: ' + (err.response?.data?.message || err.message));
+      notify('Failed to upload document: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -179,51 +261,35 @@ const OrgAdmissionsDocuments = () => {
       showToast(`${docType} verified!`);
       await loadDocuments();
     } catch (err) {
-      alert('Verification failed: ' + (err.response?.data?.message || err.message));
+      notify('Verification failed: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
   const handleRejectSingleDoc = async (applicationId, docType) => {
+    const reason = await promptDialog({
+      title: 'Flag Document for Resubmission',
+      message: `Reason for flagging "${docType}" for resubmission:`,
+      placeholder: 'Enter reason...',
+      confirmText: 'Flag Document',
+    });
+    if (!reason || !String(reason).trim()) return;
     try {
       await admissionsService.updateDocumentVerification(applicationId, {
         documentType: docType,
         status: 'Action Required',
-        remarks: 'Please upload a clearer scanned copy.'
+        remarks: String(reason).trim(),
       });
       showToast(`${docType} flagged for resubmission.`);
       await loadDocuments();
     } catch (err) {
-      alert('Action failed: ' + (err.response?.data?.message || err.message));
+      notify('Action failed: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
-  const filteredItems = items.filter((item) => {
-    const matchesSearch =
-      (item.full_name || '').toLowerCase().includes(search.toLowerCase()) ||
-      (item.adm_number || '').toLowerCase().includes(search.toLowerCase()) ||
-      (item.program || '').toLowerCase().includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === 'ALL' || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredItems, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, statusFilter, setCurrentPage]);
-
-  const verifiedCount = items.filter((i) => i.status === 'Verified').length;
-  const underReviewCount = items.filter((i) => i.status === 'Under Review').length;
-  const actionRequiredCount = items.filter((i) => i.status === 'Action Required').length;
-  const pendingUploadCount = items.filter((i) => i.status === 'Not uploaded' || i.uploaded_count === 0).length;
+  const verifiedCount = counts?.Verified ?? items.filter((i) => i.status === 'Verified').length;
+  const underReviewCount = counts?.['Under Review'] ?? items.filter((i) => i.status === 'Under Review').length;
+  const actionRequiredCount = counts?.['Action Required'] ?? items.filter((i) => i.status === 'Action Required').length;
+  const pendingUploadCount = counts?.['Not uploaded'] ?? items.filter((i) => i.status === 'Not uploaded' || i.uploaded_count === 0).length;
 
   return (
     <div className="admissions-documents-container">
@@ -470,66 +536,24 @@ const OrgAdmissionsDocuments = () => {
           </div>
         </div>
 
-        {/* Filter and Search Bar */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '14px',
-            padding: '14px 18px',
-            marginBottom: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px'
-          }}
-        >
-          <div style={{ position: 'relative', flex: '1', minWidth: '240px', maxWidth: '400px' }}>
-            <i
-              className="fa-solid fa-magnifying-glass"
-              style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }}
-            ></i>
-            <input
-              type="text"
-              placeholder="Search applicant name, app number, program..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '9px 14px 9px 38px',
-                borderRadius: '10px',
-                border: '1px solid var(--border-color)',
-                fontSize: '13px',
-                background: 'var(--bg-main, #F8FAFC)',
-                color: 'var(--text-primary)'
-              }}
-            />
-          </div>
+        <MandatoryDocsPanel />
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {['ALL', 'Verified', 'Under Review', 'Not uploaded', 'Action Required'].map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  border: '1px solid',
-                  borderColor: statusFilter === st ? '#10B981' : 'var(--border-color)',
-                  background: statusFilter === st ? '#10B981' : 'var(--card-bg, #fff)',
-                  color: statusFilter === st ? '#fff' : 'var(--text-secondary)',
-                  cursor: 'pointer'
-                }}
-              >
-                {st === 'ALL' ? 'All Applications' : st}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Filter and Search Bar */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search applicant name, app number, email or phone..."
+          programs={programsList}
+          statusOptions={[
+            { value: 'ALL', label: 'All Applications' },
+            { value: 'Verified', label: 'Verified' },
+            { value: 'Under Review', label: 'Under Review' },
+            { value: 'Not uploaded', label: 'Not uploaded' },
+            { value: 'Action Required', label: 'Action Required' },
+          ]}
+          counts={counts}
+        />
 
         {/* Document Scrutiny Table */}
         <div
@@ -570,7 +594,7 @@ const OrgAdmissionsDocuments = () => {
                     <tr key={app.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <span style={{ fontWeight: '800', color: '#10B981', fontSize: '13px' }}>{app.adm_number}</span>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{app.submitted_date}</div>
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{formatDate(app.submitted_date)}</div>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-primary)' }}>{app.full_name}</div>
@@ -946,6 +970,12 @@ const OrgAdmissionsDocuments = () => {
                                 >
                                   Download
                                 </button>
+                              )}
+                              {isVerified && (uploadedDoc.verifiedBy || uploadedDoc.verifiedAt) && (
+                                <span style={{ color: '#15803D' }}>
+                                  <i className="fa-solid fa-user-check me-1"></i>
+                                  Verified{uploadedDoc.verifiedBy ? ` by ${uploadedDoc.verifiedBy}` : ''}{uploadedDoc.verifiedAt ? ` on ${formatDateTime(uploadedDoc.verifiedAt)}` : ''}
+                                </span>
                               )}
                             </>
                           ) : (

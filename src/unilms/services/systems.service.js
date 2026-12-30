@@ -1,9 +1,11 @@
 import apiClient from './api';
 
 export const systemsService = {
-  getUsers: async () => {
-    const res = await apiClient.get('/auth/users');
-    return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+  getUsers: async (params = {}) => {
+    const res = await apiClient.get('/auth/users', { params });
+    const payload = res?.data?.data ?? res?.data ?? res;
+    if (payload && Array.isArray(payload.items)) return payload;
+    return Array.isArray(payload) ? payload : [];
   },
 
   createUser: async (data) => {

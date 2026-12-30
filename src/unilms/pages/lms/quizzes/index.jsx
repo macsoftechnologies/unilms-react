@@ -338,7 +338,7 @@ const LmsQuizzesIndex = () => {
       {/* Filter and Search Bar Toolbar - Single Line on Desktop, Responsive on Mobile */}
       <div className="lms-filter-toolbar">
         {/* Segmented Filter Pills */}
-        <div className="lms-filter-pills-scroll">
+        <div className="lms-filter-pills-scroll" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', maxWidth: '100%' }}>
           <button
             type="button"
             onClick={() => setFilter('all')}

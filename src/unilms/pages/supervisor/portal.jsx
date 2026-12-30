@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import placementsService from '../../services/placements.service';
+import { formatDate } from '../../utils/date';
 
 const SupervisorPortal = () => {
   const [searchParams] = useSearchParams();
@@ -136,6 +137,11 @@ const SupervisorPortal = () => {
                 <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' }}>
                   <div style={{ fontSize: '13px', marginBottom: '8px' }}>
                     <strong>Student Note:</strong> {sub.note || '—'}
+                    {sub.submittedAt && (
+                      <span style={{ color: '#64748b', fontSize: '12px', marginLeft: '8px' }}>
+                        (Submitted {new Date(sub.submittedAt).toLocaleDateString('en-GB')})
+                      </span>
+                    )}
                   </div>
                   {sub.file && (
                     <div style={{ fontSize: '13px', marginBottom: '8px' }}>
@@ -196,10 +202,15 @@ const SupervisorPortal = () => {
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '22px', marginTop: '20px' }}>
         <h3 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 8px' }}>Supervisor Final Evaluation Form</h3>
         {portalData.finalEval ? (
-          <div style={{ padding: '12px', background: '#DCFCE7', borderRadius: '8px', color: '#166534', fontSize: '13px', fontWeight: 600 }}>
-            Final Evaluation Submitted ({new Date(portalData.finalEval.submittedAt).toLocaleDateString()}) —
-            Attendance: {portalData.finalEval.attendanceRating}/5, Technical: {portalData.finalEval.technicalRating}/5,
-            Teamwork: {portalData.finalEval.teamworkRating}/5, Communication: {portalData.finalEval.communicationRating}/5
+          <div style={{ padding: '18px', background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '12px', color: '#065F46' }}>
+            <div style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
+              Evaluation submitted — thank you!
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: 600 }}>
+              Submitted on {formatDate(portalData.finalEval.submittedAt)} —
+              Attendance: {portalData.finalEval.attendanceRating}/5, Technical: {portalData.finalEval.technicalRating}/5,
+              Teamwork: {portalData.finalEval.teamworkRating}/5, Communication: {portalData.finalEval.communicationRating}/5
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmitFinalEval} style={{ display: 'grid', gap: '12px' }}>

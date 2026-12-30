@@ -48,11 +48,12 @@ const PublicPortfolioPage = () => {
     );
   }
 
-  const student = data.student || {};
-  const studentName = `${student.firstName || ''} ${student.lastName || ''}`.trim() || 'Student Portfolio';
-  const projects = Array.isArray(data.projectsJson) ? data.projectsJson : [];
-  const skills = Array.isArray(data.skillsJson) ? data.skillsJson : [];
-  const links = data.portfolioJson && typeof data.portfolioJson === 'object' ? data.portfolioJson : {};
+  // Server shape: { studentName, rollNumber, program, batch, institution, cgpa, skills, projects, portfolio }
+  const studentName = data.studentName || 'Student Portfolio';
+  const projects = Array.isArray(data.projects) ? data.projects : [];
+  const skills = Array.isArray(data.skills) ? data.skills : [];
+  const links = data.portfolio && typeof data.portfolio === 'object' ? data.portfolio : {};
+  const certifications = Array.isArray(data.certifications) ? data.certifications : [];
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '32px 16px' }}>
@@ -60,10 +61,16 @@ const PublicPortfolioPage = () => {
         <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #4338ca)', color: '#fff', borderRadius: '18px', padding: '28px' }}>
           <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 800 }}>{studentName}</h1>
           <div style={{ fontSize: '14px', opacity: 0.9 }}>
-            {student.program?.name || 'Academic Program'}
-            {student.rollNumber ? ` • ${student.rollNumber}` : ''}
+            {links.headline ? `${links.headline} • ` : ''}
+            {data.program || 'Academic Program'}
+            {data.rollNumber ? ` • ${data.rollNumber}` : ''}
           </div>
-          {data.summary && <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.6, opacity: 0.95 }}>{data.summary}</p>}
+          <div style={{ fontSize: '13px', opacity: 0.85, marginTop: '4px' }}>
+            {data.institution || ''}
+            {data.batch && data.batch !== 'Not set' ? ` • Batch ${data.batch}` : ''}
+            {data.cgpa !== undefined && data.cgpa !== null && Number(data.cgpa) > 0 ? ` • CGPA ${Number(data.cgpa).toFixed(2)}` : ''}
+          </div>
+          {links.bio && <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.6, opacity: 0.95 }}>{links.bio}</p>}
           {(links.linkedin || links.github || links.website) && (
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}>
               {links.linkedin && <a href={links.linkedin} target="_blank" rel="noreferrer" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', padding: '6px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 600, textDecoration: 'none' }}>LinkedIn</a>}
@@ -102,6 +109,17 @@ const PublicPortfolioPage = () => {
             </div>
           )}
         </div>
+
+        {certifications.length > 0 && (
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '22px', border: '1px solid #e2e8f0' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>Certifications</h3>
+            <ul style={{ margin: 0, paddingLeft: '18px', color: '#475569', fontSize: '13.5px' }}>
+              {certifications.map((c, idx) => (
+                <li key={idx}>{String(c?.name || c?.title || c)}{c?.issuer ? ` — ${c.issuer}` : ''}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

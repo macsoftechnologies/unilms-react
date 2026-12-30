@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import { facultyService } from '../../../services/faculty.service';
+import { systemsService } from '../../../services/systems.service';
 
+import { formatDateTime } from '../../../utils/date';
 const OrgMarksAuditTrail = () => {
   const [logs, setLogs] = useState([]);
   const [filterAction, setFilterAction] = useState('');
@@ -13,26 +14,36 @@ const OrgMarksAuditTrail = () => {
     const loadLiveAudit = async () => {
       setLoading(true);
       try {
-        const assessments = await facultyService.getAssessments();
-        if (Array.isArray(assessments) && assessments.length > 0) {
-          const liveLogs = assessments.map((a) => {
-            const dateStr = a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
-            return {
-              id: a.id,
-              timestamp: `${dateStr}, ${new Date(a.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-              subject_name: `${a.subject?.name || 'Curriculum Subject'} (${a.subject?.code || 'SUB'})`,
-              cohort_name: a.subject?.department?.name || 'Academic Department',
-              exam_type: a.type || 'Continuous Internal Assessment',
-              component_name: a.title || 'Continuous Assessment',
-              action: a.status === 'locked' ? 'locked' : (a.status === 'unlocked' ? 'unlocked' : 'submitted'),
-              user_name: a.faculty?.user?.name || 'Academic Faculty In-Charge',
-              reason: a.status === 'locked' ? 'Administrative freeze of assessment marks.' : 'Assessment created and published for grading.',
-            };
-          });
-          setLogs(liveLogs);
-        } else {
-          setLogs([]);
-        }
+        const res = await systemsService.getAuditLogs({ pageSize: 200 });
+        const rawLogs = Array.isArray(res?.items) ? res.items : (Array.isArray(res) ? res : []);
+        const markLogs = rawLogs.filter((l) => {
+          const mod = String(l.module || '').toLowerCase();
+          const sub = String(l.subModule || '').toLowerCase();
+          return mod.includes('mark') || mod.includes('exam') || sub.includes('mark') || sub.includes('revaluation');
+        });
+        const liveLogs = markLogs.map((l) => {
+          const when = l.performedAt || l.createdAt;
+          const ts = when ? formatDateTime(when) : '—';
+          const actRaw = String(l.action || 'UPDATE').toLowerCase();
+          const action = actRaw === 'lock' ? 'locked' : actRaw === 'unlock' ? 'unlocked' : actRaw;
+          const changeText =
+            l.oldValue !== null && l.oldValue !== undefined && l.newValue !== null && l.newValue !== undefined
+              ? ` (${l.oldValue} → ${l.newValue})`
+              : l.newValue !== null && l.newValue !== undefined
+                ? ` (${l.newValue})`
+                : '';
+          return {
+            id: l.id,
+            timestamp: ts,
+            subject_name: l.recordLabel || 'Assessment Marks',
+            cohort_name: l.module || 'Examinations & Marks',
+            component_name: l.subModule || 'Marks Entry',
+            action,
+            user_name: l.performedBy || l.actorName || l.actorEmail || 'System',
+            reason: `${l.reason || l.fieldChanged || 'Updated'}${changeText}`,
+          };
+        });
+        setLogs(liveLogs);
       } catch (err) {
         console.warn('Failed to load audit trail:', err);
         setLogs([]);

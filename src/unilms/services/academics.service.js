@@ -63,6 +63,26 @@ class AcademicsService {
     return res.data || res;
   }
 
+  async getRollover(from, to) {
+    const res = await apiClient.get('/academics/rollover', { params: { from, to } });
+    return res.data || res;
+  }
+
+  async rolloverCopyFees(payload) {
+    const res = await apiClient.post('/academics/rollover/copy-fees', payload);
+    return res.data || res;
+  }
+
+  async rolloverActivate(to) {
+    const res = await apiClient.post('/academics/rollover/activate', { to });
+    return res.data || res;
+  }
+
+  async saveProgramIntakes(id, intakes) {
+    const res = await apiClient.put(`/academics/programs/${id}/intakes`, { intakes });
+    return res.data || res;
+  }
+
   async deleteProgram(id) {
     const res = await apiClient.delete(`/academics/programs/${id}`);
     return res.data || res;
@@ -164,6 +184,21 @@ class AcademicsService {
 
   async deleteSection(id) {
     const res = await apiClient.delete(`/academics/sections/${id}`);
+    return res.data || res;
+  }
+
+  async getSectionClassTeacher(sectionId) {
+    const res = await apiClient.get(`/academics/sections/${sectionId}/class-teacher`);
+    return res.data || res;
+  }
+
+  async setSectionClassTeacher(sectionId, staffId, replace = false) {
+    const res = await apiClient.put(`/academics/sections/${sectionId}/class-teacher`, { staffId, replace });
+    return res.data || res;
+  }
+
+  async removeSectionClassTeacher(sectionId) {
+    const res = await apiClient.delete(`/academics/sections/${sectionId}/class-teacher`);
     return res.data || res;
   }
 

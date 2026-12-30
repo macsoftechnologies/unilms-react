@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import placementsService from '../../../services/placements.service';
 import staffService from '../../../services/staff.service';
 import filesService from '../../../services/files.service';
+import { appUrl } from '../../../utils/appUrl';
 
 // Internship applications and interns.
 // TPO: select / reject, record acceptance, assign a faculty mentor, issue a company-supervisor link,
@@ -33,12 +35,63 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
   })();
   const isMentorView = role === 'faculty';
 
-  const [loading, setLoading] = useState(true);
-  const [apps, setApps] = useState([]);
+  const [loadingLookups, setLoadingLookups] = useState(true);
   const [mentors, setMentors] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState(initialStatus);
-  const [postingFilter, setPostingFilter] = useState('All');
+  const [allPostings, setAllPostings] = useState([]);
+
+  const {
+    items: apps,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts: serverCounts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshApps,
+  } = usePagedList(
+    (params) => placementsService.getInternshipApplications(params),
+    {
+      initialFilters: initialStatus && initialStatus !== 'All' ? { status: initialStatus } : {},
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const statusFilter = filters.status || 'All';
+  const postingFilter = filters.postingId || 'All';
+  const needsActionOnly = filters.needsAction === 'true';
+  const loading = loadingLookups || listLoading;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/placements/internships/applications/export', {
+        format,
+        search: search || undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+        postingId: postingFilter !== 'All' ? postingFilter : undefined,
+      }, `internship-applications.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      showToast(errMsg(err, 'Export failed.'), 'err');
+    } finally {
+      setExporting(false);
+    }
+  };
   const [expandedId, setExpandedId] = useState(null);
   const [reviewDraft, setReviewDraft] = useState({});
   const [editingReviewSubId, setEditingReviewSubId] = useState(null);
@@ -62,22 +115,22 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
   };
 
   const load = async () => {
-    setLoading(true);
+    setLoadingLookups(true);
     try {
-      const [list, staff] = await Promise.all([
-        placementsService.getInternshipApplications(),
+      const [staff, postingsList] = await Promise.all([
         isMentorView ? Promise.resolve([]) : placementsService.getInternshipMentors().catch(() => []),
+        placementsService.getInternships().catch(() => []),
       ]);
-      setApps(Array.isArray(list) ? list : []);
       const staffList = Array.isArray(staff) ? staff : staff?.data || [];
       setMentors(
         staffList.map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName || ''}`.trim(), dept: s.department?.code || '' })),
       );
+      setAllPostings(Array.isArray(postingsList) ? postingsList : (postingsList?.items || []));
+      await refreshApps();
     } catch (e) {
-      setApps([]);
       showToast(errMsg(e, 'Could not load internship applications.'), 'err');
     } finally {
-      setLoading(false);
+      setLoadingLookups(false);
     }
   };
 
@@ -88,9 +141,10 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
 
   const postings = useMemo(() => {
     const m = new Map();
-    apps.forEach((a) => a.posting && m.set(a.posting.id, `${a.posting.companyName} — ${a.posting.roleTitle}`));
+    allPostings.forEach((p) => m.set(p.id, `${p.companyName} — ${p.roleTitle}`));
+    apps.forEach((a) => a.posting && !m.has(a.posting.id) && m.set(a.posting.id, `${a.posting.companyName} — ${a.posting.roleTitle}`));
     return Array.from(m.entries());
-  }, [apps]);
+  }, [allPostings, apps]);
 
   const rows = useMemo(
     () =>
@@ -117,17 +171,18 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
     [apps],
   );
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.toLowerCase();
-    return rows.filter(
-      (r) =>
-        (!q || r.student_name.toLowerCase().includes(q) || r.roll_no.toLowerCase().includes(q) || r.company.toLowerCase().includes(q)) &&
-        (statusFilter === 'All' || r.status === statusFilter) &&
-        (postingFilter === 'All' || r.postingId === postingFilter),
-    );
-  }, [rows, searchQuery, statusFilter, postingFilter]);
+  const statusCounts = useMemo(() => ({
+    All: serverCounts?.all ?? totalItems,
+    Applied: serverCounts?.Applied ?? 0,
+    Selected: serverCounts?.Selected ?? 0,
+    Accepted: serverCounts?.Accepted ?? 0,
+    Completed: serverCounts?.Completed ?? 0,
+    Rejected: serverCounts?.Rejected ?? 0,
+    Declined: serverCounts?.Declined ?? 0,
+    NeedsAction: serverCounts?.NeedsAction ?? 0,
+  }), [serverCounts, totalItems]);
 
-  const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(filtered, 10);
+  const paginatedItems = rows;
 
   const changeStatus = async (r, status) => {
     if (status === 'Rejected') {
@@ -217,7 +272,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         supervisorEmail: supForm.email.trim(),
         expiresInDays: Number(supForm.expiresInDays || 30),
       });
-      const url = `${window.location.origin}${res.portalPath}`;
+      const url = appUrl(res.portalPath);
       setSupervisorLink({ student: supModalRow.student_name, url, expiresAt: res.expiresAt });
       setSupModalRow(null);
       await load();
@@ -377,23 +432,58 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
       </div>
 
       <div className="card" style={{ borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-          <input type="text" placeholder="Search student, roll no or company…" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={{ ...input, width: '280px', maxWidth: '100%' }} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ ...input, width: '170px' }}>
-            {['All', 'Applied', 'Selected', 'Accepted', 'Completed', 'Rejected', 'Declined'].map((s) => (
-              <option key={s} value={s}>
-                {s === 'All' ? 'All statuses' : s}
-              </option>
-            ))}
-          </select>
-          <select value={postingFilter} onChange={(e) => setPostingFilter(e.target.value)} style={{ ...input, width: '260px' }}>
-            <option value="All">All postings</option>
-            {postings.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '12px 18px 0', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => setFilter('needsAction', needsActionOnly ? '' : 'true')}
+            style={{
+              padding: '5px 11px',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: 700,
+              border: needsActionOnly ? '1px solid #D97706' : '1px solid #FDE68A',
+              background: needsActionOnly ? '#FEF3C7' : '#FFFBEB',
+              color: '#B45309',
+              cursor: 'pointer',
+            }}
+          >
+            Needs action ({statusCounts.NeedsAction})
+          </button>
+        </div>
+        <div style={{ padding: '12px 18px', borderBottom: '1px solid #f1f5f9' }}>
+          <ListFilters
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search student, roll no or company…"
+            statusChips={['All', 'Applied', 'Selected', 'Accepted', 'Completed', 'Rejected', 'Declined'].map((s) => ({
+              value: s,
+              label: s === 'All' ? 'All' : s,
+              count: statusCounts[s] ?? 0,
+            }))}
+            activeStatus={statusFilter}
+            onStatusChange={(val) => {
+              setFilter('needsAction', '');
+              setFilter('status', val === 'All' ? '' : val);
+            }}
+            extraFilters={[
+              {
+                key: 'postingId',
+                label: 'Posting',
+                value: postingFilter,
+                options: [
+                  { value: 'All', label: 'All postings' },
+                  ...postings.map(([id, label]) => ({ value: id, label })),
+                ],
+                onChange: (val) => setFilter('postingId', val === 'All' ? '' : val),
+              },
+            ]}
+            onReset={resetFilters}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
+          />
         </div>
 
         <div className="table-responsive" style={{ overflowX: 'auto' }}>

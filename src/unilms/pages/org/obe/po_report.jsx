@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import obeService from '../../../services/obe.service';
+import { facultyService } from '../../../services/faculty.service';
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
-const OrgObePoReport = () => {
+const OrgObePoReport = ({ hodMode = false }) => {
   const [programs, setPrograms] = useState([]);
   const [academicYears, setAcademicYears] = useState([]);
   const [selectedProgramId, setSelectedProgramId] = useState('');
@@ -12,16 +15,25 @@ const OrgObePoReport = () => {
   const [pos, setPos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [savedInfo, setSavedInfo] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const [progRes, yearRes] = await Promise.all([
+        const [progRes, yearRes, privs] = await Promise.all([
           academicsService.getPrograms(),
           academicsService.getAcademicYears(),
+          hodMode ? facultyService.getPrivileges().catch(() => null) : Promise.resolve(null),
         ]);
-        const pList = Array.isArray(progRes) ? progRes : (progRes?.data || []);
+        let pList = Array.isArray(progRes) ? progRes : (progRes?.data || []);
+        if (hodMode) {
+          // HOD: only the programs of their own department.
+          const deptId = privs?.departmentId;
+          pList = deptId ? pList.filter((p) => (p.departmentId || p.department?.id || p.dept_id) === deptId) : [];
+          if (pList.length === 0) setErrorMsg('No program is linked to your department yet.');
+        }
         const yList = Array.isArray(yearRes) ? yearRes : (yearRes?.data || []);
         if (!active) return;
         setPrograms(pList);
@@ -38,22 +50,45 @@ const OrgObePoReport = () => {
   }, []);
 
   const loadPoAttainment = useCallback(async () => {
+    if (hodMode && !selectedProgramId) {
+      setPos([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
     try {
       const res = await obeService.getPoAttainment(selectedProgramId || undefined, selectedYear || undefined);
       setPos(Array.isArray(res?.pos) ? res.pos : []);
+      setSavedInfo(res?.saved || null);
     } catch (err) {
       setPos([]);
       setErrorMsg(err?.response?.data?.message || 'Failed to compute PO attainment.');
     } finally {
       setLoading(false);
     }
-  }, [selectedProgramId, selectedYear]);
+  }, [selectedProgramId, selectedYear, hodMode]);
 
   useEffect(() => {
     loadPoAttainment();
   }, [loadPoAttainment]);
+
+  const handleSave = async () => {
+    if (!selectedProgramId) {
+      notify('Choose a program to save its PO attainment.', 'warning');
+      return;
+    }
+    setSaving(true);
+    try {
+      await obeService.freezePoAttainment(selectedProgramId, selectedYear || undefined);
+      notify('PO attainment saved for the year. Accreditation reports will use these values.', 'success');
+      await loadPoAttainment();
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not save PO attainment.', 'error', 8000);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const { currentPage, setCurrentPage, pageSize, setPageSize, paginatedItems, totalItems } = useTablePagination(pos, 12);
 
@@ -69,11 +104,19 @@ const OrgObePoReport = () => {
         <div>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Program Outcomes (PO) Attainment Report</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
-            Computed from subject exam marks weighted by CO–PO articulation strength
+            PO level = average of the final CO levels (direct + exit survey), weighted by CO–PO mapping strength
           </p>
+          {savedInfo && (
+            <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#047857', fontWeight: 600 }}>
+              Saved on {formatDate(savedInfo.savedAt)} — accreditation reports use the saved values.
+            </p>
+          )}
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
-          <Link to="/unilms/org/obe/matrix" className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
+          <button type="button" onClick={handleSave} disabled={saving || !selectedProgramId} className="btn btn-primary" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, opacity: saving || !selectedProgramId ? 0.6 : 1 }}>
+            {savedInfo ? 'Save again for the year' : 'Save PO attainment for the year'}
+          </button>
+          <Link to={hodMode ? '/unilms/faculty/co_po_matrix' : '/unilms/org/obe/matrix'} className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
             CO–PO Matrix
           </Link>
         </div>
@@ -81,7 +124,7 @@ const OrgObePoReport = () => {
 
       <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', marginBottom: 18, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <select value={selectedProgramId} onChange={(e) => setSelectedProgramId(e.target.value)} style={{ minWidth: 260, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-color)' }}>
-          <option value="">All Programs</option>
+          {!hodMode && <option value="">All Programs</option>}
           {programs.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
@@ -100,10 +143,10 @@ const OrgObePoReport = () => {
             <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
               <th style={{ padding: 12, fontSize: 12 }}>PO Code</th>
               <th style={{ padding: 12, fontSize: 12 }}>Outcome</th>
-              <th style={{ padding: 12, fontSize: 12 }}>Direct (0–3)</th>
-              <th style={{ padding: 12, fontSize: 12 }}>Indirect</th>
-              <th style={{ padding: 12, fontSize: 12 }}>Total</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Level now (0–3)</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Saved level</th>
               <th style={{ padding: 12, fontSize: 12 }}>Target</th>
+              <th style={{ padding: 12, fontSize: 12 }}>Attained</th>
               <th style={{ padding: 12, fontSize: 12 }}>Subjects Mapped</th>
             </tr>
           </thead>
@@ -119,15 +162,15 @@ const OrgObePoReport = () => {
                     <div style={{ fontSize: 11.5, color: '#64748B' }}>{po.description}</div>
                   </td>
                   <td style={{ padding: 12, fontWeight: 700, color: '#4F46E5' }}>
-                    {po.direct !== null ? `${po.direct} (${po.directPct}%)` : '—'}
+                    {po.total !== null ? `${po.total} (${po.directPct}%)` : '—'}
                   </td>
-                  <td style={{ padding: 12, color: '#64748B' }}>
-                    {po.indirect !== null ? po.indirect : '—'}
-                  </td>
-                  <td style={{ padding: 12, fontWeight: 800, color: (po.total ?? 0) >= po.target ? '#059669' : '#D97706' }}>
-                    {po.total !== null ? po.total : '—'}
+                  <td style={{ padding: 12, color: '#334155' }}>
+                    {po.savedLevel !== null && po.savedLevel !== undefined ? po.savedLevel : '—'}
                   </td>
                   <td style={{ padding: 12 }}>{po.target}</td>
+                  <td style={{ padding: 12, fontWeight: 800, color: po.attained ? '#059669' : '#D97706' }}>
+                    {po.attained === null || po.attained === undefined ? '—' : po.attained ? 'Yes' : 'No'}
+                  </td>
                   <td style={{ padding: 12 }}>{po.subjectCount}</td>
                 </tr>
               ))

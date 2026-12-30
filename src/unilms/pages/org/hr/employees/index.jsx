@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import * as XLSX from 'xlsx';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../../components';
+import usePagedList from '../../../../hooks/usePagedList';
 import staffService from '../../../../services/staff.service';
 import academicsService from '../../../../services/academics.service';
+import payrollService from '../../../../services/payroll.service';
+import { formatDate } from '../../../../utils/date';
+import { getActiveTenantIdentifier } from '../../../../services/api';
+import { appUrl } from '../../../../utils/appUrl';
 
 const SAMPLE_BULK_STAFF = [
   {
@@ -16,7 +21,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Front Desk Executive',
     'Base Salary': 28000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'ADM-001',
@@ -28,7 +33,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Admissions Counselor',
     'Base Salary': 40000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'ACC-001',
@@ -40,7 +45,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Accounts Officer / Fee Cashier',
     'Base Salary': 45000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'EXAM-001',
@@ -52,7 +57,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Examinations Assistant',
     'Base Salary': 38000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'LIB-001',
@@ -64,7 +69,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Librarian Assistant',
     'Base Salary': 32000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'HST-001',
@@ -76,7 +81,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Hostel Warden',
     'Base Salary': 35000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'TRN-001',
@@ -88,7 +93,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Transport Supervisor',
     'Base Salary': 32000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'TPO-001',
@@ -100,7 +105,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Non-Teaching',
     'Designation': 'Placement Officer (TPO)',
     'Base Salary': 55000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'FAC-101',
@@ -112,7 +117,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Teaching',
     'Designation': 'Assistant Professor',
     'Base Salary': 65000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'FAC-102',
@@ -124,7 +129,7 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Teaching',
     'Designation': 'Associate Professor',
     'Base Salary': 75000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   },
   {
     'Staff Code': 'HOD-001',
@@ -136,22 +141,90 @@ const SAMPLE_BULK_STAFF = [
     'Staff Type': 'Teaching',
     'Designation': 'Professor & HOD',
     'Base Salary': 110000,
-    'Joining Date': new Date().toISOString().split('T')[0]
+    'Joining Date': formatDate(new Date())
   }
 ];
 
 const OrgHrEmployeesIndex = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [employees, setEmployees] = useState([]);
+  // N2-08: read-only viewers (e.g. Principal) see the list but not the add/edit/remove or payroll controls.
+  const sessionUser = (() => {
+    try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; }
+  })();
+  const sessionPerms = Array.isArray(sessionUser?.permissions) ? sessionUser.permissions : [];
+  const isCollegeAdmin = ['campus_admin', 'super_admin'].includes(String(sessionUser?.role || '').toLowerCase()) || Boolean(sessionUser?.is_org_admin);
+  const canManageStaff = isCollegeAdmin || sessionPerms.includes('hr_employees');
+  const canRunPayroll = isCollegeAdmin || sessionPerms.includes('hr_payroll');
   const [departments, setDepartments] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [deptsLoading, setDeptsLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
   const [formError, setFormError] = useState(null);
   const [createdCreds, setCreatedCreds] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [deptFilter, setDeptFilter] = useState('All');
   const [editingStaffId, setEditingStaffId] = useState(null);
 
+  const {
+    items: rawEmployees,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    reload: refreshEmployees,
+  } = usePagedList(
+    (params) => staffService.getStaff(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'employeeCode',
+      defaultSortOrder: 'asc',
+    }
+  );
+
+  const deptFilter = filters.departmentId || 'All';
+  const statusFilter = filters.status || 'All';
+  const loading = deptsLoading || listLoading;
+
+  const employees = useMemo(() => {
+    return (Array.isArray(rawEmployees) ? rawEmployees : []).map(s => {
+      const isHod = departments.some((d) => d.headStaffId && d.headStaffId === s.id);
+      return {
+        id: s.id,
+        employee_code: s.employeeCode || '—',
+        first_name: s.firstName || '',
+        last_name: s.lastName || '',
+        full_name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
+        email: s.email || '—',
+        phone: s.phone || '',
+        department_id: s.departmentId || s.department?.id || '',
+        department_name: s.department?.name || 'Central Administration',
+        designation_name: s.designation || 'Staff',
+        raw_staff_type: s.staffType === 'Administrative' || s.staffType === 'Non-Teaching' ? 'Non-Teaching' : 'Teaching',
+        employment_type: s.employmentType || '',
+        joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : '',
+        base_salary: s.basicSalary !== undefined ? (Number(s.basicSalary) || 0) : null,
+        status: s.status === 'active' ? 'Active' : 'Inactive',
+        is_hod: isHod,
+      };
+    });
+  }, [rawEmployees, departments]);
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const [employmentTypes, setEmploymentTypes] = useState([]);
+  const [designations, setDesignations] = useState([
+    'Professor', 'Associate Professor', 'Assistant Professor', 'Lecturer',
+    'Lab Assistant', 'Lab Superintendent', 'Training & Placement Officer',
+    'Librarian', 'Administrative Staff', 'Accountant', 'Office Assistant',
+    'Driver', 'Warden', 'Other',
+  ]);
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -161,7 +234,7 @@ const OrgHrEmployeesIndex = () => {
     department_id: '',
     designation_name: 'Assistant Professor',
     staff_type: 'Teaching',
-    employment_type: 'Full-Time Permanent',
+    employment_type: '',
     joining_date: new Date().toISOString().split('T')[0],
     base_salary: 50000,
     is_hod: false,
@@ -204,27 +277,25 @@ const OrgHrEmployeesIndex = () => {
     }
   };
 
-  const handleExportRoster = (format = 'xlsx') => {
+  const handleExportRoster = async (format = 'xlsx') => {
     try {
-      const exportData = employees.map(e => ({
-        'Staff Code': e.employee_code,
-        'Full Name': e.full_name,
-        'Official Email': e.email,
-        'Department': e.department_name,
-        'Designation': e.designation_name,
-        'Staff Type': e.employment_type === 'Academic Faculty' ? 'Teaching' : 'Non-Teaching',
-        'Base Salary': e.base_salary,
-        'Joining Date': e.joining_date,
-        'Status': e.status
-      }));
-      const ws = XLSX.utils.json_to_sheet(exportData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Active_Staff_Roster');
-      XLSX.writeFile(wb, `UniLMS_Active_Staff_Roster.${format}`, { bookType: format });
-      showToast(`Active staff roster exported as ${format.toUpperCase()}!`);
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/staff/export', {
+        format: format === 'csv' ? 'csv' : 'xlsx',
+        search: search || undefined,
+        departmentId: deptFilter !== 'All' ? deptFilter : undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+      }, `UniLMS_Active_Staff_Roster.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+      showToast(`Active staff roster exported as ${String(format).toUpperCase()}!`);
     } catch (e) {
       console.error('Export error:', e);
       showToast('Failed to export roster: ' + e.message, 'error');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -238,7 +309,7 @@ const OrgHrEmployeesIndex = () => {
     reader.onload = (evt) => {
       try {
         const buffer = evt.target.result;
-        const workbook = XLSX.read(buffer, { type: 'array' });
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
         const firstSheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheetName];
         const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
@@ -266,7 +337,30 @@ const OrgHrEmployeesIndex = () => {
           const staffType = (normalizedRow['staff type'] || normalizedRow['staff_type'] || 'Non-Teaching').toString().trim();
           const des = (normalizedRow['designation'] || normalizedRow['designation / role'] || normalizedRow['role'] || 'Staff').toString().trim();
           const salary = parseFloat(normalizedRow['base salary'] || normalizedRow['base_salary'] || normalizedRow['salary'] || 45000);
-          const joiningDate = (normalizedRow['joining date'] || normalizedRow['joining_date'] || new Date().toISOString().split('T')[0]).toString().trim();
+          const rawJoiningDate = normalizedRow['joining date'] ?? normalizedRow['joining_date'];
+          let joiningDate = '';
+          let joiningDateError = '';
+          if (rawJoiningDate instanceof Date && !Number.isNaN(rawJoiningDate.getTime())) {
+            joiningDate = formatDate(rawJoiningDate);
+          } else if (rawJoiningDate !== undefined && rawJoiningDate !== null && String(rawJoiningDate).trim() !== '') {
+            const s = String(rawJoiningDate).trim();
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
+            if (!m) {
+              joiningDateError = `Row ${idx + 1}: Joining Date '${s}' must be in dd/mm/yyyy format.`;
+            } else {
+              const dd = Number(m[1]);
+              const mm = Number(m[2]);
+              const yyyy = Number(m[3]);
+              const probe = new Date(Date.UTC(yyyy, mm - 1, dd));
+              if (probe.getUTCFullYear() !== yyyy || probe.getUTCMonth() !== mm - 1 || probe.getUTCDate() !== dd) {
+                joiningDateError = `Row ${idx + 1}: Joining Date '${s}' is not a valid calendar date.`;
+              } else {
+                joiningDate = s;
+              }
+            }
+          } else {
+            joiningDate = formatDate(new Date());
+          }
 
           let isValid = true;
           let conflictReason = '';
@@ -292,6 +386,9 @@ const OrgHrEmployeesIndex = () => {
           if (!code || !firstName || !email) {
             isValid = false;
             conflictReason = 'Missing required field: Code, First Name, or Email.';
+          } else if (joiningDateError) {
+            isValid = false;
+            conflictReason = joiningDateError;
           } else if (phone && !/^\d{10}$/.test(phone)) {
             isValid = false;
             conflictReason = `Invalid Phone '${phone}': must be exactly 10 digits (numbers only).`;
@@ -373,52 +470,31 @@ const OrgHrEmployeesIndex = () => {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
-      const [staffData, deptsData] = await Promise.all([
-        staffService.getStaff(),
-        academicsService.getDepartments()
-      ]);
-
+      setDeptsLoading(true);
+      const deptsData = await academicsService.getDepartments();
       const depts = Array.isArray(deptsData) ? deptsData : [];
       setDepartments(depts);
-
-      const list = (Array.isArray(staffData) ? staffData : []).map(s => {
-        const isHod = depts.some((d) => d.headStaffId && d.headStaffId === s.id);
-        return {
-          id: s.id,
-          employee_code: s.employeeCode || '—',
-          first_name: s.firstName || '',
-          last_name: s.lastName || '',
-          full_name: `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Staff Member',
-          email: s.email || '—',
-          phone: s.phone || '',
-          department_id: s.departmentId || s.department?.id || '',
-          department_name: s.department?.name || 'Central Administration',
-          designation_name: s.designation || 'Staff',
-          raw_staff_type: s.staffType === 'Administrative' || s.staffType === 'Non-Teaching' ? 'Non-Teaching' : 'Teaching',
-          employment_type: s.staffType === 'FACULTY' || s.staffType === 'Teaching' ? 'Academic Faculty' : 'Administrative Staff',
-          joining_date: s.joiningDate ? s.joiningDate.split('T')[0] : '2023-01-01',
-          base_salary: Number(s.basicSalary) || 0,
-          status: s.status === 'active' ? 'Active' : 'Inactive',
-          is_hod: isHod,
-        };
-      });
-      setEmployees(list);
+      await refreshEmployees();
     } catch (err) {
       console.error('Fetch employees error:', err);
     } finally {
-      setLoading(false);
+      setDeptsLoading(false);
     }
   };
 
   useEffect(() => {
     fetchData();
+    payrollService.getDesignations().then((list) => {
+      if (Array.isArray(list) && list.length > 0) setDesignations(list);
+    });
+    payrollService.getHrPolicies().then((p) => setEmploymentTypes(Array.isArray(p?.employmentTypes) ? p.employmentTypes : []));
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden) {
         fetchData();
       }
     }, 30000); // 30s smart background polling
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const showToast = (msg, type = 'success') => {
@@ -471,13 +547,15 @@ const OrgHrEmployeesIndex = () => {
         designation: formData.designation_name,
         basicSalary: parseFloat(formData.base_salary) || 50000,
         staffType: formData.staff_type === 'Teaching' ? 'Teaching' : 'Administrative',
+        employmentType: formData.employment_type || null,
+        joiningDate: formData.joining_date || undefined,
       };
 
       let savedStaff;
       if (isEdit) {
         savedStaff = await staffService.updateStaff(editingStaffId, payload);
       } else {
-        savedStaff = await staffService.createStaff({ ...payload, createAuthAccount: false });
+        savedStaff = await staffService.createStaff({ ...payload, createAuthAccount: true });
       }
 
       const savedId = savedStaff?.id || editingStaffId;
@@ -493,11 +571,15 @@ const OrgHrEmployeesIndex = () => {
       setFormError(null);
       setEditingStaffId(null);
       if (!isEdit && savedStaff?.temporaryPassword) {
+        const collegeCode = getActiveTenantIdentifier() || 'ORG';
+        const loginUrl = appUrl('/unilms/org/login');
         setCreatedCreds({
           name: `${formData.first_name} ${formData.last_name || ''}`.trim(),
           employeeCode: formData.employee_code.trim(),
           email: formData.email.trim(),
           temporaryPassword: savedStaff.temporaryPassword,
+          collegeCode,
+          loginUrl,
         });
       }
       showToast(
@@ -518,7 +600,7 @@ const OrgHrEmployeesIndex = () => {
         department_id: departments[0]?.id || '',
         designation_name: 'Assistant Professor',
         staff_type: 'Teaching',
-        employment_type: 'Full-Time Permanent',
+        employment_type: '',
         joining_date: new Date().toISOString().split('T')[0],
         base_salary: 50000,
         is_hod: false,
@@ -543,7 +625,7 @@ const OrgHrEmployeesIndex = () => {
       department_id: emp.department_id || '',
       designation_name: emp.designation_name || 'Assistant Professor',
       staff_type: emp.raw_staff_type || 'Teaching',
-      employment_type: 'Full-Time Permanent',
+      employment_type: emp.employment_type || '',
       joining_date: emp.joining_date || new Date().toISOString().split('T')[0],
       base_salary: emp.base_salary || 50000,
       is_hod: Boolean(emp.is_hod),
@@ -562,7 +644,7 @@ const OrgHrEmployeesIndex = () => {
       department_id: departments[0]?.id || '',
       designation_name: 'Assistant Professor',
       staff_type: 'Teaching',
-      employment_type: 'Full-Time Permanent',
+      employment_type: '',
       joining_date: new Date().toISOString().split('T')[0],
       base_salary: 50000,
       is_hod: false,
@@ -589,26 +671,7 @@ const OrgHrEmployeesIndex = () => {
     }
   };
 
-  const filteredEmployees = employees.filter(e => {
-    const matchesSearch = e.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.employee_code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.designation_name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDept = deptFilter === 'All' || e.department_name === deptFilter;
-    return matchesSearch && matchesDept;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedEmployees,
-    totalItems
-  } = useTablePagination(filteredEmployees, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, deptFilter, setCurrentPage]);
+  const paginatedEmployees = employees;
 
   return (
     <>
@@ -715,7 +778,8 @@ const OrgHrEmployeesIndex = () => {
               <i className="fa-solid fa-users" style={{ color: '#059669' }}></i>
               <span>Staff Directory</span>
             </Link>
-            <Link
+{canRunPayroll && (
+                        <Link
               to="/unilms/org/hr/payroll"
               className="btn btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', whiteSpace: 'nowrap' }}
@@ -723,13 +787,15 @@ const OrgHrEmployeesIndex = () => {
               <i className="fa-solid fa-file-invoice-dollar"></i>
               <span>Payroll Console</span>
             </Link>
+            )}
           </div>
         </div>
 
         {/* 2-Column Responsive Layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 360px) 1fr', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: canManageStaff ? 'minmax(300px, 360px) 1fr' : '1fr', gap: '24px' }}>
 
           {/* Onboarding Form Card */}
+          {canManageStaff && (
           <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', height: 'fit-content' }}>
             <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
               Onboard New Staff Member
@@ -882,15 +948,51 @@ const OrgHrEmployeesIndex = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Employment Type</label>
+                <select
+                  value={formData.employment_type || ''}
+                  onChange={(e) => setFormData({ ...formData, employment_type: e.target.value })}
+                  className="form-control"
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                >
+                  <option value="">-- Select Employment Type --</option>
+                  {(employmentTypes.length > 0 ? employmentTypes : ['Regular', 'Contract', 'Visiting', 'Probation']).map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                  {formData.employment_type && !(employmentTypes.length > 0 ? employmentTypes : ['Regular', 'Contract', 'Visiting', 'Probation']).includes(formData.employment_type) && (
+                    <option value={formData.employment_type}>{formData.employment_type}</option>
+                  )}
+                </select>
+                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>Decides which leave types and yearly quotas apply (HR → HR Settings → Leave Policies).</div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  Joining Date
+                </label>
+                <IndianDateInput
+                  value={formData.joining_date || ''}
+                  onChange={(val) => setFormData({ ...formData, joining_date: val })}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Designation</label>
                 <input
                   type="text"
+                  list="hr-designations-datalist"
                   value={formData.designation_name}
                   onChange={(e) => setFormData(p => ({ ...p, designation_name: e.target.value }))}
                   placeholder="e.g. Associate Professor"
                   className="form-control"
                   style={{ width: '100%', height: '38px', borderRadius: '8px' }}
                 />
+                <datalist id="hr-designations-datalist">
+                  {designations.map((d) => (
+                    <option key={d} value={d} />
+                  ))}
+                </datalist>
               </div>
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
@@ -964,34 +1066,44 @@ const OrgHrEmployeesIndex = () => {
               </div>
             </form>
           </div>
+          )}
 
           {/* Employee Directory Table Card */}
           <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
-              <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                Active Institutional Staff ({employees.length})
+            <div style={{ marginBottom: '16px' }}>
+              <h2 style={{ margin: '0 0 12px', fontSize: '17px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                Active Institutional Staff ({totalItems})
               </h2>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <select
-                  value={deptFilter}
-                  onChange={(e) => setDeptFilter(e.target.value)}
-                  className="form-control"
-                  style={{ height: '38px', borderRadius: '8px', fontSize: '13px' }}
-                >
-                  <option value="All">All Departments</option>
-                  {departments.map(d => (
-                    <option key={d.id} value={d.name}>{d.name}</option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="form-control"
-                  placeholder="Search staff name or code..."
-                  style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', minWidth: '200px' }}
-                />
-              </div>
+              <ListFilters
+                search={search}
+                onSearchChange={setSearch}
+                searchPlaceholder="Search staff name, email, phone, or code..."
+                statusChips={[
+                  { value: 'All', label: 'All Statuses', count: counts?.all },
+                  { value: 'active', label: 'Active', count: counts?.ACTIVE },
+                  { value: 'inactive', label: 'Inactive', count: counts?.INACTIVE },
+                ]}
+                activeStatus={statusFilter}
+                onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+                extraFilters={[
+                  {
+                    key: 'departmentId',
+                    label: 'Department',
+                    value: deptFilter,
+                    options: [
+                      { value: 'All', label: 'All Departments' },
+                      ...departments.map((d) => ({ value: d.id, label: d.name })),
+                    ],
+                    onChange: (val) => setFilter('departmentId', val === 'All' ? '' : val),
+                  },
+                ]}
+                onReset={resetFilters}
+                onExport={handleExportRoster}
+                exporting={exporting}
+                exportWarning={exportWarning}
+                isTruncated={isTruncated}
+                total={totalItems}
+              />
             </div>
 
             <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -1030,6 +1142,11 @@ const OrgHrEmployeesIndex = () => {
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <span style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{e.designation_name}</span>
+                            {e.employment_type && (
+                              <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '999px', background: '#E0F2FE', color: '#0369A1' }}>
+                                {e.employment_type}
+                              </span>
+                            )}
                             {e.is_hod && (
                               <span style={{ fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '999px', background: '#EDE9FE', color: '#6D28D9' }}>
                                 HOD
@@ -1039,10 +1156,10 @@ const OrgHrEmployeesIndex = () => {
                           <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{e.department_name}</span>
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
-                          ₹{e.base_salary.toLocaleString('en-IN')}
+                          {e.base_salary === null ? <span style={{ color: '#94a3b8', fontWeight: 500 }}>Restricted</span> : `₹${e.base_salary.toLocaleString('en-IN')}`}
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                          {canManageStaff && <div style={{ display: 'inline-flex', gap: '6px' }}>
                             <button
                               type="button"
                               onClick={() => handleStartEdit(e)}
@@ -1061,7 +1178,7 @@ const OrgHrEmployeesIndex = () => {
                             >
                               <i className="fa-solid fa-trash"></i>
                             </button>
-                          </div>
+                          </div>}
                         </td>
                       </tr>
                     ))
@@ -1606,6 +1723,8 @@ const OrgHrEmployeesIndex = () => {
                 Share these one-time login credentials with <strong>{createdCreds.name}</strong>. They will be prompted to change their password on first sign-in.
               </p>
               <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13.5px', lineHeight: 1.7 }}>
+                <div><strong>College Code:</strong> <code>{createdCreds.collegeCode}</code></div>
+                <div><strong>Login Address:</strong> <code>{createdCreds.loginUrl}</code></div>
                 <div><strong>Employee Code:</strong> <code>{createdCreds.employeeCode}</code></div>
                 <div><strong>Email:</strong> <code>{createdCreds.email}</code></div>
                 <div><strong>One-Time Password:</strong> <code style={{ fontWeight: 800, color: '#4F46E5' }}>{createdCreds.temporaryPassword}</code></div>
@@ -1614,7 +1733,7 @@ const OrgHrEmployeesIndex = () => {
                 <button
                   type="button"
                   className="btn btn-outline"
-                  onClick={() => navigator.clipboard?.writeText(`Email: ${createdCreds.email}\nEmployee Code: ${createdCreds.employeeCode}\nOne-Time Password: ${createdCreds.temporaryPassword}`)}
+                  onClick={() => navigator.clipboard?.writeText(`College Code: ${createdCreds.collegeCode}\nLogin Address: ${createdCreds.loginUrl}\nEmail: ${createdCreds.email}\nEmployee Code: ${createdCreds.employeeCode}\nOne-Time Password: ${createdCreds.temporaryPassword}`)}
                 >
                   <i className="fa-solid fa-copy me-1"></i> Copy
                 </button>

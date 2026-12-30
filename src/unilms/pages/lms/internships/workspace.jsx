@@ -194,6 +194,51 @@ const LmsInternshipsWorkspace = () => {
         </div>
       )}
 
+      {/* Workspace Summary Panel */}
+      {(() => {
+        const totalWeight = milestones.reduce((sum, m) => sum + Number(m.weight || 0), 0);
+        const doneWeight = milestones
+          .filter((m) => m.submission?.status === 'Reviewed')
+          .reduce((sum, m) => sum + Number(m.weight || 0), 0);
+        const supStatus = app.supervisorEvalJson
+          ? 'Evaluation received'
+          : app.supervisorToken
+            ? 'Link sent'
+            : 'Not sent yet';
+        const now = Date.now();
+        const weekAgo = now - 7 * 86400000;
+        const hoursThisWeek = weeklyLogs.reduce((sum, l) => {
+          const dt = l.date ? new Date(l.date).getTime() : now;
+          return dt >= weekAgo ? sum + Number(l.hours || 0) : sum;
+        }, 0);
+        return (
+          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 18px', marginBottom: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Internship</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>{posting.companyName || 'Company'} · {posting.roleTitle || 'Role'}</div>
+              <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                {posting.startDate ? `${new Date(posting.startDate).toLocaleDateString('en-GB')} – ${posting.endDate ? new Date(posting.endDate).toLocaleDateString('en-GB') : 'Ongoing'}` : 'Dates flexible'}
+                {mentor ? ` · Mentor: ${mentor.firstName} ${mentor.lastName || ''}` : ''}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Supervisor Status</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: app.supervisorEvalJson ? '#059669' : '#4f46e5' }}>{supStatus}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Milestones</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                {reviewedCount} of {milestones.length}{totalWeight > 0 ? ` · ${doneWeight}% weight done` : ''}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Hours This Week</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>{hoursThisWeek} hrs logged</div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Internship Switcher */}
       {applicationsList.length > 1 && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' }}>

@@ -2,27 +2,79 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import hostelService from '../../../services/hostel.service';
 import studentsService from '../../../services/students.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
+import { formatDate } from '../../../utils/date';
 
 const OrgHostelRegistrations = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
-  const [allocations, setAllocations] = useState([]);
   const [hostelRequests, setHostelRequests] = useState([]);
   const [selectedRoomByReq, setSelectedRoomByReq] = useState({});
   const [selectedBedByReq, setSelectedBedByReq] = useState({});
   const [hostels, setHostels] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingLookups, setLoadingLookups] = useState(true);
   const [isPolling, setIsPolling] = useState(false);
   const [lastSynced, setLastSynced] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [hostelFilter, setHostelFilter] = useState('all');
+  const [studentLookupQuery, setStudentLookupQuery] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
   const [modalError, setModalError] = useState('');
   const pollTimerRef = useRef(null);
+
+  const {
+    items: rawAllocations,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshAllocations,
+  } = usePagedList(
+    (params) => hostelService.getAllocations(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'allocatedFrom',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const hostelFilter = filters.hostelId || 'all';
+  const statusFilter = filters.status || 'all';
+  const loading = loadingLookups || listLoading;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/hostel/allocations/export', {
+        format,
+        search: search || undefined,
+        hostelId: hostelFilter !== 'all' ? hostelFilter : undefined,
+        status: statusFilter !== 'all' ? statusFilter : undefined,
+      }, `hostel-allocations.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      showToast(err.message || 'Export failed', 'danger');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const showToast = (text, type = 'success') => {
     setToastMsg({ text, type });
@@ -40,58 +92,74 @@ const OrgHostelRegistrations = () => {
   });
 
   const loadData = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
+    if (!silent) setLoadingLookups(true);
     else setIsPolling(true);
 
     try {
-      const [aList, hList, rList, sList, reqList] = await Promise.all([
-        hostelService.getAllocations(),
+      const [hList, rList, sList, reqList] = await Promise.all([
         hostelService.getHostels(),
         hostelService.getRooms(),
-        studentsService.getStudents(),
+        studentsService.lookupStudents({ limit: 100 }),
         hostelService.getRequests().catch(() => []),
       ]);
       setHostelRequests(Array.isArray(reqList) ? reqList : []);
-
-      const normalizedAllocations = (Array.isArray(aList) ? aList : []).map(a => ({
-        id: a.id,
-        student_id: a.studentId,
-        student_name: a.student ? `${a.student.firstName} ${a.student.lastName || ''}`.trim() : 'Enrolled Student',
-        roll_no: a.student?.rollNumber || 'N/A',
-        program_cohort: a.student?.program?.name ? `${a.student.program.name}` : 'B.Tech CSE',
-        hostel_id: a.room?.hostelId,
-        hostel_name: a.room?.hostel?.name || 'Assigned Block',
-        room_id: a.roomId,
-        room_no: a.room?.roomNumber || 'N/A',
-        room_type: a.room?.roomType || 'Double Sharing',
-        bed_no: a.bedNumber || 'Bed 1',
-        joining_date: a.allocatedFrom ? new Date(a.allocatedFrom).toLocaleDateString('en-GB') : todayStr,
-        status: a.status || 'ACTIVE',
-        phone: a.student?.phone || '+91 98765 00000',
-      }));
-
-      setAllocations(normalizedAllocations);
       setHostels(Array.isArray(hList) ? hList : []);
       setRooms(Array.isArray(rList) ? rList : []);
-      setStudents(Array.isArray(sList) ? sList : []);
+      const sItems = Array.isArray(sList) ? sList : (sList?.items || []);
+      setStudents(sItems);
 
-      if (sList && sList.length > 0) {
+      if (sItems.length > 0) {
         setFormData(prev => ({
           ...prev,
-          student_id: prev.student_id || sList[0].id,
+          student_id: prev.student_id || sItems[0].id,
           hostel_id: prev.hostel_id || hList[0]?.id || '',
           room_id: prev.room_id || rList[0]?.id || '',
         }));
       }
 
+      if (silent) await refreshAllocations();
       setLastSynced(new Date());
     } catch (e) {
       console.error('Failed to load hostel allocations:', e);
     } finally {
-      setLoading(false);
+      setLoadingLookups(false);
       setIsPolling(false);
     }
-  }, [todayStr]);
+  }, [refreshAllocations]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await studentsService.lookupStudents({ q: studentLookupQuery.trim(), limit: 100 });
+        setStudents(Array.isArray(res) ? res : (res?.items || []));
+      } catch {
+        // Keep existing list on lookup error
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [studentLookupQuery, isModalOpen]);
+
+  const allocations = useMemo(() => {
+    return (Array.isArray(rawAllocations) ? rawAllocations : []).map(a => ({
+      id: a.id,
+      student_id: a.studentId,
+      student_name: a.student ? `${a.student.firstName} ${a.student.lastName || ''}`.trim() : 'Enrolled Student',
+      roll_no: a.student?.rollNumber || 'N/A',
+      program_cohort: a.student?.program?.name ? `${a.student.program.name}` : 'B.Tech CSE',
+      hostel_id: a.room?.hostelId,
+      hostel_name: a.room?.hostel?.name || 'Assigned Block',
+      room_id: a.roomId,
+      room_no: a.room?.roomNumber || 'N/A',
+      room_type: a.room?.roomType || 'Double Sharing',
+      bed_no: a.bedNumber || 'Bed 1',
+      joining_date: a.allocatedFrom ? new Date(a.allocatedFrom).toLocaleDateString('en-GB') : todayStr,
+      status: a.status || 'ACTIVE',
+      phone: a.student?.phone || '+91 98765 00000',
+    }));
+  }, [rawAllocations, todayStr]);
+
+  const paginatedAllocations = allocations;
 
   useEffect(() => {
     loadData(false);
@@ -106,12 +174,24 @@ const OrgHostelRegistrations = () => {
     };
   }, [loadData]);
 
-  // Filter available rooms based on selected hostel
+  // Filter available rooms based on selected hostel & student gender
   const availableRooms = useMemo(() => {
-    if (!formData.hostel_id) return rooms;
-    const filtered = rooms.filter(r => r.hostelId === formData.hostel_id || r.hostel?.id === formData.hostel_id);
-    return filtered.length > 0 ? filtered : rooms;
-  }, [rooms, formData.hostel_id]);
+    const selStudent = students.find((s) => s.id === formData.student_id);
+    const stuGender = String(selStudent?.gender || '').toUpperCase();
+    const genderOk = (rm) => {
+      const ht = String(rm.hostel?.type || '').toUpperCase();
+      if (!stuGender || !ht || ht === 'CO_ED' || ht === 'COED' || ht === 'MIXED') return true;
+      if (stuGender === 'FEMALE' || stuGender === 'F') return ht === 'GIRLS' || ht === 'FEMALE';
+      if (stuGender === 'MALE' || stuGender === 'M') return ht === 'BOYS' || ht === 'MALE';
+      return true;
+    };
+    const byHostel = formData.hostel_id
+      ? rooms.filter((r) => (r.hostelId === formData.hostel_id || r.hostel?.id === formData.hostel_id) && genderOk(r))
+      : rooms.filter(genderOk);
+    if (byHostel.length > 0) return byHostel;
+    const byGender = rooms.filter(genderOk);
+    return byGender.length > 0 ? byGender : rooms;
+  }, [rooms, formData.hostel_id, formData.student_id, students]);
 
   // Handle hostel block change in modal
   const handleHostelChange = (hId) => {
@@ -123,26 +203,7 @@ const OrgHostelRegistrations = () => {
     }));
   };
 
-  // Filtered allocations list
-  const filteredAllocations = useMemo(() => {
-    return allocations.filter((item) => {
-      const matchesSearch =
-        item.student_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.roll_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.room_no.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesHostel = hostelFilter === 'all' || item.hostel_id === hostelFilter;
-      return matchesSearch && matchesHostel;
-    });
-  }, [allocations, searchTerm, hostelFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedAllocations,
-    totalItems
-  } = useTablePagination(filteredAllocations, 10);
+  // Allocations list comes pre-filtered and paginated from server via usePagedList
 
   const handleOpenAllocate = () => {
     const firstHostel = hostels[0];
@@ -182,7 +243,7 @@ const OrgHostelRegistrations = () => {
         `Hostel Block: ${matchedHostel?.name || matchedRoom?.hostel?.name}`,
         `Room Number: ${matchedRoom?.roomNumber} (${matchedRoom?.roomType})`,
         `Bed Space: ${formData.bed_no}`,
-        `Effective From: ${formData.joining_date}`,
+        `Effective From: ${formatDate(formData.joining_date)}`,
       ],
       confirmText: 'Confirm Allotment',
       type: 'primary',
@@ -202,6 +263,7 @@ const OrgHostelRegistrations = () => {
       setModalError('');
       showToast(`Hostel bed allocated to ${studentName} successfully!`, 'success');
       await loadData(false);
+      await refreshAllocations();
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Failed to allocate hostel bed.';
       setModalError(Array.isArray(msg) ? msg.join(', ') : msg);
@@ -229,6 +291,7 @@ const OrgHostelRegistrations = () => {
       await hostelService.deleteAllocation(item.id);
       showToast(`Vacated bed for ${item.student_name}.`, 'success');
       await loadData(false);
+      await refreshAllocations();
     } catch (err) {
       showToast('Failed to vacate bed: ' + (err?.response?.data?.message || err.message), 'danger');
     }
@@ -341,29 +404,36 @@ const OrgHostelRegistrations = () => {
         </div>
 
         {/* Search & Filter Bar */}
-        <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: '260px' }}>
-            <input
-              type="text"
-              placeholder="Search candidate by name, roll number, or room..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
-            />
-          </div>
-          <div style={{ minWidth: '200px' }}>
-            <select
-              value={hostelFilter}
-              onChange={(e) => setHostelFilter(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
-            >
-              <option value="all">All Hostel Blocks</option>
-              {hostels.map(h => (
-                <option key={h.id} value={h.id}>{h.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <ListFilters
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search candidate by name, roll number, or room..."
+          statusChips={[
+            { value: 'all', label: 'All Statuses', count: counts?.all },
+            { value: 'ACTIVE', label: 'Active', count: counts?.ACTIVE },
+            { value: 'VACATED', label: 'Vacated', count: counts?.VACATED },
+          ]}
+          activeStatus={statusFilter}
+          onStatusChange={(val) => setFilter('status', val === 'all' ? '' : val)}
+          extraFilters={[
+            {
+              key: 'hostelId',
+              label: 'Hostel Block',
+              value: hostelFilter,
+              options: [
+                { value: 'all', label: 'All Hostel Blocks' },
+                ...hostels.map((h) => ({ value: h.id, label: h.name })),
+              ],
+              onChange: (val) => setFilter('hostelId', val === 'all' ? '' : val),
+            },
+          ]}
+          onReset={resetFilters}
+          onExport={handleExport}
+          exporting={exporting}
+          exportWarning={exportWarning}
+          isTruncated={isTruncated}
+          total={totalItems}
+        />
 
         {/* Allocations Table Card */}
         {hostelRequests.filter(r => r.status === 'Pending').length > 0 && (
@@ -383,7 +453,15 @@ const OrgHostelRegistrations = () => {
                 </thead>
                 <tbody>
                   {hostelRequests.filter(r => r.status === 'Pending').map((req) => {
-                    const freeRooms = rooms.filter((rm) => Number(rm.occupied || 0) < Number(rm.capacity || 0));
+                    const stuGender = String(req.student?.gender || '').toUpperCase();
+                    const genderOk = (rm) => {
+                      const ht = String(rm.hostel?.type || '').toUpperCase();
+                      if (!stuGender || !ht || ht === 'CO_ED' || ht === 'COED' || ht === 'MIXED') return true;
+                      if (stuGender === 'FEMALE' || stuGender === 'F') return ht === 'GIRLS' || ht === 'FEMALE';
+                      if (stuGender === 'MALE' || stuGender === 'M') return ht === 'BOYS' || ht === 'MALE';
+                      return true;
+                    };
+                    const freeRooms = rooms.filter((rm) => Number(rm.occupied || 0) < Number(rm.capacity || 0) && genderOk(rm));
                     const chosenRoomId = selectedRoomByReq[req.id] || freeRooms[0]?.id || '';
                     const chosenRoom = freeRooms.find((rm) => rm.id === chosenRoomId);
                     const takenBeds = new Set(
@@ -452,6 +530,7 @@ const OrgHostelRegistrations = () => {
                                   await hostelService.decideRequest(req.id, { decision: 'Approved', roomId: chosenRoomId, bedNumber: chosenBed });
                                   showToast('Hostel room allotted and request approved!', 'success');
                                   await loadData(false);
+      await refreshAllocations();
                                 } catch (err) {
                                   showToast(err?.response?.data?.message || err.message || 'Failed to allot room.', 'danger');
                                 }
@@ -469,6 +548,7 @@ const OrgHostelRegistrations = () => {
                                   await hostelService.decideRequest(req.id, { decision: 'Rejected', rejectReason: rejectReason.trim() });
                                   showToast('Hostel request rejected.', 'success');
                                   await loadData(false);
+      await refreshAllocations();
                                 } catch (err) {
                                   showToast(err?.response?.data?.message || err.message || 'Failed to reject request.', 'danger');
                                 }
@@ -660,10 +740,9 @@ const OrgHostelRegistrations = () => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Effective From</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.joining_date}
-                      onChange={(e) => setFormData({ ...formData, joining_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, joining_date: val })}
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
                     />
                   </div>

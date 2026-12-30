@@ -2,13 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import superAdminService from '../../services/superAdmin.service';
 import { useAuth } from '../../context/AuthContext';
-
-const availablePermissions = [
-    { id: 'organizations', label: 'Organizations', icon: 'fa-solid fa-building', desc: 'Manage university tenants' },
-    { id: 'plans', label: 'Plans & Packages', icon: 'fa-solid fa-tags', desc: 'Pricing & billing cycles' },
-    { id: 'payments', label: 'Payments', icon: 'fa-solid fa-credit-card', desc: 'Transactions & invoices' },
-    { id: 'settings', label: 'Settings & Logs', icon: 'fa-solid fa-sliders', desc: 'Configuration & audit trails' }
-];
+import { formatDate } from '../../utils/date';
 
 const SuperAdminUsers = () => {
     const { user: currentUser } = useAuth();
@@ -23,9 +17,8 @@ const SuperAdminUsers = () => {
         id: null,
         name: '',
         email: '',
+        currentPassword: '',
         password: '',
-        role: 'Super Admin',
-        permissions: ['organizations', 'plans', 'payments', 'settings']
     });
 
     // Flash Message
@@ -45,7 +38,6 @@ const SuperAdminUsers = () => {
                 isRoot: true,
                 isYou: currentUser?.id === a.id || currentUser?.email === a.email,
                 createdAt: new Date(a.createdAt).toLocaleString(),
-                permissions: ['organizations', 'plans', 'payments', 'settings']
             })) : [];
             setAdmins(formatted);
         } catch (e) {
@@ -83,9 +75,8 @@ const SuperAdminUsers = () => {
             id: null,
             name: '',
             email: '',
+            currentPassword: '',
             password: '',
-            role: 'Super Admin',
-            permissions: ['organizations', 'plans', 'payments', 'settings']
         });
         setShowModal(true);
     };
@@ -97,22 +88,11 @@ const SuperAdminUsers = () => {
             id: admin.id,
             name: admin.name || '',
             email: admin.email || '',
+            originalEmail: admin.email || '',
+            currentPassword: '',
             password: '',
-            role: admin.role || 'Super Admin',
-            permissions: Array.isArray(admin.permissions) ? admin.permissions : ['organizations', 'plans', 'payments', 'settings']
         });
         setShowModal(true);
-    };
-
-    // Toggle Permission
-    const handleTogglePermission = (permId) => {
-        setForm(prev => {
-            const exists = prev.permissions.includes(permId);
-            const updated = exists 
-                ? prev.permissions.filter(p => p !== permId)
-                : [...prev.permissions, permId];
-            return { ...prev, permissions: updated };
-        });
     };
 
     // Form Submit
@@ -138,6 +118,7 @@ const SuperAdminUsers = () => {
                 await superAdminService.updateAdmin(form.id, {
                     email: form.email.trim(),
                     name: form.name,
+                    currentPassword: form.currentPassword || undefined,
                     password: form.password || undefined
                 });
                 setFlashMessage({ type: 'success', text: `Administrator "${form.email}" updated in PostgreSQL.` });
@@ -267,7 +248,7 @@ const SuperAdminUsers = () => {
                                 Super Admins
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Manage platform administrators and configure granular sub-admin module permissions.
+                                Manage platform administrators.
                             </p>
                         </div>
                     </div>
@@ -307,18 +288,12 @@ const SuperAdminUsers = () => {
                                             )}
                                         </td>
                                         <td style={{ padding: '16px 20px' }}>
-                                            {admin.role === 'Root Admin' || admin.isRoot ? (
-                                                <span className="badge badge-primary" style={{ padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                                                    Root Admin
-                                                </span>
-                                            ) : (
-                                                <span className="badge" style={{ background: '#e2e8f0', color: '#475569', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                                                    Sub Admin
-                                                </span>
-                                            )}
+                                            <span className="badge badge-primary" style={{ padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
+                                                Super Admin
+                                            </span>
                                         </td>
                                         <td style={{ padding: '16px 20px', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>
-                                            {admin.createdAt}
+                                            {formatDate(admin.createdAt)}
                                         </td>
                                         <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                                             <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px', justifyContent: 'center' }}>
@@ -504,6 +479,24 @@ const SuperAdminUsers = () => {
                             </div>
 
                             {/* Password */}
+                            {/* F01-11: always shown when you edit your own account; needed to change email or password. */}
+                            {modalMode === 'edit' && (currentUser?.id === form.id || currentUser?.email === form.originalEmail) && (
+                                <div className="form-group" style={{ margin: 0 }}>
+                                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted, #64748b)' }}>
+                                        Current Password {(form.password || form.email.trim().toLowerCase() !== String(form.originalEmail || '').toLowerCase()) ? '*' : '(needed to change email or password)'}
+                                    </label>
+                                    <input
+                                        type="password"
+                                        name="currentPassword"
+                                        className="form-control"
+                                        required={Boolean(form.password || form.email.trim().toLowerCase() !== String(form.originalEmail || '').toLowerCase())}
+                                        placeholder="Enter current password"
+                                        value={form.currentPassword || ''}
+                                        onChange={e => setForm({ ...form, currentPassword: e.target.value })}
+                                        style={{ width: '100%', boxSizing: 'border-box' }}
+                                    />
+                                </div>
+                            )}
                             <div className="form-group" style={{ margin: 0 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                     <label style={{ margin: 0, fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted, #64748b)' }}>
@@ -528,142 +521,6 @@ const SuperAdminUsers = () => {
                                 />
                             </div>
 
-                            {/* Role Select */}
-                            <div className="form-group" style={{ margin: 0 }}>
-                                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted, #64748b)' }}>
-                                    Administrator Role
-                                </label>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '10px' }}>
-                                    <div 
-                                        onClick={() => setForm({ ...form, role: 'Sub Admin' })}
-                                        style={{
-                                            padding: '10px 14px',
-                                            borderRadius: '10px',
-                                            border: form.role === 'Sub Admin' ? '2px solid var(--primary, #2563EB)' : '1px solid var(--border-color, #e2e8f0)',
-                                            background: form.role === 'Sub Admin' ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-card, #ffffff)',
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '10px',
-                                            transition: 'all 0.2s ease'
-                                        }}
-                                    >
-                                        <div style={{
-                                            width: '16px',
-                                            height: '16px',
-                                            borderRadius: '50%',
-                                            border: form.role === 'Sub Admin' ? '5px solid var(--primary, #2563EB)' : '2px solid var(--border-color, #cbd5e1)',
-                                            boxSizing: 'border-box'
-                                        }} />
-                                        <div>
-                                            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>Sub Admin</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>Custom permissions</div>
-                                        </div>
-                                    </div>
-
-                                    <div 
-                                        onClick={() => setForm({ ...form, role: 'Root Admin' })}
-                                        style={{
-                                            padding: '10px 14px',
-                                            borderRadius: '10px',
-                                            border: form.role === 'Root Admin' ? '2px solid var(--primary, #2563EB)' : '1px solid var(--border-color, #e2e8f0)',
-                                            background: form.role === 'Root Admin' ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-card, #ffffff)',
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '10px',
-                                            transition: 'all 0.2s ease'
-                                        }}
-                                    >
-                                        <div style={{
-                                            width: '16px',
-                                            height: '16px',
-                                            borderRadius: '50%',
-                                            border: form.role === 'Root Admin' ? '5px solid var(--primary, #2563EB)' : '2px solid var(--border-color, #cbd5e1)',
-                                            boxSizing: 'border-box'
-                                        }} />
-                                        <div>
-                                            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>Root Admin</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>Full platform access</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Sub Admin Permissions Grid */}
-                            <div className="form-group" style={{ margin: 0 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                    <label style={{ margin: 0, fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted, #64748b)' }}>
-                                        Sub Admin Permissions
-                                    </label>
-                                    {form.role === 'Root Admin' && (
-                                        <span style={{ fontSize: '11px', color: 'var(--primary, #2563EB)', fontWeight: '600' }}>
-                                            <i className="fa-solid fa-lock" style={{ marginRight: '4px' }}></i> All granted for Root
-                                        </span>
-                                    )}
-                                </div>
-
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '10px' }}>
-                                    {availablePermissions.map(perm => {
-                                        const isChecked = form.role === 'Root Admin' || form.permissions.includes(perm.id);
-                                        return (
-                                            <label
-                                                key={perm.id}
-                                                onClick={() => handleTogglePermission(perm.id)}
-                                                style={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: '10px',
-                                                    padding: '10px 12px',
-                                                    borderRadius: '10px',
-                                                    border: isChecked ? '1.5px solid var(--primary, #2563EB)' : '1px solid var(--border-color, #e2e8f0)',
-                                                    background: isChecked ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-card, #ffffff)',
-                                                    cursor: form.role === 'Root Admin' ? 'default' : 'pointer',
-                                                    transition: 'all 0.18s ease',
-                                                    boxSizing: 'border-box',
-                                                    margin: 0
-                                                }}
-                                            >
-                                                <input 
-                                                    type="checkbox"
-                                                    className="perm-checkbox"
-                                                    checked={isChecked}
-                                                    disabled={form.role === 'Root Admin'}
-                                                    onChange={() => {}} // Handled by label onClick
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        minWidth: '18px',
-                                                        accentColor: 'var(--primary, #2563EB)',
-                                                        margin: 0,
-                                                        padding: 0,
-                                                        cursor: form.role === 'Root Admin' ? 'default' : 'pointer',
-                                                        flexShrink: 0
-                                                    }}
-                                                />
-                                                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                                    <span style={{ 
-                                                        fontSize: '13px', 
-                                                        fontWeight: '700', 
-                                                        color: 'var(--text-main, #1e293b)', 
-                                                        display: 'flex', 
-                                                        alignItems: 'center', 
-                                                        gap: '6px',
-                                                        textTransform: 'none',
-                                                        letterSpacing: 'normal'
-                                                    }}>
-                                                        <i className={perm.icon} style={{ color: isChecked ? 'var(--primary, #2563EB)' : 'var(--text-muted, #64748b)', fontSize: '12px' }}></i>
-                                                        {perm.label}
-                                                    </span>
-                                                    <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', marginTop: '1px', textTransform: 'none', letterSpacing: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                                        {perm.desc}
-                                                    </span>
-                                                </div>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                            </div>
                         </div>
 
                             {/* Drawer Fixed Footer */}

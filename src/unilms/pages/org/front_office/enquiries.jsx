@@ -3,9 +3,13 @@ import { Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
+import { formatDate } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
+import { useAuth } from '../../../context/AuthContext';
 
 const OrgFrontOfficeEnquiries = () => {
+  const { user: currentUser } = useAuth();
   const [enquiries, setEnquiries] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -17,6 +21,7 @@ const OrgFrontOfficeEnquiries = () => {
   const [editingEnquiry, setEditingEnquiry] = useState(null);
   const [followupModalData, setFollowupModalData] = useState(null);
   const [followupText, setFollowupText] = useState('');
+  const [followupNextDate, setFollowupNextDate] = useState('');
   const { confirmAction, ConfirmModal } = useConfirmDialog();
   
   const [programsList, setProgramsList] = useState([]);
@@ -54,6 +59,7 @@ const OrgFrontOfficeEnquiries = () => {
     enquiry_source: 'Walk-In',
     assigned_counsellor: 'General Reception / Unassigned',
     remarks: '',
+    next_follow_up_date: '',
     status: 'New'
   });
 
@@ -94,6 +100,7 @@ const OrgFrontOfficeEnquiries = () => {
       enquiry_source: 'Walk-In',
       assigned_counsellor: counsellorsList.length > 0 ? counsellorsList[0].name : 'General Reception / Unassigned',
       remarks: '',
+      next_follow_up_date: '',
       status: 'New'
     });
     setIsModalOpen(true);
@@ -115,6 +122,7 @@ const OrgFrontOfficeEnquiries = () => {
       enquiry_source: enq.enquirySource || enq.enquiry_source || 'Walk-In',
       assigned_counsellor: enq.assignedCounsellor || enq.assigned_counsellor || 'General Reception / Unassigned',
       remarks: enq.remarks || '',
+      next_follow_up_date: enq.nextFollowUpDate ? new Date(enq.nextFollowUpDate).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '',
       status: enq.status || 'New'
     });
     setIsModalOpen(true);
@@ -123,7 +131,7 @@ const OrgFrontOfficeEnquiries = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.student_name.trim() || !formData.mobile.trim()) {
-      alert('Student name and mobile number are required.');
+      notify('Student name and mobile number are required.', 'warning');
       return;
     }
 
@@ -139,6 +147,7 @@ const OrgFrontOfficeEnquiries = () => {
         enquirySource: formData.enquiry_source,
         assignedCounsellor: formData.assigned_counsellor,
         remarks: formData.remarks?.trim() || null,
+        nextFollowUpDate: formData.next_follow_up_date || null,
         status: formData.status
       };
 
@@ -152,7 +161,7 @@ const OrgFrontOfficeEnquiries = () => {
       setEditingEnquiry(null);
       await loadEnquiries();
     } catch (err) {
-      alert('Failed to save enquiry: ' + (err.message || 'Server error'));
+      notify('Failed to save enquiry: ' + (err.message || 'Server error'), 'error');
     }
   };
 
@@ -167,7 +176,7 @@ const OrgFrontOfficeEnquiries = () => {
           await frontOfficeService.convertToLead(enq.id);
           await loadEnquiries();
         } catch (err) {
-          alert('Failed to convert to Admissions lead: ' + (err.message || 'Server error'));
+          notify('Failed to convert to Admissions lead: ' + (err.message || 'Server error'), 'error');
         }
       }
     });
@@ -180,13 +189,15 @@ const OrgFrontOfficeEnquiries = () => {
     try {
       await frontOfficeService.addFollowup(followupModalData.id, {
         notes: followupText.trim(),
-        counsellor: 'Dr. Priya Desai'
+        counsellor: currentUser?.name || currentUser?.email || 'Admissions Staff',
+        nextFollowUpDate: followupNextDate || null
       });
       setFollowupModalData(null);
       setFollowupText('');
+      setFollowupNextDate('');
       await loadEnquiries();
     } catch (err) {
-      alert('Failed to add followup log: ' + (err.message || 'Server error'));
+      notify('Failed to add followup log: ' + (err.message || 'Server error'), 'error');
     }
   };
 
@@ -201,7 +212,7 @@ const OrgFrontOfficeEnquiries = () => {
           await frontOfficeService.deleteEnquiry(enq.id);
           await loadEnquiries();
         } catch (err) {
-          alert('Failed to delete enquiry: ' + (err.message || 'Server error'));
+          notify('Failed to delete enquiry: ' + (err.message || 'Server error'), 'error');
         }
       }
     });
@@ -402,7 +413,17 @@ const OrgFrontOfficeEnquiries = () => {
                         </td>
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '12.5px', color: '#475569' }}>
                           <div><span style={{ fontWeight: '600' }}>Source:</span> {enq.enquirySource || enq.enquiry_source}</div>
-                          <small style={{ color: '#0284c7' }}>Counsellor: {enq.assignedCounsellor || enq.assigned_counsellor || 'Dr. Priya Desai'}</small>
+                          <small style={{ color: '#0284c7' }}>Counsellor: {enq.assignedCounsellor || enq.assigned_counsellor || 'Unassigned'}</small>
+                          {enq.nextFollowUpDate && (() => {
+                            const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                            const due = new Date(enq.nextFollowUpDate).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                            const overdue = due < today && enq.status !== 'Converted';
+                            return (
+                              <div style={{ fontSize: '11.5px', marginTop: '2px', fontWeight: '700', color: overdue ? '#DC2626' : due === today ? '#D97706' : '#475569' }}>
+                                <i className="fa-regular fa-calendar me-1"></i>Follow-up: {formatDate(enq.nextFollowUpDate)}{overdue ? ' (overdue)' : due === today ? ' (today)' : ''}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
                           <span className="badge" style={{
@@ -435,7 +456,7 @@ const OrgFrontOfficeEnquiries = () => {
                             )}
                             <button
                               type="button"
-                              onClick={() => { setFollowupModalData(enq); setFollowupText(''); }}
+                              onClick={() => { setFollowupModalData(enq); setFollowupText(''); setFollowupNextDate(''); }}
                               className="btn btn-outline"
                               style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', color: '#0284c7', borderColor: '#bae6fd', cursor: 'pointer' }}
                               title="Add counselling followup"
@@ -513,6 +534,11 @@ const OrgFrontOfficeEnquiries = () => {
                     className="form-control"
                     style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                   />
+                </div>
+
+                <div style={{ marginBottom: '18px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Next Follow-up Date</label>
+                  <IndianDateInput value={followupNextDate} onChange={(v) => setFollowupNextDate(v)} className="form-control" style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }} />
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', borderTop: '1px solid #e2e8f0', paddingTop: '14px' }}>
@@ -676,6 +702,11 @@ const OrgFrontOfficeEnquiries = () => {
                     className="form-control"
                     style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                   />
+                </div>
+
+                <div style={{ marginBottom: '18px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Next Follow-up Date</label>
+                  <IndianDateInput value={formData.next_follow_up_date} onChange={(v) => setFormData({ ...formData, next_follow_up_date: v })} className="form-control" style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }} />
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>

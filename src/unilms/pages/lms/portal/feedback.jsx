@@ -3,12 +3,14 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import { studentsService } from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const LmsPortalFeedback = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const [loading, setLoading] = useState(true);
   const [feedbacks, setFeedbacks] = useState([]);
+  const [teacherMappings, setTeacherMappings] = useState([]);
   const [subjectList, setSubjectList] = useState([]);
   const [facultyList, setFacultyList] = useState([]);
 
@@ -34,6 +36,7 @@ const LmsPortalFeedback = () => {
     try {
       const res = await studentsService.getMyTeachers();
       const teachers = Array.isArray(res?.teachers) ? res.teachers : [];
+      setTeacherMappings(teachers);
       const subMap = new Map();
       const facMap = new Map();
       for (const t of teachers) {
@@ -48,8 +51,15 @@ const LmsPortalFeedback = () => {
       const fArr = Array.from(facMap.values());
       setSubjectList(sArr);
       setFacultyList(fArr);
-      if (sArr.length > 0) setSubjectId(sArr[0].id);
-      if (fArr.length > 0) setFacultyId(fArr[0].id);
+      if (sArr.length > 0) {
+        const firstSubId = sArr[0].id;
+        setSubjectId(firstSubId);
+        const matchingFac = teachers.find((t) => t.subjectId === firstSubId && t.staffId);
+        if (matchingFac) setFacultyId(matchingFac.staffId);
+        else if (fArr.length > 0) setFacultyId(fArr[0].id);
+      } else if (fArr.length > 0) {
+        setFacultyId(fArr[0].id);
+      }
     } catch (e) {
       console.error('Failed to load assigned teachers:', e);
       setSubjectList([]);
@@ -103,6 +113,8 @@ const LmsPortalFeedback = () => {
     setSubmitting(true);
     try {
       await studentsService.createFeedback({
+        subjectId: subjectId || undefined,
+        facultyId: facultyId || undefined,
         subject: subName,
         faculty: facName,
         rating: parseInt(rating),
@@ -113,7 +125,7 @@ const LmsPortalFeedback = () => {
       setComments('');
       await loadFeedbacks();
     } catch (err) {
-      alert('Failed to submit feedback: ' + err.message);
+      notify('Failed to submit feedback: ' + err.message, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -259,7 +271,22 @@ const LmsPortalFeedback = () => {
           <form onSubmit={handleSubmit}>
             <div className="form-group" style={{ marginBottom: "14px" }}>
               <label style={{ fontSize: "12.5px", fontWeight: "700", display: "block", marginBottom: "6px" }}>Enrolled Subject / Course *</label>
-              <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="form-control" required style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid var(--border-color, #e2e8f0)", fontSize: "13px" }}>
+              <select
+                value={subjectId}
+                onChange={(e) => {
+                  const nextSub = e.target.value;
+                  setSubjectId(nextSub);
+                  const matchingFac = teacherMappings.filter((t) => t.subjectId === nextSub && t.staffId);
+                  if (matchingFac.length > 0) {
+                    setFacultyId(matchingFac[0].staffId);
+                  } else {
+                    setFacultyId('');
+                  }
+                }}
+                className="form-control"
+                required
+                style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid var(--border-color, #e2e8f0)", fontSize: "13px" }}
+              >
                 {subjectList.map(s => (
                   <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
                 ))}
@@ -272,12 +299,26 @@ const LmsPortalFeedback = () => {
             <div className="form-group" style={{ marginBottom: "14px" }}>
               <label style={{ fontSize: "12.5px", fontWeight: "700", display: "block", marginBottom: "6px" }}>Course Instructor / Faculty *</label>
               <select value={facultyId} onChange={(e) => setFacultyId(e.target.value)} className="form-control" required style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid var(--border-color, #e2e8f0)", fontSize: "13px" }}>
-                {facultyList.map(f => (
-                  <option key={f.id} value={f.id}>{f.firstName || f.name} {f.lastName || ''} ({f.designation || 'Faculty'})</option>
-                ))}
-                {facultyList.length === 0 && (
-                  <option value="">No faculty assigned</option>
-                )}
+                {(() => {
+                  const matching = teacherMappings.filter((t) => !subjectId || t.subjectId === subjectId);
+                  const seen = new Set();
+                  const filteredFac = matching.filter((t) => {
+                    if (!t.staffId || seen.has(t.staffId)) return false;
+                    seen.add(t.staffId);
+                    return true;
+                  });
+                  const listToShow = filteredFac.length > 0
+                    ? filteredFac.map((t) => ({ id: t.staffId, name: t.facultyName, designation: t.designation }))
+                    : facultyList;
+                  return (
+                    <>
+                      {listToShow.map(f => (
+                        <option key={f.id} value={f.id}>{f.firstName || f.name} {f.lastName || ''} ({f.designation || 'Faculty'})</option>
+                      ))}
+                      {listToShow.length === 0 && <option value="">No faculty assigned</option>}
+                    </>
+                  );
+                })()}
               </select>
             </div>
 
@@ -324,7 +365,7 @@ const LmsPortalFeedback = () => {
           </div>
 
           {loading ? (
-            <TableSkeletonLoader rows={4} columns={3} />
+            <TableSkeletonLoader rows={4} columns={3} standalone />
           ) : (
             <div className="table-responsive">
               <table className="data-table" style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -379,9 +420,9 @@ const LmsPortalFeedback = () => {
 
           <TablePagination
             currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
+            onPageChange={setCurrentPage}
             pageSize={pageSize}
-            setPageSize={setPageSize}
+            onPageSizeChange={setPageSize}
             totalItems={totalItems}
           />
         </div>

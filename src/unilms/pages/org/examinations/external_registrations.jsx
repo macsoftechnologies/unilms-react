@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import studentsService from '../../../services/students.service';
 import apiClient from '../../../services/api';
+import { confirmText, notify } from '../../../utils/notify';
 
 const initialRegistrations = [];
 
@@ -109,7 +110,7 @@ const OrgExaminationsExternalRegistrations = () => {
         fee_paid: true
       });
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to save external registration.');
+      notify(err?.response?.data?.message || 'Failed to save external registration.', 'error');
     }
   };
 
@@ -122,17 +123,17 @@ const OrgExaminationsExternalRegistrations = () => {
       });
       await loadRegistrations();
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to update fee status.');
+      notify(err?.response?.data?.message || 'Failed to update fee status.', 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Remove this external registration record?')) {
+    if ((await confirmText('Remove this external registration record?'))) {
       try {
         await apiClient.delete(`/examinations/external-registrations/${id}`);
         await loadRegistrations();
       } catch (err) {
-        alert(err?.response?.data?.message || 'Failed to delete registration.');
+        notify(err?.response?.data?.message || 'Failed to delete registration.', 'error');
       }
     }
   };
@@ -318,7 +319,7 @@ const OrgExaminationsExternalRegistrations = () => {
           }}
           style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
+          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleSave}>
               <div style={{ background: 'linear-gradient(135deg, #059669, #0D9488)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>New External Exam Registration</h3>
@@ -363,10 +364,9 @@ const OrgExaminationsExternalRegistrations = () => {
                 </div>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Registration Date *</label>
-                  <input 
-                    type="date" 
+                  <IndianDateInput 
                     value={formData.registration_date} 
-                    onChange={(e) => setFormData({ ...formData, registration_date: e.target.value })} 
+                    onChange={(val) => setFormData({ ...formData, registration_date: val })} 
                     required
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
                   />

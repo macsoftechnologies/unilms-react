@@ -362,6 +362,10 @@ const SuperAdminLayout = () => {
                                     <i className="fa-solid fa-clapperboard"></i>
                                     <span>Course Reviews &amp; Licences</span>
                                 </Link>
+                                <Link to="/unilms/superadmin/interview_bank" className={`nav-item ${location.pathname.includes('interview_bank') ? 'active' : ''}`}>
+                                    <i className="fa-solid fa-comments"></i>
+                                    <span>Interview Question Bank</span>
+                                </Link>
 
                                 <Link to="/unilms/superadmin/activity_logs" className={`nav-item ${location.pathname.includes('logs') ? 'active' : ''}`}>
                                     <i className="fa-solid fa-clipboard-list"></i>

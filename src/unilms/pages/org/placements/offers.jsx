@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import placementsService from '../../../services/placements.service';
 import studentsService from '../../../services/students.service';
+import { formatDate } from '../../../utils/date';
 
 // Offers follow the drive pipeline: a candidate moved to "Selected" on a drive is issued an offer here.
 // Off-campus offers can be recorded separately. An offer is never created as "Accepted": the student
@@ -58,7 +59,7 @@ const OrgPlacementsOffers = () => {
         placementsService.getOffers(),
         placementsService.getApplications(),
         placementsService.getCompanies(),
-        studentsService.getStudents().catch(() => []),
+        studentsService.lookupStudents({ limit: 100 }).catch(() => []),
       ]);
       const offerList = Array.isArray(dbOffers) ? dbOffers : [];
       setOffers(
@@ -424,7 +425,7 @@ const OrgPlacementsOffers = () => {
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700 }}>{o.ctc_lpa.toFixed(2)} LPA</td>
                       <td style={{ padding: '12px 14px' }}>
-                        <div>{o.offer_date || '—'}</div>
+                        <div>{o.offer_date ? formatDate(o.offer_date) : '—'}</div>
                         <div style={{ fontSize: '11.5px', color: '#64748b' }}>{o.offer_letter_ref || 'No reference'}</div>
                       </td>
                       <td style={{ padding: '12px 14px' }}>
@@ -565,7 +566,7 @@ const OrgPlacementsOffers = () => {
               </div>
               <div>
                 <label style={label}>Offer date</label>
-                <input type="date" value={formData.offerDate} onChange={(e) => setFormData({ ...formData, offerDate: e.target.value })} style={input} />
+                <IndianDateInput value={formData.offerDate} onChange={(val) => setFormData({ ...formData, offerDate: val })} style={input} />
               </div>
               <div>
                 <label style={label}>Offer letter reference</label>

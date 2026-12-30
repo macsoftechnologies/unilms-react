@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import { Link } from 'react-router-dom';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
@@ -107,7 +108,7 @@ const OrgLibraryStock = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.auditorName.trim()) {
-      alert('Auditor Name is required.');
+      notify('Auditor Name is required.');
       return;
     }
 
@@ -130,7 +131,7 @@ const OrgLibraryStock = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to save stock audit log: ' + (err.message || 'Server error'));
+      notify('Failed to save stock audit log: ' + (err.message || 'Server error'));
     }
   };
 
@@ -145,7 +146,7 @@ const OrgLibraryStock = () => {
           await libraryService.deleteStockAudit(stk.id);
           await loadData();
         } catch (err) {
-          alert('Failed to delete stock audit: ' + (err.message || 'Server error'));
+          notify('Failed to delete stock audit: ' + (err.message || 'Server error'));
         }
       }
     });

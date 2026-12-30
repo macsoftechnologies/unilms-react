@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import apiClient from '../../../services/api';
 import lmsService from '../../../services/lms.service';
 import filesService from '../../../services/files.service';
+import { useTenant } from '../../../context/TenantContext';
 
 const mapMaterialsCourses = (raw) => {
   const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
@@ -66,10 +67,14 @@ const LmsMaterialsIndex = () => {
     setTimeout(() => setToastMsg(null), 4000);
   };
 
+  // F10-05: CMS-only colleges have no video courses; do not call the LMS course API (it answers 403).
+  const { tenant } = useTenant();
+  const isLmsEnabled = Boolean(tenant?.lmsEnabled);
+
   useEffect(() => {
     let isMounted = true;
     Promise.allSettled([
-      lmsService.getCourses({ isPublished: true }),
+      isLmsEnabled ? lmsService.getCourses({ isPublished: true }) : Promise.resolve([]),
       apiClient.get('/students/me/materials')
     ]).then(([coursesRes, matsRes]) => {
       if (!isMounted) return;
@@ -91,7 +96,7 @@ const LmsMaterialsIndex = () => {
       if (isMounted) setLoading(false);
     });
     return () => { isMounted = false; };
-  }, []);
+  }, [isLmsEnabled]);
   return (
     <>
       <div className="lms-page-header">
@@ -153,9 +158,6 @@ const LmsMaterialsIndex = () => {
                   <small style={{ color: "var(--text-muted)" }}>
                     <i className="fa-solid fa-layer-group me-1"></i> {c.chapters} Chapters
                   </small>
-                  <Link to={c.watchUrl} className="btn btn-primary" style={{ padding: "8px 18px", fontSize: "13px", borderRadius: "20px" }}>
-                    Watch Now <i className="fa-solid fa-arrow-right ms-1"></i>
-                  </Link>
                 </div>
               </div>
             </div>

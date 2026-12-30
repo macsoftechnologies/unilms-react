@@ -1,29 +1,49 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import lmsService from '../../../services/lms.service';
+import { useVideoWatchTime, videoProviderOf } from '../../../utils/useVideoWatchTime';
 
-// Student: one course — curriculum, enrolment and progress. Lessons open in the player,
-// which records watch time; progress is computed on the server.
-const fmt = (sec) => `${Math.floor((Number(sec) || 0) / 60)}:${String((Number(sec) || 0) % 60).padStart(2, '0')}`;
+const fmt = (sec) => {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
 
 const LmsLearnCourse = () => {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
-  const courseId = params.get('courseId');
+  const courseId = params.get('courseId') || params.get('id');
+
   const [course, setCourse] = useState(null);
   const [enrolment, setEnrolment] = useState(null);
+  const [activeLessonId, setActiveLessonId] = useState('');
+  const [collapsedModules, setCollapsedModules] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progressNote, setProgressNote] = useState('');
+
+  const playerHostRef = useRef(null);
+  const vimeoIframeRef = useRef(null);
 
   const load = async () => {
     setLoading(true);
     setError('');
     try {
-      const [c, mine] = await Promise.all([lmsService.getCourseById(courseId), lmsService.getMyCourses().catch(() => [])]);
-      setCourse(c?.data && !c.modules ? c.data : c);
+      const [c, mine] = await Promise.all([
+        lmsService.getCourseById(courseId),
+        lmsService.getMyCourses().catch(() => []),
+      ]);
+      const courseData = c?.data && !c.modules ? c.data : c;
+      setCourse(courseData);
       const list = Array.isArray(mine) ? mine : mine?.data || [];
-      setEnrolment(list.find((e) => e.courseId === courseId) || null);
+      const foundEnrol = list.find((e) => e.courseId === courseId || e.course?.id === courseId) || null;
+      setEnrolment(foundEnrol);
+
+      const allLessons = (courseData?.modules || []).flatMap((m) => m.lessons || []);
+      const pMap = new Map((foundEnrol?.lessonProgress || []).map((p) => [p.lessonId, p]));
+      const firstUnfinished = allLessons.find((l) => !pMap.get(l.id)?.completedAt) || allLessons[0];
+      if (firstUnfinished && !activeLessonId) {
+        setActiveLessonId(firstUnfinished.id);
+      }
     } catch (e) {
       setError(e?.response?.data?.message || 'This course is not available.');
     } finally {
@@ -36,9 +56,37 @@ const LmsLearnCourse = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId]);
 
-  const progressByLesson = useMemo(() => new Map((enrolment?.lessonProgress || []).map((p) => [p.lessonId, p])), [enrolment]);
-  const lessons = useMemo(() => (course?.modules || []).flatMap((m) => m.lessons || []), [course]);
-  const nextLesson = lessons.find((l) => !progressByLesson.get(l.id)?.completedAt) || lessons[0];
+  const progressByLesson = useMemo(
+    () => new Map((enrolment?.lessonProgress || []).map((p) => [p.lessonId, p])),
+    [enrolment],
+  );
+  const lessons = useMemo(
+    () => (course?.modules || []).flatMap((m) => m.lessons || []),
+    [course],
+  );
+  const activeIndex = Math.max(0, lessons.findIndex((l) => l.id === activeLessonId));
+  const activeLesson = lessons[activeIndex] || lessons[0] || null;
+
+  const { provider: trackedProvider, trackerError } = useVideoWatchTime({
+    lesson: enrolment && activeLesson?.videoUrl ? activeLesson : null,
+    hostRef: playerHostRef,
+    iframeRef: vimeoIframeRef,
+    report: async (deltaSeconds, positionSeconds) => {
+      if (!activeLesson?.id || !enrolment) return;
+      const res = await lmsService.recordLessonProgress(activeLesson.id, deltaSeconds, positionSeconds);
+      const info = res?.data || res;
+      if (info?.courseProgressPct != null) {
+        setEnrolment((prev) => (prev ? { ...prev, progressPct: info.courseProgressPct } : prev));
+      }
+      if (info?.completed) {
+        setProgressNote('Lesson completed!');
+        const mine = await lmsService.getMyCourses().catch(() => []);
+        const list = Array.isArray(mine) ? mine : mine?.data || [];
+        const updated = list.find((e) => e.courseId === courseId || e.course?.id === courseId);
+        if (updated) setEnrolment(updated);
+      }
+    },
+  });
 
   const enrol = async () => {
     setBusy(true);
@@ -52,90 +100,236 @@ const LmsLearnCourse = () => {
     }
   };
 
-  const open = (l) => navigate(`/unilms/lms/assessments/video_player?courseId=${courseId}&lessonId=${l.id}`);
+  const modules = course?.modules || [];
+  const allCollapsed = modules.length > 0 && modules.every((m) => collapsedModules[m.id]);
+  const toggleAllModules = () => {
+    const next = {};
+    if (!allCollapsed) modules.forEach((m) => { next[m.id] = true; });
+    setCollapsedModules(next);
+  };
 
   if (!courseId) return <div style={{ padding: '40px' }}>No course selected.</div>;
   if (loading) return <div style={{ padding: '40px', color: '#64748b' }}>Loading course…</div>;
   if (error || !course) {
     return (
-      <div style={{ maxWidth: '720px', margin: '40px auto', padding: '24px', background: '#fff', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+      <div style={{ maxWidth: '720px', margin: '40px auto', padding: '24px', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
         <div style={{ fontWeight: 700, marginBottom: '10px' }}>{error || 'Course not found.'}</div>
-        <Link to="/unilms/lms/learn">Back to Learn</Link>
+        <Link to="/unilms/lms/learn" style={{ color: '#533afd', fontWeight: 700, textDecoration: 'none' }}>
+          ← Back to Masterclasses
+        </Link>
       </div>
     );
   }
 
-  const pct = Number(enrolment?.progressPct || 0);
-  const card = { background: 'var(--surface, #fff)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '14px', padding: '18px' };
+  const pct = Math.min(100, Math.max(0, Math.round(Number(enrolment?.progressPct || 0))));
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '20px 16px' }}>
-      <Link to="/unilms/lms/learn" style={{ fontSize: '13px', fontWeight: 700, textDecoration: 'none' }}>
-        <i className="fa-solid fa-arrow-left me-1"></i> Learn
-      </Link>
-      <div style={{ ...card, marginTop: '10px', display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-        <div style={{ maxWidth: '680px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 700, color: '#6366F1', textTransform: 'uppercase' }}>
-            {course.category} · {course.level}
-          </div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '4px 0 8px' }}>{course.title}</h1>
-          <div style={{ fontSize: '14px', color: '#475569', whiteSpace: 'pre-wrap' }}>{course.description}</div>
-          <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '8px' }}>
-            {(course.modules || []).length} modules · {lessons.length} lessons · {fmt(lessons.reduce((t, l) => t + (l.durationSec || l.durationMinutes * 60 || 0), 0))} total
+    <div style={{ maxWidth: '1080px', margin: '0 auto', display: 'grid', gap: '18px', paddingBottom: '32px' }}>
+      {/* Top Breadcrumb & Course Progress Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <Link to="/unilms/lms/learn" style={{ fontSize: '13px', fontWeight: 700, color: '#533afd', textDecoration: 'none' }}>
+            <i className="fa-solid fa-arrow-left me-1"></i> Back to Masterclasses
+          </Link>
+          <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a', margin: '4px 0 2px' }}>
+            {course.title}
+          </h1>
+          <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+            {course.category || 'Course'} · {course.level || 'Self-Paced'} · {modules.length} Modules · {lessons.length} Lessons
           </div>
         </div>
-        <div style={{ minWidth: '220px' }}>
+
+        <div style={{ minWidth: '240px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '12px 16px', boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }}>
           {enrolment ? (
             <>
-              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                Your progress: {pct}%{enrolment.status === 'COMPLETED' ? ' · Completed' : ''}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                <span>Course Progress</span>
+                <span style={{ color: '#533afd' }}>{pct}%</span>
               </div>
-              <div style={{ height: '8px', background: '#E2E8F0', borderRadius: '6px', overflow: 'hidden', marginBottom: '12px' }}>
-                <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', background: '#10B981' }} />
+              <div style={{ height: '7px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}>
+                <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #533afd, #10b981)', borderRadius: '999px' }} />
               </div>
-              {nextLesson && (
-                <button type="button" className="btn btn-primary" style={{ width: '100%', borderRadius: '10px', fontWeight: 700 }} onClick={() => open(nextLesson)}>
-                  {pct > 0 ? 'Continue' : 'Start'}: {nextLesson.title}
-                </button>
-              )}
+              {progressNote && <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: 700, marginTop: '6px' }}>{progressNote}</div>}
             </>
           ) : (
-            <button type="button" className="btn btn-primary" disabled={busy} style={{ width: '100%', borderRadius: '10px', fontWeight: 700 }} onClick={enrol}>
-              {busy ? 'Enrolling…' : 'Enrol in this course'}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={enrol}
+              style={{ width: '100%', padding: '10px 16px', borderRadius: '10px', border: 'none', background: '#533afd', color: '#fff', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+            >
+              {busy ? 'Enrolling…' : 'Enrol in Masterclass'}
             </button>
           )}
         </div>
       </div>
 
-      <div style={{ ...card, marginTop: '14px' }}>
-        {(course.modules || []).map((m, mi) => (
-          <div key={m.id} style={{ marginBottom: '14px' }}>
-            <div style={{ fontWeight: 800, marginBottom: '6px' }}>
-              {mi + 1}. {m.title}
+      {/* Dark Cinema Video Player Card */}
+      {activeLesson && (
+        <div style={{ background: '#0b1120', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 14px 34px rgba(15,23,42,0.22)', border: '1px solid #1e293b' }}>
+          {activeLesson.videoUrl && videoProviderOf(activeLesson) === 'youtube' ? (
+            <div style={{ position: 'relative', width: '100%', paddingTop: '48%' }}>
+              <div style={{ position: 'absolute', inset: 0 }}>
+                <div ref={playerHostRef} style={{ width: '100%', height: '100%' }} />
+              </div>
             </div>
-            {(m.lessons || []).map((l) => {
-              const p = progressByLesson.get(l.id);
-              const done = Boolean(p?.completedAt);
-              const total = l.durationSec || l.durationMinutes * 60 || 0;
-              return (
-                <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: '8px', border: '1px solid #F1F5F9', marginBottom: '6px' }}>
-                  <div style={{ fontSize: '13.5px' }}>
-                    <i className={`fa-solid ${done ? 'fa-circle-check' : l.contentType === 'VIDEO' ? 'fa-circle-play' : l.contentType === 'QUIZ' ? 'fa-list-check' : 'fa-file-lines'} me-2`} style={{ color: done ? '#10B981' : '#6366F1' }}></i>
-                    {l.title}
-                    <span style={{ color: '#94a3b8' }}>
-                      {' '}
-                      · {fmt(total)}
-                      {p && !done && total ? ` · ${Math.min(99, Math.round((p.secondsWatched / total) * 100))}% watched` : ''}
-                    </span>
-                  </div>
-                  <button type="button" className="btn btn-sm btn-outline-primary" disabled={!enrolment} title={enrolment ? '' : 'Enrol first'} onClick={() => open(l)}>
-                    {done ? 'Review' : 'Open'}
-                  </button>
-                </div>
-              );
-            })}
+          ) : activeLesson.videoUrl ? (
+            <div style={{ position: 'relative', width: '100%', paddingTop: '48%' }}>
+              <iframe
+                ref={trackedProvider === 'vimeo' ? vimeoIframeRef : undefined}
+                src={activeLesson.videoUrl}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title={activeLesson.title}
+              />
+            </div>
+          ) : (
+            <div style={{ padding: '40px 28px', color: '#e2e8f0', textAlign: 'center' }}>
+              <i className="fa-solid fa-file-lines" style={{ fontSize: '32px', color: '#818cf8', marginBottom: '12px' }}></i>
+              <div style={{ fontSize: '18px', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>{activeLesson.title}</div>
+              <div style={{ fontSize: '14px', color: '#cbd5e1', maxWidth: '680px', margin: '0 auto', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                {activeLesson.textContent || 'Select a video lesson below to start watching.'}
+              </div>
+            </div>
+          )}
+
+          <div style={{ padding: '14px 20px', background: '#0f172a', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', color: '#fff' }}>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Lesson {activeIndex + 1} of {lessons.length}
+              </div>
+              <div style={{ fontSize: '15px', fontWeight: 700 }}>{activeLesson.title}</div>
+            </div>
+            <div style={{ fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
+              <i className="fa-regular fa-clock me-1"></i>
+              {fmt(activeLesson.durationSec || (activeLesson.durationMinutes || 0) * 60)}
+              {trackerError ? ` · ${trackerError}` : ''}
+            </div>
           </div>
-        ))}
+        </div>
+      )}
+
+      {/* Course Curriculum Card (Matches Showcase) */}
+      <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px', padding: '22px 24px', boxShadow: '0 4px 16px rgba(15,23,42,0.04)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>Course Curriculum</h2>
+          <button
+            type="button"
+            onClick={toggleAllModules}
+            style={{ background: 'transparent', border: 'none', color: '#533afd', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
+          >
+            {allCollapsed ? 'Expand All' : 'Collapse All'}
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gap: '12px' }}>
+          {modules.map((m, mi) => {
+            const modLessons = m.lessons || [];
+            const doneCount = modLessons.filter((l) => Boolean(progressByLesson.get(l.id)?.completedAt)).length;
+            const isCollapsed = Boolean(collapsedModules[m.id]);
+
+            return (
+              <div key={m.id} style={{ border: '1px solid #f1f5f9', borderRadius: '14px', overflow: 'hidden', background: '#f8fafc' }}>
+                <button
+                  type="button"
+                  onClick={() => setCollapsedModules((prev) => ({ ...prev, [m.id]: !prev[m.id] }))}
+                  style={{ width: '100%', padding: '12px 16px', background: 'transparent', border: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14.5px', fontWeight: 800, color: '#0f172a' }}>
+                    <i className={`fa-solid fa-chevron-${isCollapsed ? 'right' : 'down'}`} style={{ fontSize: '11px', color: '#64748b' }}></i>
+                    <span>{mi + 1}. {m.title}</span>
+                  </div>
+                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: doneCount === modLessons.length && modLessons.length > 0 ? '#10b981' : '#64748b' }}>
+                    {doneCount}/{modLessons.length}
+                  </span>
+                </button>
+
+                {!isCollapsed && (
+                  <div style={{ background: '#ffffff', padding: '6px 12px 10px', display: 'grid', gap: '6px' }}>
+                    {modLessons.map((l) => {
+                      const p = progressByLesson.get(l.id);
+                      const done = Boolean(p?.completedAt);
+                      const isActive = activeLesson?.id === l.id;
+                      const total = l.durationSec || (l.durationMinutes || 0) * 60;
+                      return (
+                        <button
+                          key={l.id}
+                          type="button"
+                          onClick={() => setActiveLessonId(l.id)}
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            borderRadius: '10px',
+                            border: isActive ? '1px solid #c7d2fe' : '1px solid transparent',
+                            background: isActive ? '#eef2ff' : 'transparent',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: isActive ? 700 : 600, color: isActive ? '#3730a3' : '#1e293b' }}>
+                            <i
+                              className={`fa-solid ${done ? 'fa-circle-check' : 'fa-circle-play'}`}
+                              style={{ color: done ? '#10b981' : isActive ? '#533afd' : '#94a3b8', fontSize: '15px' }}
+                            ></i>
+                            <span>{l.title}</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>
+                            <span>{fmt(total)}</span>
+                            {done && <i className="fa-solid fa-check" style={{ color: '#10b981', fontSize: '12px' }}></i>}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom Previous / Next Lesson Navigation */}
+        {lessons.length > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '18px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
+            <button
+              type="button"
+              disabled={activeIndex <= 0}
+              onClick={() => activeIndex > 0 && setActiveLessonId(lessons[activeIndex - 1].id)}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '10px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: activeIndex <= 0 ? '#cbd5e1' : '#334155',
+                fontWeight: 700,
+                fontSize: '13px',
+                cursor: activeIndex <= 0 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              disabled={activeIndex >= lessons.length - 1}
+              onClick={() => activeIndex < lessons.length - 1 && setActiveLessonId(lessons[activeIndex + 1].id)}
+              style={{
+                padding: '9px 20px',
+                borderRadius: '10px',
+                border: 'none',
+                background: activeIndex >= lessons.length - 1 ? '#cbd5e1' : '#533afd',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '13px',
+                cursor: activeIndex >= lessons.length - 1 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Next Lesson →
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

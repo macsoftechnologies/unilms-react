@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { studioService, studioError, STATUS_STYLE } from '../../services/studio.service';
+import { confirmDialog, promptDialog } from '../../utils/notify';
 
 // Super Admin: review creator courses (approve / send back) and license published courses to colleges.
 const SuperAdminCourses = () => {
@@ -47,9 +48,12 @@ const SuperAdminCourses = () => {
     }
   };
 
-  const review = (c, decision) => {
-    const note = decision === 'changes' ? window.prompt(`What should "${c.title}" change?`) : window.prompt('Note for the creator (optional):') || '';
+  const review = async (c, decision) => {
+    const note = decision === 'changes'
+      ? await promptDialog({ title: 'Request Course Changes', message: `What should "${c.title}" change?`, confirmText: 'Send Back' })
+      : (await promptDialog({ title: 'Approve Course', message: 'Note for the creator (optional):', confirmText: 'Approve' })) ?? '';
     if (decision === 'changes' && !note) return;
+    if (note === null) return;
     act(() => studioService.review(c.id, decision, note), decision === 'approve' ? 'Course approved and published.' : 'Sent back to the creator.');
   };
 
@@ -70,7 +74,13 @@ const SuperAdminCourses = () => {
   };
 
   const revoke = async (l) => {
-    if (!window.confirm(`Revoke the licence for ${l.tenant?.name}? Its students lose access to the course.`)) return;
+    const okRevoke = await confirmDialog({
+      title: 'Revoke Course Licence',
+      message: `Revoke the licence for ${l.tenant?.name}? Its students lose access to the course.`,
+      confirmText: 'Revoke Licence',
+      variant: 'danger',
+    });
+    if (!okRevoke) return;
     const ok = await act(() => studioService.revokeLicence(l.id), 'Licence revoked.');
     if (ok) setLicences(await studioService.licences(licFor.id));
   };
@@ -187,8 +197,12 @@ const SuperAdminCourses = () => {
                               type="button"
                               className="btn btn-outline"
                               style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', color: '#B91C1C' }}
-                              onClick={() => {
-                                const note = window.prompt('Why does this course need changes? It will be hidden from students until republished.');
+                              onClick={async () => {
+                                const note = await promptDialog({
+                                  title: 'Reopen Course',
+                                  message: 'Why does this course need changes? It will be hidden from students until republished.',
+                                  confirmText: 'Reopen Course',
+                                });
                                 if (note) act(() => studioService.reopen(c.id, note), 'Course reopened for the creator.');
                               }}
                             >

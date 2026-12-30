@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import superAdminService from '../../services/superAdmin.service';
+import { LMS_FEATURE_CATALOG } from '../../utils/lmsFeatures';
 import { TableSkeletonLoader } from '../../components';
+import { formatDate } from '../../utils/date';
 
 const SuperAdminViewOrganization = () => {
     const [searchParams] = useSearchParams();
@@ -10,6 +12,7 @@ const SuperAdminViewOrganization = () => {
     const [org, setOrg] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [offered, setOffered] = useState(null);
 
     useEffect(() => {
         if (!orgId) {
@@ -30,6 +33,8 @@ const SuperAdminViewOrganization = () => {
         setLoading(true);
         superAdminService.getOrganizationById(orgId)
             .then(data => setOrg(data))
+            // F01-08: show the offered degrees here, not only on the edit form.
+            .then(() => superAdminService.getOfferedDegrees(orgId).then(setOffered).catch(() => setOffered(null)))
             .catch(err => {
                 console.error('Failed to load organization:', err);
                 setError(err.response?.data?.message || err.message || 'Organization not found in database.');
@@ -125,7 +130,7 @@ const SuperAdminViewOrganization = () => {
                             </span>
                         </div>
                         <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                            Registered: {new Date(org.createdAt).toLocaleDateString()}
+                            Registered: {formatDate(org.createdAt)}
                         </p>
                     </div>
                 </div>
@@ -157,7 +162,7 @@ const SuperAdminViewOrganization = () => {
                 <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', borderLeft: '4px solid #10b981' }}>
                     <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Subscription Valid Until</div>
                     <div style={{ fontSize: '18px', fontWeight: '800', color: '#10b981', marginTop: '4px' }}>
-                        {org.subscriptionEndDate ? new Date(org.subscriptionEndDate).toLocaleDateString() : 'Perpetual'}
+                        {org.subscriptionEndDate ? formatDate(org.subscriptionEndDate) : 'Perpetual'}
                     </div>
                     <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>License Status: {org.status}</div>
                 </div>
@@ -188,6 +193,26 @@ const SuperAdminViewOrganization = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Admin Email:</span>
                             <span style={{ fontWeight: '600' }}>{org.adminEmail || 'N/A'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>Admin Name:</span>
+                            <span style={{ fontWeight: '600', textAlign: 'right' }}>{org.adminName || '—'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>Domain:</span>
+                            <span style={{ fontWeight: '600', textAlign: 'right' }}>{org.domain || '—'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>Address:</span>
+                            <span style={{ fontWeight: '600', textAlign: 'right' }}>{org.address || '—'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>Subscription:</span>
+                            <span style={{ fontWeight: '600', textAlign: 'right' }}>{org.subscriptionStartDate ? formatDate(org.subscriptionStartDate) : '—'} to {org.subscriptionEndDate ? formatDate(org.subscriptionEndDate) : '—'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
+                            <span style={{ color: 'var(--text-muted)' }}>Offered Degrees:</span>
+                            <span style={{ fontWeight: '600', textAlign: 'right' }}>{!offered ? '—' : offered.mode === 'ALL' ? 'All catalogue degrees' : ((offered.codes || []).map(c => ((offered.catalog || []).find(d => d.code === c) || {}).name || c).join(', ') || 'None selected')}{offered?.allowOther ? ' + other (custom)' : ''}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Campus Code:</span>
@@ -227,6 +252,18 @@ const SuperAdminViewOrganization = () => {
                                 {org.lmsEnabled ? 'Active' : 'Disabled'}
                             </span>
                         </div>
+                        {org.lmsEnabled && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', paddingBottom: '8px', borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
+                                {LMS_FEATURE_CATALOG.map((f) => {
+                                    const on = !(org.lmsFeatures && org.lmsFeatures[f.key] === false);
+                                    return (
+                                        <span key={f.key} style={{ fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '999px', background: on ? '#DCFCE7' : '#F1F5F9', color: on ? '#166534' : '#64748B' }}>
+                                            {f.label}: {on ? 'On' : 'Off'}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '4px' }}>
                             <div>
                                 <div style={{ fontWeight: '600' }}>OBE Analytics & Attainment</div>
@@ -297,7 +334,7 @@ const SuperAdminViewOrganization = () => {
                                             </span>
                                         </td>
                                         <td style={{ padding: '12px 16px', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                            {new Date(u.createdAt).toLocaleDateString()}
+                                            {formatDate(u.createdAt)}
                                         </td>
                                     </tr>
                                 ))

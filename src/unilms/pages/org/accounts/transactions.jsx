@@ -1,20 +1,78 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import accountsService from '../../../services/accounts.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
+import { notify } from '../../../utils/notify';
 
+import { formatDate } from '../../../utils/date';
 const OrgAccountsTransactions = () => {
   const [heads, setHeads] = useState([]);
   const [banks, setBanks] = useState([]);
-  const [transactions, setTransactions] = useState([]);
 
   const [toastMsg, setToastMsg] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [lookupsLoading, setLookupsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(null);
   const [selectedVoucher, setSelectedVoucher] = useState(null);
+  const [reverseTarget, setReverseTarget] = useState(null);
+  const [reverseReason, setReverseReason] = useState('');
+  const [reversing, setReversing] = useState(false);
+
+  const {
+    items: transactions,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    fromDate,
+    toDate,
+    setSearch,
+    setFilter,
+    setDateRange,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshTransactions,
+  } = usePagedList(
+    (params) => accountsService.getTransactions(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'transactionDate',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const typeFilter = filters.type || 'All';
+  const loading = lookupsLoading || listLoading;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/accounts/transactions/export', {
+        format,
+        search: search || undefined,
+        type: typeFilter !== 'All' ? typeFilter : undefined,
+        from: fromDate || undefined,
+        to: toDate || undefined,
+      }, `account-transactions.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      showToast(err.message || 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const { confirmAction, ConfirmModal } = useConfirmDialog();
 
@@ -24,6 +82,8 @@ const OrgAccountsTransactions = () => {
     type: 'Expense',
     head_id: '',
     bank_account_id: '',
+    from_bank_account_id: '',
+    to_bank_account_id: '',
     amount: '',
     party_name: '',
     reference_no: '',
@@ -37,16 +97,14 @@ const OrgAccountsTransactions = () => {
 
   const loadData = useCallback(async (isBackground = false) => {
     if (isBackground) setIsSyncing(true);
-    else setLoading(true);
+    else setLookupsLoading(true);
 
     try {
-      const [txsData, headsData, banksData] = await Promise.all([
-        accountsService.getTransactions(),
+      const [headsData, banksData] = await Promise.all([
         accountsService.getHeads(),
         accountsService.getBanks()
       ]);
 
-      setTransactions(txsData || []);
       setHeads(headsData || []);
       setBanks(banksData || []);
 
@@ -58,14 +116,15 @@ const OrgAccountsTransactions = () => {
         }));
       }
 
+      if (isBackground) await refreshTransactions();
       setLastSyncTime(new Date());
     } catch (e) {
       console.error('Failed to load transaction data:', e);
     } finally {
-      setLoading(false);
+      setLookupsLoading(false);
       setIsSyncing(false);
     }
-  }, [formData.head_id]);
+  }, [formData.head_id, refreshTransactions]);
 
   useEffect(() => {
     loadData();
@@ -81,24 +140,27 @@ const OrgAccountsTransactions = () => {
     e.preventDefault();
     const amt = parseFloat(formData.amount);
     if (!amt || amt <= 0) {
-      alert('Please enter a valid amount.');
+      notify('Please enter a valid amount.', 'warning');
       return;
     }
     if (!formData.bank_account_id) {
-      alert('Please select a Paying / Receiving Bank or Cash Account.');
+      notify('Please select a Paying / Receiving Bank or Cash Account.', 'warning');
       return;
     }
 
     try {
-      const isCredit = ['Income', 'Deposit', 'Refund'].includes(formData.type);
-      const voucherType = isCredit ? 'Receipt' : (formData.type === 'Contra' ? 'Contra' : 'Payment');
+      const isContra = ['Deposit', 'Withdrawal', 'Contra'].includes(formData.type);
+      const isCredit = ['Income'].includes(formData.type);
+      const voucherType = isContra ? 'Contra' : (isCredit ? 'Receipt' : 'Payment');
 
       await accountsService.createTransaction({
         transactionDate: formData.transaction_date,
         type: formData.type,
         voucherType,
-        headId: formData.head_id || null,
-        bankAccountId: formData.bank_account_id || null,
+        headId: isContra ? null : (formData.head_id || null),
+        bankAccountId: isContra ? (formData.to_bank_account_id || null) : (formData.bank_account_id || null),
+        fromBankAccountId: isContra ? (formData.from_bank_account_id || null) : undefined,
+        toBankAccountId: isContra ? (formData.to_bank_account_id || null) : undefined,
         amount: amt,
         partyName: formData.party_name.trim() || 'Direct Account Entry',
         referenceNo: formData.reference_no.trim() || `REF-${Date.now().toString().slice(-6)}`,
@@ -121,48 +183,34 @@ const OrgAccountsTransactions = () => {
     }
   };
 
-  const handleDeleteTransaction = async (id, ref) => {
-    const ok = await confirmAction({
-      title: 'Void / Delete Voucher',
-      message: `Are you sure you want to delete voucher #${ref || id}? The bank account balance will automatically be reverted in the database.`,
-      confirmText: 'Delete Voucher',
-      variant: 'danger',
-    });
-    if (!ok) return;
+  const handleOpenReverse = (tx) => {
+    setReverseTarget(tx);
+    setReverseReason('');
+  };
 
+  const handleConfirmReverse = async (e) => {
+    e.preventDefault();
+    if (!reverseTarget) return;
+    const reason = reverseReason.trim();
+    if (!reason) {
+      notify('Please enter a reason to reverse this voucher.', 'warning');
+      return;
+    }
+    setReversing(true);
     try {
-      await accountsService.deleteTransaction(id);
-      showToast('Voucher deleted and bank ledger balance reverted.');
+      await accountsService.reverseTransaction(reverseTarget.id, reason);
+      showToast(`Voucher ${reverseTarget.voucher_number || reverseTarget.voucherNumber} reversed.`);
+      setReverseTarget(null);
+      setReverseReason('');
       await loadData();
     } catch (err) {
-      showToast(err.message || 'Deletion failed');
+      notify(err.response?.data?.message || err.message || 'Reversal failed', 'error');
+    } finally {
+      setReversing(false);
     }
   };
 
-  const filteredTransactions = useMemo(() => {
-    return transactions.filter(t => {
-      const q = searchQuery.toLowerCase();
-      const headName = (t.head_name || t.headName || '').toLowerCase();
-      const party = (t.party_name || t.partyName || '').toLowerCase();
-      const ref = (t.reference_no || t.referenceNo || t.voucher_number || t.voucherNumber || '').toLowerCase();
-      const bank = (t.bank_name || t.bankName || '').toLowerCase();
-
-      const matchesSearch = headName.includes(q) || party.includes(q) || ref.includes(q) || bank.includes(q);
-      const isCredit = (t.transaction_type || t.transactionType) === 'Credit';
-      const actualType = isCredit ? 'Income' : 'Expense';
-      const matchesType = typeFilter === 'All' || actualType === typeFilter || (t.voucher_type || t.voucherType) === typeFilter;
-
-      return matchesSearch && matchesType;
-    });
-  }, [transactions, searchQuery, typeFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    paginatedItems: paginatedTransactions,
-    totalItems
-  } = useTablePagination(filteredTransactions, 10);
+  const paginatedTransactions = transactions;
 
   const totalReceipts = transactions
     .filter(t => (t.transaction_type || t.transactionType) === 'Credit')
@@ -342,11 +390,10 @@ const OrgAccountsTransactions = () => {
           <form onSubmit={handleRecordTransaction}>
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Voucher Date *</label>
-              <input 
-                type="date" 
+              <IndianDateInput 
                 required 
                 value={formData.transaction_date}
-                onChange={(e) => setFormData({ ...formData, transaction_date: e.target.value })}
+                onChange={(val) => setFormData({ ...formData, transaction_date: val })}
                 className="form-control" 
                 style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
               />
@@ -369,41 +416,82 @@ const OrgAccountsTransactions = () => {
               </select>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '14px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Account Head *</label>
-              <select 
-                value={formData.head_id}
-                onChange={(e) => setFormData({ ...formData, head_id: e.target.value })}
-                className="form-control" 
-                required
-                style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-              >
-                <option value="">Select Ledger Head...</option>
-                {heads.map(h => (
-                  <option key={h.id} value={h.id}>
-                    {h.gl_code || h.code} - {h.head_name || h.name} ({h.head_type || h.type})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {!['Deposit', 'Withdrawal', 'Contra'].includes(formData.type) ? (
+              <>
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Account Head *</label>
+                  <select 
+                    value={formData.head_id}
+                    onChange={(e) => setFormData({ ...formData, head_id: e.target.value })}
+                    className="form-control" 
+                    required
+                    style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  >
+                    <option value="">Select Ledger Head...</option>
+                    {heads.map(h => (
+                      <option key={h.id} value={h.id}>
+                        {h.gl_code || h.code} - {h.head_name || h.name} ({h.head_type || h.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <div className="form-group" style={{ marginBottom: '14px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Paying / Receiving Account *</label>
-              <select 
-                value={formData.bank_account_id}
-                onChange={(e) => setFormData({ ...formData, bank_account_id: e.target.value })}
-                className="form-control" 
-                required
-                style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-              >
-                <option value="">Select Bank / Cash Drawer...</option>
-                {banks.map(b => (
-                  <option key={b.id} value={b.id}>
-                    {b.account_name || b.accountName} ({b.type || b.accountType}) - Bal: ₹{Number(b.current_balance || b.currentBalance || 0).toLocaleString('en-IN')}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Paying / Receiving Account *</label>
+                  <select 
+                    value={formData.bank_account_id}
+                    onChange={(e) => setFormData({ ...formData, bank_account_id: e.target.value })}
+                    className="form-control" 
+                    required
+                    style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  >
+                    <option value="">Select Bank / Cash Drawer...</option>
+                    {banks.map(b => (
+                      <option key={b.id} value={b.id}>
+                        {b.account_name || b.accountName} ({b.type || b.accountType}) - Bal: ₹{Number(b.current_balance || b.currentBalance || 0).toLocaleString('en-IN')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>From Account (Source) *</label>
+                  <select
+                    value={formData.from_bank_account_id}
+                    onChange={(e) => setFormData({ ...formData, from_bank_account_id: e.target.value })}
+                    className="form-control"
+                    required
+                    style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  >
+                    <option value="">Select Source Account...</option>
+                    {banks.map(b => (
+                      <option key={b.id} value={b.id}>
+                        {b.account_name || b.accountName} ({b.type || b.accountType}) - Bal: ₹{Number(b.current_balance || b.currentBalance || 0).toLocaleString('en-IN')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>To Account (Destination) *</label>
+                  <select
+                    value={formData.to_bank_account_id}
+                    onChange={(e) => setFormData({ ...formData, to_bank_account_id: e.target.value })}
+                    className="form-control"
+                    required
+                    style={{ width: '100%', padding: '9px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  >
+                    <option value="">Select Destination Account...</option>
+                    {banks.map(b => (
+                      <option key={b.id} value={b.id}>
+                        {b.account_name || b.accountName} ({b.type || b.accountType}) - Bal: ₹{Number(b.current_balance || b.currentBalance || 0).toLocaleString('en-IN')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
 
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Amount (₹) *</label>
@@ -468,33 +556,32 @@ const OrgAccountsTransactions = () => {
 
         {/* Transactions Table Card */}
         <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Voucher Audit Trail ({filteredTransactions.length})
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
+              Voucher Audit Trail ({totalItems})
             </h2>
-
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="form-control"
-                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
-              >
-                <option value="All">All Vouchers</option>
-                <option value="Income">Receipts (Credit)</option>
-                <option value="Expense">Payments (Debit)</option>
-                <option value="Contra">Contra Vouchers</option>
-              </select>
-
-              <input 
-                type="text" 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="form-control" 
-                placeholder="Search reference, party, head..." 
-                style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1', minWidth: '220px' }} 
-              />
-            </div>
+            <ListFilters
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Search voucher no, reference, party, description..."
+              statusChips={[
+                { value: 'All', label: 'All Vouchers', count: counts?.all },
+                { value: 'Income', label: 'Receipts (Credit)', count: counts?.Income },
+                { value: 'Expense', label: 'Payments (Debit)', count: counts?.Expense },
+              ]}
+              activeStatus={typeFilter}
+              onStatusChange={(val) => setFilter('type', val === 'All' ? '' : val)}
+              showDateRange
+              fromDate={fromDate}
+              toDate={toDate}
+              onDateRangeChange={setDateRange}
+              onReset={resetFilters}
+              onExport={handleExport}
+              exporting={exporting}
+              exportWarning={exportWarning}
+              isTruncated={isTruncated}
+              total={totalItems}
+            />
           </div>
 
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
@@ -518,7 +605,7 @@ const OrgAccountsTransactions = () => {
                       <tr key={t.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '14px 20px' }}>
                           <strong style={{ fontSize: '13.5px', color: '#4F46E5', display: 'block' }}>{t.voucher_number || t.voucherNumber}</strong>
-                          <div style={{ fontSize: '12px', color: '#64748B' }}>{t.transaction_date || t.transactionDate} &bull; <span style={{ fontWeight: '600' }}>{t.voucher_type || t.voucherType}</span></div>
+                          <div style={{ fontSize: '12px', color: '#64748B' }}>{formatDate(t.transaction_date || t.transactionDate)} &bull; <span style={{ fontWeight: '600' }}>{t.voucher_type || t.voucherType}</span></div>
                           {t.reference_no && <div style={{ fontSize: '11px', color: '#94a3b8' }}>Ref: {t.reference_no}</div>}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
@@ -533,15 +620,28 @@ const OrgAccountsTransactions = () => {
                           {isCredit ? '+' : '-'}₹{Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
                         <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                          <button 
-                            type="button" 
-                            onClick={() => setSelectedVoucher(t)} 
-                            className="btn btn-outline" 
-                            style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', background: '#EEF2FF', fontWeight: '700', cursor: 'pointer' }}
-                            title="View voucher details"
-                          >
-                            <i className="fa-solid fa-eye me-1"></i> View
-                          </button>
+                          <div style={{ display: 'inline-flex', gap: '6px', justifyContent: 'flex-end' }}>
+                            <button 
+                              type="button" 
+                              onClick={() => setSelectedVoucher(t)} 
+                              className="btn btn-outline" 
+                              style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', background: '#EEF2FF', fontWeight: '700', cursor: 'pointer' }}
+                              title="View voucher details"
+                            >
+                              <i className="fa-solid fa-eye me-1"></i> View
+                            </button>
+                            {t.status !== 'REVERSED' && !String(t.voucher_number || t.voucherNumber || '').startsWith('REV-') && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenReverse(t)}
+                                className="btn btn-outline"
+                                style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', color: '#DC2626', borderColor: '#FECACA', background: '#FEF2F2', fontWeight: '700', cursor: 'pointer' }}
+                                title="Reverse voucher with opposite entry"
+                              >
+                                <i className="fa-solid fa-rotate-left me-1"></i> Reverse
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -562,7 +662,8 @@ const OrgAccountsTransactions = () => {
               currentPage={currentPage}
               totalItems={totalItems}
               pageSize={pageSize}
-              onChange={setCurrentPage}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
             />
           </div>
         </div>
@@ -662,6 +763,70 @@ const OrgAccountsTransactions = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {reverseTarget && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !reversing) setReverseTarget(null);
+          }}
+        >
+          <form
+            onSubmit={handleConfirmReverse}
+            style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '460px', padding: '24px', boxShadow: '0 20px 45px rgba(0,0,0,0.2)' }}
+          >
+            <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: '800', color: '#1E293B' }}>
+              Reverse Voucher {reverseTarget.voucher_number || reverseTarget.voucherNumber}
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748B' }}>
+              An opposite voucher of ₹{Number(reverseTarget.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })} will be posted and the original will remain in the daybook.
+            </p>
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '12.5px', fontWeight: '700', color: '#334155', display: 'block', marginBottom: '6px' }}>
+                Reason for Reversal *
+              </label>
+              <textarea
+                rows="3"
+                required
+                placeholder="e.g. Duplicate entry or wrong bank account selected"
+                value={reverseReason}
+                onChange={(e) => setReverseReason(e.target.value)}
+                className="form-control"
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                disabled={reversing}
+                onClick={() => setReverseTarget(null)}
+                className="btn btn-outline"
+                style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={reversing}
+                className="btn btn-primary"
+                style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: '#DC2626', borderColor: '#DC2626' }}
+              >
+                {reversing ? 'Reversing...' : 'Confirm Reverse'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

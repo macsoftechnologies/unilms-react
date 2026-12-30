@@ -301,7 +301,7 @@ const OrgHostelRooms = () => {
           </h3>
 
           {loading ? (
-            <TableSkeletonLoader rows={5} columns={6} />
+            <TableSkeletonLoader standalone rows={5} columns={6} />
           ) : paginatedRooms.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <i className="fa-solid fa-door-closed" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>

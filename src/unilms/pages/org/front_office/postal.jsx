@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
+import { notify } from '../../../utils/notify';
 
 const OrgFrontOfficePostal = () => {
   const [records, setRecords] = useState([]);
@@ -76,7 +77,7 @@ const OrgFrontOfficePostal = () => {
       recipient: r.recipient || '',
       department: r.department || 'Central Administration',
       date: r.date ? new Date(r.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-      status: r.status || 'RECEIVED',
+      status: (r.type || 'INWARD') === 'OUTWARD' && (!r.status || r.status === 'RECEIVED') ? 'DISPATCHED' : (r.status || 'RECEIVED'),
       notes: r.notes || ''
     });
     setIsModalOpen(true);
@@ -85,7 +86,7 @@ const OrgFrontOfficePostal = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.sender.trim() || !formData.recipient.trim()) {
-      alert('Sender and Recipient names are required.');
+      notify('Sender and Recipient names are required.', 'warning');
       return;
     }
 
@@ -97,7 +98,8 @@ const OrgFrontOfficePostal = () => {
         recipient: formData.recipient.trim(),
         department: formData.department.trim(),
         date: formData.date,
-        status: formData.status,
+        // Outward post is dispatched, inward post is received.
+        status: formData.type === 'OUTWARD' && (!formData.status || formData.status === 'RECEIVED') ? 'DISPATCHED' : (formData.status || 'RECEIVED'),
         notes: formData.notes?.trim() || null
       };
 
@@ -111,7 +113,7 @@ const OrgFrontOfficePostal = () => {
       setEditingRecord(null);
       await loadPostal();
     } catch (err) {
-      alert('Failed to save postal dispatch: ' + (err.message || 'Server error'));
+      notify('Failed to save postal dispatch: ' + (err.message || 'Server error'), 'error');
     }
   };
 
@@ -126,7 +128,7 @@ const OrgFrontOfficePostal = () => {
           await frontOfficeService.deletePostal(r.id);
           await loadPostal();
         } catch (err) {
-          alert('Failed to delete postal record: ' + (err.message || 'Server error'));
+          notify('Failed to delete postal record: ' + (err.message || 'Server error'), 'error');
         }
       }
     });
@@ -489,10 +491,9 @@ const OrgFrontOfficePostal = () => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Date of Receipt / Dispatch</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.date}
-                      onChange={e => setFormData({ ...formData, date: e.target.value })}
+                      onChange={val => setFormData({ ...formData, date: val })}
                       className="form-control"
                       style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                     />

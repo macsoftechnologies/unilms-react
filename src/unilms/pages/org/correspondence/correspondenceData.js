@@ -86,21 +86,25 @@ export const saveFestivalCampaign = async (
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    const audience =
+    const audiences =
       campaignData.audience === 'Students'
-        ? 'ALL_STUDENTS'
+        ? ['ALL_STUDENTS']
         : campaignData.audience === 'Staff'
-          ? 'STAFF'
-          : 'ALL_STUDENTS';
+          ? ['STAFF']
+          : ['ALL_STUDENTS', 'STAFF', 'PARENTS'];
     let sampleBody = selectedTemplate ? selectedTemplate.body_text : 'Best wishes from the institution.';
-    sampleBody = sampleBody.replace('{name}', 'Valued Member');
+    sampleBody = sampleBody.replaceAll('{name}', 'Valued Member');
 
-    await notificationsService.createNotification({
-      audience,
-      title: `Happy ${campaignData.festival_name}!`,
-      message: sampleBody,
-      type: 'info',
-    });
+    await Promise.all(
+      audiences.map((aud) =>
+        notificationsService.createNotification({
+          audience: aud,
+          title: `Happy ${campaignData.festival_name}!`,
+          message: sampleBody,
+          type: 'info',
+        })
+      )
+    );
 
     const newFestival = {
       id: Date.now(),

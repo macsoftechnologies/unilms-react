@@ -1,28 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
+import apiClient from '../../../services/api';
 
 const OrgAdmissionsEnrollment = () => {
-  const [candidates, setCandidates] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [issuedCredentials, setIssuedCredentials] = useState(null);
-  const [search, setSearch] = useState('');
   const [tabFilter, setTabFilter] = useState('PENDING'); // 'PENDING' or 'ENROLLED'
   const [toastMsg, setToastMsg] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [programsList, setProgramsList] = useState([]);
+
+  const {
+    items: rawApps,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading: isLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadCandidates,
+  } = usePagedList({
+    fetcher: (params) =>
+      admissionsService.getApplications({
+        ...params,
+        offeredOnly: 'true',
+        enrollmentTab: tabFilter,
+      }),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
 
   // Academics integration
   const [cohortsList, setCohortsList] = useState([]);
   const [sectionsList, setSectionsList] = useState([]);
   const [totalIntakeQuota, setTotalIntakeQuota] = useState(0);
+  const [totalEnrolledStudents, setTotalEnrolledStudents] = useState(0);
   const [cohortId, setCohortId] = useState('');
   const [sectionId, setSectionId] = useState('');
 
   // Form enrollment fields
   const [rollNumber, setRollNumber] = useState('');
+  const [rollCheck, setRollCheck] = useState({ status: 'idle', message: '' }); // idle | checking | ok | error
   const [instituteEmail, setInstituteEmail] = useState('');
   const generateRandomPwd = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#';
@@ -48,6 +76,7 @@ const OrgAdmissionsEnrollment = () => {
       ]);
       setCohortsList(Array.isArray(cohorts) ? cohorts : []);
       setSectionsList(Array.isArray(sections) ? sections : []);
+      setProgramsList(Array.isArray(progs) ? progs : []);
 
       let quota = 0;
       if (stats?.programIntake && Array.isArray(stats.programIntake) && stats.programIntake.length > 0) {
@@ -56,6 +85,7 @@ const OrgAdmissionsEnrollment = () => {
         quota = sections.reduce((acc, s) => acc + (Number(s.maxStudents || s.capacity) || 0), 0);
       }
       setTotalIntakeQuota(quota);
+      setTotalEnrolledStudents(Number(stats?.totalEnrolled || 0));
 
       if (Array.isArray(cohorts) && cohorts.length > 0) setCohortId(cohorts[0].id);
       if (Array.isArray(sections) && sections.length > 0) setSectionId(sections[0].id);
@@ -64,56 +94,56 @@ const OrgAdmissionsEnrollment = () => {
     }
   };
 
-  const loadCandidates = async () => {
-    try {
-      setIsLoading(true);
-      const apps = await admissionsService.getApplications();
-      const list = (Array.isArray(apps) ? apps : [])
-        .filter(a => a.offerLetterSent || ['Offer Issued', 'Accepted', 'Enrolled'].includes(a.status))
-        .map(a => {
-          const isPaid = Boolean(a.isPaid);
-          const paidAmount = Number(a.paidAmount || 0);
-          const hasAnyPayment = Boolean(isPaid || paidAmount > 0);
-          const hasProgram = Boolean(a.programId);
-          return {
-            id: a.id,
-            adm_number: a.applicationNumber || a.adm_number,
-            full_name: a.fullName || a.full_name,
-            email: a.email || '',
-            phone: a.phone,
-            program_id: a.programId,
-            program_code: a.program?.code || '',
-            program_name: a.programName || a.program?.name || 'Unassigned Program',
-            regulation_id: a.regulationId || a.regulation?.id || '',
-            regulation_code: a.regulation?.code || '',
-            offer_status: a.status === 'Enrolled' ? 'Enrolled' : a.status,
-            admission_type: a.admissionType || 'REGULAR',
-            entry_semester: a.entrySemester || 1,
-            fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : (paidAmount > 0 ? 'Partial Payment' : 'Payment Pending')),
-            is_paid: isPaid,
-            paid_amount: paidAmount,
-            has_any_payment: hasAnyPayment,
-            has_program: hasProgram,
-            can_enroll: Boolean(a.offerLetterSent && ['Offer Issued', 'Accepted'].includes(a.status) && hasAnyPayment && hasProgram),
-            receipt_no: a.latestReceipt || 'Pending Payment',
-            is_enrolled: a.status === 'Enrolled',
-            roll_number: a.rollNumber || '',
-            section: a.section?.name || 'Section A',
-            batch: a.cohort?.name || 'Current Batch'
-          };
-        });
-      setCandidates(list);
-    } catch (err) {
-      console.error('Failed to load candidate applications:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const loadCandidates = useCallback(async () => {
+    await reloadCandidates();
+  }, [reloadCandidates]);
 
   useEffect(() => {
-    loadCandidates();
     loadAcademicsData();
   }, []);
+
+  useEffect(() => {
+    reloadCandidates({ page: 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabFilter]);
+
+  const candidates = useMemo(
+    () =>
+      (Array.isArray(rawApps) ? rawApps : []).map((a) => {
+        const isPaid = Boolean(a.isPaid);
+        const paidAmount = Number(a.paidAmount || 0);
+        const hasAnyPayment = Boolean(isPaid || paidAmount > 0);
+        const hasProgram = Boolean(a.programId);
+        return {
+          id: a.id,
+          adm_number: a.applicationNumber || a.adm_number,
+          full_name: a.fullName || a.full_name,
+          email: a.email || '',
+          phone: a.phone,
+          program_id: a.programId,
+          program_code: a.program?.code || '',
+          program_name: a.programName || a.program?.name || 'Unassigned Program',
+          regulation_id: a.regulationId || a.regulation?.id || '',
+          regulation_code: a.regulation?.code || '',
+          offer_status: a.status === 'Enrolled' ? 'Enrolled' : a.status,
+          admission_type: a.admissionType || 'REGULAR',
+          entry_semester: a.entrySemester || 1,
+          fee_status: a.feeStatus || (isPaid ? 'Paid in Full' : paidAmount > 0 ? 'Partial Payment' : 'Payment Pending'),
+          is_paid: isPaid,
+          paid_amount: paidAmount,
+          has_any_payment: hasAnyPayment,
+          has_program: hasProgram,
+          can_enroll: Boolean(a.offerLetterSent && ['Offer Issued', 'Accepted'].includes(a.status) && hasAnyPayment && hasProgram),
+          receipt_no: a.latestReceipt || 'Pending Payment',
+          is_enrolled: a.status === 'Enrolled',
+          roll_number: a.rollNumber || '',
+          semester: a.currentSemester || a.entrySemester || 1,
+          section: a.section?.name || 'Section A',
+          batch: a.cohort?.name || 'Current Batch',
+        };
+      }),
+    [rawApps],
+  );
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -131,6 +161,7 @@ const OrgAdmissionsEnrollment = () => {
   const handleOpenEnrollModal = (candidate) => {
     setSelectedCandidate(candidate);
     setRollNumber('');
+    setRollCheck({ status: 'idle', message: '' });
     setInstituteEmail(candidate.email || '');
     setGender('');
     setDob('');
@@ -161,9 +192,43 @@ const OrgAdmissionsEnrollment = () => {
     setSectionId(matchingSections[0]?.id || '');
   };
 
+  useEffect(() => {
+    const val = rollNumber.trim().toUpperCase();
+    if (!isModalOpen || !val) {
+      setRollCheck({ status: 'idle', message: '' });
+      return;
+    }
+    if (!/^[A-Z0-9\-\/]{3,30}$/.test(val)) {
+      setRollCheck({ status: 'error', message: '3–30 letters, digits, - or / only.' });
+      return;
+    }
+    setRollCheck({ status: 'checking', message: 'Checking...' });
+    const timer = setTimeout(async () => {
+      try {
+        const res = await apiClient.get('/students/roll-number-available', { params: { value: val } });
+        const data = res?.data || res;
+        if (data?.available) {
+          setRollCheck({ status: 'ok', message: '✓ Available' });
+        } else {
+          setRollCheck({
+            status: 'error',
+            message: data?.usedBy ? `Already used by ${data.usedBy}` : (data?.error || 'Roll number unavailable'),
+          });
+        }
+      } catch {
+        setRollCheck({ status: 'ok', message: '' });
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [rollNumber, isModalOpen]);
+
   const handleEnrollSubmit = async (e) => {
     e.preventDefault();
     if (!selectedCandidate) return;
+    if (!rollNumber.trim() || rollCheck.status === 'error') {
+      showToast('Please enter a valid, available Roll Number.');
+      return;
+    }
     if (!cohortId || !sectionId) {
       showToast('Please configure and select a Cohort and Class Section for this program first.');
       return;
@@ -200,23 +265,23 @@ const OrgAdmissionsEnrollment = () => {
     }
   };
 
-  const pendingCount = candidates.filter((c) => !c.is_enrolled).length;
-  const enrolledCount = candidates.filter((c) => c.is_enrolled).length;
+  const pendingCount = counts
+    ? (counts['Offer Issued'] || 0) + (counts['Accepted'] || 0)
+    : candidates.filter((c) => !c.is_enrolled).length;
+  const appEnrolledCount = counts
+    ? (counts['Enrolled'] || 0)
+    : candidates.filter((c) => c.is_enrolled).length;
+  const enrolledCount = Math.max(totalEnrolledStudents, appEnrolledCount);
 
-  const filteredCandidates = candidates.filter((c) => {
-    const matchesSearch =
-      c.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      c.adm_number.toLowerCase().includes(search.toLowerCase()) ||
-      c.program_name.toLowerCase().includes(search.toLowerCase()) ||
-      (c.roll_number && c.roll_number.toLowerCase().includes(search.toLowerCase()));
-
-    const matchesTab =
-      tabFilter === 'PENDING' ? !c.is_enrolled : c.is_enrolled;
-
-    return matchesSearch && matchesTab;
-  });
-
-  const pagination = useTablePagination(filteredCandidates, 10);
+  const filteredCandidates = candidates;
+  const pagination = {
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    paginatedItems: filteredCandidates,
+    totalItems,
+  };
 
   return (
     <div className="enrollment-page-container">
@@ -316,14 +381,14 @@ const OrgAdmissionsEnrollment = () => {
             </button>
             <button
               type="button"
-              onClick={() => setTabFilter('MATRICULATED')}
+              onClick={() => setTabFilter('ENROLLED')}
               style={{
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: '1px solid',
-                borderColor: tabFilter === 'MATRICULATED' ? '#0D9488' : 'var(--border-color)',
-                background: tabFilter === 'MATRICULATED' ? '#0D9488' : 'var(--card-bg, #fff)',
-                color: tabFilter === 'MATRICULATED' ? '#FFFFFF' : 'var(--text-primary)',
+                borderColor: tabFilter === 'ENROLLED' ? '#0D9488' : 'var(--border-color)',
+                background: tabFilter === 'ENROLLED' ? '#0D9488' : 'var(--card-bg, #fff)',
+                color: tabFilter === 'ENROLLED' ? '#FFFFFF' : 'var(--text-primary)',
                 fontSize: '13px',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -399,20 +464,28 @@ const OrgAdmissionsEnrollment = () => {
           </div>
         </div>
 
-        {/* Quick Search */}
-        <div style={{ marginBottom: '16px', maxWidth: '380px' }}>
-          <div style={{ position: 'relative' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
-            <input
-              type="text"
-              placeholder="Search candidate, program, or roll number..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
-            />
-          </div>
-        </div>
+        {/* Quick Search, Program Filter & Export */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search candidate name, app number, email or phone..."
+          programs={programsList}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/admissions/applications/export', {
+                ...filters,
+                offeredOnly: 'true',
+                enrollmentTab: tabFilter,
+                format: fmt,
+              }, `admissions_enrollment.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* Enrollment Candidates Table */}
         <div className="table-container" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
@@ -458,8 +531,10 @@ const OrgAdmissionsEnrollment = () => {
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       {cand.is_enrolled ? (
                         <div>
-                          <strong style={{ color: '#1E293B', fontSize: '13.5px' }}>{cand.roll_number}</strong>
-                          <div style={{ color: '#6B7280', fontSize: '12px' }}>{cand.section} ({cand.batch})</div>
+                          <strong style={{ color: '#1E293B', fontSize: '13.5px' }}>{cand.roll_number || '—'}</strong>
+                          <div style={{ color: '#6B7280', fontSize: '12px' }}>
+                            {cand.batch} &middot; Semester {cand.semester} &middot; {cand.section}
+                          </div>
                         </div>
                       ) : cand.can_enroll ? (
                         <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
@@ -621,19 +696,20 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div className="form-group" style={{ marginBottom: '18px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Assigned Student Roll Number / ID <span style={{ color: '#64748B', fontWeight: '400' }}>(Leave blank to auto-assign)</span>
+                    Assigned Student Roll Number / ID <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <input
                     type="text"
+                    required
                     value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value)}
+                    onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
                     className="form-control"
-                    placeholder="Auto-generated sequentially if left blank"
+                    placeholder="e.g. 22A31A0501"
                     style={{
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: `1.5px solid ${rollCheck.status === 'error' ? '#EF4444' : rollCheck.status === 'ok' ? '#10B981' : '#E5E7EB'}`,
                       padding: '0 14px',
                       fontSize: '14px',
                       fontWeight: '700',
@@ -641,9 +717,15 @@ const OrgAdmissionsEnrollment = () => {
                       boxSizing: 'border-box'
                     }}
                   />
-                  <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
-                    Enter University Roll / Hall Ticket No. (or leave blank to auto-assign). Permanent once enrolled.
-                  </small>
+                  {rollCheck.message ? (
+                    <small style={{ color: rollCheck.status === 'error' ? '#DC2626' : rollCheck.status === 'ok' ? '#059669' : '#6B7280', fontSize: '12px', fontWeight: 600, marginTop: '4px', display: 'block' }}>
+                      {rollCheck.message}
+                    </small>
+                  ) : (
+                    <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                      Enter the college/university roll number (3–30 letters, digits, - or /). Required for enrollment.
+                    </small>
+                  )}
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px' }}>
@@ -765,10 +847,9 @@ const OrgAdmissionsEnrollment = () => {
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
                       Date of Birth
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={dob}
-                      onChange={(e) => setDob(e.target.value)}
+                      onChange={(val) => setDob(val)}
                       className="form-control"
                       style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
                     />
@@ -884,16 +965,17 @@ const OrgAdmissionsEnrollment = () => {
                 </button>
                 <button
                   type="submit"
+                  disabled={!rollNumber.trim() || rollCheck.status === 'error' || rollCheck.status === 'checking'}
                   className="btn btn-primary"
                   style={{
                     padding: '10px 24px',
                     borderRadius: '10px',
                     border: 'none',
-                    background: '#7C3AED',
+                    background: (!rollNumber.trim() || rollCheck.status === 'error' || rollCheck.status === 'checking') ? '#C4B5FD' : '#7C3AED',
                     color: '#FFFFFF',
                     fontSize: '14px',
                     fontWeight: '600',
-                    cursor: 'pointer',
+                    cursor: (!rollNumber.trim() || rollCheck.status === 'error' || rollCheck.status === 'checking') ? 'not-allowed' : 'pointer',
                     boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'
                   }}
                 >

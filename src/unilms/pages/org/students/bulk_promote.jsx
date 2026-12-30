@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useConfirmDialog } from '../../../components';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
+import { termLabel } from '../../../utils/term';
 
 const parseSemNum = (str) => {
   const m = String(str || '').match(/\d+/);
@@ -25,6 +26,8 @@ const BADGE_STYLES = {
 };
 
 const OrgStudentsBulkPromote = () => {
+  // Annual programs (e.g. Pharm.D) promote year by year: label "Year n" instead of "Semester n".
+  const termOf = (n) => termLabel(n, preview?.batches?.length && preview.batches.every((b) => b.isAnnual) ? 'ANNUAL' : 'SEMESTER');
   const [searchParams] = useSearchParams();
   const initialCohortId = searchParams.get('cohortId') || '';
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -337,14 +340,14 @@ const OrgStudentsBulkPromote = () => {
     });
 
     const ok = await confirm({
-      title: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview.targetSemester}`,
+      title: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to ${termOf(preview.targetSemester)}`,
       message: `${batchSummaries.join(' · ')} — Confirm?`,
       details: [
-        `Target: ${preview.isFinalSemester ? 'Mark as Graduated' : `Semester ${preview.targetSemester}`}`,
+        `Target: ${preview.isFinalSemester ? 'Mark as Graduated' : termOf(preview.targetSemester)}`,
         `Total Promoting: ${promotedIds.length} (${withBacklogsCount} with backlogs, ${condonationsList.length} condoned)`,
         `Total Detaining: ${detainedList.length}`,
       ],
-      confirmText: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview.targetSemester}`,
+      confirmText: preview.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to ${termOf(preview.targetSemester)}`,
       variant: 'primary',
       icon: 'fa-solid fa-graduation-cap',
     });
@@ -368,9 +371,12 @@ const OrgStudentsBulkPromote = () => {
         isGraduation: preview.isFinalSemester,
         missingFeePrograms: preview.missingFeePrograms || [],
       });
-      // Reload cohorts so batch current semesters reflect the move
+      // Reload cohorts so batch current semesters reflect the move, and clear stale preview
       const chRes = await academicsService.getCohorts().catch(() => []);
       if (Array.isArray(chRes)) setCohorts(chRes);
+      setPreview(null);
+      setTickedIds(new Set());
+      setOverrideReasons({});
     } catch (err) {
       setErrorBanner(err.response?.data?.message || err.message || 'Promotion failed.');
     } finally {
@@ -488,7 +494,7 @@ const OrgStudentsBulkPromote = () => {
               <i className="fa-solid fa-graduation-cap"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0 }}>Semester Promotion</h2>
+              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0 }}>Promotion (Semester / Year)</h2>
               <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
                 Review attendance &amp; backlogs per batch, handle exceptions, and promote batch + students in one step.
               </p>
@@ -511,13 +517,13 @@ const OrgStudentsBulkPromote = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <i className="fa-solid fa-circle-check" style={{ color: '#059669', fontSize: '20px' }}></i>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#065F46' }}>
-                Promotion Completed ({promotionResult.promotedCount} {promotionResult.isGraduation ? 'Graduated' : `Promoted to Semester ${promotionResult.targetSemester}`}, {promotionResult.detainedCount} Detained, {promotionResult.condonedCount} Condoned)
+                Promotion Completed ({promotionResult.promotedCount} {promotionResult.isGraduation ? 'Graduated' : `Promoted to ${termOf(promotionResult.targetSemester)}`}, {promotionResult.detainedCount} Detained, {promotionResult.condonedCount} Condoned)
               </h3>
             </div>
             {!promotionResult.isGraduation && promotionResult.missingFeePrograms?.length > 0 && (
               <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: '600' }}>
                 <i className="fa-solid fa-triangle-exclamation me-2"></i>
-                No fee set for Semester {promotionResult.targetSemester} in Fee Matrix for:{' '}
+                No fee set for {termOf(promotionResult.targetSemester)} in Fee Matrix for:{' '}
                 {promotionResult.missingFeePrograms.map((p) => p.programCode || p.programName).join(', ')}.{' '}
                 <Link to="/unilms/org/fees/matrix" style={{ color: '#92400E', fontWeight: '800', textDecoration: 'underline' }}>Configure in Fee Matrix &rarr;</Link>
               </div>
@@ -649,11 +655,11 @@ const OrgStudentsBulkPromote = () => {
                 </div>
               ) : (
                 <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>
-                  Current semester: <span style={{ color: '#475569' }}>Semester {preview.currentSemester}</span>
+                  Current: <span style={{ color: '#475569' }}>{termOf(preview.currentSemester)}</span>
                   {' '}&rarr;{' '}
                   Target:{' '}
                   <span style={{ color: '#4F46E5' }}>
-                    {preview.isFinalSemester ? 'Mark as Graduated' : `Semester ${preview.targetSemester}`}
+                    {preview.isFinalSemester ? 'Mark as Graduated' : termOf(preview.targetSemester)}
                   </span>
                 </div>
               )}
@@ -815,7 +821,7 @@ const OrgStudentsBulkPromote = () => {
             >
               {submitting
                 ? 'Processing...'
-                : (preview?.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to Semester ${preview?.targetSemester}`)}
+                : (preview?.isFinalSemester ? 'Confirm Graduation' : `Confirm Promotion to ${termOf(preview?.targetSemester)}`)}
             </button>
           </div>
         )}

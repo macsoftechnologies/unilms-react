@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const OrgStaffDuties = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -143,7 +144,7 @@ const OrgStaffDuties = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.task_name.trim()) {
-      alert('Task Name is required.');
+      notify('Task Name is required.', 'warning');
       return;
     }
 
@@ -185,7 +186,7 @@ const OrgStaffDuties = () => {
       fetchData();
     } catch (err) {
       console.error('Save duty error:', err);
-      alert('Failed to save duty assignment');
+      notify('Failed to save duty assignment', 'error');
     }
   };
 
@@ -204,7 +205,7 @@ const OrgStaffDuties = () => {
       fetchData();
     } catch (err) {
       console.error('Delete duty error:', err);
-      alert('Failed to delete duty assignment');
+      notify('Failed to delete duty assignment', 'error');
     }
   };
 
@@ -593,12 +594,11 @@ const OrgStaffDuties = () => {
                     <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
                       Due Date *
                     </label>
-                    <input 
-                      type="date"
+                    <IndianDateInput
                       name="due_date"
                       required
                       value={formData.due_date}
-                      onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, due_date: val })}
                       className="form-control"
                       style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
                     />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import notificationsService from '../../../services/notifications.service';
 import academicsService from '../../../services/academics.service';
+import { formatDateTime } from '../../../utils/date';
 import {
   loadTemplates,
   loadFestivals
@@ -16,9 +17,8 @@ const OrgCorrespondenceIndex = () => {
   const [cohorts, setCohorts] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Search and filter state
+  // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All'); // 'All' | 'Unread' | 'Read'
 
   // Quick Broadcast Drawer State
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
@@ -36,8 +36,6 @@ const OrgCorrespondenceIndex = () => {
 
   // Computed KPI Metrics
   const totalLogs = notifications.length;
-  const unreadCount = notifications.filter(n => !n.is_read).length;
-  const readCount = notifications.filter(n => n.is_read).length;
   const totalTemplates = templates.length;
   const totalCampaigns = festivals.length;
 
@@ -61,8 +59,8 @@ const OrgCorrespondenceIndex = () => {
           recipient_name: `${n.targetLabel || n.audience || 'Campus'} (${n.sentCount ?? 0})`,
           title: n.title,
           message: n.message,
-          created_at: n.createdAt ? n.createdAt.replace('T', ' ').slice(0, 19) : '',
-          is_read: 1,
+          created_at: n.createdAt ? formatDateTime(n.createdAt) : '',
+          is_read: n.isRead ? 1 : 0,
           channel: 'In-App',
         })),
       );
@@ -86,19 +84,13 @@ const OrgCorrespondenceIndex = () => {
   const filteredNotifications = useMemo(() => {
     return notifications.filter(item => {
       const q = searchQuery.toLowerCase().trim();
-      const matchSearch = !q || 
+      return (
         (item.recipient_name && item.recipient_name.toLowerCase().includes(q)) ||
         (item.title && item.title.toLowerCase().includes(q)) ||
-        (item.message && item.message.toLowerCase().includes(q));
-
-      const matchStatus = 
-        statusFilter === 'All' ? true :
-        statusFilter === 'Unread' ? !item.is_read :
-        item.is_read;
-
-      return matchSearch && matchStatus;
+        (item.message && item.message.toLowerCase().includes(q))
+      );
     });
-  }, [notifications, searchQuery, statusFilter]);
+  }, [notifications, searchQuery]);
 
   const {
     currentPage,
@@ -116,25 +108,7 @@ const OrgCorrespondenceIndex = () => {
       setLoading(false);
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchQuery, statusFilter, setCurrentPage]);
-
-  const handleToggleStatus = async (id) => {
-    try {
-      await notificationsService.markAsRead(id);
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: 1 } : n)));
-    } catch (err) {
-      setErrorMsg(err?.response?.data?.message || 'Failed to update notification status.');
-    }
-  };
-
-  const handleMarkAllRead = async () => {
-    try {
-      await notificationsService.markAllRead();
-      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
-    } catch (err) {
-      setErrorMsg(err?.response?.data?.message || 'Failed to mark notifications as read.');
-    }
-  };
+  }, [searchQuery, setCurrentPage]);
 
   const handleSendBroadcast = async (e) => {
     e.preventDefault();
@@ -249,17 +223,6 @@ const OrgCorrespondenceIndex = () => {
             <i className="fa-solid fa-paper-plane"></i>
             <span>Quick Broadcast</span>
           </button>
-          {unreadCount > 0 && (
-            <button 
-              type="button" 
-              className="btn btn-outline" 
-              onClick={handleMarkAllRead}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '700', padding: '10px 18px', borderRadius: '10px', cursor: 'pointer', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
-            >
-              <i className="fa-solid fa-envelope-open-text" style={{ color: '#E11D48' }}></i>
-              <span>Mark All Read</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -286,32 +249,7 @@ const OrgCorrespondenceIndex = () => {
             {totalLogs} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Entries</span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
-            <i className="fa-solid fa-circle-check me-1"></i> {readCount} Read &amp; Delivered
-          </div>
-        </div>
-
-        {/* Unread Alerts */}
-        <div 
-          className="card" 
-          style={{ 
-            padding: '12px 16px', 
-            borderLeft: '4px solid var(--warning, #F59E0B)', 
-            borderTop: '1px solid var(--border-color, #E2E8F0)', 
-            borderRight: '1px solid var(--border-color, #E2E8F0)', 
-            borderBottom: '1px solid var(--border-color, #E2E8F0)', 
-            borderRadius: '12px', 
-            background: 'var(--card-bg, #FFFFFF)', 
-            boxShadow: '0 1px 3px rgba(0,0,0,0.02)' 
-          }}
-        >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-            Unread Alerts
-          </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
-            {unreadCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Pending</span>
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '4px' }}>
-            <i className="fa-solid fa-bell me-1"></i> Awaiting User Acknowledgement
+            <i className="fa-solid fa-circle-check me-1"></i> Dispatched Broadcasts
           </div>
         </div>
 
@@ -399,30 +337,6 @@ const OrgCorrespondenceIndex = () => {
                 style={{ paddingLeft: '34px', fontSize: '13px', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-main)' }}
               />
             </div>
-
-            {/* Status Filter */}
-            <div style={{ display: 'flex', background: 'var(--bg-main, #F1F5F9)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-              {['All', 'Unread', 'Read'].map(st => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  style={{
-                    border: 'none',
-                    padding: '6px 14px',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: statusFilter === st ? '700' : '500',
-                    background: statusFilter === st ? '#ffffff' : 'transparent',
-                    color: statusFilter === st ? '#7C3AED' : 'var(--text-secondary)',
-                    boxShadow: statusFilter === st ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -435,18 +349,17 @@ const OrgCorrespondenceIndex = () => {
                 <th style={{ padding: '12px 14px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Recipient</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Subject / Title</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Message Snippet</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Status</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonLoader columns={6} rows={pageSize || 5} />
+                <TableSkeletonLoader columns={5} rows={pageSize || 5} />
               ) : paginatedNotifications.length > 0 ? (
                 paginatedNotifications.map((log) => (
                   <tr key={log.id} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s ease' }}>
                     <td style={{ padding: '12px 14px', color: 'var(--text-muted)', fontSize: '13px', whiteSpace: 'nowrap' }}>
-                      {formatDate(log.created_at)}
+                      {log.created_at || '—'}
                     </td>
                     <td style={{ padding: '12px 14px', fontWeight: '600', fontSize: '13px', color: 'var(--text-primary)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -466,27 +379,7 @@ const OrgCorrespondenceIndex = () => {
                     <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-muted)', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {log.message}
                     </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      {log.is_read ? (
-                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #059669)', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.5px' }}>
-                          READ
-                        </span>
-                      ) : (
-                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--warning, #D97706)', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.5px' }}>
-                          UNREAD
-                        </span>
-                      )}
-                    </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <button 
-                        type="button" 
-                        className="btn btn-outline" 
-                        onClick={() => handleToggleStatus(log.id)}
-                        title={log.is_read ? 'Mark as Unread' : 'Mark as Read'}
-                        style={{ padding: '4px 9px', fontSize: '11px', marginRight: '6px', borderRadius: '6px', cursor: 'pointer' }}
-                      >
-                        <i className={`fa-solid ${log.is_read ? 'fa-envelope' : 'fa-envelope-open'}`}></i>
-                      </button>
                       <button 
                         type="button" 
                         className="btn btn-outline" 
@@ -501,7 +394,7 @@ const OrgCorrespondenceIndex = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     <div style={{ fontSize: '32px', marginBottom: '8px', color: '#94A3B8' }}>
                       <i className="fa-solid fa-inbox"></i>
                     </div>
@@ -730,11 +623,7 @@ const OrgCorrespondenceIndex = () => {
                 <div>
                   <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</span>
                   <div style={{ marginTop: '4px' }}>
-                    {selectedLog.is_read ? (
-                      <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>READ</span>
-                    ) : (
-                      <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>UNREAD</span>
-                    )}
+                    <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>DISPATCHED</span>
                   </div>
                 </div>
                 <div>
@@ -751,18 +640,7 @@ const OrgCorrespondenceIndex = () => {
               </div>
             </div>
 
-            <div className="drawer-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <button 
-                type="button" 
-                className="btn btn-outline" 
-                onClick={() => {
-                  handleToggleStatus(selectedLog.id);
-                  setSelectedLog({ ...selectedLog, is_read: selectedLog.is_read ? 0 : 1 });
-                }}
-                style={{ padding: '8px 14px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer' }}
-              >
-                {selectedLog.is_read ? 'Mark as Unread' : 'Mark as Read'}
-              </button>
+            <div className="drawer-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
               <button 
                 type="button" 
                 className="btn btn-primary" 

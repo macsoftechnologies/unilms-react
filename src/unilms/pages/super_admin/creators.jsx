@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { superAdminService } from '../../services/superAdmin.service';
+import { formatDate } from '../../utils/date';
 
 const SuperAdminCreators = () => {
     const [creators, setCreators] = useState([]);
@@ -319,7 +320,7 @@ const SuperAdminCreators = () => {
                                                 <span className="badge badge-danger" style={{ padding: '4px 10px', borderRadius: '6px' }}>Inactive</span>
                                             )}
                                         </td>
-                                        <td style={{ padding: '16px 20px', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>{creator.createdAt}</td>
+                                        <td style={{ padding: '16px 20px', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>{formatDate(creator.createdAt)}</td>
                                         <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                                             <div className="action-buttons" style={{ display: 'inline-flex', gap: '8px', justifyContent: 'center' }}>
                                                 <button

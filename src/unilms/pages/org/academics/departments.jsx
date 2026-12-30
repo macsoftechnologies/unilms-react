@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
+import { notify } from '../../../utils/notify';
 
 const OrgAcademicsDepartments = () => {
   // Enterprise Confirmation Dialog Hook
@@ -103,7 +104,7 @@ const OrgAcademicsDepartments = () => {
       closeModal();
       await loadDepartments();
     } catch (err) {
-      alert('Operation failed: ' + (err.response?.data?.message || err.message));
+      notify('Operation failed: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -123,7 +124,7 @@ const OrgAcademicsDepartments = () => {
       await academicsService.deleteDepartment(id);
       await loadDepartments();
     } catch (err) {
-      alert('Failed to delete department: ' + (err.response?.data?.message || err.message));
+      notify('Failed to delete department: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 

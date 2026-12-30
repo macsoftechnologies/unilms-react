@@ -4,26 +4,32 @@
 ========================================================================= */
 
 .career-layout-container {
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
-    --primary-light: #818cf8;
-    --primary-glow: rgba(99, 102, 241, 0.18);
-    --bg-canvas: #f0f0f7;
+    /* Tokens from DESIGN.md (Stripe-inspired design system via VoltAgent/awesome-design-md) */
+    --primary: #533afd;
+    --primary-dark: #4434d4;
+    --primary-press: #2e2b8c;
+    --primary-light: #665efd;
+    --primary-glow: rgba(83, 58, 253, 0.16);
+    --bg-canvas: #f6f9fc;
     --surface: #ffffff;
     --surface-elevated: #ffffff;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --border: #e2e8f0;
+    --text-main: #0d253d;
+    --text-secondary: #273951;
+    --text-muted: #64748d;
+    --border: #e3e8ee;
+    --border-color: #e3e8ee;
     --border-light: #f1f5f9;
+    --hairline-input: #a8c3de;
     --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+    --warning: #9b6829;
+    --danger: #ea2261;
     --info: #06b6d4;
 
     background: var(--bg-canvas);
     color: var(--text-main);
     min-height: 100vh;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'SF Pro Display', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 html.dark-mode .career-layout-container,

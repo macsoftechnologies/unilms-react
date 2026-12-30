@@ -1,12 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
+import { useTenant } from '../../../context/TenantContext';
 
 const OrgFrontOfficePassPrint = () => {
   const [searchParams] = useSearchParams();
   const visitorId = searchParams.get('id');
   const [visitor, setVisitor] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { tenant } = useTenant();
+  const tenantName = (() => {
+    if (tenant?.code && tenant?.name) return tenant.name;
+    try {
+      const u = JSON.parse(localStorage.getItem('unilms_user') || '{}');
+      return localStorage.getItem('unilms_tenant_name') || u?.tenantName || u?.collegeName || 'INSTITUTIONAL CAMPUS';
+    } catch {
+      return localStorage.getItem('unilms_tenant_name') || 'INSTITUTIONAL CAMPUS';
+    }
+  })();
 
   useEffect(() => {
     const fetchPass = async () => {
@@ -104,7 +115,7 @@ const OrgFrontOfficePassPrint = () => {
           }}
         >
           <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.9, fontWeight: '700' }}>
-            APEX INSTITUTE OF TECHNOLOGY &amp; MANAGEMENT
+            {tenantName}
           </div>
           <h1 style={{ fontSize: '22px', fontWeight: '800', margin: '4px 0', letterSpacing: '-0.3px' }}>
             VISITOR SECURITY CLEARANCE PASS

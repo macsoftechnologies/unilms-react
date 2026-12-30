@@ -1,18 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import * as XLSX from 'xlsx';
+import { TablePagination, ListFilters, useConfirmDialog } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import { useTenant } from '../../../context/TenantContext';
 import examinationsService from '../../../services/examinations.service';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 import financeService from '../../../services/finance.service';
+import { formatDate } from '../../../utils/date';
 
 const OrgExaminationsHallTickets = () => {
   const { currentTenant } = useTenant();
   // Enterprise Confirmation Dialog Hook
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
-  const [students, setStudents] = useState([]);
   const [exams, setExams] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -20,15 +22,29 @@ const OrgExaminationsHallTickets = () => {
   const [sections, setSections] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [attendanceMap, setAttendanceMap] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [lookupsLoading, setLookupsLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
-  // Filter States
+  // Exam Filter State
   const [selectedExamId, setSelectedExamId] = useState('');
-  const [selectedDeptId, setSelectedDeptId] = useState('ALL');
-  const [selectedProgramId, setSelectedProgramId] = useState('ALL');
-  const [selectedCohortId, setSelectedCohortId] = useState('ALL');
-  const [selectedSectionId, setSelectedSectionId] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+
+  const {
+    items: paginatedItems,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    loading: studentsLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+  } = usePagedList({
+    fetcher: (params) => studentsService.getStudents(params),
+    defaultPageSize: 25,
+    defaultSort: 'rollNumber:asc',
+  });
+  const loading = lookupsLoading || studentsLoading;
 
   // Active Hall Ticket Modal State
   const [activeHallTicket, setActiveHallTicket] = useState(null);
@@ -40,30 +56,27 @@ const OrgExaminationsHallTickets = () => {
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = useCallback(async () => {
+    setLookupsLoading(true);
     try {
-      const [examList, studentList, deptList, progList, cohortList, secList, invList, attSummary] = await Promise.all([
+      const [examList, deptList, progList, cohortList, secList, invList, attSummary] = await Promise.all([
         examinationsService.getExams(),
-        studentsService.getStudents(),
         academicsService.getDepartments(),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
         academicsService.getSections(),
-        financeService.getInvoices(),
+        financeService.getInvoices({ pageSize: 500 }),
         examinationsService.getHallTicketAttendanceSummary(),
       ]);
 
       const exms = Array.isArray(examList) ? examList : (examList?.data || []);
-      const stus = Array.isArray(studentList) ? studentList : (studentList?.data || []);
       const depts = Array.isArray(deptList) ? deptList : (deptList?.data || []);
       const progs = Array.isArray(progList) ? progList : (progList?.data || []);
       const cohs = Array.isArray(cohortList) ? cohortList : (cohortList?.data || []);
       const secs = Array.isArray(secList) ? secList : (secList?.data || []);
-      const invs = Array.isArray(invList) ? invList : (invList?.data || []);
+      const invs = Array.isArray(invList) ? invList : (invList?.items || invList?.data || []);
 
       setExams(exms);
-      setStudents(stus);
       setDepartments(depts);
       setPrograms(progs);
       setCohorts(cohs);
@@ -77,56 +90,13 @@ const OrgExaminationsHallTickets = () => {
     } catch (e) {
       console.error('Failed to load hall tickets data:', e);
     } finally {
-      setLoading(false);
+      setLookupsLoading(false);
     }
-  };
+  }, [selectedExamId]);
 
   useEffect(() => {
     loadData();
-  }, []);
-
-  // Filtered Programs based on Department
-  const filteredPrograms = programs.filter(p => {
-    if (selectedDeptId === 'ALL') return true;
-    return p.departmentId === selectedDeptId || p.department?.id === selectedDeptId;
-  });
-
-  // Filtered Cohorts based on Program
-  const filteredCohorts = cohorts.filter(c => {
-    if (selectedProgramId === 'ALL') return true;
-    return c.programId === selectedProgramId;
-  });
-
-  // Filtered Sections based on Cohort
-  const filteredSections = sections.filter(s => {
-    if (selectedCohortId === 'ALL') return true;
-    return s.cohortId === selectedCohortId;
-  });
-
-  // Candidate filtering
-  const filteredStudents = students.filter(st => {
-    const prog = programs.find(p => p.id === st.programId);
-    if (selectedDeptId !== 'ALL' && prog?.departmentId !== selectedDeptId) return false;
-    if (selectedProgramId !== 'ALL' && st.programId !== selectedProgramId) return false;
-    if (selectedCohortId !== 'ALL' && st.cohortId !== selectedCohortId) return false;
-    if (selectedSectionId !== 'ALL' && st.sectionId !== selectedSectionId) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const name = `${st.firstName} ${st.lastName || ''}`.toLowerCase();
-      const roll = (st.rollNumber || '').toLowerCase();
-      if (!name.includes(q) && !roll.includes(q)) return false;
-    }
-    return true;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems,
-    totalItems
-  } = useTablePagination(filteredStudents, 10);
+  }, [loadData]);
 
   // Helper to get Module 03 fee status for a student
   const getStudentFeeStatus = (studentId) => {
@@ -300,89 +270,57 @@ const OrgExaminationsHallTickets = () => {
                 ))}
               </select>
             </div>
-
-            {/* Department */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Department
-              </label>
-              <select
-                value={selectedDeptId}
-                onChange={(e) => { setSelectedDeptId(e.target.value); setSelectedProgramId('ALL'); setSelectedCohortId('ALL'); setSelectedSectionId('ALL'); }}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Departments</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Degree Program */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Degree Program
-              </label>
-              <select
-                value={selectedProgramId}
-                onChange={(e) => { setSelectedProgramId(e.target.value); setSelectedCohortId('ALL'); setSelectedSectionId('ALL'); }}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Programs</option>
-                {filteredPrograms.map((p) => (
-                  <option key={p.id} value={p.id}>{p.code} &bull; {p.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Batch / Cohort */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Admitted Batch
-              </label>
-              <select
-                value={selectedCohortId}
-                onChange={(e) => { setSelectedCohortId(e.target.value); setSelectedSectionId('ALL'); }}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Batches</option>
-                {filteredCohorts.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Class Section */}
-            <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Class Section
-              </label>
-              <select
-                value={selectedSectionId}
-                onChange={(e) => setSelectedSectionId(e.target.value)}
-                className="form-control"
-                style={{ width: '100%', padding: '8px 10px', fontSize: '12.5px', borderRadius: '8px' }}
-              >
-                <option value="ALL">All Sections</option>
-                {filteredSections.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </div>
           </div>
-
-          <div style={{ position: 'relative', marginTop: '10px' }}>
-            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '10px', top: '9px', color: 'var(--text-muted)', fontSize: '12px' }}></i>
-            <input
-              type="text"
-              placeholder="Search candidate by name or roll number (e.g. Aditya, 2026-UG-53)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-control"
-              style={{ width: '100%', paddingLeft: '32px', fontSize: '12.5px', borderRadius: '8px' }}
+          <div style={{ marginTop: '12px' }}>
+            <ListFilters
+              filters={filters}
+              onFiltersChange={setFilters}
+              onReset={resetFilters}
+              searchPlaceholder="Search candidate by name, roll number, or reg no..."
+              departments={departments}
+              programs={programs}
+              cohorts={cohorts}
+              sections={sections}
+              showSemester
+              exporting={exporting}
+              onExport={async (fmt) => {
+                try {
+                  setExporting(true);
+                  const examObj = exams.find((ex) => ex.id === selectedExamId);
+                  const examLabel = examObj ? `${examObj.title || examObj.name}` : 'All Exams';
+                  const rows = paginatedItems.map((st) => {
+                    const fee = getStudentFeeStatus(st.id);
+                    const att = attendanceMap[st.id];
+                    const hasAttData = att?.hasData;
+                    const attEligible = !hasAttData || att?.isEligible !== false;
+                    const eligLabel = att?.eligibilityStatus === 'CONDONATION_POSSIBLE'
+                      ? 'CONDONATION POSSIBLE'
+                      : !attEligible
+                      ? 'DETAINED'
+                      : !fee.isCleared
+                      ? 'CONDITIONAL'
+                      : 'ELIGIBLE';
+                    return {
+                      'Roll Number': st.rollNumber || '',
+                      'Candidate Name': `${st.firstName || ''} ${st.lastName || ''}`.trim(),
+                      'Program': st.program?.code || '',
+                      'Cohort': st.cohort?.name || '',
+                      'Exam': examLabel,
+                      'Fee Gate': fee.isCleared ? 'DUES CLEARED' : fee.statusText,
+                      'Attendance %': hasAttData ? `${att.percentage}%` : 'No data',
+                      'Eligibility': eligLabel,
+                      'Admit Card Status': eligLabel === 'ELIGIBLE' ? 'Ready' : eligLabel,
+                    };
+                  });
+                  const ws = XLSX.utils.json_to_sheet(rows);
+                  const wb = XLSX.utils.book_new();
+                  XLSX.utils.book_append_sheet(wb, ws, 'Hall Tickets');
+                  const ext = fmt === 'csv' ? 'csv' : 'xlsx';
+                  XLSX.writeFile(wb, `hall_ticket_candidates.${ext}`, { bookType: ext === 'csv' ? 'csv' : 'xlsx' });
+                } finally {
+                  setExporting(false);
+                }
+              }}
             />
           </div>
         </div>
@@ -391,10 +329,10 @@ const OrgExaminationsHallTickets = () => {
         <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>
-              Enrolled Exam Candidates ({filteredStudents.length})
+              Enrolled Exam Candidates ({totalItems})
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Showing {paginatedItems.length} of {filteredStudents.length} candidates
+              Showing {paginatedItems.length} of {totalItems} candidates
             </span>
           </div>
 
@@ -464,17 +402,23 @@ const OrgExaminationsHallTickets = () => {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <span className="badge" style={{ background: eligLabel === 'ELIGIBLE' ? '#EFF6FF' : eligLabel === 'DETAINED' ? '#FEE2E2' : '#FEF3C7', color: eligLabel === 'ELIGIBLE' ? '#2563EB' : eligLabel === 'DETAINED' ? '#DC2626' : '#D97706', fontSize: '11px', fontWeight: '700' }}>
-                          {eligLabel}
+                        <span className="badge" style={{ background: eligLabel === 'ELIGIBLE' ? '#EFF6FF' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#FEF3C7' : eligLabel === 'DETAINED' ? '#FEE2E2' : '#FEF3C7', color: eligLabel === 'ELIGIBLE' ? '#2563EB' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#D97706' : eligLabel === 'DETAINED' ? '#DC2626' : '#D97706', fontSize: '11px', fontWeight: '700' }}>
+                          {att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? 'CONDONATION POSSIBLE' : eligLabel}
                         </span>
+                        {att?.eligibilityReason && att?.eligibilityStatus && att.eligibilityStatus !== 'ELIGIBLE' && att.eligibilityStatus !== 'NO_DATA' && (
+                          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px', fontWeight: 600 }}>
+                            {att.eligibilityReason}
+                          </div>
+                        )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         <button
                           type="button"
                           onClick={() => handleGenerateAndPreview(st)}
-                          disabled={generating}
+                          disabled={generating || eligLabel === 'DETAINED'}
+                          title={eligLabel === 'DETAINED' ? 'Detained: admit card not issued' : 'View Admit Card'}
                           className="btn btn-primary"
-                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: '700', borderRadius: '6px', background: '#2563EB', color: '#fff', border: 'none', cursor: 'pointer' }}
+                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: '700', borderRadius: '6px', background: eligLabel === 'DETAINED' ? '#94A3B8' : '#2563EB', color: '#fff', border: 'none', cursor: eligLabel === 'DETAINED' ? 'not-allowed' : 'pointer' }}
                         >
                           <i className="fa-solid fa-eye me-1"></i> View Admit Card
                         </button>
@@ -526,30 +470,56 @@ const OrgExaminationsHallTickets = () => {
               )}
 
               {/* Candidate Info Grid */}
-              <div style={{ background: '#F8FAFC', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', border: '1px solid #E2E8F0' }}>
-                <div>
-                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>CANDIDATE NAME</div>
-                  <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#111827' }}>
-                    {activeHallTicket.student?.name || activeHallTicket.student?.firstName}
+              <div style={{ background: '#F8FAFC', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', flex: 1 }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>CANDIDATE NAME</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#111827' }}>
+                      {activeHallTicket.student?.name || activeHallTicket.student?.firstName}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ROLL / ENROLLMENT NO</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '900', color: '#2563EB' }}>
+                      {activeHallTicket.student?.rollNumber}
+                    </div>
+                    {activeHallTicket.student?.universityRegNo && (
+                      <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#475569', marginTop: '2px' }}>
+                        Univ. Reg. No.: {activeHallTicket.student.universityRegNo}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ADMIT CARD ID</div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#374151' }}>
+                      {activeHallTicket.ticketNumber || `HT-2026-${activeHallTicket.student?.rollNumber}`}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>PROGRAM &amp; SECTION</div>
+                    <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#374151' }}>
+                      {activeHallTicket.student?.programName || '—'} {activeHallTicket.student?.sectionName ? `(${activeHallTicket.student.sectionName})` : ''}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ROLL / ENROLLMENT NO</div>
-                  <div style={{ fontSize: '14.5px', fontWeight: '900', color: '#2563EB' }}>
-                    {activeHallTicket.student?.rollNumber}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ADMIT CARD ID</div>
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#374151' }}>
-                    {activeHallTicket.ticketNumber || `HT-2026-${activeHallTicket.student?.rollNumber}`}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>SECURITY QR TOKEN</div>
-                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#059669', fontFamily: 'monospace' }}>
-                    {activeHallTicket.qrToken || 'QR-VERIFIED-AUTH'}
-                  </div>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }}>
+                  {activeHallTicket.student?.photoUrl ? (
+                    <img
+                      src={activeHallTicket.student.photoUrl}
+                      alt="Candidate"
+                      style={{ width: '76px', height: '88px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff' }}
+                    />
+                  ) : (
+                    <div style={{ width: '76px', height: '88px', borderRadius: '8px', border: '1px dashed #CBD5E1', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#94A3B8', textAlign: 'center', padding: '4px' }}>
+                      No Photo
+                    </div>
+                  )}
+                  {activeHallTicket.qr?.qrDataUri && (
+                    <div style={{ textAlign: 'center' }}>
+                      <img src={activeHallTicket.qr.qrDataUri} alt="Verification QR" style={{ width: '88px', height: '88px', borderRadius: '6px', border: '1px solid #E2E8F0', background: '#fff' }} />
+                      <div style={{ fontSize: '9px', color: '#64748B', marginTop: '2px' }}>Scan to verify</div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -570,10 +540,10 @@ const OrgExaminationsHallTickets = () => {
                   <tbody>
                     {(activeHallTicket.schedules || []).map((sch, i) => (
                       <tr key={i} style={{ borderTop: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '8px 12px', fontWeight: '600' }}>{new Date(sch.date).toLocaleDateString()}</td>
+                        <td style={{ padding: '8px 12px', fontWeight: '600' }}>{formatDate(sch.date)}</td>
                         <td style={{ padding: '8px 12px', fontWeight: '700' }}>{sch.subject?.name} ({sch.subject?.code})</td>
                         <td style={{ padding: '8px 12px' }}>{sch.startTime} - {sch.endTime}</td>
-                        <td style={{ padding: '8px 12px', color: '#2563EB', fontWeight: '700' }}>{sch.hallRoomNo || sch.venue || 'Hall A-101'}</td>
+                        <td style={{ padding: '8px 12px', color: '#2563EB', fontWeight: '700' }}>{sch.hallRoomNo || sch.venue || 'Hall A-101'}{sch.seatLabel ? ` • Seat ${sch.seatLabel}` : ''}</td>
                       </tr>
                     ))}
                     {(!activeHallTicket.schedules || activeHallTicket.schedules.length === 0) && (

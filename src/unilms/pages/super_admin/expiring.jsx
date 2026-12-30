@@ -1,6 +1,8 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { superAdminService, PAYMENT_METHODS, DEFAULT_PAYMENT_METHOD } from '../../services/superAdmin.service';
+import { formatDate } from '../../utils/date';
 
 const defaultExpiringOrgs = [];
 
@@ -40,12 +42,12 @@ const SuperAdminExpiring = () => {
                             code: o.code,
                             plan_name: o.plan?.name || 'Standard',
                             plan_id: o.planId,
-                            subscription_end_date: new Date(o.subscriptionEndDate).toLocaleDateString('en-GB'),
+                            subscription_end_date: formatDate(o.subscriptionEndDate),
                             days_remaining: diff,
                             status: (o.status || 'ACTIVE').toUpperCase(),
                             in_grace: Boolean(o.lifecycle?.inGracePeriod),
                             access_blocked: o.lifecycle ? !o.lifecycle.allowed : false,
-                            grace_ends: o.lifecycle?.graceEndsAt ? new Date(o.lifecycle.graceEndsAt).toLocaleDateString('en-GB') : null,
+                            grace_ends: o.lifecycle?.graceEndsAt ? formatDate(o.lifecycle.graceEndsAt) : null,
                         };
                     })
                     .filter(o => o.days_remaining <= 30 && o.status !== 'SUSPENDED')
@@ -72,10 +74,10 @@ const SuperAdminExpiring = () => {
         setChecking(true);
         try {
             const r = await superAdminService.runSubscriptionCheck();
-            alert(`Expiry check complete.\n\nInstitutions checked: ${r?.checked ?? 0}\nReminders sent: ${r?.reminders ?? 0}\nGrace-period notices: ${r?.graceNotices ?? 0}\nMarked expired: ${r?.expired ?? 0}`);
+            notify(`Expiry check complete.\n\nInstitutions checked: ${r?.checked ?? 0}\nReminders sent: ${r?.reminders ?? 0}\nGrace-period notices: ${r?.graceNotices ?? 0}\nMarked expired: ${r?.expired ?? 0}`);
             await loadExpiring();
         } catch (err) {
-            alert('Expiry check failed: ' + (err.response?.data?.message || err.message));
+            notify('Expiry check failed: ' + (err.response?.data?.message || err.message));
         } finally {
             setChecking(false);
         }
@@ -109,11 +111,11 @@ const SuperAdminExpiring = () => {
                 amount: Number(renewAmount),
                 paymentMethod
             });
-            alert(`Subscription for "${selectedOrg.name}" successfully renewed in PostgreSQL!`);
+            notify(`Subscription for "${selectedOrg.name}" successfully renewed in PostgreSQL!`);
             setShowRenewModal(false);
             await loadExpiring();
         } catch (err) {
-            alert('Failed to process renewal: ' + (err.response?.data?.message || err.message));
+            notify('Failed to process renewal: ' + (err.response?.data?.message || err.message));
         } finally {
             setSubmitting(false);
         }
@@ -392,7 +394,7 @@ const SuperAdminExpiring = () => {
                                         <div style={{ fontSize: '12px', color: '#b45309', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Target Institution</div>
                                         <div style={{ fontWeight: '800', fontSize: '15.5px', color: 'var(--text-main, #1e293b)', marginTop: '2px' }}>{selectedOrg.name}</div>
                                         <div style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                                            Current validity: <span style={{ color: '#dc2626', fontWeight: '700' }}>{selectedOrg.endDate}</span>
+                                            Current validity: <span style={{ color: '#dc2626', fontWeight: '700' }}>{selectedOrg.subscription_end_date || '—'}</span>
                                         </div>
                                     </div>
                                 )}
@@ -421,7 +423,7 @@ const SuperAdminExpiring = () => {
                                             >
                                                 <div style={{ fontWeight: '700', fontSize: '13.5px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
                                                 <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--primary, #6366f1)' }}>
-                                                    ₹{p.price} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
+                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
                                                 </div>
                                                 {selectedPlanId === p.id && (
                                                     <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '14px' }}>

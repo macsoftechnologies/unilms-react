@@ -21,6 +21,20 @@ const OrgAdmissionsDashboard = () => {
   });
 
   const loadStats = async () => {
+    const storedUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('unilms_user') || 'null');
+      } catch {
+        return null;
+      }
+    })();
+    const roleLower = String(storedUser?.baseRole || storedUser?.role || localStorage.getItem('org_user_role') || '').toLowerCase();
+    const perms = Array.isArray(storedUser?.permissions) ? storedUser.permissions : [];
+    const canReadAdmissions = roleLower === 'super_admin' || Boolean(storedUser?.is_org_admin) || perms.some((p) => String(p).startsWith('adm_'));
+    if (!canReadAdmissions) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const data = await admissionsService.getDashboardStats(selectedCohortId);

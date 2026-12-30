@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import superAdminService from '../../services/superAdmin.service';
+import { formatDate } from '../../utils/date';
 
 const SuperAdminDashboard = () => {
     const [orgs, setOrgs] = useState([]);
@@ -29,7 +30,7 @@ const SuperAdminDashboard = () => {
                     planColor: o.plan?.name === 'Enterprise' ? '#6366f1' : o.plan?.name === 'Professional' ? '#10b981' : '#64748b',
                     planBg: o.plan?.name === 'Enterprise' ? 'rgba(99, 102, 241, 0.12)' : o.plan?.name === 'Professional' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(100, 116, 139, 0.12)',
                     status: (o.status || 'ACTIVE').toUpperCase() === 'ACTIVE' ? 'Active' : (o.status || '').toUpperCase() === 'EXPIRED' ? 'Expired' : 'Suspended',
-                    joinedDate: new Date(o.createdAt).toLocaleDateString()
+                    joinedDate: formatDate(o.createdAt)
                 }));
                 setOrgs(formatted);
             }
@@ -170,6 +171,18 @@ const SuperAdminDashboard = () => {
                             <span title="Suspended manually"><i className="fa-solid fa-ban me-1"></i>{stats?.suspendedTenants ?? 0} suspended</span>
                         </div>
                     </div>
+
+                    <Link to="/unilms/superadmin/plans" className="card" style={{ padding: '12px 16px', borderLeft: '4px solid #7C3AED', borderTop: '1px solid var(--border-color, #E2E8F0)', borderRight: '1px solid var(--border-color, #E2E8F0)', borderBottom: '1px solid var(--border-color, #E2E8F0)', borderRadius: '12px', background: 'var(--bg-card, #FFFFFF)', boxShadow: 'var(--shadow-sm)', textDecoration: 'none' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Subscription Plans</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '3px', lineHeight: '1.2' }}>{stats?.totalPlans ?? 0} Plans</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}><i className="fa-solid fa-layer-group me-1"></i> Manage plans & packages</div>
+                    </Link>
+
+                    <Link to="/unilms/superadmin/payments" className="card" style={{ padding: '12px 16px', borderLeft: '4px solid #0EA5E9', borderTop: '1px solid var(--border-color, #E2E8F0)', borderRight: '1px solid var(--border-color, #E2E8F0)', borderBottom: '1px solid var(--border-color, #E2E8F0)', borderRadius: '12px', background: 'var(--bg-card, #FFFFFF)', boxShadow: 'var(--shadow-sm)', textDecoration: 'none' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Payments Received</div>
+                        <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '3px', lineHeight: '1.2' }}>{stats?.totalPayments ?? 0} Payments</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}><i className="fa-solid fa-indian-rupee-sign me-1"></i> {stats?.paymentsThisMonth ?? 0} this month · ₹{Number(stats?.totalRevenue || 0).toLocaleString('en-IN')} total</div>
+                    </Link>
                 </div>
 
                 {/* Recent Organizations in Modern Background Card */}

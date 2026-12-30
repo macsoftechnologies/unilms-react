@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import accountsService from '../../../services/accounts.service';
+import { formatDate } from '../../../utils/date';
 
 const OrgAccountsDaybook = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -151,10 +152,9 @@ const OrgAccountsDaybook = () => {
         <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
             <label style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B', display: 'block', marginBottom: '6px' }}>Select Ledger Date</label>
-            <input 
-              type="date" 
+            <IndianDateInput 
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(val) => setSelectedDate(val)}
               className="form-control" 
               style={{ height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', minWidth: '220px' }} 
             />
@@ -226,7 +226,7 @@ const OrgAccountsDaybook = () => {
       <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
         <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
           <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-            Day Book Entries for {selectedDate} ({transactions.length})
+            Day Book Entries for {formatDate(selectedDate)} ({transactions.length})
           </h2>
         </div>
 
@@ -276,7 +276,7 @@ const OrgAccountsDaybook = () => {
               ) : (
                 <tr>
                   <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                    No transactions recorded on {selectedDate}.
+                    No transactions recorded on {formatDate(selectedDate)}.
                   </td>
                 </tr>
               )}

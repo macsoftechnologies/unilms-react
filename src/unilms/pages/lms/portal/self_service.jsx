@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTenant } from '../../../context/TenantContext';
 import { studentsService } from '../../../services/students.service';
 
 const LmsPortalSelfService = () => {
+  const { tenant } = useTenant();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(() => {
     let studentProfile = {
@@ -280,7 +282,7 @@ const LmsPortalSelfService = () => {
             Resolved Tickets
           </div>
           <div style={{ fontSize: '20px', fontWeight: '800', color: '#10B981', marginTop: '2px', lineHeight: '1.2' }}>
-            {summary.resolvedTickets || 3} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Closed</span>
+            {summary.resolvedTickets ?? 0} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Closed</span>
           </div>
           <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600', marginTop: '4px' }}>
             <i className="fa-solid fa-check-double me-1"></i> Resolved Under SLA
@@ -428,8 +430,8 @@ const LmsPortalSelfService = () => {
                     <i className="fa-solid fa-graduation-cap"></i>
                   </div>
                   <div>
-                    <div style={{ fontSize: '14px', fontWeight: '800', letterSpacing: '0.5px' }}>UNILMS UNIVERSITY</div>
-                    <div style={{ fontSize: '11px', opacity: 0.85 }}>Autonomous Institution &bull; Accredited 'A++'</div>
+                    <div style={{ fontSize: '14px', fontWeight: '800', letterSpacing: '0.5px' }}>{digitalId?.collegeName || tenant?.name || 'Institution'}</div>
+                    <div style={{ fontSize: '11px', opacity: 0.85 }}>Official Student Identity Card</div>
                   </div>
                 </div>
                 <button
@@ -515,15 +517,19 @@ const LmsPortalSelfService = () => {
                 </div>
                 <div>
                   <span style={{ color: '#64748B', display: 'block', fontSize: '9.5px', fontWeight: '700', textTransform: 'uppercase' }}>Library Membership</span>
-                  <strong style={{ color: '#0F172A' }}>{digitalId?.libraryMemberId || 'LIB-ACTIVE'}</strong>
+                  <strong style={{ color: '#0F172A' }}>{digitalId?.libraryMemberId || 'Not Issued'}</strong>
                 </div>
                 <div>
                   <span style={{ color: '#64748B', display: 'block', fontSize: '9.5px', fontWeight: '700', textTransform: 'uppercase' }}>Transit Pass</span>
-                  <strong style={{ color: '#0F172A' }}>{digitalId?.busPassId || 'PASS-ACTIVE'}</strong>
+                  <strong style={{ color: '#0F172A' }}>{digitalId?.busPassId || 'Not Issued'}</strong>
                 </div>
                 <div>
                   <span style={{ color: '#64748B', display: 'block', fontSize: '9.5px', fontWeight: '700', textTransform: 'uppercase' }}>Validity</span>
-                  <strong style={{ color: '#059669' }}>01 Aug 2026 – 31 Jul 2030</strong>
+                  <strong style={{ color: '#059669' }}>
+                    {digitalId?.validFrom && digitalId?.validTo
+                      ? `${new Date(digitalId.validFrom).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' })} – ${new Date(digitalId.validTo).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' })}`
+                      : '—'}
+                  </strong>
                 </div>
               </div>
 

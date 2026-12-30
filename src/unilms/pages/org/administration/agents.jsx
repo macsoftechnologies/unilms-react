@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
-import apiClient from '../../../services/api';
+import apiClient from '../../../services/api';import { confirmText } from '../../../utils/notify';
+
 
 const initialAgents = [];
 
@@ -99,8 +100,8 @@ const OrgAdministrationAgents = () => {
     handleReset();
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this admission agent?')) {
+  const handleDelete = async (id) => {
+    if ((await confirmText('Delete this admission agent?'))) {
       const updated = agents.filter(a => a.id !== id);
       persistAgents(updated);
       if (editingId === id) handleReset();

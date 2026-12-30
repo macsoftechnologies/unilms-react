@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
+import { confirmText } from '../../../utils/notify';
 
 const initialLocations = [];
 
@@ -91,8 +92,8 @@ const OrgAdministrationLocations = () => {
     handleReset();
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this location?')) {
+  const handleDelete = async (id) => {
+    if ((await confirmText('Delete this location?'))) {
       const updated = locations.filter(l => l.id !== id);
       persistLocations(updated);
       if (editingId === id) handleReset();

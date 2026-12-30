@@ -57,6 +57,15 @@ export const facultyService = {
     return apiClient.post('/faculty/sessions', data);
   },
 
+  deleteSession: async (id, reason) => {
+    return apiClient.delete(`/faculty/sessions/${id}`, { data: { reason } });
+  },
+
+  getAttendanceReport: async (params) => {
+    const res = await apiClient.get('/faculty/attendance/report', { params });
+    return res?.data ?? res;
+  },
+
   // 3. Continuous Assessments & Marks
   getAssessments: async (params) => {
     return apiClient.get('/faculty/assessments', { params });
@@ -76,6 +85,10 @@ export const facultyService = {
 
   saveAssessmentMarks: async (assessmentId, marks) => {
     return apiClient.post(`/faculty/assessments/${assessmentId}/marks`, { marks });
+  },
+
+  lockAssessment: async (assessmentId, data) => {
+    return apiClient.patch(`/faculty/assessments/${assessmentId}/lock`, data);
   },
 
   // 4. Lesson Plans & Syllabus Delivery
@@ -122,6 +135,10 @@ export const facultyService = {
   // 7. Faculty Leaves
   getLeaves: async (params) => {
     return apiClient.get('/faculty/leaves', { params });
+  },
+
+  getLeaveBalance: async (year) => {
+    return apiClient.get('/faculty/leaves/balance', { params: year ? { year } : {} });
   },
 
   applyLeave: async (data) => {

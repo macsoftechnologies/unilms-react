@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { notify } from '../../../utils/notify';
 
 const OrgFrontOfficeCallLogs = () => {
   const [calls, setCalls] = useState([]);
@@ -79,7 +80,7 @@ const OrgFrontOfficeCallLogs = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.caller_name.trim() || !formData.phone_number.trim() || !formData.purpose.trim()) {
-      alert('Please fill caller name, phone number, and call purpose.');
+      notify('Please fill caller name, phone number, and call purpose.', 'warning');
       return;
     }
 
@@ -103,7 +104,7 @@ const OrgFrontOfficeCallLogs = () => {
       setEditingCall(null);
       await loadCalls();
     } catch (err) {
-      alert('Failed to save call log: ' + (err.message || 'Server error'));
+      notify('Failed to save call log: ' + (err.message || 'Server error'), 'error');
     }
   };
 
@@ -118,7 +119,7 @@ const OrgFrontOfficeCallLogs = () => {
           await frontOfficeService.deleteCall(call.id);
           await loadCalls();
         } catch (err) {
-          alert('Failed to delete call log: ' + (err.message || 'Server error'));
+          notify('Failed to delete call log: ' + (err.message || 'Server error'), 'error');
         }
       }
     });

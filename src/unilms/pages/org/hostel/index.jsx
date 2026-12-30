@@ -280,7 +280,7 @@ const OrgHostelIndex = () => {
           </h3>
 
           {loading ? (
-            <TableSkeletonLoader rows={4} columns={6} />
+            <TableSkeletonLoader standalone rows={4} columns={6} />
           ) : paginatedHostels.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <i className="fa-solid fa-hotel" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>

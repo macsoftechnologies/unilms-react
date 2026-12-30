@@ -1,18 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import admissionsService from '../../../services/admissions.service';
 import academicsService from '../../../services/academics.service';
 
 const OrgAdmissionsOffers = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [offers, setOffers] = useState([]);
   const [eligibleApps, setEligibleApps] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [programsList, setProgramsList] = useState([]);
+  const [lookupsLoading, setLookupsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
   const [toastMsg, setToastMsg] = useState(null);
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    items: rawOffers,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading: listLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadOffers,
+  } = usePagedList({
+    fetcher: (params) => admissionsService.getApplications({ ...params, offeredOnly: 'true' }),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+  const loading = lookupsLoading || listLoading;
+
+  const paginatedOffers = useMemo(
+    () =>
+      (Array.isArray(rawOffers) ? rawOffers : []).map((a) => {
+        const fee = a.offerFee !== undefined && a.offerFee !== null ? Number(a.offerFee) : (a.feeAmount !== undefined && a.feeAmount !== null ? Number(a.feeAmount) : null);
+        const due = a.offerDueDate || a.dueDate || a.due_date || null;
+        return {
+          id: a.id,
+          adm_number: a.applicationNumber || a.adm_number,
+          full_name: a.fullName || a.full_name,
+          program_name: a.programName || a.program?.name || 'Undergraduate Degree',
+          fee_amount: fee,
+          due_date: due,
+          status: a.status === 'Enrolled' || a.status === 'Accepted' ? 'Accepted' : 'Pending',
+          created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : '—',
+          offer_letter_url: a.offerLetterUrl,
+        };
+      }),
+    [rawOffers],
+  );
 
   // Form State
   const [selectedAppId, setSelectedAppId] = useState('');
@@ -25,44 +66,25 @@ const OrgAdmissionsOffers = () => {
     return d.toISOString().split('T')[0];
   });
 
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+  const showToast = (msg, type = 'success') => {
+    setToastMsg({ msg, type });
+    setTimeout(() => setToastMsg(null), 3500);
   };
 
-  const loadData = async () => {
+  const loadLookups = useCallback(async () => {
     try {
-      setLoading(true);
-      const [apps, cohortRes] = await Promise.all([
-        admissionsService.getApplications(),
+      setLookupsLoading(true);
+      const [approvedApps, cohortRes, progRes] = await Promise.all([
+        admissionsService.getApplications({ status: 'Approved' }),
         academicsService.getCohorts().catch(() => []),
+        academicsService.getPrograms().catch(() => []),
       ]);
-      const list = Array.isArray(apps) ? apps : [];
       const cohortList = Array.isArray(cohortRes) ? cohortRes : (cohortRes?.data || []);
       setCohorts(cohortList.filter((c) => String(c.status || '').toLowerCase() !== 'completed'));
+      setProgramsList(Array.isArray(progRes) ? progRes : []);
 
-      // Offers list: applications that have offer issued or offerLetterSent
-      const offerList = list
-        .filter(a => a.offerLetterSent || a.status === 'Offer Issued' || a.status === 'Accepted' || a.status === 'Enrolled')
-        .map(a => {
-          const fee = a.offerFee !== undefined && a.offerFee !== null ? Number(a.offerFee) : (a.feeAmount !== undefined && a.feeAmount !== null ? Number(a.feeAmount) : null);
-          const due = a.offerDueDate || a.dueDate || a.due_date || null;
-          return {
-            id: a.id,
-            adm_number: a.applicationNumber || a.adm_number,
-            full_name: a.fullName || a.full_name,
-            program_name: a.programName || a.program?.name || 'Undergraduate Degree',
-            fee_amount: fee,
-            due_date: due,
-            status: a.status === 'Enrolled' || a.status === 'Accepted' ? 'Accepted' : 'Pending',
-            created_at: a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : '—',
-            offer_letter_url: a.offerLetterUrl
-          };
-        });
-      setOffers(offerList);
-
-      // Eligible for offer: only Approved applications (not yet offered)
-      const eligible = list.filter(a => !a.offerLetterSent && a.status === 'Approved');
+      const list = Array.isArray(approvedApps) ? approvedApps : [];
+      const eligible = list.filter((a) => !a.offerLetterSent && a.status === 'Approved');
       setEligibleApps(eligible);
       if (eligible.length > 0) {
         setSelectedAppId(eligible[0].id);
@@ -74,13 +96,17 @@ const OrgAdmissionsOffers = () => {
     } catch (err) {
       console.error('Failed to load offers/apps:', err);
     } finally {
-      setLoading(false);
+      setLookupsLoading(false);
     }
-  };
+  }, []);
+
+  const loadData = useCallback(async () => {
+    await Promise.all([reloadOffers(), loadLookups()]);
+  }, [reloadOffers, loadLookups]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadLookups();
+  }, [loadLookups]);
 
   // Close drawer on Escape key
   useEffect(() => {
@@ -93,7 +119,7 @@ const OrgAdmissionsOffers = () => {
 
   const handleOpenModal = () => {
     if (eligibleApps.length === 0) {
-      alert('No Approved applications are ready for an offer letter. Verify & Approve a candidate in Document Verification first.');
+      showToast('No Approved applications are ready for an offer letter. Verify & Approve a candidate in Document Verification first.', 'error');
       return;
     }
     const first = eligibleApps[0];
@@ -118,7 +144,7 @@ const OrgAdmissionsOffers = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedAppId) {
-      alert('Please select an application');
+      showToast('Please select an application', 'error');
       return;
     }
 
@@ -132,7 +158,7 @@ const OrgAdmissionsOffers = () => {
       loadData();
     } catch (err) {
       console.error('Issue offer error:', err);
-      alert(err.response?.data?.message || err.message || 'Failed to issue offer letter.');
+      showToast(err.response?.data?.message || err.message || 'Failed to issue offer letter.', 'error');
     }
   };
 
@@ -152,47 +178,27 @@ const OrgAdmissionsOffers = () => {
       loadData();
     } catch (err) {
       console.error('Accept offer error:', err);
-      showToast(err.response?.data?.message || err.message || 'Failed to mark offer accepted.');
+      showToast(err.response?.data?.message || err.message || 'Failed to mark offer accepted.', 'error');
     }
   };
 
   const handleDeleteOffer = async (id) => {
-    if (window.confirm('Are you sure you want to revert this offer letter back to Approved?')) {
-      try {
-        await admissionsService.updateApplicationStatus(id, 'Approved');
-        showToast('Offer reverted.');
-        loadData();
-      } catch (err) {
-        console.error('Revert offer error:', err);
-        alert(err.response?.data?.message || err.message || 'Failed to revert offer.');
-      }
+    const confirmed = await confirm({
+      title: 'Revert Offer Letter',
+      message: 'Are you sure you want to revert this offer letter back to Approved?',
+      confirmText: 'Revert Offer',
+      variant: 'warning',
+    });
+    if (!confirmed) return;
+    try {
+      await admissionsService.updateApplicationStatus(id, 'Approved');
+      showToast('Offer reverted.');
+      loadData();
+    } catch (err) {
+      console.error('Revert offer error:', err);
+      showToast(err.response?.data?.message || err.message || 'Failed to revert offer.', 'error');
     }
   };
-
-  const filteredOffers = offers.filter((offer) => {
-    const matchesSearch =
-      offer.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      offer.adm_number.toLowerCase().includes(search.toLowerCase()) ||
-      offer.program_name.toLowerCase().includes(search.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === 'ALL' || offer.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedOffers,
-    totalItems
-  } = useTablePagination(filteredOffers, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, statusFilter, setCurrentPage]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -210,9 +216,9 @@ const OrgAdmissionsOffers = () => {
       <ConfirmDialog />
       {/* Toast Notification */}
       {toastMsg && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
-          <i className="fa-solid fa-circle-check"></i>
-          <span>{toastMsg}</span>
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
+          <i className={`fa-solid ${toastMsg.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
+          <span>{toastMsg.msg || toastMsg}</span>
         </div>
       )}
 
@@ -263,16 +269,6 @@ const OrgAdmissionsOffers = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-control"
-              style={{ height: '42px', width: 'auto', minWidth: '130px', fontSize: '13px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)' }}
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Accepted">Accepted</option>
-            </select>
             <button
               type="button"
               className="btn btn-primary"
@@ -298,20 +294,31 @@ const OrgAdmissionsOffers = () => {
           </div>
         </div>
 
-        {/* Quick Search */}
-        <div style={{ marginBottom: '16px', maxWidth: '380px' }}>
-          <div style={{ position: 'relative' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
-            <input
-              type="text"
-              placeholder="Search by app number or candidate name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
-            />
-          </div>
-        </div>
+        {/* Shared Filter Bar */}
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search by app number, candidate name, email or phone..."
+          programs={programsList}
+          showDateRange
+          statusOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'Offer Issued', label: 'Offer Issued' },
+            { value: 'Accepted', label: 'Accepted' },
+            { value: 'Enrolled', label: 'Enrolled' },
+          ]}
+          counts={counts}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/admissions/applications/export', { ...filters, offeredOnly: 'true', format: fmt }, `admissions_offers.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* Offers Table */}
         <div className="table-container" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
@@ -640,10 +647,9 @@ const OrgAdmissionsOffers = () => {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
                   Payment Due Date *
                 </label>
-                <input
-                  type="date"
+                <IndianDateInput
                   value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
+                  onChange={(val) => setDueDate(val)}
                   className="form-control"
                   required
                   style={{

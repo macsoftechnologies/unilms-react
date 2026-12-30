@@ -707,7 +707,7 @@ const LmsAssessmentsIndex = () => {
                         gap: '4px'
                       }}
                     >
-                      <i className="fa-solid fa-circle-check"></i> Graded: {a.score}
+                      <i className="fa-solid fa-circle-check"></i> {a.score ? `Graded: ${a.score}` : 'Not graded yet'}
                     </span>
                     <span
                       style={{
@@ -719,7 +719,7 @@ const LmsAssessmentsIndex = () => {
                         fontSize: '10.5px'
                       }}
                     >
-                      {a.grade}
+                      {a.grade || 'Not graded yet'}
                     </span>
                   </div>
                 ) : (

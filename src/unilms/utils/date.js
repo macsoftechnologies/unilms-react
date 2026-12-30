@@ -33,32 +33,26 @@ export const formatDateTime = (date) => {
 if (typeof Date !== 'undefined' && !Date.__unilms_date_patched) {
   Date.__unilms_date_patched = true;
 
+  // Apply the dd/mm/yyyy defaults only when the caller asked for no specific parts.
+  // A call such as toLocaleString('en-IN', { month: 'long' }) must return just "January".
+  const PART_KEYS = ['weekday', 'era', 'year', 'month', 'day', 'hour', 'minute', 'second', 'dateStyle', 'timeStyle'];
+  const hasParts = (o) => !!o && PART_KEYS.some((k) => k in o);
+
   const originalToLocaleDateString = Date.prototype.toLocaleDateString;
   Date.prototype.toLocaleDateString = function (locale, options) {
     const loc = locale || 'en-IN';
-    const opts = {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      timeZone: 'Asia/Kolkata',
-      ...options
-    };
+    const base = { timeZone: 'Asia/Kolkata', ...options };
+    const opts = hasParts(options) ? base : { day: '2-digit', month: '2-digit', year: 'numeric', ...base };
     return originalToLocaleDateString.call(this, loc, opts);
   };
 
   const originalToLocaleString = Date.prototype.toLocaleString;
   Date.prototype.toLocaleString = function (locale, options) {
     const loc = locale || 'en-IN';
-    const opts = {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-      timeZone: 'Asia/Kolkata',
-      ...options
-    };
+    const base = { timeZone: 'Asia/Kolkata', ...options };
+    const opts = hasParts(options)
+      ? base
+      : { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true, ...base };
     return originalToLocaleString.call(this, loc, opts);
   };
 }

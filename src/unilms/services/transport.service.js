@@ -80,10 +80,11 @@ class TransportService {
   }
 
   // --- Subscriptions / Passes ---
-  async getSubscriptions(routeId) {
+  async getSubscriptions(routeIdOrParams) {
     try {
-      const res = await apiClient.get('/transport/subscriptions', { params: routeId ? { routeId } : {} });
-      return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+      const params = typeof routeIdOrParams === 'object' ? (routeIdOrParams || {}) : (routeIdOrParams ? { routeId: routeIdOrParams } : {});
+      const res = await apiClient.get('/transport/subscriptions', { params });
+      return res?.data?.data ?? res?.data ?? res ?? [];
     } catch (e) {
       console.warn('Backend transport subscriptions fetch failed:', e.message);
       return [];

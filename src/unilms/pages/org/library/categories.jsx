@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import libraryService from '../../../services/library.service';
@@ -98,7 +99,7 @@ const OrgLibraryCategories = () => {
       handleCloseModal();
       await loadCategories();
     } catch (err) {
-      alert('Error saving category: ' + err.message);
+      notify('Error saving category: ' + err.message);
     }
   };
 
@@ -113,7 +114,7 @@ const OrgLibraryCategories = () => {
           await libraryService.deleteCategory(cat.id);
           await loadCategories();
         } catch (err) {
-          alert('Failed to delete category: ' + err.message);
+          notify('Failed to delete category: ' + err.message);
         }
       }
     });

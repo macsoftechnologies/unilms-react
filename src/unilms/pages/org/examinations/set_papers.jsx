@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import staffService from '../../../services/staff.service';
 import apiClient from '../../../services/api';
+import { confirmText, notify } from '../../../utils/notify';
 
 const initialPapers = [];
 
@@ -123,7 +124,7 @@ const OrgExaminationsSetPapers = () => {
       await loadPapers();
       setIsModalOpen(false);
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to save question paper.');
+      notify(err?.response?.data?.message || 'Failed to save question paper.', 'error');
     }
   };
 
@@ -135,17 +136,17 @@ const OrgExaminationsSetPapers = () => {
       await apiClient.patch(`/examinations/papers/${id}`, { status: next });
       await loadPapers();
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to update status.');
+      notify(err?.response?.data?.message || 'Failed to update status.', 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this paper setting assignment?')) {
+    if ((await confirmText('Delete this paper setting assignment?'))) {
       try {
         await apiClient.delete(`/examinations/papers/${id}`);
         await loadPapers();
       } catch (err) {
-        alert(err?.response?.data?.message || 'Failed to delete paper.');
+        notify(err?.response?.data?.message || 'Failed to delete paper.', 'error');
       }
     }
   };
@@ -327,7 +328,7 @@ const OrgExaminationsSetPapers = () => {
           }}
           style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
+          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleSave}>
               <div style={{ background: 'linear-gradient(135deg, #059669, #0D9488)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Assign Question Paper Setter</h3>
@@ -379,10 +380,9 @@ const OrgExaminationsSetPapers = () => {
                 </div>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Submission Deadline *</label>
-                  <input 
-                    type="date" 
+                  <IndianDateInput 
                     value={formData.deadline} 
-                    onChange={e => setFormData({ ...formData, deadline: e.target.value })} 
+                    onChange={val => setFormData({ ...formData, deadline: val })} 
                     required
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }} 
                   />

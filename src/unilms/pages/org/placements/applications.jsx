@@ -1,26 +1,74 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import placementsService from '../../../services/placements.service';
+import filesService from '../../../services/files.service';
+import { notify } from '../../../utils/notify';
 
+import { formatDate } from '../../../utils/date';
 const OrgPlacementsApplications = () => {
   const { id } = useParams();
   const [drive, setDrive] = useState(null);
 
   const { confirm, ConfirmDialog } = useConfirmDialog();
-  const [applications, setApplications] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [driveLoading, setDriveLoading] = useState(true);
+
+  const {
+    items: rawApps,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshApplications,
+  } = usePagedList(
+    (params) => placementsService.getApplications({ ...params, ...(id ? { driveId: id } : {}) }),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const statusFilter = filters.status || 'All';
+  const loading = driveLoading || listLoading;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/placements/applications/export', {
+        format,
+        driveId: id || undefined,
+        search: search || undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+      }, `placement-applications.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      console.error('Export failed:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const fetchApplicationsData = async () => {
-    setLoading(true);
+    setDriveLoading(true);
     try {
-      const [dbDrives, dbApps] = await Promise.all([
-        placementsService.getDrives(),
-        placementsService.getApplications(id)
-      ]);
-
+      const dbDrives = await placementsService.getDrives();
       if (Array.isArray(dbDrives) && dbDrives.length > 0) {
         const found = dbDrives.find(d => String(d.id) === String(id)) || dbDrives[0];
         setDrive({
@@ -37,39 +85,41 @@ const OrgPlacementsApplications = () => {
       } else {
         setDrive(null);
       }
-
-      if (Array.isArray(dbApps) && dbApps.length > 0) {
-        const norm = dbApps.map(a => ({
-          id: a.id,
-          student_id: a.studentId || a.student?.id,
-          first_name: a.student?.firstName || 'Student',
-          last_name: a.student?.lastName || '',
-          roll_number: a.student?.rollNumber || 'N/A',
-          cohort_name: a.student?.program?.name || 'Enrolled Program',
-          cgpa: a.eligibility?.cgpa ?? 0,
-          active_backlogs: a.eligibility?.activeBacklogs ?? 0,
-          eligibility_reason: a.eligibility?.reasonSummary || 'Eligible',
-          eligible: a.eligibility?.eligible ?? true,
-          current_round: a.currentRound || a.status || 'Applied',
-          round_number: a.roundNumber || 0,
-          status: a.status || 'Applied',
-          remarks: a.remarks || '',
-          resume_url: a.resumeUrl || ''
-        }));
-        setApplications(norm);
-      } else {
-        setApplications([]);
-      }
     } catch {
-      setApplications([]);
+      setDrive(null);
     } finally {
-      setLoading(false);
+      setDriveLoading(false);
     }
   };
 
   useEffect(() => {
     fetchApplicationsData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const applications = useMemo(() => {
+    const dbApps = Array.isArray(rawApps) ? rawApps : [];
+    return dbApps.map(a => ({
+      id: a.id,
+      student_id: a.studentId || a.student?.id,
+      first_name: a.student?.firstName || 'Student',
+      last_name: a.student?.lastName || '',
+      email: a.student?.email || '',
+      roll_number: a.student?.rollNumber || 'N/A',
+      cohort_name: a.student?.program?.name || 'Enrolled Program',
+      cgpa: a.eligibility?.cgpa ?? 0,
+      active_backlogs: a.eligibility?.activeBacklogs ?? 0,
+      eligibility_reason: a.eligibility?.reasonSummary || 'Eligible',
+      eligible: a.eligibility?.eligible ?? true,
+      current_round: a.currentRound || a.status || 'Applied',
+      round_number: a.roundNumber || 0,
+      status: a.status || 'Applied',
+      remarks: a.remarks || '',
+      resume_url: a.resumeUrl || '',
+      resume_file_id: a.resumeFileId || a.resumeFile?.id || null,
+      resume_name: a.resumeFile?.originalName || 'Resume',
+    }));
+  }, [rawApps]);
 
   // Evaluation Modal State
   const [isEvalModalOpen, setIsEvalModalOpen] = useState(false);
@@ -80,36 +130,13 @@ const OrgPlacementsApplications = () => {
     remarks: ''
   });
 
-  // KPI Calculations
-  const totalApplicants = applications.length;
-  const selectedCount = applications.filter(a => a.status === 'Selected').length;
-  const inProgressCount = applications.filter(a => a.status === 'In Progress' || a.status === 'Shortlisted').length;
-  const rejectedCount = applications.filter(a => a.status === 'Rejected').length;
+  // KPI Calculations (from server counts when available)
+  const totalApplicants = counts?.all ?? totalItems;
+  const selectedCount = counts?.Selected ?? applications.filter(a => a.status === 'Selected').length;
+  const inProgressCount = counts?.['In Progress'] ?? applications.filter(a => a.status === 'In Progress' || a.status === 'Shortlisted').length;
+  const rejectedCount = counts?.Rejected ?? applications.filter(a => a.status === 'Rejected').length;
 
-  const filteredApps = applications.filter(a => {
-    const matchesSearch =
-      `${a.first_name} ${a.last_name}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.roll_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.cohort_name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedApps,
-    totalItems
-  } = useTablePagination(filteredApps, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 200);
-    return () => clearTimeout(timer);
-  }, [searchQuery, statusFilter, setCurrentPage]);
+  const paginatedApps = applications;
 
   const getAllowedNextStages = (app) => {
     if (!app) return [];
@@ -167,9 +194,10 @@ const OrgPlacementsApplications = () => {
         status: evalData.status,
         remarks: evalData.remarks
       });
+      await refreshApplications();
       await fetchApplicationsData();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to update stage.');
+      notify(err?.response?.data?.message || err.message || 'Failed to update stage.', 'error');
     }
     handleCloseEval();
   };
@@ -195,9 +223,10 @@ const OrgPlacementsApplications = () => {
 
     try {
       await placementsService.createOffer({ applicationId: app.id });
+      await refreshApplications();
       await fetchApplicationsData();
     } catch (err) {
-      alert(err?.response?.data?.message || err?.message || 'Failed to issue the offer.');
+      notify(err?.response?.data?.message || err?.message || 'Failed to issue the offer.', 'error');
     }
   };
 
@@ -246,7 +275,7 @@ const OrgPlacementsApplications = () => {
               {drive ? drive.title : 'Candidate Shortlisting &amp; Screening Queue'}
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              {drive ? `${drive.company_name} | Role: ${drive.job_role} | Package: ${drive.ctc_details} | Date: ${drive.drive_date}` : 'Review candidate profiles, test scores &amp; interview statuses'}
+              {drive ? `${drive.company_name} | Role: ${drive.job_role} | Package: ${drive.ctc_details} | Date: ${formatDate(drive.drive_date)}` : 'Review candidate profiles, test scores &amp; interview statuses'}
             </p>
           </div>
         </div>
@@ -342,53 +371,36 @@ const OrgPlacementsApplications = () => {
 
       {/* Candidates Table */}
       <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-          <div>
+        <div style={{ marginBottom: '16px' }}>
+          <div style={{ marginBottom: '12px' }}>
             <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Candidate Evaluation & Rounds
+              Candidate Evaluation &amp; Rounds
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
               Advance candidate recruitment rounds, add interviewer remarks, and issue placement offers.
             </p>
           </div>
-
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ position: 'relative' }}>
-              <input
-                type="text"
-                placeholder="Search candidate, roll no..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                style={{
-                  padding: '7px 12px 7px 32px',
-                  borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
-                  fontSize: '13px',
-                  width: '240px'
-                }}
-              />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
-            </div>
-
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '6px',
-                border: '1px solid #CBD5E1',
-                fontSize: '13px',
-                background: '#ffffff'
-              }}
-            >
-              <option value="All">All Statuses</option>
-              <option value="Applied">Applied</option>
-              <option value="Shortlisted">Shortlisted</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Selected">Selected</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-          </div>
+          <ListFilters
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search candidate, roll no, or company..."
+            statusChips={[
+              { value: 'All', label: 'All Statuses', count: counts?.all },
+              { value: 'Applied', label: 'Applied', count: counts?.Applied },
+              { value: 'Shortlisted', label: 'Shortlisted', count: counts?.Shortlisted },
+              { value: 'In Progress', label: 'In Progress', count: counts?.['In Progress'] },
+              { value: 'Selected', label: 'Selected', count: counts?.Selected },
+              { value: 'Rejected', label: 'Rejected', count: counts?.Rejected },
+            ]}
+            activeStatus={statusFilter}
+            onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+            onReset={resetFilters}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
+          />
         </div>
 
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
@@ -462,6 +474,30 @@ const OrgPlacementsApplications = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '6px' }}>
+                        {(a.resume_file_id || a.resume_url) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (a.resume_file_id) {
+                                filesService.downloadFile(a.resume_file_id, a.resume_name || 'resume.pdf').catch(() => {});
+                              } else {
+                                window.open(a.resume_url, '_blank', 'noopener,noreferrer');
+                              }
+                            }}
+                            className="btn-icon"
+                            style={{
+                              background: '#EFF6FF',
+                              border: '1px solid #BFDBFE',
+                              borderRadius: '6px',
+                              padding: '5px 8px',
+                              cursor: 'pointer',
+                              color: '#1D4ED8'
+                            }}
+                            title={`Open Resume (${a.resume_name || 'PDF'})`}
+                          >
+                            <i className="fa-solid fa-file-pdf"></i>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleOpenEval(a)}
@@ -572,6 +608,27 @@ const OrgPlacementsApplications = () => {
 
             <form onSubmit={handleSaveEval}>
               <div style={{ padding: '24px' }}>
+                {(evalApp.resume_file_id || evalApp.resume_url) && (
+                  <div style={{ marginBottom: '14px', padding: '10px 12px', background: '#EFF6FF', borderRadius: '8px', border: '1px solid #BFDBFE', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#1E3A8A' }}>
+                      <i className="fa-solid fa-file-pdf me-2"></i>
+                      {evalApp.resume_name || 'Candidate Resume'}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      onClick={() => {
+                        if (evalApp.resume_file_id) {
+                          filesService.downloadFile(evalApp.resume_file_id, evalApp.resume_name || 'resume.pdf').catch(() => {});
+                        } else {
+                          window.open(evalApp.resume_url, '_blank', 'noopener,noreferrer');
+                        }
+                      }}
+                    >
+                      Open Resume
+                    </button>
+                  </div>
+                )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
                   <div className="form-group">

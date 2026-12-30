@@ -50,6 +50,22 @@ class AttendanceService {
     const res = await apiClient.post('/attendance/condonations', data);
     return res.data || res;
   }
+
+  // F08-10: condonation recommendations from class teachers / HODs.
+  async recommendCondonation(data) {
+    const res = await apiClient.post('/attendance/condonation-recommendations', data);
+    return res.data || res;
+  }
+
+  async getCondonationRecommendations(params = {}) {
+    const res = await apiClient.get('/attendance/condonation-recommendations', { params });
+    return Array.isArray(res) ? res : (res?.data || []);
+  }
+
+  async decideCondonationRecommendation(id, status) {
+    const res = await apiClient.patch(`/attendance/condonation-recommendations/${id}`, { status });
+    return res.data || res;
+  }
 }
 
 export const attendanceService = new AttendanceService();

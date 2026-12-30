@@ -1,7 +1,8 @@
+import { notify } from '../../../utils/notify';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import transportService from '../../../services/transport.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 
 const OrgTransportVehicles = () => {
   const [vehicles, setVehicles] = useState([]);
@@ -43,7 +44,9 @@ const OrgTransportVehicles = () => {
         fuel_type: v.fuelType,
         driver_name: v.driverName,
         driver_phone: v.driverPhone,
-        gps_tracking_id: v.gpsTrackingId,
+        gps_tracking_id: v.gpsTrackingId || '',
+        insurance_expiry: v.insuranceExpiry ? String(v.insuranceExpiry).slice(0, 10) : '',
+        permit_expiry: v.permitExpiry ? String(v.permitExpiry).slice(0, 10) : '',
         status: v.status,
         routes: v.routes || [],
       }));
@@ -110,6 +113,8 @@ const OrgTransportVehicles = () => {
       driver_name: '',
       driver_phone: '',
       gps_tracking_id: '',
+      insurance_expiry: '',
+      permit_expiry: '',
       status: 'In Service'
     });
     setIsModalOpen(true);
@@ -126,6 +131,8 @@ const OrgTransportVehicles = () => {
       driver_name: v.driver_name || '',
       driver_phone: v.driver_phone || '',
       gps_tracking_id: v.gps_tracking_id || '',
+      insurance_expiry: v.insurance_expiry || '',
+      permit_expiry: v.permit_expiry || '',
       status: v.status || 'In Service'
     });
     setIsModalOpen(true);
@@ -150,7 +157,9 @@ const OrgTransportVehicles = () => {
           fuelType: formData.fuel_type,
           driverName: formData.driver_name,
           driverPhone: formData.driver_phone,
-          gpsTrackingId: formData.gps_tracking_id,
+          gpsTrackingId: formData.gps_tracking_id || null,
+          insuranceExpiry: formData.insurance_expiry || null,
+          permitExpiry: formData.permit_expiry || null,
           status: formData.status,
         });
       } else {
@@ -162,7 +171,9 @@ const OrgTransportVehicles = () => {
           fuelType: formData.fuel_type,
           driverName: formData.driver_name,
           driverPhone: formData.driver_phone,
-          gpsTrackingId: formData.gps_tracking_id,
+          gpsTrackingId: formData.gps_tracking_id || null,
+          insuranceExpiry: formData.insurance_expiry || null,
+          permitExpiry: formData.permit_expiry || null,
           status: formData.status,
         });
       }
@@ -170,7 +181,7 @@ const OrgTransportVehicles = () => {
       handleCloseModal();
       loadVehicles();
     } catch (err) {
-      alert('Failed to save vehicle: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save vehicle: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -185,7 +196,7 @@ const OrgTransportVehicles = () => {
           await transportService.deleteVehicle(vehicle.id);
           loadVehicles();
         } catch (err) {
-          alert('Failed to decommission vehicle: ' + (err.response?.data?.message || err.message));
+          notify('Failed to decommission vehicle: ' + (err.response?.data?.message || err.message));
         }
       }
     });
@@ -363,7 +374,16 @@ const OrgTransportVehicles = () => {
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px' }}>{v.type} ({v.model_year || '—'})</td>
                     <td style={{ padding: '12px 14px', fontWeight: '700' }}>{v.capacity} Seats</td>
-                    <td style={{ padding: '12px 14px', fontSize: '12.5px' }}>{v.fuel_type} &bull; <small style={{ color: '#059669' }}>{v.gps_tracking_id || 'GPS Active'}</small></td>
+                    <td style={{ padding: '12px 14px', fontSize: '12.5px' }}>
+                      {v.fuel_type} &bull; <small style={{ color: v.gps_tracking_id ? '#059669' : '#64748B' }}>{v.gps_tracking_id || 'No GPS'}</small>
+                      {(v.insurance_expiry || v.permit_expiry) && (
+                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                          {v.insurance_expiry ? `Ins: ${v.insurance_expiry.split('-').reverse().join('/')}` : ''}
+                          {v.insurance_expiry && v.permit_expiry ? ' • ' : ''}
+                          {v.permit_expiry ? `Permit: ${v.permit_expiry.split('-').reverse().join('/')}` : ''}
+                        </div>
+                      )}
+                    </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px' }}><strong>{v.driver_name || 'Unassigned'}</strong><br /><small style={{ color: '#64748B' }}>{v.driver_phone}</small></td>
                     <td style={{ padding: '12px 14px' }}>
                       <span className="badge" style={{ 
@@ -526,9 +546,29 @@ const OrgTransportVehicles = () => {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>GPS Unit ID</label>
                   <input 
                     type="text" 
+                    placeholder="Optional"
                     value={formData.gps_tracking_id} 
                     onChange={e => setFormData({ ...formData, gps_tracking_id: e.target.value })} 
                     className="form-control" 
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Insurance Expiry</label>
+                  <IndianDateInput
+                    value={formData.insurance_expiry || ''}
+                    onChange={val => setFormData({ ...formData, insurance_expiry: val })}
+                    className="form-control"
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Permit Expiry</label>
+                  <IndianDateInput
+                    value={formData.permit_expiry || ''}
+                    onChange={val => setFormData({ ...formData, permit_expiry: val })}
+                    className="form-control"
                   />
                 </div>
               </div>

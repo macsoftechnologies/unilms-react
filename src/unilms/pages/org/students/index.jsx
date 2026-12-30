@@ -1,22 +1,73 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
+import { termShort } from '../../../utils/term';
+import { notify } from '../../../utils/notify';
 
 const OrgStudentsIndex = () => {
   // Enterprise Confirmation Dialog Hook
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
-  const [students, setStudents] = useState([]);
+  const [departmentsList, setDepartmentsList] = useState([]);
   const [programsList, setProgramsList] = useState([]);
   const [cohortsList, setCohortsList] = useState([]);
   const [sectionsList, setSectionsList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterProgram, setFilterProgram] = useState('');
-  const [filterStatus, setFilterStatus] = useState('');
+  const {
+    items: rawStudents,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters,
+    counts,
+    loading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters,
+    resetFilters,
+    reload: reloadStudents,
+  } = usePagedList({
+    fetcher: (params) => studentsService.getStudents(params),
+    defaultPageSize: 25,
+    defaultSort: 'rollNumber:asc',
+    withCounts: true,
+  });
+
+  const students = useMemo(
+    () =>
+      (Array.isArray(rawStudents) ? rawStudents : []).map((s) => ({
+        id: s.id,
+        roll_number: s.rollNumber || s.roll_number,
+        first_name: s.firstName || s.first_name,
+        last_name: s.lastName || s.last_name || '',
+        program_id: s.programId || s.program_id,
+        program_name: s.program?.name || s.programName || s.program_name || 'Undergraduate Degree',
+        cohort_id: s.cohortId || s.cohort_id,
+        cohort_name: s.cohort?.name || s.cohortName || s.cohort_name || 'Class of 2027',
+        section_id: s.sectionId || s.section_id,
+        section_name: s.section?.name || s.sectionName || s.section_name || '',
+        current_semester: s.currentSemester || s.current_semester || 1,
+        term_type: s.program?.termType || 'SEMESTER',
+        email: s.email || '—',
+        phone: s.phone || '—',
+        parent_name: s.parentName || s.parent_name || '—',
+        parent_phone: s.parentPhone || s.parent_phone || '—',
+        gender: s.gender || 'Male',
+        dob: s.dob ? s.dob.split('T')[0] : s.dob || '—',
+        status: s.status || 'Active',
+        intake_type: s.intakeType || s.intake_type || '',
+        previous_institute: s.previousInstitute || s.previous_institute || '',
+        previous_qualifying_exam: s.previousQualifyingExam || s.previous_qualifying_exam || '',
+        previous_marks_percentage: s.previousMarksPercentage || s.previous_marks_percentage || '',
+        transfer_order_ref: s.transferOrderRef || s.transfer_order_ref || '',
+      })),
+    [rawStudents],
+  );
+  const paginatedStudents = students;
   
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editStudentId, setEditStudentId] = useState(null);
@@ -61,55 +112,34 @@ const OrgStudentsIndex = () => {
     status: 'Active'
   });
 
-  const loadData = async () => {
+  const loadLookups = useCallback(async () => {
     try {
-      setLoading(true);
-      const [stList, progs, chs, secs] = await Promise.all([
-        studentsService.getStudents(),
+      const [depts, progs, chs, secs] = await Promise.all([
+        academicsService.getDepartments().catch(() => []),
         academicsService.getPrograms(),
         academicsService.getCohorts(),
-        academicsService.getSections()
+        academicsService.getSections(),
       ]);
-
+      setDepartmentsList(Array.isArray(depts) ? depts : []);
       setProgramsList(Array.isArray(progs) ? progs : []);
       setCohortsList(Array.isArray(chs) ? chs : []);
       setSectionsList(Array.isArray(secs) ? secs : []);
-
-      const normalized = (Array.isArray(stList) ? stList : []).map(s => ({
-        id: s.id,
-        roll_number: s.rollNumber || s.roll_number,
-        first_name: s.firstName || s.first_name,
-        last_name: s.lastName || s.last_name || '',
-        program_id: s.programId || s.program_id,
-        program_name: s.program?.name || s.programName || s.program_name || 'Undergraduate Degree',
-        cohort_id: s.cohortId || s.cohort_id,
-        cohort_name: s.cohort?.name || s.cohortName || s.cohort_name || 'Class of 2027',
-        section_id: s.sectionId || s.section_id,
-        section_name: s.section?.name || s.sectionName || s.section_name || '',
-        current_semester: s.currentSemester || s.current_semester || 1,
-        email: s.email || '—',
-        phone: s.phone || '—',
-        parent_name: s.parentName || s.parent_name || '—',
-        parent_phone: s.parentPhone || s.parent_phone || '—',
-        gender: s.gender || 'Male',
-        dob: s.dob ? s.dob.split('T')[0] : (s.dob || '—'),
-        status: s.status || 'Active'
-      }));
-      setStudents(normalized);
     } catch (err) {
-      console.error('Failed to load students:', err);
-    } finally {
-      setLoading(false);
+      console.error('Failed to load academic lookups:', err);
     }
-  };
+  }, []);
+
+  const loadData = useCallback(() => {
+    reloadStudents();
+  }, [reloadStudents]);
 
   useEffect(() => {
-    loadData();
+    loadLookups();
     const timer = setInterval(() => {
-      loadData();
+      reloadStudents();
     }, 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [loadLookups, reloadStudents]);
 
   // Close drawer on Escape key
   useEffect(() => {
@@ -315,7 +345,12 @@ const OrgStudentsIndex = () => {
           parentPhone: formData.parent_phone,
           gender: formData.gender,
           dob: formData.dob || null,
-          status: formData.status
+          status: formData.status,
+          intakeType: formData.intake_type || null,
+          previousInstitute: formData.previous_institute || null,
+          previousQualifyingExam: formData.previous_qualifying_exam || null,
+          previousMarksPercentage: formData.previous_marks_percentage || null,
+          transferOrderRef: formData.transfer_order_ref || null,
         });
         showToast(`Student record for ${formData.first_name} ${formData.last_name} updated successfully!`);
       } else {
@@ -333,7 +368,12 @@ const OrgStudentsIndex = () => {
           parentPhone: formData.parent_phone,
           gender: formData.gender,
           dob: formData.dob || null,
-          status: formData.status
+          status: formData.status,
+          intakeType: formData.intake_type || null,
+          previousInstitute: formData.previous_institute || null,
+          previousQualifyingExam: formData.previous_qualifying_exam || null,
+          previousMarksPercentage: formData.previous_marks_percentage || null,
+          transferOrderRef: formData.transfer_order_ref || null,
         });
         showToast(`Student ${formData.first_name} ${formData.last_name} (${formData.roll_number}) registered!`);
         if (createdRes?.temporaryPassword) {
@@ -350,7 +390,7 @@ const OrgStudentsIndex = () => {
       loadData();
     } catch (err) {
       console.error('Save student error:', err);
-      alert(err.response?.data?.message || err.message || 'Operation failed');
+      notify(err.response?.data?.message || err.message || 'Operation failed', 'error');
     }
   };
 
@@ -373,7 +413,7 @@ const OrgStudentsIndex = () => {
         temporaryPassword: res?.temporaryPassword,
       });
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to reset password');
+      notify(err?.response?.data?.message || err.message || 'Failed to reset password', 'error');
     }
   };
 
@@ -394,36 +434,20 @@ const OrgStudentsIndex = () => {
       loadData();
     } catch (err) {
       console.error('Delete student error:', err);
-      alert('Failed to delete student.');
+      notify('Failed to delete student.', 'error');
     }
   };
 
-  const filteredStudents = students.filter(s => {
-    const query = searchQuery.toLowerCase().trim();
-    const matchesSearch = !query || 
-      (s.roll_number && s.roll_number.toLowerCase().includes(query)) ||
-      `${s.first_name || ''} ${s.last_name || ''}`.toLowerCase().includes(query) ||
-      (s.email && s.email.toLowerCase().includes(query)) ||
-      (s.phone && s.phone.toLowerCase().includes(query));
-
-    const matchesProgram = !filterProgram || String(s.program_id) === String(filterProgram);
-    const matchesStatus = !filterStatus || s.status === filterStatus;
-
-    return matchesSearch && matchesProgram && matchesStatus;
-  });
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedStudents,
-    totalItems
-  } = useTablePagination(filteredStudents, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, filterProgram, filterStatus, setCurrentPage]);
+  const handleExport = async (fmt) => {
+    try {
+      setExporting(true);
+      await downloadTableExport('/students/export', { ...filters, format: fmt }, `students_export.${fmt}`);
+    } catch (err) {
+      showToast(err?.response?.data?.message || err?.message || 'Export failed.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <>
@@ -519,6 +543,26 @@ const OrgStudentsIndex = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <Link
+              to="/unilms/org/students/create_edit"
+              className="btn btn-primary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '10px',
+                fontWeight: '700',
+                fontSize: '13px',
+                textDecoration: 'none',
+                border: 'none',
+                color: '#fff',
+                background: '#7C3AED'
+              }}
+            >
+              <i className="fa-solid fa-user-plus"></i>
+              <span>Add Student</span>
+            </Link>
+            <Link
               to="/unilms/org/students/parents"
               className="btn btn-outline"
               style={{
@@ -538,6 +582,29 @@ const OrgStudentsIndex = () => {
               <i className="fa-solid fa-people-roof" style={{ color: '#7C3AED' }}></i>
               <span>Parent &amp; Guardian Accounts</span>
             </Link>
+            <Link
+              to="/unilms/org/students/apaar_status"
+              className="btn btn-outline"
+              style={{ padding: '6px 12px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none' }}
+            >
+              <i className="fa-solid fa-fingerprint"></i> APAAR Status
+            </Link>
+            <button
+              type="button"
+              onClick={() => setFilters({ ...filters, apaarMissing: filters.apaarMissing === 'true' ? '' : 'true' })}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '20px',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                border: filters.apaarMissing === 'true' ? '1px solid #DC2626' : '1px solid #CBD5E1',
+                background: filters.apaarMissing === 'true' ? '#FEF2F2' : '#fff',
+                color: filters.apaarMissing === 'true' ? '#DC2626' : '#475569',
+                cursor: 'pointer',
+              }}
+            >
+              APAAR Missing
+            </button>
             <span style={{ 
               display: 'inline-flex', 
               alignItems: 'center', 
@@ -550,89 +617,34 @@ const OrgStudentsIndex = () => {
               fontSize: '13px' 
             }}>
               <i className="fa-solid fa-user-graduate"></i>
-              <span>{students.length} Enrolled Student{students.length !== 1 ? 's' : ''}</span>
+              <span>{totalItems} Enrolled Student{totalItems !== 1 ? 's' : ''}</span>
             </span>
           </div>
         </div>
 
         {/* Filter Toolbar */}
-        <div 
-          style={{ 
-            background: 'var(--card-bg, #fff)', 
-            border: '1px solid var(--border-color)', 
-            borderRadius: '14px', 
-            padding: '14px 18px', 
-            marginBottom: '18px',
-            display: 'flex',
-            gap: '12px',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}
-        >
-          <div style={{ display: 'flex', gap: '12px', flex: 1, minWidth: '280px', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}></i>
-              <input
-                type="text"
-                placeholder="Search by roll number, student name, email or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '9px 14px 9px 38px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color)',
-                  background: 'var(--input-bg, #f8fafc)',
-                  color: 'var(--text-primary)',
-                  fontSize: '13.5px',
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
-              />
-            </div>
-            <select
-              value={filterProgram}
-              onChange={(e) => setFilterProgram(e.target.value)}
-              style={{
-                padding: '9px 14px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                background: 'var(--card-bg, #fff)',
-                color: 'var(--text-primary)',
-                fontSize: '13px',
-                minWidth: '180px'
-              }}
-            >
-              <option value="">All Degree Programs</option>
-              {programsList.map(p => (
-                <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
-              ))}
-            </select>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              style={{
-                padding: '9px 14px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                background: 'var(--card-bg, #fff)',
-                color: 'var(--text-primary)',
-                fontSize: '13px',
-                minWidth: '140px'
-              }}
-            >
-              <option value="">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Promoted">Promoted</option>
-              <option value="Detained">Detained</option>
-              <option value="Graduated">Graduated</option>
-            </select>
-          </div>
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '600' }}>
-            Showing {paginatedStudents.length} of {totalItems} enrolled student(s)
-          </div>
-        </div>
+        <ListFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          onReset={resetFilters}
+          searchPlaceholder="Search by roll number, reg no, name, email or phone..."
+          departments={departmentsList}
+          programs={programsList}
+          cohorts={cohortsList}
+          sections={sectionsList}
+          showSemester
+          statusOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'Active', label: 'Active' },
+            { value: 'Promoted', label: 'Promoted' },
+            { value: 'Detained', label: 'Detained' },
+            { value: 'Discontinued', label: 'Discontinued' },
+            { value: 'Graduated', label: 'Graduated' },
+          ]}
+          counts={counts}
+          onExport={handleExport}
+          exporting={exporting}
+        />
 
         {/* Data Table */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
@@ -689,7 +701,7 @@ const OrgStudentsIndex = () => {
                           )}
                         </div>
                         <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          {st.cohort_name}{st.section_name ? ` • ${st.section_name}` : ''} • Sem {st.current_semester}
+                          {st.cohort_name}{st.section_name ? ` • ${st.section_name}` : ''} • {termShort(st.current_semester, st.term_type)}
                         </div>
                       </td>
                       <td style={{ padding: '14px 18px' }}>
@@ -1093,10 +1105,9 @@ const OrgStudentsIndex = () => {
                   </div>
                   <div className="form-group">
                     <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '5px', display: 'block' }}>Date of Birth</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.dob}
-                      onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, dob: val })}
                       className="form-control"
                       style={{ borderRadius: '8px' }}
                     />

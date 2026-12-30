@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { attendanceService } from '../../services/attendance.service';
 import { parentService } from '../../services/parent.service';
@@ -14,6 +14,37 @@ const OrgFacultyClassTeacherMonitor = () => {
   const [alertSuccess, setAlertSuccess] = useState('');
   const [alertError, setAlertError] = useState('');
   const [sendingId, setSendingId] = useState(null);
+  // F08-10: condonation recommendations sent from this desk.
+  const [recs, setRecs] = useState([]);
+  const { promptDialog, ConfirmDialog } = useConfirmDialog();
+  const loadRecs = async () => {
+    try {
+      setRecs(await attendanceService.getCondonationRecommendations({ status: 'ALL' }));
+    } catch {
+      setRecs([]);
+    }
+  };
+  useEffect(() => { loadRecs(); }, []);
+  const recFor = (studentId) => recs.find((r) => r.studentId === studentId && (r.status === 'PENDING' || r.status === 'APPROVED'));
+  const handleRecommend = async (student) => {
+    const reason = await promptDialog({
+      title: `Recommend condonation: ${student.name}`,
+      message: `Attendance is ${student.attendance_pct}%. Give the reason (medical, family, sports etc.). The admin will see this when approving condonation.`,
+      placeholder: 'e.g. Hospitalised 12/11 to 20/11, medical certificate submitted',
+      confirmText: 'Send Recommendation',
+      required: true,
+    });
+    if (!reason || !String(reason).trim()) return;
+    try {
+      await attendanceService.recommendCondonation({ studentId: student.id, reason: String(reason).trim() });
+      setAlertSuccess(`Condonation recommended for ${student.name}. The admin will see it on the attendance approvals screen.`);
+      setTimeout(() => setAlertSuccess(''), 5000);
+      loadRecs();
+    } catch (err) {
+      setAlertError(err?.response?.data?.message || 'Could not send the recommendation.');
+      setTimeout(() => setAlertError(''), 6000);
+    }
+  };
   const [loading, setLoading] = useState(true);
 
   const [defaulterSearch, setDefaulterSearch] = useState('');
@@ -479,6 +510,20 @@ const OrgFacultyClassTeacherMonitor = () => {
                       >
                         <i className="fa-solid fa-paper-plane me-1"></i> {sendingId === d.id ? 'Sending…' : 'Send Warning'}
                       </button>
+                      {recFor(d.id) ? (
+                        <span title={`By ${recFor(d.id).by}: ${recFor(d.id).reason}`} style={{ marginLeft: '8px', fontSize: '11.5px', fontWeight: '700', padding: '4px 8px', borderRadius: '6px', background: recFor(d.id).status === 'APPROVED' ? '#DCFCE7' : '#FEF3C7', color: recFor(d.id).status === 'APPROVED' ? '#15803D' : '#B45309' }}>
+                          {recFor(d.id).status === 'APPROVED' ? 'Condoned' : 'Condonation recommended'}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleRecommend(d)}
+                          className="btn btn-outline"
+                          style={{ marginLeft: '8px', border: '1px solid #c4b5fd', color: '#6d28d9', background: '#fff', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
+                        >
+                          <i className="fa-solid fa-hand-holding-medical me-1"></i> Recommend Condonation
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -493,6 +538,50 @@ const OrgFacultyClassTeacherMonitor = () => {
             onPageSizeChange={defaultersPagination.setPageSize}
             itemName="defaulters"
           />
+        </div>
+      </div>
+
+      {/* Fee Defaulters */}
+      <div className="card" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #FDE68A', borderLeft: '4px solid #F59E0B', padding: '22px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#B45309', margin: '0 0 3px' }}>
+              <i className="fa-solid fa-indian-rupee-sign me-2"></i> Fee Defaulters ({students.filter((s) => s.isFeeDefaulter).length})
+            </h3>
+            <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+              Students in this section with pending fee invoice balances.
+            </div>
+          </div>
+        </div>
+        <div className="table-responsive">
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+            <thead>
+              <tr style={{ background: '#FFFBEB', borderBottom: '2px solid #FDE68A', color: '#92400E', textAlign: 'left' }}>
+                <th style={{ padding: '10px 14px' }}>Roll Number</th>
+                <th style={{ padding: '10px 14px' }}>Student Name</th>
+                <th style={{ padding: '10px 14px' }}>Pending Dues</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.filter((s) => s.isFeeDefaulter).length === 0 ? (
+                <tr>
+                  <td colSpan="3" style={{ textAlign: 'center', padding: '20px', color: '#166534', background: '#f0fdf4' }}>
+                    Zero fee defaulters in this section.
+                  </td>
+                </tr>
+              ) : (
+                students.filter((s) => s.isFeeDefaulter).map((s) => (
+                  <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                    <td style={{ padding: '10px 14px', fontWeight: '700' }}>{s.roll_number}</td>
+                    <td style={{ padding: '10px 14px', fontWeight: '600' }}>{s.name}</td>
+                    <td style={{ padding: '10px 14px', fontWeight: '700', color: '#DC2626' }}>
+                      ₹{Number(s.pendingFeeAmount || 0).toLocaleString('en-IN')}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -738,6 +827,7 @@ const OrgFacultyClassTeacherMonitor = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog />
     </div>
   );
 };

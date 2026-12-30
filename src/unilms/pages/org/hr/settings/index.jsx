@@ -159,6 +159,10 @@ const OrgHrSettingsIndex = () => {
   const handleAddEmpType = async (e) => {
     e.preventDefault();
     if (!empTypeName.trim()) return;
+    if (employmentTypes.some((et) => String(et.name).trim().toLowerCase() === empTypeName.trim().toLowerCase())) {
+      setErrorMsg(`Employment type "${empTypeName.trim()}" already exists.`);
+      return;
+    }
     const updated = [...employmentTypes, { id: Date.now(), name: empTypeName.trim() }];
     try {
       await persistHrSettings({ employmentTypes: updated });
@@ -171,6 +175,12 @@ const OrgHrSettingsIndex = () => {
   };
 
   const handleDeleteEmpType = async (id) => {
+    const target = employmentTypes.find((e) => e.id === id);
+    const usedBy = leavePolicies.filter((l) => target && l.empType === target.name).length;
+    if (usedBy > 0) {
+      setErrorMsg(`"${target.name}" has ${usedBy} leave polic${usedBy === 1 ? 'y' : 'ies'}. Delete those policies first.`);
+      return;
+    }
     const updated = employmentTypes.filter(e => e.id !== id);
     try {
       await persistHrSettings({ employmentTypes: updated });
@@ -183,7 +193,20 @@ const OrgHrSettingsIndex = () => {
 
   const handleAddLeavePolicy = async (e) => {
     e.preventDefault();
-    if (!lpLeaveType.trim() || !lpQuota) return;
+    if (!lpLeaveType.trim() || lpQuota === '') return;
+    if (!lpEmpType || !employmentTypes.some((et) => et.name === lpEmpType)) {
+      setErrorMsg('Add an employment type first, then choose it for the policy.');
+      return;
+    }
+    const q = Number(lpQuota);
+    if (!Number.isFinite(q) || q < 0 || q > 365) {
+      setErrorMsg('Yearly quota must be between 0 and 365 days.');
+      return;
+    }
+    if (leavePolicies.some((l) => l.empType === lpEmpType && String(l.leaveType).trim().toLowerCase() === lpLeaveType.trim().toLowerCase())) {
+      setErrorMsg(`"${lpLeaveType.trim()}" already has a policy for ${lpEmpType}. Delete it first to change the quota.`);
+      return;
+    }
     const updated = [...leavePolicies, { id: Date.now(), empType: lpEmpType, leaveType: lpLeaveType.trim(), annualQuota: Number(lpQuota) }];
     try {
       await persistHrSettings({ leavePolicies: updated });
@@ -206,6 +229,13 @@ const OrgHrSettingsIndex = () => {
       showError(err, 'Failed to delete leave policy.');
     }
   };
+
+  // Keep the policy form's employment type valid when the list changes.
+  useEffect(() => {
+    if (employmentTypes.length > 0 && !employmentTypes.some((et) => et.name === lpEmpType)) {
+      setLpEmpType(employmentTypes[0].name);
+    }
+  }, [employmentTypes, lpEmpType]);
 
   // Pagination for all 4 tables
   const deptPagination = useTablePagination(departments, 5);
@@ -488,8 +518,11 @@ const OrgHrSettingsIndex = () => {
 
         {/* Leave Policies */}
         <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
-          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>Leave Policies</h3>
-          <form onSubmit={handleAddLeavePolicy} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 80px auto', gap: '8px', marginBottom: '16px' }}>
+          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '6px' }}>Leave Policies</h3>
+          <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: '#64748b' }}>
+            Yearly days per leave type for each employment type (January–December). Once an employment type has policies, its staff can apply only for these types (plus Loss of Pay) and not beyond the quota. Staff with no employment type use the first type in the list.
+          </p>
+          <form noValidate onSubmit={handleAddLeavePolicy} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 80px auto', gap: '8px', marginBottom: '16px' }}>
             <select 
               value={lpEmpType} 
               onChange={(e) => setLpEmpType(e.target.value)} 

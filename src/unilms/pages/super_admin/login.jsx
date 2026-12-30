@@ -263,9 +263,9 @@ const SuperAdminLogin = () => {
                             }}>
                                 Password
                             </label>
-                            <a href="#forgot" onClick={(e) => e.preventDefault()} style={{ fontSize: '12px', color: isDarkMode ? '#60A5FA' : '#1E3A8A', textDecoration: 'none', fontWeight: '600' }}>
+                            <Link to="/unilms/forgot-password?type=superadmin" style={{ fontSize: '12px', color: isDarkMode ? '#60A5FA' : '#1E3A8A', textDecoration: 'none', fontWeight: '600' }}>
                                 Forgot?
-                            </a>
+                            </Link>
                         </div>
                         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                             <i className="fa-solid fa-lock" style={{

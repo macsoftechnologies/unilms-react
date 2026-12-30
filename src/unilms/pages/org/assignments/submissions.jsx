@@ -3,6 +3,19 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
 import { facultyService } from '../../../services/faculty.service';
+import filesService from '../../../services/files.service';
+
+// Server rows: { submissionId, status (SUBMITTED/GRADED/...), displayStatus, score, file, text, ... }
+const toUiRow = (r) => {
+  const graded = r.status === 'GRADED' || r.displayStatus === 'Graded';
+  const submitted = Boolean(r.submissionId) && r.status !== 'IN_PROGRESS' && r.status !== 'NOT_SUBMITTED';
+  return {
+    ...r,
+    status: graded ? 'Graded' : submitted ? 'Submitted' : 'Not Submitted',
+    lateLabel: r.isLate ? 'Late' : '',
+    marksObtained: r.score !== null && r.score !== undefined ? Number(r.score) : null,
+  };
+};
 
 const OrgAssignmentsSubmissions = () => {
   const navigate = useNavigate();
@@ -63,7 +76,8 @@ const OrgAssignmentsSubmissions = () => {
       const res = await apiClient.get(`/academics/assessments/${assessmentId}/submissions`);
       const payload = res?.data || res;
       setSelectedAssessment(payload?.assessment || null);
-      setSubmissions(Array.isArray(payload?.rows) ? payload.rows : []);
+      const list = Array.isArray(payload?.submissions) ? payload.submissions : (Array.isArray(payload?.rows) ? payload.rows : []);
+      setSubmissions(list.map(toUiRow));
     } catch (err) {
       setErrorMsg(err?.response?.data?.message || 'Unable to load assignment submissions.');
       setSubmissions([]);
@@ -122,7 +136,7 @@ const OrgAssignmentsSubmissions = () => {
     setErrorMsg('');
     try {
       await apiClient.patch(`/academics/submissions/${gradingItem.submissionId}/grade`, {
-        marksObtained: Number(gradeMarks),
+        score: Number(gradeMarks),
         feedback: gradeFeedback,
       });
       setGradingItem(null);
@@ -285,7 +299,7 @@ const OrgAssignmentsSubmissions = () => {
                           <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>
                             Graded
                           </span>
-                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString()}</div>}
+                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
                         </div>
                       )}
                       {st.status === 'Submitted' && (
@@ -293,7 +307,7 @@ const OrgAssignmentsSubmissions = () => {
                           <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#d97706', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>
                             Submitted (Pending)
                           </span>
-                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString()}</div>}
+                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
                         </div>
                       )}
                       {st.status === 'Not Submitted' && (
@@ -303,17 +317,20 @@ const OrgAssignmentsSubmissions = () => {
                       )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      {st.attachmentUrl ? (
-                        <a
-                          href={st.attachmentUrl}
-                          target="_blank"
-                          rel="noreferrer"
+                      {st.file?.id ? (
+                        <button
+                          type="button"
+                          onClick={() => filesService.downloadFile(st.file.id, st.file.originalName || 'submission').catch(() => setErrorMsg('Could not download the file.'))}
                           className="btn btn-outline"
                           style={{ padding: '4px 10px', fontSize: '11.5px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
                           <i className="fa-solid fa-file-arrow-down" style={{ color: '#7C3AED' }}></i>
-                          <span>View File</span>
-                        </a>
+                          <span>{st.file.originalName ? 'Download' : 'View File'}</span>
+                        </button>
+                      ) : st.text ? (
+                        <span title={st.text} style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                          {String(st.text).slice(0, 40)}{String(st.text).length > 40 ? '…' : ''}
+                        </span>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>-</span>
                       )}
@@ -367,7 +384,7 @@ const OrgAssignmentsSubmissions = () => {
           }}
           style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '480px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleSaveGrade}>
               <div style={{ background: 'linear-gradient(135deg, #7C3AED, #6D28D9)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Grade Submission</h3>

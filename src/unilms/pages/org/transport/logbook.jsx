@@ -1,7 +1,9 @@
+import { notify } from '../../../utils/notify';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import transportService from '../../../services/transport.service';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
+import { formatDate } from '../../../utils/date';
 
 const OrgTransportLogbook = () => {
   const [logs, setLogs] = useState([]);
@@ -24,7 +26,7 @@ const OrgTransportLogbook = () => {
     vehicle_id: '',
     expense_head: 'Fuel',
     amount: '4500.00',
-    odometer_km: '35000',
+    odometer_km: '',
     description: ''
   });
 
@@ -115,14 +117,13 @@ const OrgTransportLogbook = () => {
 
   const handleOpenAddModal = () => {
     setEditingLog(null);
-    const defVeh = vehicles[0];
     setFormData({
       expense_date: new Date().toISOString().split('T')[0],
-      vehicle_id: defVeh ? defVeh.id : '',
+      vehicle_id: '',
       expense_head: 'Fuel',
-      amount: '5000.00',
-      odometer_km: '42500',
-      description: 'Diesel top-up 55 Litres'
+      amount: '',
+      odometer_km: '',
+      description: ''
     });
     setIsModalOpen(true);
   };
@@ -168,7 +169,7 @@ const OrgTransportLogbook = () => {
       handleCloseModal();
       loadData();
     } catch (err) {
-      alert('Failed to save logbook entry: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save logbook entry: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -183,7 +184,7 @@ const OrgTransportLogbook = () => {
           await transportService.deleteLog(log.id);
           loadData();
         } catch (err) {
-          alert('Failed to delete log entry: ' + (err.response?.data?.message || err.message));
+          notify('Failed to delete log entry: ' + (err.response?.data?.message || err.message));
         }
       }
     });
@@ -419,7 +420,7 @@ const OrgTransportLogbook = () => {
                 paginatedLogs.map(l => (
                   <tr key={l.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: '#334155' }}>
-                      {l.expense_date}
+                      {formatDate(l.expense_date)}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <strong style={{ color: '#0F766E', fontSize: '13px' }}>
@@ -549,12 +550,11 @@ const OrgTransportLogbook = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Expense Date</label>
-                  <input 
-                    type="date" 
+                  <IndianDateInput 
                     className="form-control" 
                     required 
                     value={formData.expense_date}
-                    onChange={e => setFormData({ ...formData, expense_date: e.target.value })}
+                    onChange={val => setFormData({ ...formData, expense_date: val })}
                   />
                 </div>
                 <div>
@@ -565,6 +565,7 @@ const OrgTransportLogbook = () => {
                     onChange={e => setFormData({ ...formData, expense_head: e.target.value })}
                   >
                     <option value="Fuel">Fuel (Diesel / Electric)</option>
+                    <option value="Trip">Trip / Route Run</option>
                     <option value="Maintenance / Repair">Maintenance / Repair</option>
                     <option value="Toll Tax">Toll Tax (FASTag)</option>
                     <option value="Insurance / Permit">Insurance / Permit</option>
@@ -591,12 +592,14 @@ const OrgTransportLogbook = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Amount (₹)</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Amount (₹) {formData.expense_head === 'Trip' ? '(Optional)' : ''}</label>
                   <input 
                     type="number" 
                     step="0.01"
+                    min="0"
                     className="form-control" 
-                    required 
+                    required={formData.expense_head !== 'Trip'} 
+                    placeholder="0.00"
                     value={formData.amount}
                     onChange={e => setFormData({ ...formData, amount: e.target.value })}
                   />

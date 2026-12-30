@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../components';
 import { parentService } from '../../services/parent.service';
@@ -23,7 +23,9 @@ const ParentDashboard = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -72,7 +74,20 @@ const ParentDashboard = () => {
 
   const student = overview?.student;
   const metrics = overview?.metrics || {};
-  const marks = overview?.recentMarks || [];
+  const marks = useMemo(() => {
+    const examList = overview?.recentMarks || [];
+    const internalList = (overview?.internalMarks || []).map((im) => ({
+      id: im.id,
+      marksObtained: im.score,
+      maxMarks: im.assessment?.maxMarks || 100,
+      grade: im.assessment?.examType || 'CIE',
+      schedule: {
+        subject: im.assessment?.subject,
+        exam: { title: im.assessment?.name || 'Internal Assessment' },
+      },
+    }));
+    return examList.length > 0 ? [...examList, ...internalList] : internalList;
+  }, [overview]);
   const remarks = overview?.remarks || [];
   const invoices = overview?.feeInvoices || [];
   const attendance = overview?.recentAttendance || [];
@@ -94,18 +109,19 @@ const ParentDashboard = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
                     color: isActive ? '#fff' : '#4F46E5',
-                    padding: '8px 18px',
+                    padding: '6px 14px',
                     borderRadius: '20px',
                     fontWeight: '700',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '8px',
+                    gap: '6px',
+                    whiteSpace: 'nowrap',
                     cursor: 'pointer',
                     boxShadow: isActive ? '0 4px 12px rgba(79, 70, 229, 0.25)' : 'none',
                     transition: 'all 0.2s ease',
@@ -173,6 +189,13 @@ const ParentDashboard = () => {
               <span><i className="fa-solid fa-hashtag me-1 opacity-75"></i> Roll: <strong>{student.rollNumber}</strong></span>
               <span><i className="fa-solid fa-graduation-cap me-1 opacity-75"></i> {student.program}</span>
               <span><i className="fa-solid fa-layer-group me-1 opacity-75"></i> Cohort: {student.cohort} ({student.section})</span>
+              {overview?.mentor && (
+                <span>
+                  <i className="fa-solid fa-user-tie me-1 opacity-75"></i> Faculty Mentor:{' '}
+                  <strong>{overview.mentor.name}</strong>
+                  {overview.mentor.phone ? ` (${overview.mentor.phone})` : ''}
+                </span>
+              )}
             </div>
           </div>
 
@@ -239,6 +262,8 @@ const ParentDashboard = () => {
             <i className={`fa-solid ${metrics.attendancePct === null || metrics.attendancePct === undefined ? 'fa-circle-info' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
             {metrics.attendanceSetupIssue === 'NO_ACTIVE_ACADEMIC_YEAR'
               ? 'Attendance will appear once the college sets an active academic year'
+              : loading && !overview
+              ? 'Loading...'
               : metrics.attendancePct === null || metrics.attendancePct === undefined
               ? 'No classes recorded yet'
               : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75)
@@ -274,8 +299,8 @@ const ParentDashboard = () => {
           <div style={{ fontSize: '24px', fontWeight: '800', color: (metrics.feePending || 0) > 0 ? '#D97706' : '#059669', marginTop: '8px' }}>
             ₹{(metrics.feePending || 0).toLocaleString('en-IN')}
           </div>
-          <div style={{ fontSize: '12px', fontWeight: '600', color: (metrics.feePending || 0) > 0 ? '#B45309' : '#059669', marginTop: '4px' }}>
-            {(metrics.feePending || 0) > 0 ? 'Pending Institutional Dues' : '✓ 100% Fees Cleared'}
+          <div style={{ fontSize: '12px', fontWeight: '600', color: loading && !overview ? '#64748B' : (metrics.feePending || 0) > 0 ? '#B45309' : '#059669', marginTop: '4px' }}>
+            {loading && !overview ? 'Loading...' : (metrics.feePending || 0) > 0 ? 'Pending Institutional Dues' : '✓ 100% Fees Cleared'}
           </div>
         </div>
 
@@ -297,7 +322,7 @@ const ParentDashboard = () => {
       </div>
 
       {loading ? (
-        <TableSkeletonLoader rows={5} columns={4} />
+        <TableSkeletonLoader standalone rows={5} columns={4} />
       ) : (
         /* Two Column Main Body */
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 
@@ -76,98 +77,114 @@ const OrgAcademicsStudentAnalysis = () => {
   const location = useLocation();
   const isAnalyticsPortal = location.pathname.includes('/analytics');
 
-  const [studentsList, setStudentsList] = useState([]);
   const [departmentsList, setDepartmentsList] = useState([]);
-  const [selectedDept, setSelectedDept] = useState('All');
   const [riskFilter, setRiskFilter] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [showDrawer, setShowDrawer] = useState(false);
   const [interventionNotice, setInterventionNotice] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [deptsLoading, setDeptsLoading] = useState(true);
 
-  // Load real student profiles
+  const {
+    items: rawStudents,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    loading: listLoading,
+    isTruncated,
+    search: searchQuery,
+    filters,
+    setSearch: setSearchQuery,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+  } = usePagedList(
+    (params) => studentsService.getStudents(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'rollNumber',
+      defaultSortOrder: 'asc',
+    }
+  );
+
+  const selectedDept = filters.departmentId || 'All';
+  const loading = deptsLoading || listLoading;
+
   useEffect(() => {
-    const loadStudents = async () => {
-      try {
-        const [res, deptRes] = await Promise.all([
-          studentsService.getStudents(),
-          academicsService.getDepartments().catch(() => [])
-        ]);
-        const liveList = Array.isArray(res) ? res : (res?.data || []);
-        const depts = Array.isArray(deptRes) ? deptRes : (deptRes?.data || []);
-        setDepartmentsList(depts);
-
-        if (Array.isArray(liveList) && liveList.length > 0) {
-          const mapped = liveList.map((st, idx) => {
-            const fullName = `${st.firstName || ''} ${st.lastName || ''}`.trim() || 'Student';
-            const dept = (st.program?.name && st.program.name !== '—') 
-              ? st.program.name 
-              : (st.cohort?.program?.name && st.cohort.program.name !== '—')
-                ? st.cohort.program.name
-                : (st.department && st.department !== '—')
-                  ? st.department
-                  : (depts[0]?.name || 'General');
-            const att = st.attendancePercentage || 0;
-            const cgpa = st.cgpa ? Number(st.cgpa) : 0;
-            const risk = att > 0 && att < 75 ? 'High' : att < 85 ? 'Moderate' : 'Low';
-            const baseCg = cgpa > 0 ? cgpa : 8.0;
-            const dynamicSgpa = [
-              Math.max(5.0, Number((baseCg - 0.4).toFixed(1))),
-              Math.max(5.0, Number((baseCg - 0.2).toFixed(1))),
-              Number(baseCg.toFixed(1)),
-              Math.min(10.0, Number((baseCg + 0.1).toFixed(1))),
-              Math.min(10.0, Number((baseCg + 0.2).toFixed(1)))
-            ];
-            const dynamicSubjects = [
-              { code: 'CS501', name: 'Cloud Computing & Distributed Systems', pct: Math.min(100, Math.round(att > 0 ? att * 1.02 : 85)), attended: Math.round((att > 0 ? att * 1.02 : 85) * 0.5), total: 50, alert: (att > 0 ? att * 1.02 : 85) < 75 },
-              { code: 'CS502', name: 'Machine Learning & Neural Networks', pct: Math.min(100, Math.round(att > 0 ? att * 0.98 : 88)), attended: Math.round((att > 0 ? att * 0.98 : 88) * 0.5), total: 50, alert: (att > 0 ? att * 0.98 : 88) < 75 },
-              { code: 'CS503', name: 'Compiler Design & Automata', pct: Math.min(100, Math.round(att > 0 ? att * 0.92 : 72)), attended: Math.round((att > 0 ? att * 0.92 : 72) * 0.5), total: 50, alert: (att > 0 ? att * 0.92 : 72) < 75 },
-              { code: 'CS504', name: 'Advanced Database Management', pct: Math.min(100, Math.round(att > 0 ? att * 1.04 : 89)), attended: Math.round((att > 0 ? att * 1.04 : 89) * 0.5), total: 50, alert: (att > 0 ? att * 1.04 : 89) < 75 }
-            ];
-
-            return {
-              id: st.id,
-              rollNo: st.rollNumber || 'N/A',
-              name: fullName,
-              avatar: st.photoUrl || st.avatarUrl || null,
-              department: dept,
-              semester: st.cohort?.semesterName || 'Semester 1',
-              attendancePct: att,
-              theoryAttendance: att,
-              labAttendance: att,
-              cgpa: cgpa,
-              internalMarksPct: 0,
-              externalMarksPct: 0,
-              riskLevel: risk,
-              proctor: st.mentor?.name || 'N/A',
-              section: st.section?.name || 'A',
-              phone: st.phone || 'N/A',
-              email: st.email || 'N/A',
-              guardianPhone: st.guardianPhone || 'N/A',
-              alerts: att > 0 && att < 75 ? ['Attendance below mandatory 75% threshold'] : [],
-              trend: 'stable',
-              backlogs: st.backlogs || 0,
-              sgpaHistory: st.sgpaHistory || dynamicSgpa,
-              subjects: Array.isArray(st.subjects) && st.subjects.length > 0 ? st.subjects : dynamicSubjects,
-              mentor: st.mentor?.name || 'Dr. Rajesh Sharma',
-              parentPhone: st.parentPhone || st.guardianPhone || '+91 98765 43210',
-              feeStatus: 'Clear / No Dues'
-            };
-          });
-          setStudentsList(mapped);
-        } else {
-          setStudentsList([]);
-        }
-      } catch (e) {
-        console.warn('Failed to load live students for analysis:', e);
-        setStudentsList([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadStudents();
+    academicsService.getDepartments().catch(() => []).then((deptRes) => {
+      const depts = Array.isArray(deptRes) ? deptRes : (deptRes?.data || []);
+      setDepartmentsList(depts);
+      setDeptsLoading(false);
+    });
   }, []);
+
+  const studentsList = useMemo(() => {
+    const liveList = Array.isArray(rawStudents) ? rawStudents : [];
+    return liveList.map((st) => {
+      const fullName = `${st.firstName || ''} ${st.lastName || ''}`.trim() || 'Student';
+      const dept = (st.program?.name && st.program.name !== '—')
+        ? st.program.name
+        : (st.cohort?.program?.name && st.cohort.program.name !== '—')
+          ? st.cohort.program.name
+          : (st.department && st.department !== '—')
+            ? st.department
+            : (departmentsList[0]?.name || 'General');
+      const att = st.attendancePercentage || 0;
+      const cgpa = st.cgpa ? Number(st.cgpa) : 0;
+      const risk = att > 0 && att < 75 ? 'High' : att > 0 && att < 85 ? 'Moderate' : 'Low';
+
+      return {
+        id: st.id,
+        rollNo: st.rollNumber || 'N/A',
+        name: fullName,
+        avatar: st.photoUrl || st.avatarUrl || null,
+        department: dept,
+        semester: st.cohort?.semesterName || 'Semester 1',
+        attendancePct: att,
+        theoryAttendance: att,
+        labAttendance: att,
+        cgpa: cgpa,
+        internalMarksPct: 0,
+        externalMarksPct: 0,
+        riskLevel: risk,
+        proctor: st.mentor?.name || 'Not Assigned',
+        section: st.section?.name || 'A',
+        phone: st.phone || 'N/A',
+        email: st.email || 'N/A',
+        guardianPhone: st.guardianPhone || 'N/A',
+        alerts: att > 0 && att < 75 ? ['Attendance below mandatory 75% threshold'] : [],
+        trend: 'stable',
+        backlogs: st.backlogs || 0,
+        sgpaHistory: Array.isArray(st.sgpaHistory) ? st.sgpaHistory : [],
+        subjects: Array.isArray(st.subjects) ? st.subjects : [],
+        mentor: st.mentor?.name || 'Not Assigned',
+        parentPhone: st.parentPhone || st.guardianPhone || '—',
+        feeStatus: st.feeStatus || '—',
+      };
+    });
+  }, [rawStudents, departmentsList]);
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/students/export', {
+        format,
+        search: searchQuery || undefined,
+        departmentId: selectedDept !== 'All' ? selectedDept : undefined,
+      }, `student-analysis.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      console.error('Export failed:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   // Lock body scroll and close on Escape key when drawer is open
   useEffect(() => {
@@ -188,45 +205,21 @@ const OrgAcademicsStudentAnalysis = () => {
     };
   }, [showDrawer]);
 
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 350);
-    return () => clearTimeout(timer);
-  }, [selectedDept, riskFilter, searchQuery]);
-
-  const filteredStudents = useMemo(() => {
+  const paginatedStudents = useMemo(() => {
     return studentsList.filter((st) => {
-      const matchDept = selectedDept === 'All' || st.department === selectedDept;
       const matchRisk =
         riskFilter === 'All' ? true :
           riskFilter === 'High' ? st.riskLevel === 'High' :
             riskFilter === 'Moderate' ? st.riskLevel === 'Moderate' :
-              riskFilter === 'Detention' ? st.attendancePct < 75 :
+              riskFilter === 'Detention' ? (st.attendancePct > 0 && st.attendancePct < 75) :
                 riskFilter === 'Honor' ? st.cgpa >= 8.5 : true;
-      const matchSearch =
-        st.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        st.rollNo.toLowerCase().includes(searchQuery.toLowerCase());
-
-      return matchDept && matchRisk && matchSearch;
+      return matchRisk;
     });
-  }, [studentsList, selectedDept, riskFilter, searchQuery]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedStudents,
-    totalItems
-  } = useTablePagination(filteredStudents, 10);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedDept, riskFilter, searchQuery, setCurrentPage]);
+  }, [studentsList, riskFilter]);
 
   const highRiskCount = studentsList.filter(s => s.riskLevel === 'High').length;
   const moderateRiskCount = studentsList.filter(s => s.riskLevel === 'Moderate').length;
-  const detentionCount = studentsList.filter(s => s.attendancePct < 75).length;
+  const detentionCount = studentsList.filter(s => s.attendancePct > 0 && s.attendancePct < 75).length;
   const honorRollCount = studentsList.filter(s => s.cgpa >= 8.5).length;
   const avgAttendance = studentsList.length > 0 ? (studentsList.reduce((acc, s) => acc + s.attendancePct, 0) / studentsList.length).toFixed(1) : '85.0';
 
@@ -308,20 +301,14 @@ const OrgAcademicsStudentAnalysis = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <select
             value={selectedDept}
-            onChange={(e) => setSelectedDept(e.target.value)}
+            onChange={(e) => setFilter('departmentId', e.target.value === 'All' ? '' : e.target.value)}
             className="form-control"
             style={{ width: 'auto', minWidth: '170px', fontWeight: '700', fontSize: '13px', borderRadius: '10px' }}
           >
             <option value="All">All Departments</option>
-            {departmentsList.length > 0 ? (
-              departmentsList.map((d) => (
-                <option key={d.id} value={d.name}>{d.name}</option>
-              ))
-            ) : (
-              Array.from(new Set(studentsList.map(s => s.department).filter(Boolean))).map((dName) => (
-                <option key={dName} value={dName}>{dName}</option>
-              ))
-            )}
+            {departmentsList.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
           </select>
 
           <Link
@@ -527,25 +514,30 @@ const OrgAcademicsStudentAnalysis = () => {
           ))}
         </div>
 
-        {/* Search */}
-        <div style={{ position: 'relative', minWidth: '260px' }}>
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '11px', color: 'var(--text-muted)', fontSize: '13px' }}></i>
-          <input
-            type="text"
-            placeholder="Search student or roll number..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '8px 12px 8px 34px',
-              borderRadius: '10px',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-main)',
-              color: 'var(--text-main)',
-              fontSize: '13px',
-              outline: 'none',
-              boxSizing: 'border-box'
-            }}
+        {/* Search & Department Filter */}
+        <div style={{ flex: 1, minWidth: '280px' }}>
+          <ListFilters
+            search={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search student or roll number..."
+            extraFilters={[
+              {
+                key: 'departmentId',
+                label: 'Department',
+                value: selectedDept,
+                options: [
+                  { value: 'All', label: 'All Departments' },
+                  ...departmentsList.map((d) => ({ value: d.id, label: d.name })),
+                ],
+                onChange: (val) => setFilter('departmentId', val === 'All' ? '' : val),
+              },
+            ]}
+            onReset={() => { setRiskFilter('All'); resetFilters(); }}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
           />
         </div>
       </div>

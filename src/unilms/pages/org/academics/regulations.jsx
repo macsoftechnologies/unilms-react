@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import { notify, confirmDialog, promptText } from '../../../utils/notify';
+import apiClient from '../../../services/api';
 
 const OrgAcademicsRegulations = () => {
   const location = useLocation();
@@ -13,6 +15,9 @@ const OrgAcademicsRegulations = () => {
   };
 
   const [regulations, setRegulations] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [programId, setProgramId] = useState('');
+  const [gradeScale, setGradeScale] = useState('10_POINT');
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(getTabFromHash);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,6 +30,17 @@ const OrgAcademicsRegulations = () => {
   const [yearEndCreditRulePct, setYearEndCreditRulePct] = useState('');
   const [maxBacklogsToPromote, setMaxBacklogsToPromote] = useState('');
   const [detainedPolicy, setDetainedPolicy] = useState('JUNIOR_BATCH');
+  const [attMin, setAttMin] = useState('');
+  const [attCond, setAttCond] = useState('');
+  const [attOd, setAttOd] = useState('');
+  // Result rules (internal + external). Defaults follow common AICTE / UGC practice.
+  const [internalWeightPct, setInternalWeightPct] = useState(40);
+  const [internalMethod, setInternalMethod] = useState('AVERAGE');
+  const [internalBestOf, setInternalBestOf] = useState(2);
+  const [minExternalPct, setMinExternalPct] = useState(35);
+  const [minInternalPct, setMinInternalPct] = useState(0);
+  const [revaluationRule, setRevaluationRule] = useState('HIGHER');
+  const [revaluationWindowDays, setRevaluationWindowDays] = useState(15);
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +61,11 @@ const OrgAcademicsRegulations = () => {
   const loadRegulations = async () => {
     setLoading(true);
     try {
-      const data = await academicsService.getRegulations();
+      const [data, progRes] = await Promise.all([
+        academicsService.getRegulations(),
+        academicsService.getPrograms().catch(() => []),
+      ]);
+      setPrograms(Array.isArray(progRes) ? progRes : progRes?.data || []);
       if (Array.isArray(data)) {
         setRegulations(data.map(r => ({
           ...r,
@@ -101,6 +121,16 @@ const OrgAcademicsRegulations = () => {
     setYearEndCreditRulePct('');
     setMaxBacklogsToPromote('');
     setDetainedPolicy('JUNIOR_BATCH');
+    setAttMin('');
+    setAttCond('');
+    setAttOd('');
+    setInternalWeightPct(40);
+    setInternalMethod('AVERAGE');
+    setInternalBestOf(2);
+    setMinExternalPct(35);
+    setMinInternalPct(0);
+    setRevaluationRule('HIGHER');
+    setRevaluationWindowDays(15);
     setDescription('');
     setIsActive(true);
     setIsModalOpen(true);
@@ -116,9 +146,40 @@ const OrgAcademicsRegulations = () => {
     setYearEndCreditRulePct(reg.yearEndCreditRulePct ?? '');
     setMaxBacklogsToPromote(reg.maxBacklogsToPromote ?? '');
     setDetainedPolicy(reg.detainedPolicy || 'JUNIOR_BATCH');
+    setAttMin(reg.attendanceThresholdPct ?? '');
+    setAttCond(reg.condonationMinPct ?? '');
+    setAttOd(reg.onDutyCapPct ?? '');
+    setInternalWeightPct(reg.internalWeightPct ?? 40);
+    setInternalMethod(reg.internalMethod || 'AVERAGE');
+    setInternalBestOf(reg.internalBestOf ?? 2);
+    setMinExternalPct(reg.minExternalPct !== undefined && reg.minExternalPct !== null ? Number(reg.minExternalPct) : 35);
+    setMinInternalPct(reg.minInternalPct !== undefined && reg.minInternalPct !== null ? Number(reg.minInternalPct) : 0);
+    setRevaluationRule(reg.revaluationRule || 'HIGHER');
+    setRevaluationWindowDays(reg.revaluationWindowDays ?? 15);
     setDescription(reg.description || '');
     setIsActive(Boolean(reg.is_active));
     setIsModalOpen(true);
+  };
+
+  const handleCopy = async (reg) => {
+    const newCode = await promptText(`New regulation code (copy of ${reg.code}). Subjects, COs and the CO-PO mapping are copied; existing batches stay on ${reg.code}.`, '');
+    if (!newCode || !String(newCode).trim()) return;
+    const newName = await promptText('Name of the new regulation', `${reg.name} (${String(newCode).trim().toUpperCase()})`);
+    if (newName === null || newName === undefined) return;
+    const defaultYear = String((Number(reg.start_year || reg.startYear || new Date().getFullYear())) + 1);
+    const newStartYear = await promptText('Effective Start Year for the copied regulation', defaultYear);
+    if (newStartYear === null || newStartYear === undefined) return;
+    try {
+      const res = await apiClient.post(`/academics/regulations/${reg.id}/clone`, {
+        code: String(newCode).trim(),
+        name: String(newName || '').trim(),
+        startYear: Number(newStartYear) || Number(defaultYear),
+      });
+      notify(`Regulation ${res?.regulation?.code || newCode} created: ${res?.subjects ?? 0} subject(s), ${res?.courseOutcomes ?? 0} CO(s), ${res?.mappings ?? 0} CO-PO link(s) copied.`, 'success', 7000);
+      await loadRegulations();
+    } catch (err) {
+      notify(err?.response?.data?.message || err.message || 'Could not copy the regulation.', 'error');
+    }
   };
 
   const closeModal = () => {
@@ -134,7 +195,7 @@ const OrgAcademicsRegulations = () => {
       await academicsService.updateRegulation(id, { status: newStatus });
       await loadRegulations();
     } catch (e) {
-      alert('Failed to update status: ' + e.message);
+      notify('Failed to update status: ' + e.message, 'error');
     }
   };
 
@@ -143,11 +204,25 @@ const OrgAcademicsRegulations = () => {
     if (!name.trim()) return;
 
     if (Number(passPercentage) < 0 || Number(passPercentage) > 100) {
-      alert('Pass percentage must be between 0% and 100%.');
+      notify('Pass percentage must be between 0% and 100%.', 'warning');
+      return;
+    }
+    if (attMin !== '' && attCond !== '' && Number(attCond) >= Number(attMin)) {
+      notify('Condonation minimum must be lower than the minimum attendance.', 'warning');
+      return;
+    }
+    for (const [label, v] of [['Internal share', internalWeightPct], ['Minimum external %', minExternalPct], ['Minimum internal %', minInternalPct]]) {
+      if (v === '' || Number(v) < 0 || Number(v) > 100) {
+        notify(`${label} must be between 0 and 100.`, 'warning');
+        return;
+      }
+    }
+    if (internalMethod === 'BEST_OF' && (Number(internalBestOf) < 1 || Number(internalBestOf) > 10)) {
+      notify('"Best of" must be between 1 and 10 tests.', 'warning');
       return;
     }
     if (Number(totalCredits) < 1) {
-      alert('Total credits must be at least 1.');
+      notify('Total credits must be at least 1.', 'warning');
       return;
     }
 
@@ -157,12 +232,24 @@ const OrgAcademicsRegulations = () => {
       const payload = {
         code: derivedCode,
         name: name.trim(),
+        programId: programId || null,
+        gradeScaleJson: { scheme: gradeScale || '10_POINT' },
         startYear: Number(startYear),
         totalCredits: Number(totalCredits),
         passPercentage: Number(passPercentage),
         yearEndCreditRulePct: yearEndCreditRulePct !== '' ? Number(yearEndCreditRulePct) : null,
         maxBacklogsToPromote: maxBacklogsToPromote !== '' ? Number(maxBacklogsToPromote) : null,
         detainedPolicy: detainedPolicy || 'JUNIOR_BATCH',
+        attendanceThresholdPct: attMin !== '' ? Number(attMin) : null,
+        condonationMinPct: attCond !== '' ? Number(attCond) : null,
+        onDutyCapPct: attOd !== '' ? Number(attOd) : null,
+        internalWeightPct: Number(internalWeightPct),
+        internalMethod,
+        internalBestOf: Number(internalBestOf) || 2,
+        minExternalPct: Number(minExternalPct),
+        minInternalPct: Number(minInternalPct),
+        revaluationRule,
+        revaluationWindowDays: Number(revaluationWindowDays) || 0,
         description: description.trim() || 'Standard statutory curriculum policy.',
         status: isActive ? 'active' : 'archived',
       };
@@ -176,19 +263,25 @@ const OrgAcademicsRegulations = () => {
       await loadRegulations();
       closeModal();
     } catch (err) {
-      alert(err.message || 'Error saving regulation');
+      notify(err?.response?.data?.message || err.message || 'Error saving regulation', 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this academic regulation? Note: Deleting is only recommended if no batches or students are linked.')) {
+    const ok = await confirmDialog({
+      title: 'Delete regulation',
+      message: 'Delete this academic regulation? Only do this if no batches or students are linked to it.',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await academicsService.deleteRegulation(id);
         await loadRegulations();
       } catch (err) {
-        alert(err.message || 'Error deleting regulation');
+        notify(err?.response?.data?.message || err.message || 'Error deleting regulation', 'error');
       }
     }
   };
@@ -360,7 +453,10 @@ const OrgAcademicsRegulations = () => {
                 paginatedItems.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <strong>{r.name}</strong>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {r.code && <span className="badge bg-light text-dark border" style={{ fontWeight: '700' }}>{r.code}</span>}
+                        <strong>{r.name}</strong>
+                      </div>
                     </td>
                     <td>
                       <span
@@ -413,6 +509,26 @@ const OrgAcademicsRegulations = () => {
                           }}
                         >
                           <i className="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-icon"
+                          onClick={() => handleCopy(r)}
+                          title="Copy to a new regulation (rules, subjects, COs, CO-PO mapping)"
+                          style={{
+                            border: 'none',
+                            background: 'rgba(13, 148, 136, 0.08)',
+                            color: '#0D9488',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <i className="fa-solid fa-copy"></i>
                         </button>
                         <button
                           type="button"
@@ -628,19 +744,51 @@ const OrgAcademicsRegulations = () => {
                   </div>
                 </div>
 
-                <div className="form-group" style={{ margin: 0 }}>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Passing Threshold (%)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    name="pass_percentage"
-                    className="form-control"
-                    value={passPercentage}
-                    onChange={(e) => setPassPercentage(e.target.value)}
-                  />
-                </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                      Overall pass % (internal + external)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      name="pass_percentage"
+                      className="form-control"
+                      value={passPercentage}
+                      onChange={(e) => setPassPercentage(e.target.value)}
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                        Program (Optional)
+                      </label>
+                      <select
+                        className="form-control"
+                        value={programId}
+                        onChange={(e) => setProgramId(e.target.value)}
+                      >
+                        <option value="">All Programs (College-wide)</option>
+                        {programs.map((p) => (
+                          <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                        Grade Scale
+                      </label>
+                      <select
+                        className="form-control"
+                        value={gradeScale}
+                        onChange={(e) => setGradeScale(e.target.value)}
+                      >
+                        <option value="10_POINT">10-Point CGPA (O / A+ / A / B+ / B / C / P / F)</option>
+                        <option value="7_POINT">7-Point Scale</option>
+                        <option value="4_POINT">4-Point GPA</option>
+                        <option value="PERCENTAGE">Percentage Only</option>
+                      </select>
+                    </div>
+                  </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
@@ -708,7 +856,22 @@ const OrgAcademicsRegulations = () => {
                     <i className="fa-solid fa-sliders me-1" style={{ color: '#0284C7' }}></i> Institutional Attendance &amp; CIE/SEE Rules
                   </div>
                   <div>
-                    Minimum attendance % (hall-ticket detention) is configured in{' '}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', margin: '4px 0 6px' }}>
+                      <div>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum attendance %</label>
+                        <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attMin} onChange={(e) => setAttMin(e.target.value)} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Condonation minimum %</label>
+                        <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attCond} onChange={(e) => setAttCond(e.target.value)} />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>On-duty cap %</label>
+                        <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attOd} onChange={(e) => setAttOd(e.target.value)} />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: '4px' }}>Leave blank to use the college rule. Set these when this regulation needs its own rule (e.g. 80% for B.Pharm).</div>
+                    The college-wide attendance rule is configured in{' '}
                     <Link to="/unilms/org/systems/settings" style={{ color: '#0284C7', fontWeight: '700', textDecoration: 'underline' }}>
                       Systems &rarr; Settings
                     </Link>
@@ -716,6 +879,55 @@ const OrgAcademicsRegulations = () => {
                     <Link to="/unilms/org/obe/targets_setup" style={{ color: '#0284C7', fontWeight: '700', textDecoration: 'underline' }}>
                       OBE &rarr; Targets &amp; Thresholds
                     </Link>.
+                  </div>
+                </div>
+
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '12.5px', color: '#14532D', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ fontWeight: '700' }}>
+                    <i className="fa-solid fa-calculator me-1"></i> Result rules (internal + external)
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Internal share (of 100)</label>
+                      <input type="number" min="0" max="100" className="form-control" value={internalWeightPct} onChange={(e) => setInternalWeightPct(e.target.value)} />
+                      <div style={{ fontSize: '11px', marginTop: '2px' }}>External = {Math.max(0, 100 - Number(internalWeightPct || 0))}. Use 0 when the university gives the final marks.</div>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Internal marks from tests</label>
+                      <select className="form-control" value={internalMethod} onChange={(e) => setInternalMethod(e.target.value)}>
+                        <option value="AVERAGE">Average of all internal tests</option>
+                        <option value="BEST_OF">Best of N tests</option>
+                        <option value="WEIGHTED">By each test's weightage (tests + assignments)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Best of (N tests)</label>
+                      <input type="number" min="1" max="10" className="form-control" value={internalBestOf} disabled={internalMethod !== 'BEST_OF'} onChange={(e) => setInternalBestOf(e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum in external exam %</label>
+                      <input type="number" min="0" max="100" step="0.5" className="form-control" value={minExternalPct} onChange={(e) => setMinExternalPct(e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum in internals %</label>
+                      <input type="number" min="0" max="100" step="0.5" className="form-control" value={minInternalPct} onChange={(e) => setMinInternalPct(e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Revaluation</label>
+                      <select className="form-control" value={revaluationRule} onChange={(e) => setRevaluationRule(e.target.value)}>
+                        <option value="HIGHER">Keep the higher of old and new marks</option>
+                        <option value="REPLACE">New marks replace old (can go down)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Days to apply for revaluation</label>
+                      <input type="number" min="0" max="180" className="form-control" value={revaluationWindowDays} onChange={(e) => setRevaluationWindowDays(e.target.value)} />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '11.5px' }}>
+                    A subject is passed when the external exam is at least {minExternalPct || 0}% and internal + external together reach the overall pass % ({passPercentage || 0}%).
+                    Only end-semester (regular) and supplementary exams count for results and CGPA; a supplementary exam re-tests only the external part and the student keeps their internal marks.
+                    When a subject has no internal marks, the external exam alone decides the result.
                   </div>
                 </div>
 

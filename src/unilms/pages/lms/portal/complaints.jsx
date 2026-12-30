@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import { studentsService } from '../../../services/students.service';
+import { notify } from '../../../utils/notify';
 
+import { formatDate } from '../../../utils/date';
 const LmsPortalComplaints = () => {
   const [loading, setLoading] = useState(true);
   const [complaints, setComplaints] = useState([]);
@@ -84,7 +86,7 @@ const LmsPortalComplaints = () => {
       setDescription('');
       await loadComplaints();
     } catch (err) {
-      alert('Failed to register complaint: ' + err.message);
+      notify('Failed to register complaint: ' + err.message, 'error');
     }
   };
 
@@ -343,7 +345,7 @@ const LmsPortalComplaints = () => {
                         {comp.subject}
                       </td>
                       <td style={{ padding: "12px", fontSize: "12px", color: "var(--text-muted)" }}>
-                        {comp.createdAt ? new Date(comp.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : (comp.date || 'Today')}
+                        {comp.createdAt ? formatDate(comp.createdAt) : (comp.date || 'Today')}
                       </td>
                       <td style={{ padding: "12px" }}>
                         <span className="badge" style={{
@@ -451,7 +453,7 @@ const LmsPortalComplaints = () => {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', fontSize: '11px', color: '#64748B' }}>
                 <span>Status: <strong style={{ color: activeTicket.status === 'Resolved' ? '#059669' : '#0284C7' }}>{activeTicket.status}</strong></span>
-                <span>Date: {new Date(activeTicket.createdAt || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                <span>Date: {formatDate(activeTicket.createdAt || Date.now())}</span>
               </div>
 
               <button

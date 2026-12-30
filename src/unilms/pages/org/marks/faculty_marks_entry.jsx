@@ -5,6 +5,7 @@ import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
 import facultyService from '../../../services/faculty.service';
 import apiClient from '../../../services/api';
+import { confirmText, notify, promptText } from '../../../utils/notify';
 
 const examTypes = [
   'Internal Assessment 1',
@@ -75,14 +76,14 @@ const OrgMarksFacultyMarksEntry = () => {
             id: a.id,
             name: a.name,
             max: Number(a.maxMarks || 25),
+            status: a.status || 'ACTIVE',
           })));
           setSelectedComponent(list[0].id);
+          setIsLocked(String(list[0].status || '').toUpperCase() === 'LOCKED');
         } else {
-          setComponentsList([
-            { id: 'default_mid1', name: 'Mid-Term Exam 1', max: 25 },
-            { id: 'default_ia2', name: 'Internal Assessment 2', max: 25 },
-          ]);
-          setSelectedComponent('default_mid1');
+          setComponentsList([]);
+          setSelectedComponent('');
+          setIsLocked(false);
         }
       } catch (e) {
         console.warn('Failed to load assessments:', e.message);
@@ -91,8 +92,12 @@ const OrgMarksFacultyMarksEntry = () => {
     fetchAssessments();
   }, [selectedSubject]);
 
-  const compObj = componentsList.find(c => c.id === selectedComponent) || componentsList[0] || { max: 25 };
+  const compObj = componentsList.find(c => c.id === selectedComponent) || componentsList[0] || { max: 25, status: 'ACTIVE' };
   const maxMarks = compObj.max || 25;
+
+  useEffect(() => {
+    setIsLocked(String(compObj?.status || '').toUpperCase() === 'LOCKED');
+  }, [selectedComponent, compObj?.status]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -103,7 +108,7 @@ const OrgMarksFacultyMarksEntry = () => {
     if (isLocked) return;
     const num = parseFloat(val);
     if (val !== '' && num > maxMarks) {
-      alert(`Score cannot exceed maximum marks (${maxMarks}).`);
+      notify(`Score cannot exceed maximum marks (${maxMarks}).`, 'warning');
       return;
     }
     setStudentScores(prev => ({
@@ -124,44 +129,55 @@ const OrgMarksFacultyMarksEntry = () => {
         await facultyService.saveAssessmentMarks(selectedComponent, marksPayload);
         showToast('Marks saved successfully!');
       } else {
-        alert('Please select a saved assessment component before saving marks.');
+        notify('Please select a saved assessment component before saving marks.', 'warning');
       }
     } catch (err) {
-      alert('Error saving marks: ' + err.message);
+      notify('Error saving marks: ' + err.message, 'error');
     }
   };
 
   const handleLockMarks = async () => {
-    if (window.confirm('Are you sure you want to finalize and lock marks? Once locked, an audit unlock reason is required to modify.')) {
-      setIsLocked(true);
+    if (!selectedComponent || selectedComponent.startsWith('default_')) {
+      notify('Please select a saved assessment component before locking marks.', 'warning');
+      return;
+    }
+    if ((await confirmText('Are you sure you want to finalize and lock marks? Once locked, an audit unlock reason is required to modify.'))) {
       try {
-        const marksPayload = Object.entries(studentScores).map(([studentId, score]) => ({
-          studentId,
-          score: Number(score) || 0,
-        }));
-        if (selectedComponent && !selectedComponent.startsWith('default_') && marksPayload.length > 0) {
+        const marksPayload = Object.entries(studentScores)
+          .filter(([, score]) => score !== '' && score !== null && score !== undefined && !Number.isNaN(Number(score)))
+          .map(([studentId, score]) => ({
+            studentId,
+            score: Number(score),
+          }));
+        if (marksPayload.length > 0) {
           await facultyService.saveAssessmentMarks(selectedComponent, marksPayload);
         }
+        await facultyService.lockAssessment(selectedComponent, { locked: true });
+        setComponentsList(prev => prev.map(c => c.id === selectedComponent ? { ...c, status: 'LOCKED' } : c));
+        setIsLocked(true);
         showToast('Marks finalized and locked! Compliance audit record created.');
       } catch (e) {
-        showToast('Marks locked in current session.');
+        notify(e?.response?.data?.message || e.message || 'Failed to lock marks.', 'error');
       }
     }
   };
 
-  const handleUnlockMarks = () => {
-    const reason = window.prompt('Enter mandatory reason for unlocking marks (required for regulatory audit trail):');
+  const handleUnlockMarks = async () => {
+    if (!selectedComponent || selectedComponent.startsWith('default_')) return;
+    const reason = (await promptText('Enter mandatory reason for unlocking marks (required for regulatory audit trail):'));
     if (reason && reason.trim()) {
-      setIsLocked(false);
-      showToast(`Marks unlocked: "${reason}". Faculty can now adjust scores.`);
+      try {
+        await facultyService.lockAssessment(selectedComponent, { locked: false, reason: reason.trim() });
+        setComponentsList(prev => prev.map(c => c.id === selectedComponent ? { ...c, status: 'ACTIVE' } : c));
+        setIsLocked(false);
+        showToast(`Marks unlocked: "${reason.trim()}". Faculty can now adjust scores.`);
+      } catch (e) {
+        notify(e?.response?.data?.message || e.message || 'Failed to unlock marks.', 'error');
+      }
     }
   };
 
-  const displayStudents = studentsList.length > 0 ? studentsList : [
-    { id: '1', roll_number: '26CSE001', name: 'Aarav Sharma', score: 23.5 },
-    { id: '2', roll_number: '26CSE002', name: 'Diya Patel', score: 24.0 },
-    { id: '3', roll_number: '26CSE003', name: 'Rohan Gupta', score: 21.0 },
-  ];
+  const displayStudents = studentsList;
 
   const {
     currentPage,

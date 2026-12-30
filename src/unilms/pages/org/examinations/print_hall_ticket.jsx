@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 import examinationsService from '../../../services/examinations.service';
+import { termLabel } from '../../../utils/term';
 
 const OrgExaminationsPrintHallTicket = () => {
   const [searchParams] = useSearchParams();
@@ -29,12 +30,19 @@ const OrgExaminationsPrintHallTicket = () => {
       setLoading(true);
       try {
         const [studentsRes, examsRes, schedulesRes] = await Promise.allSettled([
-          studentsService.getStudents(),
+          studentIdParam ? studentsService.getStudentById(studentIdParam) : studentsService.lookupStudents({ limit: 25 }),
           examinationsService.getExams(),
           examinationsService.getSchedules()
         ]);
 
-        const students = studentsRes.status === 'fulfilled' && Array.isArray(studentsRes.value) ? studentsRes.value : [];
+        const rawStuVal = studentsRes.status === 'fulfilled' ? studentsRes.value : null;
+        const students = Array.isArray(rawStuVal)
+          ? rawStuVal
+          : rawStuVal?.items
+          ? rawStuVal.items
+          : rawStuVal?.id
+          ? [rawStuVal]
+          : [];
         const exams = examsRes.status === 'fulfilled' && Array.isArray(examsRes.value) ? examsRes.value : [];
         const schedules = schedulesRes.status === 'fulfilled' && Array.isArray(schedulesRes.value) ? schedulesRes.value : [];
 
@@ -62,7 +70,8 @@ const OrgExaminationsPrintHallTicket = () => {
                 startTime: sch.startTime || '09:30 AM',
                 endTime: sch.endTime || '12:30 PM',
                 subjectCode: sch.subject?.code || 'SUB',
-                subjectName: sch.subject?.name || 'Academic Course'
+                subjectName: sch.subject?.name || 'Academic Course',
+                roomSeat: sch.seatLabel ? `${sch.hallRoomNo || sch.venue || '-'} / ${sch.seatLabel}` : (sch.hallRoomNo || sch.venue || '-'),
               }))
             : [];
 
@@ -73,12 +82,14 @@ const OrgExaminationsPrintHallTicket = () => {
             studentName,
             rollNumber: roll,
             programName: prog,
-            semesterName: 'Semester 1',
+            semesterName: termLabel(student.currentSemester || ht?.exam?.semester || 1, student.program),
             issueDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
             isEligible: ht ? ht.isEligible !== false : true,
             withholdingNotice: ht?.feeClearance?.withholdingNotice || '',
             attendance: ht?.attendance || null,
-            schedule: mappedSchedule
+            schedule: mappedSchedule,
+            qrDataUri: ht?.qr?.qrDataUri || '',
+            photoUrl: ht?.student?.photoUrl || student.photoUrl || '',
           });
         }
       } catch (e) {
@@ -225,7 +236,7 @@ const OrgExaminationsPrintHallTicket = () => {
             <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '22px', lineHeight: '1.5' }}>
               Please select a specific candidate from the Hall Tickets register or Student Roster to generate an official examination hall ticket.
             </p>
-            <Link to="/unilms/org/examinations/hall-tickets" className="btn btn-primary" style={{ padding: '9px 20px', fontWeight: '700', textDecoration: 'none', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <Link to="/unilms/org/examinations/hall_tickets" className="btn btn-primary" style={{ padding: '9px 20px', fontWeight: '700', textDecoration: 'none', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-list-check"></i> Open Hall Tickets Register
             </Link>
           </div>
@@ -261,8 +272,19 @@ const OrgExaminationsPrintHallTicket = () => {
               </div>
             </div>
 
-            <div className="photo-box">
-              <i className="fa-solid fa-user" style={{ fontSize: '28px', color: '#CBD5E1' }}></i>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+              {ticket.photoUrl && (
+                <img src={ticket.photoUrl} alt="Candidate" style={{ width: '84px', height: '96px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+              )}
+              {ticket.qrDataUri && (
+                <div style={{ textAlign: 'center' }}>
+                  <img src={ticket.qrDataUri} alt="Verification QR" style={{ width: '96px', height: '96px' }} />
+                  <div style={{ fontSize: '9px', color: '#64748B' }}>Scan to verify</div>
+                </div>
+              )}
+              <div className="photo-box">
+                <i className="fa-solid fa-user" style={{ fontSize: '28px', color: '#CBD5E1' }}></i>
+              </div>
             </div>
           </div>
 
@@ -285,13 +307,14 @@ const OrgExaminationsPrintHallTicket = () => {
                 <th style={{ width: '160px' }}>Time</th>
                 <th style={{ width: '100px' }}>Course Code</th>
                 <th>Subject Course Title</th>
+                <th style={{ width: '130px' }}>Room / Seat</th>
                 <th style={{ width: '120px', textAlign: 'center' }}>Invigilator Sign</th>
               </tr>
             </thead>
             <tbody>
               {ticket.schedule.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '16px', color: '#64748B' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '16px', color: '#64748B' }}>
                     No examination timetable schedules configured yet for this cycle.
                   </td>
                 </tr>
@@ -302,6 +325,7 @@ const OrgExaminationsPrintHallTicket = () => {
                     <td>{item.startTime} - {item.endTime}</td>
                     <td><span style={{ fontWeight: '700', color: '#4F46E5' }}>{item.subjectCode}</span></td>
                     <td>{item.subjectName}</td>
+                    <td style={{ fontWeight: '600', color: '#2563EB' }}>{item.roomSeat}</td>
                     <td></td>
                   </tr>
                 ))

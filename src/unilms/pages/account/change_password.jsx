@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import apiClient from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
-const homeFor = (role) => {
+// After a password change every old session ends, so the user signs in again on their own portal.
+const loginFor = (role) => {
   switch (String(role || '').toLowerCase()) {
-    case 'faculty': return '/unilms/faculty/dashboard';
-    case 'student': return '/unilms/lms/dashboard';
-    case 'parent': return '/unilms/parent/dashboard';
-    default: return '/unilms/org/admissions/dashboard';
+    case 'student': return '/unilms/lms/login';
+    case 'parent': return '/unilms/parent/login';
+    case 'super_admin': return '/superadmin/login';
+    default: return '/unilms/org/login';
   }
 };
 
@@ -21,7 +22,7 @@ const rules = (pw) => [
 /** Shown when an account still has a password chosen by someone else, and from the profile menu. */
 const ChangePassword = () => {
   const navigate = useNavigate();
-  const { user, refreshAccess, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -42,8 +43,14 @@ const ChangePassword = () => {
     setSaving(true);
     try {
       await apiClient.post('/auth/change-password', { currentPassword, newPassword });
-      const fresh = await refreshAccess();
-      navigate(homeFor(fresh?.role || user?.role), { replace: true });
+      // The server ends all sessions for this account when the password changes,
+      // so refreshing the old session fails. Sign out cleanly and go to the right login page.
+      const role = user?.role;
+      const orgCode = localStorage.getItem('unilms_tenant_code') || '';
+      sessionStorage.setItem('unilms_login_notice', 'Password changed. Please sign in with your new password.');
+      if (orgCode) sessionStorage.setItem('unilms_last_org_code', orgCode);
+      logout();
+      navigate(loginFor(role), { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || 'Could not change the password.');
     } finally {
@@ -85,6 +92,11 @@ const ChangePassword = () => {
           Confirm new password
           <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={input} required />
         </label>
+        {confirm && newPassword !== confirm && (
+          <div style={{ marginTop: '6px', fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>
+            Passwords do not match.
+          </div>
+        )}
 
         {error && (
           <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '8px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>{error}</div>
@@ -93,9 +105,17 @@ const ChangePassword = () => {
         <button type="submit" disabled={!valid || saving} style={{ marginTop: '20px', width: '100%', padding: '11px', borderRadius: '8px', border: 'none', background: valid ? '#4F46E5' : '#A5B4FC', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: valid ? 'pointer' : 'not-allowed' }}>
           {saving ? 'Saving…' : 'Save new password'}
         </button>
-        <button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
+{/* Opened from the profile menu (not forced): offer a way back instead of signing out. */}
+        {!mustChange && (
+          <button type="button" onClick={() => navigate(-1)} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
+            Cancel
+          </button>
+        )}
+        {mustChange && (
+                  <button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
           Sign out
         </button>
+        )}
       </form>
     </div>
   );

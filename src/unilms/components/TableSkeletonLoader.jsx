@@ -13,6 +13,7 @@ const TableSkeletonLoader = ({
   columns = 5, 
   rows = 5, 
   asTbody = false,
+  standalone = false,
   widths = null 
 }) => {
   // Pre-configured proportional widths to simulate realistic data columns
@@ -61,6 +62,16 @@ const TableSkeletonLoader = ({
       ))}
     </tr>
   ));
+
+  // Used outside a <table> (e.g. inside a card): wrap the rows in their own table so the
+  // browser does not see <tr> inside <div>.
+  if (standalone) {
+    return (
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <tbody>{rowsMarkup}</tbody>
+      </table>
+    );
+  }
 
   if (asTbody) {
     return <tbody>{rowsMarkup}</tbody>;

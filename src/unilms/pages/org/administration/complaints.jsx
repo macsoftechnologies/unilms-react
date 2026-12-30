@@ -30,7 +30,8 @@ const OrgAdministrationComplaints = () => {
         email: c.student?.email || 'N/A',
         created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
         status: c.status || 'In Progress',
-        priority: c.category === 'Disciplinary' ? 'High' : (c.category === 'Hostel' ? 'High' : 'Medium'),
+        // Show the priority the student chose; older complaints saved before this field show Normal.
+        priority: c.priority || 'Normal',
         description: c.description || '',
         resolutionRemarks: c.resolutionRemarks || '',
       })));

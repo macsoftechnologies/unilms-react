@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import studentsService from '../../../services/students.service';
+import { eventsService } from '../../../services/events.service';
+import { formatDate } from '../../../utils/date';
+import { termLabel } from '../../../utils/term';
+import { PeerTeachingList } from '../../../components/LearningActivityFields';
 
 const OrgStudentsProfile = () => {
   const [searchParams] = useSearchParams();
@@ -8,6 +12,11 @@ const OrgStudentsProfile = () => {
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
+  const [attDetail, setAttDetail] = useState(null);
+  const [attLoading, setAttLoading] = useState(false);
+  const [activities, setActivities] = useState([]);
+  const [activitiesLoading, setActivitiesLoading] = useState(false);
+  const [activitiesLoaded, setActivitiesLoaded] = useState(false);
   const [isReadmitOpen, setIsReadmitOpen] = useState(false);
   const [readmitPreview, setReadmitPreview] = useState(null);
   const [readmitBatchId, setReadmitBatchId] = useState('');
@@ -34,10 +43,13 @@ const OrgStudentsProfile = () => {
           setStudent({
             id: data.id,
             roll_number: data.rollNumber || data.roll_number,
+            university_reg_no: data.universityRegNo || data.university_reg_no || '',
+            apaar_id: data.apaarId || data.apaar_id || '',
             first_name: data.firstName || data.first_name,
             last_name: data.lastName || data.last_name || '',
             program_id: data.programId,
             program_name: data.program?.name || data.programName || 'Undergraduate Degree',
+            term_type: data.program?.termType || 'SEMESTER',
             cohort_name: data.cohort?.name || data.cohortName || 'Class of 2027',
             email: data.email || '—',
             phone: data.phone || '—',
@@ -47,7 +59,7 @@ const OrgStudentsProfile = () => {
             blood_group: data.bloodGroup || '—',
             aadhar_number: data.aadharNumber || data.aadhar_number || '—',
             emergency_contact: data.emergencyContact || data.emergency_contact || '—',
-            dob: data.dob ? data.dob.split('T')[0] : '—',
+            dob: data.dob ? formatDate(data.dob) : '—',
             gender: data.gender || '—',
             address: data.address || '—',
             city: data.city || '—',
@@ -66,7 +78,11 @@ const OrgStudentsProfile = () => {
             semester_history: Array.isArray(data.semesterHistory) ? data.semesterHistory : [],
             current_semester: data.currentSemester || 1,
             admission_type: data.admissionType || 'REGULAR',
-            entry_semester: data.entrySemester || 1
+            entry_semester: data.entrySemester || 1,
+            cgpa: data.cgpa ?? null,
+            total_credits: data.totalCredits ?? data.total_credits ?? 0,
+            backlogs_count: data.activeBacklogs ?? data.backlogsCount ?? data.backlogs_count ?? 0,
+            sgpa_pending: Boolean(data.sgpaPending)
           });
         } else {
           setStudent(null);
@@ -182,6 +198,12 @@ const OrgStudentsProfile = () => {
               </h2>
               <div style={{ marginTop: '8px', color: 'var(--text-muted)', fontSize: '13.5px', display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                 <span><i className="fa-solid fa-id-badge me-1" style={{ color: '#7c3aed' }}></i> Roll: <strong>{student.roll_number}</strong></span>
+                {student.university_reg_no && (
+                  <span><i className="fa-solid fa-building-columns me-1" style={{ color: '#7c3aed' }}></i> Univ. Reg. No.: <strong>{student.university_reg_no}</strong></span>
+                )}
+                {student.apaar_id && (
+                  <span><i className="fa-solid fa-fingerprint me-1" style={{ color: '#059669' }}></i> APAAR ID: <strong style={{ fontFamily: 'monospace' }}>{student.apaar_id}</strong></span>
+                )}
                 <span><i className="fa-solid fa-graduation-cap me-1" style={{ color: '#7c3aed' }}></i> {student.program_name}</span>
                 <span><i className="fa-solid fa-users-rectangle me-1" style={{ color: '#7c3aed' }}></i> Cohort: <strong>{student.cohort_name}</strong></span>
               </div>
@@ -269,15 +291,36 @@ const OrgStudentsProfile = () => {
         {[
           { key: 'overview', label: 'Biographical & Contacts', icon: 'fa-user' },
           { key: 'academics', label: 'Academic Courses & Grades', icon: 'fa-book' },
+          { key: 'attendance', label: 'Attendance', icon: 'fa-calendar-check' },
           { key: 'fees', label: 'Fee Transactions', icon: 'fa-receipt' },
           { key: 'facilities', label: 'Transport & Hostel', icon: 'fa-bus' },
           { key: 'guardian', label: 'Parent / Guardian Portal', icon: 'fa-people-roof' },
+          { key: 'activities', label: 'Activities', icon: 'fa-calendar-star' },
           { key: 'history', label: `Academic History (${student.semester_history?.length || 0})`, icon: 'fa-clock-rotate-left' }
         ].map(tab => (
           <button
             key={tab.key}
             type="button"
-            onClick={() => setActiveTab(tab.key)}
+            onClick={() => {
+              setActiveTab(tab.key);
+              if (tab.key === 'attendance' && !attDetail && !attLoading && student?.id) {
+                setAttLoading(true);
+                studentsService.getStudentAttendance(student.id)
+                  .then((d) => setAttDetail(d))
+                  .catch(() => setAttDetail(null))
+                  .finally(() => setAttLoading(false));
+              }
+              if (tab.key === 'activities' && !activitiesLoaded && !activitiesLoading && student?.id) {
+                setActivitiesLoading(true);
+                eventsService.getStudentActivities(student.id)
+                  .then((d) => setActivities(Array.isArray(d) ? d : []))
+                  .catch(() => setActivities([]))
+                  .finally(() => {
+                    setActivitiesLoading(false);
+                    setActivitiesLoaded(true);
+                  });
+              }
+            }}
             style={{
               padding: '12px 18px',
               border: 'none',
@@ -311,7 +354,11 @@ const OrgStudentsProfile = () => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Gender / DOB:</span>
-                <span style={{ fontWeight: '600' }}>{student.gender || 'Male'} • {student.dob || '2005-06-14'}</span>
+                <span style={{ fontWeight: '600' }}>{student.gender || '—'} • {student.dob || '—'}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Category:</span>
+                <span style={{ fontWeight: '600' }}>{student.admissionCategory || student.admission_category || student.category || '—'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Blood Group:</span>
@@ -571,6 +618,114 @@ const OrgStudentsProfile = () => {
         </div>
       )}
 
+      {/* TAB: ATTENDANCE (C8) */}
+      {activeTab === 'attendance' && (
+        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-color)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+            <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+              <i className="fa-solid fa-calendar-check me-2" style={{ color: '#7c3aed' }}></i> Attendance &amp; Condonation Summary
+            </h4>
+            {attDetail?.eligibility && (
+              <span style={{
+                padding: '5px 12px',
+                borderRadius: '999px',
+                fontSize: '12px',
+                fontWeight: '700',
+                background: attDetail.eligibility.status === 'ELIGIBLE' ? '#DCFCE7' : attDetail.eligibility.status === 'CONDONATION_POSSIBLE' ? '#FEF3C7' : '#FEE2E2',
+                color: attDetail.eligibility.status === 'ELIGIBLE' ? '#166534' : attDetail.eligibility.status === 'CONDONATION_POSSIBLE' ? '#92400E' : '#991B1B',
+              }}>
+                {attDetail.eligibility.status.replace(/_/g, ' ')} {attDetail.eligibility.reason ? `· ${attDetail.eligibility.reason}` : ''}
+              </span>
+            )}
+          </div>
+
+          {attLoading ? (
+            <div style={{ padding: '24px', color: 'var(--text-muted)' }}>Loading attendance details...</div>
+          ) : !attDetail ? (
+            <div style={{ padding: '24px', color: 'var(--text-muted)' }}>No attendance records found.</div>
+          ) : (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Overall Attendance</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#4F46E5', marginTop: '4px' }}>
+                    {attDetail.overall?.total > 0 ? `${attDetail.overall.percentage}%` : '—'}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{attDetail.overall?.present || 0} / {attDetail.overall?.total || 0} sessions</div>
+                </div>
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Condonation Granted</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+                    {attDetail.overall?.condonedSessions || 0} sessions
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                    {attDetail.condonations?.length > 0 ? `${attDetail.condonations.length} entry(ies)` : 'None recorded'}
+                  </div>
+                </div>
+              </div>
+
+              <h5 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '700' }}>Subject-wise Breakdown</h5>
+              <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
+                <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
+                      <th style={{ padding: '10px 12px' }}>Subject</th>
+                      <th style={{ padding: '10px 12px', textAlign: 'center' }}>Attended / Held</th>
+                      <th style={{ padding: '10px 12px', textAlign: 'center' }}>Percentage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(attDetail.subjects || []).length === 0 ? (
+                      <tr><td colSpan="3" style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)' }}>No subject sessions recorded yet.</td></tr>
+                    ) : (
+                      (attDetail.subjects || []).map((s) => (
+                        <tr key={s.subjectId} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
+                          <td style={{ padding: '10px 12px', fontWeight: '600' }}>{s.subjectCode} — {s.subjectName}</td>
+                          <td style={{ padding: '10px 12px', textAlign: 'center' }}>{s.present} / {s.total}</td>
+                          <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: s.percentage >= (attDetail.rules?.attendanceThresholdPct || 75) ? '#059669' : '#DC2626' }}>
+                            {s.total > 0 ? `${s.percentage}%` : '—'}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <h5 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '700' }}>Date-wise Session Log</h5>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
+                      <th style={{ padding: '10px 12px' }}>Date</th>
+                      <th style={{ padding: '10px 12px' }}>Period</th>
+                      <th style={{ padding: '10px 12px' }}>Subject</th>
+                      <th style={{ padding: '10px 12px' }}>Topic</th>
+                      <th style={{ padding: '10px 12px' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(attDetail.recentRecords || []).length === 0 ? (
+                      <tr><td colSpan="5" style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)' }}>No session attendance logs found.</td></tr>
+                    ) : (
+                      (attDetail.recentRecords || []).map((r) => (
+                        <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
+                          <td style={{ padding: '8px 12px' }}>{r.date ? new Date(r.date).toLocaleDateString('en-GB') : '—'}</td>
+                          <td style={{ padding: '8px 12px' }}>P{r.periodNumber || 1}</td>
+                          <td style={{ padding: '8px 12px' }}>{r.subjectCode} {r.subjectName}</td>
+                          <td style={{ padding: '8px 12px', color: 'var(--text-muted)' }}>{r.topic || '—'}</td>
+                          <td style={{ padding: '8px 12px', fontWeight: '700', color: r.status === 'ABSENT' ? '#DC2626' : '#059669' }}>{r.status}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
       {/* TAB 6: ACADEMIC HISTORY */}
       {activeTab === 'history' && (
         <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-color)' }}>
@@ -583,7 +738,7 @@ const OrgStudentsProfile = () => {
                 <div key={h.id} style={{ padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '14px', color: '#0F172A' }}>
-                      Semester {h.semester} &middot; {h.academicYear} &middot; {h.cohortName || student.cohort_name}
+                      {termLabel(h.semester, student.term_type)} &middot; {h.academicYear} &middot; {h.cohortName || student.cohort_name}
                     </div>
                     <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '2px' }}>
                       {h.regulationCode ? `Regulation ${h.regulationCode} · ` : ''}{h.reason || 'Recorded'} {h.doneBy ? `· By ${h.doneBy}` : ''}
@@ -613,6 +768,49 @@ const OrgStudentsProfile = () => {
         </div>
       )}
 
+      {activeTab === 'activities' && (
+        <div className="dashboard-card" style={{ padding: '24px' }}>
+          <h4 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
+            Co-Curricular, Extension &amp; Event Activities
+          </h4>
+          {activitiesLoading ? (
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>Loading activities...</p>
+          ) : activities.length === 0 ? (
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>
+              No event or extension activity participation recorded for this student yet.
+            </p>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0">
+                <thead className="table-light">
+                  <tr>
+                    <th>Event</th>
+                    <th>Type</th>
+                    <th>Role</th>
+                    <th>Date</th>
+                    <th>Venue</th>
+                    <th>Academic Year</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activities.map((act) => (
+                    <tr key={act.participantId}>
+                      <td className="fw-semibold">{act.title}</td>
+                      <td><span className="badge bg-info-subtle text-info">{act.type}</span></td>
+                      <td><span className="badge bg-primary-subtle text-primary">{act.role}</span></td>
+                      <td className="small">{formatDate(act.startDate)}</td>
+                      <td className="small text-muted">{act.venue || '—'}</td>
+                      <td className="small">{act.academicYear}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {student?.id && <div style={{ marginTop: '22px' }}><PeerTeachingList studentId={student.id} /></div>}
+        </div>
+      )}
+
       {/* RE-ADMIT DETAINED STUDENT MODAL */}
       {isReadmitOpen && (
         <div
@@ -636,7 +834,7 @@ const OrgStudentsProfile = () => {
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '4px' }}>Target Junior Batch *</label>
                 <select className="form-control" required value={readmitBatchId} onChange={(e) => handleReadmitBatchChange(e.target.value)}>
-                  <option value="">-- Select Junior Batch (Semester {student.current_semester}) --</option>
+                  <option value="">-- Select Junior Batch ({termLabel(student.current_semester, student.term_type)}) --</option>
                   {(readmitPreview?.eligibleBatches || []).map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.regulation?.code || 'Reg'}) &mdash; {b.semesterName}

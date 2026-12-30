@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { IndianDateInput } from '../../../components';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
+import { confirmApaarIfChanged } from '../../../utils/apaarConfirm';
 
 const OrgStudentsCreateEdit = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const editId = searchParams.get('id');
+  const [originalApaar, setOriginalApaar] = useState('');
 
   const [programsList, setProgramsList] = useState([]);
   const [cohortsList, setCohortsList] = useState([]);
@@ -15,6 +18,8 @@ const OrgStudentsCreateEdit = () => {
 
   const [formData, setFormData] = useState({
     roll_number: '',
+    university_reg_no: '',
+    apaar_id: '',
     first_name: '',
     last_name: '',
     gender: '',
@@ -29,7 +34,12 @@ const OrgStudentsCreateEdit = () => {
     password: '',
     parent_name: '',
     parent_phone: '',
+    parent_email: '',
+    create_parent_login: true,
     mother_name: '',
+    intake_type: 'REGULAR',
+    previous_institute: '',
+    entry_semester: 1,
     blood_group: 'B+',
     aadhar_number: '',
     emergency_contact: '',
@@ -40,6 +50,7 @@ const OrgStudentsCreateEdit = () => {
   });
 
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     const init = async () => {
@@ -57,8 +68,11 @@ const OrgStudentsCreateEdit = () => {
         if (editId) {
           const st = await studentsService.getStudentById(editId);
           if (st) {
+            setOriginalApaar(st.apaarId || st.apaar_id || '');
             setFormData({
               roll_number: st.rollNumber || st.roll_number || '',
+              university_reg_no: st.universityRegNo || st.university_reg_no || '',
+              apaar_id: st.apaarId || st.apaar_id || '',
               first_name: st.firstName || st.first_name || '',
               last_name: st.lastName || st.last_name || '',
               gender: st.gender || '',
@@ -73,7 +87,12 @@ const OrgStudentsCreateEdit = () => {
               password: '',
               parent_name: st.parentName || st.parent_name || '',
               parent_phone: st.parentPhone || st.parent_phone || '',
+              parent_email: st.parentEmail || st.parent_email || '',
               mother_name: st.motherName || st.mother_name || '',
+              intake_type: st.intakeType || 'REGULAR',
+              previous_institute: st.previousInstitute || '',
+              // F04-09: a lateral-entry student never joins in semester 1; old rows saved with 1 show 3.
+              entry_semester: (st.intakeType === 'LATERAL_ENTRY' && Number(st.entrySemester || 1) < 2) ? 3 : (st.entrySemester || 1),
               blood_group: st.bloodGroup || 'B+',
               aadhar_number: st.aadharNumber || st.aadhar_number || '',
               emergency_contact: st.emergencyContact || st.emergency_contact || '',
@@ -88,7 +107,6 @@ const OrgStudentsCreateEdit = () => {
           const count = (Array.isArray(allSt) ? allSt.length : 0) + 1;
           setFormData(prev => ({
             ...prev,
-            roll_number: `26CSE${String(count).padStart(3, '0')}`,
             program_id: progs.length > 0 ? progs[0].id : '',
             cohort_id: chs.length > 0 ? chs[0].id : ''
           }));
@@ -114,32 +132,52 @@ const OrgStudentsCreateEdit = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError('');
     if (!formData.roll_number.trim() || !formData.first_name.trim()) return;
 
     if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
-      alert('Student Mobile Number must be exactly 10 digits.');
+      setFormError('Student Mobile Number must be exactly 10 digits.');
       return;
     }
     if (formData.parent_phone && !/^\d{10}$/.test(formData.parent_phone)) {
-      alert('Parent / Guardian Phone must be exactly 10 digits.');
+      setFormError('Parent / Guardian Phone must be exactly 10 digits.');
       return;
     }
     if (formData.emergency_contact && !/^\d{10}$/.test(formData.emergency_contact)) {
-      alert('Emergency Contact must be exactly 10 digits.');
+      setFormError('Emergency Contact must be exactly 10 digits.');
       return;
     }
     if (formData.aadhar_number && !/^\d{12}$/.test(formData.aadhar_number)) {
-      alert('Aadhaar / National ID must be exactly 12 digits.');
+      setFormError('Aadhaar / National ID must be exactly 12 digits.');
       return;
     }
     if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
-      alert('Pincode / Postal Code must be exactly 6 digits.');
+      setFormError('Pincode / Postal Code must be exactly 6 digits.');
       return;
     }
+    if (!editId && formData.parent_email && formData.create_parent_login && (!formData.parent_name.trim() || !formData.parent_phone)) {
+      setFormError('To create the parent login, fill in the parent / guardian name and phone too (or untick "Create parent login").');
+      return;
+    }
+    if (formData.apaar_id && !/^\d{12}$/.test(formData.apaar_id)) {
+      setFormError('APAAR / ABC ID must be exactly 12 digits.');
+      return;
+    }
+    // A1: confirm a new or changed APAAR ID before saving.
+    const apaarOk = await confirmApaarIfChanged({
+      apaar: formData.apaar_id,
+      original: originalApaar,
+      studentName: `${formData.first_name || ''} ${formData.last_name || ''}`,
+      rollNumber: formData.roll_number.trim().toUpperCase(),
+      inputSelector: 'input[name="apaarId"]',
+    });
+    if (!apaarOk) return;
 
     try {
       const payload = {
-        rollNumber: formData.roll_number,
+        rollNumber: formData.roll_number.trim().toUpperCase(),
+        universityRegNo: formData.university_reg_no.trim().toUpperCase() || null,
+        apaarId: formData.apaar_id.trim() || null,
         firstName: formData.first_name,
         lastName: formData.last_name,
         gender: formData.gender || undefined,
@@ -153,7 +191,12 @@ const OrgStudentsCreateEdit = () => {
         password: formData.password || undefined,
         parentName: formData.parent_name,
         parentPhone: formData.parent_phone,
+        parentEmail: formData.parent_email || null,
+        ...(!editId && formData.parent_email && formData.create_parent_login ? { createParentLogin: true } : {}),
         motherName: formData.mother_name,
+        intakeType: formData.intake_type || 'REGULAR',
+        previousInstitute: formData.previous_institute || null,
+        entrySemester: formData.intake_type === 'LATERAL_ENTRY' ? Math.max(2, Number(formData.entry_semester) || 3) : (Number(formData.entry_semester) || 1),
         bloodGroup: formData.blood_group,
         aadharNumber: formData.aadhar_number,
         emergencyContact: formData.emergency_contact,
@@ -163,28 +206,55 @@ const OrgStudentsCreateEdit = () => {
         pincode: formData.pincode
       };
 
+      let createdRes = null;
       if (editId) {
         await studentsService.updateStudent(editId, payload);
       } else {
-        await studentsService.createStudent(payload);
+        createdRes = await studentsService.createStudent(payload);
       }
 
-      setSavedSuccess(true);
-      setTimeout(() => {
-        navigate('/unilms/org/students');
-      }, 1200);
+      const tempPwd = createdRes?.temporaryPassword || createdRes?.data?.temporaryPassword;
+      const parentLogin = createdRes?.parentLogin || createdRes?.data?.parentLogin;
+      const parentLoginError = createdRes?.parentLoginError || createdRes?.data?.parentLoginError;
+      // D1: tell the admin about the parent login as well.
+      const parentNote = parentLogin?.temporaryPassword
+        ? ` Parent login (${parentLogin.email}) one-time password: ${parentLogin.temporaryPassword}.`
+        : parentLogin?.linkedExisting
+          ? ` Linked to the existing parent login ${parentLogin.email}.`
+          : parentLoginError ? ` ${parentLoginError}` : '';
+      if (tempPwd || parentNote) {
+        setSavedSuccess(`Student created!${tempPwd ? ` Student one-time password: ${tempPwd} (share with student; expires on first login).` : ''}${parentNote}`);
+      } else {
+        setSavedSuccess(true);
+        setTimeout(() => {
+          navigate('/unilms/org/students');
+        }, 1200);
+      }
     } catch (err) {
       console.error('Save student error:', err);
-      alert(err.response?.data?.message || err.message || 'Operation failed');
+      setFormError(err.response?.data?.message || err.message || 'Operation failed');
     }
   };
 
   return (
     <section className="view-section active">
+      {formError && (
+        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: 600 }}>
+          <i className="fa-solid fa-circle-exclamation me-2"></i>
+          {formError}
+        </div>
+      )}
       {savedSuccess && (
-        <div style={{ background: '#10B981', color: '#fff', padding: '14px 20px', borderRadius: '10px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)' }}>
-          <i className="fa-solid fa-circle-check" style={{ fontSize: '18px' }}></i>
-          Student master record saved successfully! Redirecting to directory...
+        <div style={{ background: '#10B981', color: '#fff', padding: '14px 20px', borderRadius: '10px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontWeight: '700', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <i className="fa-solid fa-circle-check" style={{ fontSize: '18px' }}></i>
+            <span>{typeof savedSuccess === 'string' ? savedSuccess : 'Student master record saved successfully! Redirecting to directory...'}</span>
+          </div>
+          {typeof savedSuccess === 'string' && (
+            <button type="button" onClick={() => navigate('/unilms/org/students')} style={{ background: '#fff', color: '#059669', border: 'none', borderRadius: '6px', padding: '6px 12px', fontWeight: '700', cursor: 'pointer' }}>
+              Go to Directory
+            </button>
+          )}
         </div>
       )}
 
@@ -253,10 +323,38 @@ const OrgStudentsCreateEdit = () => {
               type="text" 
               required
               value={formData.roll_number}
-              onChange={(e) => setFormData({ ...formData, roll_number: e.target.value })}
+              onChange={(e) => setFormData({ ...formData, roll_number: e.target.value.toUpperCase() })}
               className="form-control" 
-              placeholder="e.g. 23CSE004"
+              placeholder="e.g. 22A31A0501"
               style={{ fontWeight: '700', borderRadius: '8px' }} 
+            />
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>University Register No. <span style={{ color: '#64748b', fontWeight: 500 }}>(Optional)</span></label>
+            <input 
+              type="text" 
+              value={formData.university_reg_no || ''}
+              onChange={(e) => setFormData({ ...formData, university_reg_no: e.target.value.toUpperCase() })}
+              className="form-control" 
+              placeholder="e.g. USN / JNTU Reg. No."
+              style={{ borderRadius: '8px' }} 
+            />
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>APAAR / ABC ID <span style={{ color: '#64748b', fontWeight: 500 }}>(12 digits, Optional)</span></label>
+            <input
+              type="text"
+              maxLength={12}
+              pattern="\d{12}"
+              title="APAAR / ABC ID must be exactly 12 digits"
+              name="apaarId"
+              value={formData.apaar_id || ''}
+              onChange={(e) => setFormData({ ...formData, apaar_id: e.target.value.replace(/\D/g, '').slice(0, 12) })}
+              className="form-control"
+              placeholder="e.g. 123456789012"
+              style={{ borderRadius: '8px', fontFamily: 'monospace' }}
             />
           </div>
 
@@ -321,7 +419,7 @@ const OrgStudentsCreateEdit = () => {
                 <option key={c.id} value={c.id}>{c.name} ({c.semesterName || 'Semester 1'})</option>
               ))}
             </select>
-            {!isEditMode && formData.cohort_id && (() => {
+            {!editId && formData.cohort_id && (() => {
               const ch = cohortsList.find(c => c.id === formData.cohort_id);
               return ch ? (
                 <small style={{ color: '#475569', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -365,10 +463,9 @@ const OrgStudentsCreateEdit = () => {
 
           <div className="form-group">
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Date of Birth</label>
-            <input
-              type="date"
+            <IndianDateInput
               value={formData.dob}
-              onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, dob: val })}
               className="form-control"
               style={{ borderRadius: '8px' }}
             />
@@ -482,6 +579,70 @@ const OrgStudentsCreateEdit = () => {
               style={{ borderRadius: '8px' }}
             />
           </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Parent / Guardian Email</label>
+            <input 
+              type="email" 
+              value={formData.parent_email}
+              onChange={(e) => setFormData({ ...formData, parent_email: e.target.value })}
+              className="form-control" 
+              placeholder="parent@example.com" 
+              style={{ borderRadius: '8px' }}
+            />
+            {!editId && formData.parent_email && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12.5px', fontWeight: 600, color: '#334155', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  name="createParentLogin"
+                  checked={Boolean(formData.create_parent_login)}
+                  onChange={(e) => setFormData({ ...formData, create_parent_login: e.target.checked })}
+                />
+                Create parent login (one-time password shown after saving)
+              </label>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Intake / Entry Type</label>
+            <select 
+              value={formData.intake_type}
+              onChange={(e) => setFormData({ ...formData, intake_type: e.target.value, entry_semester: e.target.value === 'LATERAL_ENTRY' && Number(formData.entry_semester) < 2 ? 3 : formData.entry_semester })}
+              className="form-control"
+              style={{ borderRadius: '8px' }}
+            >
+              <option value="REGULAR">Regular (First Year)</option>
+              <option value="LATERAL_ENTRY">Lateral Entry / Transfer</option>
+            </select>
+          </div>
+
+          {formData.intake_type === 'LATERAL_ENTRY' && (
+            <>
+              <div className="form-group">
+                <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Previous Institute</label>
+                <input 
+                  type="text" 
+                  value={formData.previous_institute}
+                  onChange={(e) => setFormData({ ...formData, previous_institute: e.target.value })}
+                  className="form-control" 
+                  placeholder="Previous polytechnic / college" 
+                  style={{ borderRadius: '8px' }}
+                />
+              </div>
+              <div className="form-group">
+                <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Entry Semester</label>
+                <input 
+                  type="number" 
+                  min="2"
+                  max="10"
+                  value={formData.entry_semester}
+                  onChange={(e) => setFormData({ ...formData, entry_semester: Number(e.target.value) || 3 })}
+                  className="form-control" 
+                  style={{ borderRadius: '8px' }}
+                />
+              </div>
+            </>
+          )}
 
           <div className="form-group">
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Blood Group</label>

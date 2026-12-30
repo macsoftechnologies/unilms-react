@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../../context/TenantContext';
 import { useAuth } from '../../../context/AuthContext';
-import apiClient from '../../../services/api';
+import apiClient from '../../../services/api';import { notify } from '../../../utils/notify';
+
 
 const OrgSystemsSettings = () => {
   const { currentTenant } = useTenant();
@@ -53,7 +54,7 @@ const OrgSystemsSettings = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.org_phone && formData.org_phone.length !== 10) {
-      alert('Contact Phone Number must be exactly 10 digits.');
+      notify('Contact Phone Number must be exactly 10 digits.', 'warning');
       return;
     }
     try {
@@ -65,7 +66,7 @@ const OrgSystemsSettings = () => {
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
-      alert(err?.response?.data?.message || err?.message || 'Could not save the contact details.');
+      notify(err?.response?.data?.message || err?.message || 'Could not save the contact details.', 'error');
     }
   };
 

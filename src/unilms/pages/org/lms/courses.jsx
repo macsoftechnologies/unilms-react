@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import lmsService from '../../../services/lms.service';
+import { notify } from '../../../utils/notify';
 
 const OrgLmsCourses = () => {
   const [courses, setCourses] = useState([]);
@@ -85,7 +86,7 @@ const OrgLmsCourses = () => {
       });
       await loadCourses();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to create course.');
+      notify(err?.response?.data?.message || err.message || 'Failed to create course.', 'error');
     }
   };
 

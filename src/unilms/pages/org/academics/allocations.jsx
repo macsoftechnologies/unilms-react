@@ -4,6 +4,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../
 import { facultyService } from '../../../services/faculty.service';
 import { staffService } from '../../../services/staff.service';
 import { academicsService } from '../../../services/academics.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgFacultyAllocations = () => {
   const [allocations, setAllocations] = useState([]);
@@ -269,13 +270,13 @@ const OrgFacultyAllocations = () => {
 
   const handleRemove = async (id) => {
     const item = allocations.find((a) => a.id === id);
-    if (window.confirm(`Are you sure you want to remove allocation for ${item?.faculty_name} (${item?.subject_code})?`)) {
+    if ((await confirmText(`Are you sure you want to remove allocation for ${item?.faculty_name} (${item?.subject_code})?`))) {
       try {
         await facultyService.deleteAllocation(id);
         setAllocations((prev) => prev.filter((a) => a.id !== id));
         triggerToast(`Removed allocation for ${item?.faculty_name} (${item?.subject_code}).`);
       } catch (err) {
-        alert(err.message || 'Failed to remove allocation.');
+        notify(err.message || 'Failed to remove allocation.', 'error');
       }
     }
   };
@@ -283,12 +284,24 @@ const OrgFacultyAllocations = () => {
   const handleAllocateSubmit = async (e) => {
     e.preventDefault();
     if (!formData.staff_id || !formData.subject_id) {
-      alert('Please select both a faculty member and a subject course.');
+      notify('Please select both a faculty member and a subject course.', 'warning');
       return;
     }
 
     if (!formData.section_id) {
-      alert('Please select the batch and section this subject is taught to.');
+      notify('Please select the batch and section this subject is taught to.', 'warning');
+      return;
+    }
+
+    const selSubj = availableSubjects.find((s) => s.id === formData.subject_id);
+    const selCohort = availableCohorts.find((c) => c.id === formData.cohort_id);
+    if (selSubj?.regulationId && selCohort?.regulationId && selSubj.regulationId !== selCohort.regulationId) {
+      const subjReg = selSubj.regulation?.code || regulations.find((r) => r.id === selSubj.regulationId)?.code || 'another regulation';
+      const cohortReg = selCohort.regulation?.code || regulations.find((r) => r.id === selCohort.regulationId)?.code || 'its regulation';
+      notify(
+        `Regulation mismatch: "${selSubj.code}" belongs to ${subjReg}, while batch "${selCohort.name}" is on ${cohortReg}. Please pick the ${cohortReg} subject.`,
+        'error',
+      );
       return;
     }
 
@@ -317,8 +330,9 @@ const OrgFacultyAllocations = () => {
       setAllocations((prev) => [newRecord, ...prev]);
       setIsModalOpen(false);
       triggerToast(`Successfully allocated ${newRecord.subject_code} to ${newRecord.faculty_name}!`);
+      notify(`Successfully allocated ${newRecord.subject_code} to ${newRecord.faculty_name}!`, 'success');
     } catch (err) {
-      alert(err.message || 'Failed to create allocation.');
+      notify(err.message || 'Failed to create allocation.', 'error');
     }
   };
 
@@ -382,7 +396,7 @@ const OrgFacultyAllocations = () => {
 
   const handleSaveMatrixAllocations = async () => {
     if (!activeMatrixCohort || !activeMatrixSectionId) {
-      alert('Please select a Batch and Section first.');
+      notify('Please select a Batch and Section first.', 'warning');
       return;
     }
     const entries = Object.entries(matrixDrafts);
@@ -432,7 +446,7 @@ const OrgFacultyAllocations = () => {
     setMatrixDrafts({});
     await loadData();
     if (lastError) {
-      alert(`Saved ${savedCount} allocation(s), but encountered an error: ${lastError}`);
+      notify(`Saved ${savedCount} allocation(s), but encountered an error: ${lastError}`, 'error');
     } else {
       triggerToast(`Saved ${savedCount} subject allocation(s) for ${activeMatrixCohort.name}!`);
     }
@@ -922,7 +936,7 @@ const OrgFacultyAllocations = () => {
                               ) : existing ? (
                                 <button
                                   type="button"
-                                  onClick={() => handleDelete(existing.id)}
+                                  onClick={() => handleRemove(existing.id)}
                                   style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#059669', padding: '3px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}
                                   title="Click to remove allocation"
                                 >
@@ -1189,12 +1203,36 @@ const OrgFacultyAllocations = () => {
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: '600' }}
                 >
                   <option value="">-- Select Course Subject --</option>
-                  {availableSubjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.code} - {s.name} {s.departmentCode ? `[Dept: ${s.departmentCode}]` : ''}
-                    </option>
-                  ))}
+                  {(() => {
+                    const selCohort = availableCohorts.find((c) => c.id === formData.cohort_id);
+                    const filteredSubs = selCohort?.regulationId
+                      ? availableSubjects.filter((s) => !s.regulationId || s.regulationId === selCohort.regulationId)
+                      : availableSubjects;
+                    return filteredSubs.map((s) => {
+                      const regCode = s.regulation?.code || regulations.find((r) => r.id === s.regulationId)?.code;
+                      return (
+                        <option key={s.id} value={s.id}>
+                          {s.code} - {s.name} {regCode ? `[${regCode}]` : ''} {s.departmentCode ? `[Dept: ${s.departmentCode}]` : ''}
+                        </option>
+                      );
+                    });
+                  })()}
                 </select>
+                {(() => {
+                  const selSubj = availableSubjects.find((s) => s.id === formData.subject_id);
+                  const selCohort = availableCohorts.find((c) => c.id === formData.cohort_id);
+                  if (selSubj?.regulationId && selCohort?.regulationId && selSubj.regulationId !== selCohort.regulationId) {
+                    const subjReg = selSubj.regulation?.code || regulations.find((r) => r.id === selSubj.regulationId)?.code || 'another regulation';
+                    const cohortReg = selCohort.regulation?.code || regulations.find((r) => r.id === selCohort.regulationId)?.code || 'its regulation';
+                    return (
+                      <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '8px', background: '#FEF3C7', border: '1px solid #F59E0B', color: '#92400E', fontSize: '12px', fontWeight: '600' }}>
+                        <i className="fa-solid fa-triangle-exclamation me-1"></i>
+                        Regulation mismatch: this subject belongs to <strong>{subjReg}</strong>, while batch <strong>{selCohort.name}</strong> is on <strong>{cohortReg}</strong>. Students in this batch will not see assignments or marks for this subject.
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
 
               {/* Full Width Academic Degree Program */}
@@ -1211,7 +1249,7 @@ const OrgFacultyAllocations = () => {
                   <option value="">-- Select Degree Program --</option>
                   {availableCohorts.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.program?.name || c.name} ({c.program?.code || 'PROG'}) {c.program?.department?.name ? `— Dept of ${c.program.department.name}` : ''}
+                      {c.name} · {c.regulation?.code || 'No Reg'} · {c.semesterName || `Semester ${c.currentSemester || 1}`}
                     </option>
                   ))}
                 </select>
@@ -1254,10 +1292,21 @@ const OrgFacultyAllocations = () => {
                     required
                     style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
                   >
-                    {(availableSemesters.length > 0 ? availableSemesters : ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8']).map((s, i) => {
-                      const semLabel = typeof s === 'object' ? (s?.name || s?.semesterName || `Semester ${i + 1}`) : s;
-                      return <option key={i} value={semLabel}>{semLabel}</option>;
-                    })}
+                    {(() => {
+                      const selCohort = availableCohorts.find((c) => c.id === formData.cohort_id);
+                      const maxSem = selCohort?.program?.durationYears ? Number(selCohort.program.durationYears) * 2 : 8;
+                      const baseSems = availableSemesters.length > 0 ? availableSemesters : ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8'];
+                      const filteredSems = baseSems.filter((s, idx) => {
+                        const label = typeof s === 'object' ? (s?.name || s?.semesterName || '') : String(s);
+                        const m = label.match(/(\d+)/);
+                        const num = m ? Number(m[1]) : idx + 1;
+                        return num <= maxSem;
+                      });
+                      return filteredSems.map((s, i) => {
+                        const semLabel = typeof s === 'object' ? (s?.name || s?.semesterName || `Semester ${i + 1}`) : s;
+                        return <option key={i} value={semLabel}>{semLabel}</option>;
+                      });
+                    })()}
                   </select>
                 </div>
               </div>

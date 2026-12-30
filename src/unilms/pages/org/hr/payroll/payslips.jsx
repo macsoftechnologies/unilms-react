@@ -1,58 +1,103 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport } from '../../../../components';
+import usePagedList from '../../../../hooks/usePagedList';
 import payrollService from '../../../../services/payroll.service';
 
-const OrgHrPayrollPayslips = () => {
-  const [selectedMonth, setSelectedMonth] = useState('2026-11');
-  const [employees, setEmployees] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
+const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
+  const [selectedMonth, setSelectedMonth] = useState('');
   const [activePayslip, setActivePayslip] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  const fetchPayslips = async () => {
-    try {
-      setLoading(true);
-      const data = await payrollService.getPayslips();
-      const list = (Array.isArray(data) ? data : []).map(p => {
-        const base = Number(p.basicSalary) || 0;
-        const da = Math.round(base * 0.50);
-        const hra = Math.round(base * 0.27);
-        const pf = Math.round(base * 0.12);
-        const tax = Number(p.deductions) || Math.round(base * 0.08);
-        const pt = 200;
-        const totalEarnings = base + da + hra;
-        const totalDeductions = pf + tax + pt;
-        const netSalary = Number(p.netSalary) || (totalEarnings - totalDeductions);
-
-        return {
-          id: p.id,
-          employee_code: p.staff?.employeeCode || '—',
-          full_name: `${p.staff?.firstName || ''} ${p.staff?.lastName || ''}`.trim() || 'Staff Member',
-          email: p.staff?.email || '—',
-          designation_name: p.staff?.designation || 'Staff',
-          department_name: p.staff?.department?.name || 'Department',
-          base_salary: base,
-          da_amount: da,
-          hra_amount: hra,
-          pf_amount: pf,
-          tax_amount: tax,
-          pt_amount: pt,
-          total_earnings: totalEarnings,
-          total_deductions: totalDeductions,
-          net_salary: netSalary,
-          bank_name: 'State Bank of India',
-          bank_account: '••••4912',
-          status: p.status === 'PAID' ? 'Disbursed' : 'Draft'
-        };
-      });
-      setEmployees(list);
-    } catch (err) {
-      console.error('Fetch payslips error:', err);
-    } finally {
-      setLoading(false);
+  const {
+    items: rawPayslips,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: fetchPayslips,
+  } = usePagedList(
+    (params) => payrollService.getPayslips({
+      ...params,
+      ...(selectedMonth ? { month: selectedMonth } : {}),
+    }),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
     }
-  };
+  );
+
+  const statusFilter = filters.status || 'All';
+
+  const employees = useMemo(() => {
+    return (Array.isArray(rawPayslips) ? rawPayslips : []).map(p => {
+      const lines = Array.isArray(p.lines) ? p.lines : [];
+      const base = Number(p.basicSalary) || 0;
+      const hra = Number(p.hra) || 0;
+      const allowances = Number(p.allowances) || 0;
+
+      const earningLines = lines.length > 0
+        ? lines
+            .filter(l => String(l.type || '').toUpperCase() === 'EARNING' && Number(l.amount) > 0)
+            .map(l => ({ code: l.code, label: l.label || l.code, amount: Number(l.amount) || 0 }))
+        : [
+            { code: 'BASIC', label: 'Basic Pay', amount: base },
+            ...(hra > 0 ? [{ code: 'HRA', label: 'House Rent Allowance (HRA)', amount: hra }] : []),
+            ...(allowances > 0 ? [{ code: 'ALLOW', label: 'Allowances', amount: allowances }] : []),
+          ];
+
+      const deductionLines = lines.length > 0
+        ? lines
+            .filter(l => String(l.type || '').toUpperCase() === 'DEDUCTION' && Number(l.amount) > 0)
+            .map(l => ({ code: l.code, label: l.label || l.code, amount: Number(l.amount) || 0 }))
+        : [
+            ...(Number(p.providentFund) > 0 ? [{ code: 'PF_EE', label: 'Provident Fund (PF)', amount: Number(p.providentFund) }] : []),
+            ...(Number(p.taxDeducted) > 0 ? [{ code: 'TDS', label: 'TDS / Income Tax', amount: Number(p.taxDeducted) }] : []),
+            ...(() => {
+              const other = Math.max(0, (Number(p.deductions) || 0) - (Number(p.providentFund) || 0) - (Number(p.taxDeducted) || 0));
+              return other > 0 ? [{ code: 'OTHER_DED', label: 'Other Deductions', amount: other }] : [];
+            })(),
+          ];
+
+      const totalEarnings = earningLines.reduce((sum, l) => sum + l.amount, 0) || (base + hra + allowances);
+      const totalDeductions = deductionLines.reduce((sum, l) => sum + l.amount, 0) || (Number(p.deductions) || 0);
+      const netSalary = p.netSalary !== undefined && p.netSalary !== null ? Number(p.netSalary) : Math.max(0, totalEarnings - totalDeductions);
+      const acct = p.staff?.bankAccount ? String(p.staff.bankAccount).trim() : '';
+      const maskedAcct = acct ? (acct.length > 4 ? `••••${acct.slice(-4)}` : acct) : 'Not set';
+
+      return {
+        id: p.id,
+        employee_code: p.staff?.employeeCode || '—',
+        full_name: `${p.staff?.firstName || ''} ${p.staff?.lastName || ''}`.trim() || 'Staff Member',
+        email: p.staff?.email || '—',
+        designation_name: p.staff?.designation || 'Staff',
+        department_name: p.staff?.department?.name || 'Department',
+        base_salary: base,
+        earning_lines: earningLines,
+        deduction_lines: deductionLines,
+        total_earnings: totalEarnings,
+        total_deductions: totalDeductions,
+        net_salary: netSalary,
+        bank_name: p.staff?.bankIfsc ? `IFSC ${p.staff.bankIfsc}` : 'Bank Account',
+        bank_account: maskedAcct,
+        status: p.status === 'PAID' ? 'Disbursed' : 'Draft',
+        period_label: (() => {
+          const m = Number(p.payrollRun?.month ?? p.month);
+          const y = Number(p.payrollRun?.year ?? p.year);
+          return m && y ? `${new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long' })} ${y}` : '';
+        })(),
+      };
+    });
+  }, [rawPayslips]);
 
   useEffect(() => {
     fetchPayslips();
@@ -62,29 +107,35 @@ const OrgHrPayrollPayslips = () => {
       }
     }, 30000); // 30s smart background polling
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMonth]);
 
-  const filteredEmployees = employees.filter(e =>
-    e.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    e.employee_code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    e.department_name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
 
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedEmployees,
-    totalItems
-  } = useTablePagination(filteredEmployees, 10);
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/payroll/payslips/export', {
+        format,
+        search: search || undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+        month: selectedMonth || undefined,
+      }, `payslips.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      console.error('Payslip export error:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, setCurrentPage]);
-
-  const totalDisbursed = employees.reduce((acc, curr) => acc + curr.net_salary, 0);
-  const totalTax = employees.reduce((acc, curr) => acc + curr.tax_amount, 0);
+  const paginatedEmployees = employees;
+  const totalDisbursed = employees.reduce((acc, curr) => acc + (Number(curr.net_salary) || 0), 0);
+  const totalTax = employees.reduce((acc, curr) => acc + (Number(curr.tax_amount) || 0), 0);
 
   return (
     <>
@@ -125,14 +176,15 @@ const OrgHrPayrollPayslips = () => {
             </div>
             <div>
               <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Monthly Payroll &amp; Payslips
+                {facultyMode ? 'My Payslips' : 'Monthly Payroll & Payslips'}
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Review salary generation, bank disbursements &amp; generate official employee monthly payslips
+                {facultyMode ? 'View and print your monthly salary slips' : 'Review salary generation, bank disbursements & generate official employee monthly payslips'}
               </p>
             </div>
           </div>
 
+          {!facultyMode && (
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <Link 
               to="/unilms/org/hr/payroll/structures" 
@@ -151,10 +203,11 @@ const OrgHrPayrollPayslips = () => {
               <span>Staff Directory</span>
             </Link>
           </div>
+          )}
         </div>
 
-        {/* Statistical KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        {/* Statistical KPI Cards (S8: admin view only) */}
+        {!facultyMode && (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
           
           <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
@@ -224,36 +277,42 @@ const OrgHrPayrollPayslips = () => {
             </div>
           </div>
 
-        </div>
+        </div>)}
 
         {/* Filter and Period Selection */}
         <div className="card" style={{ padding: '16px 20px', marginBottom: '20px', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff' }}>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', display: 'block', marginBottom: '4px' }}>
-                  Payroll Month Cycle
-                </label>
-                <input 
-                  type="month" 
-                  value={selectedMonth} 
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="form-control" 
-                  style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }} 
-                />
-              </div>
-              <div style={{ minWidth: '260px', marginTop: '18px' }}>
-                <input 
-                  type="text" 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="form-control" 
-                  placeholder="Search staff name or code..." 
-                  style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }} 
-                />
-              </div>
+          <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div>
+              <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', display: 'block', marginBottom: '4px' }}>
+                Payroll Month Cycle (Optional)
+              </label>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="form-control"
+                style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+              />
             </div>
           </div>
+          {!facultyMode && <ListFilters
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search staff name, code, or department..."
+            statusChips={[
+              { value: 'All', label: 'All Payslips', count: counts?.all },
+              { value: 'PAID', label: 'Disbursed', count: counts?.PAID },
+              { value: 'DRAFT', label: 'Draft', count: counts?.DRAFT },
+            ]}
+            activeStatus={statusFilter}
+            onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+            onReset={() => { setSelectedMonth(''); resetFilters(); }}
+            onExport={handleExport}
+            exporting={exporting}
+            exportWarning={exportWarning}
+            isTruncated={isTruncated}
+            total={totalItems}
+          />}
         </div>
 
         {/* Table Card */}
@@ -262,21 +321,26 @@ const OrgHrPayrollPayslips = () => {
             <table className="data-table" style={{ width: '100%', margin: '0' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
+                  {facultyMode ? (
+                    <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Period</th>
+                  ) : (<>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Emp. Code</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Employee Name</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Department &amp; Role</th>
+                  </>)}
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Gross Earnings</th>
+                  {facultyMode && <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Deductions</th>}
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Net Pay</th>
-                  <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Disbursement</th>
+                  {!facultyMode && <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Disbursement</th>}
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonLoader columns={7} rows={pageSize || 5} />
+                  <TableSkeletonLoader columns={facultyMode ? 5 : 7} rows={pageSize || 5} />
                 ) : paginatedEmployees.length === 0 ? (
                   <tr>
-                    <td colSpan={7} style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted, #64748b)' }}>
+                    <td colSpan={facultyMode ? 5 : 7} style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted, #64748b)' }}>
                       <i className="fa-solid fa-file-invoice-dollar" style={{ fontSize: '26px', marginBottom: '8px', display: 'block', opacity: 0.4 }}></i>
                       No payslip records found in database.
                     </td>
@@ -284,6 +348,12 @@ const OrgHrPayrollPayslips = () => {
                 ) : (
                   paginatedEmployees.map((e) => (
                     <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                      {facultyMode ? (
+                        <td style={{ padding: '14px 20px' }}>
+                          <strong style={{ color: '#1E293B' }}>{e.period_label || '—'}</strong>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{e.status}</div>
+                        </td>
+                      ) : (<>
                       <td style={{ padding: '14px 20px' }}>
                         <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '12px', padding: '4px 8px', borderRadius: '6px' }}>
                           {e.employee_code}
@@ -297,18 +367,26 @@ const OrgHrPayrollPayslips = () => {
                         <div style={{ fontWeight: '600', color: '#334155' }}>{e.designation_name}</div>
                         <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{e.department_name}</span>
                       </td>
+                      </>)}
                       <td style={{ padding: '14px 20px', color: '#10B981', fontWeight: '700' }}>
                         ₹{e.total_earnings.toLocaleString('en-IN')}
                       </td>
+                      {facultyMode && (
+                        <td style={{ padding: '14px 20px', color: '#DC2626', fontWeight: '700' }}>
+                          ₹{e.total_deductions.toLocaleString('en-IN')}
+                        </td>
+                      )}
                       <td style={{ padding: '14px 20px' }}>
                         <strong style={{ color: '#4F46E5', fontSize: '14.5px' }}>
                           ₹{e.net_salary.toLocaleString('en-IN')}
                         </strong>
                       </td>
+                      {!facultyMode && (
                       <td style={{ padding: '14px 20px' }}>
                         <div>{e.bank_name}</div>
                         <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>A/C: {e.bank_account}</span>
                       </td>
+                      )}
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                         <button 
                           type="button"
@@ -360,7 +438,9 @@ const OrgHrPayrollPayslips = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #E2E8F0', paddingBottom: '16px', marginBottom: '18px' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '20px', color: '#1E293B', fontWeight: '800' }}>SALARY PAYSLIP</h3>
-                  <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>Period: {selectedMonth}</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
+                    Period: {activePayslip.period_label || selectedMonth || (activePayslip.month && activePayslip.year ? `${new Date(activePayslip.year, activePayslip.month - 1, 1).toLocaleString('en-IN', { month: 'long' })} ${activePayslip.year}` : '—')}
+                  </div>
                 </div>
                 <button type="button" onClick={() => setActivePayslip(null)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B', lineHeight: 1 }}>
                   &times;
@@ -376,9 +456,16 @@ const OrgHrPayrollPayslips = () => {
                   <span style={{ color: '#64748B' }}>Employee Code:</span>
                   <strong>{activePayslip.employee_code}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ color: '#64748B' }}>Department &amp; Role:</span>
                   <strong>{activePayslip.designation_name} &bull; {activePayslip.department_name}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#64748B' }}>Attendance / Loss-of-Pay:</span>
+                  <strong>
+                    {activePayslip.days_worked !== undefined ? `${activePayslip.days_worked} Days Worked` : '—'}
+                    {Number(activePayslip.lop_days || activePayslip.lopDays || 0) > 0 ? ` • ${activePayslip.lop_days ?? activePayslip.lopDays} LOP Day(s)` : ' • 0 LOP'}
+                  </strong>
                 </div>
               </div>
 
@@ -393,24 +480,28 @@ const OrgHrPayrollPayslips = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '8px 0' }}>Basic Pay</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.base_salary.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '8px 0 8px 16px' }}>Provident Fund (PF)</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.pf_amount.toLocaleString('en-IN')}</td>
-                    </tr>
-                    <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '8px 0' }}>Dearness Allowance (DA)</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.da_amount.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '8px 0 8px 16px' }}>Professional Tax (PT)</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.pt_amount.toLocaleString('en-IN')}</td>
-                    </tr>
-                    <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
-                      <td style={{ padding: '8px 0' }}>HRA Allowance</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.hra_amount.toLocaleString('en-IN')}</td>
-                      <td style={{ padding: '8px 0 8px 16px' }}>TDS / Income Tax</td>
-                      <td style={{ textAlign: 'right', fontWeight: '600' }}>₹{activePayslip.tax_amount.toLocaleString('en-IN')}</td>
-                    </tr>
+                    {Array.from({
+                      length: Math.max(
+                        activePayslip.earning_lines?.length || 0,
+                        activePayslip.deduction_lines?.length || 0,
+                        1
+                      )
+                    }).map((_, idx) => {
+                      const earn = activePayslip.earning_lines?.[idx];
+                      const ded = activePayslip.deduction_lines?.[idx];
+                      return (
+                        <tr key={idx} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                          <td style={{ padding: '8px 0' }}>{earn ? earn.label : ''}</td>
+                          <td style={{ textAlign: 'right', fontWeight: '600' }}>
+                            {earn ? `₹${earn.amount.toLocaleString('en-IN')}` : ''}
+                          </td>
+                          <td style={{ padding: '8px 0 8px 16px' }}>{ded ? ded.label : ''}</td>
+                          <td style={{ textAlign: 'right', fontWeight: '600' }}>
+                            {ded ? `₹${ded.amount.toLocaleString('en-IN')}` : ''}
+                          </td>
+                        </tr>
+                      );
+                    })}
                     <tr style={{ fontWeight: '700', borderBottom: '2px solid #E2E8F0' }}>
                       <td style={{ padding: '10px 0' }}>Total Earnings</td>
                       <td style={{ textAlign: 'right', color: '#10B981' }}>₹{activePayslip.total_earnings.toLocaleString('en-IN')}</td>

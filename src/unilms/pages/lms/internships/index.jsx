@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import placementsService from '../../../services/placements.service';
 import filesService from '../../../services/files.service';
+import InternshipStepper from '../../../components/InternshipStepper';
 
 // Student: open internships posted by the TPO, and the student's own applications.
 // Flow: Apply → TPO selects → student accepts (or declines) → workspace with milestones.
@@ -21,6 +22,7 @@ const day = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '—');
 const LmsInternshipsIndex = () => {
   const [loading, setLoading] = useState(true);
   const [openings, setOpenings] = useState([]);
+  const [onlyEligible, setOnlyEligible] = useState(true);
   const [myApps, setMyApps] = useState([]);
   const [busyId, setBusyId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -124,7 +126,9 @@ const LmsInternshipsIndex = () => {
           {myApps.map((a) => {
             const st = STATUS_STYLE[a.status] || STATUS_STYLE.Declined;
             return (
-              <div key={a.id} style={{ ...card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div key={a.id} style={{ ...card, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <InternshipStepper app={a} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
                 <div>
                   <div style={{ fontWeight: 700 }}>
                     {a.posting?.roleTitle} · {a.posting?.companyName}
@@ -162,23 +166,41 @@ const LmsInternshipsIndex = () => {
                     </>
                   )}
                 </div>
+                </div>
               </div>
             );
           })}
         </div>
       )}
 
-      <h3 style={{ fontSize: '15px', fontWeight: 800, margin: '6px 0 10px' }}>Open internships</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', margin: '6px 0 10px' }}>
+        <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>Open internships</h3>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#475569', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={onlyEligible}
+            onChange={(e) => setOnlyEligible(e.target.checked)}
+          />
+          Show only eligible
+        </label>
+      </div>
       {loading ? (
         <div style={{ ...card, color: '#64748b' }}>Loading…</div>
-      ) : openings.length === 0 ? (
-        <div style={{ ...card, color: '#64748b' }}>No internships are open right now. Your placement office will post new ones here.</div>
+      ) : openings.filter((p) => !onlyEligible || p.eligibility?.eligible !== false).length === 0 ? (
+        <div style={{ ...card, color: '#64748b' }}>
+          {openings.length > 0 && onlyEligible
+            ? 'No eligible internships right now. Uncheck "Show only eligible" to view all openings.'
+            : 'No internships are open right now. Your placement office will post new ones here.'}
+        </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
-          {openings.map((p) => {
+          {openings
+            .filter((p) => !onlyEligible || p.eligibility?.eligible !== false)
+            .map((p) => {
             const existingApp = myApps.find((a) => a.postingId === p.id);
             const applied = Boolean(existingApp);
             const full = Number(p.availableSeats) <= 0;
+            const notEligible = p.eligibility && p.eligibility.eligible === false;
             const eligParts = [];
             if (p.minCgpa !== null && p.minCgpa !== undefined) eligParts.push(`Min CGPA ${p.minCgpa}`);
             if (p.maxBacklogs !== null && p.maxBacklogs !== undefined) eligParts.push(`Max Backlogs ${p.maxBacklogs}`);
@@ -212,10 +234,19 @@ const LmsInternshipsIndex = () => {
                     </div>
                   )}
                 </div>
+                {notEligible && (
+                  <div style={{ marginBottom: '10px', padding: '6px 10px', borderRadius: '8px', background: '#F1F5F9', color: '#475569', fontSize: '11.5px', fontWeight: 700 }}>
+                    Not eligible: {p.eligibility.reasons.join('; ')}
+                  </div>
+                )}
                 {applied ? (
                   <span style={{ fontSize: '12px', fontWeight: 700, color: existingApp.status === 'Completed' ? '#6D28D9' : existingApp.status === 'Rejected' ? '#B91C1C' : '#047857' }}>
                     {existingApp.status}
                   </span>
+                ) : notEligible ? (
+                  <button type="button" disabled className="btn btn-outline-secondary" style={{ padding: '6px 14px', fontSize: '12.5px', borderRadius: '8px', opacity: 0.6, cursor: 'not-allowed' }}>
+                    Not eligible
+                  </button>
                 ) : full ? (
                   <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8' }}>All seats filled</span>
                 ) : (

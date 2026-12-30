@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import {
   loadFestivals,
   loadTemplates,
@@ -522,14 +522,13 @@ const OrgCorrespondenceFestivals = () => {
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
                   Dispatch Date <span style={{ color: '#EF4444' }}>*</span>
                 </label>
-                <input 
-                  type="date" 
+                <IndianDateInput 
                   name="send_date" 
                   id="form_date" 
                   className="form-control" 
                   required 
                   value={formData.send_date}
-                  onChange={(e) => setFormData({ ...formData, send_date: e.target.value })}
+                  onChange={(val) => setFormData({ ...formData, send_date: val })}
                   style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
                 />
                 <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '8px', fontSize: '12px' }}>

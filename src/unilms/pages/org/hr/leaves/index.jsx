@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../../components';
 import leavesService from '../../../../services/leaves.service';
 import staffService from '../../../../services/staff.service';
+import payrollService from '../../../../services/payroll.service';
+import { notify } from '../../../../utils/notify';
+import { formatDate } from '../../../../utils/date';
 
 const OrgHrLeavesIndex = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -15,6 +18,7 @@ const OrgHrLeavesIndex = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
 
+  const [staffBalance, setStaffBalance] = useState(null);
   const [applyForm, setApplyForm] = useState({
     staff_id: '',
     leave_type: 'Casual Leave (CL)',
@@ -43,8 +47,8 @@ const OrgHrLeavesIndex = () => {
         employee_code: l.staff?.employeeCode || '—',
         department: l.staff?.department?.name || 'Department',
         leave_type: l.leaveType || l.leave_type || 'Casual Leave',
-        start_date: l.startDate ? l.startDate.split('T')[0] : (l.start_date || '—'),
-        end_date: l.endDate ? l.endDate.split('T')[0] : (l.end_date || '—'),
+        start_date: formatDate(l.startDate || l.start_date),
+        end_date: formatDate(l.endDate || l.end_date),
         reason: l.reason || 'Personal leave',
         status: l.status ? (l.status.charAt(0).toUpperCase() + l.status.slice(1).toLowerCase()) : 'Pending',
         remarks: l.approvedBy ? `Processed by ${l.approvedBy}` : 'Awaiting HR Authority review'
@@ -75,7 +79,7 @@ const OrgHrLeavesIndex = () => {
   const handleApply = async (e) => {
     e.preventDefault();
     if (!applyForm.staff_id || !applyForm.start_date || !applyForm.end_date || !applyForm.reason.trim()) {
-      alert('Please select staff, dates, and provide a reason.');
+      notify('Please select staff, dates, and provide a reason.', 'warning');
       return;
     }
 
@@ -84,7 +88,7 @@ const OrgHrLeavesIndex = () => {
 
     const ok = await confirm({
       title: 'Confirm Leave Submission',
-      message: `Submit a ${applyForm.leave_type} request for ${staffName} from ${applyForm.start_date} to ${applyForm.end_date}? Record will be registered in the central leave ledger.`,
+      message: `Submit a ${applyForm.leave_type} request for ${staffName} from ${formatDate(applyForm.start_date)} to ${formatDate(applyForm.end_date)}? Record will be registered in the central leave ledger.`,
       confirmText: 'Submit Leave',
       cancelText: 'Cancel',
       type: 'primary',
@@ -104,7 +108,7 @@ const OrgHrLeavesIndex = () => {
       showToast('Leave request submitted successfully.');
       setApplyForm({
         staff_id: staffList.length > 0 ? staffList[0].id : '',
-        leave_type: 'Casual Leave (CL)',
+        leave_type: staffBalance?.enforced && staffBalance.types[0] ? staffBalance.types[0].leaveType : 'Casual Leave (CL)',
         start_date: '',
         end_date: '',
         reason: ''
@@ -112,7 +116,7 @@ const OrgHrLeavesIndex = () => {
       fetchData();
     } catch (err) {
       console.error('Apply leave error:', err);
-      alert('Failed to submit leave request.');
+      notify(err?.response?.data?.message || 'Failed to submit leave request.', 'error', 8000);
     }
   };
 
@@ -133,13 +137,30 @@ const OrgHrLeavesIndex = () => {
       fetchData();
     } catch (err) {
       console.error('Status change error:', err);
-      alert('Failed to update leave status.');
+      notify('Failed to update leave status.', 'error');
     }
   };
 
+  // Leave types and yearly balance of the chosen staff member (HR Settings → Leave Policies).
+  useEffect(() => {
+    if (!applyForm.staff_id) { setStaffBalance(null); return; }
+    let active = true;
+    payrollService.getLeaveBalance(applyForm.staff_id)
+      .then((bal) => {
+        if (!active) return;
+        const ok = bal && Array.isArray(bal.types) ? bal : null;
+        setStaffBalance(ok);
+        if (ok?.enforced && ok.types.length > 0) {
+          setApplyForm((f) => (ok.types.some((t) => t.leaveType === f.leave_type) || /loss of pay/i.test(f.leave_type) ? f : { ...f, leave_type: ok.types[0].leaveType }));
+        }
+      })
+      .catch(() => active && setStaffBalance(null));
+    return () => { active = false; };
+  }, [applyForm.staff_id, leaves.length]);
+
   const availableCategories = useMemo(() => {
     const typesFromData = leaves.map(l => l.leave_type).filter(Boolean);
-    const standardTypes = ['Casual Leave (CL)', 'Sick Leave (SL)', 'Earned Leave (EL)', 'Duty Leave (DL)'];
+    const standardTypes = ['Casual Leave (CL)', 'Sick Leave (SL)', 'Earned Leave (EL)', 'Duty Leave (DL)', 'Loss of Pay (LOP)'];
     return Array.from(new Set([...typesFromData, ...standardTypes]));
   }, [leaves]);
 
@@ -307,10 +328,14 @@ const OrgHrLeavesIndex = () => {
                 Annual Quota
               </div>
               <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
-                30 Days / Yr
+                {staffBalance?.types?.length > 0
+                  ? `${staffBalance.types.reduce((s, t) => s + Number(t.annualQuota || 0), 0)} Days / Yr`
+                  : 'Per HR Policy'}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                12 CL + 10 SL + 8 EL
+                {staffBalance?.types?.length > 0
+                  ? staffBalance.types.map((t) => `${t.annualQuota} ${t.leaveType.replace(/\s*\(.*\)/, '')}`).join(' + ')
+                  : 'Select staff to view policy quota'}
               </div>
             </div>
             <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
@@ -352,19 +377,30 @@ const OrgHrLeavesIndex = () => {
                 onChange={(e) => setApplyForm({ ...applyForm, leave_type: e.target.value })}
                 style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
               >
-                {availableCategories.map(cat => (
+                {staffBalance?.enforced ? (
+                  <>
+                    {staffBalance.types.map((t) => (
+                      <option key={t.leaveType} value={t.leaveType}>{t.leaveType} — {t.remaining} of {t.annualQuota} left</option>
+                    ))}
+                    <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
+                  </>
+                ) : availableCategories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
+              {staffBalance?.enforced && (
+                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
+                  {staffBalance.appliedEmploymentType} · {staffBalance.year}
+                </div>
+              )}
             </div>
 
             <div>
               <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>Start Date</label>
-              <input
-                type="date"
+              <IndianDateInput
                 required
                 value={applyForm.start_date}
-                onChange={(e) => setApplyForm({ ...applyForm, start_date: e.target.value })}
+                onChange={(val) => setApplyForm({ ...applyForm, start_date: val })}
                 className="form-control"
                 style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
               />
@@ -372,11 +408,10 @@ const OrgHrLeavesIndex = () => {
 
             <div>
               <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>End Date</label>
-              <input
-                type="date"
+              <IndianDateInput
                 required
                 value={applyForm.end_date}
-                onChange={(e) => setApplyForm({ ...applyForm, end_date: e.target.value })}
+                onChange={(val) => setApplyForm({ ...applyForm, end_date: val })}
                 className="form-control"
                 style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
               />

@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTenant } from '../../context/TenantContext';
+import { useAuth } from '../../context/AuthContext';
+import { isLmsFeatureOn } from '../../utils/lmsFeatures';
 import { getCurrentAcademicYear } from '../../utils/date';
 import studentsService from '../../services/students.service';
 import NotificationBell from '../../components/NotificationBell';
+import DpdpConsentGate from '../../components/DpdpConsentGate';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import './lms.css';
 
@@ -13,6 +16,7 @@ const LmsLayout = () => {
   const isLmsEnabled = Boolean(activeTenant && (activeTenant.lmsEnabled === true || activeTenant.lms_enabled === true));
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const path = location.pathname;
   const { getBadgeCount } = useSidebarBadges(path, 'college');
   const renderBadge = (route) => {
@@ -41,10 +45,11 @@ const LmsLayout = () => {
         rollNumber: prof?.rollNumber || u.rollNumber || u.roll_number || '—',
         program: (prof?.program && prof.program !== 'N/A') ? prof.program : (u.programName || u.program || u.studentProfile?.program?.name || '—'),
         termType: prof?.termType || u.termType || u.studentProfile?.program?.termType || 'SEMESTER',
-        semester: String(sem).replace(/semester/i, '').trim() || '1'
+        semester: String(sem).replace(/semester/i, '').trim() || '1',
+        status: prof?.status || u.status || u.studentProfile?.status || 'Active',
       };
     } catch (e) {}
-    return { name: 'Student', rollNumber: '—', program: '—', termType: 'SEMESTER', semester: '1' };
+    return { name: 'Student', rollNumber: '—', program: '—', termType: 'SEMESTER', semester: '1', status: 'Active' };
   });
 
   useEffect(() => {
@@ -60,7 +65,8 @@ const LmsLayout = () => {
             rollNumber: prof.rollNumber || prev.rollNumber,
             program: prof.program && prof.program !== 'N/A' ? prof.program : prev.program,
             termType: prof.termType || prev.termType,
-            semester: prof.currentSemester ? String(prof.currentSemester) : prev.semester
+            semester: prof.currentSemester ? String(prof.currentSemester) : prev.semester,
+            status: prof.status || prev.status,
           }));
         }
       })
@@ -155,7 +161,8 @@ const LmsLayout = () => {
   const handleLogout = (e) => {
     e.preventDefault();
     setShowLogout(false);
-    navigate('/unilms/lms/login');
+    logout(); // clears the saved token so Back cannot reopen the portal
+    navigate('/unilms/lms/login', { replace: true });
   };
 
   const getPageName = () => {
@@ -174,6 +181,7 @@ const LmsLayout = () => {
     if (path.includes('self_service')) return 'Self Service Desk';
     if (path.includes('certificate_requests')) return 'Certificates Desk';
     if (path.includes('exam_applications')) return 'Exam Registration';
+    if (path.includes('/portal/revaluation')) return 'Revaluation & Recounting';
     if (path.includes('leaves')) return 'Leave Applications';
     if (path.includes('diary')) return 'Academic Diary';
     if (path.includes('hostel')) return 'Hostel Accommodation';
@@ -243,11 +251,21 @@ const LmsLayout = () => {
                 <span>Assessments &amp; Assignments</span>
                 {renderBadge('/unilms/lms/assignments')}
               </Link>
-              <Link to="/unilms/lms/quizzes" className={`sidebar-nav-link ${path.includes('quizzes') ? 'active' : ''}`}>
-                <i className="fa-solid fa-circle-question nav-icon" style={{ color: "#059669" }}></i>
-                <span>CBT Quizzes &amp; Tests</span>
-                {renderBadge('/unilms/lms/quizzes')}
+              <Link to="/unilms/lms/portal/my_groups" className={`sidebar-nav-link ${path.includes('my_groups') ? 'active' : ''}`}>
+                <i className="fa-solid fa-people-group nav-icon" style={{ color: "#7C3AED" }}></i>
+                <span>My Groups</span>
               </Link>
+              <Link to="/unilms/lms/portal/my_project" className={`sidebar-nav-link ${path.includes('my_project') ? 'active' : ''}`}>
+                <i className="fa-solid fa-diagram-project nav-icon" style={{ color: "#0EA5E9" }}></i>
+                <span>My Project</span>
+              </Link>
+              {isLmsEnabled && (
+                <Link to="/unilms/lms/quizzes" className={`sidebar-nav-link ${path.includes('quizzes') ? 'active' : ''}`}>
+                  <i className="fa-solid fa-circle-question nav-icon" style={{ color: "#059669" }}></i>
+                  <span>CBT Quizzes &amp; Tests</span>
+                  {renderBadge('/unilms/lms/quizzes')}
+                </Link>
+              )}
               <Link to="/unilms/lms/timetable" className={`sidebar-nav-link ${path.includes('timetable') ? 'active' : ''}`}>
                 <i className="fa-solid fa-calendar-days nav-icon"></i>
                 <span>Class Timetable</span>
@@ -271,8 +289,8 @@ const LmsLayout = () => {
 
               {/* Career & Industry */}
               <div className="nav-category-header">Career &amp; Industry</div>
-              <Link to="/unilms/lms/internships" className={`sidebar-nav-link ${path.includes('internships') ? 'active' : ''}`}>
-                <i className="fa-solid fa-briefcase nav-icon"></i>
+              <Link to="/unilms/lms/internships/v2" className={`sidebar-nav-link ${path.includes('internships') ? 'active' : ''}`}>
+                <i className="fa-solid fa-route nav-icon"></i>
                 <span>Industry Internships</span>
                 {renderBadge('/unilms/lms/internships')}
               </Link>
@@ -281,7 +299,7 @@ const LmsLayout = () => {
                 <span>Placements Hub</span>
                 {renderBadge('/unilms/lms/placements')}
               </Link>
-              {isLmsEnabled && (
+              {isLmsEnabled && isLmsFeatureOn(currentTenant, 'masterclasses') && (
                 <Link to="/unilms/lms/learn" className={`sidebar-nav-link ${path.includes('learn') ? 'active' : ''}`}>
                   <i className="fa-solid fa-graduation-cap nav-icon" style={{ color: "#A855F7" }}></i>
                   <span>Next-Gen LMS Cloud</span>
@@ -307,6 +325,14 @@ const LmsLayout = () => {
                 <i className="fa-solid fa-file-signature nav-icon"></i>
                 <span>Exam Applications</span>
               </Link>
+              <Link to="/unilms/lms/portal/subject_registration" className={`sidebar-nav-link ${path.includes('subject_registration') ? 'active' : ''}`}>
+                <i className="fa-solid fa-layer-group nav-icon"></i>
+                <span>Subject Registration</span>
+              </Link>
+              <Link to="/unilms/lms/portal/revaluation" className={`sidebar-nav-link ${path.includes('/portal/revaluation') ? 'active' : ''}`}>
+                <i className="fa-solid fa-magnifying-glass-chart nav-icon"></i>
+                <span>Revaluation</span>
+              </Link>
               <Link to="/unilms/lms/portal/leaves" className={`sidebar-nav-link ${path.includes('/portal/leaves') ? 'active' : ''}`}>
                 <i className="fa-solid fa-calendar-minus nav-icon"></i>
                 <span>Leave Applications</span>
@@ -318,6 +344,10 @@ const LmsLayout = () => {
               <Link to="/unilms/lms/portal/hostel" className={`sidebar-nav-link ${path.includes('hostel') ? 'active' : ''}`}>
                 <i className="fa-solid fa-hotel nav-icon"></i>
                 <span>Residential Hostel</span>
+              </Link>
+              <Link to="/unilms/lms/portal/library" className={`sidebar-nav-link ${path.includes('/portal/library') ? 'active' : ''}`}>
+                <i className="fa-solid fa-book nav-icon"></i>
+                <span>Library Books</span>
               </Link>
               <Link to="/unilms/lms/portal/transport" className={`sidebar-nav-link ${path.includes('transport') ? 'active' : ''}`}>
                 <i className="fa-solid fa-bus nav-icon"></i>
@@ -331,6 +361,27 @@ const LmsLayout = () => {
                 <i className="fa-solid fa-comment-dots nav-icon"></i>
                 <span>Course Feedback</span>
               </Link>
+              <Link to="/unilms/lms/portal/surveys" className={`sidebar-nav-link ${path.includes('/portal/surveys') ? 'active' : ''}`}>
+                <i className="fa-solid fa-square-poll-vertical nav-icon"></i>
+                <span>Feedback Surveys</span>
+              </Link>
+              <Link to="/unilms/lms/portal/privacy" className={`sidebar-nav-link ${path.includes('/portal/privacy') ? 'active' : ''}`}>
+                <i className="fa-solid fa-user-shield nav-icon"></i>
+                <span>My Data &amp; Privacy</span>
+              </Link>
+              {studentInfo.status === 'Graduated' && (
+                <>
+                  <div className="sidebar-section-label">Alumni Portal</div>
+                  <Link to="/unilms/lms/alumni/profile" className={`sidebar-nav-link ${path.includes('/lms/alumni/profile') ? 'active' : ''}`}>
+                    <i className="fa-solid fa-user-graduate nav-icon" style={{ color: '#8B5CF6' }}></i>
+                    <span>Alumni Profile</span>
+                  </Link>
+                  <Link to="/unilms/lms/portal/certificate_requests" className={`sidebar-nav-link ${path.includes('certificate_requests') ? 'active' : ''}`}>
+                    <i className="fa-solid fa-certificate nav-icon"></i>
+                    <span>Certificates Request</span>
+                  </Link>
+                </>
+              )}
             </div>
           </aside>
 
@@ -360,7 +411,7 @@ const LmsLayout = () => {
               </div>
 
               <div className="header-right">
-                {isLmsEnabled && (
+                {isLmsEnabled && isLmsFeatureOn(currentTenant, 'masterclasses') && (
                   <Link to="/unilms/lms/learn" className="lms-launch-btn" title="Open Next-Gen LMS Learning Cloud">
                     <span className="lms-btn-icon"><i className="fa-solid fa-graduation-cap"></i></span>
                     <span className="lms-btn-text">
@@ -486,6 +537,44 @@ const LmsLayout = () => {
 
                       <div style={{ margin: '8px 0', borderTop: '1px solid var(--border, rgba(0,0,0,0.06))' }}></div>
 
+{/* F17-07: profile page path fixed (was a 404) plus a working change-password page */}
+                                            <Link
+                        to="/unilms/lms/portal/self_service"
+                        onClick={() => setShowUserDropdown(false)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          color: 'var(--text-main, #0F172A)',
+                          textDecoration: 'none',
+                          fontSize: '13px',
+                          fontWeight: '600',
+                        }}
+                      >
+                        <i className="fa-solid fa-id-card" style={{ width: '16px', color: '#6366F1' }}></i>
+                        <span>My Profile</span>
+                      </Link>
+                                            <Link
+                        to="/unilms/change-password"
+                        onClick={() => setShowUserDropdown(false)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          color: 'var(--text-main, #0F172A)',
+                          textDecoration: 'none',
+                          fontSize: '13px',
+                          fontWeight: '600',
+                        }}
+                      >
+                        <i className="fa-solid fa-key" style={{ width: '16px', color: '#6366F1' }}></i>
+                        <span>Change Password</span>
+                      </Link>
+
                       <button 
                         type="button" 
                         onClick={() => {
@@ -524,7 +613,8 @@ const LmsLayout = () => {
                   <div style={{ width: '28px', height: '28px', border: '2.5px solid rgba(99,102,241,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'unilmsSpin 0.75s linear infinite' }} />
                 </div>
               }>
-                {!isLmsEnabled && (path.includes('/lms/learn') || path.includes('/lms/career')) ? (
+                {/* N11-07: only the LMS-tab pages need the LMS plan; course materials and their player are part of Academics (CMS). */}
+                {!isLmsEnabled && (path.includes('/lms/learn') || path.includes('/lms/career') || path.includes('/lms/quizzes')) ? (
                   <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)', textAlign: 'center' }}>
                     <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
                     <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
@@ -532,7 +622,7 @@ const LmsLayout = () => {
                     </p>
                   </div>
                 ) : (
-                  <Outlet />
+                  <><DpdpConsentGate /><Outlet /></>
                 )}
               </React.Suspense>
             </main>

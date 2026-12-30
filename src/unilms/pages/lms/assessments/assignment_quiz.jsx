@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import { confirmText } from '../../../utils/notify';
 
 const formatTimer = (secs) => {
   const s = Math.max(0, Number(secs) || 0);
@@ -129,9 +130,8 @@ const LmsAssessmentsAssignmentQuiz = () => {
     const answeredCount = questions.filter((q) => answersRef.current[q.id] !== undefined && answersRef.current[q.id] !== null).length;
 
     if (!auto && questions.length > 0 && answeredCount < questions.length) {
-      const proceed = window.confirm(
-        `You have answered ${answeredCount} of ${questions.length} questions. Submit anyway?`,
-      );
+      const proceed = (await confirmText(`You have answered ${answeredCount} of ${questions.length} questions. Submit anyway?`,
+      ));
       if (!proceed) return;
     }
 

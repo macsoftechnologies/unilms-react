@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { academicsService } from '../../services/academics.service';
+import apiClient from '../../services/api';
+import { formatDate } from '../../utils/date';
 
 const parseTimeToMinutes = (t) => {
   if (!t) return 0;
@@ -25,6 +27,7 @@ const FacultyTimetable = () => {
   const [viewMode, setViewMode] = useState(() => (localStorage.getItem('faculty_persona') === 'hod' ? 'grid' : 'list'));
   const [selectedCohort, setSelectedCohort] = useState('All');
   const [scheduleSlots, setScheduleSlots] = useState([]);
+  const [invigilationDuties, setInvigilationDuties] = useState([]);
   // Periods come only from the college's timetable setup (Academics → Timetable periods).
   const [periods, setPeriods] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -52,12 +55,17 @@ const FacultyTimetable = () => {
   const loadTimetable = useCallback(async (isPolling = false) => {
     if (!isPolling) setLoading(true);
     try {
-      const [res, periodsRes] = await Promise.allSettled([
+      const [res, periodsRes, invRes] = await Promise.allSettled([
         facultyService.getTimetable(
           activePersona === 'hod' ? { scope: 'department' } : activePersona === 'class_teacher' ? { scope: 'class_teacher' } : undefined,
         ),
         academicsService.getTimetablePeriods(),
+        apiClient.get('/examinations/invigilation').catch(() => []),
       ]);
+      if (invRes.status === 'fulfilled') {
+        const d = invRes.value?.data || invRes.value;
+        setInvigilationDuties(Array.isArray(d) ? d : []);
+      }
 
       if (res.status === 'fulfilled') {
         const list = Array.isArray(res.value) ? res.value : (res.value?.data || []);
@@ -307,7 +315,7 @@ const FacultyTimetable = () => {
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Teaching Workload</div>
               <div className="faculty-metric-value" style={{ color: '#059669' }}>
-                {activePersona === 'hod' ? `${scheduleSlots.length * 1} Periods / Wk` : '18 Hours / Wk'}
+                {`${scheduleSlots.length} Periods / Wk`}
               </div>
               <div className="faculty-metric-sub" style={{ color: '#059669' }}>
                 <i className="fa-solid fa-check"></i>
@@ -349,6 +357,28 @@ const FacultyTimetable = () => {
             </div>
           </div>
         </div>
+
+        {invigilationDuties.length > 0 && (
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', padding: '16px 20px', marginBottom: '20px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-clipboard-check" style={{ color: '#4F46E5' }}></i>
+              Assigned Exam Invigilation Duties ({invigilationDuties.length})
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
+              {invigilationDuties.map((d) => (
+                <div key={d.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#F8FAFC', fontSize: '12.5px' }}>
+                  <div style={{ fontWeight: 700, color: '#0F172A' }}>{d.examName}</div>
+                  <div style={{ color: '#475569', marginTop: '3px' }}>
+                    Hall: <strong>{d.hallRoom}</strong> · Session: <strong>{d.sessionSlot || 'FN'}</strong> ({d.sessions || 1} session)
+                  </div>
+                  <div style={{ color: '#64748B', fontSize: '11.5px', marginTop: '2px' }}>
+                    Date: {d.examDate ? formatDate(d.examDate) : '—'} · Role: {d.role || 'Invigilator'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {activeTab === 'schedule' && (
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '24px' }}>

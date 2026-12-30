@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { parentService } from '../../services/parent.service';
+import { filesService } from '../../services/files.service';
 
 const ParentAssignments = () => {
   const [children, setChildren] = useState([]);
@@ -21,7 +22,9 @@ const ParentAssignments = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -108,7 +111,7 @@ const ParentAssignments = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
@@ -220,7 +223,7 @@ const ParentAssignments = () => {
         </h3>
 
         {loading ? (
-          <TableSkeletonLoader rows={4} columns={6} />
+          <TableSkeletonLoader standalone rows={4} columns={6} />
         ) : paginatedHw.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
             <i className="fa-solid fa-folder-open" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
@@ -349,25 +352,47 @@ const ParentAssignments = () => {
                         {m.uploadedBy}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <a
-                          href={m.fileUrl || '#'}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{
-                            background: '#EEF2FF',
-                            color: '#4F46E5',
-                            textDecoration: 'none',
-                            padding: '4px 12px',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            fontWeight: '700',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px'
-                          }}
-                        >
-                          <i className="fa-solid fa-arrow-up-right-from-square"></i> Open Handout
-                        </a>
+                        {m.fileId ? (
+                          <button
+                            type="button"
+                            onClick={() => filesService.downloadFile(m.fileId, m.fileName || m.title)}
+                            style={{
+                              background: '#EEF2FF',
+                              color: '#4F46E5',
+                              border: 'none',
+                              padding: '4px 12px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '700',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <i className="fa-solid fa-download"></i> Download
+                          </button>
+                        ) : (
+                          <a
+                            href={m.fileUrl || '#'}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{
+                              background: '#EEF2FF',
+                              color: '#4F46E5',
+                              textDecoration: 'none',
+                              padding: '4px 12px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '700',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}
+                          >
+                            <i className="fa-solid fa-arrow-up-right-from-square"></i> Open Handout
+                          </a>
+                        )}
                       </td>
                     </tr>
                   ))}

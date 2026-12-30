@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTenant } from '../../../context/TenantContext';
 import careerService from '../../../services/career.service';
+import filesService from '../../../services/files.service';
+import { computeAtsScore } from '../../../utils/atsScore';
 
 const LmsCareerResume = () => {
   const { currentTenant } = useTenant();
@@ -31,6 +33,8 @@ const LmsCareerResume = () => {
   const [projects, setProjects] = useState([{ title: '', tech: '', description: '' }]);
   const [certifications, setCertifications] = useState([]);
   const [newCert, setNewCert] = useState('');
+  const [openSection, setOpenSection] = useState('academic');
+  const toggleSection = (key) => setOpenSection((prev) => (prev === key ? '' : key));
 
   useEffect(() => {
     let active = true;
@@ -113,8 +117,11 @@ const LmsCareerResume = () => {
         certificationsJson: certifications,
       });
       const res = await careerService.generateResumePdf();
-      if (res?.file) setResumeFile(res.file);
-      setStatusMsg('Resume PDF generated and saved. It is now available in your Placement resume picker.');
+      if (res?.file) {
+        setResumeFile(res.file);
+        await filesService.downloadFile(res.file.id, res.file.originalName || 'Resume.pdf');
+      }
+      setStatusMsg('Resume PDF generated and downloaded. It is also available in your Placement resume picker.');
     } catch (err) {
       setStatusMsg(err?.response?.data?.message || 'Failed to generate resume PDF.');
     } finally {
@@ -123,45 +130,118 @@ const LmsCareerResume = () => {
   };
 
   const fullName = user?.name || user?.fullName || 'Student';
-  const completenessScore = Math.min(
-    100,
-    (education.program && education.program !== 'Not set' ? 25 : 0) +
-      (skills.length > 0 ? Math.min(25, skills.length * 5) : 0) +
-      (cleanProjects().length > 0 ? 25 : 0) +
-      (cleanExperience().length > 0 ? 15 : 0) +
-      (certifications.length > 0 ? 10 : 0),
-  );
+  const completenessScore = computeAtsScore({
+    program: education.program,
+    skills,
+    projects: cleanProjects(),
+    experience: cleanExperience(),
+    certifications,
+  });
 
   if (loading) {
     return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading career profile...</div>;
   }
 
+  const scoreLabel = completenessScore >= 80 ? 'Excellent!' : completenessScore >= 50 ? 'Looking Good!' : 'Getting Started';
+  const rRing = 50;
+  const cRing = 2 * Math.PI * rRing;
+  const ringOffset = cRing - (completenessScore / 100) * cRing;
+
   return (
-    <>
-      <div className="resume-hero">
-        <div className="resume-hero-left">
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <div className="resume-hero-badge"><i className="fa-solid fa-file-lines"></i> Official Resume Builder</div>
-          </div>
-          <h1>Resume Builder</h1>
-          <p>Your education and CGPA are synced directly from your academic record. Save your sections and generate an official PDF for placement applications.</p>
-        </div>
-        <div className="ats-ring-box">
-          <div className="ats-ring">
-            <svg viewBox="0 0 120 120">
+    <div style={{ maxWidth: '1120px', margin: '0 auto', paddingBottom: '28px' }}>
+      <div
+        style={{
+          background: 'linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 55%, #ECFDF5 100%)',
+          border: '1px solid var(--border, #e3e8ee)',
+          borderRadius: '22px',
+          padding: '24px 28px',
+          marginBottom: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '24px',
+          boxShadow: '0 8px 24px rgba(15, 23, 42, 0.05)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '22px', flexWrap: 'wrap', flex: 1 }}>
+          <div style={{ position: 'relative', width: '116px', height: '116px', flexShrink: 0 }}>
+            <svg width="116" height="116" viewBox="0 0 116 116">
               <defs>
-                <linearGradient id="atsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style={{ stopColor: '#a78bfa' }} />
-                  <stop offset="100%" style={{ stopColor: '#10b981' }} />
+                <linearGradient id="atsRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#06b6d4" />
+                  <stop offset="100%" stopColor="#10b981" />
                 </linearGradient>
               </defs>
-              <circle cx="60" cy="60" r="55" className="ats-ring-bg" />
-              <circle cx="60" cy="60" r="55" className="ats-ring-progress" />
+              <circle cx="58" cy="58" r={rRing} fill="none" stroke="#E2E8F0" strokeWidth="10" />
+              <circle
+                cx="58"
+                cy="58"
+                r={rRing}
+                fill="none"
+                stroke="url(#atsRingGrad)"
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={cRing}
+                strokeDashoffset={ringOffset}
+                transform="rotate(-90 58 58)"
+              />
             </svg>
-            <div className="ats-ring-label">
-              <div className="ats-ring-value">{completenessScore}%</div>
-              <div className="ats-ring-text">Complete</div>
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: '28px', fontWeight: 800, color: '#0d253d', lineHeight: 1 }}>{completenessScore}</span>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#059669', marginTop: '2px' }}>ATS Score</span>
             </div>
+          </div>
+          <div>
+            <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#533afd', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+              Official Resume Builder
+            </div>
+            <h1 style={{ margin: '0 0 6px', fontSize: '25px', fontWeight: 800, color: '#0d253d' }}>
+              Your Resume is <span style={{ color: '#059669' }}>{scoreLabel}!</span>
+            </h1>
+            <p style={{ margin: '0 0 14px', fontSize: '13.5px', color: '#64748d', maxWidth: '440px' }}>
+              Stand out to recruiters with verified academic CGPA and a clean, ATS-ready placement PDF.
+            </p>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                style={{ padding: '9px 20px', borderRadius: '999px', border: '1px solid #cbd5e1', background: '#fff', color: '#0d253d', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+              >
+                {saving ? 'Saving...' : 'Save Resume'}
+              </button>
+              <button
+                type="button"
+                onClick={handleGeneratePdf}
+                disabled={generating}
+                style={{ padding: '9px 20px', borderRadius: '999px', border: 'none', background: '#533afd', color: '#fff', fontWeight: 700, fontSize: '13px', cursor: 'pointer', boxShadow: '0 4px 14px rgba(83,58,253,0.28)' }}
+              >
+                <i className="fa-solid fa-file-pdf me-1"></i>
+                {generating ? 'Generating...' : 'Download PDF'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mini Resume Card Preview + Green Checkmark Badge (matching Showcase) */}
+        <div style={{ position: 'relative', width: '150px', height: '156px', background: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '14px', boxShadow: '0 10px 24px rgba(15, 23, 42, 0.08)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'linear-gradient(135deg, #2563eb, #533afd)', color: '#fff', fontSize: '11px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {(fullName || 'ST').slice(0, 2).toUpperCase()}
+            </div>
+            <div style={{ flex: 1, display: 'grid', gap: '4px' }}>
+              <div style={{ height: '6px', borderRadius: '4px', background: '#1e293b', width: '85%' }} />
+              <div style={{ height: '4px', borderRadius: '4px', background: '#cbd5e1', width: '60%' }} />
+            </div>
+          </div>
+          <div style={{ height: '5px', borderRadius: '4px', background: '#e2e8f0', width: '92%' }} />
+          <div style={{ height: '5px', borderRadius: '4px', background: '#e2e8f0', width: '78%' }} />
+          <div style={{ height: '5px', borderRadius: '4px', background: '#dbeafe', width: '64%', marginTop: '4px' }} />
+          <div style={{ height: '5px', borderRadius: '4px', background: '#e2e8f0', width: '88%' }} />
+          <div style={{ height: '5px', borderRadius: '4px', background: '#e2e8f0', width: '72%' }} />
+          <div style={{ position: 'absolute', right: '-10px', bottom: '-10px', width: '36px', height: '36px', borderRadius: '50%', background: '#10b981', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', boxShadow: '0 6px 14px rgba(16,185,129,0.35)', border: '3px solid #fff' }}>
+            <i className="fa-solid fa-check"></i>
           </div>
         </div>
       </div>
@@ -173,172 +253,274 @@ const LmsCareerResume = () => {
       )}
 
       <div className="resume-builder-pane">
-        <div className="builder-form-side">
-          <div className="form-section">
-            <div className="form-section-header">
-              <div className="form-section-title"><i className="fa-solid fa-graduation-cap"></i> Verified Academic Record (Read-Only)</div>
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Program</label>
-                <input type="text" value={education.program} readOnly style={{ background: '#f8fafc' }} />
-              </div>
-              <div className="form-group">
-                <label>Institution</label>
-                <input type="text" value={instName} readOnly style={{ background: '#f8fafc' }} />
-              </div>
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>CGPA (Verified)</label>
-                <input type="text" value={education.cgpa ?? 0} readOnly style={{ background: '#f8fafc' }} />
-              </div>
-              <div className="form-group">
-                <label>Roll Number / Batch</label>
-                <input type="text" value={`${education.rollNumber || ''} (${education.batch || ''})`} readOnly style={{ background: '#f8fafc' }} />
-              </div>
-            </div>
-          </div>
-
-          <div className="form-section">
-            <div className="form-section-header">
-              <div className="form-section-title"><i className="fa-solid fa-briefcase"></i> Experience</div>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline"
-                onClick={() => setExperience((prev) => [...prev, { role: '', company: '', duration: '', description: '' }])}
-              >
-                + Add
-              </button>
-            </div>
-            {experience.map((exp, idx) => (
-              <div key={idx} style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Role</label>
-                    <input
-                      type="text"
-                      value={exp.role || ''}
-                      onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, role: e.target.value } : x)))}
-                      placeholder="e.g., Software Intern"
-                    />
+        <div className="builder-form-side" style={{ display: 'grid', gap: '12px', alignContent: 'start' }}>
+          {/* 1. Academic Details */}
+          <div className="form-section" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(15,23,42,0.04)' }}>
+            <button
+              type="button"
+              onClick={() => toggleSection('academic')}
+              style={{ width: '100%', padding: '14px 18px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 }}>
+                  <i className="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>Academic Details</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                    {education.program} • CGPA: {education.cgpa ?? 0}
                   </div>
-                  <div className="form-group">
-                    <label>Company</label>
-                    <input
-                      type="text"
-                      value={exp.company || ''}
-                      onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, company: e.target.value } : x)))}
-                      placeholder="Organization"
-                    />
-                  </div>
+                </div>
+              </div>
+              <i className={`fa-solid fa-chevron-${openSection === 'academic' ? 'down' : 'right'}`} style={{ color: '#94a3b8', fontSize: '13px' }}></i>
+            </button>
+            {openSection === 'academic' && (
+              <div style={{ padding: '12px 18px 18px', borderTop: '1px solid #f1f5f9', display: 'grid', gap: '10px' }}>
+                <div className="form-group">
+                  <label>Program</label>
+                  <input type="text" value={education.program} readOnly style={{ background: '#f8fafc', width: '100%' }} />
                 </div>
                 <div className="form-group">
-                  <label>Description</label>
-                  <textarea
-                    rows="2"
-                    value={exp.description || ''}
-                    onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
-                    placeholder="Key responsibilities and outcomes..."
-                  />
+                  <label>Institution</label>
+                  <input type="text" value={instName} readOnly style={{ background: '#f8fafc', width: '100%' }} />
                 </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="form-section">
-            <div className="form-section-header">
-              <div className="form-section-title"><i className="fa-solid fa-diagram-project"></i> Projects</div>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline"
-                onClick={() => setProjects((prev) => [...prev, { title: '', tech: '', description: '' }])}
-              >
-                + Add
-              </button>
-            </div>
-            {projects.map((proj, idx) => (
-              <div key={idx} style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Project Title</label>
-                    <input
-                      type="text"
-                      value={proj.title || ''}
-                      onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))}
-                      placeholder="Project name"
-                    />
+                    <label>CGPA (Verified)</label>
+                    <input type="text" value={education.cgpa ?? 0} readOnly style={{ background: '#f8fafc' }} />
                   </div>
                   <div className="form-group">
-                    <label>Tech Stack</label>
-                    <input
-                      type="text"
-                      value={proj.tech || ''}
-                      onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, tech: e.target.value } : x)))}
-                      placeholder="React, Node.js, PostgreSQL"
-                    />
+                    <label>Roll Number / Batch</label>
+                    <input type="text" value={`${education.rollNumber || ''} (${education.batch || ''})`} readOnly style={{ background: '#f8fafc' }} />
                   </div>
                 </div>
-                <div className="form-group">
-                  <label>Description</label>
-                  <textarea
-                    rows="2"
-                    value={proj.description || ''}
-                    onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
-                    placeholder="What you built and achieved..."
-                  />
+              </div>
+            )}
+          </div>
+
+          {/* 2. Experience */}
+          <div className="form-section" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(15,23,42,0.04)' }}>
+            <button
+              type="button"
+              onClick={() => toggleSection('experience')}
+              style={{ width: '100%', padding: '14px 18px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f1f5f9', color: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 }}>
+                  <i className="fa-solid fa-briefcase"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>Experience</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                    {experience.filter((e) => e.role || e.company).length} {experience.filter((e) => e.role || e.company).length === 1 ? 'Entry' : 'Entries'}
+                  </div>
                 </div>
               </div>
-            ))}
+              <i className={`fa-solid fa-chevron-${openSection === 'experience' ? 'down' : 'right'}`} style={{ color: '#94a3b8', fontSize: '13px' }}></i>
+            </button>
+            {openSection === 'experience' && (
+              <div style={{ padding: '12px 18px 18px', borderTop: '1px solid #f1f5f9' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    onClick={() => setExperience((prev) => [...prev, { role: '', company: '', duration: '', description: '' }])}
+                  >
+                    + Add Experience
+                  </button>
+                </div>
+                {experience.map((exp, idx) => (
+                  <div key={idx} style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Role</label>
+                        <input
+                          type="text"
+                          value={exp.role || ''}
+                          onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, role: e.target.value } : x)))}
+                          placeholder="e.g., Software Intern"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Company</label>
+                        <input
+                          type="text"
+                          value={exp.company || ''}
+                          onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, company: e.target.value } : x)))}
+                          placeholder="Organization"
+                        />
+                      </div>
+                    </div>
+                    <div className="form-group">
+                      <label>Description</label>
+                      <textarea
+                        rows="2"
+                        value={exp.description || ''}
+                        onChange={(e) => setExperience((prev) => prev.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
+                        placeholder="Key responsibilities and outcomes..."
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="form-section">
-            <div className="form-section-header">
-              <div className="form-section-title"><i className="fa-solid fa-code"></i> Skills</div>
-            </div>
-            <div className="skill-tags-box">
-              {skills.map((skill) => (
-                <span key={skill} className="skill-tag">
-                  {skill} <span className="remove" onClick={() => handleRemoveSkill(skill)}>&times;</span>
-                </span>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-              <input
-                type="text"
-                value={newSkill}
-                onChange={(e) => setNewSkill(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddSkill(); } }}
-                placeholder="Add a skill (press Enter)..."
-                style={{ flex: 1, padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-              />
-              <button type="button" onClick={handleAddSkill} className="btn btn-sm btn-outline">Add</button>
-            </div>
+          {/* 3. Projects */}
+          <div className="form-section" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(15,23,42,0.04)' }}>
+            <button
+              type="button"
+              onClick={() => toggleSection('projects')}
+              style={{ width: '100%', padding: '14px 18px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 }}>
+                  <i className="fa-solid fa-diagram-project"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>Projects</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                    {projects.filter((p) => p.title).length} Projects
+                  </div>
+                </div>
+              </div>
+              <i className={`fa-solid fa-chevron-${openSection === 'projects' ? 'down' : 'right'}`} style={{ color: '#94a3b8', fontSize: '13px' }}></i>
+            </button>
+            {openSection === 'projects' && (
+              <div style={{ padding: '12px 18px 18px', borderTop: '1px solid #f1f5f9' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    onClick={() => setProjects((prev) => [...prev, { title: '', tech: '', description: '' }])}
+                  >
+                    + Add Project
+                  </button>
+                </div>
+                {projects.map((proj, idx) => (
+                  <div key={idx} style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Project Title</label>
+                        <input
+                          type="text"
+                          value={proj.title || ''}
+                          onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))}
+                          placeholder="Project name"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Tech Stack</label>
+                        <input
+                          type="text"
+                          value={proj.tech || ''}
+                          onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, tech: e.target.value } : x)))}
+                          placeholder="React, Node.js, PostgreSQL"
+                        />
+                      </div>
+                    </div>
+                    <div className="form-group">
+                      <label>Description</label>
+                      <textarea
+                        rows="2"
+                        value={proj.description || ''}
+                        onChange={(e) => setProjects((prev) => prev.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
+                        placeholder="What you built and achieved..."
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="form-section">
-            <div className="form-section-header">
-              <div className="form-section-title"><i className="fa-solid fa-certificate"></i> Certifications</div>
-            </div>
-            <div className="skill-tags-box">
-              {certifications.map((c, idx) => (
-                <span key={idx} className="skill-tag">
-                  {c.title || String(c)}{' '}
-                  <span className="remove" onClick={() => setCertifications((prev) => prev.filter((_, i) => i !== idx))}>&times;</span>
-                </span>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-              <input
-                type="text"
-                value={newCert}
-                onChange={(e) => setNewCert(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddCert(); } }}
-                placeholder="Add certification..."
-                style={{ flex: 1, padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-              />
-              <button type="button" onClick={handleAddCert} className="btn btn-sm btn-outline">Add</button>
-            </div>
+          {/* 4. Skills */}
+          <div className="form-section" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(15,23,42,0.04)' }}>
+            <button
+              type="button"
+              onClick={() => toggleSection('skills')}
+              style={{ width: '100%', padding: '14px 18px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#ede9fe', color: '#533afd', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 }}>
+                  <i className="fa-solid fa-code"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>Skills</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                    {skills.length > 0 ? `${skills.slice(0, 3).join(', ')}${skills.length > 3 ? ` + ${skills.length - 3} more` : ''}` : 'No skills added yet'}
+                  </div>
+                </div>
+              </div>
+              <i className={`fa-solid fa-chevron-${openSection === 'skills' ? 'down' : 'right'}`} style={{ color: '#94a3b8', fontSize: '13px' }}></i>
+            </button>
+            {openSection === 'skills' && (
+              <div style={{ padding: '12px 18px 18px', borderTop: '1px solid #f1f5f9' }}>
+                <div className="skill-tags-box">
+                  {skills.map((skill) => (
+                    <span key={skill} className="skill-tag">
+                      {skill} <span className="remove" onClick={() => handleRemoveSkill(skill)}>&times;</span>
+                    </span>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                  <input
+                    type="text"
+                    value={newSkill}
+                    onChange={(e) => setNewSkill(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddSkill(); } }}
+                    placeholder="Add a skill (press Enter)..."
+                    style={{ flex: 1, padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                  <button type="button" onClick={handleAddSkill} className="btn btn-sm btn-outline">Add</button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 5. Certifications */}
+          <div className="form-section" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(15,23,42,0.04)' }}>
+            <button
+              type="button"
+              onClick={() => toggleSection('certifications')}
+              style={{ width: '100%', padding: '14px 18px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 }}>
+                  <i className="fa-solid fa-certificate"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>Certifications</div>
+                  <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>
+                    {certifications.length} {certifications.length === 1 ? 'Certification' : 'Certifications'}
+                  </div>
+                </div>
+              </div>
+              <i className={`fa-solid fa-chevron-${openSection === 'certifications' ? 'down' : 'right'}`} style={{ color: '#94a3b8', fontSize: '13px' }}></i>
+            </button>
+            {openSection === 'certifications' && (
+              <div style={{ padding: '12px 18px 18px', borderTop: '1px solid #f1f5f9' }}>
+                <div className="skill-tags-box">
+                  {certifications.map((c, idx) => (
+                    <span key={idx} className="skill-tag">
+                      {typeof c === 'string' ? c : (c?.title || c?.name || '')}{' '}
+                      <span className="remove" onClick={() => setCertifications((prev) => prev.filter((_, i) => i !== idx))}>&times;</span>
+                    </span>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                  <input
+                    type="text"
+                    value={newCert}
+                    onChange={(e) => setNewCert(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddCert(); } }}
+                    placeholder="Add certification..."
+                    style={{ flex: 1, padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                  <button type="button" onClick={handleAddCert} className="btn btn-sm btn-outline">Add</button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -357,9 +539,14 @@ const LmsCareerResume = () => {
           {resumeFile && (
             <div style={{ padding: '10px 14px', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '8px', marginBottom: '12px', fontSize: '12.5px', color: '#065f46', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>Saved PDF: <strong>{resumeFile.originalName || 'Resume.pdf'}</strong></span>
-              <a href={`/api/files/${resumeFile.id}`} target="_blank" rel="noreferrer" style={{ color: '#047857', fontWeight: 700 }}>
+              <button
+                type="button"
+                onClick={() => filesService.downloadFile(resumeFile.id, resumeFile.originalName || 'Resume.pdf')
+                  .catch((err) => setStatusMsg(err?.response?.data?.message || 'Could not download the resume.'))}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#047857', fontWeight: 700 }}
+              >
                 Download
-              </a>
+              </button>
             </div>
           )}
           <div className="resume-preview-frame">
@@ -426,7 +613,7 @@ const LmsCareerResume = () => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

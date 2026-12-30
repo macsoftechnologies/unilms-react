@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useTablePagination } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
+import { notify } from '../../../utils/notify';
 
 const OrgAdmissionsPayments = () => {
   const [payments, setPayments] = useState([]);
@@ -10,13 +11,14 @@ const OrgAdmissionsPayments = () => {
   const [receiptModalData, setReceiptModalData] = useState(null);
   const [search, setSearch] = useState('');
   const [filterMode, setFilterMode] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Form State
   const [selectedOfferId, setSelectedOfferId] = useState('');
   const [amount, setAmount] = useState('');
-  const [paymentMode, setPaymentMode] = useState('UPI / QR');
+  const [paymentMode, setPaymentMode] = useState('Cash');
   const [reference, setReference] = useState('');
   const [remarks, setRemarks] = useState('');
 
@@ -108,7 +110,7 @@ const OrgAdmissionsPayments = () => {
       setSelectedOfferId('');
       setAmount('');
     }
-    setPaymentMode('UPI / QR');
+    setPaymentMode('Cash');
     setReference('');
     setRemarks('');
     setIsModalOpen(true);
@@ -128,16 +130,16 @@ const OrgAdmissionsPayments = () => {
     e.preventDefault();
     const candidate = candidatesWithOffers.find((c) => c.id.toString() === selectedOfferId);
     if (!candidate) {
-      alert('Please select a candidate');
+      notify('Please select a candidate', 'warning');
       return;
     }
     const numericAmount = parseFloat(amount);
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      alert('Please enter a valid positive payment amount.');
+      notify('Please enter a valid positive payment amount.', 'warning');
       return;
     }
     if (paymentMode !== 'Cash' && !reference.trim()) {
-      alert(`Transaction / Reference ID is required for "${paymentMode}" payments.`);
+      notify(`Transaction / Reference ID is required for "${paymentMode}" payments.`, 'warning');
       return;
     }
 
@@ -155,7 +157,7 @@ const OrgAdmissionsPayments = () => {
       showToast(`Payment of ₹${numericAmount.toLocaleString('en-IN')} recorded for ${candidate.full_name}!`);
       await loadData();
     } catch (err) {
-      alert('Failed to record payment: ' + (err.response?.data?.message || err.message));
+      notify('Failed to record payment: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -397,46 +399,37 @@ const OrgAdmissionsPayments = () => {
           <span><i className="fa-solid fa-circle-info me-2"></i>Admission (first) fee is collected here; later fees in <Link to="/unilms/org/fees/collections" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Fees &rarr; Collections</Link>.</span>
         </div>
 
-        {/* Quick Search & Status Filter */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-          <div style={{ position: 'relative', maxWidth: '380px', width: '100%' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
-            <input
-              type="text"
-              placeholder="Search by receipt, app number, or candidate..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
-            />
-          </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {[
-              { key: 'ALL', label: `All (${ledgerRows.length})` },
-              { key: 'PENDING', label: `Pending (${ledgerRows.filter(r => !r.is_paid).length})` },
-              { key: 'PAID', label: `Paid (${ledgerRows.filter(r => r.is_paid).length})` },
-            ].map(tab => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setFilterMode(tab.key)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  fontSize: '12.5px',
-                  fontWeight: '600',
-                  border: '1px solid',
-                  borderColor: filterMode === tab.key ? '#7C3AED' : '#E2E8F0',
-                  background: filterMode === tab.key ? '#7C3AED' : '#FFFFFF',
-                  color: filterMode === tab.key ? '#FFFFFF' : '#475569',
-                  cursor: 'pointer'
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Quick Search, Status Filter & Export */}
+        <ListFilters
+          filters={{ search, status: filterMode }}
+          onFiltersChange={(patch) => {
+            if (patch.search !== undefined) setSearch(patch.search);
+            if (patch.status !== undefined) setFilterMode(patch.status);
+          }}
+          onReset={() => {
+            setSearch('');
+            setFilterMode('ALL');
+          }}
+          searchPlaceholder="Search by receipt, app number, or candidate..."
+          statusOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'PENDING', label: 'Pending' },
+            { value: 'PAID', label: 'Paid' },
+          ]}
+          counts={{
+            PENDING: ledgerRows.filter((r) => !r.is_paid).length,
+            PAID: ledgerRows.filter((r) => r.is_paid).length,
+          }}
+          exporting={exporting}
+          onExport={async (fmt) => {
+            try {
+              setExporting(true);
+              await downloadTableExport('/admissions/payments/export', { search, format: fmt }, `admissions_payments.${fmt}`);
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
 
         {/* Payments Table */}
         <div className="table-container" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
@@ -724,10 +717,10 @@ const OrgAdmissionsPayments = () => {
                       boxSizing: 'border-box'
                     }}
                   >
+                    <option value="Cash">Cash</option>
                     <option value="UPI / QR">UPI / QR</option>
                     <option value="Bank Transfer">Bank Transfer / NEFT</option>
                     <option value="Cheque / DD">Cheque / Demand Draft</option>
-                    <option value="Cash">Cash</option>
                     <option value="Debit/Credit Card">Debit / Credit Card</option>
                   </select>
                 </div>

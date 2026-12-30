@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import { usePagedList } from '../../../hooks/usePagedList';
 import financeService from '../../../services/finance.service';
 import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
-import { getCurrentAcademicYear } from '../../../utils/date';
+import { getCurrentAcademicYear, formatDate } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
 
 const OrgFeesInvoicing = () => {
   // Enterprise Confirmation Dialog Hook
@@ -15,12 +17,34 @@ const OrgFeesInvoicing = () => {
   const urlSemester = searchParams.get('semester');
 
   const [assignMode, setAssignMode] = useState('BULK'); // 'BULK' | 'INDIVIDUAL'
-  const [invoices, setInvoices] = useState([]);
   const [students, setStudents] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [cohorts, setCohorts] = useState([]);
   const [structures, setStructures] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [formLoading, setFormLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    items: invoices,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    filters: invoiceFilters,
+    counts: invoiceCounts,
+    loading: invoicesLoading,
+    setPage: setCurrentPage,
+    setPageSize,
+    setFilters: setInvoiceFilters,
+    resetFilters: resetInvoiceFilters,
+    reload: reloadInvoices,
+  } = usePagedList({
+    fetcher: (params) => financeService.getInvoices(params),
+    defaultPageSize: 25,
+    defaultSort: 'createdAt:desc',
+    withCounts: true,
+  });
+  const loading = formLoading || invoicesLoading;
+  const paginatedInvoices = invoices;
 
   // Installment Plan Configuration
   const [installmentPlan, setInstallmentPlan] = useState('2_TRANCHES'); // 'FULL' | '2_TRANCHES' | '3_TRANCHES'
@@ -72,26 +96,23 @@ const OrgFeesInvoicing = () => {
   const [toastMsg, setToastMsg] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadFormLookups = useCallback(async () => {
+    setFormLoading(true);
     try {
-      const [stuRes, structRes, invRes, progRes, cohortRes] = await Promise.all([
-        studentsService.getStudents(),
+      const [stuRes, structRes, progRes, cohortRes] = await Promise.all([
+        studentsService.lookupStudents({ limit: 100 }),
         financeService.getFeeStructures(),
-        financeService.getInvoices(),
         academicsService.getPrograms(),
         academicsService.getCohorts().catch(() => []),
       ]);
 
       const stuList = Array.isArray(stuRes) ? stuRes : (stuRes?.data || []);
       const structList = Array.isArray(structRes) ? structRes : (structRes?.data || []);
-      const invList = Array.isArray(invRes) ? invRes : (invRes?.data || []);
       const progList = Array.isArray(progRes) ? progRes : (progRes?.data || []);
       const cohortList = Array.isArray(cohortRes) ? cohortRes : (cohortRes?.data || []);
 
       setStudents(stuList);
       setStructures(structList);
-      setInvoices(invList);
       setPrograms(progList);
       setCohorts(cohortList);
 
@@ -117,22 +138,17 @@ const OrgFeesInvoicing = () => {
     } catch (e) {
       console.error('Failed to load invoicing desk data:', e);
     } finally {
-      setLoading(false);
+      setFormLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadData();
   }, []);
 
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedInvoices,
-    totalItems
-  } = useTablePagination(invoices, 10);
+  const loadData = useCallback(async () => {
+    await reloadInvoices();
+  }, [reloadInvoices]);
+
+  useEffect(() => {
+    loadFormLookups();
+  }, [loadFormLookups]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -219,11 +235,11 @@ const OrgFeesInvoicing = () => {
   const handleIndividualSubmit = async (e) => {
     e.preventDefault();
     if (!selectedStudentId) {
-      alert('Please select an enrolled student.');
+      notify('Please select an enrolled student.', 'warning');
       return;
     }
     if (!customAmount || Number(customAmount) <= 0) {
-      alert('Please specify a valid fee amount.');
+      notify('Please specify a valid fee amount.', 'warning');
       return;
     }
 
@@ -232,11 +248,11 @@ const OrgFeesInvoicing = () => {
 
     const confirmed = await confirm({
       title: 'Confirm Issue Student Fee Demand',
-      message: `Issue fee invoice for ₹${Number(customAmount).toLocaleString()} to ${st ? `${st.firstName} ${st.lastName || ''}` : 'selected student'}?`,
+      message: `Issue fee invoice for ₹${Number(customAmount).toLocaleString('en-IN')} to ${st ? `${st.firstName} ${st.lastName || ''}` : 'selected student'}?`,
       details: [
         `Student: ${st ? `${st.firstName} ${st.lastName || ''} (${st.rollNumber || 'No Roll'})` : 'N/A'}`,
-        `Amount: ₹${Number(customAmount).toLocaleString()}`,
-        `Due Date: ${dueDate}`,
+        `Amount: ₹${Number(customAmount).toLocaleString('en-IN')}`,
+        `Due Date: ${formatDate(dueDate)}`,
         `Payment Tranches: ${installmentPlan === 'FULL' ? 'Full Lump-sum' : installmentPlan === '2_TRANCHES' ? '2 Tranches' : '3 Tranches'}`
       ],
       confirmText: 'Yes, Issue Invoice',
@@ -263,7 +279,7 @@ const OrgFeesInvoicing = () => {
       showToast(`Fee demand of ₹${Number(customAmount).toLocaleString()} issued to ${studentName} successfully!`);
       await loadData();
     } catch (err) {
-      alert('Failed to issue invoice: ' + (err.response?.data?.message || err.message));
+      notify('Failed to issue invoice: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -273,16 +289,16 @@ const OrgFeesInvoicing = () => {
   const handleBulkSubmit = async (e) => {
     e.preventDefault();
     if (!bulkProgramId) {
-      alert('Please select a degree program.');
+      notify('Please select a degree program.', 'warning');
       return;
     }
     const struct = bulkMatchedStructure || findBulkFeeStructure(bulkProgramId, bulkCohortId, bulkSemester);
     if (!struct) {
-      alert(`No fee set for Semester ${bulkSemester} in Fee Matrix. Please configure it in Fee Matrix first.`);
+      notify(`No fee set for Semester ${bulkSemester} in Fee Matrix. Please configure it in Fee Matrix first.`, 'warning');
       return;
     }
     if (!bulkAmount || Number(bulkAmount) <= 0) {
-      alert('Please enter a valid billing amount.');
+      notify('Please enter a valid billing amount.', 'warning');
       return;
     }
 
@@ -326,7 +342,7 @@ const OrgFeesInvoicing = () => {
       showToast(`Batch Demand Generated! Successfully created ${count} invoices with installment plan.`);
       await loadData();
     } catch (err) {
-      alert('Bulk demand generation failed: ' + (err.response?.data?.message || err.message));
+      notify('Bulk demand generation failed: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -672,10 +688,9 @@ const OrgFeesInvoicing = () => {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                     Tranche 1 Due Date
                   </label>
-                  <input
-                    type="date"
+                  <IndianDateInput
                     value={bulkDueDate}
-                    onChange={(e) => setBulkDueDate(e.target.value)}
+                    onChange={(val) => setBulkDueDate(val)}
                     className="form-control"
                     required
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
@@ -703,10 +718,9 @@ const OrgFeesInvoicing = () => {
                     <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                       Tranche 2 Due Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={bulkTranche2Date}
-                      onChange={(e) => setBulkTranche2Date(e.target.value)}
+                      onChange={(val) => setBulkTranche2Date(val)}
                       className="form-control"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
                     />
@@ -718,10 +732,9 @@ const OrgFeesInvoicing = () => {
                     <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                       Tranche 3 Due Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={bulkTranche3Date}
-                      onChange={(e) => setBulkTranche3Date(e.target.value)}
+                      onChange={(val) => setBulkTranche3Date(val)}
                       className="form-control"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
                     />
@@ -812,10 +825,9 @@ const OrgFeesInvoicing = () => {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                     Tranche 1 Due Date
                   </label>
-                  <input
-                    type="date"
+                  <IndianDateInput
                     value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
+                    onChange={(val) => setDueDate(val)}
                     className="form-control"
                     required
                     style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
@@ -843,10 +855,9 @@ const OrgFeesInvoicing = () => {
                     <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                       Tranche 2 Due Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={tranche2Date}
-                      onChange={(e) => setTranche2Date(e.target.value)}
+                      onChange={(val) => setTranche2Date(val)}
                       className="form-control"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
                     />
@@ -858,10 +869,9 @@ const OrgFeesInvoicing = () => {
                     <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
                       Tranche 3 Due Date
                     </label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={tranche3Date}
-                      onChange={(e) => setTranche3Date(e.target.value)}
+                      onChange={(val) => setTranche3Date(val)}
                       className="form-control"
                       style={{ width: '100%', padding: '9px 12px', borderRadius: '8px' }}
                     />
@@ -888,13 +898,41 @@ const OrgFeesInvoicing = () => {
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Active Fee Invoices ({invoices.length})</h3>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Active Fee Invoices ({totalItems})</h3>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Generated invoices with installment tranche plans</div>
             </div>
             <Link to="/unilms/org/fees/collections" className="btn btn-outline" style={{ fontSize: '12px', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
               View in Cashier Counter &rarr;
             </Link>
           </div>
+
+          <ListFilters
+            filters={invoiceFilters}
+            onFiltersChange={setInvoiceFilters}
+            onReset={resetInvoiceFilters}
+            searchPlaceholder="Search by invoice #, roll no, or student name..."
+            programs={programs}
+            cohorts={cohorts}
+            showSemester
+            showDateRange
+            statusOptions={[
+              { value: 'ALL', label: 'All' },
+              { value: 'PENDING', label: 'Pending' },
+              { value: 'PARTIAL', label: 'Partial' },
+              { value: 'PAID', label: 'Paid' },
+              { value: 'OVERDUE', label: 'Overdue' },
+            ]}
+            counts={invoiceCounts}
+            exporting={exporting}
+            onExport={async (fmt) => {
+              try {
+                setExporting(true);
+                await downloadTableExport('/finance/invoices/export', { ...invoiceFilters, format: fmt }, `fee_invoices.${fmt}`);
+              } finally {
+                setExporting(false);
+              }
+            }}
+          />
 
           <div style={{ overflowX: 'auto' }}>
             <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>

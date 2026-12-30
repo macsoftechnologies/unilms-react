@@ -3,45 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom';
 import academicsService from '../../../services/academics.service';
 
 const defaultCourseData = {
-  title: 'Cloud Architecture & Microservices 2026',
+  title: 'No Course Selected',
   category: '',
-  duration: 180,
-  instructor: 'Faculty Course Lead',
-  chapters: [
-    {
-      id: 1,
-      title: 'Chapter 1: Container Fundamentals & Docker Internals',
-      lessons: [
-        { id: 1, title: '1.1 Monolith to Microservices Deconstruction', duration: '14m', videoId: '1xo-0gCVhTU' },
-        { id: 2, title: '1.2 Linux Namespaces & Cgroups Container Isolation', duration: '18m', videoId: '01wAcUQpu10' },
-        { id: 3, title: '1.3 Multi-Stage Dockerfile Optimization', duration: '22m', videoId: 'fqMOX6JJhGo' }
-      ]
-    },
-    {
-      id: 2,
-      title: 'Chapter 2: Kubernetes Orchestration & Networking',
-      lessons: [
-        { id: 4, title: '2.1 Pods, Deployments & ReplicaSets', duration: '25m', videoId: 'X48VuDVv0do' },
-        { id: 5, title: '2.2 Services & Ingress NGINX Controllers', duration: '28m', videoId: '80Ew_fsV4rM' },
-        { id: 6, title: '2.3 ConfigMaps, Secrets & Environment Variables', duration: '16m', videoId: 'W_qU_27P_7Q' }
-      ]
-    },
-    {
-      id: 3,
-      title: 'Chapter 3: Resilient Service Mesh & Observability',
-      lessons: [
-        { id: 7, title: '3.1 Istio Service Mesh & Envoy Sidecars', duration: '20m', videoId: '16fgzRbjRVg' },
-        { id: 8, title: '3.2 Distributed Tracing with Jaeger & OpenTelemetry', duration: '24m', videoId: 'cQP8WApzIQQ' }
-      ]
-    }
-  ]
+  duration: 0,
+  instructor: '—',
+  chapters: []
 };
 
 const LmsMaterialsWatchCourse = () => {
   const [searchParams] = useSearchParams();
   const subjectId = searchParams.get('subjectId');
   const [course, setCourse] = useState(defaultCourseData);
-  const [activeLesson, setActiveLesson] = useState(defaultCourseData.chapters[0].lessons[0]);
+  const [activeLesson, setActiveLesson] = useState(defaultCourseData.chapters?.[0]?.lessons?.[0] || null);
   const [completed, setCompleted] = useState([1]);
 
   useEffect(() => {
@@ -110,7 +83,7 @@ const LmsMaterialsWatchCourse = () => {
                 <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", cursor: "pointer", boxShadow: "0 0 25px rgba(99, 102, 241, 0.6)" }}>
                   <i className="fa-solid fa-play fa-xl" style={{ marginLeft: "4px" }}></i>
                 </div>
-                <h3 style={{ fontSize: "18px", fontWeight: "700", marginBottom: "6px" }}>{activeLesson.title}</h3>
+                <h3 style={{ fontSize: "18px", fontWeight: "700", marginBottom: "6px" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
                 <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.7)", margin: "0" }}>
                   Interactive Video Lecture Player &bull; 1080p Full HD
                 </p>
@@ -119,17 +92,18 @@ const LmsMaterialsWatchCourse = () => {
 
             <div style={{ padding: "14px 18px", background: "var(--surface)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
               <div style={{ minWidth: 0, flex: "1 1 200px" }}>
-                <h3 style={{ fontSize: "15px", fontWeight: "700", margin: "0 0 4px", wordBreak: "break-word" }}>{activeLesson.title}</h3>
-                <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Duration: {activeLesson.duration}</span>
+                <h3 style={{ fontSize: "15px", fontWeight: "700", margin: "0 0 4px", wordBreak: "break-word" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
+                <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Duration: {activeLesson?.duration || '—'}</span>
               </div>
               <button
                 type="button"
-                onClick={() => toggleComplete(activeLesson.id)}
-                className={`btn ${completed.includes(activeLesson.id) ? 'btn-success' : 'btn-outline'}`}
+                disabled={!activeLesson}
+                onClick={() => activeLesson && toggleComplete(activeLesson.id)}
+                className={`btn ${activeLesson && completed.includes(activeLesson.id) ? 'btn-success' : 'btn-outline'}`}
                 style={{ padding: "7px 16px", borderRadius: "10px", fontSize: "12.5px", fontWeight: "700", flexShrink: 0 }}
               >
-                <i className={`fa-solid ${completed.includes(activeLesson.id) ? 'fa-circle-check' : 'fa-check'} me-1`}></i>
-                {completed.includes(activeLesson.id) ? 'Completed' : 'Mark as Done'}
+                <i className={`fa-solid ${activeLesson && completed.includes(activeLesson.id) ? 'fa-circle-check' : 'fa-check'} me-1`}></i>
+                {activeLesson && completed.includes(activeLesson.id) ? 'Completed' : 'Mark as Done'}
               </button>
             </div>
           </div>

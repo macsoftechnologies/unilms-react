@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import accountsService from '../../../services/accounts.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { formatDate } from '../../../utils/date';
 
 const OrgAccountsIndex = () => {
   const [stats, setStats] = useState(null);
@@ -387,7 +388,7 @@ const OrgAccountsIndex = () => {
                           {t.voucher_number || t.voucherNumber}
                         </td>
                         <td style={{ padding: '12px 16px', fontSize: '12.5px', color: '#334155' }}>
-                          <div>{t.transaction_date || t.transactionDate}</div>
+                          <div>{formatDate(t.transaction_date || t.transactionDate)}</div>
                           <small style={{ color: '#64748b' }}>{t.voucher_type || t.voucherType}</small>
                         </td>
                         <td style={{ padding: '12px 16px', fontSize: '12.5px', color: '#334155' }}>

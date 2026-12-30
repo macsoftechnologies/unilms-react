@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import academicsService from '../../../services/academics.service';
 import examinationsService from '../../../services/examinations.service';
+import { formatDate } from '../../../utils/date';
 import staffService from '../../../services/staff.service';
 import apiClient from '../../../services/api';
+import { confirmText } from '../../../utils/notify';
 
 const OrgExaminationsInvigilation = () => {
   // Master Data
@@ -77,17 +79,23 @@ const OrgExaminationsInvigilation = () => {
       // Load saved duties from PostgreSQL
       const rawDuties = Array.isArray(dutiesRes?.data) ? dutiesRes.data : (Array.isArray(dutiesRes) ? dutiesRes : []);
       setDuties(
-        rawDuties.map((d) => ({
-          id: d.id,
-          exam_name: d.examName,
-          exam_date: d.examDate ? String(d.examDate).split('T')[0] : '',
-          hall: d.hallRoom,
-          invigilator_name: d.facultyName,
-          invigilator_role: d.role,
-          sessions: 1,
-          paid: d.status === 'Paid',
-          total_charge: 0,
-        })),
+        rawDuties.map((d) => {
+          const sessions = Number(d.sessions) || 1;
+          const rate = Number(d.ratePerSession) || 0;
+          return {
+            id: d.id,
+            exam_id: d.examId || null,
+            exam_name: d.examName,
+            exam_date: d.examDate ? String(d.examDate).split('T')[0] : '',
+            hall: d.hallRoom,
+            invigilator_name: d.facultyName,
+            invigilator_role: d.role,
+            sessions,
+            charge_per_session: rate,
+            paid: d.status === 'Paid',
+            total_charge: sessions * rate,
+          };
+        }),
       );
     } catch (err) {
       console.error('Failed to load invigilation data:', err);
@@ -110,6 +118,28 @@ const OrgExaminationsInvigilation = () => {
   const filteredDuties = duties.filter(d => {
     if (statusFilter === 'PAID' && !d.paid) return false;
     if (statusFilter === 'UNPAID' && d.paid) return false;
+    if (selectedExamId !== 'ALL') {
+      const selExam = exams.find(ex => String(ex.id) === String(selectedExamId));
+      const matchesId = d.exam_id && String(d.exam_id) === String(selectedExamId);
+      const matchesTitle = selExam && String(d.exam_name || '').toLowerCase() === String(selExam.title || '').toLowerCase();
+      if (!matchesId && !matchesTitle) return false;
+    }
+    if (selectedDeptId !== 'ALL' || selectedProgramId !== 'ALL') {
+      const matchingSchedule = schedules.find(s => {
+        const subName = String(s.subject?.name || '').toLowerCase();
+        const dutyExam = String(d.exam_name || '').toLowerCase();
+        const matchesSub = subName && dutyExam && subName === dutyExam;
+        const matchesExam = d.exam_id && s.examId && String(d.exam_id) === String(s.examId);
+        return matchesSub || matchesExam;
+      });
+      if (matchingSchedule) {
+        const progId = matchingSchedule.subject?.programId || matchingSchedule.exam?.programId;
+        const prog = programs.find(p => p.id === progId);
+        const deptId = matchingSchedule.subject?.departmentId || prog?.departmentId || prog?.department_id;
+        if (selectedDeptId !== 'ALL' && deptId && String(deptId) !== String(selectedDeptId)) return false;
+        if (selectedProgramId !== 'ALL' && progId && String(progId) !== String(selectedProgramId)) return false;
+      }
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const stName = (d.invigilator_name || '').toLowerCase();
@@ -139,14 +169,19 @@ const OrgExaminationsInvigilation = () => {
     const sch = schedules.find(s => s.id === formScheduleId);
     const subTitle = sch?.subject?.name || 'Examination Session';
     const examDate = sch?.date || new Date().toISOString();
+    const sessions = Math.max(1, parseInt(formSessions, 10) || 1);
+    const ratePerSession = Math.max(0, Number(formRate) || 0);
 
     try {
       await apiClient.post('/examinations/invigilation', {
+        examId: sch?.examId || null,
         examName: subTitle,
         examDate,
         hallRoom: formHall,
         facultyName: formInvigilatorName.trim(),
         role: formInvigilatorRole,
+        sessions,
+        ratePerSession,
         status: formPaid ? 'Paid' : 'Assigned',
       });
       await loadData();
@@ -172,7 +207,7 @@ const OrgExaminationsInvigilation = () => {
   };
 
   const handleDeleteDuty = async (id, name) => {
-    if (!window.confirm(`Remove invigilation allocation for ${name}?`)) return;
+    if (!(await confirmText(`Remove invigilation allocation for ${name}?`))) return;
     try {
       await apiClient.delete(`/examinations/invigilation/${id}`);
       await loadData();
@@ -290,7 +325,7 @@ const OrgExaminationsInvigilation = () => {
         <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#16A34A', textTransform: 'uppercase' }}>Honorarium Disbursed</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>₹{totalPaid.toLocaleString()}</div>
+            <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>₹{totalPaid.toLocaleString('en-IN')}</div>
           </div>
           <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-circle-check"></i>
@@ -300,7 +335,7 @@ const OrgExaminationsInvigilation = () => {
         <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '700', color: '#D97706', textTransform: 'uppercase' }}>Pending Remittance</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>₹{totalPending.toLocaleString()}</div>
+            <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>₹{totalPending.toLocaleString('en-IN')}</div>
           </div>
           <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-clock"></i>
@@ -449,11 +484,11 @@ const OrgExaminationsInvigilation = () => {
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '12px' }}>
-                      <div>{d.exam_date}</div>
+                      <div>{formatDate(d.exam_date)}</div>
                       <div style={{ fontSize: '11px', color: '#64748B' }}>{d.sessions} Session(s)</div>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
-                      ₹{d.total_charge?.toLocaleString()}
+                      ₹{d.total_charge?.toLocaleString('en-IN')}
                       <span style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '400', marginLeft: '4px' }}>
                         (@ ₹{d.charge_per_session})
                       </span>
@@ -569,22 +604,46 @@ const OrgExaminationsInvigilation = () => {
                 >
                   {schedules.map(s => (
                     <option key={s.id} value={s.id}>
-                      {s.subject?.name || 'Subject'} &bull; {s.date ? new Date(s.date).toLocaleDateString() : 'TBD'} ({s.hallRoomNo || s.venue || 'Hall'})
+                      {s.subject?.name || 'Subject'} &bull; {s.date ? formatDate(s.date) : 'TBD'} ({s.hallRoomNo || s.venue || 'Hall'})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Examiner / Faculty Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Dr. Rajesh Sharma"
-                  value={formInvigilatorName}
-                  onChange={(e) => setFormInvigilatorName(e.target.value)}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
-                />
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Examiner / Faculty Member *</label>
+                {liveFaculty.length > 0 ? (
+                  <select
+                    required
+                    value={formInvigilatorName}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      setFormInvigilatorName(name);
+                      const matched = liveFaculty.find((f) => `${f.firstName || ''} ${f.lastName || ''}`.trim() === name);
+                      if (matched?.designation) setFormInvigilatorRole(matched.designation);
+                    }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  >
+                    <option value="">-- Select Staff Member --</option>
+                    {liveFaculty.map((f) => {
+                      const fullName = `${f.firstName || ''} ${f.lastName || ''}`.trim();
+                      return (
+                        <option key={f.id} value={fullName}>
+                          {fullName} {f.employeeCode ? `(${f.employeeCode})` : ''} — {f.designation || f.staffType || 'Faculty'}
+                        </option>
+                      );
+                    })}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    placeholder="Select or enter faculty name"
+                    value={formInvigilatorName}
+                    onChange={(e) => setFormInvigilatorName(e.target.value)}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px' }}
+                  />
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>

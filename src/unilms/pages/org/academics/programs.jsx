@@ -4,6 +4,7 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import academicsService from '../../../services/academics.service';
 import obeService from '../../../services/obe.service';
 import apiClient from '../../../services/api';
+import { notify } from '../../../utils/notify';
 
 const DEFAULT_DEGREE_STREAMS = [
   { id: 'UG', code: 'UG', name: 'Undergraduate (UG)', examples: 'B.Pharm, B.Tech', defaultDuration: 4, active: true },
@@ -25,19 +26,47 @@ const sortOutcomesNatural = (list) => {
   });
 };
 
+export const ACCREDITATION_TYPE_OPTIONS = [
+  { value: 'ENGINEERING', label: 'Engineering (NBA) — B.Tech, B.E., M.Tech, Diploma Engg.' },
+  { value: 'MANAGEMENT', label: 'Management — MBA, PGDM, BBA' },
+  { value: 'PHARMACY', label: 'Pharmacy — B.Pharm, M.Pharm, Pharm.D, D.Pharm' },
+  { value: 'COMPUTER_APPLICATIONS', label: 'Computer Applications — MCA, BCA' },
+  { value: 'ARCHITECTURE', label: 'Architecture — B.Arch' },
+  { value: 'GENERAL', label: 'General (UGC / NAAC) — B.Sc, B.Com, B.A' },
+];
+
+const FRAMEWORK_LABELS = {
+  ENGINEERING: 'NBA 2025 Engineering Framework (PO1–PO11 + PSOs by department)',
+  MANAGEMENT: 'Management Framework (POs + PSOs by department)',
+  PHARMACY: 'Pharmacy Framework (POs + PSOs by department)',
+  COMPUTER_APPLICATIONS: 'Computer Applications Framework (POs + PSOs by department)',
+  ARCHITECTURE: 'Architecture Framework (POs + PSOs by department)',
+  GENERAL: 'UGC / NAAC Framework (POs + PSOs by department)',
+};
+
 const getFrameworkLabel = (prog) => {
   if (!prog) return 'OBE Accreditation Framework';
+  if (prog.accreditationType && FRAMEWORK_LABELS[prog.accreditationType]) return FRAMEWORK_LABELS[prog.accreditationType];
   const text = `${prog.code || ''} ${prog.name || ''} ${prog.type || ''} ${prog.dept_name || ''}`.toUpperCase();
   if (text.includes('MBA') || text.includes('PGDM') || text.includes('MANAGEMENT') || text.includes('BBA') || text.includes('BUSINESS')) {
-    return 'NBA Management Framework (8 POs + 2 PSOs)';
+    return 'Management Framework (8 POs + PSOs by department)';
   }
   if (text.includes('PHARM') || text.includes('PHARMA')) {
-    return 'PCI / NBA Pharmacy Framework (11 POs + 2 PSOs)';
+    return 'NBA Pharmacy Framework (11 POs + PSOs by department)';
   }
   if (text.includes('B.COM') || text.includes('BCOM') || text.includes('M.COM') || text.includes('B.A') || text.includes('ARTS') || text.includes('COMMERCE')) {
-    return 'UGC / NAAC Quality Framework (6 POs + 2 PSOs)';
+    return 'UGC / NAAC Framework (6 POs + PSOs by department)';
   }
-  return 'NBA Tier-1 Washington Accord Framework (12 POs + 2 PSOs)';
+  return 'NBA 2025 Engineering Framework (11 POs + PSOs by department)';
+};
+
+const COMMON_BRANCHES_BY_DEGREE = {
+  BTECH: ['Computer Science and Engineering', 'Electronics and Communication Engineering', 'Electrical and Electronics Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Information Technology', 'Artificial Intelligence & Machine Learning', 'Data Science'],
+  BE: ['Computer Science and Engineering', 'Electronics and Communication Engineering', 'Electrical and Electronics Engineering', 'Mechanical Engineering', 'Civil Engineering'],
+  MTECH: ['Computer Science and Engineering', 'VLSI Design', 'Power Systems', 'Structural Engineering', 'Thermal Engineering'],
+  ME: ['Computer Science and Engineering', 'VLSI Design', 'Power Systems', 'Structural Engineering'],
+  DIPENG: ['Computer Engineering', 'Electronics Engineering', 'Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering'],
+  MPHARM: ['Pharmaceutics', 'Pharmacology', 'Pharmaceutical Chemistry', 'Pharmaceutical Analysis'],
 };
 
 const OrgAcademicsPrograms = () => {
@@ -58,6 +87,17 @@ const OrgAcademicsPrograms = () => {
   const [type, setType] = useState('UG');
   const [durationYears, setDurationYears] = useState(4);
   const [termType, setTermType] = useState('SEMESTER');
+  const [accreditationType, setAccreditationType] = useState('ENGINEERING');
+  const [sanctionedIntake, setSanctionedIntake] = useState('');
+  // Degree catalogue: Department → Degree → Branch; the rest is filled in from the degree.
+  const [degreeCatalog, setDegreeCatalog] = useState([]);
+  const [degreeCode, setDegreeCode] = useState(''); // '' = not chosen, 'OTHER' = manual form
+  const [allowOtherDegree, setAllowOtherDegree] = useState(true);
+  const [originalDegreeCode, setOriginalDegreeCode] = useState('');
+  const [branchName, setBranchName] = useState('');
+  const [overrideTerms, setOverrideTerms] = useState(false);
+  const [codeTouched, setCodeTouched] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const loadData = async () => {
@@ -99,6 +139,43 @@ const OrgAcademicsPrograms = () => {
 
   const [selectedProgForPo, setSelectedProgForPo] = useState(null);
   const [isPoModalOpen, setIsPoModalOpen] = useState(false);
+
+  // AC1: sanctioned intake per academic year
+  const [intakeProg, setIntakeProg] = useState(null);
+  const [intakeYears, setIntakeYears] = useState([]);
+  const [intakeValues, setIntakeValues] = useState({});
+  const [intakeSaving, setIntakeSaving] = useState(false);
+
+  const openIntake = async (prog) => {
+    setIntakeProg(prog);
+    const values = {};
+    (prog.intakes || []).forEach((i) => { values[i.academicYear] = String(i.sanctionedIntake); });
+    setIntakeValues(values);
+    try {
+      const yrs = await academicsService.getAcademicYears();
+      setIntakeYears(Array.isArray(yrs) ? yrs : (yrs?.data || []));
+    } catch {
+      setIntakeYears([]);
+    }
+  };
+
+  const saveIntake = async () => {
+    if (!intakeProg) return;
+    setIntakeSaving(true);
+    try {
+      await academicsService.saveProgramIntakes(
+        intakeProg.id,
+        intakeYears.map((y) => ({ academicYear: y.name, sanctionedIntake: intakeValues[y.name] ?? '' })),
+      );
+      notify(`Sanctioned intake saved for ${intakeProg.code}.`, 'success');
+      setIntakeProg(null);
+      await loadData();
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not save the intake.', 'error');
+    } finally {
+      setIntakeSaving(false);
+    }
+  };
   const [poLoading, setPoLoading] = useState(false);
 
   const {
@@ -125,7 +202,36 @@ const OrgAcademicsPrograms = () => {
 
   useEffect(() => {
     fetchMasterStreams();
+    apiClient.get('/tenants/master-data/degree_catalog')
+      .then((list) => setDegreeCatalog(Array.isArray(list) ? list : (list?.data || [])))
+      .catch(() => setDegreeCatalog([]));
+    // Which degrees the platform administrator enabled for this college, and whether "Other" is allowed.
+    apiClient.get('/tenants/master-data/degree_offer')
+      .then((o) => setAllowOtherDegree(o?.allowOther !== false))
+      .catch(() => setAllowOtherDegree(true));
   }, []);
+
+  const selectedDegree = degreeCode && degreeCode !== 'OTHER' ? degreeCatalog.find((d) => d.code === degreeCode) || null : null;
+  const suggestCode = (degree, dId) => {
+    const dept = departments.find((d) => d.id === dId);
+    const deptCode = String(dept?.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return degree.hasBranches && deptCode ? `${degree.code}-${deptCode}` : degree.code;
+  };
+  const suggestName = (degree, branch) => (String(branch || '').trim() ? `${degree.name} in ${String(branch).trim()}` : degree.fullName);
+
+  // Keep code / name / level / duration / term / accreditation in step with the chosen degree.
+  useEffect(() => {
+    if (!isModalOpen || !selectedDegree) return;
+    if (!codeTouched && !editingId) setCode(suggestCode(selectedDegree, deptId));
+    if (!nameTouched && !editingId) setName(suggestName(selectedDegree, branchName));
+    setType(selectedDegree.level);
+    setAccreditationType(selectedDegree.accreditationType);
+    if (!overrideTerms) {
+      setDurationYears(selectedDegree.durationYears);
+      setTermType(selectedDegree.termType);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [degreeCode, deptId, branchName, overrideTerms, isModalOpen]);
 
   const reloadMasterStreams = () => {
     // Refresh in the background so newly published streams appear; use current list now.
@@ -143,6 +249,13 @@ const OrgAcademicsPrograms = () => {
     setType(firstStream.code || 'UG');
     setDurationYears(firstStream.defaultDuration || 4);
     setTermType(firstStream.code === 'Diploma' ? 'ANNUAL' : 'SEMESTER');
+    setDegreeCode('');
+    setOriginalDegreeCode('');
+    setBranchName('');
+    setSanctionedIntake('');
+    setOverrideTerms(false);
+    setCodeTouched(false);
+    setNameTouched(false);
     setIsModalOpen(true);
   };
 
@@ -157,6 +270,15 @@ const OrgAcademicsPrograms = () => {
     const matched = streams.find(s => s.code === progType || s.id === progType);
     setDurationYears(prog.durationYears || prog.duration_years || matched?.defaultDuration || 4);
     setTermType(prog.termType || 'SEMESTER');
+    setAccreditationType(prog.accreditationType || 'ENGINEERING');
+    setDegreeCode(prog.degreeCode || 'OTHER');
+    setOriginalDegreeCode(prog.degreeCode || '');
+    setBranchName(prog.branchName || '');
+    const latestIntake = (prog.intakes || [])[0]?.sanctionedIntake;
+    setSanctionedIntake(latestIntake !== undefined && latestIntake !== null ? String(latestIntake) : '');
+    setOverrideTerms(false);
+    setCodeTouched(true);
+    setNameTouched(true);
     setIsModalOpen(true);
   };
 
@@ -167,6 +289,12 @@ const OrgAcademicsPrograms = () => {
     setName('');
     setType('UG');
     setTermType('SEMESTER');
+    setAccreditationType('ENGINEERING');
+    setDegreeCode('');
+    setOriginalDegreeCode('');
+    setBranchName('');
+    setSanctionedIntake('');
+    setOverrideTerms(false);
   };
 
   const openPoModal = async (prog) => {
@@ -206,16 +334,24 @@ const OrgAcademicsPrograms = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!degreeCode) {
+      notify(allowOtherDegree ? 'Choose the degree (or "Other (not in list)").' : 'Choose the degree.', 'warning');
+      return;
+    }
+    if (selectedDegree?.hasBranches && !branchName.trim()) {
+      notify(`Enter the branch / specialisation for ${selectedDegree.name}.`, 'warning');
+      return;
+    }
     if (!code.trim() || !name.trim()) return;
 
     if (!Number(durationYears) || Number(durationYears) < 1) {
-      alert('Program duration must be at least 1 year.');
+      notify('Program duration must be at least 1 year.', 'warning');
       return;
     }
 
     const selectedDeptId = deptId || departments[0]?.id;
     if (!selectedDeptId) {
-      alert('An Academic Department is required before creating a degree program. Please add a department under Academics > Departments first.');
+      notify('An Academic Department is required before creating a degree program. Please add a department under Academics > Departments first.', 'warning');
       return;
     }
 
@@ -229,8 +365,11 @@ const OrgAcademicsPrograms = () => {
         `Program Code: ${code.trim()}`,
         `Program Title: ${name.trim()}`,
         `Department: ${deptObj?.name || 'Department'} (${deptObj?.code || ''})`,
+        `Degree: ${selectedDegree ? `${selectedDegree.name} (${selectedDegree.fullName})` : 'Other (not in list)'}`,
+        ...(branchName.trim() ? [`Branch: ${branchName.trim()}`] : []),
         `Stream Type: ${type || 'UG'}`,
-        `Duration: ${durationYears} Years (${Number(durationYears) * 2} Semesters)`
+        `Accreditation Type: ${(ACCREDITATION_TYPE_OPTIONS.find(o => o.value === accreditationType) || {}).label || accreditationType}`,
+        `Duration: ${durationYears} Years (${termType === 'ANNUAL' ? `${Number(durationYears)} Years` : `${Number(durationYears) * 2} Semesters`})`
       ],
       confirmText: isEdit ? 'Yes, Update Program' : 'Yes, Create Program',
       variant: isEdit ? 'primary' : 'success',
@@ -238,30 +377,52 @@ const OrgAcademicsPrograms = () => {
     });
     if (!confirmed) return;
 
+    const payload = selectedDegree
+      ? {
+          departmentId: selectedDeptId,
+          degreeCode: selectedDegree.code,
+          branchName: branchName.trim(),
+          code: code.trim(),
+          name: name.trim(),
+          ...(overrideTerms ? { override: true, durationYears: Number(durationYears), termType } : {}),
+        }
+      : {
+          departmentId: selectedDeptId,
+          ...(editingId && originalDegreeCode ? { degreeCode: '' } : {}),
+          branchName: branchName.trim(),
+          code: code.trim(),
+          name: name.trim(),
+          type: type || 'UG',
+          durationYears: Number(durationYears),
+          termType: termType || 'SEMESTER',
+          accreditationType,
+        };
     try {
+      let saved;
       if (editingId) {
-        await academicsService.updateProgram(editingId, {
-          departmentId: selectedDeptId,
-          code: code.trim(),
-          name: name.trim(),
-          type: type || 'UG',
-          durationYears: Number(durationYears),
-          termType: termType || 'SEMESTER',
-        });
+        saved = await academicsService.updateProgram(editingId, payload);
       } else {
-        await academicsService.createProgram({
-          departmentId: selectedDeptId,
-          code: code.trim(),
-          name: name.trim(),
-          type: type || 'UG',
-          durationYears: Number(durationYears),
-          termType: termType || 'SEMESTER',
-        });
+        saved = await academicsService.createProgram(payload);
+      }
+      const result = saved?.data || saved;
+      if (result?.id && sanctionedIntake !== '' && Number(sanctionedIntake) > 0) {
+        try {
+          const yrs = await academicsService.getAcademicYears();
+          const yrList = Array.isArray(yrs) ? yrs : yrs?.data || [];
+          const activeYr = yrList.find((y) => y.isActive || y.status === 'active') || yrList[0];
+          if (activeYr?.name) {
+            await academicsService.saveProgramIntakes(result.id, [{ academicYear: activeYr.name, sanctionedIntake: Number(sanctionedIntake) }]);
+          }
+        } catch {}
+      }
+      if (result?.outcomeNote) notify(result.outcomeNote, 'info', 7000);
+      else if (!editingId && result?.seededOutcomes) {
+        notify(`${result.seededOutcomes} program outcomes created${result.outcomeVersion ? ` (${result.outcomeVersion})` : ''}. Add your PSOs on the POs page.`, 'success', 6000);
       }
       await loadData();
       closeModal();
     } catch (err) {
-      alert('Failed to save program: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save program: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -281,7 +442,7 @@ const OrgAcademicsPrograms = () => {
       await academicsService.deleteProgram(id);
       await loadData();
     } catch (err) {
-      alert('Failed to delete program: ' + (err.response?.data?.message || err.message));
+      notify('Failed to delete program: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -435,6 +596,14 @@ const OrgAcademicsPrograms = () => {
                         <button
                           type="button"
                           className="btn-icon"
+                          onClick={() => openIntake(prog)}
+                          title="Sanctioned intake by year"
+                        >
+                          <i className="fa-solid fa-users"></i>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-icon"
                           onClick={() => openEditModal(prog)}
                           title="Edit"
                         >
@@ -492,6 +661,46 @@ const OrgAcademicsPrograms = () => {
           />
         </div>
       </section>
+
+      {intakeProg && (
+        <div
+          id="intakeModal"
+          onClick={(e) => { if (e.target.id === 'intakeModal') setIntakeProg(null); }}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '460px', padding: '20px', boxShadow: '0 20px 50px rgba(15,23,42,0.25)' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 800 }}>Sanctioned intake — {intakeProg.code}</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: '#64748b' }}>
+              Approved first-year seats per academic year (AICTE / PCI / university approval). Used for NAAC 2.1.1 and reserved-seat figures. Leave blank if not known.
+            </p>
+            {intakeYears.length === 0 ? (
+              <div style={{ fontSize: '13px', color: '#92400e' }}>Create academic years first (Academics → Academic Years).</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '320px', overflowY: 'auto' }}>
+                {intakeYears.map((y) => (
+                  <div key={y.id} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <label style={{ width: '120px', fontWeight: 600, fontSize: '13px' }}>{y.name}</label>
+                    <input
+                      type="number"
+                      min="1"
+                      className="form-control"
+                      value={intakeValues[y.name] ?? ''}
+                      onChange={(e) => setIntakeValues((p) => ({ ...p, [y.name]: e.target.value }))}
+                      placeholder="e.g. 60"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIntakeProg(null)}>Cancel</button>
+              <button type="button" className="btn btn-primary" disabled={intakeSaving || intakeYears.length === 0} onClick={saveIntake}>
+                {intakeSaving ? 'Saving…' : 'Save intake'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* PO Modal Drawer */}
       {isPoModalOpen && (
@@ -787,6 +996,85 @@ const OrgAcademicsPrograms = () => {
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Degree <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <select
+                    name="degree_code"
+                    id="form_degree_code"
+                    className="form-control"
+                    value={degreeCode}
+                    onChange={(e) => { setDegreeCode(e.target.value); setOverrideTerms(false); }}
+                  >
+                    <option value="" disabled>-- Select Degree --</option>
+                    {degreeCatalog.map((d) => (
+                      <option key={d.code} value={d.code}>{d.name} — {d.fullName}</option>
+                    ))}
+                    {(allowOtherDegree || (editingId && degreeCode === 'OTHER')) && <option value="OTHER">Other (not in list)</option>}
+                  </select>
+                  {degreeCatalog.length === 0 && (
+                    <small style={{ display: 'block', marginTop: '4px', color: '#B45309', fontSize: '11.5px' }}>
+                      No degrees are enabled for your college yet. Ask the platform administrator to set your offered degrees.
+                    </small>
+                  )}
+                  {editingId && !originalDegreeCode && degreeCode === 'OTHER' && (
+                    <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                      Created before the degree catalogue. Choose its degree to link it (allowed when duration, term and accreditation match).
+                    </small>
+                  )}
+                  {editingId && originalDegreeCode && (
+                    <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                      The degree cannot change once the program has batches or students.
+                    </small>
+                  )}
+                </div>
+                {degreeCode && (selectedDegree ? selectedDegree.hasBranches : true) && (
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                      Branch / Specialisation {selectedDegree?.hasBranches && <span style={{ color: '#ef4444' }}>*</span>}
+                    </label>
+                    <select
+                      name="branch_name_select"
+                      className="form-select mb-2"
+                      value={(COMMON_BRANCHES_BY_DEGREE[degreeCode] || []).includes(branchName) ? branchName : (branchName ? '__CUSTOM__' : '')}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v === '__CUSTOM__') setBranchName('');
+                        else setBranchName(v);
+                      }}
+                    >
+                      <option value="">-- Select Branch from Catalogue --</option>
+                      {(COMMON_BRANCHES_BY_DEGREE[degreeCode] || []).map((b) => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                      <option value="__CUSTOM__">Other / Custom Branch...</option>
+                    </select>
+                    {!(COMMON_BRANCHES_BY_DEGREE[degreeCode] || []).includes(branchName) && (
+                      <input
+                        type="text"
+                        name="branch_name"
+                        id="form_branch_name"
+                        className="form-control"
+                        placeholder="e.g. Computer Science and Engineering"
+                        value={branchName}
+                        onChange={(e) => setBranchName(e.target.value)}
+                      />
+                    )}
+                  </div>
+                )}
+                {selectedDegree && (
+                  <div style={{ background: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '10px', padding: '10px 12px', fontSize: '12.5px', color: '#0C4A6E' }}>
+                    <div style={{ fontWeight: 700, marginBottom: '4px' }}>Filled in from {selectedDegree.name}</div>
+                    <div>Level: {selectedDegree.level} · Duration: {durationYears} years · Term: {termType === 'ANNUAL' ? 'Annual' : 'Semester'} · Accreditation: {String(selectedDegree.accreditationType).replace('_', ' ').toLowerCase()}</div>
+                    <div style={{ marginTop: '2px' }}>The standard Program Outcomes for this degree are created automatically.</div>
+                    {!editingId && (
+                      <button type="button" onClick={() => setOverrideTerms((v) => !v)} style={{ background: 'none', border: 'none', color: '#0369A1', fontWeight: 700, padding: 0, marginTop: '6px', cursor: 'pointer', fontSize: '12px' }}>
+                        {overrideTerms ? 'Use the degree’s duration and term' : 'Change duration / term (exceptions only)'}
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
                     Program Code <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <input
@@ -797,9 +1085,23 @@ const OrgAcademicsPrograms = () => {
                     required
                     placeholder="e.g. BPHARM, BTECH-CSE, BSC, MBA"
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => { setCode(e.target.value); setCodeTouched(true); }}
                   />
                 </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Sanctioned Intake (Seats / Year)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="form-control"
+                    placeholder="e.g. 60, 120"
+                    value={sanctionedIntake}
+                    onChange={(e) => setSanctionedIntake(e.target.value)}
+                  />
+                </div>
+                {degreeCode === 'OTHER' && (
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
                     Degree Stream / Level <span style={{ color: '#ef4444' }}>*</span>
@@ -825,6 +1127,7 @@ const OrgAcademicsPrograms = () => {
                     ))}
                   </select>
                 </div>
+                )}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
                     Program Name <span style={{ color: '#ef4444' }}>*</span>
@@ -837,9 +1140,11 @@ const OrgAcademicsPrograms = () => {
                     required
                     placeholder="e.g. Bachelor of Pharmacy (B.Pharm) or B.Tech in CSE"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => { setName(e.target.value); setNameTouched(true); }}
                   />
                 </div>
+                {(degreeCode === 'OTHER' || overrideTerms) && (
+                <>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
                     Duration (Years) <span style={{ color: '#ef4444' }}>*</span>
@@ -871,6 +1176,29 @@ const OrgAcademicsPrograms = () => {
                     <option value="ANNUAL">Annual System (1 term/year — D.Pharm, Diploma)</option>
                   </select>
                 </div>
+                </>
+                )}
+                {degreeCode === 'OTHER' && (
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
+                    Accreditation Type <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <select
+                    name="accreditation_type"
+                    id="form_accreditation_type"
+                    className="form-control"
+                    value={accreditationType}
+                    onChange={(e) => setAccreditationType(e.target.value)}
+                  >
+                    {ACCREDITATION_TYPE_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                    Decides the standard Program Outcomes (POs) this program gets. PSOs are added by the department.
+                  </small>
+                </div>
+                )}
               </div>
 
               <div

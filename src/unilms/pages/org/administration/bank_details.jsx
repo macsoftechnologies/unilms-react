@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import accountsService from '../../../services/accounts.service';
+import { confirmText } from '../../../utils/notify';
+
 
 const OrgAdministrationBankDetails = () => {
   const [banks, setBanks] = useState([]);
@@ -18,7 +20,7 @@ const OrgAdministrationBankDetails = () => {
         id: b.id,
         bank_name: b.bankName || b.bank_name || b.name || 'Bank',
         branch_name: b.branchName || b.branch_name || b.branch || 'Main Branch',
-        account_name: b.accountName || b.account_name || 'Apex University',
+        account_name: b.accountName || b.account_name || 'Primary Account',
         account_number: b.accountNumber || b.account_number || '',
         ifsc_code: b.ifscCode || b.ifsc_code || '',
         is_primary: Boolean(b.isPrimary ?? b.is_primary ?? false)
@@ -108,7 +110,7 @@ const OrgAdministrationBankDetails = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this bank account?')) {
+    if ((await confirmText('Delete this bank account?'))) {
       setLoading(true);
       setErrorMsg('');
       try {
@@ -177,25 +179,25 @@ const OrgAdministrationBankDetails = () => {
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <Link
-          to="/unilms/org/administration"
-          className="btn btn-outline"
-          style={{
-            background: 'var(--card-bg, #fff)',
-            color: 'var(--text-primary)',
-            fontWeight: '700',
-            border: '1px solid var(--border-color)',
-            padding: '10px 18px',
-            borderRadius: '10px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            whiteSpace: 'nowrap',
-            textDecoration: 'none'
-          }}
-        >
-          <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
-          <span>Administration Hub</span>
-        </Link>
+            to="/unilms/org/administration"
+            className="btn btn-outline"
+            style={{
+              background: 'var(--card-bg, #fff)',
+              color: 'var(--text-primary)',
+              fontWeight: '700',
+              border: '1px solid var(--border-color)',
+              padding: '10px 18px',
+              borderRadius: '10px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              whiteSpace: 'nowrap',
+              textDecoration: 'none'
+            }}
+          >
+            <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+            <span>Administration Hub</span>
+          </Link>
         </div>
       </div>
 
@@ -209,88 +211,88 @@ const OrgAdministrationBankDetails = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block' }}>Bank Name *</label>
-                <input 
-                  type="text" 
-                  value={formData.bank_name} 
-                  onChange={(e) => setFormData({ ...formData, bank_name: e.target.value })} 
-                  className="form-control" 
-                  required 
-                  placeholder="e.g. HDFC Bank, SBI" 
+                <input
+                  type="text"
+                  value={formData.bank_name}
+                  onChange={(e) => setFormData({ ...formData, bank_name: e.target.value })}
+                  className="form-control"
+                  required
+                  placeholder="e.g. HDFC Bank, SBI"
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
-              
+
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block' }}>Account Name *</label>
-                <input 
-                  type="text" 
-                  value={formData.account_name} 
-                  onChange={(e) => setFormData({ ...formData, account_name: e.target.value })} 
-                  className="form-control" 
-                  required 
-                  placeholder="e.g. Apex Fee Collection A/c" 
+                <input
+                  type="text"
+                  value={formData.account_name}
+                  onChange={(e) => setFormData({ ...formData, account_name: e.target.value })}
+                  className="form-control"
+                  required
+                  placeholder="e.g. Apex Fee Collection A/c"
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
-              
+
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block' }}>Account Number *</label>
-                <input 
-                  type="text" 
-                  value={formData.account_number} 
-                  onChange={(e) => setFormData({ ...formData, account_number: e.target.value })} 
-                  className="form-control" 
-                  required 
+                <input
+                  type="text"
+                  value={formData.account_number}
+                  onChange={(e) => setFormData({ ...formData, account_number: e.target.value })}
+                  className="form-control"
+                  required
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
-              
+
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block' }}>IFSC Code *</label>
-                <input 
-                  type="text" 
-                  value={formData.ifsc_code} 
-                  onChange={(e) => setFormData({ ...formData, ifsc_code: e.target.value.toUpperCase() })} 
-                  className="form-control" 
-                  required 
+                <input
+                  type="text"
+                  value={formData.ifsc_code}
+                  onChange={(e) => setFormData({ ...formData, ifsc_code: e.target.value.toUpperCase() })}
+                  className="form-control"
+                  required
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
-              
+
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block' }}>Branch Name</label>
-                <input 
-                  type="text" 
-                  value={formData.branch_name} 
-                  onChange={(e) => setFormData({ ...formData, branch_name: e.target.value })} 
-                  className="form-control" 
+                <input
+                  type="text"
+                  value={formData.branch_name}
+                  onChange={(e) => setFormData({ ...formData, branch_name: e.target.value })}
+                  className="form-control"
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
-              
+
               <div className="form-group" style={{ marginBottom: '20px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                  <input 
-                    type="checkbox" 
-                    checked={formData.is_primary} 
-                    onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })} 
-                  /> 
+                  <input
+                    type="checkbox"
+                    checked={formData.is_primary}
+                    onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
+                  />
                   Set as Primary Fee Collection Account
                 </label>
               </div>
-              
+
               <div style={{ display: 'flex', gap: '8px' }}>
-                <button 
-                  type="submit" 
-                  className="btn btn-primary" 
+                <button
+                  type="submit"
+                  className="btn btn-primary"
                   style={{ flex: 1, background: '#7C3AED', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-save" style={{ marginRight: '6px' }}></i> {editingId ? 'Update' : 'Save Bank Details'}
                 </button>
                 {editingId && (
-                  <button 
-                    type="button" 
-                    onClick={handleReset} 
+                  <button
+                    type="button"
+                    onClick={handleReset}
                     className="btn btn-outline"
                     style={{ padding: '10px 16px', borderRadius: '6px' }}
                   >
@@ -301,7 +303,7 @@ const OrgAdministrationBankDetails = () => {
             </form>
           </div>
         </div>
-        
+
         {/* Table Column */}
         <div>
           <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px', overflowX: 'auto' }}>
@@ -341,18 +343,18 @@ const OrgAdministrationBankDetails = () => {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <button 
-                          type="button" 
-                          className="btn btn-outline" 
-                          style={{ padding: '4px 10px', fontSize: '12px', marginRight: '6px', cursor: 'pointer' }} 
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          style={{ padding: '4px 10px', fontSize: '12px', marginRight: '6px', cursor: 'pointer' }}
                           onClick={() => handleEdit(b)}
                         >
                           Edit
                         </button>
-                        <button 
-                          type="button" 
-                          className="btn-icon text-danger" 
-                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '13px' }} 
+                        <button
+                          type="button"
+                          className="btn-icon text-danger"
+                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '13px' }}
                           onClick={() => handleDelete(b.id)}
                           title="Delete"
                         >

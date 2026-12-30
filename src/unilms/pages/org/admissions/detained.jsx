@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { Link } from 'react-router-dom';
+import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
 import studentsService from '../../../services/students.service';
+import { confirmText, notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const OrgAdmissionsDetained = () => {
   const [detainedList, setDetainedList] = useState([]);
@@ -73,44 +76,29 @@ const OrgAdmissionsDetained = () => {
     e.preventDefault();
     const st = studentsPool.find((s) => s.id.toString() === studentId);
     if (!st && !editingId) {
-      alert('Please select a student');
+      notify('Please select a student', 'warning');
       return;
     }
 
     try {
+      const payload = {
+        studentId: editingId ? editingId : st.id,
+        dateDetained,
+        category,
+        reason: reason.trim(),
+        status,
+      };
       if (editingId) {
-        setDetainedList(
-          detainedList.map((d) =>
-            d.id === editingId
-              ? {
-                  ...d,
-                  date_detained: dateDetained,
-                  category: category,
-                  reason: reason.trim(),
-                  status: status
-                }
-              : d
-          )
-        );
+        await admissionsService.updateDetainedStudent(editingId, payload);
         showToast('Detention record updated successfully!');
       } else {
-        const newRecord = {
-          id: Date.now(),
-          student_id: st.id,
-          student_name: st.name,
-          roll_number: st.roll,
-          program: st.program,
-          date_detained: dateDetained,
-          category: category,
-          reason: reason.trim(),
-          status: status
-        };
-        setDetainedList([newRecord, ...detainedList]);
+        await admissionsService.saveDetainedStudent(payload);
         showToast(`Detention recorded for ${st.name}!`);
       }
       handleReset();
+      await loadData();
     } catch (err) {
-      alert('Failed to save detention: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save detention: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -126,12 +114,12 @@ const OrgAdmissionsDetained = () => {
       showToast('Student detention resolved & re-instated!');
       await loadData();
     } catch (e) {
-      alert('Failed to readmit student: ' + (e.response?.data?.message || e.message));
+      notify('Failed to readmit student: ' + (e.response?.data?.message || e.message), 'error');
     }
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this detention record?')) {
+  const handleDelete = async (id) => {
+    if ((await confirmText('Delete this detention record?'))) {
       setDetainedList(detainedList.filter((d) => d.id !== id));
       showToast('Record deleted.');
       if (editingId === id) handleReset();
@@ -354,10 +342,9 @@ const OrgAdmissionsDetained = () => {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary, #334155)', marginBottom: '5px' }}>
                     Date Detained <span style={{ color: '#EF4444' }}>*</span>
                   </label>
-                  <input
-                    type="date"
+                  <IndianDateInput
                     value={dateDetained}
-                    onChange={(e) => setDateDetained(e.target.value)}
+                    onChange={(val) => setDateDetained(val)}
                     className="form-control"
                     required
                     style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
@@ -522,7 +509,7 @@ const OrgAdmissionsDetained = () => {
                           <span style={{ color: '#7C3AED', fontSize: '12.5px', fontWeight: '700' }}>{d.roll_number}</span>
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle', fontSize: '12px', color: 'var(--text-secondary, #64748B)', whiteSpace: 'nowrap' }}>
-                          {d.date_detained}
+                          {d.date_detained ? formatDate(d.date_detained) : '—'}
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle', fontSize: '12px', color: 'var(--text-secondary, #334155)', maxWidth: '280px' }}>
                           <div style={{ fontWeight: '700', color: 'var(--text-primary, #1E1B4B)', marginBottom: '2px' }}>{d.category}</div>

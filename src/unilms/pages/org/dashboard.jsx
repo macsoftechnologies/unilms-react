@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import apiClient from '../../services/api';
 import admissionsService from '../../services/admissions.service';
 import CampusSetupGuide from '../../components/CampusSetupGuide';
+import { formatDate } from '../../utils/date';
 import { useTenant } from '../../context/TenantContext';
 
 const OrgDashboard = () => {
@@ -22,9 +23,20 @@ const OrgDashboard = () => {
     let isMounted = true;
     const fetchStats = async () => {
       try {
+        const storedUser = (() => {
+          try {
+            return JSON.parse(localStorage.getItem('unilms_user') || 'null');
+          } catch {
+            return null;
+          }
+        })();
+        const roleLower = String(storedUser?.baseRole || storedUser?.role || localStorage.getItem('org_user_role') || '').toLowerCase();
+        const perms = Array.isArray(storedUser?.permissions) ? storedUser.permissions : [];
+        const canReadAdmissions = roleLower === 'super_admin' || Boolean(storedUser?.is_org_admin) || perms.some((p) => String(p).startsWith('adm_'));
+
         const [usersRes, admRes] = await Promise.allSettled([
           apiClient.get('/auth/users'),
-          admissionsService.getDashboardStats(),
+          canReadAdmissions ? admissionsService.getDashboardStats() : Promise.resolve(null),
         ]);
 
         if (isMounted) {
@@ -47,7 +59,7 @@ const OrgDashboard = () => {
             enrolledCount: admData?.enrolledCount || 0,
             planTier: tenant?.plan || 'Enterprise Pro',
             planStatus: 'Active',
-            planExpiry: tenant?.subscriptionEndDate ? `Valid Through ${new Date(tenant.subscriptionEndDate).toLocaleDateString()}` : 'Enterprise License Active'
+            planExpiry: tenant?.subscriptionEndDate ? `Valid Through ${formatDate(tenant.subscriptionEndDate)}` : 'Enterprise License Active'
           }));
         }
       } catch (err) {

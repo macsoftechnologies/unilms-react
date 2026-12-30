@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { useTenant } from '../../../context/TenantContext';
 import { studentsService } from '../../../services/students.service';
 import examinationsService from '../../../services/examinations.service';
+import { formatDate } from '../../../utils/date';
+import { notify } from '../../../utils/notify';
 
 const LmsPortalExamApplications = () => {
+  const { tenant } = useTenant();
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
   const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
   const rollNumber = user.rollNumber || user.roll_number || '—';
@@ -16,6 +20,27 @@ const LmsPortalExamApplications = () => {
 
   const [toastMsg, setToastMsg] = useState(null);
   const [previewTicket, setPreviewTicket] = useState(null);
+  const [loadingTicketId, setLoadingTicketId] = useState(null);
+
+  const handleOpenHallTicket = async (app) => {
+    setLoadingTicketId(app.id);
+    try {
+      const ht = app.examId
+        ? await examinationsService.getHallTicket(app.studentId || user.studentId || '', app.examId)
+        : null;
+      setPreviewTicket({
+        ...(ht || {}),
+        examId: app.examId || ht?.exam?.id,
+        examName: ht?.exam?.title || ht?.exam?.name || app.examName || app.exam_name,
+        hallTicketNumber: ht?.ticketNumber || app.hallTicketNumber || app.hall_ticket,
+        collegeName: tenant?.name,
+      });
+    } catch (err) {
+      notify(err?.response?.data?.message || err.message || 'Failed to load hall ticket.', 'error');
+    } finally {
+      setLoadingTicketId(null);
+    }
+  };
 
   const { confirm, ConfirmDialog } = useConfirmDialog();
 
@@ -102,7 +127,7 @@ const LmsPortalExamApplications = () => {
       showToast(`Application for ${exam.name} submitted! Pending Examinations desk approval.`);
       await loadApplications();
     } catch (err) {
-      alert('Failed to apply for exam: ' + (err?.response?.data?.message || err.message));
+      notify('Failed to apply for exam: ' + (err?.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -119,7 +144,7 @@ const LmsPortalExamApplications = () => {
       showToast('Exam application cancelled.');
       await loadApplications();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to cancel application.');
+      notify(err?.response?.data?.message || err.message || 'Failed to cancel application.', 'error');
     }
   };
 
@@ -270,11 +295,12 @@ const LmsPortalExamApplications = () => {
                         {app.status === 'Approved' && app.hallTicketNumber ? (
                           <button
                             type="button"
-                            onClick={() => setPreviewTicket(app)}
+                            disabled={loadingTicketId === app.id}
+                            onClick={() => handleOpenHallTicket(app)}
                             className="btn btn-sm btn-outline"
                             style={{ fontSize: "11.5px", padding: "5px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: "700" }}
                           >
-                            <i className="fa-solid fa-download"></i> Hall Ticket
+                            <i className={`fa-solid ${loadingTicketId === app.id ? 'fa-spinner fa-spin' : 'fa-download'}`}></i> Hall Ticket
                           </button>
                         ) : app.status === 'Pending' ? (
                           <button
@@ -342,7 +368,7 @@ const LmsPortalExamApplications = () => {
                       <div style={{ fontSize: '11.5px', color: '#64748b' }}>{s.subject?.code || ''}</div>
                     </td>
                     <td style={{ padding: '10px' }}>
-                      <div>{(s.date || s.examDate) ? new Date(s.date || s.examDate).toLocaleDateString() : '—'}</div>
+                      <div>{(s.date || s.examDate) ? formatDate(s.date || s.examDate) : '—'}</div>
                       <div style={{ fontSize: '11.5px', color: '#64748b' }}>{s.startTime || ''}{s.endTime ? ` – ${s.endTime}` : ''}</div>
                     </td>
                     <td style={{ padding: '10px' }}>{s.hallRoomNo || s.venue || s.room?.name || s.hallName || 'TBA'}</td>
@@ -390,7 +416,7 @@ const LmsPortalExamApplications = () => {
             <div style={{ textAlign: 'center', borderBottom: '2px solid #1E1B4B', paddingBottom: '14px', marginBottom: '20px' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-graduation-cap" style={{ fontSize: '24px', color: '#4F46E5' }}></i>
-                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: '#1E1B4B' }}>UNILMS UNIVERSITY</h2>
+                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: '#1E1B4B' }}>{previewTicket.collegeName || tenant?.name || 'Institution'}</h2>
               </div>
               <div style={{ fontSize: '12px', fontWeight: '800', color: '#4F46E5', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '2px' }}>
                 OFFICIAL EXAMINATION ADMIT CARD / HALL TICKET
@@ -401,29 +427,45 @@ const LmsPortalExamApplications = () => {
             </div>
 
             {/* Student & Ticket Details */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', background: '#F8FAFC', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0', marginBottom: '20px' }}>
-              <div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>{studentName}</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', background: '#F8FAFC', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0', marginBottom: '20px' }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>
+                  {previewTicket.student?.name || studentName}
+                </div>
                 <div style={{ fontSize: '12px', color: '#4F46E5', fontWeight: '700', marginTop: '2px' }}>
-                  Roll No: {rollNumber} &bull; {programName}
+                  Roll No: {previewTicket.student?.rollNumber || rollNumber} &bull; {previewTicket.student?.programName || programName}
                 </div>
                 <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
-                  Exam Center: <strong>Academic Block 4, Hall A-101</strong>
+                  HALL TICKET NO.: <strong style={{ fontFamily: 'monospace', color: '#1E1B4B' }}>{previewTicket.hallTicketNumber || previewTicket.ticketNumber || '—'}</strong>
                 </div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: '700' }}>HALL TICKET NO.</div>
-                <div style={{ fontFamily: 'monospace', fontSize: '14px', fontWeight: '800', color: '#1E1B4B' }}>
-                  {previewTicket.hallTicketNumber || previewTicket.hall_ticket}
-                </div>
-                <span className="badge" style={{ marginTop: '4px', background: '#DCFCE7', color: '#15803D', fontSize: '10.5px', fontWeight: '700' }}>
-                  FEE VERIFIED
+                <span className="badge" style={{ marginTop: '6px', display: 'inline-block', background: previewTicket.isEligible === false ? '#FEE2E2' : '#DCFCE7', color: previewTicket.isEligible === false ? '#991B1B' : '#15803D', fontSize: '10.5px', fontWeight: '700' }}>
+                  {previewTicket.isEligible === false ? (previewTicket.status || 'WITHHELD') : 'VERIFIED ELIGIBLE'}
                 </span>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }}>
+                {previewTicket.student?.photoUrl ? (
+                  <img
+                    src={previewTicket.student.photoUrl}
+                    alt="Candidate"
+                    style={{ width: '70px', height: '82px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff' }}
+                  />
+                ) : (
+                  <div style={{ width: '70px', height: '82px', borderRadius: '8px', border: '1px dashed #CBD5E1', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#94A3B8', textAlign: 'center', padding: '4px' }}>
+                    No Photo
+                  </div>
+                )}
+                {previewTicket.qr?.qrDataUri && (
+                  <div style={{ textAlign: 'center' }}>
+                    <img src={previewTicket.qr.qrDataUri} alt="Verification QR" style={{ width: '82px', height: '82px', borderRadius: '6px', border: '1px solid #E2E8F0', background: '#fff' }} />
+                    <div style={{ fontSize: '9px', color: '#64748B', marginTop: '2px' }}>Scan to verify</div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Registered Subjects Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginBottom: '20px' }}>
+            <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
+            <table style={{ width: '100%', minWidth: '460px', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ background: '#F1F5F9', borderBottom: '1px solid #CBD5E1' }}>
                   <th style={{ padding: '8px', textAlign: 'left' }}>Code</th>
@@ -433,22 +475,24 @@ const LmsPortalExamApplications = () => {
                 </tr>
               </thead>
               <tbody>
-                {(schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId).length > 0
-                  ? schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId)
-                  : schedules
+                {(previewTicket.schedules?.length > 0
+                  ? previewTicket.schedules
+                  : (schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId).length > 0
+                      ? schedules.filter((s) => !previewTicket?.examId || s.examId === previewTicket.examId)
+                      : schedules)
                 ).map((s) => (
                   <tr key={s.id} style={{ borderBottom: '1px solid #E2E8F0' }}>
                     <td style={{ padding: '8px', fontWeight: '700' }}>{s.subject?.code || '—'}</td>
                     <td style={{ padding: '8px' }}>{s.subject?.name || '—'}</td>
                     <td style={{ padding: '8px', textAlign: 'center' }}>
-                      {(s.date || s.examDate) ? new Date(s.date || s.examDate).toLocaleDateString() : 'TBA'}
+                      {(s.date || s.examDate) ? formatDate(s.date || s.examDate) : 'TBA'}
                     </td>
                     <td style={{ padding: '8px', textAlign: 'center' }}>
-                      {s.startTime || '—'}{s.endTime ? ` – ${s.endTime}` : ''}{(s.hallRoomNo || s.venue || s.hallName) ? ` (${s.hallRoomNo || s.venue || s.hallName})` : ''}
+                      {s.startTime || '—'}{s.endTime ? ` – ${s.endTime}` : ''}{(s.hallRoomNo || s.venue || s.hallName) ? ` (${s.hallRoomNo || s.venue || s.hallName})` : ''}{s.seatLabel ? ` • Seat ${s.seatLabel}` : ''}
                     </td>
                   </tr>
                 ))}
-                {schedules.length === 0 && (
+                {(!previewTicket.schedules?.length && schedules.length === 0) && (
                   <tr>
                     <td colSpan={4} style={{ padding: '12px', textAlign: 'center', color: '#64748B' }}>
                       Exam timetable slots have not been published yet.
@@ -457,6 +501,7 @@ const LmsPortalExamApplications = () => {
                 )}
               </tbody>
             </table>
+            </div>
 
             {/* Instructions */}
             <div style={{ fontSize: '11px', color: '#64748B', lineHeight: '1.5', background: '#FFFBEB', padding: '12px', borderRadius: '8px', border: '1px solid #FDE68A', marginBottom: '20px' }}>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog, IndianDateInput } from '../../../components';
 import { hostelService } from '../../../services/hostel.service';
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const LmsPortalHostel = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
@@ -10,7 +12,25 @@ const LmsPortalHostel = () => {
   const [loading, setLoading] = useState(true);
   const [allocations, setAllocations] = useState([]);
   const [requests, setRequests] = useState([]);
-  const [preferredType, setPreferredType] = useState('Double Sharing AC (Attached Bath)');
+  const [outings, setOutings] = useState([]);
+  const [outingForm, setOutingForm] = useState({ purpose: '', outDate: '', outTime: '', returnDate: '', returnTime: '' });
+  const [submittingOuting, setSubmittingOuting] = useState(false);
+  // D5: options come from the college's hostel rooms; value = "<hostelId>|<roomType>".
+  const [roomOptions, setRoomOptions] = useState(null);
+  const [preferredKey, setPreferredKey] = useState('');
+  const prettyType = (t) => String(t || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  const optionKey = (o) => `${o.hostelId}|${o.roomType}|${o.monthlyFee}`;
+  const selectedOption = (roomOptions || []).find((o) => optionKey(o) === preferredKey) || null;
+  const preferredType = selectedOption ? `${prettyType(selectedOption.roomType)} (${selectedOption.hostelName})` : '';
+  useEffect(() => {
+    hostelService.getRoomOptions()
+      .then((list) => {
+        setRoomOptions(list);
+        const firstFree = list.find((o) => o.freeBeds > 0) || list[0];
+        if (firstFree) setPreferredKey(`${firstFree.hostelId}|${firstFree.roomType}|${firstFree.monthlyFee}`);
+      })
+      .catch(() => setRoomOptions([]));
+  }, []);
   const [moveInDate, setMoveInDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [emergencyContact, setEmergencyContact] = useState('');
   const [toastMsg, setToastMsg] = useState(null);
@@ -20,14 +40,17 @@ const LmsPortalHostel = () => {
   const loadAllocations = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const [allocRes, reqRes] = await Promise.all([
+      const [allocRes, reqRes, outRes] = await Promise.all([
         hostelService.getAllocations(),
         hostelService.getMyRequests(),
+        hostelService.getOutings().catch(() => []),
       ]);
       const list = allocRes?.data || allocRes || [];
       setAllocations(Array.isArray(list) ? list : []);
       const reqList = reqRes?.data || reqRes || [];
       setRequests(Array.isArray(reqList) ? reqList : []);
+      const outList = Array.isArray(outRes) ? outRes : (outRes?.items || outRes?.data || []);
+      setOutings(Array.isArray(outList) ? outList : []);
     } catch (err) {
       console.warn('Failed to load hostel data from PostgreSQL:', err);
     } finally {
@@ -61,13 +84,23 @@ const LmsPortalHostel = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (!moveInDate || moveInDate < todayIso) {
+      notify('Expected move-in date cannot be in the past.', 'warning');
+      return;
+    }
+    const phoneDigits = String(emergencyContact || '').replace(/\D/g, '');
+    if (phoneDigits.length < 10) {
+      notify('Please enter a valid 10-digit emergency contact phone number.', 'warning');
+      return;
+    }
 
     const confirmed = await confirm({
       title: 'Confirm Accommodation Application',
       message: `Submit application for room category "${preferredType}"?`,
       details: [
         `Preferred Category: ${preferredType}`,
-        `Target Move-In Date: ${moveInDate}`,
+        `Target Move-In Date: ${formatDate(moveInDate)}`,
         `Emergency Contact: ${emergencyContact}`,
         'Amenities: High-Speed Campus WiFi & Mess Dining Access',
         'Verification: Transmitted to Chief Hostel Warden office'
@@ -79,8 +112,13 @@ const LmsPortalHostel = () => {
     if (!confirmed) return;
 
     try {
+      if (!selectedOption) {
+        notify('Choose a room type first.', 'warning');
+        return;
+      }
       await hostelService.createRequest({
-        roomType: preferredType,
+        roomType: selectedOption.roomType,
+        preferredHostelId: selectedOption.hostelId,
         fromDate: moveInDate,
         reason: emergencyContact,
       });
@@ -88,7 +126,7 @@ const LmsPortalHostel = () => {
       showToast('Accommodation request submitted! The Hostel Warden desk is reviewing room availability.');
       await loadAllocations();
     } catch (err) {
-      alert('Error submitting room application: ' + (err?.response?.data?.message || err.message));
+      notify('Error submitting room application: ' + (err?.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -105,7 +143,7 @@ const LmsPortalHostel = () => {
       showToast('Hostel request cancelled.');
       await loadAllocations();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to cancel hostel request.');
+      notify(err?.response?.data?.message || err.message || 'Failed to cancel hostel request.', 'error');
     }
   };
 
@@ -168,10 +206,11 @@ const LmsPortalHostel = () => {
                   Current Residential Allotment
                 </div>
                 <div style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>
+                  {(activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name) ? `${activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name}, ` : ''}
                   {activeAlloc.room?.roomNumber ? `Room ${activeAlloc.room.roomNumber} (${activeAlloc.bedNumber || 'Bed Assigned'})` : (activeAlloc.bedNumber || 'Hostel Room Allotted')}
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                  {activeAlloc.room?.block?.name || 'Hostel'} &bull; Resident: {studentName} ({rollNumber})
+                  {activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name || 'Hostel'} &bull; Resident: {studentName || 'Student'}{rollNumber && rollNumber !== '-' ? ` (${rollNumber})` : ''}
                 </div>
               </div>
             </div>
@@ -197,18 +236,25 @@ const LmsPortalHostel = () => {
           <form onSubmit={handleSubmit}>
             <div className="form-group" style={{ marginBottom: "14px" }}>
               <label style={{ fontSize: "12.5px", fontWeight: "700", display: "block", marginBottom: "6px", color: "var(--text-main)" }}>Preferred Room Type *</label>
-              <select value={preferredType} onChange={(e) => setPreferredType(e.target.value)} className="form-control" required style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }}>
-                <option value="Double Sharing AC (Attached Bath)">Double Sharing AC (Attached Bath)</option>
-                <option value="Single AC (Deluxe Private)">Single AC (Deluxe Private)</option>
-                <option value="Single Non-AC (Private Room)">Single Non-AC (Private Room)</option>
-                <option value="Double Sharing Non-AC">Double Sharing Non-AC</option>
-                <option value="Triple Sharing Standard">Triple Sharing Standard</option>
+              {roomOptions && roomOptions.length === 0 ? (
+                <div style={{ fontSize: "13px", color: "var(--text-muted)", padding: "10px 12px", border: "1px dashed var(--border)", borderRadius: "10px" }}>
+                  No hostel rooms are set up yet. Please contact the hostel office.
+                </div>
+              ) : (
+              <select name="roomOption" value={preferredKey} onChange={(e) => setPreferredKey(e.target.value)} className="form-control" required style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }}>
+                {!roomOptions && <option value="">Loading room types...</option>}
+                {(roomOptions || []).map((o) => (
+                  <option key={optionKey(o)} value={optionKey(o)} disabled={o.freeBeds <= 0}>
+                    {`${prettyType(o.roomType)} · ${o.hostelName} · ₹${Number(o.monthlyFee || 0).toLocaleString('en-IN')}/month · ${o.freeBeds > 0 ? `${o.freeBeds} bed${o.freeBeds === 1 ? '' : 's'} free` : 'full'}`}
+                  </option>
+                ))}
               </select>
+              )}
             </div>
 
             <div className="form-group" style={{ marginBottom: "14px" }}>
               <label style={{ fontSize: "12.5px", fontWeight: "700", display: "block", marginBottom: "6px", color: "var(--text-main)" }}>Expected Move-In Date *</label>
-              <input type="date" value={moveInDate} onChange={(e) => setMoveInDate(e.target.value)} name="joining_date" className="form-control" required style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }} />
+              <IndianDateInput value={moveInDate} onChange={(val) => setMoveInDate(val)} name="joining_date" className="form-control" required style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "13px", background: "var(--surface)" }} />
             </div>
 
             <div className="form-group" style={{ marginBottom: "18px" }}>
@@ -221,7 +267,7 @@ const LmsPortalHostel = () => {
               <span>All hostel wings provide automated mess meal bookings and 24/7 security escorts.</span>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: "100%", fontWeight: "700", padding: "11px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+            <button type="submit" disabled={!selectedOption} className="btn btn-primary" style={{ width: "100%", fontWeight: "700", padding: "11px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
               <i className="fa-solid fa-paper-plane"></i> Submit Application
             </button>
           </form>
@@ -245,14 +291,14 @@ const LmsPortalHostel = () => {
                   <div>
                     <div style={{ fontWeight: "700" }}>{r.roomType || 'Hostel Room'}</div>
                     <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
-                      From {String(r.fromDate || '').slice(0, 10)} {r.decisionNote ? `• ${r.decisionNote}` : ''}
+                      From {formatDate(r.fromDate)} {r.decisionNote ? `• ${r.decisionNote}` : ''}
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: r.status === 'Approved' ? '#DCFCE7' : r.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7', color: r.status === 'Approved' ? '#16A34A' : r.status === 'Rejected' ? '#DC2626' : '#D97706' }}>
+                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: String(r.status || '').toUpperCase() === 'APPROVED' ? '#DCFCE7' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: String(r.status || '').toUpperCase() === 'APPROVED' ? '#16A34A' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#DC2626' : '#D97706' }}>
                       {r.status}
                     </span>
-                    {r.status === 'Pending' && (
+                    {String(r.status || '').toUpperCase() === 'PENDING' && (
                       <button type="button" onClick={() => handleCancelRequest(r)} style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}>
                         Cancel
                       </button>
@@ -292,20 +338,20 @@ const LmsPortalHostel = () => {
                           {alloc.room?.hostel?.name || 'Block B - Aryabhata Residency'} &bull; Room {alloc.room?.roomNumber || 'B-304'}
                         </div>
                         <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
-                          {alloc.bedNumber || alloc.room?.roomType || 'Double Sharing AC (Attached Bath)'}
+                          {alloc.bedNumber || alloc.room?.roomType || '—'}
                         </span>
                       </td>
                       <td style={{ padding: "12px 14px", textAlign: "center" }}>
                         <span className="badge" style={{
-                          background: alloc.status === "ACTIVE" || alloc.status === "Allotted" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
-                          color: alloc.status === "ACTIVE" || alloc.status === "Allotted" ? "var(--success)" : "var(--warning)",
+                          background: String(alloc.status || '').toUpperCase() === "ACTIVE" || String(alloc.status || '').toUpperCase() === "ALLOTTED" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
+                          color: String(alloc.status || '').toUpperCase() === "ACTIVE" || String(alloc.status || '').toUpperCase() === "ALLOTTED" ? "var(--success)" : "var(--warning)",
                           fontSize: "11px",
                           padding: "4px 10px",
                           borderRadius: "8px",
                           fontWeight: "700"
                         }}>
-                          <i className={`fa-solid ${alloc.status === "ACTIVE" || alloc.status === "Allotted" ? "fa-key" : "fa-clock"} me-1`}></i>
-                          {alloc.status === "ACTIVE" ? "Allotted" : alloc.status}
+                          <i className={`fa-solid ${String(alloc.status || '').toUpperCase() === "ACTIVE" || String(alloc.status || '').toUpperCase() === "ALLOTTED" ? "fa-key" : "fa-clock"} me-1`}></i>
+                          {String(alloc.status || '').toUpperCase() === "ACTIVE" ? "Allotted" : alloc.status}
                         </span>
                       </td>
                     </tr>
@@ -323,6 +369,111 @@ const LmsPortalHostel = () => {
             onPageSizeChange={setPageSize}
             itemName="allotments"
           />
+
+          <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--border)" }}>
+            <h4 style={{ fontSize: "15px", fontWeight: "800", margin: "0 0 12px", color: "var(--text-main)" }}>
+              <i className="fa-solid fa-person-walking-arrow-right me-2" style={{ color: "#D97706" }}></i>
+              Outing &amp; Gatepass Requests
+            </h4>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!outingForm.purpose.trim()) return;
+                setSubmittingOuting(true);
+                try {
+                  const combineDt = (d, t) => (d ? new Date(`${d}T${t || '09:00'}`) : null);
+                  await hostelService.createOuting({
+                    studentId: user.studentId,
+                    purpose: outingForm.purpose.trim(),
+                    outTime: combineDt(outingForm.outDate, outingForm.outTime) || new Date(),
+                    expectedReturnTime: combineDt(outingForm.returnDate, outingForm.returnTime),
+                  });
+                  notify('Outing request submitted to warden.', 'success');
+                  setOutingForm({ purpose: '', outDate: '', outTime: '', returnDate: '', returnTime: '' });
+                  await loadAllocations(false);
+                } catch (err) {
+                  notify(err?.response?.data?.message || 'Failed to submit outing request.', 'error');
+                } finally {
+                  setSubmittingOuting(false);
+                }
+              }}
+              style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", marginBottom: "14px", alignItems: "end" }}
+            >
+              <div>
+                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Purpose / Destination *</label>
+                <input
+                  type="text"
+                  required
+                  className="form-control"
+                  placeholder="e.g. Home visit / Medical checkup"
+                  value={outingForm.purpose}
+                  onChange={(e) => setOutingForm({ ...outingForm, purpose: e.target.value })}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Out Date &amp; Time</label>
+                <div className="outing-datetime" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                  <div style={{ flex: "1 1 135px", minWidth: "135px" }}>
+                    <IndianDateInput
+                      className="form-control"
+                      value={outingForm.outDate}
+                      onChange={(val) => setOutingForm({ ...outingForm, outDate: val })}
+                    />
+                  </div>
+                  <input
+                    type="time"
+                    className="form-control"
+                    style={{ flex: "0 1 130px", minWidth: "120px" }}
+                    value={outingForm.outTime}
+                    onChange={(e) => setOutingForm({ ...outingForm, outTime: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Expected Return</label>
+                <div className="outing-datetime" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                  <div style={{ flex: "1 1 135px", minWidth: "135px" }}>
+                    <IndianDateInput
+                      className="form-control"
+                      value={outingForm.returnDate}
+                      onChange={(val) => setOutingForm({ ...outingForm, returnDate: val })}
+                    />
+                  </div>
+                  <input
+                    type="time"
+                    className="form-control"
+                    style={{ flex: "0 1 130px", minWidth: "120px" }}
+                    value={outingForm.returnTime}
+                    onChange={(e) => setOutingForm({ ...outingForm, returnTime: e.target.value })}
+                  />
+                </div>
+              </div>
+              <button type="submit" className="btn btn-warning" disabled={submittingOuting} style={{ fontWeight: "700", color: "#fff" }}>
+                {submittingOuting ? 'Submitting...' : 'Request Outing'}
+              </button>
+            </form>
+            {outings.length === 0 ? (
+              <div style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>No outing requests submitted yet.</div>
+            ) : (
+              <div style={{ display: "grid", gap: "8px" }}>
+                {outings.map((o) => (
+                  <div key={o.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderRadius: "8px", background: "var(--bg-canvas)", border: "1px solid var(--border)", fontSize: "12.5px" }}>
+                    <div>
+                      <strong>{o.purpose}</strong>
+                      <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                        Out: {o.outTime ? new Date(o.outTime).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
+                        {o.expectedReturnTime ? ` • Return: ${new Date(o.expectedReturnTime).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                      <span className={`badge ${o.parentApproved ? 'bg-success' : 'bg-secondary'}`}>{o.parentApproved ? 'Parent Consented' : 'No Parent Consent'}</span>
+                      <span className="badge bg-primary">{o.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </>

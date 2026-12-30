@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import academicsService from '../../../services/academics.service';
+import academicsService from '../../../services/academics.service';import { confirmText, notify } from '../../../utils/notify';
+
 
 const OrgSystemsAccessGroups = () => {
   const [groups, setGroups] = useState([]);
@@ -25,12 +26,12 @@ const OrgSystemsAccessGroups = () => {
     const question = members > 0
       ? `${members} user(s) belong to "${group.name}". Delete the group and remove its permissions from them?`
       : `Delete the access group "${group.name}"?`;
-    if (!window.confirm(question)) return;
+    if (!(await confirmText(question))) return;
     try {
       await academicsService.deleteAccessGroup(group.id, members > 0);
       loadGroups();
     } catch (e) {
-      window.alert(e?.response?.data?.message || e?.message || 'Could not delete the access group.');
+      notify(e?.response?.data?.message || e?.message || 'Could not delete the access group.', 'error');
     }
   };
 

@@ -160,7 +160,7 @@ const OrgHrPayrollComponents = () => {
 
   const totalEarnings = components.filter(c => c.type === 'Earning').length;
   const totalDeductions = components.filter(c => c.type === 'Deduction').length;
-  const taxableCount = components.filter(c => c.is_taxable).length;
+  const taxableCount = components.filter(c => c.isTaxable ?? c.is_taxable).length;
 
   return (
     <>
@@ -394,20 +394,20 @@ const OrgHrPayrollComponents = () => {
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '13px' }}>
-                        {c.calculation_type}
-                        {c.calculation_type === 'Percentage' && c.percentage_of && (
+                        {c.calculationType || c.calculation_type || 'Fixed'}
+                        {(c.calculationType || c.calculation_type) === 'Percentage' && (c.percentageOf || c.percentage_of) && (
                           <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', marginLeft: '6px' }}>
-                            (% of {c.percentage_of})
+                            (% of {c.percentageOf || c.percentage_of})
                           </span>
                         )}
                       </td>
                       <td style={{ padding: '14px 20px', fontWeight: '700' }}>
-                        {c.calculation_type === 'Percentage' 
-                          ? `${c.default_amount}%` 
-                          : `₹${Number(c.default_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+                        {(c.calculationType || c.calculation_type) === 'Percentage'
+                          ? `${Number(c.defaultAmount ?? c.default_amount ?? 0)}%`
+                          : `₹${Number(c.defaultAmount ?? c.default_amount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        {c.is_taxable ? (
+                        {(c.isTaxable ?? c.is_taxable) ? (
                           <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontWeight: '600', fontSize: '11.5px', padding: '3px 8px', borderRadius: '4px' }}>
                             Yes
                           </span>
@@ -480,12 +480,15 @@ const OrgHrPayrollComponents = () => {
           <div 
             className="drawer-content" 
             style={{ 
+              height: 'auto',
+              maxHeight: 'calc(100dvh - 40px)',
+              transform: 'none',
               maxWidth: '520px', 
               width: '100%', 
               background: '#fff', 
               borderRadius: '16px', 
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', 
-              overflow: 'hidden',
+              overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column'
             }}

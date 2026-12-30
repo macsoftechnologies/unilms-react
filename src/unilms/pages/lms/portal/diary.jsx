@@ -29,7 +29,14 @@ const LmsPortalDiary = () => {
 
   const categories = ['All', 'Official', 'Placements', 'Event', 'Mandatory'];
 
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
   const filteredNotices = notices.filter(n => {
+    if (n.expiryDate) {
+      const exp = new Date(n.expiryDate);
+      if (!Number.isNaN(exp.getTime()) && exp < todayStart) return false;
+    }
     if (activeCategory === 'All') return true;
     return (n.tag && n.tag.toLowerCase() === activeCategory.toLowerCase()) ||
            (n.category && n.category.toLowerCase().includes(activeCategory.toLowerCase()));

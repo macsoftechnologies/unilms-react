@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { studioService, studioError, STATUS_STYLE, fmtDuration } from '../../services/studio.service';
+import { confirmText, promptText } from '../../utils/notify';
 
 // Course builder: modules and lessons saved to the server as you go.
 // Lesson types: VIDEO (YouTube / Vimeo link, checked by the server), ARTICLE (text), QUIZ (questions).
@@ -102,13 +103,13 @@ const CreatorBuilder = () => {
     run(() => studioService.addModule(courseId, { title: newModule.trim() }), 'Module added.').then((ok) => ok && setNewModule(''));
   };
 
-  const renameModule = (m) => {
-    const title = window.prompt('Module title', m.title);
+  const renameModule = async (m) => {
+    const title = (await promptText('Module title', m.title));
     if (title && title.trim() && title.trim() !== m.title) run(() => studioService.updateModule(m.id, { title: title.trim() }), 'Module renamed.');
   };
 
-  const deleteModule = (m) => {
-    if (window.confirm(`Delete module "${m.title}" and its ${m.lessons.length} lesson(s)?`)) run(() => studioService.deleteModule(m.id), 'Module deleted.');
+  const deleteModule = async (m) => {
+    if ((await confirmText(`Delete module "${m.title}" and its ${m.lessons.length} lesson(s)?`))) run(() => studioService.deleteModule(m.id), 'Module deleted.');
   };
 
   const move = (kind, moduleIdx, lessonIdx, dir) => {
@@ -145,8 +146,8 @@ const CreatorBuilder = () => {
     if (ok) setLessonForm(null);
   };
 
-  const deleteLesson = (l) => {
-    if (window.confirm(`Delete lesson "${l.title}"?`)) run(() => studioService.deleteLesson(l.id), 'Lesson deleted.');
+  const deleteLesson = async (l) => {
+    if ((await confirmText(`Delete lesson "${l.title}"?`))) run(() => studioService.deleteLesson(l.id), 'Lesson deleted.');
   };
 
   const setQ = (qi, patch) => setLessonForm((f) => ({ ...f, quiz: f.quiz.map((q, i) => (i === qi ? { ...q, ...patch } : q)) }));

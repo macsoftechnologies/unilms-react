@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgAcademicsAcademicYears = () => {
   const [academicYears, setAcademicYears] = useState([]);
@@ -72,7 +73,7 @@ const OrgAcademicsAcademicYears = () => {
     if (!name.trim()) return;
 
     if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
-      alert('Academic Year End Date must be after Start Date.');
+      notify('Academic Year End Date must be after Start Date.', 'warning');
       return;
     }
 
@@ -95,17 +96,17 @@ const OrgAcademicsAcademicYears = () => {
       await loadAcademicYears();
       closeModal();
     } catch (err) {
-      alert('Failed to save academic year: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save academic year: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this academic year?')) {
+    if ((await confirmText('Are you sure you want to delete this academic year?'))) {
       try {
         await academicsService.deleteAcademicYear(id);
         await loadAcademicYears();
       } catch (err) {
-        alert('Failed to delete academic year: ' + (err.response?.data?.message || err.message));
+        notify('Failed to delete academic year: ' + (err.response?.data?.message || err.message), 'error');
       }
     }
   };

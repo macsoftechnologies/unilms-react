@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import placementsService from '../../../services/placements.service';
+import lmsStudentService from '../../../services/lmsStudent.service';
 import filesService from '../../../services/files.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const LmsPlacementsIndex = () => {
   const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
   const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
-  const rollNumber = user.rollNumber || user.roll_number || '';
-  const programName = user.program || '—';
-  const cohortName = user.cohort || 'Class of 2030';
+  const rollNumber = user.rollNumber || user.roll_number || user.student?.rollNumber || '';
+  const [programName, setProgramName] = useState(user.student?.program?.name || user.program?.name || user.programName || user.program || '—');
+  const [cohortName, setCohortName] = useState(user.student?.cohort?.name || user.cohort?.name || user.cohortName || user.cohort || 'Class of 2030');
 
   const [loading, setLoading] = useState(false);
   const [appliedDrives, setAppliedDrives] = useState([]);
@@ -29,11 +31,19 @@ const LmsPlacementsIndex = () => {
 
     const loadData = async () => {
       try {
-        const [drivesRes, appsRes, offersRes] = await Promise.allSettled([
+        const [drivesRes, appsRes, offersRes, dashRes] = await Promise.allSettled([
           placementsService.getDrives(),
           placementsService.getApplications(),
           placementsService.getOffers(),
+          programName === '—' ? lmsStudentService.getDashboardStats() : Promise.resolve(null),
         ]);
+        if (isMounted && dashRes.status === 'fulfilled' && dashRes.value) {
+          const d = dashRes.value;
+          const pName = d.programName || d.program?.name || d.student?.program?.name;
+          const cName = d.cohortName || d.cohort?.name || d.student?.cohort?.name;
+          if (pName) setProgramName(pName);
+          if (cName) setCohortName(cName);
+        }
 
         if (isMounted) {
           if (drivesRes.status === 'fulfilled' && Array.isArray(drivesRes.value) && drivesRes.value.length > 0) {
@@ -90,13 +100,17 @@ const LmsPlacementsIndex = () => {
   }, []);
 
   const handleOffCampusReply = async (offer, decision) => {
+    if (decision === 'Accepted') {
+      const ok = await confirmText(`Accept job offer from ${offer.company?.name || 'this recruiter'}?`);
+      if (!ok) return;
+    }
     setRespondingOfferId(offer.id);
     try {
       await placementsService.respondToOfferById(offer.id, decision);
       setOffCampusOffers((prev) => prev.map((o) => (o.id === offer.id ? { ...o, status: decision } : o)));
       setFeedbackMsg(`Offer from ${offer.company?.name || 'the recruiter'} ${decision === 'Accepted' ? 'accepted' : 'declined'}.`);
     } catch (err) {
-      setFeedbackMsg(err?.response?.data?.message || err?.message || 'Could not record your reply.');
+      notify(err?.response?.data?.message || err?.message || 'Could not record your reply.', 'error');
     } finally {
       setRespondingOfferId(null);
     }
@@ -180,20 +194,21 @@ const LmsPlacementsIndex = () => {
       setFeedbackMsg(`Application successfully submitted for ${selectedDrive.company}!`);
       setTimeout(() => setFeedbackMsg(null), 5000);
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to submit application.');
+      notify(err?.response?.data?.message || err.message || 'Failed to submit application.', 'error');
     } finally {
       setSubmittingApp(false);
     }
   };
 
   const handleWithdrawApplication = async (driveId, companyName) => {
-    if (window.confirm(`Are you sure you want to withdraw your application for ${companyName}?`)) {
+    if ((await confirmText(`Are you sure you want to withdraw your application for ${companyName}?`))) {
       const app = myApplications.find(a => a.driveId === driveId);
       if (app && app.id) {
         try {
           await placementsService.deleteApplication(app.id);
         } catch (e) {
-          console.warn('Backend delete application note:', e.message);
+          notify(e?.response?.data?.message || e.message || 'Failed to withdraw application.', 'error');
+          return;
         }
       }
       setAppliedDrives((prev) => prev.filter(id => id !== driveId));
@@ -253,17 +268,22 @@ const LmsPlacementsIndex = () => {
               {studentName} {rollNumber && <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary, #4F46E5)' }}>({rollNumber})</span>}
             </div>
           </div>
+          {(() => {
+            const activeBacklogs = drives[0]?.eligibility?.activeBacklogs ?? 0;
+            return (
+              <div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
+                  Standing Backlogs
+                </div>
+                <div style={{ fontSize: '15px', fontWeight: '800', color: activeBacklogs > 0 ? '#DC2626' : '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <i className={`fa-solid ${activeBacklogs > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'}`}></i> {activeBacklogs} Active Backlog{activeBacklogs === 1 ? '' : 's'}
+                </div>
+              </div>
+            );
+          })()}
           <div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
-              Standing Backlogs
-            </div>
-            <div style={{ fontSize: '15px', fontWeight: '800', color: '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <i className="fa-solid fa-circle-check"></i> 0 Active Backlogs
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
-              Program & Batch
+              Program &amp; Batch
             </div>
             <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px' }}>
               {programName} • {cohortName}
@@ -271,9 +291,15 @@ const LmsPlacementsIndex = () => {
           </div>
         </div>
         <div>
-          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <i className="fa-solid fa-shield-halved"></i> TPO Placement Eligible
-          </span>
+          {(() => {
+            const activeBacklogs = drives[0]?.eligibility?.activeBacklogs ?? 0;
+            const eligible = activeBacklogs === 0 && (drives.length === 0 || drives.some((d) => d.eligibility?.eligible));
+            return (
+              <span className="badge" style={{ background: eligible ? 'rgba(16, 185, 129, 0.12)' : 'rgba(220, 38, 38, 0.1)', color: eligible ? '#10B981' : '#DC2626', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <i className={`fa-solid ${eligible ? 'fa-shield-halved' : 'fa-circle-xmark'}`}></i> {eligible ? 'TPO Placement Eligible' : 'Ineligible (Active Backlogs)'}
+              </span>
+            );
+          })()}
         </div>
       </div>
 
@@ -478,12 +504,13 @@ const LmsPlacementsIndex = () => {
                             <button
                               type="button"
                               onClick={async () => {
+                                if (!(await confirmText(`Accept job offer from ${app.company}?`))) return;
                                 try {
                                   await placementsService.respondToOffer(app.id, 'Accepted');
                                   setMyApplications((prev) => prev.map((x) => x.id === app.id ? { ...x, status: 'Accepted', currentRound: 'Accepted' } : x));
                                   setFeedbackMsg(`Offer accepted for ${app.company}!`);
                                 } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to accept offer.');
+                                  notify(err?.response?.data?.message || err.message || 'Failed to accept offer.', 'error');
                                 }
                               }}
                               style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
@@ -498,7 +525,7 @@ const LmsPlacementsIndex = () => {
                                   setMyApplications((prev) => prev.map((x) => x.id === app.id ? { ...x, status: 'Declined', currentRound: 'Declined' } : x));
                                   setFeedbackMsg(`Offer declined for ${app.company}.`);
                                 } catch (err) {
-                                  alert(err?.response?.data?.message || err.message || 'Failed to decline offer.');
+                                  notify(err?.response?.data?.message || err.message || 'Failed to decline offer.', 'error');
                                 }
                               }}
                               style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}

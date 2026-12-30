@@ -8,19 +8,24 @@ const OrgTimetableIndex = () => {
 
   const [activeTab, setActiveTab] = useState('schedule'); // 'schedule' | 'master'
   const [scheduleSlots, setScheduleSlots] = useState([]);
-  const [templates, setTemplates] = useState([
-    { id: 1, name: 'Standard B.Tech Collegiate Schedule', description: 'Mon-Fri 7 periods + 2 break intervals (UGC standard)' },
-    { id: 2, name: 'Postgraduate Research & Lab Timetable', description: 'Afternoon dedicated 3-hour laboratory & seminar slots' }
-  ]);
-  const [newTemplateName, setNewTemplateName] = useState('');
-  const [newTemplateDesc, setNewTemplateDesc] = useState('');
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
+  // MY1: view a past timetable (academic year + semester). Empty = the live timetable.
+  const [academicYears, setAcademicYears] = useState([]);
+  const [pastYear, setPastYear] = useState('');
+  const [pastSemester, setPastSemester] = useState('');
+
+  useEffect(() => {
+    academicsService.getAcademicYears()
+      .then((res) => setAcademicYears(Array.isArray(res) ? res : (res?.data || [])))
+      .catch(() => setAcademicYears([]));
+  }, []);
 
   const fetchLiveSlots = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const data = await academicsService.getTimetableSlots();
+      const params = pastYear ? { academicYear: pastYear, ...(pastSemester ? { semester: pastSemester } : {}) } : undefined;
+      const data = await academicsService.getTimetableSlots(params);
       if (Array.isArray(data) && data.length > 0) {
         setScheduleSlots(
           data.map((s) => ({
@@ -30,7 +35,7 @@ const OrgTimetableIndex = () => {
             time: s.period ? `${s.period.startTime} - ${s.period.endTime}` : '09:00 AM - 10:00 AM',
             subject_code: s.subject?.code || 'GEN',
             subject_name: s.subject?.name || 'Academic Course',
-            cohort_name: s.cohort?.name || s.section?.name || 'All Cohorts',
+            cohort_name: `${s.cohort?.name || s.section?.name || 'All Cohorts'}${s.semester ? ` · Sem ${s.semester}` : ''}${s.archivedAt ? ' (past)' : ''}`,
             room: s.room || 'Room 101',
           }))
         );
@@ -53,45 +58,10 @@ const OrgTimetableIndex = () => {
       }
     }, 30000);
     return () => clearInterval(interval);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pastYear, pastSemester]);
 
   const schedulePagination = useTablePagination(scheduleSlots, 5);
-  const templatePagination = useTablePagination(templates, 5);
-
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
-  };
-
-  const handleCreateTemplate = async (e) => {
-    e.preventDefault();
-    if (!newTemplateName.trim()) return;
-
-    const confirmed = await confirm({
-      title: 'Confirm Create Master Template',
-      message: `Create schedule template "${newTemplateName.trim()}"?`,
-      details: [
-        `Template Name: ${newTemplateName.trim()}`,
-        `Description: ${newTemplateDesc.trim() || 'Custom academic department schedule.'}`,
-        'Scope: Master Schedule Grid & Automated Bell Setup'
-      ],
-      confirmText: 'Yes, Create Template',
-      variant: 'primary',
-      icon: 'fa-solid fa-table-cells'
-    });
-    if (!confirmed) return;
-
-    const newT = {
-      id: Date.now(),
-      name: newTemplateName.trim(),
-      description: newTemplateDesc.trim() || 'Custom academic department schedule.'
-    };
-
-    setTemplates(prev => [...prev, newT]);
-    setNewTemplateName('');
-    setNewTemplateDesc('');
-    showToast(`Template "${newT.name}" created successfully!`);
-  };
 
   return (
     <>
@@ -188,7 +158,7 @@ const OrgTimetableIndex = () => {
                   color: activeTab === 'master' ? '#fff' : 'var(--text-secondary)'
                 }}
               >
-                <i className="fa-solid fa-sliders me-1"></i> Master Templates
+                <i className="fa-solid fa-sliders me-1"></i> Bell Schedule
               </button>
             </div>
             <Link
@@ -215,8 +185,26 @@ const OrgTimetableIndex = () => {
                 <i className="fa-solid fa-clock-rotate-left text-primary me-2" style={{ color: '#7C3AED' }}></i> Weekly Allocated Periods
               </span>
               <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '11.5px', padding: '4px 10px', borderRadius: '6px' }}>
-                {scheduleSlots.length} Active Slots / Week
+                {scheduleSlots.length} {pastYear ? 'Slots' : 'Active Slots'} / Week
               </span>
+            </div>
+            <div style={{ padding: '10px 22px', borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', fontSize: '13px' }}>
+              <span style={{ fontWeight: 600 }}>Show:</span>
+              <select className="form-control" style={{ width: 'auto', minWidth: '200px' }} value={pastYear} onChange={(e) => { setPastYear(e.target.value); setPastSemester(''); }}>
+                <option value="">Current timetable</option>
+                {academicYears.map((y) => (
+                  <option key={y.id} value={y.name}>Timetable of {y.name}</option>
+                ))}
+              </select>
+              {pastYear && (
+                <select className="form-control" style={{ width: 'auto', minWidth: '160px' }} value={pastSemester} onChange={(e) => setPastSemester(e.target.value)}>
+                  <option value="">All semesters / years</option>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+                    <option key={n} value={n}>Semester / Year {n}</option>
+                  ))}
+                </select>
+              )}
+              {pastYear && <span style={{ color: '#64748b' }}>Past timetables are read-only.</span>}
             </div>
 
             <div style={{ overflowX: 'auto' }}>
@@ -297,95 +285,25 @@ const OrgTimetableIndex = () => {
         )}
 
         {activeTab === 'master' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
-            <div>
-              <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', padding: '22px' }}>
-                <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-table-cells" style={{ color: '#7C3AED' }}></i> Master Schedule Templates
-                </h2>
-                <div className="table-responsive" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-                  <table className="data-table" style={{ width: '100%' }}>
-                    <thead>
-                      <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
-                        <th style={{ padding: '12px 16px' }}>Template Name</th>
-                        <th style={{ padding: '12px 16px' }}>Description</th>
-                        <th style={{ textAlign: 'right', padding: '12px 16px' }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {loading ? (
-                        <TableSkeletonLoader columns={3} rows={templatePagination.pageSize || 5} />
-                      ) : templatePagination.paginatedItems.length === 0 ? (
-                        <tr><td colSpan="3" style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>No templates configured.</td></tr>
-                      ) : (
-                        templatePagination.paginatedItems.map(t => (
-                          <tr key={t.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                            <td style={{ padding: '14px 16px', fontWeight: '700', color: '#7C3AED' }}>{t.name}</td>
-                            <td style={{ padding: '14px 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>{t.description}</td>
-                            <td style={{ textAlign: 'right', padding: '14px 16px' }}>
-                              <Link
-                                to="/unilms/org/timetable/periods"
-                                className="btn btn-primary"
-                                style={{ padding: '6px 14px', fontSize: '12px', borderRadius: '8px', background: '#7C3AED', textDecoration: 'none', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
-                              >
-                                <i className="fa-solid fa-clock me-1"></i> Setup Periods
-                              </Link>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                <TablePagination
-                  currentPage={templatePagination.currentPage}
-                  totalItems={templatePagination.totalItems}
-                  pageSize={templatePagination.pageSize}
-                  onPageChange={templatePagination.setCurrentPage}
-                  onPageSizeChange={templatePagination.setPageSize}
-                  itemName="schedule templates"
-                />
+          <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', padding: '28px', maxWidth: '640px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>
+                <i className="fa-solid fa-bell"></i>
               </div>
-            </div>
-
-            <div>
-              <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', padding: '22px' }}>
-                <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-plus-circle" style={{ color: '#7C3AED' }}></i> Create New Template
+              <div style={{ flex: 1 }}>
+                <h2 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  Bell Schedule
                 </h2>
-                <form onSubmit={handleCreateTemplate}>
-                  <div className="form-group" style={{ marginBottom: '16px' }}>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block' }}>Template Name *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g. Standard B.Tech Schedule"
-                      required
-                      value={newTemplateName}
-                      onChange={(e) => setNewTemplateName(e.target.value)}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
-                    />
-                  </div>
-                  <div className="form-group" style={{ marginBottom: '16px' }}>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block' }}>Description</label>
-                    <textarea
-                      className="form-control"
-                      rows="3"
-                      placeholder="Brief details about daily period duration, breaks..."
-                      value={newTemplateDesc}
-                      onChange={(e) => setNewTemplateDesc(e.target.value)}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
-                    ></textarea>
-                  </div>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    style={{ width: '100%', padding: '10px', fontWeight: '700', borderRadius: '8px', background: '#7C3AED', border: 'none', color: '#fff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)' }}
-                  >
-                    <i className="fa-solid fa-plus me-1"></i> Create Template
-                  </button>
-                </form>
+                <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--text-secondary, #64748b)', lineHeight: 1.5 }}>
+                  Your college uses one bell schedule. Edit periods here.
+                </p>
+                <Link
+                  to="/unilms/org/timetable/periods"
+                  className="btn btn-primary"
+                  style={{ padding: '9px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', textDecoration: 'none', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <i className="fa-solid fa-clock"></i> Edit Bell Schedule &amp; Periods
+                </Link>
               </div>
             </div>
           </div>

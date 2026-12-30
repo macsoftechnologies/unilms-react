@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate, useLocation, Outlet } from 'react-router-dom';
+import { Navigate, useLocation, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { appPath } from '../utils/appUrl';
 
 export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fallbackLogin = '/unilms' }) => {
   const { isAuthenticated, role, loading } = useAuth();
@@ -94,8 +95,8 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
             You are logged in as a <strong>{getRoleLabel()}</strong>. This portal is strictly restricted to authorized accounts: <code>{normalizedAllowed.join(', ')}</code>.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a
-              href={getHomePortal()}
+            <Link
+              to={getHomePortal()}
               style={{
                 display: 'inline-block',
                 padding: '10px 24px',
@@ -108,11 +109,11 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
               }}
             >
               Return to Your Dashboard
-            </a>
+            </Link>
             <button
               onClick={() => {
                 localStorage.clear();
-                window.location.href = '/unilms';
+                window.location.href = appPath('/unilms');
               }}
               style={{
                 display: 'inline-block',
@@ -167,8 +168,8 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
             You are logged in as <strong>{userName}</strong> (Course Faculty). Clicking this external link does not grant access because this departmental workload and syllabus governance desk is strictly restricted to designated <strong>Heads of Department (HOD)</strong>.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <a
-              href="/unilms/faculty/dashboard"
+            <Link
+              to="/unilms/faculty/dashboard"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -183,7 +184,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
               }}
             >
               <i className="fa-solid fa-arrow-left"></i> Return to Faculty Workbench
-            </a>
+            </Link>
           </div>
         </div>
       );
@@ -212,8 +213,8 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
             You are logged in as <strong>{userName}</strong>. This cohort radar and proctoring desk is restricted to faculty members who hold an active <strong>Class Teacher</strong> allocation for a student section.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <a
-              href="/unilms/faculty/dashboard"
+            <Link
+              to="/unilms/faculty/dashboard"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -228,7 +229,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
               }}
             >
               <i className="fa-solid fa-arrow-left"></i> Return to Faculty Workbench
-            </a>
+            </Link>
           </div>
         </div>
       );

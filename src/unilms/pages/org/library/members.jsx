@@ -1,20 +1,73 @@
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 import { Link } from 'react-router-dom';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { TableSkeletonLoader, TablePagination, ListFilters, downloadTableExport, useConfirmDialog, IndianDateInput } from '../../../components';
+import usePagedList from '../../../hooks/usePagedList';
 import libraryService from '../../../services/library.service';
 import studentsService from '../../../services/students.service';
 import staffService from '../../../services/staff.service';
 
 const OrgLibraryMembers = () => {
-  const [members, setMembers] = useState([]);
   const [students, setStudents] = useState([]);
   const [staff, setStaff] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loadingLookups, setLoadingLookups] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(new Date().toLocaleTimeString());
+  const [studentLookupQuery, setStudentLookupQuery] = useState('');
+
+  const {
+    items: paginatedMembers,
+    total: totalItems,
+    page: currentPage,
+    pageSize,
+    counts,
+    loading: listLoading,
+    isTruncated,
+    search,
+    filters,
+    setSearch,
+    setFilter,
+    setPage: setCurrentPage,
+    setPageSize,
+    resetFilters,
+    refresh: refreshMembers,
+  } = usePagedList(
+    (params) => libraryService.getMembers(params),
+    {
+      defaultPageSize: 10,
+      defaultSortBy: 'createdAt',
+      defaultSortOrder: 'desc',
+    }
+  );
+
+  const typeFilter = filters.type || 'All';
+  const statusFilter = filters.status || 'All';
+  const loading = loadingLookups || listLoading;
+  const members = paginatedMembers;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportWarning, setExportWarning] = useState('');
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      setExportWarning('');
+      const res = await downloadTableExport('/library/members/export', {
+        format,
+        search: search || undefined,
+        type: typeFilter !== 'All' ? typeFilter.toUpperCase() : undefined,
+        status: statusFilter !== 'All' ? statusFilter.toUpperCase() : undefined,
+      }, `library-members.${format === 'csv' ? 'csv' : 'xlsx'}`);
+      if (res?.truncated) {
+        setExportWarning(`Export capped at ${res.limit?.toLocaleString() || '50,000'} rows out of ${res.total?.toLocaleString() || 'all'}. Narrow filters to export fewer records.`);
+      }
+    } catch (err) {
+      notify.error(err.message || 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,27 +84,26 @@ const OrgLibraryMembers = () => {
   });
 
   const loadData = useCallback(async (isBackground = false) => {
-    if (!isBackground) setLoading(true);
+    if (!isBackground) setLoadingLookups(true);
     else setIsSyncing(true);
 
     try {
-      const [mList, sList, fList] = await Promise.all([
-        libraryService.getMembers(),
-        studentsService.getStudents().catch(() => []),
+      const [sList, fList] = await Promise.all([
+        studentsService.lookupStudents({ limit: 100 }).catch(() => []),
         staffService.getStaff().catch(() => [])
       ]);
 
-      setMembers(Array.isArray(mList) ? mList : []);
-      setStudents(Array.isArray(sList) ? sList : []);
-      setStaff(Array.isArray(fList) ? fList : []);
+      setStudents(Array.isArray(sList) ? sList : (sList?.items || []));
+      setStaff(Array.isArray(fList) ? fList : (fList?.items || []));
+      if (isBackground) await refreshMembers();
       setLastSyncTime(new Date().toLocaleTimeString());
     } catch (e) {
       console.warn('Failed to load library members from PostgreSQL:', e);
     } finally {
-      if (!isBackground) setLoading(false);
+      if (!isBackground) setLoadingLookups(false);
       else setIsSyncing(false);
     }
-  }, []);
+  }, [refreshMembers]);
 
   useEffect(() => {
     loadData();
@@ -63,33 +115,18 @@ const OrgLibraryMembers = () => {
     return () => clearInterval(interval);
   }, [loadData]);
 
-  const filteredMembers = useMemo(() => {
-    return members.filter((m) => {
-      const q = searchQuery.toLowerCase();
-      const borrowerName = m.student ? `${m.student.firstName} ${m.student.lastName || ''}`.trim() : (m.staff ? `${m.staff.firstName} ${m.staff.lastName || ''}`.trim() : '');
-      const rollOrCode = m.student?.rollNumber || m.staff?.employeeCode || '';
-      const cardNo = m.cardNo || '';
-
-      const matchesSearch = 
-        cardNo.toLowerCase().includes(q) ||
-        borrowerName.toLowerCase().includes(q) ||
-        rollOrCode.toLowerCase().includes(q);
-
-      const matchesType = typeFilter === 'All' || m.memberType?.toLowerCase() === typeFilter.toLowerCase();
-      const matchesStatus = statusFilter === 'All' || m.status?.toLowerCase() === statusFilter.toLowerCase();
-
-      return matchesSearch && matchesType && matchesStatus;
-    });
-  }, [members, searchQuery, typeFilter, statusFilter]);
-
-  const {
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
-    paginatedItems: paginatedMembers,
-    totalItems
-  } = useTablePagination(filteredMembers, 10);
+  useEffect(() => {
+    if (!isModalOpen || formData.member_type !== 'student') return;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await studentsService.lookupStudents({ q: studentLookupQuery.trim(), limit: 100 });
+        setStudents(Array.isArray(res) ? res : (res?.items || []));
+      } catch {
+        // Keep existing list on lookup error
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [studentLookupQuery, isModalOpen, formData.member_type]);
 
   const handleOpenAddModal = () => {
     setEditingMember(null);
@@ -145,7 +182,7 @@ const OrgLibraryMembers = () => {
       handleCloseModal();
       await loadData();
     } catch (err) {
-      alert('Failed to save library cardholder: ' + err.message);
+      notify('Failed to save library cardholder: ' + err.message);
     }
   };
 
@@ -160,7 +197,7 @@ const OrgLibraryMembers = () => {
           await libraryService.deleteMember(mem.id);
           await loadData();
         } catch (err) {
-          alert('Failed to revoke card: ' + err.message);
+          notify('Failed to revoke card: ' + err.message);
         }
       }
     });
@@ -258,43 +295,37 @@ const OrgLibraryMembers = () => {
         </div>
 
         {/* Filter Toolbar */}
-        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}></i>
-            <input
-              type="text"
-              placeholder="Search by card number, borrower name or roll number..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-control"
-              style={{ paddingLeft: '38px', height: '42px', borderRadius: '10px' }}
-            />
-          </div>
-          <div style={{ minWidth: '150px' }}>
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="form-select"
-              style={{ height: '42px', borderRadius: '10px' }}
-            >
-              <option value="All">All Types ({members.length})</option>
-              <option value="student">Students</option>
-              <option value="staff">Teaching Faculty</option>
-            </select>
-          </div>
-          <div style={{ minWidth: '150px' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-select"
-              style={{ height: '42px', borderRadius: '10px' }}
-            >
-              <option value="All">All Statuses</option>
-              <option value="active">Active Cards</option>
-              <option value="suspended">Suspended</option>
-            </select>
-          </div>
-        </div>
+        <ListFilters
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search by card number, borrower name or roll number..."
+          statusChips={[
+            { value: 'All', label: 'All Statuses', count: counts?.all },
+            { value: 'ACTIVE', label: 'Active Cards', count: counts?.ACTIVE },
+            { value: 'SUSPENDED', label: 'Suspended', count: counts?.SUSPENDED },
+          ]}
+          activeStatus={statusFilter}
+          onStatusChange={(val) => setFilter('status', val === 'All' ? '' : val)}
+          extraFilters={[
+            {
+              key: 'type',
+              label: 'Type',
+              value: typeFilter,
+              options: [
+                { value: 'All', label: 'All Types' },
+                { value: 'STUDENT', label: 'Students' },
+                { value: 'STAFF', label: 'Teaching Faculty' },
+              ],
+              onChange: (val) => setFilter('type', val === 'All' ? '' : val),
+            }
+          ]}
+          onReset={resetFilters}
+          onExport={handleExport}
+          exporting={exporting}
+          exportWarning={exportWarning}
+          isTruncated={isTruncated}
+          total={totalItems}
+        />
 
         {/* Table */}
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflow: 'hidden' }}>
@@ -341,7 +372,7 @@ const OrgLibraryMembers = () => {
                           {m.maxBooksAllowed} Books
                         </td>
                         <td style={{ padding: '12px 16px', color: '#64748B' }}>
-                          {m.validTill ? new Date(m.validTill).toLocaleDateString() : 'Academic Year'}
+                          {m.validTill ? formatDate(m.validTill) : 'Academic Year'}
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                           <span style={{
@@ -428,6 +459,14 @@ const OrgLibraryMembers = () => {
                     {formData.member_type === 'student' ? (
                       <div style={{ marginBottom: '14px' }}>
                         <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Select Enrolled Student *</label>
+                        <input
+                          type="text"
+                          value={studentLookupQuery}
+                          onChange={(e) => setStudentLookupQuery(e.target.value)}
+                          placeholder="Search student by name or roll no..."
+                          className="form-control"
+                          style={{ marginBottom: '6px' }}
+                        />
                         <select
                           required
                           value={formData.student_id}
@@ -477,10 +516,9 @@ const OrgLibraryMembers = () => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Validity Date</label>
-                    <input
-                      type="date"
+                    <IndianDateInput
                       value={formData.valid_till}
-                      onChange={(e) => setFormData({ ...formData, valid_till: e.target.value })}
+                      onChange={(val) => setFormData({ ...formData, valid_till: val })}
                       className="form-control"
                     />
                   </div>

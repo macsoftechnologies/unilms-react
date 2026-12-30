@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
+import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
 import academicsService from '../../../services/academics.service';
+import staffService from '../../../services/staff.service';
 
 const OrgAcademicsSections = () => {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [sections, setSections] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [cohorts, setCohorts] = useState([]);
+  const [staffList, setStaffList] = useState([]);
+  const [ctModal, setCtModal] = useState(null); // { sec, staffId }
+  const [ctSaving, setCtSaving] = useState(false);
+  const [pageError, setPageError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
@@ -21,13 +27,15 @@ const OrgAcademicsSections = () => {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [secData, chData, prData] = await Promise.all([
+      const [secData, chData, prData, stData] = await Promise.all([
         academicsService.getSections(),
         academicsService.getCohorts(),
         academicsService.getPrograms(),
+        staffService.getStaff().catch(() => []),
       ]);
 
       setSections(Array.isArray(secData) ? secData : []);
+      setStaffList(Array.isArray(stData) ? stData : (stData?.data || []));
 
       if (Array.isArray(chData)) {
         setCohorts(chData);
@@ -115,10 +123,11 @@ const OrgAcademicsSections = () => {
     });
 
     if (isDuplicate) {
-      alert(`Conflict: "${trimmedName}" already exists in ${matchingCohort ? matchingCohort.name : 'this batch'}. Please use a unique section name (e.g. Section B, Section C).`);
+      setPageError(`Conflict: "${trimmedName}" already exists in ${matchingCohort ? matchingCohort.name : 'this batch'}. Please use a unique section name (e.g. Section B, Section C).`);
       return;
     }
 
+    setPageError('');
     try {
       const payload = {
         programId: targetProgramId,
@@ -136,17 +145,23 @@ const OrgAcademicsSections = () => {
       await loadData();
       closeModal();
     } catch (err) {
-      alert('Failed to save section: ' + (err.response?.data?.message || err.message));
+      setPageError('Failed to save section: ' + (err.response?.data?.message || err.message));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this class section?')) {
+    const ok = await confirm({
+      title: 'Delete Class Section',
+      message: 'Are you sure you want to delete this class section?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await academicsService.deleteSection(id);
         await loadData();
       } catch (err) {
-        alert('Failed to delete section: ' + (err.response?.data?.message || err.message));
+        setPageError('Failed to delete section: ' + (err.response?.data?.message || err.message));
       }
     }
   };
@@ -154,6 +169,12 @@ const OrgAcademicsSections = () => {
   return (
     <>
       <section className="view-section active">
+        {pageError && (
+          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span><i className="fa-solid fa-circle-exclamation me-2"></i>{pageError}</span>
+            <button type="button" onClick={() => setPageError('')} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
+          </div>
+        )}
         {/* Top Header Card matching Centralized Architecture */}
         <div
           style={{
@@ -252,6 +273,7 @@ const OrgAcademicsSections = () => {
                 <th>Section Name</th>
                 <th>Academic Degree Program</th>
                 <th>Department</th>
+                <th>Class Teacher</th>
                 <th>Max Student Capacity</th>
                 <th>Status</th>
                 <th style={{ textAlign: 'center' }}>Actions</th>
@@ -259,7 +281,7 @@ const OrgAcademicsSections = () => {
             </thead>
             <tbody>
               {isLoading ? (
-                <TableSkeletonLoader columns={6} rows={5} />
+                <TableSkeletonLoader columns={7} rows={5} />
               ) : pagination.paginatedItems.length > 0 ? (
                 pagination.paginatedItems.map((sec) => (
                   <tr key={sec.id}>
@@ -290,6 +312,20 @@ const OrgAcademicsSections = () => {
                       >
                         {sec.cohort?.program?.department?.name || '—'}
                       </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 600, color: sec.classTeacher?.name ? '#0f172a' : '#64748b' }}>
+                          {sec.classTeacher?.name ? `Class teacher: ${sec.classTeacher.name}` : 'Unassigned'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCtModal({ sec, staffId: sec.classTeacher?.staffId || '' })}
+                          style={{ padding: '2px 8px', fontSize: '11.5px', fontWeight: 700, borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#4f46e5', cursor: 'pointer' }}
+                        >
+                          Change
+                        </button>
+                      </div>
                     </td>
                     <td>{sec.maxStudents ?? sec.max_students ?? 60} Students</td>
                     <td>
@@ -325,7 +361,7 @@ const OrgAcademicsSections = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
                     No program sections created yet. Click "Add Program Section" to define Section A, B, etc.
                   </td>
                 </tr>
@@ -585,6 +621,92 @@ const OrgAcademicsSections = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog />
+      {ctModal && (
+        <div
+          onClick={() => setCtModal(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(3px)', zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '24px', boxShadow: '0 20px 45px rgba(15,23,42,0.2)', display: 'grid', gap: '14px' }}
+          >
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
+              Class Teacher — {ctModal.sec.cohort?.name || ''} {ctModal.sec.name}
+            </h3>
+            <div>
+              <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>Select Faculty / Staff</label>
+              <select
+                className="form-control"
+                value={ctModal.staffId}
+                onChange={(e) => setCtModal((prev) => ({ ...prev, staffId: e.target.value }))}
+              >
+                <option value="">-- Unassigned --</option>
+                {staffList
+                  .filter((st) => {
+                    // S12: teaching staff only. staffType comes from HR onboarding; the designation list catches desk roles saved as Teaching.
+                    const type = String(st.staffType || st.staff_type || 'Teaching').toLowerCase().replace(/[^a-z]/g, '');
+                    if (type && type !== 'teaching') return false;
+                    const desig = String(st.designation || '').toLowerCase();
+                    const nonTeaching = ['accountant', 'librarian', 'warden', 'driver', 'security', 'receptionist', 'clerk', 'peon', 'office assistant', 'storekeeper', 'hr ', 'transport', 'exam cell', 'examination officer', 'controller of exam', 'registrar', 'superintendent', 'technician', 'lab assistant', 'nurse', 'admission officer', 'front office', 'cashier'];
+                    return !nonTeaching.some((kw) => desig.includes(kw));
+                  })
+                  .map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {`${st.firstName || ''} ${st.lastName || ''}`.trim() || st.name || st.email}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setCtModal(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={ctSaving}
+                className="btn btn-primary"
+                style={{ background: '#4f46e5', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: 700 }}
+                onClick={async () => {
+                  setCtSaving(true);
+                  try {
+                    if (!ctModal.staffId) {
+                      await academicsService.removeSectionClassTeacher(ctModal.sec.id);
+                    } else {
+                      try {
+                        await academicsService.setSectionClassTeacher(ctModal.sec.id, ctModal.staffId, false);
+                      } catch (err) {
+                        if (err?.response?.status === 409) {
+                          const data = err.response.data || {};
+                          const chosen = staffList.find((s) => s.id === ctModal.staffId);
+                          const newName = chosen ? `${chosen.firstName || ''} ${chosen.lastName || ''}`.trim() : 'this teacher';
+                          const ok = await confirm({
+                            title: 'Replace Class Teacher?',
+                            message: `Replace ${data.currentTeacherName || 'current teacher'} with ${newName} as class teacher of ${data.sectionLabel || ctModal.sec.name}?`,
+                            confirmText: 'Yes, Replace',
+                            variant: 'warning',
+                          });
+                          if (!ok) { setCtSaving(false); return; }
+                          await academicsService.setSectionClassTeacher(ctModal.sec.id, ctModal.staffId, true);
+                        } else {
+                          throw err;
+                        }
+                      }
+                    }
+                    setCtModal(null);
+                    await loadData();
+                  } finally {
+                    setCtSaving(false);
+                  }
+                }}
+              >
+                {ctSaving ? 'Saving...' : 'Save Class Teacher'}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,3 +1,4 @@
+﻿import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { superAdminService } from '../../services/superAdmin.service';
@@ -41,7 +42,7 @@ const SuperAdminActivityLogs = () => {
 
     const exportCSV = () => {
         if (logs.length === 0) {
-            alert('No log entries to export.');
+            notify('No log entries to export.');
             return;
         }
         const headers = ['Timestamp', 'Admin / User', 'Action', 'Details', 'IP Address'];

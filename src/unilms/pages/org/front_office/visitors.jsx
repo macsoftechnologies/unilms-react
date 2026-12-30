@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import frontOfficeService from '../../../services/front-office.service';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../../components';
+import { notify } from '../../../utils/notify';
 
 const OrgFrontOfficeVisitors = () => {
   const [visitors, setVisitors] = useState([]);
@@ -21,7 +22,7 @@ const OrgFrontOfficeVisitors = () => {
     purpose: '',
     person_to_meet: '',
     department_name: 'Computer Science & Engineering',
-    id_proof: 'Aadhaar Card'
+    id_proof: ''
   });
 
   const loadVisitors = useCallback(async (isBackground = false) => {
@@ -61,7 +62,7 @@ const OrgFrontOfficeVisitors = () => {
           await frontOfficeService.checkoutVisitor(v.id);
           await loadVisitors();
         } catch (err) {
-          alert('Failed to checkout visitor: ' + (err.message || 'Server error'));
+          notify('Failed to checkout visitor: ' + (err.message || 'Server error'), 'error');
         }
       }
     });
@@ -78,7 +79,7 @@ const OrgFrontOfficeVisitors = () => {
           await frontOfficeService.deleteVisitor(v.id);
           await loadVisitors();
         } catch (err) {
-          alert('Failed to delete visitor pass: ' + (err.message || 'Server error'));
+          notify('Failed to delete visitor pass: ' + (err.message || 'Server error'), 'error');
         }
       }
     });
@@ -87,7 +88,7 @@ const OrgFrontOfficeVisitors = () => {
   const handleCheckin = async (e) => {
     e.preventDefault();
     if (!formData.visitor_name.trim() || !formData.phone.trim() || !formData.purpose.trim()) {
-      alert('Please fill visitor name, phone, and purpose.');
+      notify('Please fill visitor name, phone, and purpose.', 'warning');
       return;
     }
 
@@ -110,11 +111,11 @@ const OrgFrontOfficeVisitors = () => {
         purpose: '',
         person_to_meet: '',
         department_name: 'Computer Science & Engineering',
-        id_proof: 'Aadhaar Card'
+        id_proof: ''
       });
       await loadVisitors();
     } catch (err) {
-      alert('Failed to issue gate pass: ' + (err.message || 'Server error'));
+      notify('Failed to issue gate pass: ' + (err.message || 'Server error'), 'error');
     }
   };
 

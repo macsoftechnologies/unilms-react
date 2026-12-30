@@ -1,10 +1,10 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import academicsService from '../../services/academics.service';
 import obeService from '../../services/obe.service';
 import facultyService from '../../services/faculty.service';
 
-const standardPos = ['PO1', 'PO2', 'PO3', 'PO4', 'PO5', 'PO6', 'PO7', 'PO8', 'PSO1', 'PSO2'];
 
 const FacultyCoPoMatrix = () => {
   const [subjects, setSubjects] = useState([]);
@@ -103,9 +103,8 @@ const FacultyCoPoMatrix = () => {
         let loadedPos = [];
         if (posRes.status === 'fulfilled' && Array.isArray(posRes.value) && posRes.value.length > 0) {
           loadedPos = posRes.value.map(p => p.code || p.poCode || p.name);
-        } else {
-          loadedPos = standardPos;
         }
+        // No POs defined for this program yet: show none (set them up on the POs & PSOs page).
         setPosList(loadedPos);
 
         let loadedCos = [];
@@ -176,7 +175,7 @@ const FacultyCoPoMatrix = () => {
       setIsEditing(false);
       showToast('CO-PO Matrix saved to database!');
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to save CO-PO Matrix.');
+      notify(err?.response?.data?.message || err.message || 'Failed to save CO-PO Matrix.');
     }
   };
 
@@ -394,7 +393,9 @@ const FacultyCoPoMatrix = () => {
                   <option value="">No course subjects available for this filter</option>
                 ) : (
                   filteredSubjects.map(s => (
-                    <option key={s.id} value={s.id}>{s.code} — {s.name}{getSubjectSemester(s) ? ` (Sem ${getSubjectSemester(s)})` : ''}</option>
+                    <option key={s.id} value={s.id}>
+                      {s.code} — {s.name}{s.regulation?.code ? ` [${s.regulation.code}]` : ''}{getSubjectSemester(s) ? ` (Sem ${getSubjectSemester(s)})` : ''}
+                    </option>
                   ))
                 )}
               </select>
@@ -600,7 +601,7 @@ const FacultyCoPoMatrix = () => {
                   );
                   setShowCoModal(false);
                 } catch (err) {
-                  alert(err?.response?.data?.message || err.message || 'Failed to add Course Outcome.');
+                  notify(err?.response?.data?.message || err.message || 'Failed to add Course Outcome.');
                 } finally {
                   setCoSaving(false);
                 }

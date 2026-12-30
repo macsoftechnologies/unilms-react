@@ -6,6 +6,7 @@ import {
   saveTemplate,
   deleteTemplate
 } from './correspondenceData';
+import { confirmText } from '../../../utils/notify';
 
 const OrgCorrespondenceTemplates = () => {
   const [templates, setTemplates] = useState([]);
@@ -126,7 +127,7 @@ const OrgCorrespondenceTemplates = () => {
   };
 
   const handleDelete = async (id, name) => {
-    if (window.confirm(`Are you sure you want to delete template "${name}"?`)) {
+    if ((await confirmText(`Are you sure you want to delete template "${name}"?`))) {
       setErrorMsg('');
       try {
         const updated = await deleteTemplate(id, templates);

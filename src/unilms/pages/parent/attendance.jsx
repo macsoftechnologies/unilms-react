@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { parentService } from '../../services/parent.service';
+import { formatDate } from '../../utils/date';
 
 const ParentAttendance = () => {
   const [children, setChildren] = useState([]);
@@ -21,7 +22,9 @@ const ParentAttendance = () => {
         if (isMounted) {
           if (wardList.length > 0) {
             setChildren(wardList);
-            const firstId = wardList[0].student?.id || wardList[0].studentId;
+            const savedId = localStorage.getItem('unilms_parent_active_child');
+            const matched = savedId && wardList.find((w) => (w.student?.id || w.studentId) === savedId);
+            const firstId = matched ? savedId : (wardList[0].student?.id || wardList[0].studentId);
             setActiveChildId(firstId);
           } else {
             setLoading(false);
@@ -97,7 +100,7 @@ const ParentAttendance = () => {
                 <button
                   key={sId}
                   type="button"
-                  onClick={() => setActiveChildId(sId)}
+                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
                   style={{
                     border: 'none',
                     background: isActive ? '#4F46E5' : '#EEF2FF',
@@ -194,9 +197,9 @@ const ParentAttendance = () => {
         <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
           <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Overall Attendance Rate</div>
           <div style={{ fontSize: '24px', fontWeight: '800', color: '#4F46E5', marginTop: '6px' }}>
-            {summary.attendanceRate ?? 100}%
+            {(summary.totalSessions ?? 0) === 0 || summary.attendanceRate == null ? 'No classes yet' : `${summary.attendanceRate}%`}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: (summary.attendanceRate ?? 100) >= 75 ? '#059669' : '#DC2626', marginTop: '3px' }}>
+          <div style={{ fontSize: '11px', fontWeight: '700', color: ((summary.totalSessions ?? 0) === 0 || (summary.attendanceRate ?? 0) >= (summary.attendanceThresholdPct || 75)) ? '#059669' : '#DC2626', marginTop: '3px' }}>
             College minimum: {summary.attendanceThresholdPct || 75}%
           </div>
         </div>
@@ -244,7 +247,7 @@ const ParentAttendance = () => {
         </div>
 
         {loading ? (
-          <TableSkeletonLoader rows={6} columns={5} />
+          <TableSkeletonLoader standalone rows={6} columns={5} />
         ) : paginatedItems.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
             <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
@@ -273,7 +276,7 @@ const ParentAttendance = () => {
                     return (
                       <tr key={r.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                         <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
-                          {r.date}
+                          {formatDate(r.date)}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
                           <span style={{ fontSize: '11px', fontWeight: '800', color: '#4F46E5', background: '#EEF2FF', padding: '2px 6px', borderRadius: '4px', marginRight: '6px' }}>

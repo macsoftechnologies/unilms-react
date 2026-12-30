@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
 import { videoProviderOf, youtubeIdFrom } from '../../../utils/useVideoWatchTime';
+import { confirmText } from '../../../utils/notify';
 
 const scriptPromises = {};
 function loadExternalScript(src) {
@@ -349,9 +350,8 @@ const LmsAssessmentsInteractiveVideo = () => {
     if (!assessmentId || submitting) return;
     const unanswered = checkpoints.filter((cp) => answers[cp.id] === undefined || answers[cp.id] === null);
     if (unanswered.length > 0) {
-      const ok = window.confirm(
-        `${unanswered.length} checkpoint question(s) have not been answered yet. Submit anyway?`,
-      );
+      const ok = (await confirmText(`${unanswered.length} checkpoint question(s) have not been answered yet. Submit anyway?`,
+      ));
       if (!ok) return;
     }
 

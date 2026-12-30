@@ -3,7 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { facultyService } from '../../services/faculty.service';
 import { leavesService } from '../../services/leaves.service';
+import { notify, promptDialog } from '../../utils/notify';
 import { filesService } from '../../services/files.service';
+import apiClient from '../../services/api';
+import { formatDate } from '../../utils/date';
+import TeachingMethodsTile from '../../components/TeachingMethodsTile';
 
 const OrgFacultyDashboard = () => {
   const navigate = useNavigate();
@@ -23,6 +27,7 @@ const OrgFacultyDashboard = () => {
   const [deptFacultyWorkload, setDeptFacultyWorkload] = useState([]);
   const [facultyAllocations, setFacultyAllocations] = useState([]);
   const [todaySchedule, setTodaySchedule] = useState([]);
+  const [feedbackSummary, setFeedbackSummary] = useState(null);
   const [attendanceThreshold, setAttendanceThreshold] = useState(75);
   const [stats, setStats] = useState({
     totalAllocations: 0,
@@ -40,7 +45,7 @@ const OrgFacultyDashboard = () => {
       const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const todayDay = WEEKDAYS[new Date().getDay()];
       const personaScope = isHodView ? 'hod' : activePersona === 'class_teacher' ? 'class_teacher' : 'faculty';
-      const [defaulterRes, allocRes, statsRes, ttRes, rulesRes] = await Promise.allSettled([
+      const [defaulterRes, allocRes, statsRes, ttRes, rulesRes, fbRes] = await Promise.allSettled([
         facultyService.getCohortDefaulters('all', personaScope === 'faculty' ? undefined : personaScope),
         facultyService.getAllocations({ scope: personaScope }),
         facultyService.getStats(isHodView ? { scope: 'hod' } : undefined),
@@ -49,7 +54,11 @@ const OrgFacultyDashboard = () => {
           scope: isHodView ? 'department' : activePersona === 'class_teacher' ? 'class_teacher' : undefined,
         }),
         facultyService.getAcademicRules(),
+        apiClient.get('/faculty/feedback-summary'),
       ]);
+      if (fbRes.status === 'fulfilled' && fbRes.value) {
+        setFeedbackSummary(fbRes.value.data || fbRes.value);
+      }
       if (rulesRes.status === 'fulfilled' && rulesRes.value) {
         const r = rulesRes.value.data || rulesRes.value;
         if (r?.attendanceThresholdPct) setAttendanceThreshold(Number(r.attendanceThresholdPct));
@@ -124,7 +133,7 @@ const OrgFacultyDashboard = () => {
       loadDashboardData();
     }, 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [activePersona]);
 
   const {
     currentPage: defaulterPage,
@@ -231,7 +240,7 @@ const OrgFacultyDashboard = () => {
           name: l.student ? `${l.student.firstName || ''} ${l.student.lastName || ''}`.trim() : '',
           roll: l.student?.rollNumber || '',
           type: l.sessions || l.leaveType || '',
-          dates: `${String(l.fromDate || '').slice(0, 10)} - ${String(l.toDate || '').slice(0, 10)}`,
+          dates: `${formatDate(l.fromDate)} - ${formatDate(l.toDate)}`,
           reason: l.reason || '',
           attachmentFileId: l.attachmentFileId || l.attachmentFile?.id || null,
           attachmentName: l.attachmentFile?.originalName || null,
@@ -262,22 +271,28 @@ const OrgFacultyDashboard = () => {
 
     let rejectReason;
     if (decision === 'Rejected') {
-      rejectReason = window.prompt('Enter rejection reason:');
+      rejectReason = await promptDialog({
+        title: 'Reject Leave Request',
+        message: 'Enter rejection reason:',
+        placeholder: 'Reason for rejection...',
+        confirmText: 'Reject',
+      });
       if (!rejectReason || !rejectReason.trim()) return;
     }
     try {
       await facultyService.decideStudentLeave(id, { decision, rejectReason: rejectReason?.trim() });
       await loadStudentLeaves();
     } catch (err) {
-      window.alert(err?.response?.data?.message || err?.message || 'Failed to update the leave request.');
+      notify(err?.response?.data?.message || err?.message || 'Failed to update the leave request.', 'error');
     }
   };
 
   return (
     <div className="faculty-workbench-container" style={{ padding: '4px 0 24px 0' }}>
       <ConfirmDialog />
+      <TeachingMethodsTile mode="teacher" persona={activePersona} />
       {alertToast && (
-        <div style={{ position: 'fixed', top: '20px', right: '24px', zIndex: 99999, background: alertToast.type === 'err' ? '#FEF2F2' : '#ECFDF5', color: alertToast.type === 'err' ? '#B91C1C' : '#047857', border: `1px solid ${alertToast.type === 'err' ? '#FECACA' : '#A7F3D0'}`, padding: '12px 18px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)' }}>
+        <div style={{ position: 'fixed', bottom: '20px', right: '24px', zIndex: 99999, background: alertToast.type === 'err' ? '#FEF2F2' : '#ECFDF5', color: alertToast.type === 'err' ? '#B91C1C' : '#047857', border: `1px solid ${alertToast.type === 'err' ? '#FECACA' : '#A7F3D0'}`, padding: '12px 18px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)' }}>
           {alertToast.text}
         </div>
       )}
@@ -777,7 +792,7 @@ const OrgFacultyDashboard = () => {
               <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
                   <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
-                    <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }}></i> Today's Schedule ({new Date().toLocaleDateString('en-US', { weekday: 'long' })})
+                    <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }}></i> Today's Schedule ({new Date().toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })})
                   </h2>
                   <Link to="/unilms/faculty/timetable" style={{ fontSize: '12.5px', color: '#4F46E5', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     Weekly Timetable <i className="fa-solid fa-arrow-right"></i>
@@ -797,24 +812,6 @@ const OrgFacultyDashboard = () => {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{slot.cohort_name || 'Active Cohort'}</span>
-                          <Link to="/unilms/faculty/attendance" className="btn btn-primary" style={{ fontSize: '11px', padding: '5px 12px', borderRadius: '8px', background: '#4F46E5', color: '#ffffff', textDecoration: 'none', fontWeight: '600' }}>
-                            <i className="fa-solid fa-clipboard-user me-1"></i> Mark Attendance
-                          </Link>
-                        </div>
-                      </div>
-                    ))
-                  ) : facultyAllocations.length > 0 ? (
-                    facultyAllocations.slice(0, 2).map((alloc, idx) => (
-                      <div key={alloc.id || idx} className="schedule-item" style={{ background: '#f8fafc' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', color: '#4f46e5' }}>
-                          <span>Period {idx + 1} ({idx === 0 ? '10:00 AM - 11:00 AM' : '02:00 PM - 03:00 PM'})</span>
-                          <span style={{ color: '#64748b', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> Classroom</span>
-                        </div>
-                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#1f2937', marginTop: '4px' }}>
-                          {alloc.subject?.code ? `${alloc.subject.code} - ${alloc.subject.name}` : (alloc.subject?.name || alloc.subject?.title || 'Academic Course')}
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
-                          <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{alloc.cohortName || alloc.semester_name || 'Active Cohort'}</span>
                           <Link to="/unilms/faculty/attendance" className="btn btn-primary" style={{ fontSize: '11px', padding: '5px 12px', borderRadius: '8px', background: '#4F46E5', color: '#ffffff', textDecoration: 'none', fontWeight: '600' }}>
                             <i className="fa-solid fa-clipboard-user me-1"></i> Mark Attendance
                           </Link>
@@ -1217,7 +1214,7 @@ const OrgFacultyDashboard = () => {
                     <span><i className="fa-solid fa-calendar-days me-2 text-primary"></i> Department Timetable Master</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
-                  <Link to="/unilms/faculty/po_setup" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Link to="/unilms/faculty/po_attainment" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span><i className="fa-solid fa-award me-2 text-primary"></i> NBA CO-PO Attainment Report</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
@@ -1226,6 +1223,33 @@ const OrgFacultyDashboard = () => {
             </div>
           </div>
         </>
+      )}
+
+      {feedbackSummary && (
+        <div className="card mt-4" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', padding: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+              <i className="fa-solid fa-star text-warning me-2"></i> Anonymous Student Feedback Summary
+            </h4>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: '#4F46E5' }}>
+              Avg Rating: {feedbackSummary.averageRating || 0} / 5 ({feedbackSummary.totalResponses || 0} responses)
+            </div>
+          </div>
+          {(feedbackSummary.subjects || []).length === 0 ? (
+            <div className="text-muted small">No student feedback received yet.</div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
+              {feedbackSummary.subjects.map((sub, idx) => (
+                <div key={idx} style={{ padding: '12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                  <div style={{ fontWeight: '700', fontSize: '13px' }}>{sub.subjectName}</div>
+                  <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                    {sub.averageRating} / 5 ({sub.responses} response{sub.responses === 1 ? '' : 's'})
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

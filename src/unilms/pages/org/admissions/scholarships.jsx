@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import admissionsService from '../../../services/admissions.service';
 import studentsService from '../../../services/students.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 const OrgAdmissionsScholarships = () => {
   const [scholarships, setScholarships] = useState([]);
@@ -28,7 +29,7 @@ const OrgAdmissionsScholarships = () => {
       setIsLoading(true);
       const [schData, stuData, appsData] = await Promise.all([
         admissionsService.getScholarships(),
-        studentsService.getStudents(),
+        studentsService.lookupStudents({ limit: 100 }),
         admissionsService.getApplications()
       ]);
 
@@ -85,7 +86,7 @@ const OrgAdmissionsScholarships = () => {
     e.preventDefault();
     const st = studentsList.find((s) => s.id.toString() === studentId);
     if (!st && !editingId) {
-      alert('Please select a student');
+      notify('Please select a student', 'warning');
       return;
     }
 
@@ -113,7 +114,7 @@ const OrgAdmissionsScholarships = () => {
       handleReset();
       await loadData();
     } catch (err) {
-      alert('Failed to save scholarship: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save scholarship: ' + (err.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -123,19 +124,19 @@ const OrgAdmissionsScholarships = () => {
       showToast('Scholarship marked as Disbursed!');
       await loadData();
     } catch (e) {
-      alert('Failed to update status: ' + (e.response?.data?.message || e.message));
+      notify('Failed to update status: ' + (e.response?.data?.message || e.message), 'error');
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this scholarship record?')) {
+    if ((await confirmText('Delete this scholarship record?'))) {
       try {
         await admissionsService.deleteScholarship(id);
         showToast('Record deleted.');
         if (editingId === id) handleReset();
         await loadData();
       } catch (e) {
-        alert('Failed to delete scholarship: ' + (e.response?.data?.message || e.message));
+        notify('Failed to delete scholarship: ' + (e.response?.data?.message || e.message), 'error');
       }
     }
   };

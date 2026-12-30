@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, IndianDateInput } from '../../../components';
 import { formatDate } from '../../../utils/date';
 import apiClient from '../../../services/api';
+import { confirmText } from '../../../utils/notify';
 
 const initialHolidays = [];
 
@@ -93,8 +94,8 @@ const OrgAdministrationHolidays = () => {
     handleReset();
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Delete this holiday?')) {
+  const handleDelete = async (id) => {
+    if ((await confirmText('Delete this holiday?'))) {
       const updated = holidays.filter(h => h.id !== id);
       persistHolidays(updated);
       if (editingId === id) handleReset();

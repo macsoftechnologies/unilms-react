@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import academicsService from '../../services/academics.service';
 import facultyService from '../../services/faculty.service';
+import { formatDate } from '../../utils/date';
 import filesService from '../../services/files.service';
 
 const FacultyMaterials = ({ defaultView = 'list' }) => {
@@ -212,7 +213,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
           uploaded_by: m.createdBy ? `${m.createdBy.firstName} ${m.createdBy.lastName || ''}`.trim() : (m.uploadedBy || ''),
           is_active: m.status === 'active',
           status: m.status === 'active' ? 'Visible' : 'Hidden',
-          created_at: m.createdAt ? new Date(m.createdAt).toLocaleDateString() : ''
+          created_at: m.createdAt ? formatDate(m.createdAt) : ''
         };
       });
 
@@ -327,11 +328,13 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
       dept_id: m.department_id || departments[0]?.id || '',
       program_id: m.program_id || programs[0]?.id || '',
       cohort_id: m.cohort_id || cohorts[0]?.id || '',
+      section_id: m.section_id || '',
       subject_id: m.subject_id || m.subject_code || subjects[0]?.id || '',
       title: m.title || '',
       description: m.description || '',
       type: m.raw_type || 'file',
       url: m.url || '',
+      file_id: m.file_id || '',
       file_name: m.file_name || '',
       is_active: m.is_active !== undefined ? m.is_active : true
     });

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../services/api';
+import filesService from '../../../services/files.service';
+import { notify } from '../../../utils/notify';
+import { formatDate } from '../../../utils/date';
 
 const LmsAssignmentsView = () => {
   const navigate = useNavigate();
@@ -30,7 +33,8 @@ const LmsAssignmentsView = () => {
               maxMarks: match.maxMarks || 50,
               dueDate: match.dueAt || null,
               description: match.description || 'No additional instructions provided.',
-              attachmentUrl: null,
+              attachmentFileId: match.attachmentFileId || null,
+              attachmentName: match.attachmentName || null,
               submission: match.submission || null
             });
             setIsSubmitted(Boolean(match.submission));
@@ -53,7 +57,7 @@ const LmsAssignmentsView = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!submissionText.trim() && !submittedFile) {
-      alert('Please provide answer text or upload a solution file.');
+      notify('Please provide answer text or upload a solution file.', 'warning');
       return;
     }
     setAssignment(prev => ({
@@ -69,6 +73,23 @@ const LmsAssignmentsView = () => {
     setSubmissionSuccess(true);
     setTimeout(() => setSubmissionSuccess(false), 4000);
   };
+
+  if (!assignment) {
+    return (
+      <div style={{ maxWidth: '720px', margin: '48px auto', padding: '24px 16px', textAlign: 'center' }}>
+        <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '32px' }}>
+          <i className="fa-solid fa-file-circle-xmark" style={{ fontSize: '32px', color: '#94A3B8', marginBottom: '12px' }}></i>
+          <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Assignment Not Found</h2>
+          <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#64748B' }}>
+            This assignment could not be loaded or is no longer available.
+          </p>
+          <Link to="/unilms/lms/assignments" className="btn btn-primary" style={{ padding: '8px 18px', borderRadius: '8px', textDecoration: 'none' }}>
+            Back to Assignments
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px 16px' }}>
@@ -115,9 +136,15 @@ const LmsAssignmentsView = () => {
               <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted, #64748B)' }}>
                 Maximum Marks: <strong style={{ color: 'var(--text-main, #0F172A)' }}>{assignment.maxMarks} Points</strong>
               </span>
-              <button type="button" onClick={() => alert('Downloading official assignment guidelines PDF...')} style={{ background: 'none', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '6px 12px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: 'var(--primary, #6366F1)' }}>
-                <i className="fa-solid fa-download me-1"></i> Reference Material
-              </button>
+              {assignment.attachmentFileId && (
+                <button
+                  type="button"
+                  onClick={() => filesService.downloadFile(assignment.attachmentFileId, assignment.attachmentName || 'assignment-attachment').catch(() => notify('Failed to download attachment.', 'error'))}
+                  style={{ background: 'none', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '6px 12px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: 'var(--primary, #6366F1)' }}
+                >
+                  <i className="fa-solid fa-download me-1"></i> {assignment.attachmentName || 'Download Attachment'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -160,7 +187,7 @@ const LmsAssignmentsView = () => {
           
           <div style={{ marginBottom: '18px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
             <span style={{ color: '#64748B', fontWeight: '600' }}>Submission Deadline:</span>
-            <span style={{ fontWeight: '700', color: '#0F172A' }}>{new Date(assignment.dueDate).toLocaleDateString()}</span>
+            <span style={{ fontWeight: '700', color: '#0F172A' }}>{formatDate(assignment.dueDate)}</span>
           </div>
 
           {assignment.submission ? (

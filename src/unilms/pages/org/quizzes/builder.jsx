@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useConfirmDialog } from '../../../components';
 import cbtService from '../../../services/cbt.service';
+import { notify } from '../../../utils/notify';
 
 const OrgQuizzesBuilder = () => {
   const [searchParams] = useSearchParams();
@@ -49,7 +50,7 @@ const OrgQuizzesBuilder = () => {
       return true;
     } catch (err) {
       setQuestions(previous);
-      alert('Could not save questions: ' + err.message);
+      notify('Could not save questions: ' + err.message, 'error');
       return false;
     }
   };
@@ -80,7 +81,7 @@ const OrgQuizzesBuilder = () => {
   const handleAddQuestion = async (e) => {
     e.preventDefault();
     if (!newQuestionText.trim()) {
-      alert('Please enter question text.');
+      notify('Please enter question text.', 'warning');
       return;
     }
 
@@ -223,7 +224,7 @@ const OrgQuizzesBuilder = () => {
             onClick={async () => {
               const next = !isPublished;
               if (next && questions.length === 0) {
-                alert('Add at least one question before publishing.');
+                notify('Add at least one question before publishing.', 'info');
                 return;
               }
               try {
@@ -231,7 +232,7 @@ const OrgQuizzesBuilder = () => {
                 setIsPublished(next);
                 showToast(next ? 'Quiz published to students.' : 'Quiz set to Draft (hidden from students).');
               } catch (err) {
-                alert('Could not change status: ' + err.message);
+                notify('Could not change status: ' + err.message, 'error');
               }
             }}
             className="btn btn-outline"

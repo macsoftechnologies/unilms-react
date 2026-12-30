@@ -2,15 +2,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../../components';
 import apiClient from '../../../services/api';
+import learningActivitiesService, { ACTIVITY_TYPE_LABELS } from '../../../services/learningActivities.service';
+import { PeerRatingForm } from '../../../components/LearningActivityFields';
+import { notify } from '../../../utils/notify';
 
 const formatIstDateTime = (iso) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-IN', {
+  return d.toLocaleString('en-GB', {
     timeZone: 'Asia/Kolkata',
     day: '2-digit',
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
@@ -24,6 +27,22 @@ const LmsAssignmentsIndex = () => {
   const [selectedAssessmentModal, setSelectedAssessmentModal] = useState(null);
   const [assignments, setAssignments] = useState([]);
   const [setupIssue, setSetupIssue] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [ratingFor, setRatingFor] = useState(null); // Phase 2: peer rating dialog
+  const [markingDone, setMarkingDone] = useState(null);
+
+  const markSelfStudyDone = async (item) => {
+    setMarkingDone(item.id);
+    try {
+      await learningActivitiesService.selfStudyDone(item.id);
+      notify('Marked as done.');
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Could not mark this task done.');
+    } finally {
+      setMarkingDone(null);
+    }
+  };
 
   useEffect(() => {
     const fetchAssignments = async () => {
@@ -74,7 +93,14 @@ const LmsAssignmentsIndex = () => {
                     : st === 'FILE'
                       ? 'File Upload'
                       : 'Text or File',
-            maxMarks: `${item.maxMarks || 50} Pts`,
+            maxMarks: `${Number(item.maxMarks ?? 50)} Pts`,
+            activityType: item.activityType || 'STANDARD',
+            isGroup: Boolean(item.isGroupAssignment),
+            group: item.group || null,
+            peerRatingEnabled: Boolean(item.peerRatingEnabled),
+            submittedBy: sub?.submittedBy || null,
+            hasSubmission: Boolean(sub && sub.status !== 'IN_PROGRESS'),
+            canMarkDone: (item.activityType === 'SELF_STUDY') && !isQuizOrVideo && effectivePending,
             weightage: item.allowLateSubmission ? 'Late Allowed' : 'Strict Deadline',
             dueDate: formatIstDateTime(item.dueAt),
             isOverdue,
@@ -112,7 +138,7 @@ const LmsAssignmentsIndex = () => {
       }
     };
     fetchAssignments();
-  }, []);
+  }, [reloadKey]);
 
   const filteredAssignments = useMemo(() => {
     return assignments.filter((item) => {
@@ -290,7 +316,13 @@ const LmsAssignmentsIndex = () => {
 
       {/* Assignments Grid */}
       {loading ? (
-        <TableSkeletonLoader columns={3} rows={3} />
+        <div className="card" style={{ padding: '12px', borderRadius: '14px', background: '#fff' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <tbody>
+              <TableSkeletonLoader columns={3} rows={3} />
+            </tbody>
+          </table>
+        </div>
       ) : filteredAssignments.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '48px 24px', color: 'var(--text-muted)' }}>
           <i className="fa-solid fa-folder-open" style={{ fontSize: '36px', marginBottom: '12px', color: '#94A3B8' }}></i>
@@ -340,7 +372,7 @@ const LmsAssignmentsIndex = () => {
                       borderRadius: '6px'
                     }}
                   >
-                    {item.status === 'graded' ? 'Graded' : 'Pending Submission'}
+                    {item.status === 'graded' ? 'Graded' : item.status === 'submitted' ? (item.activityType === 'SELF_STUDY' ? 'Done' : 'Submitted') : 'Pending Submission'}
                   </span>
                 </div>
 
@@ -350,6 +382,21 @@ const LmsAssignmentsIndex = () => {
                 <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', marginBottom: '12px', fontWeight: '600' }}>
                   {item.subject}
                 </div>
+                {(item.activityType !== 'STANDARD' || item.isGroup) && (
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                    {item.activityType !== 'STANDARD' && (
+                      <span style={{ background: '#ECFDF5', color: '#047857', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '6px' }}>{ACTIVITY_TYPE_LABELS[item.activityType]}</span>
+                    )}
+                    {item.isGroup && (
+                      <span style={{ background: '#F5F3FF', color: '#6D28D9', fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '6px' }} title={item.group ? item.group.members.map((m) => m.name).join(', ') : ''}>
+                        <i className="fa-solid fa-people-group me-1"></i>{item.group ? `${item.group.name} (${item.group.members.length})` : 'Group work: you are not in a group yet'}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {item.isGroup && item.submittedBy && (
+                  <div style={{ fontSize: '11.5px', color: '#6D28D9', marginBottom: '10px' }}>Submitted by {item.submittedBy} for your group.</div>
+                )}
 
                 <div
                   style={{
@@ -397,16 +444,46 @@ const LmsAssignmentsIndex = () => {
                 >
                   View Details
                 </button>
-                <Link
-                  to={item.actionLink}
-                  className="btn btn-primary"
-                  style={{ flex: 1, fontSize: '12px', fontWeight: '700', padding: '8px 12px', borderRadius: '8px', textAlign: 'center', textDecoration: 'none' }}
-                >
-                  {item.actionText}
-                </Link>
+                {item.canMarkDone ? (
+                  <button
+                    type="button"
+                    className="btn btn-success"
+                    disabled={markingDone === item.id}
+                    onClick={() => markSelfStudyDone(item)}
+                    style={{ flex: 1, fontSize: '12px', fontWeight: '700', padding: '8px 12px', borderRadius: '8px' }}
+                    data-testid={`mark-done-${item.id}`}
+                  >
+                    <i className="fa-solid fa-check me-1"></i>{markingDone === item.id ? 'Saving…' : 'Mark as done'}
+                  </button>
+                ) : (
+                  <Link
+                    to={item.actionLink}
+                    className="btn btn-primary"
+                    style={{ flex: 1, fontSize: '12px', fontWeight: '700', padding: '8px 12px', borderRadius: '8px', textAlign: 'center', textDecoration: 'none' }}
+                  >
+                    {item.actionText}
+                  </Link>
+                )}
               </div>
+              {item.isGroup && item.peerRatingEnabled && item.group && item.hasSubmission && (
+                <button type="button" className="btn btn-outline" onClick={() => setRatingFor(item)} style={{ marginTop: '8px', fontSize: '12px', fontWeight: '700', padding: '7px 12px', borderRadius: '8px' }} data-testid={`rate-peers-${item.id}`}>
+                  <i className="fa-solid fa-star-half-stroke me-1"></i> Rate group members
+                </button>
+              )}
             </div>
           ))}
+        </div>
+      )}
+
+      {ratingFor && (
+        <div onClick={() => setRatingFor(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--surface, #FFFFFF)', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '22px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>Rate your group: {ratingFor.title}</h3>
+              <button type="button" onClick={() => setRatingFor(null)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer' }} aria-label="Close">&times;</button>
+            </div>
+            <PeerRatingForm assessmentId={ratingFor.id} onDone={() => setRatingFor(null)} />
+          </div>
         </div>
       )}
 

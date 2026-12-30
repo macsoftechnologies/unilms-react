@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../../components';
 import apiClient from '../../../services/api';
+import { notify } from '../../../utils/notify';
 
 const OrgExaminationsFinance = () => {
   const [grants, setGrants] = useState([]);
@@ -86,7 +87,7 @@ const OrgExaminationsFinance = () => {
       setIsGrantModalOpen(false);
       setGrantForm({ grant_type: '', source: '', amount: '', received_date: new Date().toISOString().split('T')[0], purpose: '' });
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to save grant.');
+      notify(err?.response?.data?.message || 'Failed to save grant.', 'error');
     }
   };
 
@@ -107,7 +108,7 @@ const OrgExaminationsFinance = () => {
       setIsExpModalOpen(false);
       setExpForm({ head: '', exam_name: 'End Sem Finals', amount: '', date: new Date().toISOString().split('T')[0], description: '' });
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to save expenditure.');
+      notify(err?.response?.data?.message || 'Failed to save expenditure.', 'error');
     }
   };
 
@@ -117,7 +118,7 @@ const OrgExaminationsFinance = () => {
       await apiClient.patch(`/examinations/finance/${item.id}`, { status: nextStatus });
       await fetchFinance();
     } catch (err) {
-      alert(err?.response?.data?.message || 'Failed to update payment status.');
+      notify(err?.response?.data?.message || 'Failed to update payment status.', 'error');
     }
   };
 
@@ -312,6 +313,14 @@ const OrgExaminationsFinance = () => {
               </tbody>
             </table>
           </div>
+          <TablePagination
+            currentPage={grantsPage}
+            totalItems={totalGrants}
+            pageSize={grantsPageSize}
+            onPageChange={setGrantsPage}
+            onPageSizeChange={setGrantsPageSize}
+            itemName="grants"
+          />
         </div>
 
         {/* Expenditures Table */}
@@ -365,6 +374,14 @@ const OrgExaminationsFinance = () => {
               </tbody>
             </table>
           </div>
+          <TablePagination
+            currentPage={expPage}
+            totalItems={totalExp}
+            pageSize={expPageSize}
+            onPageChange={setExpPage}
+            onPageSizeChange={setExpPageSize}
+            itemName="expenditures"
+          />
         </div>
       </div>
 

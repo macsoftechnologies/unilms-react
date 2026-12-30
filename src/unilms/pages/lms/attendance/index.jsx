@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import lmsStudentService from '../../../services/lmsStudent.service';
 import apiClient from '../../../services/api';
+import { formatDate } from '../../../utils/date';
 
 const DAY_NAME_TO_INDEX = {
   sunday: 0,
@@ -107,6 +108,8 @@ const LmsAttendanceIndex = () => {
     return weekDays;
   }, [timetableData]);
 
+  const thresholdPct = Number(summary.attendanceThresholdPct ?? attendanceData?.rules?.attendanceThresholdPct ?? 75);
+
   // Overall attendance statistics
   const overall = {
     percentage: totalSessions > 0 ? attendanceRate : 0,
@@ -115,12 +118,12 @@ const LmsAttendanceIndex = () => {
         ? 'Attendance will appear once the college sets an active academic year'
         : totalSessions === 0
           ? 'No Sessions Recorded'
-          : (attendanceRate >= 75 ? 'Safe Zone (Good Standing)' : 'Detention Risk (<75%)'),
+          : (attendanceRate >= thresholdPct ? 'Safe Zone (Good Standing)' : `Detention Risk (<${thresholdPct}%)`),
     present: presentCount,
     late: lateCount,
     absent: absentCount,
     total: totalSessions,
-    safeBunkCount: Math.max(0, Math.floor(presentCount - totalSessions * 0.75))
+    safeBunkCount: Math.max(0, Math.floor(presentCount - totalSessions * (thresholdPct / 100)))
   };
 
   // Month-filtered statistics for the active calendar view
@@ -171,7 +174,8 @@ const LmsAttendanceIndex = () => {
   const subjects = Object.values(subjectMap).map(s => ({
     ...s,
     percentage: s.total > 0 ? Number(((s.attended / s.total) * 100).toFixed(1)) : 0,
-    safeBunk: Math.max(0, Math.floor(s.attended - s.total * 0.75))
+    safeBunk: Math.max(0, Math.floor(s.attended - s.total * (thresholdPct / 100))),
+    belowCutoff: s.total > 0 && (s.attended / s.total) * 100 < thresholdPct,
   }));
 
   // Map records by YYYY-MM-DD
@@ -359,25 +363,38 @@ const LmsAttendanceIndex = () => {
           <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: overall.total > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
             {overall.total > 0 ? `${overall.percentage}%` : '—'} <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>{overall.total > 0 ? 'Overall' : 'No Data'}</span>
           </div>
-          <div style={{ fontSize: '12px', color: overall.total > 0 ? (overall.percentage >= 75 ? '#10B981' : '#EF4444') : 'var(--text-muted, #64748B)', fontWeight: '700' }}>
+          <div style={{ fontSize: '12px', color: overall.total > 0 ? (overall.percentage >= thresholdPct ? '#10B981' : '#EF4444') : 'var(--text-muted, #64748B)', fontWeight: '700' }}>
             <i className={`fa-solid ${overall.total > 0 ? 'fa-arrow-trend-up' : 'fa-clock'} me-1`}></i>{' '}
             {overall.total > 0
-              ? `${overall.percentage >= 75 ? 'Safe Standing' : 'Below Cutoff'} (${overall.present}/${overall.total})`
+              ? `${overall.percentage >= thresholdPct ? 'Safe Standing' : 'Below Cutoff'} (${overall.present}/${overall.total})`
               : 'No Sessions Recorded (0/0)'}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
-            Buffer Analysis
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: '#10B981', margin: '4px 0' }}>
-            +{overall.safeBunkCount} Sessions
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
-            <i className="fa-solid fa-shield-halved me-1 text-success"></i> Safe Zone (Min 75% Cutoff)
-          </div>
-        </div>
+        {(() => {
+          const isShortage = overall.total > 0 && Number(overall.percentage) < thresholdPct;
+          const denom = 100 - thresholdPct;
+          const needed = isShortage && denom > 0
+            ? Math.max(1, Math.ceil((thresholdPct * overall.total - 100 * (overall.present + overall.late)) / denom))
+            : 0;
+          return (
+            <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: `4px solid ${isShortage ? '#EF4444' : '#10B981'}` }}>
+              <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                Buffer Analysis
+              </div>
+              <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: isShortage ? '#DC2626' : '#10B981', margin: '4px 0' }}>
+                {isShortage ? `Need +${needed} Classes` : `+${overall.safeBunkCount} Sessions`}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+                {isShortage ? (
+                  <><i className="fa-solid fa-triangle-exclamation me-1 text-danger"></i> Shortage — Attend consecutively to reach {thresholdPct}%</>
+                ) : (
+                  <><i className="fa-solid fa-shield-halved me-1 text-success"></i> Safe Zone (Min {thresholdPct}% Cutoff)</>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: '4px solid #0EA5E9' }}>
           <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
@@ -398,14 +415,23 @@ const LmsAttendanceIndex = () => {
           <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             CIE Eligibility
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: overall.total === 0 ? '#64748B' : (overall.percentage >= 75 ? '#10B981' : '#EF4444'), margin: '4px 0' }}>
-            {overall.total === 0 ? 'Pending' : (overall.percentage >= 75 ? 'Eligible' : 'At Risk')}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
-            {overall.total === 0
-              ? 'No Sessions Conducted Yet'
-              : (overall.percentage >= 75 ? 'Hall Ticket & Exams Cleared' : 'Below 75% Attendance Cutoff')}
-          </div>
+          {(() => {
+            const elig = attendanceData?.summary?.eligibility || attendanceData?.eligibility;
+            const status = elig?.status || 'NO_DATA';
+            const label = status === 'NO_DATA' ? 'Pending' : status === 'ELIGIBLE' ? 'Eligible' : status === 'CONDONATION_POSSIBLE' ? 'Condonation Possible' : 'Detained';
+            const color = status === 'NO_DATA' ? '#64748B' : status === 'ELIGIBLE' ? '#10B981' : status === 'CONDONATION_POSSIBLE' ? '#D97706' : '#EF4444';
+            const reason = elig?.reason || (overall.total === 0 ? 'No Sessions Conducted Yet' : 'Eligibility pending from server');
+            return (
+              <>
+                <div style={{ fontSize: '24px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color, margin: '4px 0' }}>
+                  {label}
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+                  {reason}
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
 
@@ -815,7 +841,11 @@ const LmsAttendanceIndex = () => {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-muted, #64748B)' }}>
                   <span>{s.attended} / {s.total} Sessions</span>
-                  <span style={{ color: '#059669', fontWeight: '700' }}>Safe buffer: +{s.safeBunk} classes</span>
+                  {s.belowCutoff ? (
+                    <span style={{ color: '#DC2626', fontWeight: '700' }}>Below {thresholdPct}% cutoff</span>
+                  ) : (
+                    <span style={{ color: '#059669', fontWeight: '700' }}>Safe buffer: +{s.safeBunk} classes</span>
+                  )}
                 </div>
               </div>
             ))
@@ -857,7 +887,7 @@ const LmsAttendanceIndex = () => {
               <tbody>
                 {records.map((r, idx) => (
                   <tr key={r.id || idx} style={{ borderBottom: '1px solid var(--border, #E2E8F0)' }}>
-                    <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>{r.date}</td>
+                    <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>{formatDate(r.date)}</td>
                     <td style={{ padding: '10px 12px' }}>
                       <span style={{ fontWeight: '700', color: 'var(--primary, #4F46E5)' }}>{r.courseCode || 'CS111'}</span> - {r.courseName}
                     </td>

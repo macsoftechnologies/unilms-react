@@ -3,7 +3,9 @@ import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDia
 import { useTenant } from '../../../context/TenantContext';
 import { studentsService } from '../../../services/students.service';
 import filesService from '../../../services/files.service';
+import { notify } from '../../../utils/notify';
 
+import { formatDate } from '../../../utils/date';
 const LmsPortalCertificateRequests = () => {
   const { currentTenant } = useTenant();
   const [loading, setLoading] = useState(true);
@@ -60,7 +62,7 @@ const LmsPortalCertificateRequests = () => {
 
     const user = (() => { try { return JSON.parse(localStorage.getItem('unilms_user') || '{}'); } catch { return {}; } })();
     const studentName = user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
-    const rollNumber = user.rollNumber || user.roll_number || '—';
+    const rollNumber = user.rollNumber || user.roll_number || user.student?.rollNumber || '—';
 
     const confirmed = await confirm({
       title: 'Confirm Certificate Request',
@@ -90,7 +92,7 @@ const LmsPortalCertificateRequests = () => {
       setReason('');
       await loadRequests();
     } catch (err) {
-      alert('Failed to submit certificate request: ' + (err?.response?.data?.message || err.message));
+      notify('Failed to submit certificate request: ' + (err?.response?.data?.message || err.message), 'error');
     }
   };
 
@@ -107,7 +109,7 @@ const LmsPortalCertificateRequests = () => {
       showToast('Certificate request cancelled.');
       await loadRequests();
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || 'Failed to cancel request.');
+      notify(err?.response?.data?.message || err.message || 'Failed to cancel request.', 'error');
     }
   };
 
@@ -246,7 +248,7 @@ const LmsPortalCertificateRequests = () => {
                         {req.reason}
                       </td>
                       <td style={{ padding: "12px", fontSize: "12px", color: "var(--text-muted)" }}>
-                        {req.createdAt ? new Date(req.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : (req.date || 'Today')}
+                        {req.createdAt ? formatDate(req.createdAt) : (req.date || 'Today')}
                       </td>
                       <td style={{ padding: "12px" }}>
                         <span className="badge" style={{
@@ -351,7 +353,7 @@ const LmsPortalCertificateRequests = () => {
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
                 <i className="fa-solid fa-graduation-cap" style={{ fontSize: '28px', color: '#4F46E5' }}></i>
                 <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '900', color: '#1E1B4B', letterSpacing: '0.5px' }}>
-                  UNILMS UNIVERSITY OF TECHNOLOGY
+                  {previewCert.college_name || currentTenant?.name || 'Institution'}
                 </h2>
               </div>
               <div style={{ fontSize: '12px', color: '#64748B' }}>
@@ -389,7 +391,7 @@ const LmsPortalCertificateRequests = () => {
                   <i className="fa-solid fa-shield-halved text-success me-1"></i> Digitally Verified Certificate
                 </div>
                 <div style={{ fontSize: '10.5px', color: '#94A3B8', marginTop: '2px' }}>
-                  Issued on: {new Date(previewCert.createdAt || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}
+                  Issued on: {formatDate(previewCert.createdAt || Date.now())}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>

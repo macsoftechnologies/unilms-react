@@ -1,6 +1,8 @@
+import { notify } from '../../utils/notify';
 import React, { useState, useEffect } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination } from '../../components';
 import { superAdminService } from '../../services/superAdmin.service';
+import { formatDate } from '../../utils/date';
 
 const SuperAdminPayments = () => {
     const [payments, setPayments] = useState([]);
@@ -16,7 +18,7 @@ const SuperAdminPayments = () => {
                 invoice_id: p.invoiceId || `INV-${String(p.id).slice(0, 8).toUpperCase()}`,
                 org_name: p.tenant?.name || 'Institutional Campus',
                 amount: Number(p.amount) || 0,
-                payment_date: p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-GB') : '—',
+                payment_date: p.createdAt ? formatDate(p.createdAt) : '—',
                 // Field name must match the server (payments.paymentMethod). Reading the wrong
                 // field made every row fall back to a hard-coded gateway name.
                 payment_method: p.paymentMethod || 'Not recorded',
@@ -46,7 +48,7 @@ const SuperAdminPayments = () => {
 
     const exportCSV = () => {
         if (payments.length === 0) {
-            alert('No payment records to export.');
+            notify('No payment records to export.');
             return;
         }
         const headers = ['Invoice ID', 'Organization', 'Amount (INR)', 'Date', 'Payment Method', 'Status'];

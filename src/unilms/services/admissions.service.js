@@ -74,8 +74,19 @@ class AdmissionsService {
     return res.data || res;
   }
 
-  async updateApplicationStatus(id, status) {
-    const res = await apiClient.patch(`/admissions/applications/${id}/status`, { status });
+  async updateApplicationStatus(id, status, extra = {}) {
+    const res = await apiClient.patch(`/admissions/applications/${id}/status`, { status, ...extra });
+    return res.data || res;
+  }
+
+  // D3: documents that must be in before approval.
+  async getMandatoryDocuments() {
+    const res = await apiClient.get('/admissions/settings/mandatory-documents');
+    return res.data || res;
+  }
+
+  async setMandatoryDocuments(documentTypes) {
+    const res = await apiClient.put('/admissions/settings/mandatory-documents', { documentTypes });
     return res.data || res;
   }
 
@@ -204,6 +215,16 @@ class AdmissionsService {
       console.warn('Backend detained fetch failed:', e.message);
       return [];
     }
+  }
+
+  async saveDetainedStudent(data) {
+    const res = await apiClient.post('/admissions/detained', data);
+    return res.data || res;
+  }
+
+  async updateDetainedStudent(id, data) {
+    const res = await apiClient.patch(`/admissions/detained/${id}`, data);
+    return res.data || res;
   }
 
   async readmitStudent(id) {

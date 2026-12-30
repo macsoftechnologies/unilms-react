@@ -6,6 +6,7 @@ import studentsService from '../../../services/students.service';
 import placementsService from '../../../services/placements.service';
 import financeService from '../../../services/finance.service';
 import admissionsService from '../../../services/admissions.service';
+import TeachingMethodsTile from '../../../components/TeachingMethodsTile';
 
 // Dynamic Institutional Department Benchmarking Data
 const DEPARTMENT_BENCHMARKS = [];
@@ -53,11 +54,13 @@ const OrgMisDashboard = () => {
   const [activeStageDetail, setActiveStageDetail] = useState(null);
   const [exportNotice, setExportNotice] = useState('');
 
+  const [benchmarks, setBenchmarks] = useState([]);
+
   useEffect(() => {
     setLoading(true);
     const timer = setTimeout(() => setLoading(false), 240);
     return () => clearTimeout(timer);
-  }, [searchTerm, selectedCategory, sortBy, sortAsc]);
+  }, [benchmarks, searchTerm, selectedCategory, sortBy, sortAsc]);
 
   // Route helper
   const getNavPath = (view) => {
@@ -73,7 +76,6 @@ const OrgMisDashboard = () => {
     return '/unilms/org/mis/dashboard';
   };
 
-  const [benchmarks, setBenchmarks] = useState([]);
   const [liveMetrics, setLiveMetrics] = useState({
     totalBilled: 0,
     totalCollected: 0,
@@ -93,8 +95,9 @@ const OrgMisDashboard = () => {
     const fetchLiveTelemetry = async () => {
       try {
         setLoading(true);
-        const [deptsRes, studentsRes, offersRes, invoicesRes, funnelRes, yearsRes] = await Promise.all([
+        const [deptsRes, programsRes, studentsRes, offersRes, invoicesRes, funnelRes, yearsRes] = await Promise.all([
           academicsService.getDepartments().catch(() => []),
+          academicsService.getPrograms().catch(() => []),
           studentsService.getStudents({ limit: 1000 }).catch(() => []),
           placementsService.getOffers().catch(() => []),
           financeService.getInvoices().catch(() => []),
@@ -114,17 +117,23 @@ const OrgMisDashboard = () => {
         }
 
         const depts = Array.isArray(deptsRes) ? deptsRes : (deptsRes?.data || []);
-        const rawStudents = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.data?.students || studentsRes?.data || []);
+        const programs = Array.isArray(programsRes) ? programsRes : (programsRes?.data || []);
+        const rawStudents = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.items || studentsRes?.data?.items || studentsRes?.data?.students || studentsRes?.data || []);
         const students = Array.isArray(rawStudents) ? rawStudents : [];
-        const rawOffers = Array.isArray(offersRes) ? offersRes : (offersRes?.data || []);
+        const rawOffers = Array.isArray(offersRes) ? offersRes : (offersRes?.items || offersRes?.data?.items || offersRes?.data || []);
         const offers = Array.isArray(rawOffers) ? rawOffers : [];
-        const rawInvoices = Array.isArray(invoicesRes) ? invoicesRes : (invoicesRes?.data || []);
+        const rawInvoices = Array.isArray(invoicesRes) ? invoicesRes : (invoicesRes?.items || invoicesRes?.data?.items || invoicesRes?.data || []);
         const invoices = Array.isArray(rawInvoices) ? rawInvoices : [];
 
         // Real financial calculations
         const billed = invoices.reduce((sum, inv) => sum + Number(inv.amount || inv.totalAmount || 0), 0);
         const collected = invoices.reduce((sum, inv) => sum + Number(inv.paidAmount || (inv.status === 'PAID' ? inv.amount : 0) || 0), 0);
-        const totalIntake = depts.reduce((sum, d) => sum + (Number(d.intake) || 60), 0);
+        const getDeptIntake = (d) => {
+          const deptProgs = programs.filter((p) => p.departmentId === d.id);
+          const progIntake = deptProgs.reduce((s, p) => s + Number(p.sanctionedIntake || p.intake || 0), 0);
+          return progIntake > 0 ? progIntake : Number(d.intake || 0);
+        };
+        const totalIntake = depts.reduce((sum, d) => sum + getDeptIntake(d), 0);
         const enrolledCount = students.length;
         const seatsPct = totalIntake > 0 ? Math.round((enrolledCount / totalIntake) * 100) : 0;
         const recoveryPct = billed > 0 ? Math.round((collected / billed) * 100) : 0;
@@ -147,12 +156,18 @@ const OrgMisDashboard = () => {
 
         if (depts.length > 0) {
           const liveRows = depts.map((d) => {
-            const deptStudents = students.filter(s => s.departmentId === d.id || s.department_id === d.id);
+            const deptStudents = students.filter(
+              (s) =>
+                s.departmentId === d.id ||
+                s.department_id === d.id ||
+                s.program?.departmentId === d.id ||
+                s.cohort?.program?.departmentId === d.id
+            );
             const deptOffers = offers.filter(o => o.department_name === d.name || o.department === d.name);
             const deptAccepted = deptOffers.filter(o => o.status === 'Accepted').length;
             const short = d.code || d.name.split(' ').map(w => w[0]).join('');
             const enrolled = deptStudents.length;
-            const intake = Number(d.intake) || 60;
+            const intake = getDeptIntake(d);
             const cap = intake > 0 ? Math.min(100, Math.round((enrolled / intake) * 100)) : 0;
             const placedPct = deptOffers.length > 0 ? Math.round((deptAccepted / deptOffers.length) * 100) : 0;
             return {
@@ -162,8 +177,8 @@ const OrgMisDashboard = () => {
               intake,
               enrolled,
               capacityPct: cap,
-              attendance: 85.0,
-              passRate: 90.0,
+              attendance: d.attendancePct ?? d.attendance ?? null,
+              passRate: d.passRate ?? d.passPercentage ?? null,
               feeRecovery: recoveryPct,
               placedPct,
               rating: cap >= 80 ? 'Outstanding' : (cap >= 50 ? 'Good' : 'Needs Focus'),
@@ -193,11 +208,14 @@ const OrgMisDashboard = () => {
   }, []);
 
   const pipelineStages = useMemo(() => {
-    const f = liveMetrics.funnel || {};
-    const leads = f.totalLeads ?? f.leads ?? 0;
-    const apps = f.totalApplications ?? f.applications ?? 0;
-    const verified = f.verifiedApplications ?? f.verified ?? 0;
-    const offersExt = f.offersExtended ?? f.offers ?? 0;
+    const fRaw = liveMetrics.funnel;
+    const fStages = Array.isArray(fRaw) ? fRaw : (Array.isArray(fRaw?.stages) ? fRaw.stages : []);
+    const stageCount = (id) => fStages.find((s) => s.id === id)?.count ?? 0;
+    const f = (!Array.isArray(fRaw) && fRaw) ? fRaw : {};
+    const leads = fStages.length > 0 ? stageCount('leads') : (f.totalLeads ?? f.leads ?? 0);
+    const apps = fStages.length > 0 ? stageCount('applications') : (f.totalApplications ?? f.applications ?? 0);
+    const verified = fStages.length > 0 ? stageCount('verified') : (f.verifiedApplications ?? f.verified ?? 0);
+    const offersExt = fStages.length > 0 ? stageCount('offers') : (f.offersExtended ?? f.offers ?? 0);
     const enrolled = liveMetrics.enrolledCount || (f.enrolledStudents ?? f.enrolled ?? 0);
     const pass = liveMetrics.passRate !== null ? `${liveMetrics.passRate}%` : '—';
     const placed = liveMetrics.offersCount > 0 ? `${liveMetrics.placementRate}%` : '0.0%';
@@ -249,7 +267,7 @@ const OrgMisDashboard = () => {
         }
         return sortAsc ? valA - valB : valB - valA;
       });
-  }, [searchTerm, selectedCategory, sortBy, sortAsc]);
+  }, [benchmarks, searchTerm, selectedCategory, sortBy, sortAsc]);
 
   const {
     currentPage,
@@ -305,6 +323,7 @@ const OrgMisDashboard = () => {
 
   return (
     <section className="view-section active" style={{ animation: 'fadeIn 0.25s ease' }}>
+      <TeachingMethodsTile mode="college" />
 
       {/* ========================================================================= */}
       {/* 1. EXECUTIVE HEADER CONTROLS BAR                                         */}
@@ -1599,23 +1618,23 @@ const OrgMisDashboard = () => {
               <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-ranking-star" style={{ color: '#06B6D4', fontSize: '16px' }}></i> NIRF Ranking Target
               </h4>
-              <span style={{ background: liveMetrics.enrolledCount > 0 ? '#CFFAFE' : '#F1F5F9', color: liveMetrics.enrolledCount > 0 ? '#0891B2' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
-                {liveMetrics.enrolledCount > 0 ? 'Telemetry Live' : 'Not Configured'}
+              <span style={{ background: liveMetrics.passRate !== null ? '#CFFAFE' : '#F1F5F9', color: liveMetrics.passRate !== null ? '#0891B2' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
+                {liveMetrics.passRate !== null ? 'Telemetry Live' : 'Awaiting Data'}
               </span>
             </div>
             <div style={{ height: '7px', background: 'rgba(0,0,0,0.06)', borderRadius: '4px', overflow: 'hidden', marginBottom: '10px' }}>
-              <div style={{ width: liveMetrics.enrolledCount > 0 ? '50%' : '0%', height: '100%', background: 'linear-gradient(90deg, #0284C7 0%, #06B6D4 100%)', borderRadius: '4px' }} />
+              <div style={{ width: liveMetrics.passRate !== null ? `${liveMetrics.passRate}%` : '0%', height: '100%', background: 'linear-gradient(90deg, #0284C7 0%, #06B6D4 100%)', borderRadius: '4px' }} />
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
               {liveMetrics.enrolledCount > 0
-                ? `Teaching, Learning & Resources (TLR) telemetry streaming from active academic courses and enrollment records.`
+                ? `${liveMetrics.enrolledCount} enrolled students tracked across ${benchmarks.length} department(s).`
                 : 'Institutional telemetry for NIRF parameters activates automatically as academic sessions proceed.'}
             </p>
           </div>
           <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>NIRF Dossier</span>
-            <span style={{ fontWeight: '700', color: liveMetrics.enrolledCount > 0 ? '#0284C7' : '#64748B' }}>
-              {liveMetrics.enrolledCount > 0 ? 'Telemetry Active' : 'Awaiting Data'}
+            <span style={{ fontWeight: '700', color: liveMetrics.passRate !== null ? '#0284C7' : '#64748B' }}>
+              {liveMetrics.passRate !== null ? 'Telemetry Active' : 'Awaiting Data'}
             </span>
           </div>
         </div>

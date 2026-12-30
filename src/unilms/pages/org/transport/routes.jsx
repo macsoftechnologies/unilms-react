@@ -1,3 +1,4 @@
+﻿import { notify } from '../../../utils/notify';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import transportService from '../../../services/transport.service';
@@ -170,7 +171,7 @@ const OrgTransportRoutes = () => {
       handleCloseModal();
       loadData();
     } catch (err) {
-      alert('Failed to save route: ' + (err.response?.data?.message || err.message));
+      notify('Failed to save route: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -185,7 +186,7 @@ const OrgTransportRoutes = () => {
           await transportService.deleteRoute(route.id);
           loadData();
         } catch (err) {
-          alert('Failed to delete route: ' + (err.response?.data?.message || err.message));
+          notify('Failed to delete route: ' + (err.response?.data?.message || err.message));
         }
       }
     });

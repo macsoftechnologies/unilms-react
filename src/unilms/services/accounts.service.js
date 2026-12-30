@@ -74,7 +74,9 @@ class AccountsService {
   async getTransactions(filters = {}) {
     try {
       const res = await apiClient.get('/accounts/transactions', { params: filters });
-      return Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res.items)) return res;
+      return res?.data?.data || res?.data || [];
     } catch (e) {
       console.warn('Backend transactions fetch failed:', e.message);
       return [];
@@ -91,8 +93,13 @@ class AccountsService {
     return res?.data?.data || res?.data || res;
   }
 
-  async deleteTransaction(id) {
-    const res = await apiClient.delete(`/accounts/transactions/${id}`);
+  async reverseTransaction(id, reason) {
+    const res = await apiClient.post(`/accounts/transactions/${id}/reverse`, { reason });
+    return res?.data?.data || res?.data || res;
+  }
+
+  async deleteTransaction(id, reason) {
+    const res = await apiClient.delete(`/accounts/transactions/${id}`, { data: { reason } });
     return res?.data?.data || res?.data || res;
   }
 

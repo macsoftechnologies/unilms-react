@@ -18,21 +18,48 @@ export const ConfirmModal = ({
   variant = 'primary',
   icon = null,
   loading = false,
+  promptMode = false,
+  placeholder = '',
+  defaultValue = '',
+  required = false,
   onConfirm,
   onCancel
 }) => {
+  const [inputValue, setInputValue] = useState(defaultValue || '');
+  const [inputError, setInputError] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setInputValue(defaultValue || '');
+      setInputError('');
+    }
+  }, [isOpen, defaultValue]);
+
+  const submitAction = useCallback(() => {
+    if (loading) return;
+    if (promptMode) {
+      if (required && !String(inputValue || '').trim()) {
+        setInputError('This field is required.');
+        return;
+      }
+      onConfirm && onConfirm(inputValue);
+    } else {
+      onConfirm && onConfirm();
+    }
+  }, [loading, promptMode, required, inputValue, onConfirm]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!isOpen) return;
       if (e.key === 'Escape') {
         onCancel && onCancel();
       } else if (e.key === 'Enter' && !loading) {
-        onConfirm && onConfirm();
+        submitAction();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, loading, onConfirm, onCancel]);
+  }, [isOpen, loading, submitAction, onCancel]);
 
   if (!isOpen) return null;
 
@@ -215,6 +242,38 @@ export const ConfirmModal = ({
             </div>
           )}
 
+          {/* Optional Prompt Input Box */}
+          {promptMode && (
+            <div style={{ marginBottom: '16px' }}>
+              <input
+                type="text"
+                autoFocus
+                value={inputValue}
+                placeholder={placeholder}
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                  if (inputError) setInputError('');
+                }}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: inputError ? '1px solid #DC2626' : '1px solid var(--border-color, #CBD5E1)',
+                  background: 'var(--bg-main, #FFFFFF)',
+                  color: 'var(--text-primary, #0F172A)',
+                  fontSize: '13.5px',
+                  outline: 'none'
+                }}
+              />
+              {inputError && (
+                <div style={{ marginTop: '6px', fontSize: '12px', color: '#DC2626', fontWeight: '600' }}>
+                  {inputError}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Actions Footer */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', marginTop: '22px' }}>
             <button
@@ -239,7 +298,7 @@ export const ConfirmModal = ({
             <button
               type="button"
               disabled={loading}
-              onClick={onConfirm}
+              onClick={submitAction}
               className="btn btn-primary"
               style={{
                 padding: '10px 22px',
@@ -287,6 +346,10 @@ export const useConfirmDialog = () => {
     cancelText: 'Cancel',
     variant: 'primary',
     icon: null,
+    promptMode: false,
+    placeholder: '',
+    defaultValue: '',
+    required: false,
     resolve: null
   });
 
@@ -301,13 +364,43 @@ export const useConfirmDialog = () => {
         cancelText: options.cancelText || 'Cancel',
         variant: options.variant || (options.isDestructive ? 'danger' : 'primary'),
         icon: options.icon || null,
+        promptMode: false,
+        placeholder: '',
+        defaultValue: '',
+        required: false,
         onConfirmCb: options.onConfirm,
         resolve
       });
     });
   }, []);
 
-  const handleConfirm = useCallback(async () => {
+  const promptDialog = useCallback((options = {}) => {
+    return new Promise((resolve) => {
+      setDialogState({
+        isOpen: true,
+        title: options.title || 'Enter Details',
+        message: options.message || '',
+        details: options.details || null,
+        confirmText: options.confirmText || options.confirmLabel || 'Submit',
+        cancelText: options.cancelText || 'Cancel',
+        variant: options.variant || options.confirmVariant || (options.isDestructive ? 'danger' : 'primary'),
+        icon: options.icon || null,
+        promptMode: true,
+        placeholder: options.placeholder || '',
+        defaultValue: options.defaultValue || '',
+        required: Boolean(options.required),
+        onConfirmCb: null,
+        resolve
+      });
+    });
+  }, []);
+
+  const handleConfirm = useCallback(async (promptVal) => {
+    if (dialogState.promptMode) {
+      if (dialogState.resolve) dialogState.resolve(promptVal ?? '');
+      setDialogState((prev) => ({ ...prev, isOpen: false }));
+      return;
+    }
     if (dialogState.onConfirmCb) {
       try {
         await dialogState.onConfirmCb();
@@ -320,7 +413,7 @@ export const useConfirmDialog = () => {
   }, [dialogState]);
 
   const handleCancel = useCallback(() => {
-    if (dialogState.resolve) dialogState.resolve(false);
+    if (dialogState.resolve) dialogState.resolve(dialogState.promptMode ? null : false);
     setDialogState((prev) => ({ ...prev, isOpen: false }));
   }, [dialogState]);
 
@@ -335,6 +428,10 @@ export const useConfirmDialog = () => {
         cancelText={dialogState.cancelText}
         variant={dialogState.variant}
         icon={dialogState.icon}
+        promptMode={dialogState.promptMode}
+        placeholder={dialogState.placeholder}
+        defaultValue={dialogState.defaultValue}
+        required={dialogState.required}
         onConfirm={handleConfirm}
         onCancel={handleCancel}
       />
@@ -344,6 +441,7 @@ export const useConfirmDialog = () => {
   return {
     confirm,
     confirmAction: confirm,
+    promptDialog,
     ConfirmDialog,
     ConfirmModal: ConfirmDialog
   };
