@@ -43,12 +43,32 @@ const SuperAdminOrgForm = () => {
     const [allowOther, setAllowOther] = useState(false);
     const [usedDegrees, setUsedDegrees] = useState({});
 
+    const todayIST = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+    const computePlanEndDate = (startStr, plan) => {
+        if (!plan) return '';
+        const months = Number(plan.duration_months || plan.durationMonths || 1);
+        const base = startStr ? new Date(`${startStr}T00:00:00`) : new Date(`${todayIST()}T00:00:00`);
+        if (Number.isNaN(base.getTime())) return '';
+        const end = new Date(base);
+        end.setMonth(end.getMonth() + (months > 0 ? months : 1));
+        const y = end.getFullYear();
+        const m = String(end.getMonth() + 1).padStart(2, '0');
+        const d = String(end.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+
     useEffect(() => {
         superAdminService.getPlans().then(res => {
             if (Array.isArray(res) && res.length > 0) {
                 setPlans(res);
-                // New organization: pre-select the first real plan from the database
+                // New organization: pre-select the first real plan and auto-fill subscription dates
                 setSelectedPlanId(prev => prev ?? res[0].id);
+                if (!editId) {
+                    const start = todayIST();
+                    setSubStart(prev => prev || start);
+                    setSubEnd(prev => prev || computePlanEndDate(start, res[0]));
+                }
             }
         }).catch(err => console.warn('Could not load plans from backend:', err));
         superAdminService.getLmsFeaturesCatalog().then(res => {
@@ -366,30 +386,18 @@ const SuperAdminOrgForm = () => {
                                         <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Admin Name</label>
                                         <input type="text" name="admin_name" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="e.g. Dr. R. Kumar (Registrar)" />
                                     </div>
+                                    {/* Hidden for now: UniLMS web address / custom subdomain not used yet.
                                     <div className="form-group" style={{ margin: 0 }}>
                                         <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>UniLMS web address <span style={{ fontWeight: 400, color: 'var(--c-text-muted)' }}>(optional)</span></label>
                                         <input type="text" name="domain" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={domain} onChange={(e) => setDomain(e.target.value.trim().toLowerCase())} placeholder={code ? `${code.toLowerCase()}.unilms.in` : 'college.unilms.in'} />
                                         <div style={{ fontSize: '11.5px', color: 'var(--c-text-muted)', marginTop: '5px' }}>The address this college opens UniLMS on, not its own website. Leave blank to use the college code (e.g. {code ? `${code.toLowerCase()}.unilms.in` : 'abc.unilms.in'}).</div>
                                     </div>
+                                    */}
                                 </div>
 
                                 <div className="form-group" style={{ marginBottom: '16px' }}>
                                     <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Address</label>
                                     <textarea name="address" className="form-control" rows="2" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city, district, state, PIN" />
-                                </div>
-
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '16px' }}>
-                                    <div className="form-group" style={{ margin: 0 }}>
-                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Subscription Start</label>
-                                        <IndianDateInput className="form-control" value={subStart} onChange={(v) => setSubStart(v)} />
-                                    </div>
-                                    <div className="form-group" style={{ margin: 0 }}>
-                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Subscription End</label>
-                                        <IndianDateInput className="form-control" value={subEnd} onChange={(v) => setSubEnd(v)} />
-                                    </div>
-                                    <div style={{ gridColumn: '1 / -1', fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
-                                        {subEnd ? `Access ends on ${formatDate(subEnd)}.` : `Leave the end date blank to use the plan's duration from the start date${subStart ? '' : ' (today)'}.`}
-                                    </div>
                                 </div>
                                 
                                 <div className="form-group" style={{ marginBottom: '18px' }}>
@@ -618,7 +626,12 @@ const SuperAdminOrgForm = () => {
                                     {(plans || []).map(plan => (
                                         <div 
                                             key={plan.id}
-                                            onClick={() => setSelectedPlanId(plan.id)}
+                                            onClick={() => {
+                                                setSelectedPlanId(plan.id);
+                                                const start = subStart || todayIST();
+                                                if (!subStart) setSubStart(start);
+                                                setSubEnd(computePlanEndDate(start, plan));
+                                            }}
                                             style={{
                                                 border: selectedPlanId === plan.id ? '2px solid var(--primary, #6366f1)' : '1px solid var(--border-color, #e2e8f0)',
                                                 borderRadius: '12px',
@@ -643,6 +656,31 @@ const SuperAdminOrgForm = () => {
                                             )}
                                         </div>
                                     ))}
+                                </div>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginTop: '20px', paddingTop: '18px', borderTop: '1px solid var(--border-color, var(--c-border))' }}>
+                                    <div className="form-group" style={{ margin: 0 }}>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Subscription Start</label>
+                                        <IndianDateInput
+                                            className="form-control"
+                                            value={subStart}
+                                            onChange={(v) => {
+                                                setSubStart(v);
+                                                if (v && selectedPlan && selectedPlan.id) {
+                                                    setSubEnd(computePlanEndDate(v, selectedPlan));
+                                                }
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="form-group" style={{ margin: 0 }}>
+                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Subscription End <span style={{ fontWeight: 400, color: 'var(--c-text-muted)' }}>(auto-filled)</span></label>
+                                        <IndianDateInput className="form-control" value={subEnd} onChange={(v) => setSubEnd(v)} />
+                                    </div>
+                                    <div style={{ gridColumn: '1 / -1', fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
+                                        {subEnd
+                                            ? `Auto-calculated from ${selectedPlan.name} (${selectedPlan.durationMonths || selectedPlan.duration_months || 1} month(s)) — access ends on ${formatDate(subEnd)}. You can still adjust manually.`
+                                            : `Select a plan or start date to auto-calculate the end date.`}
+                                    </div>
                                 </div>
                             </div>
 
