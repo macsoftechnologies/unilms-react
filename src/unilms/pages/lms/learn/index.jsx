@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import lmsService from '../../../services/lms.service';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
-import filesService from '../../../services/files.service';
 
 const mapLearnCourses = (raw, progressMap = {}) => {
   const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
@@ -868,13 +867,10 @@ const LmsLearnIndex = () => {
             <div className="mat-items-grid">
               {sn.items.map((item) => {
                 const handleOpenMaterial = () => {
-                  if (item.fileId) {
-                    filesService.downloadFile(item.fileId, item.fileName).catch(() => navigate('/unilms/lms/materials'));
-                  } else if (item.fileUrl) {
-                    window.open(item.fileUrl, '_blank', 'noopener,noreferrer');
-                  } else {
-                    navigate('/unilms/lms/materials');
-                  }
+                  const target = sn.subject
+                    ? `/unilms/lms/materials?subject=${encodeURIComponent(sn.subject)}`
+                    : '/unilms/lms/materials';
+                  navigate(target);
                 };
                 return (
                 <div
