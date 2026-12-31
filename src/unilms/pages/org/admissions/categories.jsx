@@ -127,7 +127,7 @@ const OrgAdmissionsCategories = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600',
             animation: 'modalFadeIn 0.2s ease'
           }}
@@ -167,18 +167,18 @@ const OrgAdmissionsCategories = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-tags"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Categories &amp; Reservation Quotas
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Categories and quotas
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Configure social reservation brackets, statutory percentage allocations &amp; certificate requirements
+                Reservation categories and seat quotas.
               </p>
             </div>
           </div>
@@ -211,12 +211,12 @@ const OrgAdmissionsCategories = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Total Categories */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-tags"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Total Categories</div>
-              <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>{categories.length} Brackets</div>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>{categories.length} Brackets</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>Statutory quotas configured</span>
               </div>
@@ -225,13 +225,13 @@ const OrgAdmissionsCategories = () => {
 
           {/* Card 2: Candidates Enrolled */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-users-viewfinder"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Candidates Enrolled</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>{totalSeatsRepresented}</div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{totalSeatsRepresented}</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-circle-check"></i>
                 <span>Verified admission intakes</span>
               </div>
@@ -254,12 +254,12 @@ const OrgAdmissionsCategories = () => {
 
           {/* Card 4: Scholarship Verification */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-stamp"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Verification</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>100% Digital</div>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>100% Digital</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>National Portal linked</span>
               </div>
@@ -271,9 +271,9 @@ const OrgAdmissionsCategories = () => {
         <div className="admissions-split-grid">
           
           {/* Form Card */}
-          <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '18px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1E1B4B', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#1E1B4B', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-plus'}></i>
                 {editingId ? 'Edit Category' : 'Add New Category'}
               </h3>
@@ -281,7 +281,7 @@ const OrgAdmissionsCategories = () => {
                 <button
                   type="button"
                   onClick={handleReset}
-                  style={{ background: 'none', border: 'none', color: '#EF4444', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer' }}
                 >
                   Cancel Edit
                 </button>
@@ -290,8 +290,8 @@ const OrgAdmissionsCategories = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
-                  Category Name <span style={{ color: '#EF4444' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
+                  Category Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -300,13 +300,13 @@ const OrgAdmissionsCategories = () => {
                   className="form-control"
                   required
                   placeholder="e.g. OBC (Non-Creamy Layer)"
-                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '12px', marginBottom: '16px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Code / Abbr
                   </label>
                   <input
@@ -315,12 +315,12 @@ const OrgAdmissionsCategories = () => {
                     onChange={(e) => setCode(e.target.value)}
                     className="form-control"
                     placeholder="e.g. OBC"
-                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Quota %
                   </label>
                   <input
@@ -332,13 +332,13 @@ const OrgAdmissionsCategories = () => {
                     onChange={(e) => setQuota(e.target.value)}
                     className="form-control"
                     placeholder="e.g. 27"
-                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Verification Rules / Description
                 </label>
                 <textarea
@@ -347,7 +347,7 @@ const OrgAdmissionsCategories = () => {
                   className="form-control"
                   rows="3"
                   placeholder="Certificate guidelines or authority requirements..."
-                  style={{ width: '100%', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '10px 12px', fontSize: '13px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '10px 12px', fontSize: '13px', boxSizing: 'border-box' }}
                 ></textarea>
               </div>
 
@@ -359,9 +359,9 @@ const OrgAdmissionsCategories = () => {
                   padding: '10px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#FFFFFF',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer',
                   boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'
@@ -374,10 +374,10 @@ const OrgAdmissionsCategories = () => {
           </div>
 
           {/* Table Card */}
-          <div className="table-container" style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
+          <div className="table-container" style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
             <table className="data-table" style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category Name</th>
                   <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Quota %</th>
                   <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Enrolled Count</th>
@@ -392,18 +392,18 @@ const OrgAdmissionsCategories = () => {
                   paginatedCategories.map((c) => (
                     <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: '#1E293B', fontSize: '14px' }}>{c.name}</strong>
-                        <div style={{ color: '#7C3AED', fontSize: '12px', fontWeight: '600', marginTop: '2px' }}>Code: {c.code}</div>
+                        <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{c.name}</strong>
+                        <div style={{ color: 'var(--c-brand)', fontSize: '12px', fontWeight: '600', marginTop: '2px' }}>Code: {c.code}</div>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', padding: '4px 10px', borderRadius: '12px', fontWeight: '700', fontSize: '12.5px' }}>
+                        <span style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', padding: '4px 10px', borderRadius: '12px', fontWeight: '700', fontSize: '12.5px' }}>
                           {c.quota_percentage}%
                         </span>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600', color: '#10B981' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600', color: 'var(--c-success-fg)' }}>
                         {c.enrolled_count} Students
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '12.5px', color: '#64748B', maxWidth: '280px' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '12.5px', color: 'var(--c-text-muted)', maxWidth: '280px' }}>
                         {c.description}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
@@ -416,9 +416,9 @@ const OrgAdmissionsCategories = () => {
                               padding: '5px 10px',
                               fontSize: '12px',
                               borderRadius: '6px',
-                              border: '1px solid #E2E8F0',
-                              background: '#FFFFFF',
-                              color: '#334155',
+                              border: '1px solid var(--c-border)',
+                              background: 'var(--c-surface)',
+                              color: 'var(--c-text)',
                               cursor: 'pointer'
                             }}
                           >
@@ -433,7 +433,7 @@ const OrgAdmissionsCategories = () => {
                               borderRadius: '6px',
                               border: '1px solid rgba(239, 68, 68, 0.2)',
                               background: 'rgba(239, 68, 68, 0.08)',
-                              color: '#EF4444',
+                              color: 'var(--c-danger-fg)',
                               cursor: 'pointer'
                             }}
                           >
@@ -445,7 +445,7 @@ const OrgAdmissionsCategories = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                    <td colSpan="5" style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                       No categories found.
                     </td>
                   </tr>

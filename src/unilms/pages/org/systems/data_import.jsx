@@ -7,7 +7,7 @@ const IMPORT_TYPES = [
     id: 'programs',
     label: '1. Departments & Programs',
     icon: 'fa-building-columns',
-    color: '#7C3AED',
+    color: 'var(--c-brand)',
     bg: '#F5F3FF',
     desc: 'Create departments and their programs in one go (B.Tech CSE, MBA, MCA …).',
     rules: 'New department codes need a department name; existing program codes are skipped. term_type is SEMESTER or ANNUAL.',
@@ -43,7 +43,7 @@ const IMPORT_TYPES = [
     id: 'students',
     label: 'Students & Parents',
     icon: 'fa-user-graduate',
-    color: '#4F46E5',
+    color: 'var(--c-brand)',
     bg: '#EEF2FF',
     desc: 'Import active students with batch, section, semester, parent account, and dd/mm/yyyy DOB.',
     rules: 'Batch & section must exist; roll_number required & unique; dates strictly dd/mm/yyyy; creates User + StudentProfile + Parent + "Imported" history row.',
@@ -52,7 +52,7 @@ const IMPORT_TYPES = [
     id: 'results',
     label: 'Past Exam Results',
     icon: 'fa-file-pen',
-    color: '#059669',
+    color: 'var(--c-success-fg)',
     bg: '#ECFDF5',
     desc: 'Bring in historical semester marks, grades, and PASS/FAIL outcomes.',
     rules: 'Subject must exist for the student’s regulation; FAIL or ABSENT automatically creates a Pending ExamBacklog.',
@@ -61,7 +61,7 @@ const IMPORT_TYPES = [
     id: 'fee_balances',
     label: 'Fee Opening Balances',
     icon: 'fa-indian-rupee-sign',
-    color: '#D97706',
+    color: 'var(--c-warning-fg)',
     bg: '#FEF3C7',
     desc: 'Import semester-wise total due, paid-so-far, and last receipt date (dd/mm/yyyy).',
     rules: 'Creates a StudentInvoice per semester and a FeePayment for paid_so_far with last_receipt_no as reference.',
@@ -171,7 +171,7 @@ const OrgSystemsDataImport = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #E2E8F0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: '20px 24px',
           marginBottom: '20px',
@@ -183,11 +183,11 @@ const OrgSystemsDataImport = () => {
         }}
       >
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Go-Live Data Import Centre
+          <h2 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            Data import
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>
-            Validate and atomically import programs, batches & sections, staff, subjects, allocations, students, past results, fee balances and library books (up to 5,000 rows per file). Suggested order: programs → batches → staff → subjects → allocations → students.
+            Import your college data from Excel, step by step.
           </p>
         </div>
         <Link to="/unilms/org/systems/users" className="btn btn-outline">
@@ -220,24 +220,24 @@ const OrgSystemsDataImport = () => {
                 <span style={{ width: '30px', height: '30px', borderRadius: '8px', background: t.bg, color: t.color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                   <i className={`fa-solid ${t.icon}`}></i>
                 </span>
-                <strong style={{ fontSize: '13.5px', color: '#0F172A' }}>{t.label}</strong>
+                <strong style={{ fontSize: '13px', color: 'var(--c-text-strong)' }}>{t.label}</strong>
               </div>
-              <span style={{ fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>{t.desc}</span>
+              <span style={{ fontSize: '12px', color: 'var(--c-text)', lineHeight: 1.4 }}>{t.desc}</span>
             </button>
           );
         })}
       </div>
 
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
           {errorMsg}
         </div>
       )}
 
       {commitResult && (
-        <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', padding: '16px 20px', borderRadius: '12px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div style={{ background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', color: '#065F46', padding: '16px 20px', borderRadius: '12px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <strong style={{ fontSize: '14px', display: 'block' }}>
+            <strong style={{ fontSize: '13.5px', display: 'block' }}>
               Import Committed ({commitResult.type})
             </strong>
             <span style={{ fontSize: '13px' }}>
@@ -254,8 +254,8 @@ const OrgSystemsDataImport = () => {
       )}
 
       {/* Workflow Card */}
-      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px 24px', marginBottom: '20px' }}>
-        <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px', color: '#334155' }}>
+      <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '20px 24px', marginBottom: '20px' }}>
+        <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12.5px', color: 'var(--c-text)' }}>
           <strong>Validation rules ({activeMeta.label}):</strong> {activeMeta.rules}
         </div>
 
@@ -304,12 +304,12 @@ const OrgSystemsDataImport = () => {
 
       {/* Validation Results */}
       {validation && (
-        <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px 24px' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '20px 24px' }}>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '16px' }}>
-            <span style={{ padding: '6px 12px', borderRadius: '8px', background: '#F1F5F9', fontSize: '13px', fontWeight: 700 }}>
+            <span style={{ padding: '6px 12px', borderRadius: '8px', background: 'var(--c-surface-subtle)', fontSize: '13px', fontWeight: 700 }}>
               Total Rows: {validation.totalRows}
             </span>
-            <span style={{ padding: '6px 12px', borderRadius: '8px', background: '#ECFDF5', color: '#047857', fontSize: '13px', fontWeight: 700 }}>
+            <span style={{ padding: '6px 12px', borderRadius: '8px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '13px', fontWeight: 700 }}>
               Valid Rows: {validation.validCount}
             </span>
             <span style={{ padding: '6px 12px', borderRadius: '8px', background: validation.errorCount > 0 ? '#FEF2F2' : '#ECFDF5', color: validation.errorCount > 0 ? '#B91C1C' : '#047857', fontSize: '13px', fontWeight: 700 }}>
@@ -321,7 +321,7 @@ const OrgSystemsDataImport = () => {
             <div className="table-responsive" style={{ maxHeight: '360px', overflowY: 'auto' }}>
               <table className="table" style={{ width: '100%', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#FEF2F2', color: '#991B1B' }}>
+                  <tr style={{ background: 'var(--c-danger-bg)', color: '#991B1B' }}>
                     <th>Row</th>
                     <th>Column</th>
                     <th>Error</th>
@@ -339,7 +339,7 @@ const OrgSystemsDataImport = () => {
               </table>
             </div>
           ) : (
-            <p style={{ margin: 0, fontSize: '13.5px', color: '#047857', fontWeight: 600 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--c-success-fg)', fontWeight: 600 }}>
               All {validation.validCount} rows passed validation. Click "Commit {validation.validCount} Row(s)" to save atomically.
             </p>
           )}

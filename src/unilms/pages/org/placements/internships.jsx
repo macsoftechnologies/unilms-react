@@ -330,9 +330,9 @@ const OrgPlacementsInternships = () => {
       {/* Enterprise Confirmation Dialog */}
       <ConfirmDialog />
       {saveError && (
-        <div style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', padding: '10px 14px', borderRadius: '10px', marginBottom: '14px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #FECACA', padding: '10px 14px', borderRadius: '10px', marginBottom: '14px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>{saveError}</span>
-          <button type="button" onClick={() => setSaveError('')} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+          <button type="button" onClick={() => setSaveError('')} style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontWeight: 700 }}>✕</button>
         </div>
       )}
 
@@ -360,23 +360,23 @@ const OrgPlacementsInternships = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
             <i className="fa-solid fa-map-signs"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Corporate Internships &amp; Milestone Roadmaps
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Internships
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Structured sequential milestone roadmaps, stipend tracking &amp; verified certification
+              Internships, milestones and certificates.
             </p>
           </div>
         </div>
@@ -387,7 +387,7 @@ const OrgPlacementsInternships = () => {
             className="btn btn-primary"
             onClick={handleOpenAddModal}
             style={{
-              background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+              background: 'var(--c-brand)',
               color: '#ffffff',
               fontWeight: '700',
               border: 'none',
@@ -409,7 +409,7 @@ const OrgPlacementsInternships = () => {
             className="btn btn-outline"
             style={{ fontWeight: '700', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
           >
-            <i className="fa-solid fa-users" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-users" style={{ color: 'var(--c-brand)' }}></i>
             <span>Applications &amp; Interns</span>
           </Link>
           <Link
@@ -429,44 +429,44 @@ const OrgPlacementsInternships = () => {
               textDecoration: 'none'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
             <span>Placements Hub</span>
           </Link>
         </div>
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-briefcase"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Active Postings</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalPostings} Opportunities</div>
-            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600' }}>Live on Student Portal</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Active Postings</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalPostings} Opportunities</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Live on Student Portal</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-users-viewfinder"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Student Applicants</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalApplicants} Applied</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>Pre-Final & Final Year</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Student Applicants</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalApplicants} Applied</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Pre-Final & Final Year</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-coins"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Highest Stipend</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{highestStipend.toLocaleString()} / mo</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Highest Stipend</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{highestStipend.toLocaleString()} / mo</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600' }}>
               {internships.length > 0
                 ? (internships.reduce((top, cur) => (Number(cur.stipendAmount || 0) > Number(top.stipendAmount || 0) ? cur : top), internships[0])?.companyName || 'Top Stipend Offer')
                 : 'No active postings'}
@@ -474,27 +474,27 @@ const OrgPlacementsInternships = () => {
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#F1F5F9', color: '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-chart-line"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Average Stipend</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{Number(avgStipend).toLocaleString()} / mo</div>
-            <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>Verified by TPO Audit</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Average Stipend</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{Number(avgStipend).toLocaleString()} / mo</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>Verified by TPO Audit</div>
           </div>
         </div>
       </div>
 
       {/* Main Table with Filters */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Internship Opportunities & Trackers
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Internship list
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
-              Sequential milestone checklists and industry roadmaps for student interns
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+              Milestones for each intern.
             </p>
           </div>
 
@@ -508,12 +508,12 @@ const OrgPlacementsInternships = () => {
                 style={{
                   padding: '7px 12px 7px 32px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--c-border)',
                   fontSize: '13px',
                   width: '240px'
                 }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
 
             <select
@@ -522,9 +522,9 @@ const OrgPlacementsInternships = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Modes</option>
@@ -538,15 +538,15 @@ const OrgPlacementsInternships = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Company & Role</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Mode & Location</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Monthly Stipend</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Available Seats</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Internship Dates</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Milestones</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Company & Role</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Mode & Location</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Monthly Stipend</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Available Seats</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Internship Dates</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Milestones</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Status</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -556,30 +556,30 @@ const OrgPlacementsInternships = () => {
                 paginatedInternships.map(item => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px', display: 'block' }}>{item.company_name}</strong>
-                      <div style={{ color: '#4F46E5', fontWeight: '600', fontSize: '12px' }}>{item.role_title}</div>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px', display: 'block' }}>{item.company_name}</strong>
+                      <div style={{ color: 'var(--c-brand)', fontWeight: '600', fontSize: '12px' }}>{item.role_title}</div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: '#EEF2FF', color: '#4338CA', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
                         {item.work_mode}
                       </span>
-                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '3px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px' }}>
                         {item.location || 'Virtual'}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ fontWeight: '700', color: '#059669', fontSize: '13px' }}>
+                      <span style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13px' }}>
                         {item.stipend_amount > 0 ? `₹${item.stipend_amount.toLocaleString()} / mo` : 'Academic / Unpaid'}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ background: '#F1F5F9', color: '#334155', padding: '3px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '600' }}>
+                      <span style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', padding: '3px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '600' }}>
                         {item.available_seats} / {item.total_seats} Seats
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#475569' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
                       <div>Start: {item.start_date}</div>
-                      <div style={{ color: '#64748B' }}>End: {item.end_date}</div>
+                      <div style={{ color: 'var(--c-text-muted)' }}>End: {item.end_date}</div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <button
@@ -588,10 +588,10 @@ const OrgPlacementsInternships = () => {
                         style={{
                           background: 'rgba(79, 70, 229, 0.1)',
                           border: 'none',
-                          color: '#4F46E5',
+                          color: 'var(--c-brand)',
                           borderRadius: '6px',
                           padding: '4px 10px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
@@ -600,7 +600,7 @@ const OrgPlacementsInternships = () => {
                       </button>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                      <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                         <i className="fa-solid fa-check me-1"></i> {item.status}
                       </span>
                     </td>
@@ -611,12 +611,12 @@ const OrgPlacementsInternships = () => {
                           onClick={() => handleOpenEditModal(item)}
                           className="btn-icon"
                           style={{
-                            background: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#475569',
+                            color: 'var(--c-text)',
                             display: 'inline-flex',
                             alignItems: 'center',
                             textDecoration: 'none'
@@ -630,12 +630,12 @@ const OrgPlacementsInternships = () => {
                           onClick={() => handleDelete(item.id)}
                           className="btn-icon"
                           style={{
-                            background: '#FEE2E2',
+                            background: 'var(--c-danger-bg)',
                             border: '1px solid #FECACA',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#DC2626'
+                            color: 'var(--c-danger-fg)'
                           }}
                           title="Delete Posting"
                         >
@@ -647,7 +647,7 @@ const OrgPlacementsInternships = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No internship opportunities found matching criteria.
                   </td>
                 </tr>
@@ -682,7 +682,7 @@ const OrgPlacementsInternships = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             maxWidth: '520px',
             width: '100%',
@@ -691,47 +691,47 @@ const OrgPlacementsInternships = () => {
           }}>
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-map-location-dot me-2" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-map-location-dot me-2" style={{ color: 'var(--c-brand)' }}></i>
                   {viewRoadmapItem.company_name} Roadmap
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   {viewRoadmapItem.role_title} • Sequential Assessment Plan
                 </p>
               </div>
               <button 
                 type="button" 
                 onClick={() => setViewRoadmapItem(null)}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div style={{ padding: '24px' }}>
+            <div style={{ padding: '18px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {(viewRoadmapItem.milestones || []).map((m, idx) => (
                   <div key={idx} style={{
                     display: 'flex',
                     gap: '14px',
                     alignItems: 'flex-start',
-                    background: '#F8FAFC',
+                    background: 'var(--c-surface-subtle)',
                     padding: '14px',
                     borderRadius: '10px',
-                    border: '1px solid #E2E8F0'
+                    border: '1px solid var(--c-border)'
                   }}>
                     <span style={{
                       width: '28px',
                       height: '28px',
                       borderRadius: '50%',
-                      background: '#4F46E5',
+                      background: 'var(--c-brand)',
                       color: '#ffffff',
                       display: 'flex',
                       alignItems: 'center',
@@ -743,10 +743,10 @@ const OrgPlacementsInternships = () => {
                       {idx + 1}
                     </span>
                     <div>
-                      <div style={{ fontSize: '13px', fontWeight: '700', color: '#1E293B', marginBottom: '2px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '2px' }}>
                         {m}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         Faculty Review & TPO Verified Milestone Gate
                       </div>
                     </div>
@@ -757,10 +757,10 @@ const OrgPlacementsInternships = () => {
 
             <div style={{
               padding: '16px 24px',
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'flex-end',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <button
                 type="button"
@@ -792,7 +792,7 @@ const OrgPlacementsInternships = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             maxWidth: '620px',
             width: '100%',
@@ -801,36 +801,36 @@ const OrgPlacementsInternships = () => {
           }}>
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-plus-circle me-2" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-plus-circle me-2" style={{ color: 'var(--c-brand)' }}></i>
                   {editingInternship ? 'Edit Internship Opportunity' : 'Post Internship Opportunity'}
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Define industry sponsor, stipend, seats, and sequential milestone roadmap.
                 </p>
               </div>
               <button 
                 type="button" 
                 onClick={handleCloseModal}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
+              <div style={{ padding: '18px', maxHeight: '70vh', overflowY: 'auto' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Company Name *
                     </label>
                     <input
@@ -844,7 +844,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Role Title *
                     </label>
                     <input
@@ -858,7 +858,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Work Mode
                     </label>
                     <select
@@ -873,7 +873,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Location
                     </label>
                     <input
@@ -886,7 +886,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Monthly Stipend (₹)
                     </label>
                     <input
@@ -899,7 +899,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Total Available Seats
                     </label>
                     <input
@@ -912,7 +912,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Start Date
                     </label>
                     <IndianDateInput
@@ -923,7 +923,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       End Date
                     </label>
                     <IndianDateInput
@@ -934,7 +934,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Application Deadline
                     </label>
                     <IndianDateInput
@@ -945,7 +945,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Eligible Programs (Ctrl/Cmd+Click for multi)
                     </label>
                     <select
@@ -965,7 +965,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Minimum CGPA / Max Backlogs
                     </label>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -991,7 +991,7 @@ const OrgPlacementsInternships = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Eligible Study Year (Optional)
                     </label>
                     <input
@@ -1007,7 +1007,7 @@ const OrgPlacementsInternships = () => {
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <label style={{ fontSize: '13px', fontWeight: '700', color: '#334155', margin: 0 }}>
+                      <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', margin: 0 }}>
                         Milestones (Title, Due Date &amp; Weight % — Total must equal 100%)
                       </label>
                       <button
@@ -1061,7 +1061,7 @@ const OrgPlacementsInternships = () => {
                           <button
                             type="button"
                             className="btn btn-outline"
-                            style={{ padding: '6px 10px', color: '#DC2626', borderColor: '#FECACA', fontSize: '12px' }}
+                            style={{ padding: '6px 10px', color: 'var(--c-danger-fg)', borderColor: '#FECACA', fontSize: '12px' }}
                             title="Remove milestone"
                             onClick={() => {
                               const next = formData.milestonesList.filter((_, i) => i !== idx);
@@ -1079,15 +1079,15 @@ const OrgPlacementsInternships = () => {
 
               <div style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'flex-end',
                 gap: '12px',
-                background: '#F8FAFC'
+                background: 'var(--c-surface-subtle)'
               }}>
                 {saveError && (
-                  <div style={{ flexBasis: '100%', background: '#FEF2F2', color: '#B91C1C', padding: '8px 12px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600 }}>
+                  <div style={{ flexBasis: '100%', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '8px 12px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600 }}>
                     {saveError}
                   </div>
                 )}

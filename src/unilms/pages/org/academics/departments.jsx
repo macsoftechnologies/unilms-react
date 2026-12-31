@@ -162,18 +162,18 @@ const OrgAcademicsDepartments = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
               <i className="fa-solid fa-building"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
                 Academic Departments
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage college schools, academic divisions, HOD chairs &amp; faculty clusters
+                Departments and their heads.
               </p>
             </div>
           </div>
@@ -254,7 +254,7 @@ const OrgAcademicsDepartments = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="3" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                  <td colSpan="3" style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                     No departments found.
                   </td>
                 </tr>

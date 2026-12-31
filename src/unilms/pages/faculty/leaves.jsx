@@ -313,13 +313,13 @@ const FacultyLeaves = () => {
               boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
             <button
               onClick={() => setToastMsg(null)}
-              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}
+              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}
             >
               <i className="fa-solid fa-xmark"></i>
             </button>
@@ -330,14 +330,14 @@ const FacultyLeaves = () => {
         <div className="module-header d-flex justify-content-between align-items-center mb-3">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <h1 className="h4 font-weight-bold mb-0" style={{ fontSize: '20px', fontWeight: '800' }}>
+              <h1 className="h4 font-weight-bold mb-0" style={{ fontSize: '18px', fontWeight: '700' }}>
                 {currPersona === 'hod' ? (
                   <>
                     <i className="fa-solid fa-calendar-check text-indigo me-2"></i> Faculty Leaves &amp; On-Duty Approvals
                   </>
                 ) : currPersona === 'class_teacher' ? (
                   <>
-                    <i className="fa-solid fa-user-graduate text-emerald me-2" style={{ color: '#059669' }}></i> Student Leaves &amp; Absence Approvals
+                    <i className="fa-solid fa-user-graduate text-emerald me-2" style={{ color: 'var(--c-success-fg)' }}></i> Student Leaves &amp; Absence Approvals
                   </>
                 ) : (
                   <>
@@ -347,7 +347,7 @@ const FacultyLeaves = () => {
               </h1>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: '700',
                   padding: '2px 8px',
                   borderRadius: '6px',
@@ -387,7 +387,7 @@ const FacultyLeaves = () => {
                 loadLeaves();
               }}
               className="btn btn-outline"
-              style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+              style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               title="Refresh Data"
             >
               <i className="fa-solid fa-arrows-rotate me-1"></i> Refresh
@@ -401,18 +401,18 @@ const FacultyLeaves = () => {
             style={{
               background: 'var(--card-bg, #ffffff)',
               borderRadius: '12px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               padding: '18px 22px',
               marginBottom: '20px',
               boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             }}
           >
-            <div style={{ fontSize: '14px', fontWeight: '800', marginBottom: '12px', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '13.5px', fontWeight: '700', marginBottom: '12px', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-pen-to-square text-indigo"></i> Apply for Institutional Leave / On-Duty (OD)
             </div>
             {leaveBalance?.enforced && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
-                <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, alignSelf: 'center' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 600, alignSelf: 'center' }}>
                   Leave balance {leaveBalance.year} ({leaveBalance.appliedEmploymentType}):
                 </span>
                 {leaveBalance.types.map((t) => (
@@ -433,14 +433,14 @@ const FacultyLeaves = () => {
               }}
             >
               <div>
-                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>
                   Leave Type
                 </label>
                 <select
                   value={applyForm.leave_type}
                   onChange={(e) => setApplyForm({ ...applyForm, leave_type: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 >
                   {leaveBalance?.enforced ? (
                     <>
@@ -463,7 +463,7 @@ const FacultyLeaves = () => {
               </div>
 
               <div>
-                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>
                   From Date
                 </label>
                 <IndianDateInput
@@ -471,12 +471,12 @@ const FacultyLeaves = () => {
                   onChange={(val) => setApplyForm({ ...applyForm, start_date: val })}
                   className="form-control"
                   required
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>
                   To Date
                 </label>
                 <IndianDateInput
@@ -484,12 +484,12 @@ const FacultyLeaves = () => {
                   onChange={(val) => setApplyForm({ ...applyForm, end_date: val })}
                   className="form-control"
                   required
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>
                   Reason / Remarks
                 </label>
                 <input
@@ -499,7 +499,7 @@ const FacultyLeaves = () => {
                   onChange={(e) => setApplyForm({ ...applyForm, reason: e.target.value })}
                   className="form-control"
                   required
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 />
               </div>
 
@@ -511,7 +511,7 @@ const FacultyLeaves = () => {
                   style={{
                     width: '100%',
                     height: '38px',
-                    background: '#4F46E5',
+                    background: 'var(--c-brand)',
                     color: '#fff',
                     border: 'none',
                     borderRadius: '8px',
@@ -539,8 +539,8 @@ const FacultyLeaves = () => {
         )}
 
         {/* Table & Filter Card */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
               <input
                 type="text"
@@ -566,7 +566,7 @@ const FacultyLeaves = () => {
                 <option value="Rejected">Rejected</option>
               </select>
             </div>
-            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
               Showing {activeRecords.length} records
             </span>
           </div>
@@ -576,7 +576,7 @@ const FacultyLeaves = () => {
               // Class Teacher: Student Leaves Table
               <table className="data-table" style={{ width: '100%', minWidth: '720px', margin: 0 }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc' }}>
+                  <tr style={{ background: 'var(--c-surface-subtle)' }}>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Roll No / USN</th>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Student Name &amp; Section</th>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Leave Category</th>
@@ -596,30 +596,30 @@ const FacultyLeaves = () => {
                   ) : (
                     paginatedLeaves.map((l) => (
                       <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#059669', fontFamily: 'monospace' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-success-fg)', fontFamily: 'monospace' }}>
                           {l.roll_no}
                         </td>
-                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {l.student_name}
-                          <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>{l.section}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '400' }}>{l.section}</div>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px' }}>
-                          <span style={{ background: '#EEF2FF', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
+                          <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
                             {l.leave_type}
                           </span>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
                           {formatDate(l.start_date)} &bull; {formatDate(l.end_date)}
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{l.days} Day(s)</div>
                         </td>
-                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
+                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: 'var(--c-text)', maxWidth: '240px' }}>
                           {l.reason}
                           {l.attachmentFileId && (
                             <div style={{ marginTop: '4px' }}>
                               <button
                                 type="button"
                                 onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentName || 'leave-document.pdf')}
-                                style={{ background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                                style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                               >
                                 <i className="fa-solid fa-file-pdf me-1"></i>
                                 {l.attachmentName || 'View PDF'}
@@ -627,7 +627,7 @@ const FacultyLeaves = () => {
                             </div>
                           )}
                           {l.remarks && (
-                            <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic', marginTop: '2px' }}>
                               {l.remarks}
                             </div>
                           )}
@@ -663,7 +663,7 @@ const FacultyLeaves = () => {
                                 type="button"
                                 onClick={() => handleStudentLeaveStatus(l.id, 'Approved')}
                                 className="btn btn-outline"
-                                style={{ padding: '5px 12px', fontSize: '12px', color: '#059669', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
+                                style={{ padding: '5px 12px', fontSize: '12px', color: 'var(--c-success-fg)', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
                                 title="Approve Student Absence"
                               >
                                 <i className="fa-solid fa-check me-1"></i> Approve
@@ -672,14 +672,14 @@ const FacultyLeaves = () => {
                                 type="button"
                                 onClick={() => handleStudentLeaveStatus(l.id, 'Rejected')}
                                 className="btn btn-outline"
-                                style={{ padding: '5px 12px', fontSize: '12px', color: '#EF4444', borderColor: '#fca5a5', background: '#fef2f2', fontWeight: '700', borderRadius: '6px' }}
+                                style={{ padding: '5px 12px', fontSize: '12px', color: 'var(--c-danger-fg)', borderColor: '#fca5a5', background: 'var(--c-danger-bg)', fontWeight: '700', borderRadius: '6px' }}
                                 title="Decline Request"
                               >
                                 <i className="fa-solid fa-xmark me-1"></i> Decline
                               </button>
                             </div>
                           ) : (
-                            <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+                            <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic' }}>
                               Processed
                             </span>
                           )}
@@ -693,7 +693,7 @@ const FacultyLeaves = () => {
               // Faculty or HOD: Faculty Leaves Table
               <table className="data-table" style={{ width: '100%', minWidth: '720px', margin: 0 }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc' }}>
+                  <tr style={{ background: 'var(--c-surface-subtle)' }}>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Employee Code</th>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Staff Name</th>
                     <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Leave Category</th>
@@ -717,28 +717,28 @@ const FacultyLeaves = () => {
                   ) : (
                     paginatedLeaves.map((l) => (
                       <tr key={l.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#4F46E5', fontFamily: 'monospace' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-brand)', fontFamily: 'monospace' }}>
                           {l.employee_code}
                         </td>
-                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {l.full_name}
-                          <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>{l.department}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '400' }}>{l.department}</div>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px' }}>
                           {l.leave_type}
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '13px', fontWeight: '600' }}>
                           {formatDate(l.start_date)} &bull; {formatDate(l.end_date)}
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>{l.days} Day(s)</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{l.days} Day(s)</div>
                         </td>
-                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569', maxWidth: '240px' }}>
+                        <td style={{ padding: '14px 18px', fontSize: '12.5px', color: 'var(--c-text)', maxWidth: '240px' }}>
                           {l.reason}
                           {l.attachmentFileId && (
                             <div style={{ marginTop: '4px' }}>
                               <button
                                 type="button"
                                 onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentName || 'leave-document.pdf')}
-                                style={{ background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                                style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                               >
                                 <i className="fa-solid fa-file-pdf me-1"></i>
                                 {l.attachmentName || 'View PDF'}
@@ -746,7 +746,7 @@ const FacultyLeaves = () => {
                             </div>
                           )}
                           {l.remarks && (
-                            <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic', marginTop: '2px' }}>
                               {l.remarks}
                             </div>
                           )}
@@ -783,7 +783,7 @@ const FacultyLeaves = () => {
                                   type="button"
                                   onClick={() => handleStatusChange(l.id, 'Approved')}
                                   className="btn btn-outline"
-                                  style={{ padding: '5px 10px', fontSize: '12px', color: '#059669', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
+                                  style={{ padding: '5px 10px', fontSize: '12px', color: 'var(--c-success-fg)', borderColor: '#86efac', background: '#f0fdf4', fontWeight: '700', borderRadius: '6px' }}
                                   title="Approve Leave"
                                 >
                                   <i className="fa-solid fa-check me-1"></i> Approve
@@ -792,7 +792,7 @@ const FacultyLeaves = () => {
                                   type="button"
                                   onClick={() => handleStatusChange(l.id, 'Rejected')}
                                   className="btn btn-outline"
-                                  style={{ padding: '5px 10px', fontSize: '12px', color: '#EF4444', borderColor: '#fca5a5', background: '#fef2f2', fontWeight: '700', borderRadius: '6px' }}
+                                  style={{ padding: '5px 10px', fontSize: '12px', color: 'var(--c-danger-fg)', borderColor: '#fca5a5', background: 'var(--c-danger-bg)', fontWeight: '700', borderRadius: '6px' }}
                                   title="Decline Leave"
                                 >
                                   <i className="fa-solid fa-xmark me-1"></i> Decline

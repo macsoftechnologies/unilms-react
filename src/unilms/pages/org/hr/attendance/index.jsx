@@ -4,13 +4,13 @@ import api from '../../../../services/api';
 import { IndianDateInput } from '../../../../components';
 
 const STATUS_BADGE = {
-  PRESENT: { code: 'P', bg: '#ECFDF5', color: '#059669' },
-  LATE: { code: 'L', bg: '#FEF3C7', color: '#D97706' },
+  PRESENT: { code: 'P', bg: '#ECFDF5', color: 'var(--c-success-fg)' },
+  LATE: { code: 'L', bg: '#FEF3C7', color: 'var(--c-warning-fg)' },
   HALF_DAY: { code: 'HD', bg: '#FFEDD5', color: '#EA580C' },
-  ABSENT: { code: 'A', bg: '#FEE2E2', color: '#DC2626' },
+  ABSENT: { code: 'A', bg: '#FEE2E2', color: 'var(--c-danger-fg)' },
   LEAVE: { code: 'CL', bg: '#EFF6FF', color: '#2563EB' },
-  HOLIDAY: { code: 'H', bg: '#F3E8FF', color: '#7C3AED' },
-  WEEKLY_OFF: { code: 'WO', bg: '#F3F4F6', color: '#6B7280' },
+  HOLIDAY: { code: 'H', bg: '#F3E8FF', color: 'var(--c-brand)' },
+  WEEKLY_OFF: { code: 'WO', bg: '#F3F4F6', color: 'var(--c-text-muted)' },
 };
 
 export default function OrgHrStaffAttendance() {
@@ -193,11 +193,11 @@ export default function OrgHrStaffAttendance() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Staff Attendance &amp; Biometric Import</h2>
-          <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>Monthly muster, biometric device sync, eSSL / ZKTeco CSV import, shifts &amp; payroll LOP lock.</p>
+          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Staff attendance</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>Monthly muster and biometric import.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
@@ -227,7 +227,7 @@ export default function OrgHrStaffAttendance() {
 
       {tab === 'muster' && (
         <div>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '14px', background: '#fff', padding: '14px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '14px', background: 'var(--c-surface)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <div>
               <label style={{ fontSize: '12px', fontWeight: 600, display: 'block' }}>Month</label>
               <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="form-control">
@@ -255,22 +255,22 @@ export default function OrgHrStaffAttendance() {
             <button type="button" onClick={() => staffAttendanceService.exportMuster({ month, year, departmentId, search, format: 'xlsx' })} className="btn btn-outline-secondary">Export Excel</button>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: 600, display: 'block' }}>Rebuild From</label>
+                <label style={{ fontSize: '12px', fontWeight: 600, display: 'block' }}>Rebuild From</label>
                 <IndianDateInput value={rebuildFrom} onChange={setRebuildFrom} className="form-control" />
               </div>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: 600, display: 'block' }}>To</label>
+                <label style={{ fontSize: '12px', fontWeight: 600, display: 'block' }}>To</label>
                 <IndianDateInput value={rebuildTo} onChange={setRebuildTo} className="form-control" />
               </div>
               <button type="button" onClick={handleRebuild} className="btn btn-outline-primary">Rebuild Range</button>
             </div>
           </div>
 
-          <div style={{ overflowX: 'auto', background: '#fff', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ overflowX: 'auto', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
-                <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
-                  <th style={{ padding: '8px', textAlign: 'left', position: 'sticky', left: 0, background: '#F9FAFB' }}>Staff</th>
+                <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                  <th style={{ padding: '8px', textAlign: 'left', position: 'sticky', left: 0, background: 'var(--c-surface-subtle)' }}>Staff</th>
                   <th style={{ padding: '8px', textAlign: 'left' }}>Bio ID</th>
                   {Array.from({ length: muster.daysInMonth || 30 }, (_, i) => (
                     <th key={i + 1} style={{ padding: '4px', textAlign: 'center', minWidth: '28px' }}>{i + 1}</th>
@@ -285,22 +285,22 @@ export default function OrgHrStaffAttendance() {
                   const dayMap = new Map((st.days || []).map((d) => [Number(d.date.slice(8, 10)), d]));
                   return (
                     <tr key={st.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                      <td style={{ padding: '8px', position: 'sticky', left: 0, background: '#fff', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '8px', position: 'sticky', left: 0, background: 'var(--c-surface)', whiteSpace: 'nowrap' }}>
                         <strong>{st.fullName}</strong>
-                        <div style={{ fontSize: '11px', color: '#6B7280' }}>{st.employeeCode}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{st.employeeCode}</div>
                       </td>
                       <td style={{ padding: '8px' }}>
                         <button
                           type="button"
                           onClick={() => setAssignModal({ id: st.id, fullName: st.fullName, biometricId: st.biometricId || '', shiftId: st.shiftId || '' })}
-                          style={{ border: '1px dashed #D1D5DB', background: '#F9FAFB', borderRadius: '6px', padding: '2px 6px', fontSize: '11px', cursor: 'pointer' }}
+                          style={{ border: '1px dashed #D1D5DB', background: 'var(--c-surface-subtle)', borderRadius: '6px', padding: '2px 6px', fontSize: '12px', cursor: 'pointer' }}
                         >
                           {st.biometricId || 'Set Bio ID'}
                         </button>
                       </td>
                       {Array.from({ length: muster.daysInMonth || 30 }, (_, i) => {
                         const rec = dayMap.get(i + 1);
-                        const meta = rec ? (STATUS_BADGE[rec.status] || { code: '?', bg: '#F3F4F6', color: '#374151' }) : null;
+                        const meta = rec ? (STATUS_BADGE[rec.status] || { code: '?', bg: '#F3F4F6', color: 'var(--c-text)' }) : null;
                         return (
                           <td key={i + 1} style={{ padding: '3px', textAlign: 'center' }}>
                             {rec ? (
@@ -308,7 +308,7 @@ export default function OrgHrStaffAttendance() {
                                 type="button"
                                 title={`${rec.displayDate} — ${rec.status}${rec.isLocked ? ' (Locked)' : ''}`}
                                 onClick={() => { if (!rec.isLocked) { setOverrideTarget(rec); setOverrideStatus(rec.status); } }}
-                                style={{ background: meta.bg, color: meta.color, border: rec.isLocked ? '1px solid #9CA3AF' : 'none', borderRadius: '4px', padding: '2px 4px', fontSize: '10px', fontWeight: 700, cursor: rec.isLocked ? 'not-allowed' : 'pointer', width: '26px' }}
+                                style={{ background: meta.bg, color: meta.color, border: rec.isLocked ? '1px solid #9CA3AF' : 'none', borderRadius: '4px', padding: '2px 4px', fontSize: '12px', fontWeight: 700, cursor: rec.isLocked ? 'not-allowed' : 'pointer', width: '26px' }}
                               >
                                 {meta.code}
                               </button>
@@ -328,7 +328,7 @@ export default function OrgHrStaffAttendance() {
                                   });
                                   setOverrideStatus('PRESENT');
                                 }}
-                                style={{ background: 'transparent', color: '#9CA3AF', border: '1px dashed #E5E7EB', borderRadius: '4px', padding: '2px 4px', fontSize: '10px', cursor: 'pointer', width: '26px' }}
+                                style={{ background: 'transparent', color: 'var(--c-text-muted)', border: '1px dashed var(--c-border)', borderRadius: '4px', padding: '2px 4px', fontSize: '12px', cursor: 'pointer', width: '26px' }}
                               >
                                 -
                               </button>
@@ -347,7 +347,7 @@ export default function OrgHrStaffAttendance() {
       )}
 
       {tab === 'import' && (
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <h4 style={{ marginTop: 0 }}>CSV / Excel Punch Import (eSSL / ZKTeco / Custom)</h4>
           <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
             <button type="button" className="btn btn-outline-secondary" onClick={() => presets.ESSL && setMapping(presets.ESSL)}>Load eSSL Preset</button>
@@ -400,13 +400,13 @@ export default function OrgHrStaffAttendance() {
             <div style={{ marginTop: '14px' }}>
               <p><strong>Total:</strong> {validation.totalRows} | <strong>Valid:</strong> {validation.validCount} | <strong>Errors:</strong> {validation.errorCount}</p>
               {validation.errors?.length > 0 && (
-                <div style={{ background: '#FEF2F2', padding: '10px', borderRadius: '8px', marginBottom: '10px', fontSize: '12px', color: '#991B1B' }}>
+                <div style={{ background: 'var(--c-danger-bg)', padding: '10px', borderRadius: '8px', marginBottom: '10px', fontSize: '12px', color: '#991B1B' }}>
                   {validation.errors.map((er, i) => <div key={i}>Row {er.row} ({er.identifier || '-'}): {er.reason}</div>)}
                 </div>
               )}
               {validation.preview?.length > 0 && (
                 <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
-                  <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '6px', textAlign: 'left' }}>Row</th><th style={{ padding: '6px', textAlign: 'left' }}>Staff</th><th style={{ padding: '6px', textAlign: 'left' }}>Date (dd/mm/yyyy)</th><th style={{ padding: '6px', textAlign: 'left' }}>Time</th></tr></thead>
+                  <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '6px', textAlign: 'left' }}>Row</th><th style={{ padding: '6px', textAlign: 'left' }}>Staff</th><th style={{ padding: '6px', textAlign: 'left' }}>Date (dd/mm/yyyy)</th><th style={{ padding: '6px', textAlign: 'left' }}>Time</th></tr></thead>
                   <tbody>
                     {validation.preview.map((p) => (
                       <tr key={p.rowNumber} style={{ borderBottom: '1px solid #F3F4F6' }}>
@@ -425,15 +425,15 @@ export default function OrgHrStaffAttendance() {
       )}
 
       {tab === 'late' && (
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '12px' }}>
             <IndianDateInput value={lateDate} onChange={setLateDate} className="form-control" style={{ width: '180px' }} />
             <button type="button" onClick={() => staffAttendanceService.getLateComers({ date: lateDate }).then((r) => setLateList(r.data || []))} className="btn btn-primary">Load</button>
           </div>
           <table style={{ width: '100%', fontSize: '13px', borderCollapse: 'collapse' }}>
-            <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '8px', textAlign: 'left' }}>Emp Code</th><th style={{ padding: '8px', textAlign: 'left' }}>Staff</th><th style={{ padding: '8px', textAlign: 'left' }}>Department</th><th style={{ padding: '8px', textAlign: 'left' }}>Status</th><th style={{ padding: '8px', textAlign: 'right' }}>Late (mins)</th></tr></thead>
+            <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '8px', textAlign: 'left' }}>Emp Code</th><th style={{ padding: '8px', textAlign: 'left' }}>Staff</th><th style={{ padding: '8px', textAlign: 'left' }}>Department</th><th style={{ padding: '8px', textAlign: 'left' }}>Status</th><th style={{ padding: '8px', textAlign: 'right' }}>Late (mins)</th></tr></thead>
             <tbody>
-              {lateList.length === 0 ? <tr><td colSpan={5} style={{ padding: '16px', textAlign: 'center', color: '#6B7280' }}>No late arrivals for this date.</td></tr> : lateList.map((r) => (
+              {lateList.length === 0 ? <tr><td colSpan={5} style={{ padding: '16px', textAlign: 'center', color: 'var(--c-text-muted)' }}>No late arrivals for this date.</td></tr> : lateList.map((r) => (
                 <tr key={r.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                   <td style={{ padding: '8px' }}>{r.employeeCode}</td>
                   <td style={{ padding: '8px' }}>{r.fullName}</td>
@@ -449,7 +449,7 @@ export default function OrgHrStaffAttendance() {
 
       {tab === 'settings' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px' }}>
-          <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Staff Shifts</h4>
             <form onSubmit={handleCreateShift} style={{ display: 'grid', gap: '8px', marginBottom: '14px' }}>
               <input required placeholder="Shift name (e.g. Regular 9-4:30)" value={newShift.name} onChange={(e) => setNewShift({ ...newShift, name: e.target.value })} className="form-control" />
@@ -466,13 +466,13 @@ export default function OrgHrStaffAttendance() {
             </form>
             {shifts.map((s) => (
               <div key={s.id} style={{ padding: '8px', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                <div><strong>{s.name}</strong> {s.isDefault && <span style={{ color: '#059669' }}>(Default)</span>}<div style={{ fontSize: '11px', color: '#6B7280' }}>{s.startTime} – {s.endTime} • Grace {s.graceMinutes}m</div></div>
+                <div><strong>{s.name}</strong> {s.isDefault && <span style={{ color: 'var(--c-success-fg)' }}>(Default)</span>}<div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{s.startTime} – {s.endTime} • Grace {s.graceMinutes}m</div></div>
                 <button type="button" onClick={() => staffAttendanceService.deleteShift(s.id).then(() => staffAttendanceService.listShifts().then((r) => setShifts(r.data || [])))} className="btn btn-outline-danger btn-sm">Delete</button>
               </div>
             ))}
           </div>
 
-          <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h4 style={{ margin: 0 }}>Biometric Devices</h4>
               <label style={{ fontSize: '12.5px', display: 'flex', gap: '6px', alignItems: 'center', fontWeight: 600 }}>
@@ -490,7 +490,7 @@ export default function OrgHrStaffAttendance() {
               </label>
             </div>
             {createdKey && (
-              <div style={{ padding: '10px', background: '#FEF3C7', borderRadius: '8px', marginBottom: '10px', fontSize: '12px' }}>
+              <div style={{ padding: '10px', background: 'var(--c-warning-bg)', borderRadius: '8px', marginBottom: '10px', fontSize: '12px' }}>
                 <strong>Copy Device API Key (shown once):</strong>
                 <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', marginTop: '4px' }}>{createdKey}</div>
               </div>
@@ -503,7 +503,7 @@ export default function OrgHrStaffAttendance() {
             </form>
             {devices.map((d) => (
               <div key={d.id} style={{ padding: '8px', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                <div><strong>{d.name}</strong><div style={{ fontSize: '11px', color: '#6B7280' }}>{d.location || 'No location'}{d.serialNumber ? ` • SN: ${d.serialNumber}` : ''} • {d.isActive ? 'Active' : 'Disabled'}</div></div>
+                <div><strong>{d.name}</strong><div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{d.location || 'No location'}{d.serialNumber ? ` • SN: ${d.serialNumber}` : ''} • {d.isActive ? 'Active' : 'Disabled'}</div></div>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button type="button" onClick={() => staffAttendanceService.toggleDevice(d.id, !d.isActive).then(() => staffAttendanceService.listDevices().then((r) => setDevices(r.data || [])))} className="btn btn-outline-secondary btn-sm">{d.isActive ? 'Disable' : 'Enable'}</button>
                   <button type="button" onClick={() => staffAttendanceService.deleteDevice(d.id).then(() => staffAttendanceService.listDevices().then((r) => setDevices(r.data || [])))} className="btn btn-outline-danger btn-sm">Delete</button>
@@ -516,7 +516,7 @@ export default function OrgHrStaffAttendance() {
 
       {overrideTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <form noValidate onSubmit={handleOverride} style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}>
+          <form noValidate onSubmit={handleOverride} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}>
             <h4 style={{ margin: 0 }}>Override Attendance ({overrideTarget.displayDate})</h4>
             <select value={overrideStatus} onChange={(e) => setOverrideStatus(e.target.value)} className="form-control">
               {Object.keys(STATUS_BADGE).map((st) => <option key={st} value={st}>{st}</option>)}
@@ -532,7 +532,7 @@ export default function OrgHrStaffAttendance() {
 
       {assignModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <form onSubmit={handleSaveAssign} style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}>
+          <form onSubmit={handleSaveAssign} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}>
             <h4 style={{ margin: 0 }}>Biometric &amp; Shift: {assignModal.fullName}</h4>
             <input placeholder="Biometric ID" value={assignModal.biometricId} onChange={(e) => setAssignModal({ ...assignModal, biometricId: e.target.value })} className="form-control" />
             <select value={assignModal.shiftId} onChange={(e) => setAssignModal({ ...assignModal, shiftId: e.target.value })} className="form-control">

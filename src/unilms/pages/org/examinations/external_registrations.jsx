@@ -169,18 +169,18 @@ const OrgExaminationsExternalRegistrations = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-id-card-clip"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                External Exam Registrations (University / Board)
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                External registrations
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Supplementary enrollments, external board exams, hall ticket dispatch &amp; fee statuses
+                University and board exam registrations.
               </p>
             </div>
           </div>
@@ -199,7 +199,7 @@ const OrgExaminationsExternalRegistrations = () => {
               className="btn btn-outline" 
               style={{ background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
             >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-success-fg)' }}></i>
               <span>Exams Hub</span>
             </Link>
           </div>
@@ -216,12 +216,12 @@ const OrgExaminationsExternalRegistrations = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{ padding: '8px 12px 8px 32px', borderRadius: '6px', border: '1px solid var(--border-color)', width: '100%', fontSize: '13px' }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94a3b8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
             <select
               value={feeFilter}
               onChange={(e) => setFeeFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
             >
               <option value="All">All Fee Statuses</option>
               <option value="Paid">Paid</option>
@@ -233,7 +233,7 @@ const OrgExaminationsExternalRegistrations = () => {
         <div className="table-container card" style={{ padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)', overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Student Candidate</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Exam Name / University</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Registration Number</th>
@@ -249,12 +249,12 @@ const OrgExaminationsExternalRegistrations = () => {
                 paginatedRegistrations.map((r) => (
                   <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>{r.first_name} {r.last_name}</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{r.roll_number}</div>
+                      <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{r.first_name} {r.last_name}</strong>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{r.roll_number}</div>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--text-primary)' }}>{r.exam_name}</td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: '#F1F5F9', color: '#334155', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '12px' }}>
+                      <span className="badge" style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '12px' }}>
                         {r.registration_no}
                       </span>
                     </td>
@@ -267,7 +267,7 @@ const OrgExaminationsExternalRegistrations = () => {
                           cursor: 'pointer',
                           padding: '3px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: r.fee_paid ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
                           color: r.fee_paid ? '#059669' : '#dc2626'
@@ -281,7 +281,7 @@ const OrgExaminationsExternalRegistrations = () => {
                         type="button" 
                         onClick={() => handleDelete(r.id)} 
                         className="btn btn-outline" 
-                        style={{ padding: '4px 8px', fontSize: '12px', color: '#DC2626', borderColor: '#FECACA' }}
+                        style={{ padding: '4px 8px', fontSize: '12px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                         title="Delete"
                       >
                         <i className="fa-solid fa-trash"></i>
@@ -319,15 +319,15 @@ const OrgExaminationsExternalRegistrations = () => {
           }}
           style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: 'var(--c-surface)', borderRadius: '14px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleSave}>
               <div style={{ background: 'linear-gradient(135deg, #059669, #0D9488)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>New External Exam Registration</h3>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>New External Exam Registration</h3>
+                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Select Candidate *</label>
                   <select 
@@ -382,7 +382,7 @@ const OrgExaminationsExternalRegistrations = () => {
                   </label>
                 </div>
               </div>
-              <div style={{ padding: '16px 24px', background: '#F8FAFC', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <div style={{ padding: '16px 24px', background: 'var(--c-surface-subtle)', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary" style={{ background: '#059669', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>Save Registration</button>
               </div>

@@ -270,7 +270,7 @@ export const CSS = `
 .ivp-strong { font-weight: 600; }
 .ivp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; }
 .ivp-pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; }
-.ivp-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted, #64748b); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.ivp-label { font-size: 12px; font-weight: 600; color: var(--text-muted, #64748b); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
 .ivp-title { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ivp-title-lg { font-weight: 700; font-size: 19px; }
 .ivp-stack { display: grid; gap: 14px; }
@@ -283,8 +283,8 @@ export const CSS = `
 .ivp-tab { background: none; border: 0; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--text-muted, #64748b); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; }
 .ivp-tab:hover { color: var(--text-main, #0f172a); }
 .ivp-tab.active { color: var(--primary, #6366f1); border-bottom-color: var(--primary, #6366f1); }
-.ivp-tab-count { font-size: 11px; background: var(--bg-canvas, #f1f5f9); color: var(--text-muted, #64748b); padding: 1px 7px; border-radius: 999px; }
-.ivp-tab-alert { font-size: 11px; background: #f59e0b; color: #fff; padding: 1px 7px; border-radius: 999px; }
+.ivp-tab-count { font-size: 12px; background: var(--bg-canvas, #f1f5f9); color: var(--text-muted, #64748b); padding: 1px 7px; border-radius: 999px; }
+.ivp-tab-alert { font-size: 12px; background: #f59e0b; color: #fff; padding: 1px 7px; border-radius: 999px; }
 .ivp-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .ivp-subtab { border: 1px solid var(--border, #e2e8f0); background: var(--surface, #fff); color: var(--text-muted, #64748b); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .ivp-subtab.active { background: var(--primary, #6366f1); border-color: var(--primary, #6366f1); color: #fff; }
@@ -294,7 +294,7 @@ export const CSS = `
 .ivp-card-highlight { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12); }
 .ivp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 
-.ivp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.ivp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
 .ivp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .ivp-muted.ivp-chip, .ivp-chip.ivp-muted { background: rgba(100, 116, 139, 0.12); color: var(--text-muted, #475569); }
 .ivp-chip.ivp-info { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
@@ -354,7 +354,7 @@ export const CSS = `
 .ivp-step { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 92px; font-size: 12px; color: var(--text-muted, #94a3b8); position: relative; }
 .ivp-step:not(:last-child)::after { content: ''; flex: 1; height: 2px; background: var(--border, #e2e8f0); margin: 0 6px; min-width: 12px; }
 .ivp-step.done:not(:last-child)::after { background: #10b981; }
-.ivp-step-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border, #e2e8f0); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; background: var(--surface, #fff); }
+.ivp-step-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border, #e2e8f0); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; background: var(--surface, #fff); }
 .ivp-step.done .ivp-step-dot { background: #10b981; border-color: #10b981; color: #fff; }
 .ivp-step.done { color: var(--text-main, #0f172a); }
 .ivp-step.current .ivp-step-dot { border-color: var(--primary, #6366f1); color: var(--primary, #6366f1); }
@@ -405,7 +405,7 @@ export const CSS = `
 .ivp-thread { display: grid; gap: 8px; margin-bottom: 10px; max-height: 320px; overflow-y: auto; }
 .ivp-msg { background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 8px 10px; font-size: 13px; max-width: 92%; }
 .ivp-msg.mine { justify-self: end; background: var(--primary-glow, rgba(99, 102, 241, .1)); border-color: transparent; }
-.ivp-msg-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted, #64748b); margin-bottom: 2px; }
+.ivp-msg-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted, #64748b); margin-bottom: 2px; }
 .ivp-composer { display: flex; gap: 8px; align-items: flex-end; }
 
 .ivp-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; font-size: 13.5px; }

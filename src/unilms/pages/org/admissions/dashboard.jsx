@@ -91,18 +91,18 @@ const OrgAdmissionsDashboard = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '15px',
+              fontSize: '14px',
               boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)'
             }}
           >
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px' }}>
-              Admissions Overview &amp; Candidate CRM
+            <h2 style={{ fontSize: '13.5px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px' }}>
+              Admissions
             </h2>
-            <p style={{ margin: '2px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '11px' }}>
-              Real-time enrollment cycle monitoring, prospect tracking &amp; admission funnel metrics
+            <p style={{ margin: '2px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '12px' }}>
+              Enquiries, applications and admissions at a glance.
             </p>
           </div>
         </div>
@@ -118,7 +118,7 @@ const OrgAdmissionsDashboard = () => {
               padding: '4px 12px',
               borderRadius: '6px',
               fontWeight: '600',
-              fontSize: '11.5px',
+              fontSize: '12px',
               height: '30px',
               textDecoration: 'none',
               display: 'inline-flex',
@@ -135,11 +135,11 @@ const OrgAdmissionsDashboard = () => {
             to="/unilms/org/admissions/applications"
             className="btn btn-outline"
             style={{
-              background: '#fff',
+              background: 'var(--c-surface)',
               padding: '4px 12px',
               borderRadius: '6px',
               fontWeight: '600',
-              fontSize: '11.5px',
+              fontSize: '12px',
               height: '30px',
               textDecoration: 'none',
               color: 'var(--text-primary)',
@@ -175,13 +175,13 @@ const OrgAdmissionsDashboard = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'linear-gradient(135deg, #0D9488 0%, #059669 100%)', color: '#fff', padding: '2px 7px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'linear-gradient(135deg, #0D9488 0%, #059669 100%)', color: '#fff', padding: '2px 7px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
             <i className="fa-solid fa-sparkles"></i> Executive Yield
           </span>
           <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-primary)' }}>
             Admission ➔ Joining Analytics &amp; Conversion Velocity
           </span>
-          <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
             • Candidate drop-offs, lead source ROI &amp; automated seat projections
           </span>
         </div>
@@ -190,11 +190,11 @@ const OrgAdmissionsDashboard = () => {
           to="/unilms/org/admissions/joining_analytics"
           className="btn btn-outline"
           style={{
-            background: '#fff',
+            background: 'var(--c-surface)',
             color: '#0D9488',
             borderColor: '#0D9488',
             fontWeight: '600',
-            fontSize: '11px',
+            fontSize: '12px',
             padding: '3px 10px',
             height: '26px',
             borderRadius: '6px',
@@ -206,7 +206,7 @@ const OrgAdmissionsDashboard = () => {
           }}
         >
           <span>Open Joining Analytics</span>
-          <i className="fa-solid fa-arrow-right" style={{ fontSize: '9px' }}></i>
+          <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
         </Link>
       </div>
 
@@ -214,13 +214,13 @@ const OrgAdmissionsDashboard = () => {
       <div className="faculty-kpi-grid">
         {/* Card 1: Total Leads (CRM) */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Total Leads (CRM)</div>
             <div className="faculty-metric-value">{stats.totalLeads} Leads</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-arrow-trend-up"></i>
               <span>Active Prospects</span>
             </div>
@@ -229,13 +229,13 @@ const OrgAdmissionsDashboard = () => {
 
         {/* Card 2: Enrolled & Joined */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-user-check"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Enrolled &amp; Joined</div>
-            <div className="faculty-metric-value" style={{ color: '#059669' }}>{stats.totalEnrolled} Students</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{stats.totalEnrolled} Students</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-circle-check"></i>
               <span>Yield: {stats.totalApplications > 0 ? Math.round((stats.totalEnrolled / stats.totalApplications) * 100) : 0}%</span>
             </div>
@@ -259,13 +259,13 @@ const OrgAdmissionsDashboard = () => {
 
         {/* Card 4: Offer Letters Sent */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
             <i className="fa-solid fa-envelope-open-text"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Offer Letters Sent</div>
-            <div className="faculty-metric-value" style={{ color: '#D97706' }}>{stats.offersIssued} Sent</div>
-            <div className="faculty-metric-sub" style={{ color: '#D97706' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>{stats.offersIssued} Sent</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-paper-plane"></i>
               <span>Offer Rate: {stats.totalApplications > 0 ? Math.round((stats.offersIssued / stats.totalApplications) * 100) : 0}%</span>
             </div>
@@ -283,7 +283,7 @@ const OrgAdmissionsDashboard = () => {
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Document Verification</div>
             <div className="faculty-metric-value" style={{ color: '#0D9488' }}>{stats.verifiedCount} Verified</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-circle-check"></i>
               <span>Active Intake Progress</span>
             </div>
@@ -292,13 +292,13 @@ const OrgAdmissionsDashboard = () => {
 
         {/* Card 6: Fee Collections */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#16A34A' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-indian-rupee-sign"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Tuition Fee Realized</div>
-            <div className="faculty-metric-value" style={{ color: '#16A34A' }}>₹{(stats.tuitionRealized / 100000).toFixed(1)} L</div>
-            <div className="faculty-metric-sub" style={{ color: '#16A34A' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>₹{(stats.tuitionRealized / 100000).toFixed(1)} L</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-check-double"></i>
               <span>Realized Tuition</span>
             </div>
@@ -307,12 +307,12 @@ const OrgAdmissionsDashboard = () => {
 
         {/* Card 7: Campus Capacity */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#4F46E5' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-building-columns"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Campus Seat Occupancy</div>
-            <div className="faculty-metric-value" style={{ color: '#4F46E5' }}>{stats.seatOccupancy}% Filled</div>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>{stats.seatOccupancy}% Filled</div>
             <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary)' }}>
               <span>Live Campus Ratio</span>
             </div>
@@ -327,7 +327,7 @@ const OrgAdmissionsDashboard = () => {
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Active Degree Cohorts</div>
             <div className="faculty-metric-value" style={{ color: '#E11D48' }}>{stats.activeCohortsCount ?? stats.programIntake?.length ?? 0} Batches</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-check"></i>
               <span>Accredited Streams</span>
             </div>
@@ -338,51 +338,51 @@ const OrgAdmissionsDashboard = () => {
       {/* Sleek Admissions Modules Quick Launch Toolbar */}
       <div style={{ marginBottom: '10px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '8px 12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <i className="fa-solid fa-compass" style={{ color: '#0D9488' }}></i>
             <span>Admissions Modules &amp; Direct Workflow Engines</span>
           </div>
-          <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>10 Direct Shortcuts</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>10 Direct Shortcuts</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          <Link to="/unilms/org/admissions/joining_analytics" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <Link to="/unilms/org/admissions/joining_analytics" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <i className="fa-solid fa-filter-circle-dollar" style={{ color: '#0D9488' }}></i>
             <span>Joining Analytics</span>
           </Link>
-          <Link to="/unilms/org/admissions/leads" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-users" style={{ color: '#7C3AED' }}></i>
+          <Link to="/unilms/org/admissions/leads" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-users" style={{ color: 'var(--c-brand)' }}></i>
             <span>Leads (CRM)</span>
           </Link>
-          <Link to="/unilms/org/admissions/applications" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <Link to="/unilms/org/admissions/applications" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <i className="fa-solid fa-file-lines" style={{ color: '#0284C7' }}></i>
             <span>Applications</span>
           </Link>
-          <Link to="/unilms/org/admissions/documents" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-shield-halved" style={{ color: '#059669' }}></i>
+          <Link to="/unilms/org/admissions/documents" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-shield-halved" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Verification</span>
           </Link>
-          <Link to="/unilms/org/admissions/offers" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-envelope-open-text" style={{ color: '#D97706' }}></i>
+          <Link to="/unilms/org/admissions/offers" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-envelope-open-text" style={{ color: 'var(--c-warning-fg)' }}></i>
             <span>Offers</span>
           </Link>
-          <Link to="/unilms/org/admissions/payments" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-indian-rupee-sign" style={{ color: '#10B981' }}></i>
+          <Link to="/unilms/org/admissions/payments" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-indian-rupee-sign" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Payments</span>
           </Link>
-          <Link to="/unilms/org/admissions/enrollment" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-user-plus" style={{ color: '#4F46E5' }}></i>
+          <Link to="/unilms/org/admissions/enrollment" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-user-plus" style={{ color: 'var(--c-brand)' }}></i>
             <span>Enrollment</span>
           </Link>
-          <Link to="/unilms/org/admissions/college_strength" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-chart-column" style={{ color: '#B45309' }}></i>
+          <Link to="/unilms/org/admissions/college_strength" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-chart-column" style={{ color: 'var(--c-warning-fg)' }}></i>
             <span>College Strength</span>
           </Link>
-          <Link to="/unilms/org/admissions/scholarships" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <Link to="/unilms/org/admissions/scholarships" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <i className="fa-solid fa-award" style={{ color: '#BE123C' }}></i>
             <span>Scholarships</span>
           </Link>
-          <Link to="/unilms/org/admissions/categories" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <i className="fa-solid fa-tags" style={{ color: '#475569' }}></i>
+          <Link to="/unilms/org/admissions/categories" className="btn btn-outline" style={{ padding: '3px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', color: 'var(--text-primary)', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <i className="fa-solid fa-tags" style={{ color: 'var(--c-text)' }}></i>
             <span>Categories</span>
           </Link>
         </div>
@@ -405,7 +405,7 @@ const OrgAdmissionsDashboard = () => {
               <i className="fa-solid fa-chart-pie" style={{ color: '#0D9488' }}></i>
               <span>Batch / Cohort Intake &amp; Seat Fulfillment Status</span>
             </h3>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
               Per-batch intake capacity and live enrollment across cohorts
             </div>
           </div>
@@ -414,7 +414,7 @@ const OrgAdmissionsDashboard = () => {
               value={selectedCohortId}
               onChange={(e) => setSelectedCohortId(e.target.value)}
               className="form-control"
-              style={{ width: 'auto', minWidth: '210px', height: '26px', padding: '2px 8px', fontSize: '11.5px', fontWeight: '600', borderRadius: '6px' }}
+              style={{ width: 'auto', minWidth: '210px', height: '26px', padding: '2px 8px', fontSize: '12px', fontWeight: '600', borderRadius: '6px' }}
             >
               <option value="">All Batches / Cohorts</option>
               {(stats.cohorts || []).map((c) => (
@@ -425,8 +425,8 @@ const OrgAdmissionsDashboard = () => {
             to="/unilms/org/admissions/college_strength"
             className="btn btn-outline"
             style={{
-              background: '#fff',
-              fontSize: '11px',
+              background: 'var(--c-surface)',
+              fontSize: '12px',
               fontWeight: '600',
               padding: '3px 10px',
               height: '26px',
@@ -440,7 +440,7 @@ const OrgAdmissionsDashboard = () => {
             }}
           >
             <span>Detailed Capacity View</span>
-            <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px' }}></i>
+            <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px' }}></i>
           </Link>
           </div>
         </div>
@@ -453,13 +453,13 @@ const OrgAdmissionsDashboard = () => {
           <table className="data-table" style={{ width: '100%', minWidth: '680px', margin: 0 }}>
             <thead>
               <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{ padding: '14px 18px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Batch / Program</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Intake Cap</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Total Applied</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Offered</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Enrolled &amp; Paid</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Fulfillment %</th>
-                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '11.5px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Admission Status</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Batch / Program</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Intake Cap</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Total Applied</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Offered</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Enrolled &amp; Paid</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Fulfillment %</th>
+                <th style={{ textAlign: 'center', padding: '14px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Admission Status</th>
               </tr>
             </thead>
             <tbody>
@@ -469,26 +469,26 @@ const OrgAdmissionsDashboard = () => {
                 paginatedPrograms.map((prog) => (
                   <tr key={prog.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 18px' }}>
-                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>{prog.cohortName || prog.program}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                      <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)' }}>{prog.cohortName || prog.program}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         {prog.program}{prog.code ? ` • ${prog.code}` : ''}{prog.academicYear ? ` • ${prog.academicYear}` : ''}
                       </div>
                     </td>
-                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13.5px' }}>
+                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13px' }}>
                       {prog.intake}
                     </td>
-                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13.5px', color: '#2563EB' }}>
+                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13px', color: '#2563EB' }}>
                       {prog.applied.toLocaleString()}
                     </td>
-                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13.5px', color: '#D97706' }}>
+                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13px', color: 'var(--c-warning-fg)' }}>
                       {prog.offered}
                     </td>
-                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '800', fontSize: '14px', color: '#059669' }}>
+                    <td style={{ textAlign: 'center', padding: '14px 14px', fontWeight: '700', fontSize: '13.5px', color: 'var(--c-success-fg)' }}>
                       {prog.enrolled}
                     </td>
                     <td style={{ textAlign: 'center', padding: '14px 14px' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontWeight: '800', fontSize: '13px', color: prog.fillRate >= 95 ? '#059669' : '#D97706' }}>
+                        <span style={{ fontWeight: '700', fontSize: '13px', color: prog.fillRate >= 95 ? '#059669' : '#D97706' }}>
                           {prog.fillRate}%
                         </span>
                       </div>
@@ -502,7 +502,7 @@ const OrgAdmissionsDashboard = () => {
                           fontWeight: '700',
                           padding: '4px 12px',
                           borderRadius: '6px',
-                          fontSize: '11.5px',
+                          fontSize: '12px',
                           whiteSpace: 'nowrap'
                         }}
                       >

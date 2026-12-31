@@ -207,17 +207,17 @@ const OrgAdmissionsJoiningAnalytics = () => {
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
-            fontSize: '22px',
+            fontSize: '20px',
             boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)'
           }}>
             <i className="fa-solid fa-filter-circle-dollar"></i>
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-                Admissions ➔ Joining Pipeline & Yield Diagnostics
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                Joining analytics
               </h2>
-              <span style={{ background: '#E0F2FE', color: '#0284C7', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '12px' }}>
+              <span style={{ background: 'var(--c-info-bg)', color: '#0284C7', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px' }}>
                 7-Stage Realtime Funnel
               </span>
             </div>
@@ -250,7 +250,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
             className="btn btn-outline-secondary"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', borderRadius: '10px', fontWeight: '700' }}
           >
-            <i className="fa-solid fa-chart-pie"></i> MIS Cockpit
+            <i className="fa-solid fa-chart-pie"></i> MIS Dashboard
           </Link>
 
           <button
@@ -259,7 +259,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
             onClick={() => window.print()}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', borderRadius: '10px', fontWeight: '700' }}
           >
-            <i className="fa-solid fa-file-pdf"></i> Export Dossier
+            <i className="fa-solid fa-file-pdf"></i> Export PDF
           </button>
         </div>
       </div>
@@ -270,7 +270,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
           background: 'rgba(16, 185, 129, 0.12)',
           border: '1px solid rgba(16, 185, 129, 0.3)',
           borderRadius: '12px',
-          color: '#059669',
+          color: 'var(--c-success-fg)',
           marginBottom: '20px',
           display: 'flex',
           alignItems: 'center',
@@ -292,12 +292,12 @@ const OrgAdmissionsJoiningAnalytics = () => {
       <div className="faculty-kpi-grid">
         {/* Card 1: Total Inbound Leads */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Total Inbound Leads</div>
-            <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>{totalLeads.toLocaleString()} Leads</div>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>{totalLeads.toLocaleString()} Leads</div>
             <div className="faculty-metric-sub" style={{ color: totalLeads > 0 ? '#059669' : 'var(--text-muted)' }}>
               <i className="fa-solid fa-arrow-trend-up"></i>
               <span>{totalLeads > 0 ? 'Active Inbound Inquiries' : 'No Inbound Leads'}</span>
@@ -321,12 +321,12 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
         {/* Card 3: Offers Extended */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
             <i className="fa-solid fa-envelope-open-text"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Offers Extended</div>
-            <div className="faculty-metric-value" style={{ color: '#D97706' }}>{totalOffers.toLocaleString()} Offers</div>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>{totalOffers.toLocaleString()} Offers</div>
             <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
               <span>App-to-Offer: {totalApps > 0 ? ((totalOffers / totalApps) * 100).toFixed(1) + '%' : '0.0%'}</span>
             </div>
@@ -335,13 +335,13 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
         {/* Card 4: Joined & Enrolled */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Joined &amp; Enrolled</div>
-            <div className="faculty-metric-value" style={{ color: '#059669' }}>{totalJoined.toLocaleString()} Students</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{totalJoined.toLocaleString()} Students</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-circle-check"></i>
               <span>Yield: {yieldRate}% ({capacityFilledPct}% Cap)</span>
             </div>
@@ -364,7 +364,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
               padding: '11px 18px',
               border: 'none',
               background: 'none',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: activeTab === tab.id ? '800' : '600',
               color: activeTab === tab.id ? 'var(--primary)' : 'var(--text-muted)',
               borderBottom: activeTab === tab.id ? '3px solid var(--primary)' : '3px solid transparent',
@@ -379,7 +379,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
             <i className={tab.icon}></i>
             <span>{tab.label}</span>
             {tab.badge && (
-              <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '10px', background: '#FEE2E2', color: '#DC2626', fontWeight: '800' }}>
+              <span style={{ fontSize: '12px', padding: '1px 6px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontWeight: '700' }}>
                 {tab.badge}
               </span>
             )}
@@ -391,18 +391,18 @@ const OrgAdmissionsJoiningAnalytics = () => {
       {/* TAB 1: REALISTIC 7-STAGE CONVERSION FUNNEL                               */}
       {/* ========================================================================= */}
       {activeTab === 'funnel' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '24px' }}>
-          <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '16px' }}>
+          <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
                   Pipeline Progression & Stage Drop-off Analysis
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                   Visual drop-off drop-pins from stage to stage
                 </p>
               </div>
-              <span style={{ fontSize: '11px', background: 'rgba(0,0,0,0.05)', padding: '3px 8px', borderRadius: '6px', fontWeight: '700' }}>
+              <span style={{ fontSize: '12px', background: 'rgba(0,0,0,0.05)', padding: '3px 8px', borderRadius: '6px', fontWeight: '700' }}>
                 Full Cohort
               </span>
             </div>
@@ -418,17 +418,17 @@ const OrgAdmissionsJoiningAnalytics = () => {
                     <div key={st.stage} style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{ width: '28px', height: '28px', borderRadius: '8px', background: st.gradient, color: '#fff', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', boxShadow: `0 2px 8px ${st.accentColor}50` }}>
+                          <span style={{ width: '28px', height: '28px', borderRadius: '8px', background: st.gradient, color: '#fff', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', boxShadow: `0 2px 8px color-mix(in srgb, ${st.accentColor} 31%, transparent)` }}>
                             0{st.stage}
                           </span>
                           <div>
-                            <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>{st.name}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Avg Velocity: {velocityDisplay}</div>
+                            <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>{st.name}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Avg Velocity: {velocityDisplay}</div>
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontWeight: '800', fontSize: '15px', color: st.accentColor }}>{st.count.toLocaleString()}</div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>{safePct}% of pipeline</div>
+                          <div style={{ fontWeight: '700', fontSize: '14px', color: st.accentColor }}>{st.count.toLocaleString()}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>{safePct}% of pipeline</div>
                         </div>
                       </div>
 
@@ -439,11 +439,11 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
                       {/* Stage Drop-off indicator */}
                       {st.dropCount > 0 && totalLeads > 0 && (
-                        <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: '#DC2626', background: 'rgba(239, 68, 68, 0.08)', padding: '4px 10px', borderRadius: '6px' }}>
+                        <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: 'var(--c-danger-fg)', background: 'rgba(239, 68, 68, 0.08)', padding: '4px 10px', borderRadius: '6px' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600' }}>
                             <i className="fa-solid fa-arrow-down-long"></i> Stage Drop-off
                           </span>
-                          <span style={{ fontWeight: '800' }}>
+                          <span style={{ fontWeight: '700' }}>
                             -{st.dropCount.toLocaleString()} candidates ({st.dropPct}% loss)
                           </span>
                         </div>
@@ -454,7 +454,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
               ) : (
                 <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
                   <i className="fa-solid fa-filter mb-2" style={{ fontSize: '32px', opacity: 0.35, display: 'block' }}></i>
-                  <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main)', marginBottom: '4px' }}>No Funnel Pipeline Data</div>
+                  <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-main)', marginBottom: '4px' }}>No Funnel Pipeline Data</div>
                   <div style={{ fontSize: '12px' }}>Capture leads, applications, and admission offers to view the 7-stage conversion funnel.</div>
                 </div>
               )}
@@ -464,47 +464,47 @@ const OrgAdmissionsJoiningAnalytics = () => {
           {/* Right Column: Stage Diagnostics & Velocity */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '20px', boxShadow: 'var(--shadow-sm)' }}>
-              <h4 style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-chart-line" style={{ color: '#0284C7' }}></i> Conversion Velocity Milestones
               </h4>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--bg-main)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-main)' }}>Lead ➔ Application Conversion</div>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>Lead ➔ Application Conversion</div>
                     <small style={{ color: 'var(--text-muted)' }}>Initial applicant interest capture</small>
                   </div>
-                  <div style={{ fontWeight: '800', fontSize: '16px', color: '#4F46E5' }}>
+                  <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--c-brand)' }}>
                     {totalLeads > 0 ? ((totalApps / totalLeads) * 100).toFixed(1) + '%' : '0.0%'}
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--bg-main)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-main)' }}>Application ➔ Offer Selection</div>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>Application ➔ Offer Selection</div>
                     <small style={{ color: 'var(--text-muted)' }}>Document eligibility clearance</small>
                   </div>
-                  <div style={{ fontWeight: '800', fontSize: '16px', color: '#0284C7' }}>
+                  <div style={{ fontWeight: '700', fontSize: '14px', color: '#0284C7' }}>
                     {totalApps > 0 ? ((totalOffers / totalApps) * 100).toFixed(1) + '%' : '0.0%'}
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--bg-main)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-main)' }}>Offer ➔ Deposit Realization</div>
-                    <small style={{ color: '#DC2626', fontWeight: '600' }}>Critical drop-off zone</small>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>Offer ➔ Deposit Realization</div>
+                    <small style={{ color: 'var(--c-danger-fg)', fontWeight: '600' }}>Critical drop-off zone</small>
                   </div>
-                  <div style={{ fontWeight: '800', fontSize: '16px', color: '#D97706' }}>
+                  <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--c-warning-fg)' }}>
                     {totalOffers > 0 ? ((totalDeposits / totalOffers) * 100).toFixed(1) + '%' : '0.0%'}
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--bg-main)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div>
-                    <div style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-main)' }}>Deposit ➔ Day-1 Physical Joining</div>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>Deposit ➔ Day-1 Physical Joining</div>
                     <small style={{ color: 'var(--text-muted)' }}>Zero melt on confirmed deposits</small>
                   </div>
-                  <div style={{ fontWeight: '800', fontSize: '16px', color: '#059669' }}>
+                  <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--c-success-fg)' }}>
                     {totalDeposits > 0 ? ((totalJoined / totalDeposits) * 100).toFixed(1) + '%' : totalOffers > 0 ? yieldRate + '%' : '0.0%'}
                   </div>
                 </div>
@@ -513,10 +513,10 @@ const OrgAdmissionsJoiningAnalytics = () => {
 
             {/* Overall Yield Card */}
             <div style={{ background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)', borderRadius: '16px', padding: '22px', color: '#ffffff', boxShadow: '0 4px 18px rgba(30, 27, 75, 0.4)' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.8px', color: '#A5B4FC', marginBottom: '6px' }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', color: '#A5B4FC', marginBottom: '6px' }}>
                 Net Institutional Yield Index
               </div>
-              <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', margin: '4px 0' }}>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: '#ffffff', margin: '4px 0' }}>
                 {yieldRate}%
               </div>
               <p style={{ margin: 0, fontSize: '12.5px', color: '#C7D2FE', lineHeight: '1.6' }}>
@@ -532,7 +532,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                 style={{
                   marginTop: '16px',
                   padding: '8px 16px',
-                  background: '#6366F1',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   borderRadius: '10px',
                   color: '#ffffff',
@@ -556,8 +556,8 @@ const OrgAdmissionsJoiningAnalytics = () => {
       {/* TAB 2: LEAD SOURCES & MARKETING ROI TABLE                                */}
       {/* ========================================================================= */}
       {activeTab === 'channels' && (
-        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>
+        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 16px' }}>
             Inbound Channel Acquisition Cost & Conversion Yield Matrix
           </h3>
           <div className="table-responsive">
@@ -584,7 +584,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                       <td style={{ padding: '12px 14px' }}>{ch.leads}</td>
                       <td style={{ padding: '12px 14px' }}>{ch.apps}</td>
                       <td style={{ padding: '12px 14px' }}>{ch.offers}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>{ch.joined}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{ch.joined}</td>
                       <td style={{ padding: '12px 14px', fontWeight: '700' }}>{ch.yield}%</td>
                       <td style={{ padding: '12px 14px', fontWeight: '700' }}>{ch.cpa}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -593,8 +593,8 @@ const OrgAdmissionsJoiningAnalytics = () => {
                           color: ch.color === '#10B981' ? '#16A34A' : ch.color === '#EF4444' ? '#DC2626' : '#0284C7',
                           padding: '3px 10px',
                           borderRadius: '12px',
-                          fontWeight: '800',
-                          fontSize: '11.5px'
+                          fontWeight: '700',
+                          fontSize: '12px'
                         }}>
                           {ch.rating}
                         </span>
@@ -603,7 +603,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                       No marketing channel records available.
                     </td>
                   </tr>
@@ -626,8 +626,8 @@ const OrgAdmissionsJoiningAnalytics = () => {
       {/* TAB 3: BRANCH CAPACITY UTILIZATION                                       */}
       {/* ========================================================================= */}
       {activeTab === 'programs' && (
-        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 16px' }}>
+        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 16px' }}>
             Academic Program Sanctioned Seat Quota vs Final Enrollment
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -635,7 +635,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
               programCapacities.map((prog, idx) => (
                 <div key={idx} style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>
                       {prog.program}
                     </div>
                     <span style={{
@@ -643,8 +643,8 @@ const OrgAdmissionsJoiningAnalytics = () => {
                       color: prog.color === '#10B981' ? '#16A34A' : prog.color === '#EF4444' ? '#DC2626' : '#D97706',
                       padding: '3px 10px',
                       borderRadius: '12px',
-                      fontWeight: '800',
-                      fontSize: '11.5px'
+                      fontWeight: '700',
+                      fontSize: '12px'
                     }}>
                       {prog.status}
                     </span>
@@ -662,7 +662,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
             ) : (
               <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
                 <i className="fa-solid fa-graduation-cap mb-2" style={{ fontSize: '32px', opacity: 0.35, display: 'block' }}></i>
-                <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main)', marginBottom: '4px' }}>No Program Capacity Quota Configured</div>
+                <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-main)', marginBottom: '4px' }}>No Program Capacity Quota Configured</div>
                 <div style={{ fontSize: '12px' }}>Set up academic programs with sanctioned intake capacity to view branch quota utilization.</div>
               </div>
             )}
@@ -674,10 +674,10 @@ const OrgAdmissionsJoiningAnalytics = () => {
       {/* TAB 4: UNCONFIRMED OFFER RECOVERY DESK                                   */}
       {/* ========================================================================= */}
       {activeTab === 'followup' && (
-        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
                 Unconfirmed Offer Recovery Desk (Pending Token Deposit)
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -715,7 +715,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                     <tr key={cand.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>
                         <div>{cand.name}</div>
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{cand.id} • {cand.phone}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{cand.id} • {cand.phone}</span>
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: '600' }}>{cand.program}</td>
                       <td style={{ padding: '12px 14px' }}>{cand.offerDate}</td>
@@ -724,15 +724,15 @@ const OrgAdmissionsJoiningAnalytics = () => {
                           {cand.daysPending} days ago
                         </span>
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#D97706' }}>{cand.depositDue}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>{cand.depositDue}</td>
                       <td style={{ padding: '12px 14px' }}>
                         <span style={{
                           background: cand.risk === 'High' ? '#FEE2E2' : '#FEF3C7',
                           color: cand.risk === 'High' ? '#DC2626' : '#D97706',
                           padding: '2px 8px',
                           borderRadius: '10px',
-                          fontWeight: '800',
-                          fontSize: '11px'
+                          fontWeight: '700',
+                          fontSize: '12px'
                         }}>
                           {cand.risk} Risk
                         </span>
@@ -742,7 +742,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                           type="button"
                           onClick={() => handleAction(cand)}
                           className="btn btn-sm btn-outline-primary"
-                          style={{ fontSize: '11.5px', fontWeight: '700', borderRadius: '8px' }}
+                          style={{ fontSize: '12px', fontWeight: '700', borderRadius: '8px' }}
                         >
                           Intervene <i className="fa-solid fa-chevron-right ms-1"></i>
                         </button>
@@ -751,7 +751,7 @@ const OrgAdmissionsJoiningAnalytics = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                    <td colSpan="7" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                       No unconfirmed candidates requiring recovery intervention.
                     </td>
                   </tr>
@@ -787,18 +787,18 @@ const OrgAdmissionsJoiningAnalytics = () => {
             borderRadius: '16px',
             width: '90%',
             maxWidth: '480px',
-            padding: '24px',
+            padding: '18px',
             boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
             border: '1px solid var(--border-color)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-main)' }}>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
                 Candidate Intervention: {selectedCandidate.name}
               </h4>
               <button
                 type="button"
                 onClick={() => setShowFollowupModal(false)}
-                style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer', color: 'var(--text-muted)' }}
               >
                 &times;
               </button>

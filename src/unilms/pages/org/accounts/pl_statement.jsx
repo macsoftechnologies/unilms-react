@@ -51,7 +51,7 @@ const OrgAccountsPlStatement = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
@@ -70,12 +70,12 @@ const OrgAccountsPlStatement = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
@@ -83,11 +83,11 @@ const OrgAccountsPlStatement = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
-                Profit &amp; Loss / Income &amp; Expenditure
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
+                Income and expenditure
               </h2>
               {isSyncing && (
-                <span className="badge" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px', padding: '2px 8px', borderRadius: '12px' }}>
+                <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', padding: '2px 8px', borderRadius: '12px' }}>
                   <i className="fa-solid fa-rotate fa-spin me-1"></i> Syncing...
                 </span>
               )}
@@ -95,7 +95,7 @@ const OrgAccountsPlStatement = () => {
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
               Financial performance, operational revenues, and institutional expenditures
               {lastSyncTime && (
-                <span style={{ marginLeft: '10px', fontSize: '11.5px', color: '#94a3b8' }}>
+                <span style={{ marginLeft: '10px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   &bull; Last synced: {lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                 </span>
               )}
@@ -108,7 +108,7 @@ const OrgAccountsPlStatement = () => {
             type="button"
             onClick={() => fetchStatement(false)}
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '13px', cursor: 'pointer' }}
           >
             <i className={`fa-solid fa-rotate ${loading ? 'fa-spin' : ''}`}></i>
             <span>Refresh</span>
@@ -116,24 +116,24 @@ const OrgAccountsPlStatement = () => {
           <Link 
             to="/unilms/org/accounts" 
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-chart-pie" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-chart-pie" style={{ color: 'var(--c-brand)' }}></i>
             <span>Dashboard</span>
           </Link>
           <Link 
             to="/unilms/org/accounts/transactions" 
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-money-bill-transfer" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-money-bill-transfer" style={{ color: 'var(--c-brand)' }}></i>
             <span>Transactions</span>
           </Link>
           <button 
             type="button" 
             onClick={() => window.print()} 
             className="btn btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
           >
             <i className="fa-solid fa-print"></i>
             <span>Print Report</span>
@@ -142,25 +142,25 @@ const OrgAccountsPlStatement = () => {
       </div>
 
       {/* Date Filter Card */}
-      <div className="card" style={{ marginBottom: '24px', padding: '18px 24px', borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+      <div className="card" style={{ marginBottom: '16px', padding: '18px 24px', borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
         <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B', display: 'block', marginBottom: '6px' }}>Start Date</label>
+            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)', display: 'block', marginBottom: '6px' }}>Start Date</label>
             <IndianDateInput 
               value={startDate}
               onChange={(val) => setStartDate(val)}
               className="form-control" 
-              style={{ height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', minWidth: '180px' }} 
+              style={{ height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', minWidth: '180px' }} 
             />
           </div>
 
           <div>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B', display: 'block', marginBottom: '6px' }}>End Date</label>
+            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)', display: 'block', marginBottom: '6px' }}>End Date</label>
             <IndianDateInput 
               value={endDate}
               onChange={(val) => setEndDate(val)}
               className="form-control" 
-              style={{ height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', minWidth: '180px' }} 
+              style={{ height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', minWidth: '180px' }} 
             />
           </div>
 
@@ -168,7 +168,7 @@ const OrgAccountsPlStatement = () => {
             type="button" 
             onClick={() => { setStartDate('2026-01-01'); setEndDate(new Date().toISOString().split('T')[0]); }}
             className="btn btn-outline"
-            style={{ height: '40px', padding: '0 16px', borderRadius: '8px', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#fff' }}
+            style={{ height: '40px', padding: '0 16px', borderRadius: '8px', border: '1px solid var(--c-border)', cursor: 'pointer', background: 'var(--c-surface)' }}
           >
             Reset to FY 2026-27
           </button>
@@ -176,58 +176,58 @@ const OrgAccountsPlStatement = () => {
       </div>
 
       {/* Summary KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Incomes (Cr.)</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Incomes (Cr.)</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
               ₹{totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px' }}>Tuition, Transport &amp; Hostel</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px' }}>Tuition, Transport &amp; Hostel</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-arrow-down-left"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Expenditures (Dr.)</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Expenditures (Dr.)</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>
               ₹{totalExpense.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '12px', color: '#DC2626', marginTop: '4px' }}>Payroll, Utilities, Fuel</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', marginTop: '4px' }}>Payroll, Utilities, Fuel</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-arrow-up-right"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Net Institutional Surplus</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: isProfit ? '#4F46E5' : '#EF4444', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Net Institutional Surplus</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: isProfit ? '#4F46E5' : '#EF4444', marginTop: '4px' }}>
               {isProfit ? '+' : ''}₹{netSurplus.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
             <div style={{ fontSize: '12px', color: isProfit ? '#4F46E5' : '#EF4444', marginTop: '4px' }}>
               {isProfit ? 'Operating Net Surplus' : 'Operating Deficit'}
             </div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-scale-balanced"></i>
           </div>
         </div>
       </div>
 
       {/* Main Breakdown Grids: Revenue on Left, Expenses on Right */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', alignItems: 'start' }}>
         {/* Income Breakdown Card */}
-        <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#059669' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: 0, borderRadius: '14px', border: '1px solid var(--c-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-arrow-down-left me-2"></i> Operational Incomes
             </h3>
-            <span style={{ fontWeight: '800', color: '#059669', fontSize: '16px' }}>
+            <span style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '14px' }}>
               ₹{totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
           </div>
@@ -243,10 +243,10 @@ const OrgAccountsPlStatement = () => {
                 return (
                   <div key={idx} style={{ padding: '14px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <strong style={{ fontSize: '13.5px', color: '#1E293B', display: 'block' }}>{item.name}</strong>
-                      <small style={{ color: '#64748B' }}>{percent}% of operating revenue</small>
+                      <strong style={{ fontSize: '13px', color: 'var(--c-text-strong)', display: 'block' }}>{item.name}</strong>
+                      <small style={{ color: 'var(--c-text-muted)' }}>{percent}% of operating revenue</small>
                     </div>
-                    <span style={{ fontSize: '14px', fontWeight: '700', color: '#059669' }}>
+                    <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                       ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -254,17 +254,17 @@ const OrgAccountsPlStatement = () => {
               })}
             </div>
           ) : (
-            <p style={{ textAlign: 'center', padding: '30px', color: '#64748B', margin: 0 }}>No revenue logged in this period.</p>
+            <p style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)', margin: 0 }}>No revenue logged in this period.</p>
           )}
         </div>
 
         {/* Expense Breakdown Card */}
-        <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#DC2626' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: 0, borderRadius: '14px', border: '1px solid var(--c-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
               <i className="fa-solid fa-arrow-up-right me-2"></i> Operational Expenditures
             </h3>
-            <span style={{ fontWeight: '800', color: '#DC2626', fontSize: '16px' }}>
+            <span style={{ fontWeight: '700', color: 'var(--c-danger-fg)', fontSize: '14px' }}>
               ₹{totalExpense.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
           </div>
@@ -280,10 +280,10 @@ const OrgAccountsPlStatement = () => {
                 return (
                   <div key={idx} style={{ padding: '14px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <strong style={{ fontSize: '13.5px', color: '#1E293B', display: 'block' }}>{item.name}</strong>
-                      <small style={{ color: '#64748B' }}>{percent}% of total expenditures</small>
+                      <strong style={{ fontSize: '13px', color: 'var(--c-text-strong)', display: 'block' }}>{item.name}</strong>
+                      <small style={{ color: 'var(--c-text-muted)' }}>{percent}% of total expenditures</small>
                     </div>
-                    <span style={{ fontSize: '14px', fontWeight: '700', color: '#DC2626' }}>
+                    <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
                       ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -291,7 +291,7 @@ const OrgAccountsPlStatement = () => {
               })}
             </div>
           ) : (
-            <p style={{ textAlign: 'center', padding: '30px', color: '#64748B', margin: 0 }}>No expenditures logged in this period.</p>
+            <p style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)', margin: 0 }}>No expenditures logged in this period.</p>
           )}
         </div>
       </div>

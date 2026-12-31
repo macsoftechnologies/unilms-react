@@ -6,7 +6,7 @@ import { isLmsFeatureOn } from '../../../../utils/lmsFeatures';
 
 const card = {
   background: 'var(--surface, #ffffff)',
-  border: '1px solid var(--border-color, #e2e8f0)',
+  border: '1px solid var(--border-color, var(--c-border))',
   borderRadius: '16px',
   padding: '20px',
   color: 'var(--text-main, #0f172a)',
@@ -51,8 +51,8 @@ const InterviewResultPage = () => {
     }
   };
 
-  if (loading) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted, #64748b)' }}>Loading result…</div>;
-  if (error) return <div style={{ padding: '40px', textAlign: 'center', color: '#DC2626' }}>{error}</div>;
+  if (loading) return <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted, #64748b)' }}>Loading result…</div>;
+  if (error) return <div style={{ padding: '28px', textAlign: 'center', color: 'var(--c-danger-fg)' }}>{error}</div>;
   if (!result) return null;
 
   const skillEntries = Object.entries(result.skillBreakdown || {});
@@ -64,6 +64,7 @@ const InterviewResultPage = () => {
         <div>
           <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-main, #0f172a)' }}>Practice Result</h1>
           <div style={{ fontSize: '13px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
+            {result.practiceDepartmentName ? <span data-testid="result-set" style={{ display: 'inline-block', padding: '2px 10px', borderRadius: '999px', background: 'linear-gradient(135deg, #6366f1, #06b6d4)', color: '#fff', fontWeight: 800, fontSize: '12px', marginRight: '8px' }}>Practised: {result.practiceDepartmentName} questions</span> : null}
             {result.targetRole} · {result.type} · Completed {result.completedAt ? new Date(result.completedAt).toLocaleString('en-GB') : ''}
           </div>
         </div>
@@ -72,13 +73,13 @@ const InterviewResultPage = () => {
             type="button"
             disabled={retrying}
             onClick={handlePracticeAgain}
-            style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#6366f1', color: '#fff', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
+            style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: 'var(--c-brand)', color: '#fff', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
           >
             {retrying ? 'Starting…' : 'Practise Again'}
           </button>
           <Link
             to="/unilms/lms/career/interview"
-            style={{ padding: '9px 16px', borderRadius: '10px', border: '1px solid var(--border-color, #cbd5e1)', color: 'var(--text-main, #0f172a)', background: 'var(--surface, #ffffff)', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}
+            style={{ padding: '9px 16px', borderRadius: '10px', border: '1px solid var(--border-color, var(--c-border))', color: 'var(--text-main, #0f172a)', background: 'var(--surface, #ffffff)', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}
           >
             Back to Interview Prep
           </Link>
@@ -103,7 +104,7 @@ const InterviewResultPage = () => {
 
       {/* Gaps note */}
       {Array.isArray(result.gaps) && result.gaps.length > 0 && (
-        <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '13px', fontWeight: 600 }}>
+        <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', color: 'var(--c-warning-fg)', fontSize: '13px', fontWeight: 600 }}>
           Few questions for {result.gaps.join(', ')} yet — we supplemented with role and core domain questions.
         </div>
       )}
@@ -143,7 +144,7 @@ const InterviewResultPage = () => {
               <Link
                 key={c.id}
                 to={`/unilms/lms/learn/course?id=${c.id}`}
-                style={{ padding: '8px 12px', borderRadius: '10px', background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#4338CA', fontSize: '12.5px', fontWeight: 700, textDecoration: 'none' }}
+                style={{ padding: '8px 12px', borderRadius: '10px', background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', color: 'var(--c-brand)', fontSize: '12.5px', fontWeight: 700, textDecoration: 'none' }}
               >
                 {c.title} →
               </Link>
@@ -151,7 +152,7 @@ const InterviewResultPage = () => {
             {(!result.recommendedCourses || result.recommendedCourses.length === 0) && (
               <Link
                 to="/unilms/lms/learn"
-                style={{ padding: '8px 12px', borderRadius: '10px', background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#4338CA', fontSize: '12.5px', fontWeight: 700, textDecoration: 'none' }}
+                style={{ padding: '8px 12px', borderRadius: '10px', background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', color: 'var(--c-brand)', fontSize: '12.5px', fontWeight: 700, textDecoration: 'none' }}
               >
                 Browse Masterclasses →
               </Link>
@@ -172,7 +173,7 @@ const InterviewResultPage = () => {
                   {item.isCorrect ? 'Correct' : 'Incorrect'}
                 </span>
               ) : (
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#4F46E5' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-brand)' }}>
                   Self-rating: {item.selfRating || '—'}/5
                 </span>
               )}
@@ -181,16 +182,16 @@ const InterviewResultPage = () => {
             {item.type === 'MCQ' ? (
               <div style={{ fontSize: '13px', display: 'grid', gap: '4px' }}>
                 <div>Your answer: <strong>{item.selectedOptionIndex != null && item.options ? item.options[item.selectedOptionIndex] : 'Not answered'}</strong></div>
-                <div style={{ color: '#059669' }}>Correct answer: <strong>{item.correctOptionIndex != null && item.options ? item.options[item.correctOptionIndex] : '—'}</strong></div>
+                <div style={{ color: 'var(--c-success-fg)' }}>Correct answer: <strong>{item.correctOptionIndex != null && item.options ? item.options[item.correctOptionIndex] : '—'}</strong></div>
               </div>
             ) : (
               <div style={{ fontSize: '13px', display: 'grid', gap: '6px' }}>
                 <div><strong>Your answer:</strong> {item.answerText || '—'}</div>
-                <div style={{ color: '#059669' }}><strong>Model answer:</strong> {item.modelAnswer || '—'}</div>
+                <div style={{ color: 'var(--c-success-fg)' }}><strong>Model answer:</strong> {item.modelAnswer || '—'}</div>
               </div>
             )}
             {item.explanation && (
-              <div style={{ marginTop: '8px', fontSize: '12.5px', color: '#475569', background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '8px 10px', borderRadius: '8px' }}>
+              <div style={{ marginTop: '8px', fontSize: '12.5px', color: 'var(--c-text)', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', padding: '8px 10px', borderRadius: '8px' }}>
                 <strong>Explanation:</strong> {item.explanation}
               </div>
             )}

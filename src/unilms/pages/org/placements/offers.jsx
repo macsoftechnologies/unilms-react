@@ -255,9 +255,9 @@ const OrgPlacementsOffers = () => {
     }
   };
 
-  const card = { padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#fff' };
-  const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' };
-  const input = { width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' };
+  const card = { padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' };
+  const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '6px' };
+  const input = { width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '13px' };
 
   return (
     <div className="placements-offers">
@@ -305,14 +305,14 @@ const OrgPlacementsOffers = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
             }}
           >
             <i className="fa-solid fa-file-signature"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>Job Offers</h2>
-            <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '13px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Job Offers</h2>
+            <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
               Issue offers to selected candidates, track replies and record off-campus offers
             </p>
           </div>
@@ -338,28 +338,28 @@ const OrgPlacementsOffers = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '20px' }}>
         <div style={card}>
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Offers issued</div>
-          <div style={{ fontSize: '24px', fontWeight: 800 }}>{offers.length}</div>
-          <div style={{ fontSize: '11.5px', color: '#B45309', fontWeight: 600 }}>{pending.length} awaiting student reply</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Offers issued</div>
+          <div style={{ fontSize: '20px', fontWeight: 700 }}>{offers.length}</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: 600 }}>{pending.length} awaiting student reply</div>
         </div>
         <div style={card}>
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Accepted</div>
-          <div style={{ fontSize: '24px', fontWeight: 800 }}>{accepted.length}</div>
-          <div style={{ fontSize: '11.5px', color: '#047857', fontWeight: 600 }}>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Accepted</div>
+          <div style={{ fontSize: '20px', fontWeight: 700 }}>{accepted.length}</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: 600 }}>
             {new Set(accepted.map((o) => o.roll_number)).size} students placed
           </div>
         </div>
         <div style={card}>
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Highest CTC</div>
-          <div style={{ fontSize: '24px', fontWeight: 800 }}>{highest ? `${highest.toFixed(2)} LPA` : '—'}</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Highest CTC</div>
+          <div style={{ fontSize: '20px', fontWeight: 700 }}>{highest ? `${highest.toFixed(2)} LPA` : '—'}</div>
         </div>
         <div style={card}>
-          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>Average accepted CTC</div>
-          <div style={{ fontSize: '24px', fontWeight: 800 }}>{avgAccepted ? `${avgAccepted.toFixed(2)} LPA` : '—'}</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Average accepted CTC</div>
+          <div style={{ fontSize: '20px', fontWeight: 700 }}>{avgAccepted ? `${avgAccepted.toFixed(2)} LPA` : '—'}</div>
         </div>
       </div>
 
-      <div className="card" style={{ borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', overflow: 'hidden' }}>
+      <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
           <input
             type="text"
@@ -387,7 +387,7 @@ const OrgPlacementsOffers = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', minWidth: '900px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Student</th>
                 <th style={{ padding: '10px 14px' }}>Company &amp; role</th>
                 <th style={{ padding: '10px 14px' }}>CTC</th>
@@ -401,7 +401,7 @@ const OrgPlacementsOffers = () => {
                 <TableSkeletonLoader columns={6} rows={5} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     No offers yet. Move a candidate to "Selected" on a drive, then issue the offer here.
                   </td>
                 </tr>
@@ -412,21 +412,21 @@ const OrgPlacementsOffers = () => {
                     <tr key={o.id} style={{ borderTop: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: 700 }}>{o.student_name}</div>
-                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                           {o.roll_number}
                           {o.department ? ` · ${o.department}` : ''}
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: 600 }}>{o.company_name}</div>
-                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                           {o.job_role} · {o.is_campus ? 'Campus drive' : 'Off-campus'}
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700 }}>{o.ctc_lpa.toFixed(2)} LPA</td>
                       <td style={{ padding: '12px 14px' }}>
                         <div>{o.offer_date ? formatDate(o.offer_date) : '—'}</div>
-                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>{o.offer_letter_ref || 'No reference'}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{o.offer_letter_ref || 'No reference'}</div>
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <span style={{ background: st.bg, color: st.fg, padding: '3px 9px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>
@@ -436,21 +436,21 @@ const OrgPlacementsOffers = () => {
                       <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                         {o.status === 'Offer issued' ? (
                           <div style={{ display: 'inline-flex', gap: '6px' }}>
-                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Accepted')} title="Record student's acceptance" style={{ padding: '5px 9px', fontSize: '12px', color: '#047857' }}>
+                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Accepted')} title="Record student's acceptance" style={{ padding: '5px 9px', fontSize: '12px', color: 'var(--c-success-fg)' }}>
                               Accepted
                             </button>
-                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Declined')} title="Record student's decline" style={{ padding: '5px 9px', fontSize: '12px', color: '#B91C1C' }}>
+                            <button type="button" className="btn btn-outline" onClick={() => recordReply(o, 'Declined')} title="Record student's decline" style={{ padding: '5px 9px', fontSize: '12px', color: 'var(--c-danger-fg)' }}>
                               Declined
                             </button>
                             <button type="button" className="btn btn-outline" onClick={() => openEdit(o)} title="Edit offer details" style={{ padding: '5px 9px', fontSize: '12px' }}>
                               <i className="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" className="btn btn-outline" onClick={() => withdraw(o)} title="Withdraw offer" style={{ padding: '5px 9px', fontSize: '12px', color: '#B91C1C' }}>
+                            <button type="button" className="btn btn-outline" onClick={() => withdraw(o)} title="Withdraw offer" style={{ padding: '5px 9px', fontSize: '12px', color: 'var(--c-danger-fg)' }}>
                               <i className="fa-solid fa-ban"></i>
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: '12px', color: '#94a3b8' }}>Final</span>
+                          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Final</span>
                         )}
                       </td>
                     </tr>
@@ -478,9 +478,9 @@ const OrgPlacementsOffers = () => {
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
-            style={{ background: '#fff', borderRadius: '14px', width: '560px', maxWidth: '100%', padding: '22px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ background: 'var(--c-surface)', borderRadius: '14px', width: '560px', maxWidth: '100%', padding: '22px', maxHeight: '90vh', overflowY: 'auto' }}
           >
-            <h3 style={{ margin: '0 0 14px', fontSize: '17px', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>
               {editingOffer ? `Edit offer — ${editingOffer.student_name}` : 'Issue or record an offer'}
             </h3>
 
@@ -498,7 +498,7 @@ const OrgPlacementsOffers = () => {
                       flex: 1,
                       padding: '8px',
                       borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--c-border)',
                       fontWeight: 700,
                       fontSize: '12.5px',
                       background: formData.mode === v ? '#059669' : '#fff',
@@ -522,7 +522,7 @@ const OrgPlacementsOffers = () => {
                     </option>
                   ))}
                 </select>
-                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '6px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '6px' }}>
                   Candidates appear here after they clear the final round and are moved to "Selected" on the drive.
                 </div>
               </div>
@@ -575,7 +575,7 @@ const OrgPlacementsOffers = () => {
             </div>
 
             {formError && (
-              <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 600, marginBottom: '12px' }}>
+              <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 600, marginBottom: '12px' }}>
                 {formError}
               </div>
             )}

@@ -164,7 +164,7 @@ const IndianDateInput = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '15px'
+          fontSize: '14px'
         }}
       >
         <i className="fa-regular fa-calendar-days"></i>

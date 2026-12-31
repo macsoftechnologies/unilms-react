@@ -2,7 +2,10 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import { TableSkeletonLoader } from '../../components';
 import { parentService } from '../../services/parent.service';
-import { getCurrentAcademicYear } from '../../utils/date';
+import { getCurrentAcademicYear, formatDate } from '../../utils/date';
+import apiClient from '../../services/api';
+import '../lms/student-home.css';
+import './parent-home.css';
 
 const ParentDashboard = () => {
   const [children, setChildren] = useState([]);
@@ -92,342 +95,215 @@ const ParentDashboard = () => {
   const invoices = overview?.feeInvoices || [];
   const attendance = overview?.recentAttendance || [];
 
+  /* ---------- Parent home (UI only, 31/12/2026) ---------- */
+  const [notes, setNotes] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    apiClient.get('/notifications').then((res) => {
+      if (!alive) return;
+      setNotes(Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const threshold = metrics.attendanceThresholdPct || 75;
+  const attKnown = metrics.attendancePct !== null && metrics.attendancePct !== undefined;
+  const attPct = attKnown ? Math.round(Number(metrics.attendancePct)) : 0;
+  const attTone = !attKnown ? 'good' : attPct >= threshold ? 'good' : attPct >= threshold - 10 ? 'warn' : 'bad';
+  const feeDue = Number(metrics.feePending || 0);
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+  const firstName = String(student?.name || '').split(' ')[0];
+  const hour = Number(new Date().toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }));
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const syncedAgo = lastSynced ? Math.max(0, Math.round((Date.now() - lastSynced.getTime()) / 60000)) : null;
+  const sq = (m) => ({ '--sq-fg': `var(--m-${m})`, '--sq-bg': `var(--m-${m}-bg)` });
+  const recentMarks = marks.slice(0, 6);
+  const alerts = [];
+  if (attKnown && attPct < threshold) alerts.push({ tone: 'bad', icon: 'fa-user-clock', text: `${firstName || 'Your child'}'s attendance is ${attPct}%, below the required ${threshold}%.`, to: '/unilms/parent/attendance', cta: 'View attendance' });
+  if (feeDue > 0) alerts.push({ tone: 'warn', icon: 'fa-indian-rupee-sign', text: `Fee of ${inr(feeDue)} is pending.`, to: '/unilms/parent/fees', cta: 'Pay now' });
+  const toneColors = { good: ['var(--c-success-fg)', 'var(--c-success-bg)'], warn: ['var(--c-warning-fg)', 'var(--c-warning-bg)'], bad: ['var(--c-danger-fg)', 'var(--c-danger-bg)'] };
+  const remarkLook = (c) => {
+    const k = String(c || '').toUpperCase();
+    if (k.includes('POSITIVE') || k.includes('APPRECIATION') || k.includes('GOOD')) return ['fa-thumbs-up', 'var(--c-success-fg)', 'var(--c-success-bg)'];
+    if (k.includes('CONCERN') || k.includes('NEGATIVE') || k.includes('DISCIPLINE') || k.includes('WARNING')) return ['fa-triangle-exclamation', 'var(--c-warning-fg)', 'var(--c-warning-bg)'];
+    return ['fa-comment-dots', 'var(--c-info-fg)', 'var(--c-info-bg)'];
+  };
+  const quick = [
+    ['fa-indian-rupee-sign', 'Pay fees', '/unilms/parent/fees', 'fees'],
+    ['fa-calendar-check', 'Attendance', '/unilms/parent/attendance', 'attendance'],
+    ['fa-award', 'Marks', '/unilms/parent/marks', 'exams'],
+    ['fa-clock', 'Timetable', '/unilms/parent/timetable', 'academics'],
+    ['fa-book-open', 'Homework', '/unilms/parent/homework', 'lms'],
+    ['fa-bed', 'Hostel', '/unilms/parent/hostel', 'hostel'],
+  ];
+
+  if (!loading && children.length === 0) {
+    return (
+      <div className="sh">
+        <div className="sh-panel"><div className="sh-empty"><i className="fa-solid fa-user-group" aria-hidden="true" /><span>No child is linked to your account yet. Please contact the college office.</span></div></div>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ padding: '0 0 32px 0' }}>
-      {/* Top Header & Ward Switcher */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-            Registered Ward:
-          </span>
-          {children.length > 0 ? (
-            children.map((c) => {
-              const st = c.student;
-              const sId = st?.id || c.studentId;
-              const isActive = sId === activeChildId;
-              return (
-                <button
-                  key={sId}
-                  type="button"
-                  onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
-                  style={{
-                    border: 'none',
-                    background: isActive ? '#4F46E5' : '#EEF2FF',
-                    color: isActive ? '#fff' : '#4F46E5',
-                    padding: '6px 14px',
-                    borderRadius: '20px',
-                    fontWeight: '700',
-                    fontSize: '13px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                    boxShadow: isActive ? '0 4px 12px rgba(79, 70, 229, 0.25)' : 'none',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <i className="fa-solid fa-graduation-cap"></i>
-                  {st ? `${st.firstName} ${st.lastName || ''}`.trim() : c.fatherName}
-                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '11px' }}></i>}
-                </button>
-              );
-            })
-          ) : (
-            <span style={{ fontSize: '13px', color: '#64748B' }}>Connecting to institutional registry...</span>
-          )}
-        </div>
-
-        {/* Manual Refresh */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button
-            type="button"
-            onClick={() => fetchOverview(false)}
-            title="Refresh Data"
-            style={{
-              background: '#fff',
-              border: '1px solid #E2E8F0',
-              borderRadius: '8px',
-              padding: '6px 12px',
-              fontSize: '12px',
-              fontWeight: '700',
-              color: '#4F46E5',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <i className={`fa-solid fa-rotate-right ${isPolling ? 'fa-spin' : ''}`}></i> Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* Ward Academic Banner */}
-      {student && (
-        <div style={{
-          background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%)',
-          borderRadius: '16px',
-          padding: '24px 28px',
-          color: '#fff',
-          marginBottom: '24px',
-          boxShadow: '0 8px 24px rgba(49, 46, 129, 0.25)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '20px'
-        }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255, 255, 255, 0.15)', padding: '4px 12px', borderRadius: '12px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '8px' }}>
-              <i className="fa-solid fa-id-card"></i> WARD PROFILE &bull; AY {getCurrentAcademicYear()}
-            </div>
-            <h2 style={{ margin: '0 0 6px 0', fontSize: '24px', fontWeight: '800' }}>
-              {student.name}
-            </h2>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '13.5px', color: '#E0E7FF' }}>
-              <span><i className="fa-solid fa-hashtag me-1 opacity-75"></i> Roll: <strong>{student.rollNumber}</strong></span>
-              <span><i className="fa-solid fa-graduation-cap me-1 opacity-75"></i> {student.program}</span>
-              <span><i className="fa-solid fa-layer-group me-1 opacity-75"></i> Cohort: {student.cohort} ({student.section})</span>
-              {overview?.mentor && (
-                <span>
-                  <i className="fa-solid fa-user-tie me-1 opacity-75"></i> Faculty Mentor:{' '}
-                  <strong>{overview.mentor.name}</strong>
-                  {overview.mentor.phone ? ` (${overview.mentor.phone})` : ''}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <Link
-              to="/unilms/parent/fees"
-              style={{
-                background: '#F59E0B',
-                color: '#fff',
-                textDecoration: 'none',
-                padding: '10px 18px',
-                borderRadius: '10px',
-                fontWeight: '700',
-                fontSize: '13px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 12px rgba(245, 158, 11, 0.35)'
-              }}
-            >
-              <i className="fa-solid fa-credit-card"></i> Pay Fee Dues
-            </Link>
-            <Link
-              to="/unilms/parent/timetable"
-              style={{
-                background: 'rgba(255, 255, 255, 0.12)',
-                color: '#fff',
-                textDecoration: 'none',
-                padding: '10px 18px',
-                borderRadius: '10px',
-                fontWeight: '700',
-                fontSize: '13px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.25)'
-              }}
-            >
-              <i className="fa-solid fa-calendar-week"></i> View Schedule
-            </Link>
-          </div>
-        </div>
+    <div className="sh ph">
+      {children.length > 1 && (
+        <nav className="ph-kids ui-rise" aria-label="Choose child">
+          {children.map((c) => {
+            const st = c.student;
+            const sId = st?.id || c.studentId;
+            const isActive = sId === activeChildId;
+            return (
+              <button
+                key={sId}
+                type="button"
+                className={`ph-kid ${isActive ? 'is-on' : ''}`}
+                onClick={() => { setActiveChildId(sId); localStorage.setItem('unilms_parent_active_child', sId); }}
+                aria-pressed={isActive}
+              >
+                <span className="ph-kid-av">{String(st?.firstName || st?.name || '?').charAt(0).toUpperCase()}</span>
+                {st ? (`${st.firstName || ''} ${st.lastName || ''}`.trim() || st.name || 'Child') : (c.fatherName || 'Child')}
+              </button>
+            );
+          })}
+        </nav>
       )}
 
-      {/* KPI Cards Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-        gap: '16px',
-        marginBottom: '28px'
-      }}>
-        {/* Attendance Card */}
-        <div style={{ background: '#fff', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '18px 20px', borderLeft: '4px solid #4F46E5', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Attendance Standing</span>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-              <i className="fa-solid fa-user-check"></i>
-            </span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '8px' }}>
-            {metrics.attendancePct === null || metrics.attendancePct === undefined ? '—' : `${metrics.attendancePct}%`}
-          </div>
-          <div style={{ fontSize: '12px', fontWeight: '700', color: metrics.attendancePct === null || metrics.attendancePct === undefined ? '#64748B' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? '#059669' : '#DC2626', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <i className={`fa-solid ${metrics.attendancePct === null || metrics.attendancePct === undefined ? 'fa-circle-info' : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75) ? 'fa-circle-check' : 'fa-triangle-exclamation'}`}></i>
-            {metrics.attendanceSetupIssue === 'NO_ACTIVE_ACADEMIC_YEAR'
-              ? 'Attendance will appear once the college sets an active academic year'
-              : loading && !overview
-              ? 'Loading...'
-              : metrics.attendancePct === null || metrics.attendancePct === undefined
-              ? 'No classes recorded yet'
-              : metrics.attendancePct >= (metrics.attendanceThresholdPct || 75)
-              ? `Requirement satisfied (≥ ${metrics.attendanceThresholdPct || 75}%)`
-              : `Below required ${metrics.attendanceThresholdPct || 75}%`}
+      <header className="sh-greet ui-rise" style={{ animationDelay: '60ms' }}>
+        <div className="sh-avatar" aria-hidden="true">{String(student?.name || 'C').charAt(0).toUpperCase()}</div>
+        <div className="sh-greet-text">
+          <h1>{greet}! Here's {firstName ? `${firstName}'s` : 'your child\'s'} day</h1>
+          <div className="sh-meta">
+            {student?.rollNumber && <span className="sh-chip"><i className="fa-solid fa-id-card" aria-hidden="true" /> {student.rollNumber}</span>}
+            {student?.program && <span className="sh-chip"><i className="fa-solid fa-graduation-cap" aria-hidden="true" /> {student.program}{student.section ? ` · ${student.section}` : ''}</span>}
+            <span className="sh-chip"><i className="fa-regular fa-calendar" aria-hidden="true" /> {formatDate(new Date())}</span>
+            <span className="sh-chip ph-live"><span className={`ph-dot ${isPolling ? 'is-busy' : ''}`} aria-hidden="true" /> {syncedAgo === null ? 'Loading…' : syncedAgo < 1 ? 'Updated just now' : `Updated ${syncedAgo} min ago`}</span>
           </div>
         </div>
+      </header>
 
-        {/* Academic Score Card */}
-        <div style={{ background: '#fff', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '18px 20px', borderLeft: '4px solid #10B981', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Academic Performance</span>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-              <i className="fa-solid fa-award"></i>
-            </span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '8px' }}>
-            {metrics.academicPct !== null && metrics.academicPct !== undefined ? `${metrics.academicPct}%` : '—'}
-          </div>
-          <div style={{ fontSize: '12px', fontWeight: '700', color: metrics.academicPct != null ? '#059669' : '#64748B', marginTop: '4px' }}>
-            <i className="fa-solid fa-arrow-trend-up me-1"></i> {metrics.academicPct != null ? 'Continuous CIE & Term Exams' : 'No marks published yet'}
-          </div>
-        </div>
-
-        {/* Fee Dues Card */}
-        <div style={{ background: '#fff', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '18px 20px', borderLeft: '4px solid #F59E0B', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Outstanding Fee Balance</span>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#FFFBEB', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-              <i className="fa-solid fa-indian-rupee-sign"></i>
-            </span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: (metrics.feePending || 0) > 0 ? '#D97706' : '#059669', marginTop: '8px' }}>
-            ₹{(metrics.feePending || 0).toLocaleString('en-IN')}
-          </div>
-          <div style={{ fontSize: '12px', fontWeight: '600', color: loading && !overview ? '#64748B' : (metrics.feePending || 0) > 0 ? '#B45309' : '#059669', marginTop: '4px' }}>
-            {loading && !overview ? 'Loading...' : (metrics.feePending || 0) > 0 ? 'Pending Institutional Dues' : '✓ 100% Fees Cleared'}
-          </div>
-        </div>
-
-        {/* Faculty Remarks Card */}
-        <div style={{ background: '#fff', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '18px 20px', borderLeft: '4px solid #8B5CF6', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Proctor Remarks</span>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#F5F3FF', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-              <i className="fa-solid fa-comment-dots"></i>
-            </span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '8px' }}>
-            {metrics.activeRemarks || remarks.length || 0}
-          </div>
-          <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748B', marginTop: '4px' }}>
-            Faculty &amp; Mentor Logs
-          </div>
-        </div>
-      </div>
-
-      {loading ? (
-        <TableSkeletonLoader standalone rows={5} columns={4} />
-      ) : (
-        /* Two Column Main Body */
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
-          {/* Left Column: Recent Exam Results & CIE */}
-          <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fa-solid fa-chart-line" style={{ color: '#4F46E5' }}></i> Examination &amp; Evaluation Marks
-              </h3>
-              <Link to="/unilms/parent/marks" style={{ fontSize: '12.5px', fontWeight: '700', color: '#4F46E5', textDecoration: 'none' }}>
-                View All &rarr;
-              </Link>
-            </div>
-
-            {marks.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
-                <i className="fa-solid fa-receipt" style={{ fontSize: '32px', color: '#CBD5E1', marginBottom: '10px' }}></i>
-                <p style={{ margin: 0, fontWeight: '600', fontSize: '13.5px' }}>No examination results published yet for this term.</p>
+      {alerts.length > 0 && (
+        <section className="sh-alerts" aria-label="Needs your attention">
+          {alerts.map((a, i) => {
+            const [fg, bg] = toneColors[a.tone];
+            return (
+              <div key={i} className="sh-alert ui-rise" style={{ '--al-fg': fg, '--al-bg': bg, animationDelay: `${100 + i * 60}ms` }}>
+                <i className={`fa-solid ${a.icon}`} aria-hidden="true" />
+                <span>{a.text}</span>
+                <Link to={a.to} className="sh-alert-btn">{a.cta}</Link>
               </div>
+            );
+          })}
+        </section>
+      )}
+
+      <section className="sh-cards">
+        <Link to="/unilms/parent/attendance" className="sh-card ui-rise" style={{ animationDelay: '120ms' }}>
+          <div className={`sh-ring sh-ring--${attTone}`} style={{ '--pct': attPct }}><span>{loading && !overview ? '…' : attKnown ? `${attPct}%` : '—'}</span></div>
+          <div><div className="sh-card-label">Attendance</div><div className="sh-card-sub">{attKnown ? `Required ${threshold}%` : 'Not recorded yet'}</div></div>
+        </Link>
+        <Link to="/unilms/parent/marks" className="sh-card ui-rise" style={{ animationDelay: '180ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('exams')}><i className="fa-solid fa-award" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{metrics.academicPct != null ? `${metrics.academicPct}%` : '—'}</div><div className="sh-card-sub">{metrics.academicPct != null ? 'Average marks' : 'No marks published yet'}</div></div>
+        </Link>
+        <Link to="/unilms/parent/fees" className="sh-card ui-rise" style={{ animationDelay: '240ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('fees')}><i className="fa-solid fa-indian-rupee-sign" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{loading && !overview ? '…' : inr(feeDue)}</div><div className="sh-card-sub">{feeDue > 0 ? 'Fees due · Pay now' : 'All fees paid'}</div></div>
+        </Link>
+        <div className="sh-card ui-rise" style={{ animationDelay: '300ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('comms')}><i className="fa-solid fa-comment-dots" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{metrics.activeRemarks || remarks.length || 0}</div><div className="sh-card-sub">Teacher remarks</div></div>
+        </div>
+      </section>
+
+      <div className="sh-grid">
+        <div className="sh-main">
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('exams')}><i className="fa-solid fa-chart-column" aria-hidden="true" /></span> Recent marks</h2><Link to="/unilms/parent/marks">All marks</Link></div>
+            {loading && !overview ? <TableSkeletonLoader rows={3} columns={3} /> : recentMarks.length === 0 ? (
+              <div className="sh-empty"><i className="fa-regular fa-file-lines" aria-hidden="true" /><span>No marks published yet.</span></div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {marks.map((m) => (
-                  <div key={m.id} style={{ padding: '14px 16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontSize: '11px', fontWeight: '700', color: '#4F46E5', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        {m.schedule?.subject?.code || 'CS-COURSE'}
+              <ul className="ph-marks">
+                {recentMarks.map((m, i) => {
+                  const max = Number(m.maxMarks) || 100;
+                  const got = Number(m.marksObtained) || 0;
+                  const pct = Math.max(0, Math.min(100, Math.round((got / max) * 100)));
+                  const tone = pct >= 60 ? 'good' : pct >= 40 ? 'warn' : 'bad';
+                  return (
+                    <li key={m.id || i}>
+                      <div className="ph-mark-text">
+                        <strong>{m.schedule?.subject?.name || 'Subject'}</strong>
+                        <span>{m.schedule?.exam?.title || 'Assessment'}{m.schedule?.subject?.code ? ` · ${m.schedule.subject.code}` : ''}</span>
                       </div>
-                      <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B', marginTop: '2px' }}>
-                        {m.schedule?.subject?.name || 'Academic Course'}
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                        {m.schedule?.exam?.title || 'Semester Examination'}
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{
-                        background: '#DCFCE7',
-                        color: '#166534',
-                        fontWeight: '800',
-                        fontSize: '13px',
-                        padding: '4px 12px',
-                        borderRadius: '20px',
-                        display: 'inline-block'
-                      }}>
-                        {m.marksObtained} / {m.maxMarks || 100}
-                      </span>
-                      <div style={{ fontSize: '11px', fontWeight: '700', color: '#059669', marginTop: '4px' }}>
-                        Grade: {m.grade || 'A+'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      <div className="ph-mark-bar"><span className={`is-${tone}`} style={{ width: `${pct}%` }} /></div>
+                      <div className="ph-mark-score"><b>{got}</b>/{max}</div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </div>
+          </section>
 
-          {/* Right Column: Faculty Proctor Remarks */}
-          <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fa-solid fa-comments" style={{ color: '#0EA5E9' }}></i> Faculty &amp; Mentor Remarks
-              </h3>
-              <span style={{ fontSize: '12px', fontWeight: '700', background: '#F1F5F9', color: '#475569', padding: '3px 10px', borderRadius: '12px' }}>
-                {remarks.length} Logged
-              </span>
-            </div>
-
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('comms')}><i className="fa-solid fa-comments" aria-hidden="true" /></span> Teacher remarks</h2></div>
             {remarks.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
-                <i className="fa-solid fa-message" style={{ fontSize: '32px', color: '#CBD5E1', marginBottom: '10px' }}></i>
-                <p style={{ margin: 0, fontWeight: '600', fontSize: '13.5px' }}>No teacher remarks logged for this period.</p>
-              </div>
+              <div className="sh-empty"><i className="fa-regular fa-face-smile" aria-hidden="true" /><span>No remarks from teachers yet.</span></div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {remarks.map((r) => (
-                  <div key={r.id} style={{ padding: '14px 16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{
-                        fontSize: '11px',
-                        fontWeight: '800',
-                        color: r.category === 'COMMENDATION' ? '#059669' : r.category === 'ATTENDANCE' ? '#D97706' : '#4F46E5',
-                        background: r.category === 'COMMENDATION' ? '#ECFDF5' : r.category === 'ATTENDANCE' ? '#FFFBEB' : '#EEF2FF',
-                        padding: '2px 8px',
-                        borderRadius: '6px',
-                        textTransform: 'uppercase'
-                      }}>
-                        {r.category || 'ACADEMIC'}
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#94A3B8' }}>
-                        {new Date(r.createdAt).toLocaleDateString('en-GB')}
-                      </span>
-                    </div>
-                    <p style={{ margin: '0 0 8px 0', fontSize: '13.5px', color: '#334155', lineHeight: '1.5' }}>
-                      "{r.remark}"
-                    </p>
-                    <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>
-                      <i className="fa-solid fa-chalkboard-user me-1 text-primary"></i> {r.facultyName || 'Course Faculty'}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ul className="sh-notes">
+                {remarks.slice(0, 5).map((r, i) => {
+                  const [ic, fg, bg] = remarkLook(r.category);
+                  return (
+                    <li key={r.id || i}>
+                      <span className="ui-icon-sq ui-icon-sq--sm" style={{ '--sq-fg': fg, '--sq-bg': bg }}><i className={`fa-solid ${ic}`} aria-hidden="true" /></span>
+                      <div><strong>{r.remark}</strong><small>{[r.facultyName, r.createdAt ? formatDate(r.createdAt) : ''].filter(Boolean).join(' · ')}</small></div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </div>
+          </section>
         </div>
-      )}
+
+        <aside className="sh-side">
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('dashboard')}><i className="fa-solid fa-bolt" aria-hidden="true" /></span> Quick actions</h2></div>
+            <div className="sh-quick ph-quick">
+              {quick.map(([ic, label, to, m]) => (
+                <Link key={label} to={to} className="sh-q"><span className="ui-icon-sq" style={sq(m)}><i className={`fa-solid ${ic}`} aria-hidden="true" /></span><span>{label}</span></Link>
+              ))}
+            </div>
+          </section>
+
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('comms')}><i className="fa-solid fa-bell" aria-hidden="true" /></span> Notices</h2></div>
+            {notes.length === 0 ? (
+              <div className="sh-empty"><i className="fa-regular fa-bell" aria-hidden="true" /><span>No notices yet.</span></div>
+            ) : (
+              <ul className="sh-notes">
+                {notes.slice(0, 5).map((n, i) => (
+                  <li key={n.id || i} className={n.isRead ? '' : 'is-unread'}>
+                    <span className="ui-icon-sq ui-icon-sq--sm" style={sq('comms')}><i className="fa-solid fa-bullhorn" aria-hidden="true" /></span>
+                    <div><strong>{n.title}</strong>{n.message && <span>{n.message}</span>}<small>{n.createdAt ? formatDate(n.createdAt) : ''}</small></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {overview?.mentor && (
+            <section className="sh-panel ph-mentor">
+              <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('hr')}><i className="fa-solid fa-user-tie" aria-hidden="true" /></span> Faculty mentor</h2></div>
+              <div className="ph-mentor-row">
+                <div className="sh-avatar ph-mentor-av" aria-hidden="true">{String(overview.mentor.name || 'M').charAt(0).toUpperCase()}</div>
+                <div>
+                  <strong>{overview.mentor.name}</strong>
+                  {overview.mentor.phone && <a href={`tel:${overview.mentor.phone}`}><i className="fa-solid fa-phone" aria-hidden="true" /> {overview.mentor.phone}</a>}
+                </div>
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 };

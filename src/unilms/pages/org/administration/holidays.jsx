@@ -132,18 +132,18 @@ const OrgAdministrationHolidays = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(225, 29, 72, 0.3)'
             }}
           >
             <i className="fa-solid fa-umbrella-beach"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Academic Calendar &amp; Holidays
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Holidays
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Define public, institutional, and restricted holidays across the academic year
+              Holidays for the academic year.
             </p>
           </div>
         </div>
@@ -168,11 +168,11 @@ const OrgAdministrationHolidays = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '16px' }}>
         {/* Form Column */}
         <div>
           <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '22px' }}>
-            <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
+            <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
               {editingId ? 'Edit Holiday' : 'Add New Holiday'}
             </h2>
             <form onSubmit={handleSubmit}>
@@ -229,7 +229,7 @@ const OrgAdministrationHolidays = () => {
                 <button 
                   type="submit" 
                   className="btn btn-primary" 
-                  style={{ flex: 1, background: '#7C3AED', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
+                  style={{ flex: 1, background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-save" style={{ marginRight: '6px' }}></i> {editingId ? 'Update' : 'Save Holiday'}
                 </button>
@@ -284,7 +284,7 @@ const OrgAdministrationHolidays = () => {
                           {h.start_date === h.end_date ? formatDate(h.start_date) : `${formatDate(h.start_date)} to ${formatDate(h.end_date)}`}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <span className="badge" style={{ background: badgeBg, color: badgeColor, fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '11px' }}>
+                          <span className="badge" style={{ background: badgeBg, color: badgeColor, fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '12px' }}>
                             {h.type}
                           </span>
                         </td>
@@ -300,7 +300,7 @@ const OrgAdministrationHolidays = () => {
                           <button 
                             type="button" 
                             className="btn-icon text-danger" 
-                            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '13px' }} 
+                            style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '13px' }} 
                             onClick={() => handleDelete(h.id)}
                             title="Delete"
                           >
@@ -312,7 +312,7 @@ const OrgAdministrationHolidays = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                    <td colSpan="4" style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                       No holidays scheduled yet.
                     </td>
                   </tr>

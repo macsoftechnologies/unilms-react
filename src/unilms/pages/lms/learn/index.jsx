@@ -176,7 +176,7 @@ const LmsLearnIndex = () => {
           outline: none;
           background: transparent;
           font-size: 13.5px;
-          color: #0f172a;
+          color: var(--c-text-strong);
           width: 100%;
         }
         .learn-hero-pills {
@@ -205,18 +205,18 @@ const LmsLearnIndex = () => {
           border-radius: 999px;
           font-size: 13px;
           font-weight: 600;
-          border: 1px solid #e2e8f0;
-          background: #ffffff;
-          color: #475569;
+          border: 1px solid var(--c-border);
+          background: var(--c-surface);
+          color: var(--c-text);
           cursor: pointer;
           transition: all 0.15s ease;
         }
         .learn-cat-pill:hover {
           border-color: #533afd;
-          color: #533afd;
+          color: var(--c-brand);
         }
         .learn-cat-pill.active {
-          background: #533afd;
+          background: var(--c-brand);
           border-color: #533afd;
           color: #ffffff;
         }
@@ -228,7 +228,7 @@ const LmsLearnIndex = () => {
           justify-content: space-between;
           font-size: 12px;
           font-weight: 700;
-          color: #475569;
+          color: var(--c-text);
           margin-bottom: 6px;
         }
         .course-progress-track {
@@ -287,19 +287,19 @@ const LmsLearnIndex = () => {
           border-radius: 20px;
           background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.16));
           border: 1px solid rgba(99, 102, 241, 0.35);
-          color: #6366f1;
-          font-size: 11.5px;
+          color: var(--c-brand);
+          font-size: 12px;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.6px;
           margin-bottom: 14px;
         }
         .hero-title {
-          font-family: 'Outfit', sans-serif !important;
+          font-family: var(--font-sans)!important;
           font-size: 32px !important;
           font-weight: 800 !important;
           line-height: 1.25 !important;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           margin-bottom: 10px !important;
         }
         body.dark-mode .hero-title {
@@ -313,7 +313,7 @@ const LmsLearnIndex = () => {
         .hero-desc {
           font-size: 14px;
           line-height: 1.6;
-          color: #64748b;
+          color: var(--c-text-muted);
           margin-bottom: 24px;
         }
         .hero-stats-row {
@@ -328,24 +328,24 @@ const LmsLearnIndex = () => {
           gap: 3px;
         }
         .hero-stat-val {
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 26px;
           font-weight: 800;
           line-height: 1;
         }
-        .hero-stat-val.val-masterclasses { color: #6366f1; }
+        .hero-stat-val.val-masterclasses { color: var(--c-brand); }
         .hero-stat-val.val-notes { color: #0284c7; }
         .hero-stat-val.val-tests { color: #f59e0b; }
-        .hero-stat-val.val-assignments { color: #10b981; }
+        .hero-stat-val.val-assignments { color: var(--c-success-fg); }
         .hero-stat-lbl {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 700;
-          color: #64748b;
+          color: var(--c-text-muted);
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
         .hero-right-action {
-          background: #ffffff;
+          background: var(--c-surface);
           border: 1px solid rgba(226, 232, 240, 0.9);
           border-radius: 20px;
           padding: 24px;
@@ -355,7 +355,7 @@ const LmsLearnIndex = () => {
           position: relative;
         }
         .c-watch-tag {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 800;
           color: #f43f5e;
           text-transform: uppercase;
@@ -366,16 +366,16 @@ const LmsLearnIndex = () => {
           gap: 6px;
         }
         .c-watch-title {
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 15px;
           font-weight: 700;
-          color: #0f172a;
+          color: var(--c-text-strong);
           margin-bottom: 10px;
           line-height: 1.35;
         }
         .c-watch-meta {
           font-size: 12px;
-          color: #64748b;
+          color: var(--c-text-muted);
           margin-bottom: 16px;
           display: flex;
           align-items: center;
@@ -414,16 +414,16 @@ const LmsLearnIndex = () => {
           margin-bottom: 22px;
         }
         .section-heading-title {
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 20px;
           font-weight: 800;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           display: flex;
           align-items: center;
           gap: 10px;
         }
         .section-heading-title span {
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
         }
         body.dark-mode .section-heading-title,
         body.dark-mode .section-heading-title span {
@@ -431,11 +431,11 @@ const LmsLearnIndex = () => {
         }
         .section-heading-sub {
           font-size: 13px;
-          color: #475569 !important;
+          color: var(--c-text) !important;
           margin-top: 2px;
         }
         body.dark-mode .section-heading-sub {
-          color: #94a3b8 !important;
+          color: var(--c-text-muted) !important;
         }
         .courses-grid {
           display: grid;
@@ -451,7 +451,7 @@ const LmsLearnIndex = () => {
         }
         .course-card {
           background: var(--surface, #ffffff);
-          border: 1px solid var(--border, #e2e8f0);
+          border: 1px solid var(--border, var(--c-border));
           border-radius: 20px;
           overflow: hidden;
           display: flex;
@@ -481,7 +481,7 @@ const LmsLearnIndex = () => {
           background: rgba(15, 23, 42, 0.85);
           backdrop-filter: blur(8px);
           color: #ffffff;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 800;
           padding: 4px 10px;
           border-radius: 8px;
@@ -494,7 +494,7 @@ const LmsLearnIndex = () => {
           background: rgba(15, 23, 42, 0.85);
           backdrop-filter: blur(8px);
           color: #ffffff;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 700;
           padding: 4px 10px;
           border-radius: 8px;
@@ -509,7 +509,7 @@ const LmsLearnIndex = () => {
           flex: 1;
         }
         .course-title {
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 17px;
           font-weight: 800;
           color: var(--text-main, #0f172a);
@@ -528,7 +528,7 @@ const LmsLearnIndex = () => {
           gap: 16px;
           margin-bottom: 20px;
           padding-bottom: 16px;
-          border-bottom: 1px solid var(--border, #e2e8f0);
+          border-bottom: 1px solid var(--border, var(--c-border));
         }
         .course-meta-item {
           display: flex;
@@ -560,7 +560,7 @@ const LmsLearnIndex = () => {
         }
         .materials-subject-box {
           background: var(--surface, #ffffff);
-          border: 1px solid var(--border, #e2e8f0);
+          border: 1px solid var(--border, var(--c-border));
           border-radius: 16px;
           padding: 20px;
           margin-bottom: 24px;
@@ -570,14 +570,14 @@ const LmsLearnIndex = () => {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 15px;
           font-weight: 700;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           margin-bottom: 16px;
         }
         .mat-subj-title span {
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
         }
         body.dark-mode .mat-subj-title,
         body.dark-mode .mat-subj-title span {
@@ -595,7 +595,7 @@ const LmsLearnIndex = () => {
           padding: 12px 16px;
           border-radius: 12px;
           background: var(--bg-canvas, #f8fafc);
-          border: 1px solid var(--border, #e2e8f0);
+          border: 1px solid var(--border, var(--c-border));
           text-decoration: none;
           color: inherit;
           transition: all 0.2s;
@@ -620,18 +620,18 @@ const LmsLearnIndex = () => {
         .mat-info-title {
           font-size: 13px;
           font-weight: 700;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           margin-bottom: 3px;
         }
         body.dark-mode .mat-info-title {
           color: #f8fafc !important;
         }
         .mat-info-type {
-          font-size: 11px;
-          color: #64748b !important;
+          font-size: 12px;
+          color: var(--c-text-muted) !important;
         }
         body.dark-mode .mat-info-type {
-          color: #94a3b8 !important;
+          color: var(--c-text-muted) !important;
         }
         .suite-quick-grid {
           display: grid;
@@ -641,11 +641,11 @@ const LmsLearnIndex = () => {
         }
         .suite-quick-card {
           background: var(--surface, #ffffff);
-          border: 1px solid var(--border, #e2e8f0);
+          border: 1px solid var(--border, var(--c-border));
           border-radius: 18px;
           padding: 22px;
           text-decoration: none;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           display: flex;
           align-items: flex-start;
           gap: 16px;
@@ -656,17 +656,17 @@ const LmsLearnIndex = () => {
           transform: translateY(-4px);
           border-color: #6366f1;
           box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
         }
         body.dark-mode .suite-quick-card,
         body.dark-mode .suite-quick-card:hover {
           color: #f8fafc !important;
         }
         .sqc-title {
-          font-family: 'Outfit', sans-serif;
+          font-family: var(--font-sans);
           font-size: 16px;
           font-weight: 800;
-          color: #0f172a !important;
+          color: var(--c-text-strong) !important;
           margin-bottom: 4px;
         }
         body.dark-mode .sqc-title {
@@ -674,11 +674,11 @@ const LmsLearnIndex = () => {
         }
         .sqc-desc {
           font-size: 12.5px;
-          color: #475569 !important;
+          color: var(--c-text) !important;
           line-height: 1.5;
         }
         body.dark-mode .sqc-desc {
-          color: #94a3b8 !important;
+          color: var(--c-text-muted) !important;
         }
         }
         .sqc-icon {
@@ -715,10 +715,10 @@ const LmsLearnIndex = () => {
           </div>
           <h1 className="hero-title">Master <span style={{ color: '#fcd34d' }}>New Skills</span> for a Brighter Future</h1>
           <p className="hero-sub">
-            High-definition curriculum video masterclasses, progress tracking, and verified subject study notes.
+            Video courses and study notes.
           </p>
           <div className="learn-search-wrap">
-            <i className="fa-solid fa-magnifying-glass" style={{ color: '#64748b', fontSize: '14px' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ color: 'var(--c-text-muted)', fontSize: '14px' }}></i>
             <input
               type="text"
               placeholder="Search masterclasses, topics, or categories..."
@@ -763,10 +763,10 @@ const LmsLearnIndex = () => {
       <div className="section-header-row">
         <div>
           <h2 className="section-heading-title">
-            <i className="fa-solid fa-clapperboard" style={{ color: "#533afd" }}></i>
+            <i className="fa-solid fa-clapperboard" style={{ color: "var(--c-brand)" }}></i>
             <span>Continue Learning & Masterclasses</span>
           </h2>
-          <p className="section-heading-sub">High-definition chapter-by-chapter lectures with structured syllabus tracks</p>
+          <p className="section-heading-sub">Chapter-wise video lessons.</p>
         </div>
       </div>
 
@@ -832,7 +832,7 @@ const LmsLearnIndex = () => {
         ) : (
           <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: '16px', gridColumn: '1 / -1' }}>
             <i className="fa-solid fa-clapperboard" style={{ fontSize: '32px', marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>
-            <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>No published courses in active curriculum</div>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>No published courses in active curriculum</div>
             <div style={{ fontSize: '12.5px', marginTop: '4px' }}>Course modules published by your department faculty will appear here</div>
           </div>
         )}
@@ -857,7 +857,7 @@ const LmsLearnIndex = () => {
             <div className="mat-subj-title">
               <i className="fa-solid fa-graduation-cap" style={{ color: "#818cf8" }}></i>
               <span>{sn.subject}</span>
-              <span style={{ fontSize: "11.5px", fontWeight: "700", color: "var(--text-muted, #64748b)", marginLeft: "auto" }}>{sn.items.length} Resources</span>
+              <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--text-muted, #64748b)", marginLeft: "auto" }}>{sn.items.length} Resources</span>
             </div>
 
             <div className="mat-items-grid">
@@ -865,7 +865,7 @@ const LmsLearnIndex = () => {
                 <div key={item.id} className="mat-item-card">
                   <div className="mat-icon-wrap">
                     {item.type === 'youtube' ? (
-                      <i className="fa-brands fa-youtube" style={{ color: "#ef4444" }}></i>
+                      <i className="fa-brands fa-youtube" style={{ color: "var(--c-danger-fg)" }}></i>
                     ) : item.type === 'link' ? (
                       <i className="fa-solid fa-link" style={{ color: "#38bdf8" }}></i>
                     ) : (
@@ -884,7 +884,7 @@ const LmsLearnIndex = () => {
       ) : (
         <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: '16px' }}>
           <i className="fa-solid fa-book-bookmark" style={{ fontSize: '32px', marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>
-          <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>No course notes or handouts uploaded</div>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>No course notes or handouts uploaded</div>
           <div style={{ fontSize: '12.5px', marginTop: '4px' }}>Subject lecture notes and slide decks will be available once uploaded by faculty</div>
         </div>
       )}
@@ -898,13 +898,13 @@ const LmsLearnIndex = () => {
             <i className="fa-solid fa-rocket" style={{ color: "#f472b6" }}></i>
             <span>Career Suite & Professional Sandboxes</span>
           </h2>
-          <p className="section-heading-sub">Direct access to your resume builder, digital portfolio, and placement drives</p>
+          <p className="section-heading-sub">Resume, portfolio and placement drives.</p>
         </div>
       </div>
 
       <div className="suite-quick-grid">
         <Link to="/unilms/lms/career/resume" className="suite-quick-card">
-          <div className="sqc-icon" style={{ background: "linear-gradient(135deg, #4f46e5, #7c3aed)" }}>
+          <div className="sqc-icon" style={{ background: "var(--c-brand)" }}>
             <i className="fa-solid fa-file-invoice"></i>
           </div>
           <div>

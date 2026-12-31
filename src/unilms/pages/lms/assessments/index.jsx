@@ -158,7 +158,7 @@ const LmsAssessmentsIndex = () => {
         <Link to="/unilms/lms/dashboard" style={{ color: 'var(--primary, #4F46E5)', textDecoration: 'none', fontWeight: '600' }}>
           Student Portal
         </Link>
-        <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px', opacity: 0.6 }}></i>
+        <i className="fa-solid fa-chevron-right" style={{ fontSize: '12px', opacity: 0.6 }}></i>
         <span style={{ fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>Assignments &amp; Evaluative Tests</span>
       </div>
 
@@ -189,19 +189,19 @@ const LmsAssessmentsIndex = () => {
                 backdropFilter: 'blur(8px)',
                 padding: '2.5px 9px',
                 borderRadius: '16px',
-                fontSize: '9.5px',
+                fontSize: '12px',
                 fontWeight: '700',
                 color: '#2DD4BF',
                 marginBottom: '5px'
               }}
             >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> {programLabel}{cohortLabel ? ` (${cohortLabel})` : ''} &bull; {termLabel}
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '12px' }}></i> {programLabel}{cohortLabel ? ` (${cohortLabel})` : ''} &bull; {termLabel}
             </div>
             <h1
               style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: '17px',
-                fontWeight: '800',
+                fontFamily: "var(--font-sans)",
+                fontSize: '14px',
+                fontWeight: '700',
                 margin: '0 0 3px',
                 color: '#FFFFFF',
                 display: 'flex',
@@ -226,8 +226,8 @@ const LmsAssessmentsIndex = () => {
               </span>
               My Assessments &amp; Tests
             </h1>
-            <p style={{ margin: 0, fontSize: '11.5px', color: '#99F6E4', maxWidth: '680px', lineHeight: '1.4' }}>
-              Browse and complete your continuous internal evaluation (CIE) milestones, CBT conceptual quizzes, interactive video tests, and laboratory practical reports.
+            <p style={{ margin: 0, fontSize: '12px', color: '#99F6E4', maxWidth: '680px', lineHeight: '1.4' }}>
+              Your assignments, quizzes and tests in one place.
             </p>
           </div>
 
@@ -241,7 +241,7 @@ const LmsAssessmentsIndex = () => {
                 backdropFilter: 'blur(8px)',
                 padding: '5px 11px',
                 borderRadius: '7px',
-                fontSize: '10.5px',
+                fontSize: '12px',
                 fontWeight: '700',
                 textDecoration: 'none',
                 display: 'inline-flex',
@@ -271,21 +271,21 @@ const LmsAssessmentsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--primary, #4F46E5)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Total Tasks
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-            {assessmentsData.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Assessments</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+            {assessmentsData.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Assessments</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             <i className="fa-solid fa-list-check me-1"></i> {assessmentsData.length > 0 ? 'Assigned Coursework Tasks' : 'No Active Coursework'}
           </div>
         </div>
@@ -295,21 +295,21 @@ const LmsAssessmentsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: `3.5px solid ${pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--success, #10B981)'}`,
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Action Required
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--success, #10B981)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--success, #10B981)', marginTop: '2px', lineHeight: '1.2' }}>
             {pendingCount} Pending
           </div>
-          <div style={{ fontSize: '10px', color: pendingCount > 0 ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: pendingCount > 0 ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-clock me-1"></i> {pendingCount > 0 ? `${pendingCount} Milestones Pending` : 'All Work Up to Date'}
           </div>
         </div>
@@ -319,21 +319,21 @@ const LmsAssessmentsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #06B6D4',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Completed &amp; Graded
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {gradedItems.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Graded ({submittedCount} Submitted)</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+            {gradedItems.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Graded ({submittedCount} Submitted)</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> {onTimePct !== null ? `${onTimePct}% On-Time` : 'No submissions yet'}
           </div>
         </div>
@@ -343,21 +343,21 @@ const LmsAssessmentsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Average Performance
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
             {avgPct !== null ? `${avgPct}%` : '—'}
           </div>
-          <div style={{ fontSize: '10px', color: avgPct !== null ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: avgPct !== null ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-arrow-trend-up me-1"></i> {gradedItems.length > 0 ? `Across ${gradedItems.length} graded task(s)` : 'No graded work yet'}
           </div>
         </div>
@@ -372,7 +372,7 @@ const LmsAssessmentsIndex = () => {
             onClick={() => setFilter('all')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -391,7 +391,7 @@ const LmsAssessmentsIndex = () => {
             onClick={() => setFilter('pending')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -414,7 +414,7 @@ const LmsAssessmentsIndex = () => {
             onClick={() => setFilter('submitted')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -429,7 +429,7 @@ const LmsAssessmentsIndex = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-circle-check" style={{ fontSize: '10px', color: '#10B981' }}></i>
+            <i className="fa-solid fa-circle-check" style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}></i>
             Submitted ({submittedCount})
           </button>
         </div>
@@ -441,9 +441,9 @@ const LmsAssessmentsIndex = () => {
             onChange={(e) => setCourseFilter(e.target.value)}
             style={{
               padding: '6px 10px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               borderRadius: '7px',
-              border: '1px solid var(--border, #E2E8F0)',
+              border: '1px solid var(--border, var(--c-border))',
               background: 'var(--surface, #FFFFFF)',
               color: 'var(--text-main, #0F172A)',
               fontWeight: '600',
@@ -469,7 +469,7 @@ const LmsAssessmentsIndex = () => {
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--text-muted, #64748B)',
-                fontSize: '11.5px'
+                fontSize: '12px'
               }}
             ></i>
             <input
@@ -481,7 +481,7 @@ const LmsAssessmentsIndex = () => {
                 width: '100%',
                 padding: '6px 26px 6px 30px',
                 borderRadius: '7px',
-                border: '1px solid var(--border, #E2E8F0)',
+                border: '1px solid var(--border, var(--c-border))',
                 background: 'var(--surface, #FFFFFF)',
                 fontSize: '12px',
                 outline: 'none',
@@ -501,7 +501,7 @@ const LmsAssessmentsIndex = () => {
                   border: 'none',
                   color: 'var(--text-muted, #64748B)',
                   cursor: 'pointer',
-                  fontSize: '11px'
+                  fontSize: '12px'
                 }}
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -512,7 +512,7 @@ const LmsAssessmentsIndex = () => {
       </div>
 
       {/* Grid of Assessments Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
         {filteredAssessments.map((a) => {
           const isSubmitted = a.status === 'submitted';
 
@@ -524,7 +524,7 @@ const LmsAssessmentsIndex = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                border: '1px solid var(--border, #E2E8F0)',
+                border: '1px solid var(--border, var(--c-border))',
                 borderRadius: '16px',
                 padding: '20px 22px',
                 background: 'var(--surface, #FFFFFF)',
@@ -554,8 +554,8 @@ const LmsAssessmentsIndex = () => {
                       background: 'rgba(99, 102, 241, 0.08)',
                       color: 'var(--primary, #4F46E5)',
                       border: '1px solid rgba(99, 102, 241, 0.15)',
-                      fontSize: '11px',
-                      fontWeight: '800',
+                      fontSize: '12px',
+                      fontWeight: '700',
                       padding: '3px 8px',
                       borderRadius: '6px',
                       display: 'inline-flex',
@@ -564,7 +564,7 @@ const LmsAssessmentsIndex = () => {
                     }}
                     title={a.subject}
                   >
-                    <i className="fa-solid fa-book-bookmark" style={{ fontSize: '10px' }}></i>
+                    <i className="fa-solid fa-book-bookmark" style={{ fontSize: '12px' }}></i>
                     {a.courseCode} • {a.shortSubject}
                   </span>
 
@@ -572,8 +572,8 @@ const LmsAssessmentsIndex = () => {
                     style={{
                       background: a.typeBadgeBg,
                       color: a.typeTextColor,
-                      fontSize: '11px',
-                      fontWeight: '800',
+                      fontSize: '12px',
+                      fontWeight: '700',
                       padding: '3px 9px',
                       borderRadius: '6px',
                       display: 'inline-flex',
@@ -582,7 +582,7 @@ const LmsAssessmentsIndex = () => {
                       flexShrink: 0
                     }}
                   >
-                    <i className={a.typeIcon} style={{ fontSize: '10.5px' }}></i> {a.typeName}
+                    <i className={a.typeIcon} style={{ fontSize: '12px' }}></i> {a.typeName}
                   </span>
                 </div>
 
@@ -590,10 +590,10 @@ const LmsAssessmentsIndex = () => {
                 <h3
                   onClick={() => setSelectedAssessmentModal(a)}
                   style={{
-                    fontFamily: "'Outfit', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     margin: '0 0 8px',
-                    fontSize: '16px',
-                    fontWeight: '800',
+                    fontSize: '14px',
+                    fontWeight: '700',
                     color: 'var(--text-main, #0F172A)',
                     lineHeight: '1.35',
                     cursor: 'pointer'
@@ -623,7 +623,7 @@ const LmsAssessmentsIndex = () => {
                       style={{
                         background: 'var(--bg-canvas, #F1F5F9)',
                         color: 'var(--text-muted, #64748B)',
-                        fontSize: '10px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         padding: '2px 7px',
                         borderRadius: '4px'
@@ -642,37 +642,37 @@ const LmsAssessmentsIndex = () => {
                     gap: '8px',
                     marginBottom: '16px',
                     background: 'var(--bg-canvas, #F8FAFC)',
-                    border: '1px solid var(--border, #E2E8F0)',
+                    border: '1px solid var(--border, var(--c-border))',
                     padding: '8px 10px',
                     borderRadius: '10px'
                   }}
                 >
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
                       Max Marks
                     </div>
-                    <div style={{ fontWeight: '800', color: 'var(--primary, #4F46E5)', fontSize: '12.5px', marginTop: '2px' }}>
-                      <i className="fa-solid fa-award me-1" style={{ fontSize: '10.5px' }}></i>
+                    <div style={{ fontWeight: '700', color: 'var(--primary, #4F46E5)', fontSize: '12.5px', marginTop: '2px' }}>
+                      <i className="fa-solid fa-award me-1" style={{ fontSize: '12px' }}></i>
                       {a.maxMarks}
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border, #E2E8F0)', borderRight: '1px solid var(--border, #E2E8F0)' }}>
-                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border, var(--c-border))', borderRight: '1px solid var(--border, var(--c-border))' }}>
+                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
                       Weightage
                     </div>
-                    <div style={{ fontWeight: '800', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
-                      <i className="fa-solid fa-chart-pie me-1" style={{ fontSize: '10px', opacity: 0.6 }}></i>
+                    <div style={{ fontWeight: '700', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
+                      <i className="fa-solid fa-chart-pie me-1" style={{ fontSize: '12px', opacity: 0.6 }}></i>
                       {a.weightage}
                     </div>
                   </div>
 
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
                       Due Date
                     </div>
-                    <div style={{ fontWeight: '800', color: a.isUrgent ? '#DC2626' : 'var(--text-main, #0F172A)', fontSize: '12px', marginTop: '2px' }}>
-                      <i className="fa-regular fa-clock me-1" style={{ fontSize: '10px', color: a.isUrgent ? '#DC2626' : 'var(--text-muted, #64748B)' }}></i>
+                    <div style={{ fontWeight: '700', color: a.isUrgent ? '#DC2626' : 'var(--text-main, #0F172A)', fontSize: '12px', marginTop: '2px' }}>
+                      <i className="fa-regular fa-clock me-1" style={{ fontSize: '12px', color: a.isUrgent ? '#DC2626' : 'var(--text-muted, #64748B)' }}></i>
                       {a.dueDate.split(',')[0]}
                     </div>
                   </div>
@@ -687,7 +687,7 @@ const LmsAssessmentsIndex = () => {
                   alignItems: 'center',
                   marginTop: 'auto',
                   paddingTop: '12px',
-                  borderTop: '1px solid var(--border, #E2E8F0)',
+                  borderTop: '1px solid var(--border, var(--c-border))',
                   flexWrap: 'wrap',
                   gap: '8px'
                 }}
@@ -697,11 +697,11 @@ const LmsAssessmentsIndex = () => {
                     <span
                       style={{
                         background: 'rgba(16, 185, 129, 0.12)',
-                        color: '#059669',
-                        fontWeight: '800',
+                        color: 'var(--c-success-fg)',
+                        fontWeight: '700',
                         padding: '3px 8px',
                         borderRadius: '6px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px'
@@ -713,10 +713,10 @@ const LmsAssessmentsIndex = () => {
                       style={{
                         background: 'rgba(99, 102, 241, 0.1)',
                         color: 'var(--primary, #4F46E5)',
-                        fontWeight: '800',
+                        fontWeight: '700',
                         padding: '2px 6px',
                         borderRadius: '4px',
-                        fontSize: '10.5px'
+                        fontSize: '12px'
                       }}
                     >
                       {a.grade || 'Not graded yet'}
@@ -730,7 +730,7 @@ const LmsAssessmentsIndex = () => {
                       fontWeight: '700',
                       padding: '3px 8px',
                       borderRadius: '6px',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px'
@@ -746,12 +746,12 @@ const LmsAssessmentsIndex = () => {
                     onClick={() => setSelectedAssessmentModal(a)}
                     style={{
                       background: 'none',
-                      border: '1px solid var(--border, #E2E8F0)',
+                      border: '1px solid var(--border, var(--c-border))',
                       borderRadius: '8px',
                       padding: '5px 8px',
                       cursor: 'pointer',
                       color: 'var(--text-muted, #64748B)',
-                      fontSize: '11.5px'
+                      fontSize: '12px'
                     }}
                     title="View details & rubric"
                   >
@@ -779,7 +779,7 @@ const LmsAssessmentsIndex = () => {
                     }}
                   >
                     {a.actionText}
-                    {!isSubmitted && <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>}
+                    {!isSubmitted && <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>}
                   </Link>
                 </div>
               </div>
@@ -791,7 +791,7 @@ const LmsAssessmentsIndex = () => {
       {filteredAssessments.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: '48px 20px', borderRadius: '16px' }}>
           <i className="fa-regular fa-folder-open" style={{ fontSize: '42px', color: 'var(--text-muted, #64748B)', opacity: 0.4, marginBottom: '12px' }}></i>
-          <h3 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: '800' }}>No Assessments Found</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: '700' }}>No Assessments Found</h3>
           <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: '0 0 16px' }}>
             No assessment tasks match your filter criteria. Try clearing search keywords or selecting "All Assessments".
           </p>
@@ -827,8 +827,8 @@ const LmsAssessmentsIndex = () => {
               borderRadius: '18px',
               maxWidth: '560px',
               width: '100%',
-              padding: '24px 28px',
-              border: '1px solid var(--border, #E2E8F0)',
+              padding: '16px 20px',
+              border: '1px solid var(--border, var(--c-border))',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
               position: 'relative'
             }}
@@ -855,7 +855,7 @@ const LmsAssessmentsIndex = () => {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span style={{ background: selectedAssessmentModal.typeBadgeBg, color: selectedAssessmentModal.typeTextColor, fontWeight: '800', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+              <span style={{ background: selectedAssessmentModal.typeBadgeBg, color: selectedAssessmentModal.typeTextColor, fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                 <i className={selectedAssessmentModal.typeIcon} style={{ marginRight: '4px' }}></i>
                 {selectedAssessmentModal.typeName}
               </span>
@@ -864,7 +864,7 @@ const LmsAssessmentsIndex = () => {
               </span>
             </div>
 
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0 0 10px', color: 'var(--text-main, #0F172A)' }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', margin: '0 0 10px', color: 'var(--text-main, #0F172A)' }}>
               {selectedAssessmentModal.title}
             </h3>
 
@@ -872,25 +872,25 @@ const LmsAssessmentsIndex = () => {
               {selectedAssessmentModal.description}
             </p>
 
-            <div style={{ background: 'var(--bg-canvas, #F8FAFC)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border, #E2E8F0)', marginBottom: '16px' }}>
+            <div style={{ background: 'var(--bg-canvas, #F8FAFC)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border, var(--c-border))', marginBottom: '16px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '12px' }}>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>MAX MARKS</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>MAX MARKS</span>
                   <strong style={{ color: 'var(--primary, #4F46E5)' }}>{selectedAssessmentModal.maxMarks}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>WEIGHTAGE</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>WEIGHTAGE</span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{selectedAssessmentModal.weightage}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>DUE DATE</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>DUE DATE</span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{selectedAssessmentModal.dueDate}</strong>
                 </div>
               </div>
 
               {selectedAssessmentModal.feedback && (
-                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed var(--border, #E2E8F0)' }}>
-                  <span style={{ fontSize: '10.5px', color: '#059669', display: 'block', fontWeight: '800', marginBottom: '3px' }}>
+                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed var(--border, var(--c-border))' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', display: 'block', fontWeight: '700', marginBottom: '3px' }}>
                     <i className="fa-solid fa-chalkboard-user me-1"></i> FACULTY EVALUATION FEEDBACK
                   </span>
                   <span style={{ fontSize: '12px', color: 'var(--text-main, #0F172A)', lineHeight: '1.4' }}>

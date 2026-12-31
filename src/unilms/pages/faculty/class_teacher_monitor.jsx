@@ -251,11 +251,11 @@ const OrgFacultyClassTeacherMonitor = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-          <h2 className="fw-bold text-dark mb-1" style={{ fontSize: '22px' }}>
-            Class Teacher Cohort Monitor
+          <h2 className="fw-bold text-dark mb-1" style={{ fontSize: '20px' }}>
+            My class
           </h2>
-          <p className="text-muted mb-0" style={{ fontSize: '13.5px' }}>
-            Unified dashboard for Section Incharges: Attendance Defaulter Alerts, Multi-Subject Marks Matrix &amp; Parent Notifications.
+          <p className="text-muted mb-0" style={{ fontSize: '13px' }}>
+            Attendance, marks and alerts for your class.
           </p>
         </div>
         <div className="d-flex gap-2">
@@ -269,9 +269,9 @@ const OrgFacultyClassTeacherMonitor = () => {
               padding: '8px 16px',
               fontSize: '13px',
               border: '1px solid #d1d5db',
-              background: '#fff',
+              background: 'var(--c-surface)',
               textDecoration: 'none',
-              color: '#374151',
+              color: 'var(--c-text)',
               fontWeight: '600',
               display: 'inline-flex',
               alignItems: 'center',
@@ -279,7 +279,7 @@ const OrgFacultyClassTeacherMonitor = () => {
               cursor: 'pointer',
             }}
           >
-            <i className={`fa-solid fa-arrows-rotate ${loading ? 'fa-spin' : ''}`} style={{ color: '#4F46E5' }}></i>
+            <i className={`fa-solid fa-arrows-rotate ${loading ? 'fa-spin' : ''}`} style={{ color: 'var(--c-brand)' }}></i>
             <span>Refresh</span>
           </button>
           <Link
@@ -290,9 +290,9 @@ const OrgFacultyClassTeacherMonitor = () => {
               padding: '8px 16px',
               fontSize: '13px',
               border: '1px solid #d1d5db',
-              background: '#fff',
+              background: 'var(--c-surface)',
               textDecoration: 'none',
-              color: '#374151',
+              color: 'var(--c-text)',
               fontWeight: '600',
             }}
           >
@@ -306,7 +306,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                 borderRadius: '10px',
                 padding: '8px 16px',
                 fontSize: '13px',
-                background: '#4F46E5',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 textDecoration: 'none',
                 fontWeight: '600',
@@ -319,7 +319,7 @@ const OrgFacultyClassTeacherMonitor = () => {
       </div>
 
       {alertError && (
-        <div style={{ background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontWeight: '600', fontSize: '13px' }}>
+        <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontWeight: '600', fontSize: '13px' }}>
           <i className="fa-solid fa-circle-exclamation me-2"></i> {alertError}
         </div>
       )}
@@ -327,7 +327,7 @@ const OrgFacultyClassTeacherMonitor = () => {
         <div
           style={{
             padding: '12px 18px',
-            background: '#dcfce7',
+            background: 'var(--c-success-bg)',
             border: '1px solid #86efac',
             borderRadius: '10px',
             color: '#166534',
@@ -335,7 +335,7 @@ const OrgFacultyClassTeacherMonitor = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            fontSize: '13.5px',
+            fontSize: '13px',
             fontWeight: '600',
           }}
         >
@@ -346,26 +346,26 @@ const OrgFacultyClassTeacherMonitor = () => {
       {/* KPI Metric Cards */}
       <div className="faculty-kpi-grid">
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Cohort Students</div>
             <div className="faculty-metric-value">{students.length} Enrolled</div>
-            <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>
               <span>Live Database Roster</span>
             </div>
           </div>
         </div>
 
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-chart-line"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Avg Attendance</div>
-            <div className="faculty-metric-value" style={{ color: '#059669' }}>{avgAttendance}% Overall</div>
-            <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{avgAttendance}% Overall</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-arrow-trend-up"></i>
               <span>Section Performance</span>
             </div>
@@ -373,13 +373,13 @@ const OrgFacultyClassTeacherMonitor = () => {
         </div>
 
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)' }}>
             <i className="fa-solid fa-triangle-exclamation"></i>
           </div>
           <div className="faculty-metric-info">
             <div className="faculty-metric-label">Defaulters Flagged</div>
-            <div className="faculty-metric-value" style={{ color: '#EF4444' }}>{defaultersList.length} Below {thresholdLabel}%</div>
-            <div className="faculty-metric-sub" style={{ color: '#EF4444' }}>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-danger-fg)' }}>{defaultersList.length} Below {thresholdLabel}%</div>
+            <div className="faculty-metric-sub" style={{ color: 'var(--c-danger-fg)' }}>
               <i className="fa-solid fa-bell"></i>
               <span>Statutory Intervention</span>
             </div>
@@ -407,16 +407,16 @@ const OrgFacultyClassTeacherMonitor = () => {
       </div>
 
       {/* Cohort Selector Card */}
-      <div className="card" style={{ borderRadius: '16px', background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', padding: '20px', marginBottom: '24px' }}>
+      <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '20px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ minWidth: '280px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
               Select In-charge Cohort Section
             </label>
             <select
               value={selectedSection}
               onChange={(e) => setSelectedSection(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', outline: 'none' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', outline: 'none' }}
             >
               <option value="all">All my sections</option>
               {sections.map((c) => (
@@ -427,10 +427,10 @@ const OrgFacultyClassTeacherMonitor = () => {
             </select>
           </div>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #fca5a5', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <i className="fa-solid fa-triangle-exclamation"></i> {defaultersList.length} Defaulters (&lt; {thresholdLabel}% Attendance)
             </span>
-            <span style={{ background: '#e0e7ff', color: '#4338ca', border: '1px solid #c7d2fe', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: '1px solid #c7d2fe', padding: '8px 16px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <i className="fa-solid fa-graduation-cap"></i> {students.length} Total Students
             </span>
           </div>
@@ -444,32 +444,32 @@ const OrgFacultyClassTeacherMonitor = () => {
       </div>
 
       {/* Defaulter Table */}
-      <div className="card" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #fecaca', borderLeft: '4px solid #ef4444', padding: '22px', marginBottom: '24px' }}>
+      <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid #fecaca', borderLeft: '4px solid #ef4444', padding: '22px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#dc2626', margin: '0 0 3px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-danger-fg)', margin: '0 0 3px' }}>
               <i className="fa-solid fa-triangle-exclamation me-2"></i> Attendance Defaulters Requiring Intervention
             </h3>
-            <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+            <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Students below the college attendance threshold of {thresholdLabel}%. Send an in-app warning to the student and their parents.
             </div>
           </div>
           <div style={{ position: 'relative', width: '240px' }}>
-            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '12px' }}></i>
+            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             <input
               type="text"
               placeholder="Search defaulters..."
               value={defaulterSearch}
               onChange={(e) => setDefaulterSearch(e.target.value)}
-              style={{ width: '100%', paddingLeft: '34px', paddingRight: '12px', height: '32px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', outline: 'none' }}
+              style={{ width: '100%', paddingLeft: '34px', paddingRight: '12px', height: '32px', fontSize: '12px', borderRadius: '8px', border: '1px solid var(--c-border)', outline: 'none' }}
             />
           </div>
         </div>
 
         <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+          <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Roll Number</th>
                 <th style={{ padding: '10px 14px' }}>Student Name</th>
                 <th style={{ padding: '10px 14px' }}>Attendance %</th>
@@ -490,14 +490,14 @@ const OrgFacultyClassTeacherMonitor = () => {
               ) : (
                 defaultersPagination.paginatedItems.map((d) => (
                   <tr key={d.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1e293b' }}>{d.roll_number}</td>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{d.roll_number}</td>
                     <td style={{ padding: '12px 14px', fontWeight: '600' }}>{d.name}</td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ background: '#fee2e2', color: '#dc2626', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
+                      <span style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
                         {d.attendance_pct}%
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', color: '#64748b' }}>
+                    <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                       {d.present} of {d.total} Sessions
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -506,12 +506,12 @@ const OrgFacultyClassTeacherMonitor = () => {
                         onClick={() => handleSendAlert(d)}
                         disabled={sendingId === d.id}
                         className="btn btn-outline"
-                        style={{ border: '1px solid #fca5a5', color: '#dc2626', background: '#fff', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
+                        style={{ border: '1px solid #fca5a5', color: 'var(--c-danger-fg)', background: 'var(--c-surface)', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
                       >
                         <i className="fa-solid fa-paper-plane me-1"></i> {sendingId === d.id ? 'Sending…' : 'Send Warning'}
                       </button>
                       {recFor(d.id) ? (
-                        <span title={`By ${recFor(d.id).by}: ${recFor(d.id).reason}`} style={{ marginLeft: '8px', fontSize: '11.5px', fontWeight: '700', padding: '4px 8px', borderRadius: '6px', background: recFor(d.id).status === 'APPROVED' ? '#DCFCE7' : '#FEF3C7', color: recFor(d.id).status === 'APPROVED' ? '#15803D' : '#B45309' }}>
+                        <span title={`By ${recFor(d.id).by}: ${recFor(d.id).reason}`} style={{ marginLeft: '8px', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '6px', background: recFor(d.id).status === 'APPROVED' ? '#DCFCE7' : '#FEF3C7', color: recFor(d.id).status === 'APPROVED' ? '#15803D' : '#B45309' }}>
                           {recFor(d.id).status === 'APPROVED' ? 'Condoned' : 'Condonation recommended'}
                         </span>
                       ) : (
@@ -519,7 +519,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                           type="button"
                           onClick={() => handleRecommend(d)}
                           className="btn btn-outline"
-                          style={{ marginLeft: '8px', border: '1px solid #c4b5fd', color: '#6d28d9', background: '#fff', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
+                          style={{ marginLeft: '8px', border: '1px solid #c4b5fd', color: 'var(--c-brand)', background: 'var(--c-surface)', borderRadius: '6px', fontSize: '12px', padding: '5px 12px', fontWeight: '600', cursor: 'pointer' }}
                         >
                           <i className="fa-solid fa-hand-holding-medical me-1"></i> Recommend Condonation
                         </button>
@@ -542,21 +542,21 @@ const OrgFacultyClassTeacherMonitor = () => {
       </div>
 
       {/* Fee Defaulters */}
-      <div className="card" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #FDE68A', borderLeft: '4px solid #F59E0B', padding: '22px', marginBottom: '24px' }}>
+      <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid #FDE68A', borderLeft: '4px solid #F59E0B', padding: '22px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#B45309', margin: '0 0 3px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-warning-fg)', margin: '0 0 3px' }}>
               <i className="fa-solid fa-indian-rupee-sign me-2"></i> Fee Defaulters ({students.filter((s) => s.isFeeDefaulter).length})
             </h3>
-            <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+            <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Students in this section with pending fee invoice balances.
             </div>
           </div>
         </div>
         <div className="table-responsive">
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#FFFBEB', borderBottom: '2px solid #FDE68A', color: '#92400E', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-warning-bg)', borderBottom: '2px solid #FDE68A', color: 'var(--c-warning-fg)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Roll Number</th>
                 <th style={{ padding: '10px 14px' }}>Student Name</th>
                 <th style={{ padding: '10px 14px' }}>Pending Dues</th>
@@ -574,7 +574,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                   <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '10px 14px', fontWeight: '700' }}>{s.roll_number}</td>
                     <td style={{ padding: '10px 14px', fontWeight: '600' }}>{s.name}</td>
-                    <td style={{ padding: '10px 14px', fontWeight: '700', color: '#DC2626' }}>
+                    <td style={{ padding: '10px 14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
                       ₹{Number(s.pendingFeeAmount || 0).toLocaleString('en-IN')}
                     </td>
                   </tr>
@@ -586,32 +586,32 @@ const OrgFacultyClassTeacherMonitor = () => {
       </div>
 
       {/* Cohort Student Master Roster */}
-      <div className="card" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', padding: '22px' }}>
+      <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', padding: '22px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1e293b', margin: '0 0 3px' }}>
-              <i className="fa-solid fa-graduation-cap me-2" style={{ color: '#4F46E5' }}></i> Cohort Student Performance Roster
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '0 0 3px' }}>
+              <i className="fa-solid fa-graduation-cap me-2" style={{ color: 'var(--c-brand)' }}></i> Cohort Student Performance Roster
             </h3>
-            <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+            <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Comprehensive student roster with period attendance and continuous internal marks.
             </div>
           </div>
           <div style={{ position: 'relative', width: '240px' }}>
-            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '12px' }}></i>
+            <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             <input
               type="text"
               placeholder="Search students..."
               value={studentSearch}
               onChange={(e) => setStudentSearch(e.target.value)}
-              style={{ width: '100%', paddingLeft: '34px', paddingRight: '12px', height: '32px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', outline: 'none' }}
+              style={{ width: '100%', paddingLeft: '34px', paddingRight: '12px', height: '32px', fontSize: '12px', borderRadius: '8px', border: '1px solid var(--c-border)', outline: 'none' }}
             />
           </div>
         </div>
 
         <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          <table style={{ width: '100%', minWidth: '600px', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+          <table style={{ width: '100%', minWidth: '600px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Roll Number</th>
                 <th style={{ padding: '10px 14px' }}>Student Name</th>
                 <th style={{ padding: '10px 14px' }}>Attendance</th>
@@ -624,14 +624,14 @@ const OrgFacultyClassTeacherMonitor = () => {
                 <TableSkeletonLoader columns={5} rows={studentsPagination.pageSize || 5} />
               ) : studentsPagination.paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No students registered in this cohort section yet.
                   </td>
                 </tr>
               ) : (
                 studentsPagination.paginatedItems.map((st) => (
                   <tr key={st.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1e293b' }}>{st.roll_number}</td>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{st.roll_number}</td>
                     <td style={{ padding: '12px 14px', fontWeight: '600' }}>{st.name}</td>
                     <td style={{ padding: '12px 14px' }}>
                       <span
@@ -647,10 +647,10 @@ const OrgFacultyClassTeacherMonitor = () => {
                         {st.attendance_pct === null ? 'No data' : `${st.attendance_pct}%`}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12.5px', color: '#64748b' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                       {Object.keys(st.scores || {}).length > 0 ? (
                         Object.entries(st.scores).map(([k, v]) => (
-                          <span key={k} style={{ marginRight: '8px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
+                          <span key={k} style={{ marginRight: '8px', background: 'var(--c-surface-subtle)', padding: '2px 6px', borderRadius: '4px' }}>
                             {k}: <strong>{v}</strong>
                           </span>
                         ))
@@ -663,10 +663,10 @@ const OrgFacultyClassTeacherMonitor = () => {
                         to={`/unilms/faculty/marks?student_id=${st.id}${st.section_id ? `&section_id=${st.section_id}` : ''}`}
                         style={{
                           textDecoration: 'none',
-                          color: '#4F46E5',
+                          color: 'var(--c-brand)',
                           fontSize: '12px',
                           fontWeight: '700',
-                          background: '#EEF2FF',
+                          background: 'var(--c-brand-tint)',
                           padding: '5px 10px',
                           borderRadius: '6px',
                         }}
@@ -680,10 +680,10 @@ const OrgFacultyClassTeacherMonitor = () => {
                           marginLeft: '8px',
                           border: 'none',
                           cursor: 'pointer',
-                          color: '#b45309',
+                          color: 'var(--c-warning-fg)',
                           fontSize: '12px',
                           fontWeight: '700',
-                          background: '#fef3c7',
+                          background: 'var(--c-warning-bg)',
                           padding: '5px 10px',
                           borderRadius: '6px',
                         }}
@@ -693,7 +693,7 @@ const OrgFacultyClassTeacherMonitor = () => {
                       <button
                         type="button"
                         onClick={() => { setRemarkFor(st); setRemarkText(''); setRemarkCategory('ACADEMIC'); setRemarkError(''); }}
-                        style={{ marginLeft: '8px', border: 'none', cursor: 'pointer', color: '#0369a1', fontSize: '12px', fontWeight: '700', background: '#e0f2fe', padding: '5px 10px', borderRadius: '6px' }}
+                        style={{ marginLeft: '8px', border: 'none', cursor: 'pointer', color: '#0369a1', fontSize: '12px', fontWeight: '700', background: 'var(--c-info-bg)', padding: '5px 10px', borderRadius: '6px' }}
                       >
                         Remark to Parent
                       </button>
@@ -718,11 +718,11 @@ const OrgFacultyClassTeacherMonitor = () => {
           style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}
           onClick={() => setRemarkFor(null)}
         >
-          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '520px', padding: '20px' }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 800 }}>Remark to parent · {remarkFor.roll_number} {remarkFor.name}</h3>
-            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748b' }}>Parents see this in their portal and get an in-app notice.</p>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '14px', width: '100%', maxWidth: '520px', padding: '20px' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: 700 }}>Remark to parent · {remarkFor.roll_number} {remarkFor.name}</h3>
+            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>Parents see this in their portal and get an in-app notice.</p>
             {remarkError && (
-              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>{remarkError}</div>
+              <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>{remarkError}</div>
             )}
             <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '6px' }}>Category</label>
             <select className="form-control" value={remarkCategory} onChange={(e) => setRemarkCategory(e.target.value)} style={{ marginBottom: '12px' }}>
@@ -748,31 +748,31 @@ const OrgFacultyClassTeacherMonitor = () => {
           onClick={() => setCorrectFor(null)}
         >
           <div
-            style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '820px', maxHeight: '85vh', overflowY: 'auto', padding: '20px' }}
+            style={{ background: 'var(--c-surface)', borderRadius: '14px', width: '100%', maxWidth: '820px', maxHeight: '85vh', overflowY: 'auto', padding: '20px' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
                 Correct attendance · {correctFor.roll_number} {correctFor.name}
               </h3>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setCorrectFor(null)}>Close</button>
             </div>
-            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748b' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Only the class teacher of the section or the HOD can correct a class. Every correction needs a reason and is kept in the audit log.
             </p>
             {periodError && (
-              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
+              <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
                 {periodError}
               </div>
             )}
             {periodLoading ? (
-              <div style={{ padding: '20px', color: '#64748b' }}>Loading classes…</div>
+              <div style={{ padding: '20px', color: 'var(--c-text-muted)' }}>Loading classes…</div>
             ) : periodRows.length === 0 ? (
-              <div style={{ padding: '20px', color: '#64748b' }}>No recorded classes for this student yet.</div>
+              <div style={{ padding: '20px', color: 'var(--c-text-muted)' }}>No recorded classes for this student yet.</div>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+                  <tr style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                     <th style={{ padding: '8px' }}>Date</th>
                     <th style={{ padding: '8px' }}>Subject</th>
                     <th style={{ padding: '8px' }}>Period</th>

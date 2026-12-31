@@ -185,18 +185,18 @@ const OrgPlacementsIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(234, 88, 12, 0.3)'
             }}
           >
             <i className="fa-solid fa-briefcase"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Placement &amp; Career Services Hub
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Placements
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Comprehensive overview of corporate hiring partners, recruitment drives, and student job offers
+              Companies, drives and offers at a glance.
             </p>
           </div>
         </div>
@@ -276,21 +276,21 @@ const OrgPlacementsIndex = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid #E11D48',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--card-bg, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Corporate Partners
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
             {totalCompaniesCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Partners</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> {mouCount} MOUs Active
           </div>
         </div>
@@ -301,21 +301,21 @@ const OrgPlacementsIndex = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--card-bg, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Recruitment Drives
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '3px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '3px', lineHeight: '1.2' }}>
             {drives.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Drives</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-bolt me-1"></i> {activeDrivesCount} Active / Scheduled
           </div>
         </div>
@@ -326,21 +326,21 @@ const OrgPlacementsIndex = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid #06B6D4',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--card-bg, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Total Offers Issued
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
             {totalOffersCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Offers</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#06B6D4', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: '#06B6D4', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> {acceptedOffersCount} Accepted ({placementRate}%)
           </div>
         </div>
@@ -351,36 +351,36 @@ const OrgPlacementsIndex = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--card-bg, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Highest / Avg CTC
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '3px', lineHeight: '1.2' }}>
             ₹{Number(highestCtc || 0).toFixed(1)} LPA
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '4px' }}>
             Avg: ₹{Number(avgCtc || 0).toFixed(2)} LPA
           </div>
         </div>
       </div>
 
       {/* Secondary Analytics Row: Department Placement Breakdown & Quick Hub Links */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px', marginBottom: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px', marginBottom: '16px' }}>
         
         {/* Branch Placement Progress */}
-        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1E293B' }}>
-              <i className="fa-solid fa-chart-column me-2" style={{ color: '#4F46E5' }}></i> Department Placement Rate
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              <i className="fa-solid fa-chart-column me-2" style={{ color: 'var(--c-brand)' }}></i> Department Placement Rate
             </h3>
-            <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '500' }}>Target: 95%</span>
+            <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '500' }}>Target: 95%</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -393,7 +393,7 @@ const OrgPlacementsIndex = () => {
                       {dept.pct}% ({dept.accepted} Placed)
                     </span>
                   </div>
-                  <div style={{ height: '8px', background: '#F1F5F9', borderRadius: '4px', overflow: 'hidden' }}>
+                  <div style={{ height: '8px', background: 'var(--c-surface-subtle)', borderRadius: '4px', overflow: 'hidden' }}>
                     <div style={{ width: `${Math.min(100, Math.max(0, Number(dept.pct)))}%`, height: '100%', background: 'linear-gradient(90deg, #4F46E5, #10B981)', borderRadius: '4px' }}></div>
                   </div>
                 </div>
@@ -408,28 +408,28 @@ const OrgPlacementsIndex = () => {
         </div>
 
         {/* Internship Roadmaps & TPO Quick Actions */}
-        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1E293B' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               <i className="fa-solid fa-map-location-dot me-2" style={{ color: '#0D9488' }}></i> Corporate Internships & Roadmaps
             </h3>
-            <Link to="/unilms/org/internships" style={{ fontSize: '12px', color: '#4F46E5', fontWeight: '600', textDecoration: 'none' }}>
+            <Link to="/unilms/org/internships" style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600', textDecoration: 'none' }}>
               View All Roadmaps &rarr;
             </Link>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '12px', marginBottom: '16px' }}>
-            <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Active Postings</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>{internships.length} Postings</div>
-              <div style={{ fontSize: '11px', color: '#10B981', marginTop: '2px' }}>Verified TPO Gatekeeper</div>
+            <div style={{ background: 'var(--c-surface-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Active Postings</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{internships.length} Postings</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '2px' }}>Verified TPO Gatekeeper</div>
             </div>
-            <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Highest Stipend</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>
+            <div style={{ background: 'var(--c-surface-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Highest Stipend</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 {highestStipendVal > 0 ? `₹${highestStipendVal.toLocaleString('en-IN')} / mo` : '₹0 / mo'}
               </div>
-              <div style={{ fontSize: '11px', color: highestStipendVal > 0 ? '#6366F1' : 'var(--text-muted, #64748B)', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: highestStipendVal > 0 ? '#6366F1' : 'var(--text-muted, #64748B)', marginTop: '2px' }}>
                 {highestStipendInternship?.company_name ? `${highestStipendInternship.company_name}${highestStipendInternship.role_title ? ` • ${highestStipendInternship.role_title}` : ''}` : 'No active postings'}
               </div>
             </div>
@@ -437,16 +437,16 @@ const OrgPlacementsIndex = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {internships.slice(0, 2).map(item => (
-              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: '#F1F5F9', borderRadius: '8px' }}>
+              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--c-surface-subtle)', borderRadius: '8px' }}>
                 <div>
-                  <div style={{ fontWeight: '700', fontSize: '13px', color: '#1E293B' }}>{item.company_name}</div>
-                  <div style={{ fontSize: '12px', color: '#64748B' }}>
-                    {item.role_title} • <span style={{ color: '#059669', fontWeight: '600' }}>
+                  <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--c-text-strong)' }}>{item.company_name}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
+                    {item.role_title} • <span style={{ color: 'var(--c-success-fg)', fontWeight: '600' }}>
                       {Number(item.stipend_amount || 0) > 0 ? `₹${Number(item.stipend_amount || 0).toLocaleString('en-IN')}/mo` : 'Unpaid'}
                     </span>
                   </div>
                 </div>
-                <Link to="/unilms/org/internships" className="btn btn-outline" style={{ fontSize: '11px', padding: '4px 10px', textDecoration: 'none' }}>
+                <Link to="/unilms/org/internships" className="btn btn-outline" style={{ fontSize: '12px', padding: '4px 10px', textDecoration: 'none' }}>
                   Roadmap
                 </Link>
               </div>
@@ -456,14 +456,14 @@ const OrgPlacementsIndex = () => {
       </div>
 
       {/* Recent Offers Table */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              <i className="fa-solid fa-list-check me-2" style={{ color: '#4F46E5' }}></i> Recent Placement Offers
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              <i className="fa-solid fa-list-check me-2" style={{ color: 'var(--c-brand)' }}></i> Recent Placement Offers
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
-              Real-time records of campus offers issued by recruiting partners.
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+              Offers received by students.
             </p>
           </div>
 
@@ -477,12 +477,12 @@ const OrgPlacementsIndex = () => {
                 style={{
                   padding: '7px 12px 7px 32px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--c-border)',
                   fontSize: '13px',
                   width: '240px'
                 }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
 
             <select
@@ -491,9 +491,9 @@ const OrgPlacementsIndex = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Statuses</option>
@@ -511,13 +511,13 @@ const OrgPlacementsIndex = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Date</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Student Candidate</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Company</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Job Role</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>CTC Package</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Status</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Date</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Student Candidate</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Company</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Job Role</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>CTC Package</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -526,37 +526,37 @@ const OrgPlacementsIndex = () => {
               ) : paginatedOffers.length > 0 ? (
                 paginatedOffers.map(offer => (
                   <tr key={offer.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap', fontSize: '13px', color: '#64748B' }}>
+                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap', fontSize: '13px', color: 'var(--c-text-muted)' }}>
                       {offer.offer_date && offer.offer_date !== '—' ? formatDate(offer.offer_date) : '—'}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '13px' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--c-text-strong)', fontSize: '13px' }}>
                         {offer.first_name} {offer.last_name}
                       </div>
-                      <small style={{ color: '#64748B', fontSize: '11px' }}>
+                      <small style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>
                         {offer.roll_number} • {offer.department}
                       </small>
                     </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '600', color: '#4F46E5', fontSize: '13px' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--c-brand)', fontSize: '13px' }}>
                       {offer.company_name}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#334155' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--c-text)' }}>
                       {offer.job_role}
                     </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669', fontSize: '13px' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13px' }}>
                       ₹{Number(offer.ctc_lpa || 0).toFixed(2)} LPA
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {offer.status === 'Accepted' ? (
-                        <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-check me-1"></i> Accepted
                         </span>
                       ) : (offer.status === 'Declined' || offer.status === 'Rejected') ? (
-                        <span style={{ background: '#FEE2E2', color: '#991B1B', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-danger-bg)', color: '#991B1B', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-xmark me-1"></i> {offer.status}
                         </span>
                       ) : (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-clock me-1"></i> {offer.status || 'Offer issued'}
                         </span>
                       )}
@@ -565,7 +565,7 @@ const OrgPlacementsIndex = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No job offers matching criteria found.
                   </td>
                 </tr>

@@ -177,9 +177,9 @@ const LmsAssessmentsCbtPlayer = () => {
 
   if (loading) {
     return (
-      <div style={{ maxWidth: '800px', margin: '40px auto', textAlign: 'center', padding: '40px' }}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: '#7C3AED' }}></i>
-        <p style={{ marginTop: '16px', color: '#64748b', fontWeight: '600' }}>Initializing CBT Exam Secure Environment...</p>
+      <div style={{ maxWidth: '800px', margin: '40px auto', textAlign: 'center', padding: '28px' }}>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', color: 'var(--c-brand)' }}></i>
+        <p style={{ marginTop: '16px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Initializing CBT Exam Secure Environment...</p>
       </div>
     );
   }
@@ -193,9 +193,9 @@ const LmsAssessmentsCbtPlayer = () => {
             top: '20px',
             right: '20px',
             zIndex: 9999,
-            background: '#FEF2F2',
+            background: 'var(--c-danger-bg)',
             border: '1px solid #FCA5A5',
-            color: '#B91C1C',
+            color: 'var(--c-danger-fg)',
             padding: '12px 18px',
             borderRadius: '10px',
             boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
@@ -209,7 +209,7 @@ const LmsAssessmentsCbtPlayer = () => {
       )}
 
       {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
+      <div style={{ marginBottom: '16px' }}>
         <Link
           to="/unilms/lms/quizzes"
           className="btn btn-sm btn-outline"
@@ -221,25 +221,25 @@ const LmsAssessmentsCbtPlayer = () => {
           <div>
             <span
               className="badge"
-              style={{ background: 'rgba(6, 182, 212, 0.12)', color: '#0891B2', fontSize: '11.5px', fontWeight: '700', marginBottom: '6px', display: 'inline-block', padding: '4px 10px', borderRadius: '6px' }}
+              style={{ background: 'rgba(6, 182, 212, 0.12)', color: '#0891B2', fontSize: '12px', fontWeight: '700', marginBottom: '6px', display: 'inline-block', padding: '4px 10px', borderRadius: '6px' }}
             >
               <i className="fa-solid fa-list-check me-1"></i> CBT Online Examination
             </span>
-            <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#1e293b', margin: '0 0 6px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '0 0 6px' }}>
               {session?.title || 'Computer Based Assessment'}
             </h2>
-            <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0' }}>
+            <p style={{ color: 'var(--c-text-muted)', fontSize: '13px', margin: '0' }}>
               Your answers are saved automatically every 30 seconds. Tab switches are recorded: <strong>{tabSwitches}</strong>.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '600' }}>Total Questions</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#7C3AED' }}>{questions.length}</div>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Total Questions</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)' }}>{questions.length}</div>
             </div>
-            <div style={{ background: '#fee2e2', padding: '10px 16px', borderRadius: '12px', border: '1px solid #fca5a5', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: '700' }}>Time Remaining</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#dc2626' }}>
+            <div style={{ background: 'var(--c-danger-bg)', padding: '10px 16px', borderRadius: '12px', border: '1px solid #fca5a5', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: '700' }}>Time Remaining</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
                 {formatTimer(remainingSeconds)}
               </div>
             </div>
@@ -248,29 +248,29 @@ const LmsAssessmentsCbtPlayer = () => {
       </div>
 
       {loadError ? (
-        <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+        <div style={{ textAlign: 'center', padding: '50px 20px', background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)' }}>
           <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '42px', color: '#f59e0b', marginBottom: '16px' }}></i>
-          <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1e293b', marginBottom: '6px' }}>Exam not available</h3>
-          <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 18px' }}>{loadError}</p>
+          <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '6px' }}>Exam not available</h3>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', margin: '0 0 18px' }}>{loadError}</p>
           <Link to="/unilms/lms/quizzes" className="btn btn-outline" style={{ textDecoration: 'none' }}>Back to Quizzes</Link>
         </div>
       ) : isSubmitted ? (
-        <div style={{ textAlign: 'center', padding: '40px 24px', borderRadius: '20px', border: '1px solid #e2e8f0', background: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', margin: '0 auto 16px' }}>
+        <div style={{ textAlign: 'center', padding: '40px 24px', borderRadius: '20px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
+          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--c-success-bg)', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', margin: '0 auto 16px' }}>
             <i className="fa-solid fa-circle-check"></i>
           </div>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#1e293b', marginBottom: '8px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '8px' }}>
             {result?.status === 'TIMED_OUT' ? 'Time Up — Exam Submitted' : 'Exam Submitted'}
           </h3>
-          <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '20px' }}>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', marginBottom: '20px' }}>
             {result?.submittedAt ? `Submitted on ${new Date(result.submittedAt).toLocaleString()}. ` : ''}Each exam can be attempted once.
           </p>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', background: '#f8fafc', padding: '12px 24px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '24px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <span style={{ color: '#64748b', fontSize: '13px' }}>Your Score:</span>
-            <span style={{ fontSize: '22px', fontWeight: '800', color: '#7C3AED' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', background: 'var(--c-surface-subtle)', padding: '12px 24px', borderRadius: '12px', border: '1px solid var(--c-border)', marginBottom: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <span style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>Your Score:</span>
+            <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)' }}>
               {result?.marksObtained ?? 0} / {result?.maxMarks ?? 0}
             </span>
-            <span style={{ fontSize: '15px', fontWeight: '700', color: '#475569' }}>
+            <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text)' }}>
               ({result?.score ?? 0}%)
             </span>
             {result?.passed !== null && result?.passed !== undefined && (
@@ -280,7 +280,7 @@ const LmsAssessmentsCbtPlayer = () => {
             )}
           </div>
           <div>
-            <Link to="/unilms/lms/quizzes" className="btn btn-primary" style={{ padding: '10px 24px', background: '#7C3AED', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
+            <Link to="/unilms/lms/quizzes" className="btn btn-primary" style={{ padding: '10px 24px', background: 'var(--c-brand)', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
               Back to Quizzes
             </Link>
           </div>
@@ -289,26 +289,26 @@ const LmsAssessmentsCbtPlayer = () => {
         <form onSubmit={handleSubmit}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {questions.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '50px 20px', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-                <i className="fa-solid fa-clipboard-question" style={{ fontSize: '42px', color: '#94a3b8', marginBottom: '16px' }}></i>
-                <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#1e293b', marginBottom: '6px' }}>No Questions Found</h3>
-                <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+              <div style={{ textAlign: 'center', padding: '50px 20px', background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)' }}>
+                <i className="fa-solid fa-clipboard-question" style={{ fontSize: '42px', color: 'var(--c-text-muted)', marginBottom: '16px' }}></i>
+                <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '6px' }}>No Questions Found</h3>
+                <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', margin: 0 }}>
                   This CBT exam session does not currently contain active questions. Please verify with your instructor.
                 </p>
               </div>
             ) : (
               questions.map((q, idx) => (
-                <div key={q.id} style={{ borderRadius: '16px', border: '1px solid #e2e8f0', padding: '24px', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
+                <div key={q.id} style={{ borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', background: 'var(--c-surface)', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9' }}>
-                    <span style={{ background: '#EEF2FF', color: '#4F46E5', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '8px' }}>
+                    <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '8px' }}>
                       Question {idx + 1} of {questions.length}
                     </span>
-                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)' }}>
                       {q.points} Marks
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#1e293b', marginBottom: '18px', lineHeight: '1.5' }}>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '18px', lineHeight: '1.5' }}>
                     {q.text}
                   </div>
 
@@ -337,10 +337,10 @@ const LmsAssessmentsCbtPlayer = () => {
                               height: '20px',
                               borderRadius: '50%',
                               border: isSelected ? '6px solid #7C3AED' : '2px solid #cbd5e1',
-                              background: '#fff',
+                              background: 'var(--c-surface)',
                             }}
                           />
-                          <span style={{ fontSize: '13.5px', color: '#334155', fontWeight: isSelected ? '700' : '500' }}>
+                          <span style={{ fontSize: '13px', color: 'var(--c-text)', fontWeight: isSelected ? '700' : '500' }}>
                             {opt.text}
                           </span>
                         </div>
@@ -357,7 +357,7 @@ const LmsAssessmentsCbtPlayer = () => {
                   type="submit"
                   disabled={submitting}
                   className="btn btn-primary"
-                  style={{ padding: '12px 28px', background: '#7C3AED', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '14px', cursor: submitting ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)' }}
+                  style={{ padding: '12px 28px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '13.5px', cursor: submitting ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)' }}
                 >
                   <i className={submitting ? 'fa-solid fa-spinner fa-spin me-2' : 'fa-solid fa-paper-plane me-2'}></i> {submitting ? 'Submitting...' : 'Submit Exam'}
                 </button>

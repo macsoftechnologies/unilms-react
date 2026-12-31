@@ -232,18 +232,18 @@ const OrgTransportVehicles = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
             }}
           >
             <i className="fa-solid fa-van-shuttle"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
               Transport Fleet Directory
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage college fleet vehicles, capacity, drivers &amp; live GPS telemetry
+              Buses, drivers and capacity.
             </p>
           </div>
         </div>
@@ -254,7 +254,7 @@ const OrgTransportVehicles = () => {
               <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
             </span>
           )}
-          <span style={{ fontSize: '11px', color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', background: 'var(--c-surface-subtle)', padding: '4px 8px', borderRadius: '6px' }}>
             Live DB &bull; {lastSyncTime}
           </span>
           <button 
@@ -293,21 +293,21 @@ const OrgTransportVehicles = () => {
 
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '20px' }}>
-        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>TOTAL FLEET VEHICLES</div>
-          <div style={{ fontSize: '22px', fontWeight: '800', color: '#0284C7' }}>{totalVehicles} Vehicles</div>
+        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>TOTAL FLEET VEHICLES</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: '#0284C7' }}>{totalVehicles} Vehicles</div>
         </div>
-        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>TOTAL SEATING CAPACITY</div>
-          <div style={{ fontSize: '22px', fontWeight: '800', color: '#059669' }}>{totalCapacity} Seats</div>
+        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>TOTAL SEATING CAPACITY</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{totalCapacity} Seats</div>
         </div>
-        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>IN SERVICE TODAY</div>
-          <div style={{ fontSize: '22px', fontWeight: '800', color: '#10B981' }}>{inServiceCount} Active</div>
+        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>IN SERVICE TODAY</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{inServiceCount} Active</div>
         </div>
-        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>MAINTENANCE</div>
-          <div style={{ fontSize: '22px', fontWeight: '800', color: '#F59E0B' }}>{maintenanceCount} In Depot</div>
+        <div className="card" style={{ padding: '14px 18px', borderRadius: '10px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>MAINTENANCE</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: '#F59E0B' }}>{maintenanceCount} In Depot</div>
         </div>
       </div>
 
@@ -319,7 +319,7 @@ const OrgTransportVehicles = () => {
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="form-control"
-          style={{ maxWidth: '320px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+          style={{ maxWidth: '320px', padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
         />
         <div style={{ display: 'flex', gap: '6px' }}>
           {['All', 'Bus', 'Van'].map(t => (
@@ -344,11 +344,11 @@ const OrgTransportVehicles = () => {
       </div>
 
       {/* Table Card */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px' }}>Vehicle No</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px' }}>Type &amp; Year</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px' }}>Capacity</th>
@@ -364,10 +364,10 @@ const OrgTransportVehicles = () => {
               ) : paginatedVehicles.length > 0 ? (
                 paginatedVehicles.map(v => (
                   <tr key={v.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: '800', color: '#0284C7' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: '#0284C7' }}>
                       {v.vehicle_no}
                       {v.routes.length > 0 && (
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '500' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '500' }}>
                           Assigned: {v.routes[0].routeNumber}
                         </div>
                       )}
@@ -377,21 +377,21 @@ const OrgTransportVehicles = () => {
                     <td style={{ padding: '12px 14px', fontSize: '12.5px' }}>
                       {v.fuel_type} &bull; <small style={{ color: v.gps_tracking_id ? '#059669' : '#64748B' }}>{v.gps_tracking_id || 'No GPS'}</small>
                       {(v.insurance_expiry || v.permit_expiry) && (
-                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                           {v.insurance_expiry ? `Ins: ${v.insurance_expiry.split('-').reverse().join('/')}` : ''}
                           {v.insurance_expiry && v.permit_expiry ? ' • ' : ''}
                           {v.permit_expiry ? `Permit: ${v.permit_expiry.split('-').reverse().join('/')}` : ''}
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px' }}><strong>{v.driver_name || 'Unassigned'}</strong><br /><small style={{ color: '#64748B' }}>{v.driver_phone}</small></td>
+                    <td style={{ padding: '12px 14px', fontSize: '13px' }}><strong>{v.driver_name || 'Unassigned'}</strong><br /><small style={{ color: 'var(--c-text-muted)' }}>{v.driver_phone}</small></td>
                     <td style={{ padding: '12px 14px' }}>
                       <span className="badge" style={{ 
                         background: v.status === 'In Service' ? '#D1FAE5' : '#FEF3C7', 
                         color: v.status === 'In Service' ? '#065F46' : '#92400E', 
                         padding: '4px 8px', 
                         borderRadius: '4px', 
-                        fontSize: '11px', 
+                        fontSize: '12px', 
                         fontWeight: '700' 
                       }}>
                         {v.status}
@@ -407,7 +407,7 @@ const OrgTransportVehicles = () => {
                       </button>
                       <button
                         onClick={() => handleDelete(v)}
-                        style={{ border: 'none', background: 'transparent', color: '#EF4444', cursor: 'pointer', padding: '4px 8px' }}
+                        style={{ border: 'none', background: 'transparent', color: 'var(--c-danger-fg)', cursor: 'pointer', padding: '4px 8px' }}
                         title="Decommission Vehicle"
                       >
                         <i className="fa-solid fa-trash"></i>
@@ -416,7 +416,7 @@ const OrgTransportVehicles = () => {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#64748B' }}>No vehicles found. Add one above.</td></tr>
+                <tr><td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>No vehicles found. Add one above.</td></tr>
               )}
             </tbody>
           </table>
@@ -435,12 +435,12 @@ const OrgTransportVehicles = () => {
       {/* Add / Edit Modal */}
       {isModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '24px', maxWidth: '480px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '18px', maxWidth: '480px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
                 {editingVehicle ? 'Edit Fleet Vehicle' : 'Add Vehicle to Fleet'}
               </h3>
-              <button onClick={handleCloseModal} style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer' }}>&times;</button>
+              <button onClick={handleCloseModal} style={{ background: 'transparent', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
             </div>
 
             <form onSubmit={handleSubmit}>

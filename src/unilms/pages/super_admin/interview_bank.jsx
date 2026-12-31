@@ -163,12 +163,12 @@ const SuperAdminInterviewBank = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1240px', margin: '0 auto' }}>
+    <div style={{ padding: '18px', maxWidth: '1240px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Interview Question Bank</h1>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748b' }}>
-            Manage platform interview questions, CSV imports, and domain/role mappings.
+          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Interview Question Bank</h1>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+            Interview questions.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -195,7 +195,7 @@ const SuperAdminInterviewBank = () => {
       )}
 
       {tab === 'questions' ? (
-        <div className="card" style={{ padding: '18px', borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff' }}>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
             <select value={domainFilter} onChange={(e) => { setPage(1); setDomainFilter(e.target.value); }} className="form-control" style={{ width: '180px' }}>
               <option value="ALL">All Domains</option>
@@ -218,18 +218,18 @@ const SuperAdminInterviewBank = () => {
               <option value="true">Active</option>
               <option value="false">Inactive</option>
             </select>
-            <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>
+            <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '12.5px', color: 'var(--c-text-muted)', fontWeight: 600 }}>
               Total: {total}
             </span>
           </div>
 
           {loading ? (
-            <div style={{ padding: '24px', color: '#64748b' }}>Loading…</div>
+            <div style={{ padding: '18px', color: 'var(--c-text-muted)' }}>Loading…</div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#64748b' }}>
+                  <tr style={{ borderBottom: '1px solid var(--c-border)', textAlign: 'left', color: 'var(--c-text-muted)' }}>
                     <th style={{ padding: '10px 8px' }}>Domain</th>
                     <th style={{ padding: '10px 8px' }}>Type / Diff</th>
                     <th style={{ padding: '10px 8px' }}>Question</th>
@@ -244,9 +244,9 @@ const SuperAdminInterviewBank = () => {
                       <td style={{ padding: '10px 8px', fontWeight: 700 }}>{q.domain}</td>
                       <td style={{ padding: '10px 8px' }}>{q.type} · {q.difficulty}</td>
                       <td style={{ padding: '10px 8px', maxWidth: '420px' }}>{q.questionText}</td>
-                      <td style={{ padding: '10px 8px', color: '#475569' }}>{(q.skillTags || []).join(', ') || '—'}</td>
+                      <td style={{ padding: '10px 8px', color: 'var(--c-text)' }}>{(q.skillTags || []).join(', ') || '—'}</td>
                       <td style={{ padding: '10px 8px' }}>
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: q.isActive ? '#166534' : '#64748b' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 700, color: q.isActive ? '#166534' : '#64748b' }}>
                           {q.isActive ? 'Active' : 'Inactive'}
                         </span>
                       </td>
@@ -264,13 +264,13 @@ const SuperAdminInterviewBank = () => {
           )}
         </div>
       ) : (
-        <div className="card" style={{ padding: '18px', borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', display: 'grid', gap: '12px' }}>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'grid', gap: '12px' }}>
           {domains.map((d, idx) => (
-            <div key={d.key} style={{ padding: '12px', border: '1px solid #e2e8f0', borderRadius: '10px', display: 'grid', gap: '8px' }}>
-              <div style={{ fontWeight: 800 }}>{d.label} ({d.key})</div>
+            <div key={d.key} style={{ padding: '12px', border: '1px solid var(--c-border)', borderRadius: '10px', display: 'grid', gap: '8px' }}>
+              <div style={{ fontWeight: 700 }}>{d.label} ({d.key})</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Program Match Keywords (comma separated)</label>
+                  <label style={{ fontSize: '12px', fontWeight: 700 }}>Program Match Keywords (comma separated)</label>
                   <input
                     className="form-control"
                     value={(d.programMatch || []).join(', ')}
@@ -282,7 +282,7 @@ const SuperAdminInterviewBank = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Target Roles (comma separated)</label>
+                  <label style={{ fontSize: '12px', fontWeight: 700 }}>Target Roles (comma separated)</label>
                   <input
                     className="form-control"
                     value={(d.roles || []).join(', ')}
@@ -305,8 +305,8 @@ const SuperAdminInterviewBank = () => {
       {/* Add/Edit Modal */}
       {modalOpen && (
         <div onClick={() => setModalOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', background: '#fff', borderRadius: '14px', padding: '22px' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '17px', fontWeight: 800 }}>{editing ? 'Edit Question' : 'Add Question'}</h3>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700 }}>{editing ? 'Edit Question' : 'Add Question'}</h3>
             <form onSubmit={handleSaveQuestion} style={{ display: 'grid', gap: '10px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                 <select className="form-control" value={form.domain} onChange={(e) => setForm({ ...form, domain: e.target.value })}>
@@ -359,9 +359,9 @@ const SuperAdminInterviewBank = () => {
       {/* CSV Modal */}
       {csvOpen && (
         <div onClick={() => setCsvOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '640px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: 800 }}>Import Questions CSV</h3>
-            <p style={{ fontSize: '12.5px', color: '#64748b', margin: '0 0 10px' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '640px', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700 }}>Import Questions CSV</h3>
+            <p style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', margin: '0 0 10px' }}>
               Columns: domain, targetRoles (|), skillTags (|), type, difficulty, questionText, optionA, optionB, optionC, optionD, correctOption (A-D), modelAnswer, explanation
             </p>
             <form onSubmit={handleImportCsv} style={{ display: 'grid', gap: '10px' }}>
@@ -382,7 +382,7 @@ const SuperAdminInterviewBank = () => {
                 <div style={{ fontSize: '12.5px', padding: '10px', borderRadius: '8px', background: csvResult.errors?.length ? '#FEF2F2' : '#ECFDF5' }}>
                   <div><strong>Imported:</strong> {csvResult.imported}</div>
                   {csvResult.errors?.length > 0 && (
-                    <ul style={{ margin: '6px 0 0', paddingLeft: '18px', color: '#B91C1C' }}>
+                    <ul style={{ margin: '6px 0 0', paddingLeft: '18px', color: 'var(--c-danger-fg)' }}>
                       {csvResult.errors.map((er, i) => <li key={i}>Row {er.row}: {er.message}</li>)}
                     </ul>
                   )}

@@ -174,7 +174,7 @@ const OrgAccountsHeads = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
@@ -193,12 +193,12 @@ const OrgAccountsHeads = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
@@ -206,11 +206,11 @@ const OrgAccountsHeads = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
-                Chart of Accounts &amp; Ledger Heads
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
+                Account heads
               </h2>
               {isSyncing && (
-                <span className="badge" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px', padding: '2px 8px', borderRadius: '12px' }}>
+                <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', padding: '2px 8px', borderRadius: '12px' }}>
                   <i className="fa-solid fa-rotate fa-spin me-1"></i> Syncing...
                 </span>
               )}
@@ -218,7 +218,7 @@ const OrgAccountsHeads = () => {
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
               Chart of Accounts &bull; Income, Expense, Asset, and Liability ledger codes
               {lastSyncTime && (
-                <span style={{ marginLeft: '10px', fontSize: '11.5px', color: '#94a3b8' }}>
+                <span style={{ marginLeft: '10px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   &bull; Last synced: {lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                 </span>
               )}
@@ -231,7 +231,7 @@ const OrgAccountsHeads = () => {
             type="button"
             onClick={() => loadHeads(false)}
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '13px', cursor: 'pointer' }}
           >
             <i className={`fa-solid fa-rotate ${loading ? 'fa-spin' : ''}`}></i>
             <span>Refresh</span>
@@ -239,23 +239,23 @@ const OrgAccountsHeads = () => {
           <Link 
             to="/unilms/org/accounts" 
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-chart-pie" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-chart-pie" style={{ color: 'var(--c-brand)' }}></i>
             <span>Dashboard</span>
           </Link>
           <Link 
             to="/unilms/org/accounts/transactions" 
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-money-bill-transfer" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-money-bill-transfer" style={{ color: 'var(--c-brand)' }}></i>
             <span>Transactions</span>
           </Link>
           <Link 
             to="/unilms/org/accounts/banks" 
             className="btn btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
           >
             <i className="fa-solid fa-building-columns"></i>
             <span>Bank &amp; Cash A/c</span>
@@ -264,58 +264,58 @@ const OrgAccountsHeads = () => {
       </div>
 
       {/* Statistical KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Heads</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>{heads.length} Defined</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Heads</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>{heads.length} Defined</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-tags"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Income Heads</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>{incomeCount} Heads</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Income Heads</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>{incomeCount} Heads</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-arrow-down-left"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Expense Heads</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>{expenseCount} Heads</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Expense Heads</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>{expenseCount} Heads</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-arrow-up-right"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assets &amp; Liabilities</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>{assetCount + liabilityCount} Heads</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assets &amp; Liabilities</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>{assetCount + liabilityCount} Heads</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-landmark"></i>
           </div>
         </div>
       </div>
 
       {/* Main Grid: Form on Left + Table on Right */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 340px) 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 340px) 1fr', gap: '16px', alignItems: 'start' }}>
         {/* Form Card */}
-        <div className="card" style={{ background: '#fff', padding: '22px 24px', borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <h2 style={{ marginTop: 0, fontSize: '18px', fontWeight: '700', marginBottom: '16px', color: '#1E293B' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: '22px 24px', borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <h2 style={{ marginTop: 0, fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-text-strong)' }}>
             {editingHead ? 'Edit Account Head' : 'Add Account Head'}
           </h2>
           <form onSubmit={handleSaveHead}>
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Head Name *</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Head Name *</label>
               <input 
                 type="text" 
                 required 
@@ -323,18 +323,18 @@ const OrgAccountsHeads = () => {
                 value={formData.head_name}
                 onChange={(e) => setFormData({ ...formData, head_name: e.target.value })}
                 className="form-control" 
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               />
             </div>
 
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Classification Type *</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Classification Type *</label>
               <select 
                 value={formData.head_type}
                 onChange={(e) => setFormData({ ...formData, head_type: e.target.value })}
                 className="form-control" 
                 required
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               >
                 <option value="Income">Income (+ Receipts)</option>
                 <option value="Expense">Expense (- Payments)</option>
@@ -345,14 +345,14 @@ const OrgAccountsHeads = () => {
             </div>
 
             <div className="form-group" style={{ marginBottom: '20px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>GL Code / Ledger Tag</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>GL Code / Ledger Tag</label>
               <input 
                 type="text" 
                 placeholder="e.g. 5007-LAB-AMC"
                 value={formData.gl_code}
                 onChange={(e) => setFormData({ ...formData, gl_code: e.target.value })}
                 className="form-control" 
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               />
             </div>
 
@@ -360,7 +360,7 @@ const OrgAccountsHeads = () => {
               <button 
                 type="submit" 
                 className="btn btn-primary" 
-                style={{ flex: 1, padding: '10px', fontWeight: '700', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
+                style={{ flex: 1, padding: '10px', fontWeight: '700', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
               >
                 {editingHead ? 'Update Head' : 'Save Head'}
               </button>
@@ -368,7 +368,7 @@ const OrgAccountsHeads = () => {
                 type="button" 
                 onClick={handleClear} 
                 className="btn btn-outline" 
-                style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#fff' }}
+                style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--c-border)', cursor: 'pointer', background: 'var(--c-surface)' }}
               >
                 Clear
               </button>
@@ -377,9 +377,9 @@ const OrgAccountsHeads = () => {
         </div>
         
         {/* Table Card */}
-        <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               Account Heads List
             </h2>
 
@@ -388,7 +388,7 @@ const OrgAccountsHeads = () => {
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="form-control"
-                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               >
                 <option value="All">All Classifications</option>
                 <option value="Income">Income</option>
@@ -404,7 +404,7 @@ const OrgAccountsHeads = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-control" 
                 placeholder="Search head name or GL..." 
-                style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1', minWidth: '200px' }} 
+                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', minWidth: '200px' }} 
               />
             </div>
           </div>
@@ -412,7 +412,7 @@ const OrgAccountsHeads = () => {
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>GL Code</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Head Name</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Classification</th>
@@ -430,17 +430,17 @@ const OrgAccountsHeads = () => {
 
                     return (
                       <tr key={h.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '14px 20px', fontWeight: '800', color: '#4F46E5', fontSize: '13px' }}>
+                        <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--c-brand)', fontSize: '13px' }}>
                           {h.gl_code || h.code}
                         </td>
-                        <td style={{ padding: '14px 20px', fontSize: '13.5px', fontWeight: '600', color: '#1E293B' }}>
+                        <td style={{ padding: '14px 20px', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)' }}>
                           {h.head_name || h.name}
                           {h.description && (
-                            <small style={{ display: 'block', color: '#94a3b8', fontWeight: 'normal', fontSize: '11.5px' }}>{h.description}</small>
+                            <small style={{ display: 'block', color: 'var(--c-text-muted)', fontWeight: 'normal', fontSize: '12px' }}>{h.description}</small>
                           )}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
-                          <span style={{ background: badgeBg, color: badgeColor, padding: '4px 10px', borderRadius: '12px', fontSize: '11.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <span style={{ background: badgeBg, color: badgeColor, padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: badgeColor }}></span>
                             {type}
                           </span>
@@ -451,7 +451,7 @@ const OrgAccountsHeads = () => {
                               type="button" 
                               onClick={() => handleEdit(h)} 
                               className="btn btn-outline" 
-                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#c7d2fe', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#c7d2fe', cursor: 'pointer' }}
                               title="Edit head"
                             >
                               <i className="fa-solid fa-pen-to-square"></i>
@@ -460,7 +460,7 @@ const OrgAccountsHeads = () => {
                               type="button" 
                               onClick={() => handleDelete(h)} 
                               className="btn btn-outline" 
-                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#DC2626', borderColor: '#fecaca', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#fecaca', cursor: 'pointer' }}
                               title="Delete head"
                             >
                               <i className="fa-solid fa-trash"></i>
@@ -472,7 +472,7 @@ const OrgAccountsHeads = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                    <td colSpan="4" style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                       No account heads found matching filter criteria.
                     </td>
                   </tr>
@@ -481,7 +481,7 @@ const OrgAccountsHeads = () => {
             </table>
           </div>
 
-          <div style={{ padding: '12px 20px', borderTop: '1px solid #e2e8f0' }}>
+          <div style={{ padding: '12px 20px', borderTop: '1px solid var(--c-border)' }}>
             <TablePagination
               currentPage={currentPage}
               totalItems={totalItems}

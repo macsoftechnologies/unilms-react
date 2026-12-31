@@ -259,19 +259,19 @@ const OrgPlacementsApplications = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #4F46E5, #4338CA)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
             <i className="fa-solid fa-users-viewfinder"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
               {drive ? drive.title : 'Candidate Shortlisting &amp; Screening Queue'}
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -287,8 +287,8 @@ const OrgPlacementsApplications = () => {
               onClick={() => placementsService.exportShortlist(drive.id)}
               className="btn btn-outline"
               style={{
-                background: '#EEF2FF',
-                color: '#4F46E5',
+                background: 'var(--c-brand-tint)',
+                color: 'var(--c-brand)',
                 fontWeight: '700',
                 border: '1px solid #C7D2FE',
                 padding: '10px 16px',
@@ -320,64 +320,64 @@ const OrgPlacementsApplications = () => {
               textDecoration: 'none'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
             <span>Back to Drives</span>
           </Link>
         </div>
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Total Applied</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#1E293B' }}>{totalApplicants}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Total Applied</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalApplicants}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-spinner"></i>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>In Progress</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#1E293B' }}>{inProgressCount}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>In Progress</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{inProgressCount}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-award"></i>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Selected</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#1E293B' }}>{selectedCount}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Selected</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{selectedCount}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: '#FEE2E2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-xmark"></i>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Rejected</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#1E293B' }}>{rejectedCount}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Rejected</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{rejectedCount}</div>
           </div>
         </div>
       </div>
 
       {/* Candidates Table */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ marginBottom: '16px' }}>
           <div style={{ marginBottom: '12px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Candidate Evaluation &amp; Rounds
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Candidates and rounds
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
-              Advance candidate recruitment rounds, add interviewer remarks, and issue placement offers.
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+              Move candidates through rounds and issue offers.
             </p>
           </div>
           <ListFilters
@@ -406,14 +406,14 @@ const OrgPlacementsApplications = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Candidate Student</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Roll Number</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Cohort</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Current Round</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Evaluation Notes</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Candidate Student</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Roll Number</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Cohort</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Current Round</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Status</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Evaluation Notes</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -423,53 +423,53 @@ const OrgPlacementsApplications = () => {
                 paginatedApps.map(a => (
                   <tr key={a.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '13px', display: 'block' }}>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13px', display: 'block' }}>
                         {a.first_name} {a.last_name}
                       </strong>
-                      <small style={{ color: '#64748B' }}>{a.email}</small>
+                      <small style={{ color: 'var(--c-text-muted)' }}>{a.email}</small>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: '#4F46E5' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: 'var(--c-brand)' }}>
                       {a.roll_number}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#64748B' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
                       <div>{a.cohort_name}</div>
-                      <div style={{ fontSize: '11.5px', color: a.eligible ? '#059669' : '#DC2626', fontWeight: 600 }}>
+                      <div style={{ fontSize: '12px', color: a.eligible ? '#059669' : '#DC2626', fontWeight: 600 }}>
                         CGPA {Number(a.cgpa || 0).toFixed(2)} • {a.active_backlogs} BL • {a.eligibility_reason}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ background: '#E0F2FE', color: '#0369A1', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '600' }}>
+                      <span style={{ background: 'var(--c-info-bg)', color: '#0369A1', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         {a.current_round}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {a.status === 'Selected' && (
-                        <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           Selected
                         </span>
                       )}
                       {a.status === 'Shortlisted' && (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           Shortlisted
                         </span>
                       )}
                       {a.status === 'In Progress' && (
-                        <span style={{ background: '#EEF2FF', color: '#4338CA', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           In Progress
                         </span>
                       )}
                       {a.status === 'Applied' && (
-                        <span style={{ background: '#F1F5F9', color: '#475569', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           Applied
                         </span>
                       )}
                       {a.status === 'Rejected' && (
-                        <span style={{ background: '#FEE2E2', color: '#991B1B', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-danger-bg)', color: '#991B1B', padding: '4px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           Rejected
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#64748B' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       {a.remarks || '-'}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -503,12 +503,12 @@ const OrgPlacementsApplications = () => {
                           onClick={() => handleOpenEval(a)}
                           className="btn-icon"
                           style={{
-                            background: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#475569'
+                            color: 'var(--c-text)'
                           }}
                           title="Evaluate Candidate"
                         >
@@ -520,12 +520,12 @@ const OrgPlacementsApplications = () => {
                             onClick={() => handleIssueOffer(a)}
                             className="btn-icon"
                             style={{
-                              background: '#D1FAE5',
+                              background: 'var(--c-success-bg)',
                               border: '1px solid #A7F3D0',
                               borderRadius: '6px',
                               padding: '5px 8px',
                               cursor: 'pointer',
-                              color: '#059669'
+                              color: 'var(--c-success-fg)'
                             }}
                             title="Select & Issue Placement Offer"
                           >
@@ -538,7 +538,7 @@ const OrgPlacementsApplications = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No student candidate applications found.
                   </td>
                 </tr>
@@ -573,7 +573,7 @@ const OrgPlacementsApplications = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             maxWidth: '500px',
             width: '100%',
@@ -582,32 +582,32 @@ const OrgPlacementsApplications = () => {
           }}>
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-pen-to-square me-2" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-pen-to-square me-2" style={{ color: 'var(--c-brand)' }}></i>
                   Evaluate Candidate
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   {evalApp.first_name} {evalApp.last_name} ({evalApp.roll_number})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseEval}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
             <form onSubmit={handleSaveEval}>
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 {(evalApp.resume_file_id || evalApp.resume_url) && (
                   <div style={{ marginBottom: '14px', padding: '10px 12px', background: '#EFF6FF', borderRadius: '8px', border: '1px solid #BFDBFE', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#1E3A8A' }}>
@@ -632,7 +632,7 @@ const OrgPlacementsApplications = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Current Recruitment Round
                     </label>
                     <input
@@ -646,7 +646,7 @@ const OrgPlacementsApplications = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Candidate Status
                     </label>
                     <select
@@ -661,7 +661,7 @@ const OrgPlacementsApplications = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Interviewer Remarks & Feedback
                     </label>
                     <textarea
@@ -677,11 +677,11 @@ const OrgPlacementsApplications = () => {
 
               <div style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',
-                background: '#F8FAFC'
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"

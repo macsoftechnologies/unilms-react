@@ -70,12 +70,12 @@ const OrgAssessmentsGrade = () => {
   };
 
   if (loading) {
-    return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading submission...</div>;
+    return <div style={{ padding: '28px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading submission...</div>;
   }
 
   if (!submission) {
     return (
-      <div style={{ maxWidth: '680px', margin: '32px auto', padding: '24px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '14px', textAlign: 'center' }}>
+      <div style={{ maxWidth: '680px', margin: '32px auto', padding: '18px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', textAlign: 'center' }}>
         <p style={{ color: '#991b1b', marginBottom: '16px' }}>{errorMsg || 'Select a submission from the Submissions page to evaluate it.'}</p>
         <button type="button" className="btn btn-outline" onClick={() => navigate('/unilms/org/assessments/submissions')}>
           Go to Submissions
@@ -88,7 +88,7 @@ const OrgAssessmentsGrade = () => {
     <div className="container-fluid p-0" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px 0' }}>Submission Evaluation</h3>
+          <h3 style={{ fontSize: '18px', fontWeight: '700', margin: '0 0 4px 0' }}>Submission Evaluation</h3>
           <p style={{ color: 'var(--text-secondary, #64748b)', margin: 0, fontSize: '13px' }}>
             Student: <strong>{submission.studentName}</strong> (Roll: {submission.rollNumber}) &bull; {assessment?.name || 'Assignment'}
           </p>
@@ -99,35 +99,35 @@ const OrgAssessmentsGrade = () => {
       </div>
 
       {saveSuccess && (
-        <div style={{ background: '#DCFCE7', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-success-bg)', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '13.5px', fontWeight: '600' }}>
           Grade saved to database.
         </div>
       )}
 
       {errorMsg && (
-        <div style={{ background: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '13.5px', fontWeight: '600' }}>
           {errorMsg}
         </div>
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '20px', alignItems: 'start' }}>
-        <div className="card" style={{ padding: '20px', borderRadius: '14px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <h4 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 800 }}>Submitted Content</h4>
+        <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <h4 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700 }}>Submitted Content</h4>
           {submission.file && (
-            <div style={{ marginBottom: '12px', padding: '10px 14px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+            <div style={{ marginBottom: '12px', padding: '10px 14px', background: 'var(--c-surface-subtle)', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
               <strong>Attached File:</strong>{' '}
               <a href={`/api/files/${submission.file.id}`} target="_blank" rel="noreferrer">
                 {submission.file.originalName}
               </a>
             </div>
           )}
-          <div style={{ whiteSpace: 'pre-wrap', fontSize: '13.5px', color: '#334155', lineHeight: 1.6 }}>
+          <div style={{ whiteSpace: 'pre-wrap', fontSize: '13px', color: 'var(--c-text)', lineHeight: 1.6 }}>
             {submission.text || 'No written text submitted.'}
           </div>
         </div>
 
-        <form onSubmit={handleSubmitGrade} className="card" style={{ padding: '20px', borderRadius: '14px', background: '#fff', border: '1px solid #e2e8f0', display: 'grid', gap: '12px' }}>
-          <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>Marks &amp; Feedback</h4>
+        <form onSubmit={handleSubmitGrade} className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', display: 'grid', gap: '12px' }}>
+          <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Marks &amp; Feedback</h4>
           <div>
             <label style={{ fontSize: '12.5px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
               Marks {assessment?.maxMarks ? `(0 - ${assessment.maxMarks})` : ''} *

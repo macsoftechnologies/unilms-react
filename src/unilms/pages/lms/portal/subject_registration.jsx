@@ -90,7 +90,7 @@ const StudentSubjectRegistration = () => {
 
   if (loading) {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#6B7280' }}>
+      <div style={{ padding: '28px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
         <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading elective registration...
       </div>
     );
@@ -101,12 +101,12 @@ const StudentSubjectRegistration = () => {
   const regBySubject = new Map(activeRegs.map((r) => [r.subjectId, r]));
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#111827' }}>
+        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--c-text-strong)' }}>
           Subject &amp; Elective Registration
         </h2>
-        <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
           {data?.student?.programName || 'Program'} &bull; {data?.student?.cohortName || ''} &bull; Term {data?.student?.semester || 1}
         </p>
       </div>
@@ -125,8 +125,8 @@ const StudentSubjectRegistration = () => {
 
       {/* Specialization Track Selector */}
       {(data?.tracks || []).length > 0 && (
-        <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Specialization Track</h4>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Specialization Track</h4>
           {data.approvedTrack ? (
             <div style={{ padding: '12px', background: '#EFF6FF', borderRadius: '8px', color: '#1E40AF', fontWeight: 600 }}>
               Selected Track: {data.approvedTrack.track?.name} ({data.approvedTrack.track?.code}) — {data.approvedTrack.status}
@@ -134,9 +134,9 @@ const StudentSubjectRegistration = () => {
           ) : (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
               {data.tracks.map((t) => (
-                <div key={t.id} style={{ border: '1px solid #E5E7EB', borderRadius: '10px', padding: '14px', minWidth: '220px' }}>
+                <div key={t.id} style={{ border: '1px solid var(--c-border)', borderRadius: '10px', padding: '14px', minWidth: '220px' }}>
                   <div style={{ fontWeight: 700 }}>{t.name} ({t.code})</div>
-                  <div style={{ fontSize: '12px', color: '#6B7280', marginBottom: '10px' }}>Min Credits: {t.minCredits}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginBottom: '10px' }}>Min Credits: {t.minCredits}</div>
                   <button type="button" className="btn btn-sm btn-primary" disabled={submitting} onClick={() => handleChooseTrack(t)}>
                     Choose Track
                   </button>
@@ -149,11 +149,11 @@ const StudentSubjectRegistration = () => {
 
       {/* Elective Groups */}
       {(data?.groups || []).map((g) => (
-        <div key={g.id} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+        <div key={g.id} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div>
-              <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>{g.name} ({g.code})</h4>
-              <div style={{ fontSize: '12px', color: '#6B7280' }}>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>{g.name} ({g.code})</h4>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                 Choose {g.minChoose} to {g.maxChoose} subject(s) &bull; {g.category}
               </div>
             </div>
@@ -163,9 +163,9 @@ const StudentSubjectRegistration = () => {
               const existing = regBySubject.get(s.id);
               const full = s.seatsLeft !== null && s.seatsLeft <= 0 && !existing;
               return (
-                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid var(--c-border)', borderRadius: '8px' }}>
                   <div>
-                    <strong>{s.code}</strong> — {s.name} <span style={{ fontSize: '12px', color: '#6B7280' }}>({s.credits} cr)</span>
+                    <strong>{s.code}</strong> — {s.name} <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>({s.credits} cr)</span>
                     <div style={{ fontSize: '12px', color: full ? '#DC2626' : '#059669' }}>
                       {s.maxSeats != null ? `Seats left: ${s.seatsLeft} / ${s.maxSeats}` : 'Unlimited seats'}
                     </div>
@@ -200,14 +200,14 @@ const StudentSubjectRegistration = () => {
 
       {/* Open Electives */}
       {(data?.openElectives || []).length > 0 && (
-        <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Open Electives</h4>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Open Electives</h4>
           <div style={{ display: 'grid', gap: '10px' }}>
             {data.openElectives.map((s) => {
               const existing = regBySubject.get(s.id);
               const full = s.seatsLeft !== null && s.seatsLeft <= 0 && !existing;
               return (
-                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid #E5E7EB', borderRadius: '8px' }}>
+                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid var(--c-border)', borderRadius: '8px' }}>
                   <div>
                     <strong>{s.code}</strong> — {s.name} ({s.credits} cr)
                     <div style={{ fontSize: '12px', color: full ? '#DC2626' : '#059669' }}>
@@ -231,8 +231,8 @@ const StudentSubjectRegistration = () => {
       )}
 
       {/* My Registrations Table */}
-      <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #E5E7EB)', borderRadius: '12px', padding: '20px' }}>
-        <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-main, #0F172A)' }}>My Elective Registrations</h4>
+      <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '12px', padding: '20px' }}>
+        <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700, color: 'var(--text-main, #0F172A)' }}>My Elective Registrations</h4>
         <div style={{ overflowX: 'auto' }}>
         <table className="table table-sm" style={{ fontSize: '13px', minWidth: '520px' }}>
           <thead>
@@ -245,7 +245,7 @@ const StudentSubjectRegistration = () => {
           </thead>
           <tbody>
             {(data?.registrations || []).length === 0 ? (
-              <tr><td colSpan="4" style={{ textAlign: 'center', color: '#6B7280' }}>No elective registrations yet.</td></tr>
+              <tr><td colSpan="4" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No elective registrations yet.</td></tr>
             ) : data.registrations.map((r) => (
               <tr key={r.id}>
                 <td><strong>{r.subject?.code}</strong> — {r.subject?.name}</td>

@@ -77,10 +77,10 @@ const LmsAssignmentsView = () => {
   if (!assignment) {
     return (
       <div style={{ maxWidth: '720px', margin: '48px auto', padding: '24px 16px', textAlign: 'center' }}>
-        <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '32px' }}>
-          <i className="fa-solid fa-file-circle-xmark" style={{ fontSize: '32px', color: '#94A3B8', marginBottom: '12px' }}></i>
-          <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Assignment Not Found</h2>
-          <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#64748B' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '22px' }}>
+          <i className="fa-solid fa-file-circle-xmark" style={{ fontSize: '32px', color: 'var(--c-text-muted)', marginBottom: '12px' }}></i>
+          <h2 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Assignment Not Found</h2>
+          <p style={{ margin: '0 0 18px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
             This assignment could not be loaded or is no longer available.
           </p>
           <Link to="/unilms/lms/assignments" className="btn btn-primary" style={{ padding: '8px 18px', borderRadius: '8px', textDecoration: 'none' }}>
@@ -93,11 +93,11 @@ const LmsAssignmentsView = () => {
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px 16px' }}>
-      <div style={{ marginBottom: '24px' }}>
+      <div style={{ marginBottom: '16px' }}>
         <Link 
           to="/unilms/lms/assignments" 
           onClick={handleBack} 
-          style={{ color: 'var(--primary, #6366F1)', textDecoration: 'none', fontSize: '14px', marginBottom: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '700' }}
+          style={{ color: 'var(--primary, #6366F1)', textDecoration: 'none', fontSize: '13.5px', marginBottom: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '700' }}
         >
           <i className="fa-solid fa-arrow-left"></i> Back to Assignments
         </Link>
@@ -109,7 +109,7 @@ const LmsAssignmentsView = () => {
             {assignment.courseName}
           </span>
         </div>
-        <h1 style={{ margin: '8px 0 4px', fontSize: '26px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+        <h1 style={{ margin: '8px 0 4px', fontSize: '22px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
           {assignment.title}
         </h1>
       </div>
@@ -121,18 +121,18 @@ const LmsAssignmentsView = () => {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '16px', alignItems: 'start' }}>
         {/* Left Column: Instructions and Feedback */}
         <div>
-          <div className="card" style={{ background: '#fff', border: '1px solid var(--border, #E2E8F0)', borderRadius: '16px', padding: '24px', marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 12px', color: 'var(--text-main, #0F172A)' }}>
+          <div className="card" style={{ background: 'var(--c-surface)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '18px', marginBottom: '20px' }}>
+            <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 12px', color: 'var(--text-main, #0F172A)' }}>
               Evaluation Brief & Instructions
             </h2>
-            <div style={{ color: 'var(--text-muted, #64748B)', lineHeight: '1.65', fontSize: '14.5px' }}>
+            <div style={{ color: 'var(--text-muted, #64748B)', lineHeight: '1.65', fontSize: '13.5px' }}>
               {assignment.description}
             </div>
 
-            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border, #E2E8F0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted, #64748B)' }}>
                 Maximum Marks: <strong style={{ color: 'var(--text-main, #0F172A)' }}>{assignment.maxMarks} Points</strong>
               </span>
@@ -140,7 +140,7 @@ const LmsAssignmentsView = () => {
                 <button
                   type="button"
                   onClick={() => filesService.downloadFile(assignment.attachmentFileId, assignment.attachmentName || 'assignment-attachment').catch(() => notify('Failed to download attachment.', 'error'))}
-                  style={{ background: 'none', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '6px 12px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: 'var(--primary, #6366F1)' }}
+                  style={{ background: 'none', border: '1px solid var(--border, var(--c-border))', borderRadius: '8px', padding: '6px 12px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: 'var(--primary, #6366F1)' }}
                 >
                   <i className="fa-solid fa-download me-1"></i> {assignment.attachmentName || 'Download Attachment'}
                 </button>
@@ -149,28 +149,28 @@ const LmsAssignmentsView = () => {
           </div>
 
           {assignment.submission && (
-            <div className="card" style={{ background: '#F8FAFC', border: '1px solid #10B981', borderRadius: '16px', padding: '24px' }}>
+            <div className="card" style={{ background: 'var(--c-surface-subtle)', border: '1px solid #10B981', borderRadius: '16px', padding: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <i className="fa-solid fa-circle-check" style={{ color: '#10B981', fontSize: '18px' }}></i>
-                <h2 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: '#065F46' }}>
+                <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)', fontSize: '18px' }}></i>
+                <h2 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: '#065F46' }}>
                   Faculty Evaluation & Feedback
                 </h2>
               </div>
-              <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                 <div style={{ minWidth: '100px' }}>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px', fontWeight: '700' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px', fontWeight: '700' }}>
                     Score Awarded
                   </div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A' }}>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                     {assignment.submission.marksObtained !== null ? assignment.submission.marksObtained : 'Pending'}
-                    <span style={{ fontSize: '14px', color: '#64748B', fontWeight: '600' }}> / {assignment.maxMarks}</span>
+                    <span style={{ fontSize: '13.5px', color: 'var(--c-text-muted)', fontWeight: '600' }}> / {assignment.maxMarks}</span>
                   </div>
                 </div>
                 <div style={{ flexGrow: 1 }}>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px', fontWeight: '700' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px', fontWeight: '700' }}>
                     Instructor Remarks
                   </div>
-                  <div style={{ background: '#fff', border: '1px solid #E2E8F0', padding: '12px 14px', borderRadius: '10px', fontSize: '13.5px', color: '#334155', lineHeight: '1.5' }}>
+                  <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', padding: '12px 14px', borderRadius: '10px', fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.5' }}>
                     {assignment.submission.feedback}
                   </div>
                 </div>
@@ -180,31 +180,31 @@ const LmsAssignmentsView = () => {
         </div>
 
         {/* Right Column: Submission Panel */}
-        <div className="card" style={{ background: '#fff', border: '1px solid var(--border, #E2E8F0)', borderRadius: '16px', padding: '24px' }}>
-          <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 16px', color: 'var(--text-main, #0F172A)' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '18px' }}>
+          <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 16px', color: 'var(--text-main, #0F172A)' }}>
             Student Submission Desk
           </h2>
           
-          <div style={{ marginBottom: '18px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-            <span style={{ color: '#64748B', fontWeight: '600' }}>Submission Deadline:</span>
-            <span style={{ fontWeight: '700', color: '#0F172A' }}>{formatDate(assignment.dueDate)}</span>
+          <div style={{ marginBottom: '18px', padding: '12px', background: 'var(--c-surface-subtle)', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
+            <span style={{ color: 'var(--c-text-muted)', fontWeight: '600' }}>Submission Deadline:</span>
+            <span style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{formatDate(assignment.dueDate)}</span>
           </div>
 
           {assignment.submission ? (
             <div style={{ marginBottom: '20px' }}>
               <div style={{ padding: '14px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '10px', marginBottom: '14px' }}>
-                <div style={{ color: '#059669', fontWeight: '700', fontSize: '13.5px', marginBottom: '2px' }}>
+                <div style={{ color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '13px', marginBottom: '2px' }}>
                   <i className="fa-solid fa-check-double me-1"></i> Assignment Handed In
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Submitted on {new Date(assignment.submission.submittedAt).toLocaleString()}
                 </div>
               </div>
 
               {assignment.submission.submissionText && (
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '6px' }}>Your Solution Summary:</label>
-                  <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '13px', color: '#334155', lineHeight: '1.5', maxHeight: '160px', overflowY: 'auto' }}>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>Your Solution Summary:</label>
+                  <div style={{ background: 'var(--c-surface-subtle)', padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.5', maxHeight: '160px', overflowY: 'auto' }}>
                     {assignment.submission.submissionText}
                   </div>
                 </div>
@@ -215,7 +215,7 @@ const LmsAssignmentsView = () => {
           {/* Form to submit or resubmit */}
           <form onSubmit={handleSubmit}>
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px', color: '#334155' }}>
+              <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px', color: 'var(--c-text)' }}>
                 {assignment.submission ? 'Resubmit Solution Text (Optional)' : 'Type or Paste Solution Text'}
               </label>
               <textarea 
@@ -223,26 +223,26 @@ const LmsAssignmentsView = () => {
                 onChange={(e) => setSubmissionText(e.target.value)} 
                 className="form-control" 
                 rows="4" 
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '13px' }} 
+                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }} 
                 placeholder="Explain methodology, algorithms, and key results..."
               />
             </div>
 
             <div className="form-group" style={{ marginBottom: '20px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px', color: '#334155' }}>
+              <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px', color: 'var(--c-text)' }}>
                 Upload Deliverable (PDF, ZIP, DOCX)
               </label>
               <input 
                 type="file" 
                 onChange={(e) => setSubmittedFile(e.target.files?.[0] || null)} 
                 className="form-control" 
-                style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '13px' }} 
+                style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }} 
               />
             </div>
 
             <button 
               type="submit" 
-              style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--primary, #6366F1)', color: '#fff', border: 'none', fontWeight: '700', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+              style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--primary, #6366F1)', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
             >
               <i className="fa-solid fa-paper-plane"></i>
               {assignment.submission ? 'Update / Resubmit Solution' : 'Hand In Assignment'}

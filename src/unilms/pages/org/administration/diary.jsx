@@ -152,23 +152,23 @@ const OrgAdministrationDiary = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
               }}
             >
               <i className="fa-solid fa-newspaper"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Institutional Diary &amp; Public Notice Board
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Diary and notices
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Campus announcements, administrative circulars, official circulars &amp; student notifications
+                Campus notices and circulars.
               </p>
             </div>
           </div>
@@ -178,7 +178,7 @@ const OrgAdministrationDiary = () => {
               className="btn btn-primary"
               onClick={handleOpenAdd}
               style={{
-                background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 border: 'none',
                 padding: '10px 18px',
@@ -214,7 +214,7 @@ const OrgAdministrationDiary = () => {
                 whiteSpace: 'nowrap'
               }}
             >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
               <span>Admin Hub</span>
             </Link>
           </div>
@@ -223,7 +223,7 @@ const OrgAdministrationDiary = () => {
         {/* Filter Toolbar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '360px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
             <input
               type="text"
               placeholder="Search circulars and notices..."
@@ -278,11 +278,11 @@ const OrgAdministrationDiary = () => {
                 paginatedItems.map((d) => (
                   <tr key={d.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', maxWidth: '300px' }}>
-                      <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px', display: 'block' }}>{d.title}</strong>
+                      <strong style={{ color: 'var(--text-primary)', fontSize: '13px', display: 'block' }}>{d.title}</strong>
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{d.content.slice(0, 75)}...</span>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11.5px' }}>
+                      <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                         {d.target_audience}
                       </span>
                     </td>
@@ -309,7 +309,7 @@ const OrgAdministrationDiary = () => {
                           type="button"
                           className="btn-icon text-danger"
                           onClick={() => handleDelete(d.id)}
-                          style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', fontSize: '13px' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '13px' }}
                           title="Delete"
                         >
                           <i className="fa-solid fa-trash"></i>
@@ -348,14 +348,14 @@ const OrgAdministrationDiary = () => {
           <div
             className="drawer-content"
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '520px', background: '#fff', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
+            style={{ width: '100%', maxWidth: '520px', background: 'var(--c-surface)', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
           >
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div className="drawer-header" style={{ background: 'linear-gradient(135deg, #6366F1, #4F46E5)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>
+              <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                   {editingNotice ? 'Edit Notice' : 'Post New Notice'}
                 </h3>
-                <button type="button" className="btn-close" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
+                <button type="button" className="btn-close" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
@@ -424,7 +424,7 @@ const OrgAdministrationDiary = () => {
                 <button type="button" className="btn btn-outline" onClick={() => setIsDrawerOpen(false)} style={{ borderRadius: '8px', padding: '8px 16px' }}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
                   Save Notice
                 </button>
               </div>

@@ -219,7 +219,7 @@ const SuperAdminOrgForm = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -238,19 +238,19 @@ const SuperAdminOrgForm = () => {
                                 height: '46px',
                                 minWidth: '46px',
                                 borderRadius: '12px',
-                                background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
+                                background: 'var(--c-brand)',
                                 color: '#ffffff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
                             }}
                         >
                             <i className={isEdit ? "fa-solid fa-pen" : "fa-solid fa-plus"}></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 {isEdit ? 'Edit Organization' : 'Create New Organization'}
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
@@ -272,8 +272,8 @@ const SuperAdminOrgForm = () => {
                         borderRadius: '12px',
                         padding: '14px 18px',
                         marginBottom: '20px',
-                        color: '#dc2626',
-                        fontSize: '14px',
+                        color: 'var(--c-danger-fg)',
+                        fontSize: '13.5px',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '10px'
@@ -290,7 +290,7 @@ const SuperAdminOrgForm = () => {
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-                        gap: '24px',
+                        gap: '16px',
                         alignItems: 'start'
                     }}>
                         {/* Main Details Column */}
@@ -300,14 +300,14 @@ const SuperAdminOrgForm = () => {
                                 background: 'var(--bg-card, #ffffff)',
                                 padding: 'clamp(16px, 3vw, 24px)',
                                 borderRadius: '16px',
-                                marginBottom: '24px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                marginBottom: '16px',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 boxShadow: 'var(--shadow-sm)'
                             }}>
-                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '18px', fontWeight: '700' }}>
+                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '15px', fontWeight: '700' }}>
                                     1. Institutional Details
                                 </h3>
-                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, #e2e8f0)', marginBottom: '20px' }} />
+                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, var(--c-border))', marginBottom: '20px' }} />
                                 
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '16px' }}>
                                     <div className="form-group">
@@ -320,7 +320,7 @@ const SuperAdminOrgForm = () => {
                                             id="org_name_input" 
                                             className="form-control" 
                                             required 
-                                            style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} 
+                                            style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} 
                                             value={name} 
                                             onChange={(e) => setName(e.target.value)}
                                             placeholder="e.g. National Institute of Technology & Science" 
@@ -337,7 +337,7 @@ const SuperAdminOrgForm = () => {
                                             className="form-control" 
                                             required 
                                             disabled={isEdit}
-                                            style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontWeight: '700', textTransform: 'uppercase', fontSize: '14px', background: isEdit ? 'rgba(0,0,0,0.05)' : 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)', cursor: isEdit ? 'not-allowed' : 'text' }} 
+                                            style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontWeight: '700', textTransform: 'uppercase', fontSize: '13.5px', background: isEdit ? 'rgba(0,0,0,0.05)' : 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)', cursor: isEdit ? 'not-allowed' : 'text' }} 
                                             value={code} 
                                             onChange={(e) => setCode(e.target.value.toUpperCase())}
                                             placeholder="e.g. AIT" 
@@ -354,7 +354,7 @@ const SuperAdminOrgForm = () => {
                                         name="admin_email" 
                                         className="form-control" 
                                         required 
-                                        style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} 
+                                        style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} 
                                         value={adminEmail} 
                                         onChange={(e) => setAdminEmail(e.target.value)}
                                         placeholder="admin@campus.edu" 
@@ -364,17 +364,18 @@ const SuperAdminOrgForm = () => {
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '16px' }}>
                                     <div className="form-group" style={{ margin: 0 }}>
                                         <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Admin Name</label>
-                                        <input type="text" name="admin_name" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="e.g. Dr. R. Kumar (Registrar)" />
+                                        <input type="text" name="admin_name" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="e.g. Dr. R. Kumar (Registrar)" />
                                     </div>
                                     <div className="form-group" style={{ margin: 0 }}>
-                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Domain</label>
-                                        <input type="text" name="domain" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={domain} onChange={(e) => setDomain(e.target.value.trim().toLowerCase())} placeholder={code ? `${code.toLowerCase()}.unilms.in` : 'college.unilms.in'} />
+                                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>UniLMS web address <span style={{ fontWeight: 400, color: 'var(--c-text-muted)' }}>(optional)</span></label>
+                                        <input type="text" name="domain" className="form-control" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={domain} onChange={(e) => setDomain(e.target.value.trim().toLowerCase())} placeholder={code ? `${code.toLowerCase()}.unilms.in` : 'college.unilms.in'} />
+                                        <div style={{ fontSize: '11.5px', color: 'var(--c-text-muted)', marginTop: '5px' }}>The address this college opens UniLMS on, not its own website. Leave blank to use the college code (e.g. {code ? `${code.toLowerCase()}.unilms.in` : 'abc.unilms.in'}).</div>
                                     </div>
                                 </div>
 
                                 <div className="form-group" style={{ marginBottom: '16px' }}>
                                     <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--text-main, #1e293b)' }}>Address</label>
-                                    <textarea name="address" className="form-control" rows="2" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city, district, state, PIN" />
+                                    <textarea name="address" className="form-control" rows="2" style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)' }} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city, district, state, PIN" />
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '14px', marginBottom: '16px' }}>
@@ -403,7 +404,7 @@ const SuperAdminOrgForm = () => {
                                                 autoComplete="new-password"
                                                 className="form-control" 
                                                 required={!isEdit}
-                                                style={{ width: '100%', padding: '10px 38px 10px 12px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '14px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)', boxSizing: 'border-box' }} 
+                                                style={{ width: '100%', padding: '10px 38px 10px 12px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13.5px', background: 'var(--surface, #ffffff)', color: 'var(--text-main, #1e293b)', boxSizing: 'border-box' }} 
                                                 value={adminPassword} 
                                                 onChange={(e) => setAdminPassword(e.target.value)}
                                                 placeholder={isEdit ? 'Leave blank to retain current password' : 'Enter min 8 chars or click Generate'} 
@@ -412,7 +413,7 @@ const SuperAdminOrgForm = () => {
                                                 type="button"
                                                 onClick={() => setShowAdminPassword((v) => !v)}
                                                 title={showAdminPassword ? 'Hide password' : 'Show password'}
-                                                style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+                                                style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--c-text-muted)', cursor: 'pointer', padding: '4px' }}
                                             >
                                                 <i className={`fa-solid ${showAdminPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                                             </button>
@@ -448,17 +449,17 @@ const SuperAdminOrgForm = () => {
                                         alignItems: 'center',
                                         gap: '16px',
                                         padding: '16px',
-                                        border: '2px dashed var(--border-color, #cbd5e1)',
+                                        border: '2px dashed var(--border-color, var(--c-border))',
                                         borderRadius: '12px',
                                         background: 'var(--surface-hover, rgba(0, 0, 0, 0.01))',
                                         flexWrap: 'wrap'
                                     }}>
                                         {logoPreview ? (
-                                            <div style={{ position: 'relative', width: '64px', height: '64px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-color, #cbd5e1)', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <div style={{ position: 'relative', width: '64px', height: '64px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                                 <img src={logoPreview} alt="Logo preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                                             </div>
                                         ) : (
-                                            <div style={{ width: '64px', height: '64px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.08)', border: '1px solid rgba(99, 102, 241, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary, #6366f1)', fontSize: '24px' }}>
+                                            <div style={{ width: '64px', height: '64px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.08)', border: '1px solid rgba(99, 102, 241, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary, #6366f1)', fontSize: '20px' }}>
                                                 <i className="fa-solid fa-building-columns"></i>
                                             </div>
                                         )}
@@ -496,8 +497,8 @@ const SuperAdminOrgForm = () => {
                                                         onClick={handleRemoveLogo}
                                                         style={{
                                                             padding: '7px 12px',
-                                                            background: '#FEF2F2',
-                                                            color: '#DC2626',
+                                                            background: 'var(--c-danger-bg)',
+                                                            color: 'var(--c-danger-fg)',
                                                             border: '1px solid #FECACA',
                                                             borderRadius: '8px',
                                                             fontSize: '12.5px',
@@ -525,16 +526,16 @@ const SuperAdminOrgForm = () => {
                                 background: 'var(--bg-card, #ffffff)',
                                 padding: 'clamp(16px, 3vw, 24px)',
                                 borderRadius: '16px',
-                                marginBottom: '24px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                marginBottom: '16px',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 boxShadow: 'var(--shadow-sm)'
                             }}>
-                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '18px', fontWeight: '700' }}>
+                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '15px', fontWeight: '700' }}>
                                     2. Licensed Modules
                                 </h3>
-                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, #e2e8f0)', marginBottom: '20px' }} />
+                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, var(--c-border))', marginBottom: '20px' }} />
                                 
-                                <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                                         <input 
                                             type="checkbox" 
@@ -544,7 +545,7 @@ const SuperAdminOrgForm = () => {
                                             onChange={(e) => setCmsEnabled(e.target.checked)}
                                             style={{ width: '18px', height: '18px', accentColor: 'var(--primary, #6366f1)', cursor: 'pointer' }} 
                                         />
-                                        <span style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text-main, #1e293b)' }}>CMS Module: Core Base</span>
+                                        <span style={{ fontWeight: '600', fontSize: '13.5px', color: 'var(--text-main, #1e293b)' }}>CMS Module: Core Base</span>
                                     </label>
                                     
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
@@ -556,27 +557,27 @@ const SuperAdminOrgForm = () => {
                                             onChange={(e) => setLmsEnabled(e.target.checked)}
                                             style={{ width: '18px', height: '18px', accentColor: 'var(--primary, #6366f1)', cursor: 'pointer' }} 
                                         />
-                                        <span style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text-main, #1e293b)' }}>Enable LMS &amp; Classroom Engine</span>
+                                        <span style={{ fontWeight: '600', fontSize: '13.5px', color: 'var(--text-main, #1e293b)' }}>Enable LMS &amp; Classroom Engine</span>
                                     </label>
                                 </div>
 
-                                <div style={{ marginTop: '14px', padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', opacity: lmsEnabled ? 1 : 0.55 }}>
+                                <div style={{ marginTop: '14px', padding: '14px', borderRadius: '12px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', opacity: lmsEnabled ? 1 : 0.55 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                        <span style={{ fontSize: '13px', fontWeight: '700', color: '#334155' }}>LMS Feature Switches</span>
+                                        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text)' }}>LMS Feature Switches</span>
                                         <div style={{ display: 'flex', gap: '10px', fontSize: '12px' }}>
-                                            <button type="button" disabled={!lmsEnabled} onClick={() => setLmsFeatures({})} style={{ background: 'none', border: 'none', color: '#6366f1', fontWeight: '600', cursor: lmsEnabled ? 'pointer' : 'not-allowed', padding: 0 }}>Select all</button>
+                                            <button type="button" disabled={!lmsEnabled} onClick={() => setLmsFeatures({})} style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontWeight: '600', cursor: lmsEnabled ? 'pointer' : 'not-allowed', padding: 0 }}>Select all</button>
                                             <button type="button" disabled={!lmsEnabled} onClick={() => {
                                                 const allOff = {};
                                                 lmsFeaturesCatalog.forEach(f => { allOff[f.key] = false; });
                                                 setLmsFeatures(allOff);
-                                            }} style={{ background: 'none', border: 'none', color: '#64748b', fontWeight: '600', cursor: lmsEnabled ? 'pointer' : 'not-allowed', padding: 0 }}>None</button>
+                                            }} style={{ background: 'none', border: 'none', color: 'var(--c-text-muted)', fontWeight: '600', cursor: lmsEnabled ? 'pointer' : 'not-allowed', padding: 0 }}>None</button>
                                         </div>
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
                                         {lmsFeaturesCatalog.map((f) => {
                                             const checked = lmsFeatures[f.key] !== false;
                                             return (
-                                                <label key={f.key} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 10px', borderRadius: '8px', background: '#fff', border: '1px solid #e2e8f0', cursor: lmsEnabled ? 'pointer' : 'not-allowed' }}>
+                                                <label key={f.key} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px 10px', borderRadius: '8px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', cursor: lmsEnabled ? 'pointer' : 'not-allowed' }}>
                                                     <input
                                                         type="checkbox"
                                                         disabled={!lmsEnabled}
@@ -590,8 +591,8 @@ const SuperAdminOrgForm = () => {
                                                         style={{ marginTop: '2px', accentColor: '#6366f1' }}
                                                     />
                                                     <div>
-                                                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#1e293b' }}>{f.label}</div>
-                                                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>{f.description}</div>
+                                                        <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)' }}>{f.label}</div>
+                                                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{f.description}</div>
                                                     </div>
                                                 </label>
                                             );
@@ -605,13 +606,13 @@ const SuperAdminOrgForm = () => {
                                 background: 'var(--bg-card, #ffffff)',
                                 padding: 'clamp(16px, 3vw, 24px)',
                                 borderRadius: '16px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 boxShadow: 'var(--shadow-sm)'
                             }}>
-                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '18px', fontWeight: '700' }}>
+                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '15px', fontWeight: '700' }}>
                                     3. Subscription Plan Package
                                 </h3>
-                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, #e2e8f0)', marginBottom: '20px' }} />
+                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, var(--c-border))', marginBottom: '20px' }} />
                                 
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '14px' }}>
                                     {(plans || []).map(plan => (
@@ -628,15 +629,15 @@ const SuperAdminOrgForm = () => {
                                                 position: 'relative'
                                             }}
                                         >
-                                            <div style={{ fontWeight: '700', fontSize: '16px', marginBottom: '6px', color: 'var(--text-main, #1e293b)' }}>{plan.name}</div>
-                                            <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary, #6366f1)', marginBottom: '8px' }}>
+                                            <div style={{ fontWeight: '700', fontSize: '14px', marginBottom: '6px', color: 'var(--text-main, #1e293b)' }}>{plan.name}</div>
+                                            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--primary, #6366f1)', marginBottom: '8px' }}>
                                                 ₹{(Number(plan.price) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                 <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}> / {plan.duration_months || plan.durationMonths || 1}mo</span>
                                             </div>
                                             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', lineHeight: '1.4' }}>{plan.features}</div>
                                             
                                             {selectedPlanId === plan.id && (
-                                                <div style={{ position: 'absolute', top: '12px', right: '12px', color: 'var(--primary, #6366f1)', fontSize: '16px' }}>
+                                                <div style={{ position: 'absolute', top: '12px', right: '12px', color: 'var(--primary, #6366f1)', fontSize: '14px' }}>
                                                     <i className="fa-solid fa-circle-check"></i>
                                                 </div>
                                             )}
@@ -650,17 +651,17 @@ const SuperAdminOrgForm = () => {
                                 background: 'var(--bg-card, #ffffff)',
                                 padding: 'clamp(16px, 3vw, 24px)',
                                 borderRadius: '16px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 boxShadow: 'var(--shadow-sm)',
                                 marginTop: '20px'
                             }}>
-                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '18px', fontWeight: '700' }}>
+                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '15px', fontWeight: '700' }}>
                                     4. Offered Degrees
                                 </h3>
                                 <p style={{ margin: '-6px 0 12px', fontSize: '12.5px', color: 'var(--text-muted, #64748b)', lineHeight: 1.5 }}>
                                     Which degrees this college may run. The college then adds its own departments and branches (e.g. B.Tech → CSE, ECE) and its standard POs are created automatically.
                                 </p>
-                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, #e2e8f0)', marginBottom: '14px' }} />
+                                <hr style={{ border: 0, borderTop: '1px solid var(--border-color, var(--c-border))', marginBottom: '14px' }} />
                                 <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', marginBottom: '12px', fontSize: '13px' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                                         <input type="radio" name="offer_mode" checked={offerMode === 'SELECTED'} onChange={() => setOfferMode('SELECTED')} />
@@ -674,9 +675,9 @@ const SuperAdminOrgForm = () => {
                                 {offerMode === 'SELECTED' && (
                                     <>
                                         <div style={{ display: 'flex', gap: '12px', fontSize: '12px', marginBottom: '8px' }}>
-                                            <button type="button" onClick={() => setOfferCodes(degreeCatalog.map(d => d.code))} style={{ background: 'none', border: 'none', color: '#6366f1', fontWeight: 600, cursor: 'pointer', padding: 0 }}>Select all</button>
-                                            <button type="button" onClick={() => setOfferCodes(Object.keys(usedDegrees))} style={{ background: 'none', border: 'none', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0 }}>None</button>
-                                            <span style={{ color: '#64748b' }}>{offerCodes.length} selected</span>
+                                            <button type="button" onClick={() => setOfferCodes(degreeCatalog.map(d => d.code))} style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontWeight: 600, cursor: 'pointer', padding: 0 }}>Select all</button>
+                                            <button type="button" onClick={() => setOfferCodes(Object.keys(usedDegrees))} style={{ background: 'none', border: 'none', color: 'var(--c-text-muted)', fontWeight: 600, cursor: 'pointer', padding: 0 }}>None</button>
+                                            <span style={{ color: 'var(--c-text-muted)' }}>{offerCodes.length} selected</span>
                                         </div>
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 210px), 1fr))', gap: '8px' }}>
                                             {degreeCatalog.map(d => {
@@ -692,8 +693,8 @@ const SuperAdminOrgForm = () => {
                                                             style={{ marginTop: '2px' }}
                                                         />
                                                         <span style={{ fontSize: '12.5px', lineHeight: 1.35 }}>
-                                                            <strong>{d.name}</strong> <span style={{ color: '#64748b' }}>· {d.durationYears} yrs · {d.termType === 'ANNUAL' ? 'Annual' : 'Semester'}</span>
-                                                            <span style={{ display: 'block', color: '#64748b', fontSize: '11.5px' }}>{d.fullName}{locked ? ` — used by ${usedDegrees[d.code]} program(s)` : ''}</span>
+                                                            <strong>{d.name}</strong> <span style={{ color: 'var(--c-text-muted)' }}>· {d.durationYears} yrs · {d.termType === 'ANNUAL' ? 'Annual' : 'Semester'}</span>
+                                                            <span style={{ display: 'block', color: 'var(--c-text-muted)', fontSize: '12px' }}>{d.fullName}{locked ? ` — used by ${usedDegrees[d.code]} program(s)` : ''}</span>
                                                         </span>
                                                     </label>
                                                 );
@@ -714,40 +715,40 @@ const SuperAdminOrgForm = () => {
                                 background: 'var(--bg-card, #ffffff)',
                                 padding: 'clamp(16px, 3vw, 24px)',
                                 borderRadius: '16px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 boxShadow: 'var(--shadow-sm)',
                                 position: 'sticky',
                                 top: '20px'
                             }}>
-                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '18px', fontWeight: '700', marginBottom: '4px' }}>
+                                <h3 style={{ marginTop: 0, color: 'var(--text-main, #1e293b)', fontSize: '15px', fontWeight: '700', marginBottom: '4px' }}>
                                     Provisioning Summary
                                 </h3>
                                 <div style={{ fontSize: '13px', color: 'var(--text-muted, #64748b)', marginBottom: '20px' }}>License Review &amp; Order Confirmation</div>
                                 
                                 {logoPreview && (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(99, 102, 241, 0.05)', borderRadius: '10px', marginBottom: '16px', border: '1px solid rgba(99, 102, 241, 0.15)' }}>
-                                        <img src={logoPreview} alt="Institution logo preview" style={{ width: '42px', height: '42px', objectFit: 'contain', borderRadius: '8px', background: '#ffffff', padding: '2px', border: '1px solid var(--border-color, #e2e8f0)' }} />
+                                        <img src={logoPreview} alt="Institution logo preview" style={{ width: '42px', height: '42px', objectFit: 'contain', borderRadius: '8px', background: 'var(--c-surface)', padding: '2px', border: '1px solid var(--border-color, var(--c-border))' }} />
                                         <div>
                                             <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>{name || 'New Organization'}</div>
-                                            <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>{code ? `Code: ${code}` : 'Emblem Attached'}</div>
+                                            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{code ? `Code: ${code}` : 'Emblem Attached'}</div>
                                         </div>
                                     </div>
                                 )}
 
-                                <div style={{ background: 'rgba(0, 0, 0, 0.02)', padding: '16px', borderRadius: '12px', marginBottom: '20px', border: '1px solid var(--border-color, #e2e8f0)' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13.5px' }}>
+                                <div style={{ background: 'rgba(0, 0, 0, 0.02)', padding: '16px', borderRadius: '12px', marginBottom: '20px', border: '1px solid var(--border-color, var(--c-border))' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13px' }}>
                                         <span style={{ color: 'var(--text-muted, #64748b)' }}>Selected Plan:</span>
                                         <span style={{ fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>{selectedPlan.name}</span>
                                     </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13.5px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13px' }}>
                                         <span style={{ color: 'var(--text-muted, #64748b)' }}>Billing Duration:</span>
                                         <span style={{ fontWeight: '600', color: 'var(--text-main, #1e293b)' }}>{selectedPlan.durationMonths || selectedPlan.duration_months} Month(s)</span>
                                     </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13.5px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13px' }}>
                                         <span style={{ color: 'var(--text-muted, #64748b)' }}>CMS Feature:</span>
                                         <span style={{ fontWeight: '600', color: cmsEnabled ? '#16a34a' : '#64748b' }}>{cmsEnabled ? 'Enabled' : 'Disabled'}</span>
                                     </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13.5px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '13px' }}>
                                         <span style={{ color: 'var(--text-muted, #64748b)' }}>LMS Feature:</span>
                                         <span style={{ fontWeight: '600', color: lmsEnabled ? '#16a34a' : '#64748b' }}>
                                             {lmsEnabled
@@ -755,16 +756,16 @@ const SuperAdminOrgForm = () => {
                                                 : 'Disabled'}
                                         </span>
                                     </div>
-                                    <hr style={{ border: 0, borderTop: '1px dashed var(--border-color, #cbd5e1)', margin: '14px 0' }} />
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '17px' }}>
+                                    <hr style={{ border: 0, borderTop: '1px dashed var(--border-color, var(--c-border))', margin: '14px 0' }} />
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
                                         <span style={{ fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>Total Due:</span>
-                                        <span style={{ fontWeight: '800', color: 'var(--primary, #6366f1)' }}>
+                                        <span style={{ fontWeight: '700', color: 'var(--primary, #6366f1)' }}>
                                             ₹{Number(selectedPlan.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </span>
                                     </div>
                                 </div>
                                 
-                                {!isEdit && <div style={{ marginBottom: '20px', background: 'rgba(0, 0, 0, 0.02)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                                {!isEdit && <div style={{ marginBottom: '20px', background: 'rgba(0, 0, 0, 0.02)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color, var(--c-border))' }}>
                                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer' }}>
                                         <input 
                                             type="checkbox" 
@@ -786,11 +787,11 @@ const SuperAdminOrgForm = () => {
                                             value={paymentMethod}
                                             onChange={(e) => setPaymentMethod(e.target.value)}
                                             className="form-control"
-                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', background: 'var(--bg-card, #fff)' }}
                                         >
                                             {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                                         </select>
-                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                        <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
                                             Payments are recorded by hand — no payment gateway is connected yet.
                                         </div>
                                     </div>}
@@ -800,7 +801,7 @@ const SuperAdminOrgForm = () => {
                                     type="submit" 
                                     disabled={loading}
                                     className="btn btn-primary" 
-                                    style={{ width: '100%', padding: '13px', fontSize: '15px', fontWeight: '700', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: loading ? 'not-allowed' : 'pointer' }}
+                                    style={{ width: '100%', padding: '13px', fontSize: '14px', fontWeight: '700', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: loading ? 'not-allowed' : 'pointer' }}
                                 >
                                     <i className={loading ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-check"}></i>
                                     <span>{loading ? (isEdit ? 'Saving changes...' : 'Setting up the college...') : (isEdit ? 'Save Changes' : 'Provision Campus & Launch')}</span>
@@ -813,14 +814,14 @@ const SuperAdminOrgForm = () => {
 
             {successModal && (
                 <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-                    <div role="dialog" aria-modal="true" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
+                    <div role="dialog" aria-modal="true" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                                 <i className="fa-solid fa-circle-check"></i>
                             </div>
-                            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-main, #1e293b)' }}>{successModal.title}</h3>
+                            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>{successModal.title}</h3>
                         </div>
-                        <p style={{ margin: '0 0 14px', fontSize: '13.5px', color: 'var(--text-muted, #64748b)', lineHeight: 1.5 }}>{successModal.message}</p>
+                        <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: 1.5 }}>{successModal.message}</p>
                         <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13px' }}>
                             <div><strong>Org Code:</strong> <code>{successModal.code}</code></div>
                             <div><strong>Admin Email:</strong> <code>{successModal.adminEmail}</code></div>

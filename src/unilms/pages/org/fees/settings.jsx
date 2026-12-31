@@ -397,18 +397,18 @@ const OrgFeesSettings = () => {
   ];
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#111827' }}>
-          Fee Settings, Concessions, Late Fees & Refunds
+        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--c-text-strong)' }}>
+          Fee settings
         </h2>
-        <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>
-          Configure ledger head mappings, manage fee concessions/waivers, late-fee rules, refunds, and cancelled receipts.
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
+          Concessions, late fees, refunds and cancelled receipts.
         </p>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', borderBottom: '1px solid #E5E7EB', paddingBottom: '12px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--c-border)', paddingBottom: '12px' }}>
         {tabs.map((t) => {
           const active = activeTab === t.key;
           return (
@@ -435,15 +435,15 @@ const OrgFeesSettings = () => {
       </div>
 
       {loading && (
-        <div style={{ padding: '24px', textAlign: 'center', color: '#6B7280' }}>
+        <div style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
           <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading...
         </div>
       )}
 
       {/* TAB 1: ACCOUNTING SETTINGS */}
       {!loading && activeTab === 'accounting' && (
-        <form onSubmit={handleSaveAccounting} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Receipt Numbering</h4>
+        <form onSubmit={handleSaveAccounting} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Receipt Numbering</h4>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Receipt Prefix</label>
@@ -455,13 +455,13 @@ const OrgFeesSettings = () => {
                 value={acctForm.receiptPrefix}
                 onChange={(e) => setAcctForm({ ...acctForm, receiptPrefix: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') })}
               />
-              <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                 Next receipt looks like <strong>{(acctForm.receiptPrefix || 'RCP-FEE')}-{new Date().getFullYear()}-A1B2C3</strong>. Leave blank for the default.
               </div>
             </div>
           </div>
 
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Ledger Head & Bank Account Mapping</h4>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Ledger Head & Bank Account Mapping</h4>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Fee Income Head</label>
@@ -528,7 +528,7 @@ const OrgFeesSettings = () => {
             </div>
           </div>
 
-          <h5 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '10px' }}>Bank / Cash Account by Payment Mode</h5>
+          <h5 style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '10px' }}>Bank / Cash Account by Payment Mode</h5>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '20px' }}>
             {PAYMENT_MODES.map((mode) => (
               <div key={mode}>
@@ -561,8 +561,8 @@ const OrgFeesSettings = () => {
       {/* TAB 2: CONCESSIONS */}
       {!loading && activeTab === 'concessions' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleCreateConcession} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>New Concession / Scholarship Request</h4>
+          <form onSubmit={handleCreateConcession} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>New Concession / Scholarship Request</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600 }}>Student *</label>
@@ -671,9 +671,9 @@ const OrgFeesSettings = () => {
             </div>
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Concession Requests</h4>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Concession Requests</h4>
               <select
                 className="form-select"
                 style={{ width: '180px' }}
@@ -702,14 +702,14 @@ const OrgFeesSettings = () => {
                 </thead>
                 <tbody>
                   {concessions.length === 0 ? (
-                    <tr><td colSpan="7" style={{ textAlign: 'center', color: '#6B7280' }}>No concession requests found.</td></tr>
+                    <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No concession requests found.</td></tr>
                   ) : concessions.map((c) => (
                     <tr key={c.id}>
                       <td>
                         <strong>{c.student?.firstName} {c.student?.lastName}</strong>
-                        <div style={{ fontSize: '11px', color: '#6B7280' }}>{c.student?.rollNumber || '—'}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{c.student?.rollNumber || '—'}</div>
                       </td>
-                      <td>{c.kind} <span style={{ color: '#6B7280' }}>({c.payer})</span></td>
+                      <td>{c.kind} <span style={{ color: 'var(--c-text-muted)' }}>({c.payer})</span></td>
                       <td><strong>{c.mode === 'PERCENT' ? `${c.value}%` : formatInr(c.value)}</strong></td>
                       <td>{c.reason || '—'}</td>
                       <td><span className="badge bg-secondary">{c.status}</span></td>
@@ -739,9 +739,9 @@ const OrgFeesSettings = () => {
       {/* TAB 3: LATE FEE RULES */}
       {!loading && activeTab === 'latefees' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Configure Late Fee Rule</h4>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Configure Late Fee Rule</h4>
               <button type="button" className="btn btn-warning" onClick={handleApplyLateFees} disabled={runningLateFees}>
                 {runningLateFees ? 'Running...' : 'Run Late Fees Now'}
               </button>
@@ -790,7 +790,7 @@ const OrgFeesSettings = () => {
                 </thead>
                 <tbody>
                   {rules.length === 0 ? (
-                    <tr><td colSpan="6" style={{ textAlign: 'center', color: '#6B7280' }}>No late fee rules configured.</td></tr>
+                    <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No late fee rules configured.</td></tr>
                   ) : rules.map((r) => (
                     <tr key={r.id}>
                       <td>{r.mode}</td>
@@ -822,8 +822,8 @@ const OrgFeesSettings = () => {
             </div>
           </div>
 
-          <form onSubmit={handleWaiveLateFee} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Waive Late Fee on Invoice</h4>
+          <form onSubmit={handleWaiveLateFee} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Waive Late Fee on Invoice</h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 1fr auto', gap: '12px', alignItems: 'center' }}>
               <input
                 type="text"
@@ -853,25 +853,25 @@ const OrgFeesSettings = () => {
               />
               <button type="submit" className="btn btn-outline-primary">Waive Late Fee</button>
             </div>
-            {waiveError && <div role="alert" style={{ marginTop: '10px', color: '#B91C1C', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600 }}>{waiveError}</div>}
+            {waiveError && <div role="alert" style={{ marginTop: '10px', color: 'var(--c-danger-fg)', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600 }}>{waiveError}</div>}
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Late Fee Run History</h4>
-            <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#64748B' }}>Runs automatically every night at 01:00 (India time). The last 20 runs are kept.</p>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Late Fee Run History</h4>
+            <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>Runs automatically every night at 01:00 (India time). The last 20 runs are kept.</p>
             {lateRuns.length === 0 ? (
-              <div style={{ fontSize: '13px', color: '#64748B' }}>No late fee run yet.</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>No late fee run yet.</div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
-                  <thead><tr><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '11px', textTransform: 'uppercase', color: '#64748B', borderBottom: '1px solid #E5E7EB' }}>Date & Time</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '11px', textTransform: 'uppercase', color: '#64748B', borderBottom: '1px solid #E5E7EB' }}>Run By</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '11px', textTransform: 'uppercase', color: '#64748B', borderBottom: '1px solid #E5E7EB' }}>Invoices Updated</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '11px', textTransform: 'uppercase', color: '#64748B', borderBottom: '1px solid #E5E7EB' }}>Status</th></tr></thead>
+                  <thead><tr><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', borderBottom: '1px solid var(--c-border)' }}>Date & Time</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', borderBottom: '1px solid var(--c-border)' }}>Run By</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', borderBottom: '1px solid var(--c-border)' }}>Invoices Updated</th><th style={{ textAlign: 'left', padding: '8px 10px', fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', borderBottom: '1px solid var(--c-border)' }}>Status</th></tr></thead>
                   <tbody>
                     {lateRuns.map((r, i) => (
                       <tr key={i}>
                         <td style={{ padding: '8px 10px', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>{formatDateTime(r.at)}</td>
                         <td style={{ padding: '8px 10px', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>{r.trigger === 'Manual' ? (r.by || 'Manual') : r.trigger}</td>
                         <td style={{ padding: '8px 10px', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>{r.updated}</td>
-                        <td style={{ padding: '8px 10px', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}><span style={{ padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 700, background: r.status === 'FAILED' ? '#FEE2E2' : '#DCFCE7', color: r.status === 'FAILED' ? '#B91C1C' : '#15803D' }}>{r.status}</span>{r.note ? <span style={{ marginLeft: '6px', fontSize: '12px', color: '#64748B' }}>{r.note}</span> : null}</td>
+                        <td style={{ padding: '8px 10px', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}><span style={{ padding: '2px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, background: r.status === 'FAILED' ? '#FEE2E2' : '#DCFCE7', color: r.status === 'FAILED' ? '#B91C1C' : '#15803D' }}>{r.status}</span>{r.note ? <span style={{ marginLeft: '6px', fontSize: '12px', color: 'var(--c-text-muted)' }}>{r.note}</span> : null}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -885,8 +885,8 @@ const OrgFeesSettings = () => {
       {/* TAB 4: REFUNDS */}
       {!loading && activeTab === 'refunds' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleCreateRefund} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Request Fee Refund</h4>
+          <form onSubmit={handleCreateRefund} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Request Fee Refund</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <input
                 type="text"
@@ -931,11 +931,11 @@ const OrgFeesSettings = () => {
                 {savingRefund ? 'Submitting...' : 'Request Refund'}
               </button>
             </div>
-            {refundError && <div role="alert" style={{ marginTop: '10px', color: '#B91C1C', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600 }}>{refundError}</div>}
+            {refundError && <div role="alert" style={{ marginTop: '10px', color: 'var(--c-danger-fg)', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', borderRadius: '8px', padding: '8px 12px', fontSize: '13px', fontWeight: 600 }}>{refundError}</div>}
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Refund Requests</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Refund Requests</h4>
             <div className="table-responsive">
               <table className="table table-hover" style={{ fontSize: '13px' }}>
                 <thead>
@@ -951,7 +951,7 @@ const OrgFeesSettings = () => {
                 </thead>
                 <tbody>
                   {refunds.length === 0 ? (
-                    <tr><td colSpan="7" style={{ textAlign: 'center', color: '#6B7280' }}>No refund requests found.</td></tr>
+                    <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No refund requests found.</td></tr>
                   ) : refunds.map((r) => (
                     <tr key={r.id}>
                       <td>{r.student ? `${r.student.firstName} ${r.student.lastName}` : r.studentId}</td>
@@ -984,8 +984,8 @@ const OrgFeesSettings = () => {
 
       {/* TAB 5: CANCELLED RECEIPTS */}
       {!loading && activeTab === 'cancelled' && (
-        <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Cancelled Fee Receipts</h4>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Cancelled Fee Receipts</h4>
           <div className="table-responsive">
             <table className="table table-hover" style={{ fontSize: '13px' }}>
               <thead>
@@ -1001,7 +1001,7 @@ const OrgFeesSettings = () => {
               </thead>
               <tbody>
                 {cancelledPayments.length === 0 ? (
-                  <tr><td colSpan="7" style={{ textAlign: 'center', color: '#6B7280' }}>No cancelled receipts recorded.</td></tr>
+                  <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No cancelled receipts recorded.</td></tr>
                 ) : cancelledPayments.map((p) => (
                   <tr key={p.id}>
                     <td><code>{p.receiptNumber}</code> <span className="badge bg-danger ms-1">CANCELLED</span></td>
@@ -1021,8 +1021,8 @@ const OrgFeesSettings = () => {
 
       {/* TAB 6: NO DUES CHECK */}
       {!loading && activeTab === 'nodues' && (
-        <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-          <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Student No-Dues Clearance Check</h4>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+          <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Student No-Dues Clearance Check</h4>
           <div style={{ maxWidth: '420px', marginBottom: '16px' }}>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Select Student</label>
             <select
@@ -1038,11 +1038,11 @@ const OrgFeesSettings = () => {
               ))}
             </select>
           </div>
-          {checkingNoDues && <div style={{ color: '#6B7280', fontSize: '13px' }}>Checking clearance...</div>}
+          {checkingNoDues && <div style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>Checking clearance...</div>}
           {!checkingNoDues && noDuesResult && (
-            <div style={{ border: '1px solid #E5E7EB', borderRadius: '10px', padding: '16px', background: noDuesResult.cleared ? '#F0FDF4' : '#FEF2F2' }}>
+            <div style={{ border: '1px solid var(--c-border)', borderRadius: '10px', padding: '16px', background: noDuesResult.cleared ? '#F0FDF4' : '#FEF2F2' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <strong style={{ fontSize: '15px', color: noDuesResult.cleared ? '#15803D' : '#B91C1C' }}>
+                <strong style={{ fontSize: '14px', color: noDuesResult.cleared ? '#15803D' : '#B91C1C' }}>
                   {noDuesResult.cleared ? 'CLEARED — No Pending Dues' : 'HOLD — Pending Dues Found'}
                 </strong>
                 <span className={`badge ${noDuesResult.cleared ? 'bg-success' : 'bg-danger'}`}>

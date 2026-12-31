@@ -225,7 +225,7 @@ const LmsPlacementsIndex = () => {
           <i className="fa-solid fa-briefcase me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i>{' '}
           Campus Placement Drives & Jobs
         </h1>
-        <p>Browse active institutional placement drives, check criteria eligibility, and track your recruitment stages.</p>
+        <p>Open drives, eligibility and your applications.</p>
       </div>
 
       {feedbackMsg && (
@@ -236,7 +236,7 @@ const LmsPlacementsIndex = () => {
           padding: '12px 18px',
           borderRadius: '10px',
           marginBottom: '20px',
-          fontSize: '13.5px',
+          fontSize: '13px',
           fontWeight: '600',
           display: 'flex',
           alignItems: 'center',
@@ -244,13 +244,13 @@ const LmsPlacementsIndex = () => {
           animation: 'fadeIn 0.2s ease'
         }}>
           <div>
-            <i className="fa-solid fa-circle-check me-2" style={{ color: '#10B981' }}></i>
+            <i className="fa-solid fa-circle-check me-2" style={{ color: 'var(--c-success-fg)' }}></i>
             {feedbackMsg}
           </div>
           <button
             type="button"
             onClick={() => setFeedbackMsg(null)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#065F46', fontSize: '16px' }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#065F46', fontSize: '14px' }}
           >
             &times;
           </button>
@@ -258,13 +258,13 @@ const LmsPlacementsIndex = () => {
       )}
 
       {/* Student Candidate Eligibility Banner */}
-      <div className="card" style={{ padding: '18px 22px', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <div style={{ display: 'flex', gap: '28px', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="card" style={{ padding: '18px 22px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+        <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
               Student Candidate
             </div>
-            <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px' }}>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px' }}>
               {studentName} {rollNumber && <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary, #4F46E5)' }}>({rollNumber})</span>}
             </div>
           </div>
@@ -272,20 +272,20 @@ const LmsPlacementsIndex = () => {
             const activeBacklogs = drives[0]?.eligibility?.activeBacklogs ?? 0;
             return (
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
                   Standing Backlogs
                 </div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: activeBacklogs > 0 ? '#DC2626' : '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: activeBacklogs > 0 ? '#DC2626' : '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <i className={`fa-solid ${activeBacklogs > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'}`}></i> {activeBacklogs} Active Backlog{activeBacklogs === 1 ? '' : 's'}
                 </div>
               </div>
             );
           })()}
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
               Program &amp; Batch
             </div>
-            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px' }}>
+            <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px' }}>
               {programName} • {cohortName}
             </div>
           </div>
@@ -317,21 +317,21 @@ const LmsPlacementsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--primary, #4F46E5)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Active Drives
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-            {drives.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Campus Drives</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+            {drives.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Campus Drives</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             <i className="fa-solid fa-building me-1"></i> Institutional Campus Hiring
           </div>
         </div>
@@ -341,21 +341,21 @@ const LmsPlacementsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Applications Submitted
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
-            {myApplications.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Applied</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+            {myApplications.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Applied</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> Active Candidate Profile
           </div>
         </div>
@@ -365,21 +365,21 @@ const LmsPlacementsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #06B6D4',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             In Screening / Review
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {myApplications.filter(a => a.status === 'In Review' || a.status === 'Shortlisted').length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>In Review</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+            {myApplications.filter(a => a.status === 'In Review' || a.status === 'Shortlisted').length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>In Review</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-clock me-1"></i> Technical Assessment Stage
           </div>
         </div>
@@ -389,31 +389,31 @@ const LmsPlacementsIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Academic Eligibility
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
             CGPA {drives[0]?.eligibility?.cgpa !== undefined ? Number(drives[0].eligibility.cgpa).toFixed(2) : '—'}
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             {drives[0]?.eligibility?.activeBacklogs ?? 0} Active Backlog(s)
           </div>
         </div>
       </div>
 
       {/* My Recruitment Status Table Card */}
-      <div className="card" style={{ marginBottom: '24px' }}>
+      <div className="card" style={{ marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center' }}>
-            <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: '#10B981', fontSize: '18px' }}></i>{' '}
+          <h2 style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', margin: '0', display: 'flex', alignItems: 'center' }}>
+            <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: 'var(--c-success-fg)', fontSize: '18px' }}></i>{' '}
             My Recruitment Status
           </h2>
           <span
@@ -421,7 +421,7 @@ const LmsPlacementsIndex = () => {
             style={{
               background: myApplications.length > 0 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(100, 116, 139, 0.1)',
               color: myApplications.length > 0 ? '#10B981' : 'var(--text-muted, #64748B)',
-              fontSize: '11.5px',
+              fontSize: '12px',
               padding: '4px 10px',
               borderRadius: '12px',
               fontWeight: '700'
@@ -435,22 +435,22 @@ const LmsPlacementsIndex = () => {
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   COMPANY
                 </th>
-                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   ROLE / DRIVE TITLE
                 </th>
-                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   CURRENT ROUND
                 </th>
-                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   REMARKS
                 </th>
-                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   APPLIED ON
                 </th>
-                <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: '700', fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+                <th style={{ padding: '12px 16px', textAlign: 'center', fontWeight: '700', fontSize: '12px', letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                   STATUS
                 </th>
               </tr>
@@ -466,7 +466,7 @@ const LmsPlacementsIndex = () => {
                       textAlign: 'center',
                       padding: '36px 20px',
                       color: 'var(--text-muted, #64748B)',
-                      fontSize: '13.5px'
+                      fontSize: '13px'
                     }}
                   >
                     You have not applied for any placement drives yet.
@@ -484,7 +484,7 @@ const LmsPlacementsIndex = () => {
                       {app.role}
                     </td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', padding: '4px 10px', borderRadius: '12px', fontWeight: '700', fontSize: '11.5px' }}>
+                      <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', padding: '4px 10px', borderRadius: '12px', fontWeight: '700', fontSize: '12px' }}>
                         {app.currentRound}
                       </span>
                     </td>
@@ -496,7 +496,7 @@ const LmsPlacementsIndex = () => {
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'center' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', padding: '4px 12px', borderRadius: '12px', fontSize: '11px', fontWeight: '800' }}>
+                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-circle-check me-1"></i> {app.status}
                         </span>
                         {app.status === 'Offer issued' && (
@@ -513,7 +513,7 @@ const LmsPlacementsIndex = () => {
                                   notify(err?.response?.data?.message || err.message || 'Failed to accept offer.', 'error');
                                 }
                               }}
-                              style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                             >
                               Accept Offer
                             </button>
@@ -528,7 +528,7 @@ const LmsPlacementsIndex = () => {
                                   notify(err?.response?.data?.message || err.message || 'Failed to decline offer.', 'error');
                                 }
                               }}
-                              style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                             >
                               Decline
                             </button>
@@ -572,8 +572,8 @@ const LmsPlacementsIndex = () => {
       </div>
 
       {offCampusOffers.length > 0 && (
-        <div className="card" style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0 0 14px' }}>
+        <div className="card" style={{ marginBottom: '16px' }}>
+          <h2 style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', margin: '0 0 14px' }}>
             <i className="fa-solid fa-envelope-open-text me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i> Off-campus Offers
           </h2>
           <div className="table-responsive">
@@ -601,7 +601,7 @@ const LmsPlacementsIndex = () => {
                             type="button"
                             disabled={respondingOfferId === o.id}
                             onClick={() => handleOffCampusReply(o, 'Accepted')}
-                            style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#16A34A', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                           >
                             Accept Offer
                           </button>
@@ -609,13 +609,13 @@ const LmsPlacementsIndex = () => {
                             type="button"
                             disabled={respondingOfferId === o.id}
                             onClick={() => handleOffCampusReply(o, 'Declined')}
-                            style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #FCA5A5', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                           >
                             Decline
                           </button>
                         </div>
                       ) : (
-                        <span className="badge" style={{ background: 'rgba(99,102,241,0.1)', color: 'var(--primary, #4F46E5)', padding: '4px 10px', borderRadius: '12px', fontWeight: 700, fontSize: '11px' }}>
+                        <span className="badge" style={{ background: 'rgba(99,102,241,0.1)', color: 'var(--primary, #4F46E5)', padding: '4px 10px', borderRadius: '12px', fontWeight: 700, fontSize: '12px' }}>
                           {o.status}
                         </span>
                       )}
@@ -629,12 +629,12 @@ const LmsPlacementsIndex = () => {
       )}
 
       {/* Recruitment Drives Grid */}
-      <div className="card" style={{ marginBottom: '24px' }}>
+      <div className="card" style={{ marginBottom: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0' }}>
+          <h2 style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', margin: '0' }}>
             <i className="fa-solid fa-building me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i> Upcoming Recruitment Drives
           </h2>
-          <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--primary, #4F46E5)', fontSize: '11.5px', padding: '4px 10px', borderRadius: '12px', fontWeight: '700' }}>
+          <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--primary, #4F46E5)', fontSize: '12px', padding: '4px 10px', borderRadius: '12px', fontWeight: '700' }}>
             {drives.length} Active Openings
           </span>
         </div>
@@ -647,7 +647,7 @@ const LmsPlacementsIndex = () => {
                 key={d.id}
                 className="card"
                 style={{
-                  border: '1px solid var(--border, #E2E8F0)',
+                  border: '1px solid var(--border, var(--c-border))',
                   borderRadius: '14px',
                   padding: '20px',
                   display: 'flex',
@@ -660,14 +660,14 @@ const LmsPlacementsIndex = () => {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px', gap: '12px' }}>
                     <div>
-                      <h3 style={{ fontFamily: "'Outfit', sans-serif", margin: '0', fontSize: '16px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                      <h3 style={{ fontFamily: "var(--font-sans)", margin: '0', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                         {d.title}
                       </h3>
                       <div style={{ fontSize: '13px', color: 'var(--primary, #4F46E5)', fontWeight: '700', marginTop: '3px' }}>
                         <i className="fa-solid fa-building-circle-check me-1"></i> {d.company}
                       </div>
                     </div>
-                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '12px', whiteSpace: 'nowrap' }}>
+                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px', whiteSpace: 'nowrap' }}>
                       {d.ctc}
                     </span>
                   </div>
@@ -676,7 +676,7 @@ const LmsPlacementsIndex = () => {
                     {d.description}
                   </p>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12px', marginBottom: '16px', background: 'var(--bg-canvas, #F8FAFC)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border, #E2E8F0)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12px', marginBottom: '16px', background: 'var(--bg-canvas, #F8FAFC)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border, var(--c-border))' }}>
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Drive Date:</span> <strong>{d.driveDate}</strong></div>
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Location:</span> <strong>{d.location}</strong></div>
                     <div><span style={{ color: 'var(--text-muted, #64748B)' }}>Deadline:</span> <strong>{d.deadline}</strong></div>
@@ -689,7 +689,7 @@ const LmsPlacementsIndex = () => {
                     display: 'inline-block',
                     padding: '4px 10px',
                     borderRadius: '8px',
-                    fontSize: '11.5px',
+                    fontSize: '12px',
                     fontWeight: '700',
                     background: d.eligibility?.eligible ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
                     color: d.eligibility?.eligible ? '#059669' : '#DC2626',
@@ -708,7 +708,7 @@ const LmsPlacementsIndex = () => {
                         cursor: 'default',
                         opacity: 0.9,
                         borderColor: '#10B981',
-                        color: '#10B981',
+                        color: 'var(--c-success-fg)',
                         fontWeight: '700',
                         display: 'flex',
                         alignItems: 'center',
@@ -776,7 +776,7 @@ const LmsPlacementsIndex = () => {
           >
             <form onSubmit={handleSubmitApplication}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h3 style={{ fontFamily: "'Outfit', sans-serif", margin: 0, fontSize: '19px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                <h3 style={{ fontFamily: "var(--font-sans)", margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                   <i className="fa-solid fa-paper-plane me-2" style={{ color: 'var(--primary, #4F46E5)' }}></i>
                   Apply for Campus Placement
                 </h3>
@@ -786,7 +786,7 @@ const LmsPlacementsIndex = () => {
                   style={{
                     background: 'none',
                     border: 'none',
-                    fontSize: '22px',
+                    fontSize: '20px',
                     cursor: 'pointer',
                     color: 'var(--text-muted, #64748B)',
                     lineHeight: '1'
@@ -805,15 +805,15 @@ const LmsPlacementsIndex = () => {
                   border: '1px solid rgba(99, 102, 241, 0.15)'
                 }}
               >
-                <div style={{ fontSize: '11px', color: 'var(--primary, #4F46E5)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--primary, #4F46E5)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Target Recruitment Drive
                 </div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '3px' }}>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '3px' }}>
                   {selectedDrive.title}
                 </div>
                 <div style={{ fontSize: '12.5px', color: 'var(--primary, #4F46E5)', fontWeight: '700', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span><i className="fa-solid fa-building me-1"></i> {selectedDrive.company}</span>
-                  <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontWeight: '800', padding: '2px 8px', borderRadius: '8px' }}>
+                  <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', padding: '2px 8px', borderRadius: '8px' }}>
                     {selectedDrive.ctc}
                   </span>
                 </div>
@@ -821,11 +821,11 @@ const LmsPlacementsIndex = () => {
 
               <div style={{ marginBottom: '18px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px', color: 'var(--text-main, #0F172A)' }}>
-                  Upload Resume / CV (PDF or DOCX) <span style={{ color: '#EF4444' }}>*</span>
+                  Upload Resume / CV (PDF or DOCX) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <div
                   style={{
-                    border: '2px dashed var(--border, #CBD5E1)',
+                    border: '2px dashed var(--border, var(--c-border))',
                     borderRadius: '12px',
                     padding: '20px',
                     textAlign: 'center',
@@ -856,7 +856,7 @@ const LmsPlacementsIndex = () => {
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     {resumeFileName ? resumeFileName : 'Click to select or drag and drop your Resume'}
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', marginTop: '4px' }}>
                     Accepted formats: PDF, DOCX (Max 10 MB)
                   </div>
                 </div>
@@ -864,7 +864,7 @@ const LmsPlacementsIndex = () => {
 
               <div style={{ marginBottom: '22px', background: 'rgba(16, 185, 129, 0.08)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
                 <div style={{ fontSize: '12px', color: '#065F46', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-circle-check" style={{ color: '#10B981', fontSize: '14px' }}></i>
+                  <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)', fontSize: '14px' }}></i>
                   <span>
                     Server Verification: CGPA {Number(selectedDrive.eligibility?.cgpa || 0).toFixed(2)} • {selectedDrive.eligibility?.activeBacklogs ?? 0} Active Backlog(s)
                   </span>

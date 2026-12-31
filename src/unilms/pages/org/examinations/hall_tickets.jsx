@@ -217,9 +217,9 @@ const OrgExaminationsHallTickets = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Hall Tickets &amp; Admit Cards Desk
+                  Hall tickets
                 </h2>
-                <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+                <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                   FEE GATE ENABLED
                 </span>
               </div>
@@ -255,7 +255,7 @@ const OrgExaminationsHallTickets = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '12px' }}>
             {/* Exam Cycle Selector */}
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#2563EB', marginBottom: '4px', textTransform: 'uppercase' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#2563EB', marginBottom: '4px', textTransform: 'uppercase' }}>
                 <i className="fa-solid fa-clipboard-check me-1"></i> Examination Cycle
               </label>
               <select
@@ -373,40 +373,40 @@ const OrgExaminationsHallTickets = () => {
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: '600' }}>{st.program?.code || 'DEGREE'}</div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{st.cohort?.name || 'Class of 2026'}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{st.cohort?.name || 'Class of 2026'}</div>
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         {fee.isCleared ? (
-                          <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                          <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
                             ✓ DUES CLEARED
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                          <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
                             ⚠ {fee.statusText}
                           </span>
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         {!hasAttData ? (
-                          <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                          <span className="badge" style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
                             No data
                           </span>
                         ) : attEligible ? (
-                          <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                          <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
                             {att.percentage}%
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '11px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
+                          <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 8px', borderRadius: '4px' }}>
                             {att.percentage}% (DETAINED)
                           </span>
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <span className="badge" style={{ background: eligLabel === 'ELIGIBLE' ? '#EFF6FF' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#FEF3C7' : eligLabel === 'DETAINED' ? '#FEE2E2' : '#FEF3C7', color: eligLabel === 'ELIGIBLE' ? '#2563EB' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#D97706' : eligLabel === 'DETAINED' ? '#DC2626' : '#D97706', fontSize: '11px', fontWeight: '700' }}>
+                        <span className="badge" style={{ background: eligLabel === 'ELIGIBLE' ? '#EFF6FF' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#FEF3C7' : eligLabel === 'DETAINED' ? '#FEE2E2' : '#FEF3C7', color: eligLabel === 'ELIGIBLE' ? '#2563EB' : att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? '#D97706' : eligLabel === 'DETAINED' ? '#DC2626' : '#D97706', fontSize: '12px', fontWeight: '700' }}>
                           {att?.eligibilityStatus === 'CONDONATION_POSSIBLE' ? 'CONDONATION POSSIBLE' : eligLabel}
                         </span>
                         {att?.eligibilityReason && att?.eligibilityStatus && att.eligibilityStatus !== 'ELIGIBLE' && att.eligibilityStatus !== 'NO_DATA' && (
-                          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px', fontWeight: 600 }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px', fontWeight: 600 }}>
                             {att.eligibilityReason}
                           </div>
                         )}
@@ -443,16 +443,16 @@ const OrgExaminationsHallTickets = () => {
         {/* Admit Card Modal */}
         {activeHallTicket && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1060, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-            <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '640px', width: '100%', padding: '30px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)', maxHeight: '92vh', overflowY: 'auto' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #E2E8F0', paddingBottom: '16px', marginBottom: '18px' }}>
+            <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '640px', width: '100%', padding: '30px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)', maxHeight: '92vh', overflowY: 'auto' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid var(--c-border)', paddingBottom: '16px', marginBottom: '18px' }}>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#2563EB', letterSpacing: '1px', textTransform: 'uppercase' }}>OFFICIAL ADMIT CARD</span>
-                  <h3 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: '900', color: '#111827' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '800', color: '#2563EB', letterSpacing: '1px', textTransform: 'uppercase' }}>OFFICIAL ADMIT CARD</span>
+                  <h3 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: '900', color: 'var(--c-text-strong)' }}>
                     {activeHallTicket.exam?.title || activeHallTicket.exam?.name || 'End Semester Examination'}
                   </h3>
-                  <small style={{ color: '#64748B' }}>{currentTenant?.name || 'Institutional'} Digital Examination Board &bull; Office of Controller</small>
+                  <small style={{ color: 'var(--c-text-muted)' }}>{currentTenant?.name || 'Institutional'} Digital Examination Board &bull; Office of Controller</small>
                 </div>
-                <button onClick={() => setActiveHallTicket(null)} style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B' }}>&times;</button>
+                <button onClick={() => setActiveHallTicket(null)} style={{ background: 'transparent', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'var(--c-text-muted)' }}>&times;</button>
               </div>
 
               {/* Fee & Attendance Clearance Notice Banners */}
@@ -470,34 +470,34 @@ const OrgExaminationsHallTickets = () => {
               )}
 
               {/* Candidate Info Grid */}
-              <div style={{ background: '#F8FAFC', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', border: '1px solid #E2E8F0' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', borderRadius: '12px', padding: '16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', border: '1px solid var(--c-border)' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', flex: 1 }}>
                   <div>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>CANDIDATE NAME</div>
-                    <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#111827' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>CANDIDATE NAME</div>
+                    <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--c-text-strong)' }}>
                       {activeHallTicket.student?.name || activeHallTicket.student?.firstName}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ROLL / ENROLLMENT NO</div>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>ROLL / ENROLLMENT NO</div>
                     <div style={{ fontSize: '14.5px', fontWeight: '900', color: '#2563EB' }}>
                       {activeHallTicket.student?.rollNumber}
                     </div>
                     {activeHallTicket.student?.universityRegNo && (
-                      <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#475569', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginTop: '2px' }}>
                         Univ. Reg. No.: {activeHallTicket.student.universityRegNo}
                       </div>
                     )}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>ADMIT CARD ID</div>
-                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#374151' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>ADMIT CARD ID</div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text)' }}>
                       {activeHallTicket.ticketNumber || `HT-2026-${activeHallTicket.student?.rollNumber}`}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>PROGRAM &amp; SECTION</div>
-                    <div style={{ fontSize: '12.5px', fontWeight: '700', color: '#374151' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>PROGRAM &amp; SECTION</div>
+                    <div style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)' }}>
                       {activeHallTicket.student?.programName || '—'} {activeHallTicket.student?.sectionName ? `(${activeHallTicket.student.sectionName})` : ''}
                     </div>
                   </div>
@@ -507,30 +507,30 @@ const OrgExaminationsHallTickets = () => {
                     <img
                       src={activeHallTicket.student.photoUrl}
                       alt="Candidate"
-                      style={{ width: '76px', height: '88px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff' }}
+                      style={{ width: '76px', height: '88px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}
                     />
                   ) : (
-                    <div style={{ width: '76px', height: '88px', borderRadius: '8px', border: '1px dashed #CBD5E1', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#94A3B8', textAlign: 'center', padding: '4px' }}>
+                    <div style={{ width: '76px', height: '88px', borderRadius: '8px', border: '1px dashed var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'var(--c-text-muted)', textAlign: 'center', padding: '4px' }}>
                       No Photo
                     </div>
                   )}
                   {activeHallTicket.qr?.qrDataUri && (
                     <div style={{ textAlign: 'center' }}>
-                      <img src={activeHallTicket.qr.qrDataUri} alt="Verification QR" style={{ width: '88px', height: '88px', borderRadius: '6px', border: '1px solid #E2E8F0', background: '#fff' }} />
-                      <div style={{ fontSize: '9px', color: '#64748B', marginTop: '2px' }}>Scan to verify</div>
+                      <img src={activeHallTicket.qr.qrDataUri} alt="Verification QR" style={{ width: '88px', height: '88px', borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }} />
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>Scan to verify</div>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Scheduled Papers */}
-              <h4 style={{ fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', color: '#475569', marginBottom: '10px' }}>
+              <h4 style={{ fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '10px' }}>
                 Scheduled Examination Papers
               </h4>
-              <div style={{ border: '1px solid #E2E8F0', borderRadius: '8px', overflow: 'hidden', marginBottom: '22px' }}>
+              <div style={{ border: '1px solid var(--c-border)', borderRadius: '8px', overflow: 'hidden', marginBottom: '22px' }}>
                 <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#F1F5F9', textAlign: 'left' }}>
+                    <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left' }}>
                       <th style={{ padding: '8px 12px' }}>Date</th>
                       <th style={{ padding: '8px 12px' }}>Subject</th>
                       <th style={{ padding: '8px 12px' }}>Timing</th>
@@ -547,7 +547,7 @@ const OrgExaminationsHallTickets = () => {
                       </tr>
                     ))}
                     {(!activeHallTicket.schedules || activeHallTicket.schedules.length === 0) && (
-                      <tr><td colSpan="4" style={{ padding: '16px', textAlign: 'center', color: '#64748B' }}>No exam papers scheduled for this cycle yet.</td></tr>
+                      <tr><td colSpan="4" style={{ padding: '16px', textAlign: 'center', color: 'var(--c-text-muted)' }}>No exam papers scheduled for this cycle yet.</td></tr>
                     )}
                   </tbody>
                 </table>

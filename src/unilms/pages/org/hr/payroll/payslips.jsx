@@ -168,14 +168,14 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
               }}
             >
               <i className="fa-solid fa-file-invoice-dollar"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
                 {facultyMode ? 'My Payslips' : 'Monthly Payroll & Payslips'}
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -207,72 +207,72 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
         </div>
 
         {/* Statistical KPI Cards (S8: admin view only) */}
-        {!facultyMode && (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        {!facultyMode && (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
           
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Payroll Employees
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>
                 {employees.length} Staff
               </div>
-              <div style={{ fontSize: '12px', color: '#10B981', marginTop: '4px', fontWeight: '600' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px', fontWeight: '600' }}>
                 {employees.length > 0 ? 'Dynamic Payroll Sync' : 'No Runs Yet'}
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-users"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Total Net Disbursement
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                 ₹{totalDisbursed.toLocaleString('en-IN')}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 For {selectedMonth} Period
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-money-bill-transfer"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 TDS Income Tax Deductions
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>
                 ₹{totalTax.toLocaleString('en-IN')}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 Calculated on Payouts
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-receipt"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Bank Payout Status
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
                 {employees.filter(e => e.status === 'Disbursed').length} / {employees.length}
               </div>
-              <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px', fontWeight: '600' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px', fontWeight: '600' }}>
                 NEFT / RTGS Batches
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-building-columns"></i>
             </div>
           </div>
@@ -280,7 +280,7 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
         </div>)}
 
         {/* Filter and Period Selection */}
-        <div className="card" style={{ padding: '16px 20px', marginBottom: '20px', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff' }}>
+        <div className="card" style={{ padding: '16px 20px', marginBottom: '20px', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)' }}>
           <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <div>
               <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', display: 'block', marginBottom: '4px' }}>
@@ -291,7 +291,7 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
                 className="form-control"
-                style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                style={{ height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
               />
             </div>
           </div>
@@ -316,7 +316,7 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
         </div>
 
         {/* Table Card */}
-        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, var(--c-border))' }}>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: '0' }}>
               <thead>
@@ -347,37 +347,37 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
                   </tr>
                 ) : (
                   paginatedEmployees.map((e) => (
-                    <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                       {facultyMode ? (
                         <td style={{ padding: '14px 20px' }}>
-                          <strong style={{ color: '#1E293B' }}>{e.period_label || '—'}</strong>
+                          <strong style={{ color: 'var(--c-text-strong)' }}>{e.period_label || '—'}</strong>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{e.status}</div>
                         </td>
                       ) : (<>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '12px', padding: '4px 8px', borderRadius: '6px' }}>
+                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 8px', borderRadius: '6px' }}>
                           {e.employee_code}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#1E293B' }}>{e.full_name}</strong>
+                        <strong style={{ color: 'var(--c-text-strong)' }}>{e.full_name}</strong>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{e.email}</div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', color: '#334155' }}>{e.designation_name}</div>
+                        <div style={{ fontWeight: '600', color: 'var(--c-text)' }}>{e.designation_name}</div>
                         <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{e.department_name}</span>
                       </td>
                       </>)}
-                      <td style={{ padding: '14px 20px', color: '#10B981', fontWeight: '700' }}>
+                      <td style={{ padding: '14px 20px', color: 'var(--c-success-fg)', fontWeight: '700' }}>
                         ₹{e.total_earnings.toLocaleString('en-IN')}
                       </td>
                       {facultyMode && (
-                        <td style={{ padding: '14px 20px', color: '#DC2626', fontWeight: '700' }}>
+                        <td style={{ padding: '14px 20px', color: 'var(--c-danger-fg)', fontWeight: '700' }}>
                           ₹{e.total_deductions.toLocaleString('en-IN')}
                         </td>
                       )}
                       <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#4F46E5', fontSize: '14.5px' }}>
+                        <strong style={{ color: 'var(--c-brand)', fontSize: '13.5px' }}>
                           ₹{e.net_salary.toLocaleString('en-IN')}
                         </strong>
                       </td>
@@ -391,10 +391,10 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
                         <button 
                           type="button"
                           className="btn btn-outline" 
-                          style={{ padding: '6px 14px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }} 
+                          style={{ padding: '6px 14px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }} 
                           onClick={() => setActivePayslip(e)}
                         >
-                          <i className="fa-solid fa-file-invoice me-1" style={{ color: '#4F46E5' }}></i> View Payslip
+                          <i className="fa-solid fa-file-invoice me-1" style={{ color: 'var(--c-brand)' }}></i> View Payslip
                         </button>
                       </td>
                     </tr>
@@ -432,36 +432,36 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
             onClick={() => setActivePayslip(null)}
           >
             <div 
-              style={{ background: '#fff', borderRadius: '16px', maxWidth: '580px', width: '100%', padding: '28px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}
+              style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '580px', width: '100%', padding: '20px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #E2E8F0', paddingBottom: '16px', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid var(--c-border)', paddingBottom: '16px', marginBottom: '18px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '20px', color: '#1E293B', fontWeight: '800' }}>SALARY PAYSLIP</h3>
-                  <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
+                  <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--c-text-strong)', fontWeight: '700' }}>SALARY PAYSLIP</h3>
+                  <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                     Period: {activePayslip.period_label || selectedMonth || (activePayslip.month && activePayslip.year ? `${new Date(activePayslip.year, activePayslip.month - 1, 1).toLocaleString('en-IN', { month: 'long' })} ${activePayslip.year}` : '—')}
                   </div>
                 </div>
-                <button type="button" onClick={() => setActivePayslip(null)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B', lineHeight: 1 }}>
+                <button type="button" onClick={() => setActivePayslip(null)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--c-text-muted)', lineHeight: 1 }}>
                   &times;
                 </button>
               </div>
 
-              <div style={{ background: '#F8FAFC', padding: '14px 18px', borderRadius: '10px', marginBottom: '18px', fontSize: '13.5px' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', padding: '14px 18px', borderRadius: '10px', marginBottom: '18px', fontSize: '13px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ color: '#64748B' }}>Employee Name:</span>
-                  <strong style={{ color: '#4F46E5' }}>{activePayslip.full_name}</strong>
+                  <span style={{ color: 'var(--c-text-muted)' }}>Employee Name:</span>
+                  <strong style={{ color: 'var(--c-brand)' }}>{activePayslip.full_name}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ color: '#64748B' }}>Employee Code:</span>
+                  <span style={{ color: 'var(--c-text-muted)' }}>Employee Code:</span>
                   <strong>{activePayslip.employee_code}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ color: '#64748B' }}>Department &amp; Role:</span>
+                  <span style={{ color: 'var(--c-text-muted)' }}>Department &amp; Role:</span>
                   <strong>{activePayslip.designation_name} &bull; {activePayslip.department_name}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748B' }}>Attendance / Loss-of-Pay:</span>
+                  <span style={{ color: 'var(--c-text-muted)' }}>Attendance / Loss-of-Pay:</span>
                   <strong>
                     {activePayslip.days_worked !== undefined ? `${activePayslip.days_worked} Days Worked` : '—'}
                     {Number(activePayslip.lop_days || activePayslip.lopDays || 0) > 0 ? ` • ${activePayslip.lop_days ?? activePayslip.lopDays} LOP Day(s)` : ' • 0 LOP'}
@@ -472,11 +472,11 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
               <div className="table-responsive" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginBottom: '18px' }}>
                   <thead>
-                    <tr style={{ borderBottom: '2px solid #E2E8F0' }}>
-                      <th style={{ textAlign: 'left', padding: '8px 0', color: '#64748B' }}>Earnings</th>
-                      <th style={{ textAlign: 'right', padding: '8px 0', color: '#64748B' }}>Amount (₹)</th>
-                      <th style={{ textAlign: 'left', padding: '8px 0 8px 16px', color: '#64748B' }}>Deductions</th>
-                      <th style={{ textAlign: 'right', padding: '8px 0', color: '#64748B' }}>Amount (₹)</th>
+                    <tr style={{ borderBottom: '2px solid var(--c-border)' }}>
+                      <th style={{ textAlign: 'left', padding: '8px 0', color: 'var(--c-text-muted)' }}>Earnings</th>
+                      <th style={{ textAlign: 'right', padding: '8px 0', color: 'var(--c-text-muted)' }}>Amount (₹)</th>
+                      <th style={{ textAlign: 'left', padding: '8px 0 8px 16px', color: 'var(--c-text-muted)' }}>Deductions</th>
+                      <th style={{ textAlign: 'right', padding: '8px 0', color: 'var(--c-text-muted)' }}>Amount (₹)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -502,15 +502,15 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
                         </tr>
                       );
                     })}
-                    <tr style={{ fontWeight: '700', borderBottom: '2px solid #E2E8F0' }}>
+                    <tr style={{ fontWeight: '700', borderBottom: '2px solid var(--c-border)' }}>
                       <td style={{ padding: '10px 0' }}>Total Earnings</td>
-                      <td style={{ textAlign: 'right', color: '#10B981' }}>₹{activePayslip.total_earnings.toLocaleString('en-IN')}</td>
+                      <td style={{ textAlign: 'right', color: 'var(--c-success-fg)' }}>₹{activePayslip.total_earnings.toLocaleString('en-IN')}</td>
                       <td style={{ padding: '10px 0 10px 16px' }}>Total Deductions</td>
-                      <td style={{ textAlign: 'right', color: '#EF4444' }}>₹{activePayslip.total_deductions.toLocaleString('en-IN')}</td>
+                      <td style={{ textAlign: 'right', color: 'var(--c-danger-fg)' }}>₹{activePayslip.total_deductions.toLocaleString('en-IN')}</td>
                     </tr>
-                    <tr style={{ background: '#EEF2FF', fontWeight: '800', fontSize: '15px' }}>
-                      <td colSpan="2" style={{ padding: '12px', color: '#1E293B' }}>NET TAKE-HOME SALARY</td>
-                      <td colSpan="2" style={{ textAlign: 'right', padding: '12px', color: '#4F46E5', fontSize: '16px' }}>
+                    <tr style={{ background: 'var(--c-brand-tint)', fontWeight: '700', fontSize: '14px' }}>
+                      <td colSpan="2" style={{ padding: '12px', color: 'var(--c-text-strong)' }}>NET TAKE-HOME SALARY</td>
+                      <td colSpan="2" style={{ textAlign: 'right', padding: '12px', color: 'var(--c-brand)', fontSize: '14px' }}>
                         ₹{activePayslip.net_salary.toLocaleString('en-IN')}
                       </td>
                     </tr>
@@ -519,14 +519,14 @@ const OrgHrPayrollPayslips = ({ facultyMode = false }) => {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setActivePayslip(null)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setActivePayslip(null)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
                   Close
                 </button>
                 <button 
                   type="button" 
                   className="btn btn-primary" 
                   onClick={() => window.print()}
-                  style={{ padding: '8px 18px', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
                   <i className="fa-solid fa-print"></i> Print Payslip
                 </button>

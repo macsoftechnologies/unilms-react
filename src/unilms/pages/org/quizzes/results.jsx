@@ -87,15 +87,15 @@ const OrgQuizzesResults = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
             }}
           >
             <i className="fa-solid fa-square-poll-vertical"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Quiz Results &amp; Student Attempts
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Quiz results
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
               {quizInfo
@@ -103,7 +103,7 @@ const OrgQuizzesResults = () => {
                 : 'Online exam attempts'}
             </p>
             {loadError && (
-              <p role="alert" style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: '13px', fontWeight: 600 }}>{loadError}</p>
+              <p role="alert" style={{ margin: '6px 0 0', color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: 600 }}>{loadError}</p>
             )}
           </div>
         </div>
@@ -127,13 +127,13 @@ const OrgQuizzesResults = () => {
               cursor: 'pointer'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Back to Quizzes</span>
           </button>
         </div>
       </div>
 
-      <div className="card" style={{ padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', border: '1px solid var(--border-color)', background: '#fff', display: 'flex', gap: '12px', alignItems: 'center' }}>
+      <div className="card" style={{ padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--c-surface)', display: 'flex', gap: '12px', alignItems: 'center' }}>
         <div style={{ position: 'relative', width: '280px' }}>
           <input
             type="text"
@@ -142,15 +142,15 @@ const OrgQuizzesResults = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ padding: '8px 12px 8px 32px', borderRadius: '6px', border: '1px solid var(--border-color)', width: '100%', fontSize: '13px' }}
           />
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94a3b8', fontSize: '12px' }}></i>
+          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
         </div>
       </div>
 
-      <div className="card" style={{ padding: '0', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#fff', overflow: 'hidden' }}>
+      <div className="card" style={{ padding: '0', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--c-surface)', overflow: 'hidden' }}>
         <div className="table-responsive">
           <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 16px', fontWeight: '700' }}>Candidate Name</th>
                 <th style={{ padding: '12px 16px', fontWeight: '700' }}>Roll Number</th>
                 <th style={{ padding: '12px 16px', fontWeight: '700' }}>Session Start</th>
@@ -173,7 +173,7 @@ const OrgQuizzesResults = () => {
                       <span style={{
                         padding: '4px 8px',
                         borderRadius: '6px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         background: att.status === 'Completed' ? '#dcfce7' : '#fef3c7',
                         color: att.status === 'Completed' ? '#166534' : '#b45309'
@@ -184,12 +184,12 @@ const OrgQuizzesResults = () => {
                     <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: '700', color: att.score_obtained !== null ? '#059669' : '#94a3b8' }}>
                       {att.score_obtained !== null ? `${att.score_obtained} / ${att.max_score}` : 'Pending'}
                       {att.percentage !== null && att.percentage !== undefined && (
-                        <div style={{ fontSize: '11px', fontWeight: 600, color: att.passed === false ? '#b91c1c' : '#64748b' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: att.passed === false ? '#b91c1c' : '#64748b' }}>
                           {att.percentage}%{att.passed === true ? ' · Passed' : att.passed === false ? ' · Not passed' : ''}
                         </div>
                       )}
                       {att.tab_switches > 0 && (
-                        <div style={{ fontSize: '11px', fontWeight: 600, color: '#b45309' }} title="Times the student left the exam tab">
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-warning-fg)' }} title="Times the student left the exam tab">
                           {att.tab_switches} tab switch{att.tab_switches === 1 ? '' : 'es'}
                         </div>
                       )}
@@ -198,7 +198,7 @@ const OrgQuizzesResults = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     No student quiz attempts recorded yet.
                   </td>
                 </tr>

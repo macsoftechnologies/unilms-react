@@ -130,11 +130,11 @@ const OrgAttendanceIndex = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -168,7 +168,7 @@ const OrgAttendanceIndex = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
@@ -176,12 +176,12 @@ const OrgAttendanceIndex = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Attendance Tracker &amp; Live Telemetry
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Attendance
                 </h2>
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Real-time roll call registers, attendance compliance rates &amp; classroom logs
+                Daily attendance, percentages and class records
               </p>
             </div>
           </div>
@@ -229,47 +229,47 @@ const OrgAttendanceIndex = () => {
           const total = telemetry.totalRecords || telemetry.students?.total || enrolledInCohort || 0;
 
           return (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-              <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+              <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '700', textTransform: 'uppercase' }}>Attendance Rate</div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#0284C7', marginTop: '4px' }}>{rate}%</div>
-                  <div style={{ fontSize: '12px', color: '#10B981', marginTop: '2px', fontWeight: '600' }}>Live Synchronized</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Attendance Rate</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: '#0284C7', marginTop: '4px' }}>{rate}%</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '2px', fontWeight: '600' }}>Live Synchronized</div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.1)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.1)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-chart-line"></i>
                 </div>
               </div>
 
-              <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+              <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '700', textTransform: 'uppercase' }}>Present Marks</div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#10B981', marginTop: '4px' }}>{present}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>Total on {formatDate(sessionDate)}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Present Marks</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>{present}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>Total on {formatDate(sessionDate)}</div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-user-check"></i>
                 </div>
               </div>
 
-              <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+              <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '700', textTransform: 'uppercase' }}>Absent Count</div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#EF4444', marginTop: '4px' }}>{absent}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>Requiring follow-up</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Absent Count</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>{absent}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>Requiring follow-up</div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-user-xmark"></i>
                 </div>
               </div>
 
-              <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+              <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '700', textTransform: 'uppercase' }}>Total Enrolled</div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: '#6366F1', marginTop: '4px' }}>{total}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>Database entries</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Enrolled</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>{total}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>Database entries</div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.1)', color: '#6366F1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-database"></i>
                 </div>
               </div>
@@ -278,12 +278,12 @@ const OrgAttendanceIndex = () => {
         })()}
 
         {/* 2-Column Layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
           
           {/* Create New Session Card */}
           <div>
             <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-              <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
+              <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
                 Open Roll Call Register
               </h2>
               <form onSubmit={handleCreateSession}>
@@ -377,7 +377,7 @@ const OrgAttendanceIndex = () => {
           {/* Real Attendance Records Table Card */}
           <div>
             <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-              <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '12px', color: 'var(--text-primary)' }}>
+              <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '12px', color: 'var(--text-primary)' }}>
                 Live Attendance Logs ({totalItems})
               </h2>
 
@@ -412,23 +412,23 @@ const OrgAttendanceIndex = () => {
                 <table className="data-table" style={{ width: '100%' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
-                      <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>STUDENT / STAFF</th>
-                      <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>SUBJECT</th>
-                      <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>DATE</th>
-                      <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>STATUS</th>
+                      <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>STUDENT / STAFF</th>
+                      <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>SUBJECT</th>
+                      <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>DATE</th>
+                      <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>STATUS</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
                       <TableSkeletonLoader columns={4} rows={pageSize || 5} />
                     ) : paginatedItems.length === 0 ? (
-                      <tr><td colSpan="4" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>No attendance entries logged for this date yet. Open register on the left to mark roll call.</td></tr>
+                      <tr><td colSpan="4" style={{ padding: '22px', textAlign: 'center', color: 'var(--text-muted)' }}>No attendance entries logged for this date yet. Open register on the left to mark roll call.</td></tr>
                     ) : (
                       paginatedItems.map((r) => (
                         <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                           <td style={{ padding: '12px 16px', fontWeight: '600' }}>
                             {r.student?.user?.name || (r.student ? `${r.student.firstName} ${r.student.lastName || ''}`.trim() : '') || r.staff?.user?.name || (r.staff ? `${r.staff.firstName} ${r.staff.lastName || ''}`.trim() : '') || 'Academic Member'}
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>{r.student?.rollNumber || r.staff?.employeeCode || ''}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{r.student?.rollNumber || r.staff?.employeeCode || ''}</div>
                           </td>
                           <td style={{ padding: '12px 16px', color: 'var(--text-primary)' }}>{r.subject?.name || 'General Session'}</td>
                           <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>{formatDate(r.date || sessionDate)}</td>
@@ -436,7 +436,7 @@ const OrgAttendanceIndex = () => {
                             <span style={{
                               padding: '3px 10px',
                               borderRadius: '6px',
-                              fontSize: '11.5px',
+                              fontSize: '12px',
                               fontWeight: '700',
                               background: r.status?.toUpperCase() === 'PRESENT' ? 'rgba(16, 185, 129, 0.1)' : r.status?.toUpperCase() === 'LATE' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(239, 68, 68, 0.1)',
                               color: r.status?.toUpperCase() === 'PRESENT' ? '#10B981' : r.status?.toUpperCase() === 'LATE' ? '#F59E0B' : '#EF4444'

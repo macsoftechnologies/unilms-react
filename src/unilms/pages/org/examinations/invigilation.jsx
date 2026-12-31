@@ -274,18 +274,18 @@ const OrgExaminationsInvigilation = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
             }}
           >
             <i className="fa-solid fa-user-shield"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Invigilation Rosters &amp; Squad Allocations
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Invigilation
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Assign faculty examiners to exam halls, track sessions &amp; disburse invigilation honorarium
+              Assign invigilators to exam halls.
             </p>
           </div>
         </div>
@@ -312,32 +312,32 @@ const OrgExaminationsInvigilation = () => {
 
       {/* KPI Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Total Allocations</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>{totalAllocations}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Total Allocations</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>{totalAllocations}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#F1F5F9', color: '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-users-gear"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#16A34A', textTransform: 'uppercase' }}>Honorarium Disbursed</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>₹{totalPaid.toLocaleString('en-IN')}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', textTransform: 'uppercase' }}>Honorarium Disbursed</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>₹{totalPaid.toLocaleString('en-IN')}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-circle-check"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#D97706', textTransform: 'uppercase' }}>Pending Remittance</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>₹{totalPending.toLocaleString('en-IN')}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-warning-fg)', textTransform: 'uppercase' }}>Pending Remittance</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '4px' }}>₹{totalPending.toLocaleString('en-IN')}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-clock"></i>
           </div>
         </div>
@@ -356,11 +356,11 @@ const OrgExaminationsInvigilation = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <i className="fa-solid fa-filter" style={{ color: '#16A34A', fontSize: '13px' }}></i>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <i className="fa-solid fa-filter" style={{ color: 'var(--c-success-fg)', fontSize: '13px' }}></i>
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Invigilation Duty Filter Bar
           </span>
-          <span style={{ fontSize: '11px', color: '#64748B', marginLeft: 'auto' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginLeft: 'auto' }}>
             Showing <strong>{filteredDuties.length}</strong> duty records
           </span>
         </div>
@@ -368,14 +368,14 @@ const OrgExaminationsInvigilation = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'center' }}>
           {/* Tier 1: Department */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEPARTMENT</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEPARTMENT</label>
             <select
               value={selectedDeptId}
               onChange={(e) => {
                 setSelectedDeptId(e.target.value);
                 setSelectedProgramId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Departments</option>
               {departments.map(d => (
@@ -386,11 +386,11 @@ const OrgExaminationsInvigilation = () => {
 
           {/* Tier 2: Degree Program */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEGREE PROGRAM</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEGREE PROGRAM</label>
             <select
               value={selectedProgramId}
               onChange={(e) => setSelectedProgramId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Degree Programs</option>
               {availablePrograms.map(p => (
@@ -401,11 +401,11 @@ const OrgExaminationsInvigilation = () => {
 
           {/* Tier 3: Exam Cycle */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>EXAM CYCLE</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>EXAM CYCLE</label>
             <select
               value={selectedExamId}
               onChange={(e) => setSelectedExamId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Exam Cycles</option>
               {exams.map(e => (
@@ -416,11 +416,11 @@ const OrgExaminationsInvigilation = () => {
 
           {/* Honorarium Status */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>HONORARIUM REMITTANCE</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>HONORARIUM REMITTANCE</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Statuses</option>
               <option value="PAID">Disbursed (Paid)</option>
@@ -430,9 +430,9 @@ const OrgExaminationsInvigilation = () => {
 
           {/* Search Box */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>SEARCH EXAMINER / HALL</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>SEARCH EXAMINER / HALL</label>
             <div style={{ position: 'relative' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
               <input
                 type="text"
                 value={searchQuery}
@@ -450,7 +450,7 @@ const OrgExaminationsInvigilation = () => {
         <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Invigilating Examiner</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Subject Course</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Examination Hall</th>
@@ -470,26 +470,26 @@ const OrgExaminationsInvigilation = () => {
                       <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
                         {d.invigilator_name}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         {d.invigilator_role} {d.invigilator_dept ? `• ${d.invigilator_dept}` : ''}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: '#4338CA' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: 'var(--c-brand)' }}>
                       {d.exam_name}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#F1F5F9', padding: '3px 8px', borderRadius: '6px' }}>
-                        <i className="fa-solid fa-location-dot" style={{ color: '#64748B', fontSize: '10px' }}></i>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--c-surface-subtle)', padding: '3px 8px', borderRadius: '6px' }}>
+                        <i className="fa-solid fa-location-dot" style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
                         <span>{d.hall}</span>
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '12px' }}>
                       <div>{formatDate(d.exam_date)}</div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>{d.sessions} Session(s)</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{d.sessions} Session(s)</div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       ₹{d.total_charge?.toLocaleString('en-IN')}
-                      <span style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '400', marginLeft: '4px' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '400', marginLeft: '4px' }}>
                         (@ ₹{d.charge_per_session})
                       </span>
                     </td>
@@ -503,7 +503,7 @@ const OrgExaminationsInvigilation = () => {
                           border: 'none',
                           padding: '4px 8px',
                           borderRadius: '6px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
@@ -517,7 +517,7 @@ const OrgExaminationsInvigilation = () => {
                         type="button"
                         onClick={() => handleDeleteDuty(d.id, d.invigilator_name)}
                         className="btn btn-outline"
-                        style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', color: '#DC2626', borderColor: '#FECACA' }}
+                        style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                       >
                         Remove
                       </button>
@@ -526,7 +526,7 @@ const OrgExaminationsInvigilation = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     No invigilation duties match filter.
                   </td>
                 </tr>
@@ -562,7 +562,7 @@ const OrgExaminationsInvigilation = () => {
           padding: '16px'
         }}>
           <div style={{
-            background: '#fff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '520px',
@@ -575,15 +575,15 @@ const OrgExaminationsInvigilation = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 Allocate Invigilation Duty
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '20px', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 &times;
               </button>
@@ -591,7 +591,7 @@ const OrgExaminationsInvigilation = () => {
 
             <form onSubmit={handleCreateDuty} style={{ padding: '20px 24px' }}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Target Scheduled Slot *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Target Scheduled Slot *</label>
                 <select
                   value={formScheduleId}
                   onChange={(e) => {
@@ -600,7 +600,7 @@ const OrgExaminationsInvigilation = () => {
                     if (sch) setFormHall(sch.hallRoomNo || sch.venue || 'Hall 101');
                   }}
                   required
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                 >
                   {schedules.map(s => (
                     <option key={s.id} value={s.id}>
@@ -611,7 +611,7 @@ const OrgExaminationsInvigilation = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Examiner / Faculty Member *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Examiner / Faculty Member *</label>
                 {liveFaculty.length > 0 ? (
                   <select
                     required
@@ -622,7 +622,7 @@ const OrgExaminationsInvigilation = () => {
                       const matched = liveFaculty.find((f) => `${f.firstName || ''} ${f.lastName || ''}`.trim() === name);
                       if (matched?.designation) setFormInvigilatorRole(matched.designation);
                     }}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="">-- Select Staff Member --</option>
                     {liveFaculty.map((f) => {
@@ -648,11 +648,11 @@ const OrgExaminationsInvigilation = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Designation / Rank</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Designation / Rank</label>
                   <select
                     value={formInvigilatorRole}
                     onChange={(e) => setFormInvigilatorRole(e.target.value)}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="Professor">Professor</option>
                     <option value="Associate Professor">Associate Professor</option>
@@ -661,7 +661,7 @@ const OrgExaminationsInvigilation = () => {
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Hall / Venue</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Hall / Venue</label>
                   <input
                     type="text"
                     required
@@ -674,7 +674,7 @@ const OrgExaminationsInvigilation = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Sessions Allocated</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Sessions Allocated</label>
                   <input
                     type="number"
                     min="1"
@@ -685,7 +685,7 @@ const OrgExaminationsInvigilation = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Honorarium / Session (₹)</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Honorarium / Session (₹)</label>
                   <input
                     type="number"
                     min="100"

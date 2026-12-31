@@ -15,8 +15,8 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
         justifyContent: 'center',
         minHeight: '60vh',
         width: '100%',
-        color: '#6366f1',
-        fontFamily: "'Outfit', sans-serif"
+        color: 'var(--c-brand)',
+        fontFamily: "var(--font-sans)"
       }}>
         Loading session...
       </div>
@@ -77,7 +77,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
         <div style={{
           padding: '60px 20px',
           textAlign: 'center',
-          fontFamily: "'Outfit', sans-serif",
+          fontFamily: "var(--font-sans)",
           maxWidth: '560px',
           margin: '40px auto',
           background: 'var(--card-bg, #fff)',
@@ -85,13 +85,13 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
           border: '1px solid rgba(239, 68, 68, 0.25)',
           boxShadow: '0 8px 30px rgba(0,0,0,0.06)'
         }}>
-          <div style={{ fontSize: '48px', color: '#EF4444', marginBottom: '16px' }}>
+          <div style={{ fontSize: '48px', color: 'var(--c-danger-fg)', marginBottom: '16px' }}>
             <i className="fa-solid fa-shield-halved" />
           </div>
-          <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '8px' }}>
             Access Restricted
           </h2>
-          <p style={{ color: '#6B7280', fontSize: '15px', lineHeight: '1.6', marginBottom: '24px' }}>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '14px', lineHeight: '1.6', marginBottom: '16px' }}>
             You are logged in as a <strong>{getRoleLabel()}</strong>. This portal is strictly restricted to authorized accounts: <code>{normalizedAllowed.join(', ')}</code>.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -100,12 +100,12 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
               style={{
                 display: 'inline-block',
                 padding: '10px 24px',
-                background: '#4F46E5',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 borderRadius: '10px',
                 fontWeight: '600',
                 textDecoration: 'none',
-                fontSize: '14px'
+                fontSize: '13.5px'
               }}
             >
               Return to Your Dashboard
@@ -118,13 +118,13 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
               style={{
                 display: 'inline-block',
                 padding: '10px 20px',
-                background: '#F1F5F9',
-                color: '#475569',
-                border: '1px solid #CBD5E1',
+                background: 'var(--c-surface-subtle)',
+                color: 'var(--c-text)',
+                border: '1px solid var(--c-border)',
                 borderRadius: '10px',
                 fontWeight: '600',
                 cursor: 'pointer',
-                fontSize: '14px'
+                fontSize: '13.5px'
               }}
             >
               Sign Out
@@ -150,7 +150,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
         <div style={{
           padding: '60px 24px',
           textAlign: 'center',
-          fontFamily: "'Outfit', sans-serif",
+          fontFamily: "var(--font-sans)",
           maxWidth: '580px',
           margin: '50px auto',
           background: 'var(--card-bg, #fff)',
@@ -158,13 +158,13 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
           border: '1px solid rgba(79, 70, 229, 0.25)',
           boxShadow: '0 12px 36px rgba(79, 70, 229, 0.08)'
         }}>
-          <div style={{ fontSize: '50px', color: '#4F46E5', marginBottom: '16px' }}>
+          <div style={{ fontSize: '50px', color: 'var(--c-brand)', marginBottom: '16px' }}>
             <i className="fa-solid fa-landmark" />
           </div>
-          <h2 style={{ fontSize: '23px', fontWeight: '800', marginBottom: '10px', color: 'var(--text-main, #1e1b4b)' }}>
+          <h2 style={{ fontSize: '23px', fontWeight: '700', marginBottom: '10px', color: 'var(--text-main, #1e1b4b)' }}>
             HOD Leadership Privilege Required
           </h2>
-          <p style={{ color: '#6B7280', fontSize: '14.5px', lineHeight: '1.6', marginBottom: '24px' }}>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', lineHeight: '1.6', marginBottom: '16px' }}>
             You are logged in as <strong>{userName}</strong> (Course Faculty). Clicking this external link does not grant access because this departmental workload and syllabus governance desk is strictly restricted to designated <strong>Heads of Department (HOD)</strong>.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -175,12 +175,12 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
                 alignItems: 'center',
                 gap: '8px',
                 padding: '10px 22px',
-                background: '#4F46E5',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 borderRadius: '10px',
                 fontWeight: '700',
                 textDecoration: 'none',
-                fontSize: '13.5px'
+                fontSize: '13px'
               }}
             >
               <i className="fa-solid fa-arrow-left"></i> Return to Faculty Workbench
@@ -195,7 +195,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
         <div style={{
           padding: '60px 24px',
           textAlign: 'center',
-          fontFamily: "'Outfit', sans-serif",
+          fontFamily: "var(--font-sans)",
           maxWidth: '580px',
           margin: '50px auto',
           background: 'var(--card-bg, #fff)',
@@ -206,10 +206,10 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
           <div style={{ fontSize: '50px', color: '#9333EA', marginBottom: '16px' }}>
             <i className="fa-solid fa-users-rectangle" />
           </div>
-          <h2 style={{ fontSize: '23px', fontWeight: '800', marginBottom: '10px', color: 'var(--text-main, #1e1b4b)' }}>
+          <h2 style={{ fontSize: '23px', fontWeight: '700', marginBottom: '10px', color: 'var(--text-main, #1e1b4b)' }}>
             Class Teacher Assignment Required
           </h2>
-          <p style={{ color: '#6B7280', fontSize: '14.5px', lineHeight: '1.6', marginBottom: '24px' }}>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', lineHeight: '1.6', marginBottom: '16px' }}>
             You are logged in as <strong>{userName}</strong>. This cohort radar and proctoring desk is restricted to faculty members who hold an active <strong>Class Teacher</strong> allocation for a student section.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -225,7 +225,7 @@ export const ProtectedRoute = ({ allowedRoles = [], requiredPrivilege = null, fa
                 borderRadius: '10px',
                 fontWeight: '700',
                 textDecoration: 'none',
-                fontSize: '13.5px'
+                fontSize: '13px'
               }}
             >
               <i className="fa-solid fa-arrow-left"></i> Return to Faculty Workbench

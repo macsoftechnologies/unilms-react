@@ -21,7 +21,7 @@ const getBatchGroupKey = (cohort) => {
 const BADGE_STYLES = {
   'Promote': { bg: '#DCFCE7', color: '#166534', border: '#86EFAC' },
   'Promote with backlogs': { bg: '#DBEAFE', color: '#1E40AF', border: '#93C5FD' },
-  'Condonation needed': { bg: '#FEF3C7', color: '#92400E', border: '#FCD34D' },
+  'Condonation needed': { bg: '#FEF3C7', color: 'var(--c-warning-fg)', border: '#FCD34D' },
   'Detain': { bg: '#FEE2E2', color: '#991B1B', border: '#FCA5A5' },
 };
 
@@ -415,26 +415,26 @@ const OrgStudentsBulkPromote = () => {
         >
           <div
             style={{
-              background: '#fff',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               maxWidth: '480px',
               width: '100%',
-              padding: '24px',
+              padding: '18px',
               boxShadow: '0 20px 45px rgba(0,0,0,0.25)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: '800', color: '#0F172A' }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               {reasonModalStudent.nextTicked ? 'Override: Promote Student' : 'Override: Detain Student'}
             </h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text)' }}>
               <strong>{reasonModalStudent.student.name}</strong> ({reasonModalStudent.student.rollNumber}) &mdash; suggested{' '}
               <strong>{reasonModalStudent.student.suggestion}</strong>. A reason is required for this override.
             </p>
             <form onSubmit={handleSaveReasonModal}>
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>
-                  Reason <span style={{ color: '#DC2626' }}>*</span>
+                  Reason <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <textarea
                   rows="3"
@@ -447,7 +447,7 @@ const OrgStudentsBulkPromote = () => {
                 />
               </div>
               {reasonModalStudent.nextTicked && (reasonModalStudent.student.shortSubjects || []).length > 0 && (
-                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 12px', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', marginBottom: '16px', cursor: 'pointer', fontSize: '12.5px', color: '#92400E' }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 12px', borderRadius: '8px', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', marginBottom: '16px', cursor: 'pointer', fontSize: '12.5px', color: 'var(--c-warning-fg)' }}>
                   <input
                     type="checkbox"
                     checked={reasonModalStudent.recordCondonation}
@@ -464,7 +464,7 @@ const OrgStudentsBulkPromote = () => {
                 <button type="button" className="btn btn-outline" onClick={() => setReasonModalStudent(null)}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
                   Save Override
                 </button>
               </div>
@@ -490,13 +490,13 @@ const OrgStudentsBulkPromote = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'linear-gradient(135deg, #4F46E5, #7C3AED)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-graduation-cap"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0 }}>Promotion (Semester / Year)</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0 }}>Promote students</h2>
               <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Review attendance &amp; backlogs per batch, handle exceptions, and promote batch + students in one step.
+                Review and promote a batch to the next semester.
               </p>
             </div>
           </div>
@@ -506,40 +506,40 @@ const OrgStudentsBulkPromote = () => {
         </div>
 
         {errorBanner && (
-          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: '600' }}>
+          <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
             <i className="fa-solid fa-circle-exclamation me-2"></i>{errorBanner}
           </div>
         )}
 
         {/* Post-Promotion Checklist (Item 12) */}
         {promotionResult && (
-          <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '14px', padding: '20px 24px', marginBottom: '20px' }}>
+          <div style={{ background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', borderRadius: '14px', padding: '20px 24px', marginBottom: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-              <i className="fa-solid fa-circle-check" style={{ color: '#059669', fontSize: '20px' }}></i>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#065F46' }}>
+              <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)', fontSize: '20px' }}></i>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#065F46' }}>
                 Promotion Completed ({promotionResult.promotedCount} {promotionResult.isGraduation ? 'Graduated' : `Promoted to ${termOf(promotionResult.targetSemester)}`}, {promotionResult.detainedCount} Detained, {promotionResult.condonedCount} Condoned)
               </h3>
             </div>
             {!promotionResult.isGraduation && promotionResult.missingFeePrograms?.length > 0 && (
-              <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: '600' }}>
+              <div style={{ background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', color: 'var(--c-warning-fg)', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: '600' }}>
                 <i className="fa-solid fa-triangle-exclamation me-2"></i>
                 No fee set for {termOf(promotionResult.targetSemester)} in Fee Matrix for:{' '}
                 {promotionResult.missingFeePrograms.map((p) => p.programCode || p.programName).join(', ')}.{' '}
-                <Link to="/unilms/org/fees/matrix" style={{ color: '#92400E', fontWeight: '800', textDecoration: 'underline' }}>Configure in Fee Matrix &rarr;</Link>
+                <Link to="/unilms/org/fees/matrix" style={{ color: 'var(--c-warning-fg)', fontWeight: '700', textDecoration: 'underline' }}>Configure in Fee Matrix &rarr;</Link>
               </div>
             )}
             {!promotionResult.isGraduation && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                <Link to="/unilms/org/academics/allocations" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                <Link to="/unilms/org/academics/allocations" className="btn btn-outline" style={{ background: 'var(--c-surface)', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
                   1. Faculty Allocations &rarr;
                 </Link>
-                <Link to="/unilms/org/timetable/builder" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                <Link to="/unilms/org/timetable/builder" className="btn btn-outline" style={{ background: 'var(--c-surface)', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
                   2. Timetable Builder &rarr;
                 </Link>
-                <Link to="/unilms/org/examinations" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                <Link to="/unilms/org/examinations" className="btn btn-outline" style={{ background: 'var(--c-surface)', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
                   3. Exam Setup &rarr;
                 </Link>
-                <Link to="/unilms/org/fees/matrix" className="btn btn-outline" style={{ background: '#fff', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
+                <Link to="/unilms/org/fees/matrix" className="btn btn-outline" style={{ background: 'var(--c-surface)', textDecoration: 'none', padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700' }}>
                   4. Fee Matrix &rarr;
                 </Link>
               </div>
@@ -551,7 +551,7 @@ const OrgStudentsBulkPromote = () => {
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                 1. Regulation
               </label>
               <select
@@ -571,7 +571,7 @@ const OrgStudentsBulkPromote = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                 2. Batch
               </label>
               <select
@@ -593,7 +593,7 @@ const OrgStudentsBulkPromote = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748B', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                 3. Department
               </label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', minHeight: '38px' }}>
@@ -647,18 +647,18 @@ const OrgStudentsBulkPromote = () => {
 
           {/* Target Semester Banner */}
           {preview && (
-            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               {preview.mixedSemesters ? (
-                <div style={{ color: '#B91C1C', fontWeight: '700', fontSize: '13.5px' }}>
+                <div style={{ color: 'var(--c-danger-fg)', fontWeight: '700', fontSize: '13px' }}>
                   <i className="fa-solid fa-triangle-exclamation me-2"></i>
                   These batches are on different semesters &mdash; promote them separately.
                 </div>
               ) : (
-                <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>
-                  Current: <span style={{ color: '#475569' }}>{termOf(preview.currentSemester)}</span>
+                <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  Current: <span style={{ color: 'var(--c-text)' }}>{termOf(preview.currentSemester)}</span>
                   {' '}&rarr;{' '}
                   Target:{' '}
-                  <span style={{ color: '#4F46E5' }}>
+                  <span style={{ color: 'var(--c-brand)' }}>
                     {preview.isFinalSemester ? 'Mark as Graduated' : termOf(preview.targetSemester)}
                   </span>
                 </div>
@@ -673,7 +673,7 @@ const OrgStudentsBulkPromote = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{ width: '210px', height: '36px', fontSize: '13px' }}
                 />
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: '700', color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={onlyExceptions}
@@ -688,11 +688,11 @@ const OrgStudentsBulkPromote = () => {
 
         {/* Grouped Student Preview Table */}
         {loadingPreview ? (
-          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#64748B' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '28px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
             Loading promotion preview...
           </div>
         ) : preview?.mixedSemesters ? null : groupedSections.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#64748B' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '28px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
             No active students found for the selected filters.
           </div>
         ) : (
@@ -701,9 +701,9 @@ const OrgStudentsBulkPromote = () => {
               const tickedInGroup = group.students.filter((s) => tickedIds.has(s.id)).length;
               const allTicked = tickedInGroup === group.students.length;
               return (
-                <div key={group.key} style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', overflow: 'hidden' }}>
-                  <div style={{ padding: '12px 18px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', margin: 0, cursor: 'pointer', fontWeight: '800', fontSize: '14px', color: '#0F172A' }}>
+                <div key={group.key} style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color)', borderRadius: '14px', overflow: 'hidden' }}>
+                  <div style={{ padding: '12px 18px', background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', margin: 0, cursor: 'pointer', fontWeight: '700', fontSize: '13.5px', color: 'var(--c-text-strong)' }}>
                       <input
                         type="checkbox"
                         checked={allTicked}
@@ -711,14 +711,14 @@ const OrgStudentsBulkPromote = () => {
                       />
                       <span>{group.title}</span>
                     </label>
-                    <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#475569' }}>
-                      Ticked: <strong style={{ color: '#059669' }}>{tickedInGroup}</strong> / Not ticked: <strong style={{ color: '#DC2626' }}>{group.students.length - tickedInGroup}</strong>
+                    <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)' }}>
+                      Ticked: <strong style={{ color: 'var(--c-success-fg)' }}>{tickedInGroup}</strong> / Not ticked: <strong style={{ color: 'var(--c-danger-fg)' }}>{group.students.length - tickedInGroup}</strong>
                     </span>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                       <thead>
-                        <tr style={{ borderBottom: '1px solid #E2E8F0', color: '#64748B', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                        <tr style={{ borderBottom: '1px solid var(--c-border)', color: 'var(--c-text-muted)', fontSize: '12px', textTransform: 'uppercase' }}>
                           <th style={{ padding: '10px 16px', width: '40px' }}>Promote</th>
                           <th style={{ padding: '10px 16px' }}>Roll No. &amp; Student</th>
                           <th style={{ padding: '10px 16px' }}>Attendance</th>
@@ -743,18 +743,18 @@ const OrgStudentsBulkPromote = () => {
                                 />
                               </td>
                               <td style={{ padding: '12px 16px' }}>
-                                <div style={{ fontWeight: '700', color: '#0F172A' }}>{stu.name}</div>
-                                <div style={{ fontSize: '11.5px', color: '#64748B' }}>{stu.rollNumber} &middot; {stu.departmentName}</div>
+                                <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{stu.name}</div>
+                                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{stu.rollNumber} &middot; {stu.departmentName}</div>
                               </td>
                               <td style={{ padding: '12px 16px' }}>
                                 <div style={{ fontWeight: '700', color: stu.effectiveAttendancePct < (preview?.rules?.condonationMinPct ?? 65) ? '#DC2626' : (stu.effectiveAttendancePct < (preview?.rules?.attendanceThresholdPct ?? 75) ? '#D97706' : '#059669') }}>
                                   {stu.hasAttendanceData ? `${stu.effectiveAttendancePct}%` : 'No classes marked'}
                                 </div>
                                 {stu.hasAttendanceData && stu.lowestSubjectPct !== stu.overallAttendancePct && (
-                                  <div style={{ fontSize: '11px', color: '#64748B' }}>Overall: {stu.overallAttendancePct}%</div>
+                                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Overall: {stu.overallAttendancePct}%</div>
                                 )}
                                 {stu.condonedSubjects?.length > 0 && (
-                                  <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>
+                                  <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>
                                     Condoned: {stu.condonedSubjects.map((c) => c.subjectCode).join(', ')}
                                   </div>
                                 )}
@@ -765,16 +765,16 @@ const OrgStudentsBulkPromote = () => {
                                     {stu.pendingBacklogs.map((b) => b.subjectCode).join(', ')}
                                   </span>
                                 ) : (
-                                  <span style={{ color: '#94A3B8' }}>&mdash;</span>
+                                  <span style={{ color: 'var(--c-text-muted)' }}>&mdash;</span>
                                 )}
                               </td>
                               <td style={{ padding: '12px 16px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                  <span style={{ background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`, padding: '3px 10px', borderRadius: '14px', fontSize: '11.5px', fontWeight: '700' }}>
+                                  <span style={{ background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`, padding: '3px 10px', borderRadius: '14px', fontSize: '12px', fontWeight: '700' }}>
                                     {stu.suggestion}
                                   </span>
                                   {overridden && (
-                                    <span style={{ background: '#F3E8FF', color: '#6B21A8', border: '1px solid #D8B4FE', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                                    <span style={{ background: '#F3E8FF', color: '#6B21A8', border: '1px solid #D8B4FE', padding: '2px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                                       Overridden{ov?.reason ? `: ${ov.reason}` : ' (reason required)'}
                                     </span>
                                   )}
@@ -794,11 +794,11 @@ const OrgStudentsBulkPromote = () => {
 
         {/* Sticky Confirm Footer */}
         {students.length > 0 && !preview?.mixedSemesters && (
-          <div style={{ background: '#fff', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B' }}>
-              Promoting: <span style={{ color: '#059669' }}>{tickedIds.size}</span> &middot; Detaining: <span style={{ color: '#DC2626' }}>{students.length - tickedIds.size}</span>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Promoting: <span style={{ color: 'var(--c-success-fg)' }}>{tickedIds.size}</span> &middot; Detaining: <span style={{ color: 'var(--c-danger-fg)' }}>{students.length - tickedIds.size}</span>
               {missingOverrideReason && (
-                <span style={{ marginLeft: '12px', color: '#DC2626', fontSize: '12px' }}>
+                <span style={{ marginLeft: '12px', color: 'var(--c-danger-fg)', fontSize: '12px' }}>
                   (Every override requires a reason)
                 </span>
               )}
@@ -815,7 +815,7 @@ const OrgStudentsBulkPromote = () => {
                 padding: '10px 24px',
                 borderRadius: '10px',
                 fontWeight: '700',
-                fontSize: '14px',
+                fontSize: '13.5px',
                 cursor: canConfirm ? 'pointer' : 'not-allowed',
               }}
             >

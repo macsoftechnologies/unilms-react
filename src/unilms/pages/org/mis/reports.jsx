@@ -225,17 +225,17 @@ const OrgMisReports = () => {
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
-            fontSize: '22px',
+            fontSize: '20px',
             boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)'
           }}>
             <i className="fa-solid fa-table-list"></i>
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-                Institutional MIS Central Reports & NAAC SSR Ledgers
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                Reports
               </h2>
-              <span style={{ background: '#DCFCE7', color: '#059669', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '12px' }}>
+              <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px' }}>
                 Official Exports
               </span>
             </div>
@@ -268,7 +268,7 @@ const OrgMisReports = () => {
             className="btn btn-outline-secondary" 
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', borderRadius: '10px', fontWeight: '700' }}
           >
-            <i className="fa-solid fa-chart-pie"></i> MIS Cockpit
+            <i className="fa-solid fa-chart-pie"></i> MIS Dashboard
           </Link>
 
           <button 
@@ -297,7 +297,7 @@ const OrgMisReports = () => {
           background: 'rgba(16, 185, 129, 0.12)',
           border: '1px solid rgba(16, 185, 129, 0.3)',
           borderRadius: '12px',
-          color: '#059669',
+          color: 'var(--c-success-fg)',
           marginBottom: '20px',
           display: 'flex',
           alignItems: 'center',
@@ -322,7 +322,7 @@ const OrgMisReports = () => {
               padding: '11px 18px',
               border: 'none',
               background: 'none',
-              fontSize: '13.5px',
+              fontSize: '13px',
               fontWeight: activeCategory === cat.id ? '800' : '600',
               color: activeCategory === cat.id ? '#059669' : 'var(--text-muted)',
               borderBottom: activeCategory === cat.id ? '3px solid #059669' : '3px solid transparent',
@@ -341,10 +341,10 @@ const OrgMisReports = () => {
       </div>
 
       {/* Main Report Table Container */}
-      <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+      <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
               {activeCategory === 'admissions' && 'Admissions Sanctioned Intake, Quota Diversity & Yield Roster'}
               {activeCategory === 'finance' && 'Institutional Fee Recovery, Outstanding Dues & Aging Ledgers'}
               {activeCategory === 'academics' && 'Academic Examination Pass Rates & Backlog Audit Records'}
@@ -407,12 +407,12 @@ const OrgMisReports = () => {
                       <td style={{ padding: '12px 14px' }}>{row.sanctioned}</td>
                       <td style={{ padding: '12px 14px' }}>{row.apps}</td>
                       <td style={{ padding: '12px 14px' }}>{row.offers}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>{row.enrolled}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{row.enrolled}</td>
                       <td style={{ padding: '12px 14px' }}>{row.general}</td>
                       <td style={{ padding: '12px 14px' }}>{row.obc}</td>
                       <td style={{ padding: '12px 14px' }}>{row.scSt}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#7C3AED' }}>{row.girlsPct}%</td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '800', color: row.yieldPct >= 75 ? '#059669' : '#D97706' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>{row.girlsPct}%</td>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: row.yieldPct >= 75 ? '#059669' : '#D97706' }}>
                         {row.yieldPct}%
                       </td>
                     </tr>
@@ -447,13 +447,13 @@ const OrgMisReports = () => {
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>{row.dept}</td>
                       <td style={{ padding: '12px 14px' }}>{row.billed}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>{row.collected}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#DC2626' }}>{row.outstanding}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{row.collected}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>{row.outstanding}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700' }}>
                         <span style={{ color: row.recoveryPct >= 85 ? '#059669' : '#D97706' }}>{row.recoveryPct}%</span>
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <span style={{ background: '#FEE2E2', color: '#DC2626', padding: '2px 8px', borderRadius: '8px', fontWeight: '800', fontSize: '11px' }}>
+                        <span style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '2px 8px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>
                           {row.defaulters} Students
                         </span>
                       </td>
@@ -490,12 +490,12 @@ const OrgMisReports = () => {
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>{row.dept}</td>
                       <td style={{ padding: '12px 14px' }}>{row.appeared}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669' }}>{row.passed}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: row.passPct >= 90 ? '#059669' : '#D97706' }}>{row.passPct}%</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#7C3AED' }}>{row.distinction}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{row.passed}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: row.passPct >= 90 ? '#059669' : '#D97706' }}>{row.passPct}%</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>{row.distinction}</td>
                       <td style={{ padding: '12px 14px' }}>{row.firstClass}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <span style={{ background: row.backlogPct > 15 ? '#FEE2E2' : '#FEF3C7', color: row.backlogPct > 15 ? '#DC2626' : '#D97706', padding: '2px 8px', borderRadius: '8px', fontWeight: '800', fontSize: '11px' }}>
+                        <span style={{ background: row.backlogPct > 15 ? '#FEE2E2' : '#FEF3C7', color: row.backlogPct > 15 ? '#DC2626' : '#D97706', padding: '2px 8px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>
                           {row.backlogs} ({row.backlogPct}%)
                         </span>
                       </td>
@@ -528,12 +528,12 @@ const OrgMisReports = () => {
                 ) : (
                   paginatedItems.map((row, idx) => (
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--text-main)' }}>{row.criterion}</td>
-                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: '700', color: '#4F46E5' }}>{row.metricCode}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>{row.criterion}</td>
+                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--c-brand)' }}>{row.metricCode}</td>
                       <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>{row.description}</td>
                       <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>{row.value}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <span style={{ background: '#DCFCE7', color: '#16A34A', padding: '3px 8px', borderRadius: '8px', fontWeight: '800', fontSize: '11px' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>
                           {row.status}
                         </span>
                       </td>
@@ -569,15 +569,15 @@ const OrgMisReports = () => {
                 ) : (
                   paginatedItems.map((row, idx) => (
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--text-main)' }}>{row.dept}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-main)' }}>{row.dept}</td>
                       <td style={{ padding: '12px 14px' }}>{row.professors}</td>
                       <td style={{ padding: '12px 14px' }}>{row.associates}</td>
                       <td style={{ padding: '12px 14px' }}>{row.assistants}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#4F46E5' }}>{row.totalFaculty}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>{row.totalFaculty}</td>
                       <td style={{ padding: '12px 14px', fontWeight: '700' }}>{row.students}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>{row.sfr}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{row.sfr}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <span style={{ background: row.status === 'Compliant' ? '#DCFCE7' : '#FEF3C7', color: row.status === 'Compliant' ? '#16A34A' : '#D97706', padding: '3px 8px', borderRadius: '8px', fontWeight: '800', fontSize: '11px' }}>
+                        <span style={{ background: row.status === 'Compliant' ? '#DCFCE7' : '#FEF3C7', color: row.status === 'Compliant' ? '#16A34A' : '#D97706', padding: '3px 8px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>
                           {row.status}
                         </span>
                       </td>

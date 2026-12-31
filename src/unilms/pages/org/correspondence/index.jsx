@@ -29,6 +29,7 @@ const OrgCorrespondenceIndex = () => {
     cohortId: '',
     title: '',
     message: '',
+    sendSms: false,
   });
 
   // Log Detail Modal State
@@ -135,6 +136,7 @@ const OrgCorrespondenceIndex = () => {
         ...(broadcastForm.audience === 'SECTION' ? { sectionId: broadcastForm.sectionId } : {}),
         ...(broadcastForm.audience === 'COHORT' ? { cohortId: broadcastForm.cohortId } : {}),
         type: 'info',
+        ...(broadcastForm.sendSms ? { sendSms: true } : {}),
       });
       setIsBroadcastModalOpen(false);
       setBroadcastForm({
@@ -143,6 +145,7 @@ const OrgCorrespondenceIndex = () => {
         cohortId: '',
         title: '',
         message: '',
+        sendSms: false,
       });
       await loadAll();
     } catch (err) {
@@ -197,18 +200,18 @@ const OrgCorrespondenceIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(225, 29, 72, 0.3)'
             }}
           >
             <i className="fa-solid fa-bullhorn"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Correspondence &amp; Circulars Hub
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Notices and circulars
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Monitor university circulars &amp; in-app announcements
+              Send notices and circulars.
             </p>
           </div>
         </div>
@@ -234,21 +237,21 @@ const OrgCorrespondenceIndex = () => {
           style={{ 
             padding: '12px 16px', 
             borderLeft: '4px solid #E11D48', 
-            borderTop: '1px solid var(--border-color, #E2E8F0)', 
-            borderRight: '1px solid var(--border-color, #E2E8F0)', 
-            borderBottom: '1px solid var(--border-color, #E2E8F0)', 
+            borderTop: '1px solid var(--border-color, var(--c-border))', 
+            borderRight: '1px solid var(--border-color, var(--c-border))', 
+            borderBottom: '1px solid var(--border-color, var(--c-border))', 
             borderRadius: '12px', 
             background: 'var(--card-bg, #FFFFFF)', 
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)' 
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Total Dispatch Logs
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
             {totalLogs} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Entries</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> Dispatched Broadcasts
           </div>
         </div>
@@ -260,22 +263,22 @@ const OrgCorrespondenceIndex = () => {
             style={{ 
               padding: '12px 16px', 
               borderLeft: '4px solid #06B6D4', 
-              borderTop: '1px solid var(--border-color, #E2E8F0)', 
-              borderRight: '1px solid var(--border-color, #E2E8F0)', 
-              borderBottom: '1px solid var(--border-color, #E2E8F0)', 
+              borderTop: '1px solid var(--border-color, var(--c-border))', 
+              borderRight: '1px solid var(--border-color, var(--c-border))', 
+              borderBottom: '1px solid var(--border-color, var(--c-border))', 
               borderRadius: '12px', 
               background: 'var(--card-bg, #FFFFFF)', 
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
               cursor: 'pointer' 
             }}
           >
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
               Active Templates
             </div>
-            <div style={{ fontSize: '20px', fontWeight: '800', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
+            <div style={{ fontSize: '18px', fontWeight: '700', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
               {totalTemplates} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Templates</span>
             </div>
-            <div style={{ fontSize: '11px', color: '#06B6D4', fontWeight: '700', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: '#06B6D4', fontWeight: '700', marginTop: '4px' }}>
               <i className="fa-solid fa-layer-group me-1"></i> Reusable Broadcast Formats
             </div>
           </div>
@@ -288,22 +291,22 @@ const OrgCorrespondenceIndex = () => {
             style={{ 
               padding: '12px 16px', 
               borderLeft: '4px solid var(--success, #10B981)', 
-              borderTop: '1px solid var(--border-color, #E2E8F0)', 
-              borderRight: '1px solid var(--border-color, #E2E8F0)', 
-              borderBottom: '1px solid var(--border-color, #E2E8F0)', 
+              borderTop: '1px solid var(--border-color, var(--c-border))', 
+              borderRight: '1px solid var(--border-color, var(--c-border))', 
+              borderBottom: '1px solid var(--border-color, var(--c-border))', 
               borderRadius: '12px', 
               background: 'var(--card-bg, #FFFFFF)', 
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
               cursor: 'pointer' 
             }}
           >
-            <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
               Festival Campaigns
             </div>
-            <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--success, #10B981)', marginTop: '3px', lineHeight: '1.2' }}>
+            <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--success, #10B981)', marginTop: '3px', lineHeight: '1.2' }}>
               {totalCampaigns} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Campaigns</span>
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
               <i className="fa-solid fa-calendar-check me-1"></i> Scheduled &amp; Dispatched
             </div>
           </div>
@@ -311,13 +314,13 @@ const OrgCorrespondenceIndex = () => {
       </div>
 
       {/* Main Table Card */}
-      <div className="card" style={{ padding: '24px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
+      <div className="card" style={{ padding: '18px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
         
         {/* Table Header and Filters */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-              Recent System Notifications
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
+              Recent notifications
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
               Showing {filteredNotifications.length} of {totalLogs} correspondence events
@@ -385,7 +388,7 @@ const OrgCorrespondenceIndex = () => {
                         className="btn btn-outline" 
                         onClick={() => setSelectedLog(log)}
                         title="View Details"
-                        style={{ padding: '4px 9px', fontSize: '11px', borderRadius: '6px', cursor: 'pointer' }}
+                        style={{ padding: '4px 9px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer' }}
                       >
                         <i className="fa-solid fa-eye"></i>
                       </button>
@@ -395,10 +398,10 @@ const OrgCorrespondenceIndex = () => {
               ) : (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '32px', marginBottom: '8px', color: '#94A3B8' }}>
+                    <div style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--c-text-muted)' }}>
                       <i className="fa-solid fa-inbox"></i>
                     </div>
-                    <div style={{ fontSize: '14px', fontWeight: '600' }}>No correspondence logs found.</div>
+                    <div style={{ fontSize: '13.5px', fontWeight: '600' }}>No correspondence logs found.</div>
                     <p style={{ fontSize: '12px', margin: '4px 0 0 0' }}>Adjust search criteria or dispatch a new broadcast message.</p>
                   </td>
                 </tr>
@@ -425,9 +428,9 @@ const OrgCorrespondenceIndex = () => {
       >
         <div className="drawer-content" style={{ maxWidth: '580px' }}>
           <form onSubmit={handleSendBroadcast}>
-            <div className="drawer-header" style={{ background: '#7C3AED', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
                   <i className="fa-solid fa-paper-plane" style={{ marginRight: '8px' }}></i> Quick Broadcast Notice
                 </h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>
@@ -438,21 +441,21 @@ const OrgCorrespondenceIndex = () => {
                 type="button" 
                 className="btn-close" 
                 onClick={() => setIsBroadcastModalOpen(false)}
-                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '20px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '18px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div className="drawer-body" style={{ padding: '24px' }}>
+            <div className="drawer-body" style={{ padding: '18px' }}>
               {errorMsg && (
-                <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12.5px', fontWeight: '600' }}>
+                <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '600' }}>
                   {errorMsg}
                 </div>
               )}
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Target Audience <span style={{ color: '#EF4444' }}>*</span>
+                  Target Audience <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select
                   className="form-control"
@@ -472,7 +475,7 @@ const OrgCorrespondenceIndex = () => {
               {broadcastForm.audience === 'SECTION' && (
                 <div className="form-group" style={{ marginBottom: '16px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                    Section <span style={{ color: '#EF4444' }}>*</span>
+                    Section <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     className="form-control"
@@ -492,7 +495,7 @@ const OrgCorrespondenceIndex = () => {
               {broadcastForm.audience === 'COHORT' && (
                 <div className="form-group" style={{ marginBottom: '16px' }}>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                    Cohort <span style={{ color: '#EF4444' }}>*</span>
+                    Cohort <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     className="form-control"
@@ -518,13 +521,17 @@ const OrgCorrespondenceIndex = () => {
                   readOnly
                   value="In-App Notification"
                   className="form-control"
-                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', background: '#F8FAFC', color: '#475569' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)' }}
                 />
+                <label style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px', marginTop: '8px', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={broadcastForm.sendSms} onChange={(e) => setBroadcastForm({ ...broadcastForm, sendSms: e.target.checked })} data-testid="broadcast-sms" />
+                  Also send SMS (only if SMS is set up and the &quot;Announcement&quot; message is switched on)
+                </label>
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Subject / Title <span style={{ color: '#EF4444' }}>*</span>
+                  Subject / Title <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input 
                   type="text" 
@@ -539,7 +546,7 @@ const OrgCorrespondenceIndex = () => {
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Message Content <span style={{ color: '#EF4444' }}>*</span>
+                  Message Content <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <textarea 
                   className="form-control"
@@ -553,7 +560,7 @@ const OrgCorrespondenceIndex = () => {
               </div>
 
               <div style={{ background: 'var(--bg-main, #F8FAFC)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <i className="fa-solid fa-circle-info" style={{ color: '#7C3AED', fontSize: '16px' }}></i>
+                <i className="fa-solid fa-circle-info" style={{ color: 'var(--c-brand)', fontSize: '16px' }}></i>
                 <small style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
                   Notifications will be dispatched in real-time to active sessions and recorded in the audit log.
                 </small>
@@ -565,14 +572,14 @@ const OrgCorrespondenceIndex = () => {
                 type="button" 
                 className="btn btn-secondary" 
                 onClick={() => setIsBroadcastModalOpen(false)}
-                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--border-color)', background: '#F1F5F9', color: '#475569', cursor: 'pointer' }}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', cursor: 'pointer' }}
               >
                 Cancel
               </button>
               <button 
                 type="submit" 
                 className="btn btn-primary"
-                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
+                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
               >
                 Dispatch Broadcast
               </button>
@@ -590,44 +597,44 @@ const OrgCorrespondenceIndex = () => {
           }}
         >
           <div className="drawer-content" style={{ maxWidth: '540px' }}>
-            <div className="drawer-header" style={{ background: '#7C3AED', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>Notification Details</h3>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>Notification Details</h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>ID #{selectedLog.id}</small>
               </div>
               <button 
                 type="button" 
                 className="btn-close" 
                 onClick={() => setSelectedLog(null)}
-                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '20px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '18px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div className="drawer-body" style={{ padding: '24px' }}>
+            <div className="drawer-body" style={{ padding: '18px' }}>
               <div style={{ marginBottom: '16px' }}>
                 <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Subject / Title</span>
-                <h4 style={{ margin: '4px 0 0 0', fontSize: '16px', color: '#7C3AED', fontWeight: '700' }}>{selectedLog.title}</h4>
+                <h4 style={{ margin: '4px 0 0 0', fontSize: '14px', color: 'var(--c-brand)', fontWeight: '700' }}>{selectedLog.title}</h4>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '16px', marginBottom: '16px', background: 'var(--bg-main, #F8FAFC)', padding: '14px', borderRadius: '8px' }}>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Recipient</span>
+                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Recipient</span>
                   <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', marginTop: '2px' }}>{selectedLog.recipient_name}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Date & Time</span>
+                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Date & Time</span>
                   <div style={{ fontSize: '13px', color: 'var(--text-primary)', marginTop: '2px' }}>{formatDate(selectedLog.created_at)}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</span>
+                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</span>
                   <div style={{ marginTop: '4px' }}>
-                    <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>DISPATCHED</span>
+                    <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>DISPATCHED</span>
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Channel</span>
+                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Channel</span>
                   <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>{selectedLog.channel || 'In-App Notification'}</div>
                 </div>
               </div>
@@ -645,7 +652,7 @@ const OrgCorrespondenceIndex = () => {
                 type="button" 
                 className="btn btn-primary" 
                 onClick={() => setSelectedLog(null)}
-                style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: '#7C3AED', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
+                style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
               >
                 Close
               </button>

@@ -1,575 +1,699 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useTenant } from '../context/TenantContext';
+import './gateway.css';
+
+const TRUST_ITEMS = [
+    ['fa-credit-card', 'Razorpay Ready'],
+    ['fa-fingerprint', 'Biometric CSV & Bio-ID Sync'],
+    ['fa-shield-halved', 'DPDP Act Consent Ready'],
+    ['fa-user-lock', 'Role-Based Access (RBAC)'],
+    ['fa-layer-group', 'Multi-Tenant Isolation'],
+];
+
+const METRICS = [
+    { value: '1-Click', label: 'NAAC, NBA SAR & NIRF Exports' },
+    { value: '360°', label: 'Student Analysis & Risk Radar' },
+    { value: '12', label: 'NAAC 2.3.1 Teaching Methods' },
+    { value: '7', label: 'Live IQAC Criteria Tracked' },
+];
+
+const HIGHLIGHTS = [
+    {
+        id: 'analysis',
+        badge: 'Student analysis',
+        title: 'Catch at-risk students before exams—not after results',
+        desc: 'The 360° Early Warning Engine monitors every cohort, flagging attendance drops below 75%, backlog risks, and Dean’s Honor Roll scholars for timely mentor intervention.',
+        image: '/images/showcase/student-360.png',
+        alt: 'UniLMS Student analysis Early Warning Engine showing cohort risk metrics',
+        url: 'unilms.in / org / academics / student-analysis',
+        bullets: [
+            'Live filters for High Risk, Moderate Risk, Attendance < 75% & Honor Roll',
+            'Department-level drill-down with PDF, Excel & CSV exports',
+            'Direct link from risk flags to mentor action dossiers',
+        ],
+    },
+    {
+        id: 'staff',
+        badge: 'Staff attendance',
+        title: 'Biometric fingerprint sync connected straight to payroll',
+        desc: 'Map employee Bio IDs, import device logs or CSVs, track late-comers and weekly offs on a 31-day muster grid, and feed verified totals directly into HR payroll.',
+        image: '/images/showcase/biometric-attendance.png',
+        alt: 'UniLMS Staff attendance showing Bio ID mapping and monthly muster grid',
+        url: 'unilms.in / org / hr / attendance',
+        bullets: [
+            'Shifts & Devices setup with per-employee Bio ID mapping',
+            'One-click CSV biometric import & date-range muster rebuild',
+            'Direct handoff to monthly Payroll & Leave balances',
+        ],
+        reverse: true,
+    },
+    {
+        id: 'payments',
+        badge: 'Online Payments',
+        title: 'Accept UPI, cards & counter payments with zero manual reconciliation',
+        desc: 'Students and parents pay tuition and hostel dues online through Razorpay while finance tracks Today and Monthly Online vs Counter collections with sequential receipts.',
+        image: '/images/showcase/online-payments.png',
+        alt: 'UniLMS Online Payments dashboard showing Today and This Month Online vs Counter collections',
+        url: 'unilms.in / org / fees / online_payments',
+        bullets: [
+            'Live Today & This Month Online vs Counter collection cards',
+            'Instant search by roll number, student name or Razorpay ID',
+            'Auto-synced receipts & Excel / Tally batch exports',
+        ],
+    },
+    {
+        id: 'accreditation-preview',
+        badge: 'Accreditation (IQAC)',
+        title: 'Export audit-ready NAAC, NBA SAR & NIRF workbooks in one click',
+        desc: 'Track Criterion 1–7 completion live from ERP data—including CO-PO attainment and NAAC 2.3.1 teaching methods—instead of chasing faculty spreadsheets before an inspection.',
+        image: '/images/showcase/accreditation.png',
+        alt: 'UniLMS Accreditation and IQAC screen with NAAC, NBA SAR, and NIRF exports',
+        url: 'unilms.in / org / accreditation / dashboard',
+        bullets: [
+            'NAAC (.xlsx / .pdf), NBA SAR (.xlsx) & NIRF (.xlsx) exports',
+            'Criterion 1–7 live progress trackers mapped to institutional records',
+            'Filter by accreditation framework, academic year & criterion',
+        ],
+        reverse: true,
+    },
+];
+
+const PORTAL_TABS = [
+    {
+        id: 'staff',
+        label: 'Faculty & Admin',
+        icon: 'fa-chalkboard-user',
+        title: 'Run classes, attendance & accreditation from one console',
+        image: '/images/showcase/faculty-attendance.png',
+        alt: 'UniLMS Faculty Attendance Tracker showing 12 teaching methods',
+        url: 'unilms.in / faculty / attendance',
+        points: [
+            'Record roll-call paired with 12 NAAC 2.3.1 teaching methods',
+            'Auto-fill planned methods directly from Lesson Plans',
+            'Manage marks, mentoring, leaves & department IQAC reports',
+        ],
+    },
+    {
+        id: 'student',
+        label: 'Student Portal',
+        icon: 'fa-user-graduate',
+        title: 'One calm workspace for classes, exams, fees & placements',
+        image: '/images/showcase/student-dashboard.png',
+        alt: 'UniLMS Student Portal Dashboard on desktop',
+        url: 'unilms.in / lms / dashboard',
+        points: [
+            'Daily timetable, attendance streaks, due-soon alerts & quick actions',
+            'Semester Grade Cards, CIA breakdown & QR-verified transcripts',
+            'Industry Internships v2, Resume Builder & AI Interview Prep',
+        ],
+    },
+    {
+        id: 'parent',
+        label: 'Parent Portal',
+        icon: 'fa-people-roof',
+        title: 'Transparent visibility for families across desktop & mobile',
+        image: '/images/showcase/parent-dashboard.png',
+        alt: 'UniLMS Parent Dashboard showing ward switcher, marks, and fee status',
+        url: 'unilms.in / parent / dashboard',
+        points: [
+            'Switch seamlessly between multiple enrolled wards',
+            'Live attendance, subject-wise marks bars & mentor notes',
+            'One-tap online fee payment with instant receipt downloads',
+        ],
+    },
+];
+
+const MIGRATION_STEPS = [
+    {
+        num: '01',
+        title: 'Import your existing records',
+        desc: 'Bulk-upload students, faculty, programs, subjects, and fee structures cleanly from Excel or CSV templates.',
+    },
+    {
+        num: '02',
+        title: 'Connect devices & train roles',
+        desc: 'Configure Bio IDs, CSV biometric sync, Razorpay payment keys, and role permissions for Admin, HOD, Faculty & Staff.',
+    },
+    {
+        num: '03',
+        title: 'Parallel run & smooth go-live',
+        desc: 'Run live checks alongside your current workflow before switching completely—zero disruption to admissions or exams.',
+    },
+];
+
+const RECENT_HIGHLIGHTS = [
+    { icon: 'fa-fingerprint', fg: '#0284C7', bg: '#E0F2FE', title: 'Biometric & Shifts', desc: 'Bio ID mapping, CSV device import & monthly muster synced to payroll' },
+    { icon: 'fa-credit-card', fg: '#059669', bg: '#ECFDF5', title: 'Online Payments', desc: 'Razorpay UPI/cards with live Online vs Counter split & instant receipts' },
+    { icon: 'fa-person-chalkboard', fg: '#4F46E5', bg: '#EEF2FF', title: '12 Teaching Methods', desc: 'NAAC 2.3.1 pedagogy tracking linked directly to Lesson Plans' },
+    { icon: 'fa-briefcase', fg: '#D97706', bg: '#FEF3C7', title: 'Internships v2', desc: 'Company supervisor portal, weekly logs, mid-gates & rubric grading' },
+    { icon: 'fa-compass', fg: '#7C3AED', bg: '#F5F3FF', title: 'Student analysis (360°)', desc: 'Early Warning Engine for <75% attendance, backlogs & Honor Roll' },
+    { icon: 'fa-shield-halved', fg: '#0F766E', bg: '#F0FDFA', title: 'DPDP Consent Ready', desc: 'College privacy notice consent gates with role-based audit trail' },
+];
+
+const MODULE_TILES = [
+    { icon: 'fa-user-graduate', name: 'Student Information', tier: 'CORE' },
+    { icon: 'fa-book-open', name: 'Academics & OBE', tier: 'CORE' },
+    { icon: 'fa-indian-rupee-sign', name: 'Fees & Collections', tier: 'CORE' },
+    { icon: 'fa-users-gear', name: 'HR & Payroll', tier: 'CORE' },
+    { icon: 'fa-file-signature', name: 'Exams & Marks', tier: 'CORE' },
+    { icon: 'fa-certificate', name: 'Certificates & QR', tier: 'CORE' },
+    { icon: 'fa-award', name: 'NAAC / NBA / NIRF', tier: 'CORE' },
+    { icon: 'fa-fingerprint', name: 'Biometric Muster', tier: 'NEW' },
+    { icon: 'fa-credit-card', name: 'Online Payments', tier: 'NEW' },
+    { icon: 'fa-person-chalkboard', name: 'Teaching Methods', tier: 'NEW' },
+    { icon: 'fa-compass', name: 'Student analysis', tier: 'NEW' },
+    { icon: 'fa-laptop-code', name: 'AI Interview Prep', tier: 'NEW' },
+    { icon: 'fa-briefcase', name: 'Internships v2' },
+    { icon: 'fa-building-columns', name: 'Tally / Accounts' },
+    { icon: 'fa-bullhorn', name: 'Admissions CRM' },
+    { icon: 'fa-comment-sms', name: 'SMS & Notices' },
+    { icon: 'fa-building', name: 'Hostel & Outings' },
+    { icon: 'fa-bus', name: 'Transport & Fleet' },
+    { icon: 'fa-book', name: 'Library' },
+    { icon: 'fa-boxes-stacked', name: 'Stores & Assets' },
+    { icon: 'fa-handshake', name: 'Placements Hub' },
+    { icon: 'fa-people-arrows', name: 'Proctor & Mentoring' },
+    { icon: 'fa-laptop', name: 'CBT & Quizzes' },
+    { icon: 'fa-shield-halved', name: 'DPDP & Audit Logs' },
+];
+
+const FAQS = [
+    {
+        q: 'Which biometric / fingerprint devices are supported?',
+        a: 'UniLMS maps a Bio ID to every employee and supports CSV biometric log imports along with Shifts & Devices configuration, feeding directly into the monthly muster grid and payroll.',
+    },
+    {
+        q: 'Can we switch mid-semester without breaking attendance or fees?',
+        a: 'Yes. Student rosters, fee structures, and opening balances can be imported via Excel/CSV and validated in a parallel run before you switch live users over.',
+    },
+    {
+        q: 'Does UniLMS generate NAAC, NBA SAR, and NIRF ready formats?',
+        a: 'Yes. The Accreditation (IQAC) module tracks Criterion 1–7 completion live from ERP data and exports formatted NAAC (.xlsx / .pdf), NBA SAR (.xlsx), and NIRF (.xlsx) workbooks along with NAAC 2.3.1 teaching-methods evidence.',
+    },
+    {
+        q: 'How is student and institution data protected?',
+        a: 'Every college operates in an isolated multi-tenant workspace with strict role-based access control (RBAC), audit trails, and built-in DPDP privacy notice consent gates.',
+    },
+    {
+        q: 'How does pricing work for colleges and universities?',
+        a: 'Pricing is tailored based on active student strength and enabled modules (ERP, LMS, OBE/Accreditation). Request a 15-minute demo below to get a custom quote for your institution.',
+    },
+];
 
 const Gateway = () => {
-    const { tenant } = useTenant();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [portalTab, setPortalTab] = useState(PORTAL_TABS[0].id);
+    const [formNote, setFormNote] = useState('');
+    const [lead, setLead] = useState({
+        name: '',
+        role: 'Principal / Director',
+        college: '',
+        strength: '1,000 – 3,000 students',
+        phone: '',
+        email: '',
+    });
+
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        const close = (e) => {
+            if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
+        };
+        const onKey = (e) => {
+            if (e.key === 'Escape') setMenuOpen(false);
+        };
+        document.addEventListener('mousedown', close);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', close);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [menuOpen]);
+
+    const handleDemoSubmit = (e) => {
+        e.preventDefault();
+        setFormNote('Demo request endpoint is not connected yet. Wire this form to your sales email/API or WhatsApp number before live launch.');
+    };
+
+    const activePortal = PORTAL_TABS.find((t) => t.id === portalTab) || PORTAL_TABS[0];
+
     return (
-        <div className="landing-page-container">
-            <style dangerouslySetInnerHTML={{ __html: `
-                .landing-page-container {
-                    --primary: #4F46E5;
-                    --primary-dark: #3730A3;
-                    --primary-light: #EEF2FF;
-                    --bg-page: #0B0F19;
-                    --card-bg: rgba(17, 24, 39, 0.75);
-                    --card-border: rgba(255, 255, 255, 0.08);
-                    --card-hover-border: rgba(99, 102, 241, 0.4);
-                    --text-main: #F9FAFB;
-                    --text-muted: #9CA3AF;
-                    --text-dim: #6B7280;
+        <div className="gw">
+            {/* STICKY HEADER */}
+            <header className="gw-nav">
+                <div className="gw-nav-inner">
+                    <Link to="/" className="gw-brand">
+                        <span className="gw-brand-mark" aria-hidden="true">
+                            <i className="fa-solid fa-graduation-cap" />
+                        </span>
+                        <span className="gw-brand-name">UniLMS</span>
+                    </Link>
 
-                    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                    background-color: var(--bg-page);
-                    color: var(--text-main);
-                    min-height: 100vh;
-                    display: flex;
-                    flex-direction: column;
-                    overflow-x: hidden;
-                    background-image: 
-                        radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.18) 0%, transparent 40%),
-                        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 45%),
-                        radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.12) 0%, transparent 50%);
-                    background-attachment: fixed;
-                }
+                    <nav className="gw-nav-links" aria-label="Primary navigation">
+                        <a href="#product">Product</a>
+                        <a href="#portals">Portals</a>
+                        <a href="#migration">Go-Live</a>
+                        <a href="#modules">Modules</a>
+                        <a href="#faq">FAQ</a>
+                    </nav>
 
-                .landing-page-container * {
-                    box-sizing: border-box;
-                    margin: 0;
-                    padding: 0;
-                }
-
-                /* Top Navigation Header */
-                .landing-page-container .header-nav {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    padding: 20px 48px;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-                    backdrop-filter: blur(12px);
-                    position: sticky;
-                    top: 0;
-                    z-index: 100;
-                }
-
-                .landing-page-container .brand-logo {
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
-                    text-decoration: none;
-                    color: white;
-                }
-
-                .landing-page-container .brand-icon {
-                    width: 42px;
-                    height: 42px;
-                    background: linear-gradient(135deg, #4F46E5, #06B6D4);
-                    border-radius: 12px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 20px;
-                    color: white;
-                    box-shadow: 0 4px 20px rgba(79, 70, 229, 0.4);
-                }
-
-                .landing-page-container .brand-title {
-                    font-size: 22px;
-                    font-weight: 800;
-                    letter-spacing: -0.5px;
-                    background: linear-gradient(135deg, #FFFFFF 40%, #A5B4FC 100%);
-                    -webkit-background-clip: text;
-                    -webkit-text-fill-color: transparent;
-                }
-
-                .landing-page-container .header-badge {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                    padding: 6px 14px;
-                    background: rgba(16, 185, 129, 0.12);
-                    border: 1px solid rgba(16, 185, 129, 0.25);
-                    border-radius: 9999px;
-                    color: #34D399;
-                    font-size: 13px;
-                    font-weight: 600;
-                }
-
-                .landing-page-container .header-badge .dot {
-                    width: 8px;
-                    height: 8px;
-                    background: #10B981;
-                    border-radius: 50%;
-                    animation: pulse 2s infinite;
-                }
-
-                @keyframes pulse {
-                    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-                    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-                    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-                }
-
-                /* Hero Section */
-                .landing-page-container .hero-container {
-                    max-width: 1200px;
-                    margin: 0 auto;
-                    padding: 64px 24px 32px;
-                    text-align: center;
-                }
-
-                .landing-page-container .hero-pill {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding: 6px 16px;
-                    background: rgba(99, 102, 241, 0.12);
-                    border: 1px solid rgba(99, 102, 241, 0.25);
-                    border-radius: 9999px;
-                    color: #A5B4FC;
-                    font-size: 14px;
-                    font-weight: 600;
-                    margin-bottom: 24px;
-                }
-
-                .landing-page-container .hero-title,
-                .landing-page-container h1.hero-title {
-                    font-size: clamp(38px, 5.2vw, 58px) !important;
-                    font-weight: 800 !important;
-                    line-height: 1.22 !important;
-                    letter-spacing: -0.025em !important;
-                    margin-bottom: 20px !important;
-                    color: #FFFFFF !important;
-                    font-family: 'Outfit', sans-serif !important;
-                }
-
-                .landing-page-container .hero-title span,
-                .landing-page-container h1.hero-title span {
-                    font-size: inherit !important;
-                    display: inline-block !important;
-                    margin-top: 4px !important;
-                    background: linear-gradient(120deg, #60A5FA 0%, #A78BFA 45%, #E879F9 100%) !important;
-                    -webkit-background-clip: text !important;
-                    -webkit-text-fill-color: transparent !important;
-                    color: transparent !important;
-                }
-
-                .landing-page-container .hero-subtitle,
-                .landing-page-container p.hero-subtitle {
-                    font-size: clamp(16px, 1.8vw, 18px) !important;
-                    color: #94A3B8 !important;
-                    max-width: 780px !important;
-                    margin: 0 auto 52px !important;
-                    line-height: 1.65 !important;
-                    font-weight: 400 !important;
-                }
-
-                /* Portals Grid */
-                .landing-page-container .portals-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-                    gap: 24px;
-                    max-width: 1200px;
-                    margin: 0 auto;
-                    padding: 0 24px 64px;
-                    width: 100%;
-                }
-
-                .landing-page-container .portal-card {
-                    background: var(--card-bg);
-                    border: 1px solid var(--card-border);
-                    border-radius: 20px;
-                    padding: clamp(20px, 4vw, 32px) clamp(16px, 3.5vw, 28px);
-                    text-decoration: none;
-                    color: inherit;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                    position: relative;
-                    backdrop-filter: blur(16px);
-                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                    overflow: hidden;
-                }
-
-                .landing-page-container .portal-card::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    height: 3px;
-                    background: var(--accent-gradient, linear-gradient(90deg, #4F46E5, #06B6D4));
-                    opacity: 0;
-                    transition: opacity 0.3s ease;
-                }
-
-                .landing-page-container .portal-card:hover {
-                    transform: translateY(-6px);
-                    border-color: var(--card-hover-border);
-                    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px -10px var(--accent-glow, rgba(99, 102, 241, 0.2));
-                }
-
-                .landing-page-container .portal-card:hover::before {
-                    opacity: 1;
-                }
-
-                .landing-page-container .portal-header {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-bottom: 24px;
-                }
-
-                .landing-page-container .portal-icon-box {
-                    width: 54px;
-                    height: 54px;
-                    border-radius: 16px;
-                    background: var(--icon-bg, rgba(79, 70, 229, 0.15));
-                    color: var(--icon-color, #818CF8);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 24px;
-                    transition: transform 0.3s ease;
-                }
-
-                .landing-page-container .portal-card:hover .portal-icon-box {
-                    transform: scale(1.08);
-                }
-
-                .landing-page-container .portal-tag {
-                    font-size: 11.5px;
-                    font-weight: 700;
-                    padding: 5px 12px;
-                    border-radius: 6px;
-                    background: rgba(255, 255, 255, 0.08);
-                    color: #94A3B8;
-                    text-transform: uppercase;
-                    letter-spacing: 0.6px;
-                }
-
-                .landing-page-container .portal-title,
-                .landing-page-container h3.portal-title,
-                h3.portal-title {
-                    font-size: 24px !important;
-                    font-weight: 800 !important;
-                    margin-bottom: 12px !important;
-                    color: #FFFFFF !important;
-                    letter-spacing: -0.015em !important;
-                    line-height: 1.3 !important;
-                    display: flex !important;
-                    align-items: center !important;
-                    gap: 8px !important;
-                }
-
-                .landing-page-container .portal-desc {
-                    font-size: 14.5px;
-                    color: #94A3B8;
-                    line-height: 1.6;
-                    margin-bottom: 24px;
-                }
-
-                .landing-page-container .portal-features {
-                    list-style: none;
-                    margin-bottom: 28px;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                }
-
-                .landing-page-container .portal-features li {
-                    font-size: 13.5px;
-                    color: #D1D5DB;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                }
-
-                .landing-page-container .portal-features li i {
-                    color: var(--icon-color, #818CF8);
-                    font-size: 12px;
-                }
-
-                .landing-page-container .portal-cta {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    font-size: 14.5px;
-                    font-weight: 600;
-                    color: var(--icon-color, #818CF8);
-                    padding-top: 18px;
-                    border-top: 1px solid rgba(255, 255, 255, 0.06);
-                    transition: gap 0.2s ease;
-                }
-
-                .landing-page-container .portal-card:hover .portal-cta i {
-                    transform: translateX(4px);
-                }
-
-                .landing-page-container .portal-cta i {
-                    transition: transform 0.2s ease;
-                }
-
-                /* Specific Portal Themes */
-                .landing-page-container .portal-student {
-                    --icon-bg: rgba(99, 102, 241, 0.15);
-                    --icon-color: #818CF8;
-                    --accent-gradient: linear-gradient(90deg, #6366F1, #818CF8);
-                    --accent-glow: rgba(99, 102, 241, 0.3);
-                }
-
-                .landing-page-container .portal-faculty {
-                    --icon-bg: rgba(99, 102, 241, 0.15);
-                    --icon-color: #818CF8;
-                    --accent-gradient: linear-gradient(90deg, #6366F1, #A855F7);
-                    --accent-glow: rgba(99, 102, 241, 0.3);
-                }
-
-                .landing-page-container .portal-faculty .portal-tag {
-                    background: rgba(99, 102, 241, 0.12);
-                    color: #818CF8;
-                }
-
-                .landing-page-container .portal-org {
-                    --icon-bg: rgba(2, 132, 199, 0.15);
-                    --icon-color: #38BDF8;
-                    --accent-gradient: linear-gradient(90deg, #0284C7, #38BDF8);
-                    --accent-glow: rgba(2, 132, 199, 0.3);
-                }
-
-                .landing-page-container .portal-parent {
-                    --icon-bg: rgba(16, 185, 129, 0.15);
-                    --icon-color: #34D399;
-                    --accent-gradient: linear-gradient(90deg, #10B981, #34D399);
-                    --accent-glow: rgba(16, 185, 129, 0.3);
-                }
-
-                .landing-page-container .portal-creator {
-                    --icon-bg: rgba(168, 85, 247, 0.15);
-                    --icon-color: #C084FC;
-                    --accent-gradient: linear-gradient(90deg, #9333EA, #C084FC);
-                    --accent-glow: rgba(168, 85, 247, 0.3);
-                }
-
-                .landing-page-container .portal-admissions {
-                    --icon-bg: rgba(245, 158, 11, 0.15);
-                    --icon-color: #FBBF24;
-                    --accent-gradient: linear-gradient(90deg, #D97706, #FBBF24);
-                    --accent-glow: rgba(245, 158, 11, 0.3);
-                }
-
-                .landing-page-container .portal-superadmin {
-                    --icon-bg: rgba(244, 63, 94, 0.15);
-                    --icon-color: #FB7185;
-                    --accent-gradient: linear-gradient(90deg, #E11D48, #FB7185);
-                    --accent-glow: rgba(244, 63, 94, 0.3);
-                }
-
-                /* Platform Stats Banner */
-                .landing-page-container .platform-highlights {
-                    background: rgba(17, 24, 39, 0.5);
-                    border-top: 1px solid rgba(255, 255, 255, 0.06);
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-                    padding: 40px 24px;
-                    margin-top: auto;
-                }
-
-                .landing-page-container .highlights-container {
-                    max-width: 1100px;
-                    margin: 0 auto;
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-                    gap: 24px;
-                    text-align: center;
-                }
-
-                .landing-page-container .highlight-item h4 {
-                    font-size: 26px;
-                    font-weight: 800;
-                    color: white;
-                    margin-bottom: 6px;
-                }
-
-                .landing-page-container .highlight-item p {
-                    font-size: 13.5px;
-                    color: var(--text-muted);
-                }
-
-                /* Footer */
-                .landing-page-container .footer-bar {
-                    padding: 24px 48px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    font-size: 13px;
-                    color: var(--text-dim);
-                    flex-wrap: wrap;
-                    gap: 16px;
-                }
-
-                .landing-page-container .footer-links {
-                    display: flex;
-                    gap: 20px;
-                }
-
-                .landing-page-container .footer-links a {
-                    color: var(--text-dim);
-                    text-decoration: none;
-                    transition: color 0.2s;
-                }
-
-                .landing-page-container .footer-links a:hover {
-                    color: var(--text-muted);
-                }
-
-                @media (max-width: 768px) {
-                    .landing-page-container .header-nav { padding: 16px 20px; }
-                    .landing-page-container .portals-grid { grid-template-columns: 1fr; padding: 0 12px 40px; gap: 16px; }
-                    .landing-page-container .hero-title { font-size: clamp(26px, 6vw, 42px) !important; }
-                    .landing-page-container .hero-container { padding: 36px 14px 28px !important; }
-                    .landing-page-container .footer-bar { padding: 20px; flex-direction: column; text-align: center; }
-                }
-            ` }} />
-
-
-            {/* Top Navigation */}
-            <header className="header-nav">
-                <Link to="/" className="brand-logo">
-                    <div className="brand-icon">
-                        <i className="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <div className="brand-title">UniLMS</div>
-                        <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: '500' }}>
-                            {tenant?.name || 'Enterprise Academic Cloud'}
+                    <div className="gw-nav-actions">
+                        <div className="gw-signin" ref={menuRef}>
+                            <button
+                                type="button"
+                                className="gw-btn gw-btn--nav-link"
+                                aria-expanded={menuOpen}
+                                aria-haspopup="menu"
+                                onClick={() => setMenuOpen((o) => !o)}
+                            >
+                                Sign in <i className="fa-solid fa-chevron-down" aria-hidden="true" />
+                            </button>
+                            {menuOpen && (
+                                <div className="gw-menu" role="menu">
+                                    <Link to="/lms/login" className="gw-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                                        <i className="fa-solid fa-user-graduate" style={{ color: '#4F46E5' }} /> Student Portal
+                                    </Link>
+                                    <Link to="/org/login" className="gw-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                                        <i className="fa-solid fa-chalkboard-user" style={{ color: '#0284C7' }} /> Faculty, HOD &amp; Admin
+                                    </Link>
+                                    <Link to="/parent/login" className="gw-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                                        <i className="fa-solid fa-people-roof" style={{ color: '#059669' }} /> Parent Portal
+                                    </Link>
+                                </div>
+                            )}
                         </div>
+                        <a href="#demo-form" className="gw-btn gw-btn--primary gw-desktop-only">
+                            Book a Demo
+                        </a>
                     </div>
-                </Link>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }} />
+                </div>
             </header>
 
-            {/* Main Hero */}
-            <div className="hero-container">
-                <div className="hero-pill">
-                    <i className="fa-solid fa-sparkles"></i>
-                    Next-Generation Academic ERP & Learning Experience
-                </div>
-                <h1 className="hero-title" style={{ fontSize: 'clamp(38px, 5.2vw, 58px)', fontWeight: '800', lineHeight: 1.22, color: '#FFFFFF' }}>
-                    Unified Cloud for Higher Education &<br />
-                    <span style={{ fontSize: 'inherit', display: 'inline-block', marginTop: '4px', background: 'linear-gradient(120deg, #60A5FA 0%, #A78BFA 45%, #E879F9 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Intelligent Learning</span>
-                </h1>
-                <p className="hero-subtitle">
-                    Welcome to the centralized gateway. Please select your dedicated portal below to access courses, academic operations, fee management, or governance suites.
-                </p>
-            </div>
+            <main>
+                {/* SECTION 1: DARK NAVY-BLUE GRID HERO + 3-DEVICE STAGE (DESKTOP + TABLET + MOBILE) */}
+                <section className="gw-hero">
+                    <div className="gw-hero-grid" aria-hidden="true" />
+                    <div className="gw-hero-glow gw-hero-glow--1" aria-hidden="true" />
+                    <div className="gw-hero-glow gw-hero-glow--2" aria-hidden="true" />
 
-            {/* Portals Grid (3 Core End-User Portals) */}
-            <div className="portals-grid">
-                
-                {/* 1. Student LMS Portal */}
-                <Link to="/lms/login" className="portal-card portal-student">
-                    <div>
-                        <div className="portal-header">
-                            <div className="portal-icon-box">
-                                <i className="fa-solid fa-graduation-cap"></i>
+                    <div className="gw-container gw-hero-layout">
+                        <div className="gw-hero-copy">
+                            <span className="gw-eyebrow-pill">
+                                <span className="gw-dot" aria-hidden="true" />
+                                Built for Indian Universities, Autonomous &amp; NAAC/NBA Institutions
+                            </span>
+                            <h1 className="gw-h1">
+                                Stop scrambling for <span className="gw-h1-accent">NAAC, NBA, and NIRF</span> data.
+                            </h1>
+                            <p className="gw-sub">
+                                One unified campus platform that runs daily attendance, fees, payroll, and OBE—and generates audit-ready NAAC, NBA SAR, and NIRF exports in a single click.
+                            </p>
+                            <div className="gw-cta-row">
+                                <a href="#demo-form" className="gw-btn gw-btn--primary gw-btn--lg">
+                                    Book a 15-Min Demo <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                                </a>
+                                <a href="#accreditation-preview" className="gw-btn gw-btn--glass gw-btn--lg">
+                                    See NAAC / NBA Exports
+                                </a>
                             </div>
-                            <span className="portal-tag">Students</span>
                         </div>
-                        <h3 className="portal-title">Student LMS Portal</h3>
-                        <p className="portal-desc">Access multimedia courses, interactive lessons, auto-graded CBT quizzes, assignments, attendance, and exam hall tickets.</p>
-                        <ul className="portal-features">
-                            <li><i className="fa-solid fa-circle-check"></i> Interactive Video & Lesson Player</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Live Timetable & Period Attendance</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Grade Cards, Fees & Digital Self-Service</li>
-                        </ul>
-                    </div>
-                    <div className="portal-cta">
-                        <span>Access Student LMS</span>
-                        <i className="fa-solid fa-arrow-right"></i>
-                    </div>
-                </Link>
 
-                {/* 2. Faculty & Staff Portal */}
-                <Link to="/org/login" className="portal-card portal-faculty">
-                    <div>
-                        <div className="portal-header">
-                            <div className="portal-icon-box">
-                                <i className="fa-solid fa-chalkboard-user"></i>
+                        <div className="gw-hero-devices">
+                            <div className="gw-frame gw-frame--hero-dark">
+                                <div className="gw-frame-bar gw-frame-bar--dark" aria-hidden="true">
+                                    <span className="gw-frame-dots"><i /><i /><i /></span>
+                                    <span className="gw-frame-url gw-frame-url--dark">unilms.in / org / mis / dashboard</span>
+                                </div>
+                                <img
+                                    src="/images/showcase/admin-mis.png"
+                                    alt="UniLMS MIS dashboard on Desktop"
+                                />
                             </div>
-                            <span className="portal-tag">Faculty & Staff</span>
-                        </div>
-                        <h3 className="portal-title">Faculty & Staff Portal</h3>
-                        <p className="portal-desc">Unified portal for professors, department HODs, functional non-teaching staff, and campus administration.</p>
-                        <ul className="portal-features">
-                            <li><i className="fa-solid fa-circle-check"></i> Course Delivery, Lesson Plans & Rubrics</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Daily Period Attendance & Mentoring</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Academic Operations, Grading & Administration</li>
-                        </ul>
-                    </div>
-                    <div className="portal-cta">
-                        <span>Sign In as Staff / Faculty</span>
-                        <i className="fa-solid fa-arrow-right"></i>
-                    </div>
-                </Link>
 
-                {/* 3. Parent Guardian Portal */}
-                <Link to="/parent/login" className="portal-card portal-parent">
-                    <div>
-                        <div className="portal-header">
-                            <div className="portal-icon-box">
-                                <i className="fa-solid fa-user-group"></i>
+                            <div className="gw-hero-tablet" aria-hidden="true">
+                                <img src="/images/showcase/tablet-student.png" alt="" />
                             </div>
-                            <span className="portal-tag">Guardians</span>
+
+                            <div className="gw-hero-phone" aria-hidden="true">
+                                <div className="gw-notch" />
+                                <img src="/images/showcase/mobile-student.png" alt="" />
+                            </div>
                         </div>
-                        <h3 className="portal-title">Parent Guardian Portal</h3>
-                        <p className="portal-desc">Dedicated dashboard for parents to monitor academic progress, daily attendance, fee dues, and teacher correspondence.</p>
-                        <ul className="portal-features">
-                            <li><i className="fa-solid fa-circle-check"></i> Real-Time Attendance & Leave Status</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Fee Invoices, Dues & Payment Receipts</li>
-                            <li><i className="fa-solid fa-circle-check"></i> Multi-Child Switching with Single Login</li>
-                        </ul>
                     </div>
-                    <div className="portal-cta">
-                        <span>Login as Parent</span>
-                        <i className="fa-solid fa-arrow-right"></i>
-                    </div>
-                </Link>
+                </section>
 
-            </div>
+                {/* METRICS + HONEST COMPATIBILITY & SECURITY STRIP */}
+                <section className="gw-proof-band" aria-label="Platform highlights and compatibility">
+                    <div className="gw-container">
+                        <div className="gw-metrics-grid">
+                            {METRICS.map((m) => (
+                                <div key={m.label} className="gw-metric">
+                                    <strong>{m.value}</strong>
+                                    <span>{m.label}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="gw-trust-strip">
+                            {TRUST_ITEMS.map(([ic, txt]) => (
+                                <span key={txt}>
+                                    <i className={`fa-solid ${ic}`} aria-hidden="true" /> {txt}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
-            {/* Platform Highlights Section */}
-            <div className="platform-highlights">
-                <div className="highlights-container">
-                    <div className="highlight-item">
-                        <h4>16+ Modules</h4>
-                        <p>Comprehensive ERP, Academics & LMS</p>
-                    </div>
-                    <div className="highlight-item">
-                        <h4>Multi-Tenant</h4>
-                        <p>Complete Institutional Data Isolation</p>
-                    </div>
-                    <div className="highlight-item">
-                        <h4>OBE & NBA Ready</h4>
-                        <p>Outcome Attainment & CO-PO Matrices</p>
-                    </div>
-                    <div className="highlight-item">
-                        <h4>Role-Based Portals</h4>
-                        <p>Admin, Faculty, Student &amp; Parent Access</p>
-                    </div>
-                </div>
-            </div>
+                {/* SECTION 2: ALTERNATING FEATURE WALKTHROUGH */}
+                <section id="product" className="gw-section gw-section--white" aria-labelledby="gw-prod-h">
+                    <div className="gw-container">
+                        <div className="gw-head gw-head--center">
+                            <span className="gw-eyebrow">Core Platform</span>
+                            <h2 id="gw-prod-h" className="gw-h2 gw-h2--lg">Built for real campus accountability</h2>
+                            <p className="gw-lead">
+                                Replace disconnected spreadsheets with live workflows across academics, biometrics, fees, and accreditation.
+                            </p>
+                        </div>
 
-            {/* Footer */}
-            <footer className="footer-bar">
-                <div>
-                    &copy; 2026 UniLMS Cloud Platform. All rights reserved.
-                </div>
-                <div className="footer-links">
-                    <Link to="/unilms/lms/login">Student LMS</Link>
-                    <Link to="/unilms/org/login">Faculty & Staff</Link>
-                    <Link to="/unilms/parent/login">Parent Portal</Link>
+                        <div className="gw-walkthrough">
+                            {HIGHLIGHTS.map((item) => (
+                                <article
+                                    key={item.id}
+                                    id={item.id}
+                                    className={`gw-row ${item.reverse ? 'gw-row--rev' : ''}`}
+                                >
+                                    <div className="gw-row-copy">
+                                        <span className="gw-pill">{item.badge}</span>
+                                        <h3>{item.title}</h3>
+                                        <p>{item.desc}</p>
+                                        <ul className="gw-checklist">
+                                            {item.bullets.map((b) => (
+                                                <li key={b}>
+                                                    <i className="fa-solid fa-check" aria-hidden="true" />
+                                                    <span>{b}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    <div className="gw-row-media">
+                                        <div className="gw-frame">
+                                            <div className="gw-frame-bar" aria-hidden="true">
+                                                <span className="gw-frame-dots"><i /><i /><i /></span>
+                                                <span className="gw-frame-url">{item.url}</span>
+                                            </div>
+                                            <img src={item.image} alt={item.alt} loading="lazy" />
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 3: COMPACT 3-TAB INTERACTIVE PORTAL PREVIEW */}
+                <section id="portals" className="gw-section gw-section--tint" aria-labelledby="gw-portals-h">
+                    <div className="gw-container">
+                        <div className="gw-head gw-head--center">
+                            <span className="gw-eyebrow">Role Workspaces</span>
+                            <h2 id="gw-portals-h" className="gw-h2 gw-h2--lg">Tailored views for every stakeholder</h2>
+                        </div>
+
+                        <div className="gw-tabs-center">
+                            <div className="gw-tabbar" role="tablist" aria-label="UniLMS Role Portals">
+                                {PORTAL_TABS.map((t) => (
+                                    <button
+                                        key={t.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={portalTab === t.id}
+                                        className="gw-tab"
+                                        onClick={() => setPortalTab(t.id)}
+                                    >
+                                        <i className={`fa-solid ${t.icon}`} aria-hidden="true" />
+                                        <span>{t.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div role="tabpanel" className="gw-portal-panel">
+                            <div className="gw-portal-media">
+                                <div className="gw-frame">
+                                    <div className="gw-frame-bar" aria-hidden="true">
+                                        <span className="gw-frame-dots"><i /><i /><i /></span>
+                                        <span className="gw-frame-url">{activePortal.url}</span>
+                                    </div>
+                                    <img src={activePortal.image} alt={activePortal.alt} loading="lazy" />
+                                </div>
+                            </div>
+                            <div className="gw-portal-copy">
+                                <h3>{activePortal.title}</h3>
+                                <ul className="gw-checklist">
+                                    {activePortal.points.map((p) => (
+                                        <li key={p}>
+                                            <i className="fa-solid fa-check" aria-hidden="true" />
+                                            <span>{p}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a href="#demo-form" className="gw-btn gw-btn--outline">
+                                    Request Role Walkthrough <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 4: 3-STEP ZERO-DISRUPTION MIGRATION */}
+                <section id="migration" className="gw-section gw-section--white" aria-labelledby="gw-mig-h">
+                    <div className="gw-container">
+                        <div className="gw-head gw-head--center">
+                            <span className="gw-eyebrow">Zero-Disruption Onboarding</span>
+                            <h2 id="gw-mig-h" className="gw-h2 gw-h2--lg">Go live without disrupting your semester</h2>
+                        </div>
+
+                        <div className="gw-steps-grid">
+                            {MIGRATION_STEPS.map((s) => (
+                                <div key={s.num} className="gw-step-card">
+                                    <span className="gw-step-num">{s.num}</span>
+                                    <h3>{s.title}</h3>
+                                    <p>{s.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 5: RECENTLY LAUNCHED + COMPLETE MODULE SUITE */}
+                <section id="modules" className="gw-section gw-section--tint" aria-labelledby="gw-mod-h">
+                    <div className="gw-container">
+                        <div className="gw-head gw-head--center">
+                            <span className="gw-eyebrow">Platform Releases</span>
+                            <h2 id="gw-mod-h" className="gw-h2 gw-h2--lg">Built for how modern colleges run</h2>
+                            <p className="gw-lead">
+                                Six recent additions alongside the full higher-education ERP, LMS, and accreditation suite.
+                            </p>
+                        </div>
+
+                        <div className="gw-included-grid">
+                            {RECENT_HIGHLIGHTS.map((item) => (
+                                <div key={item.title} className="gw-included-card">
+                                    <span className="gw-included-icon" style={{ color: item.fg, background: item.bg }} aria-hidden="true">
+                                        <i className={`fa-solid ${item.icon}`} />
+                                    </span>
+                                    <div>
+                                        <h3>{item.title}</h3>
+                                        <p>{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="gw-tiles-head">
+                            <h3>24+ Integrated Modules</h3>
+                            <div className="gw-tiles-legend" aria-hidden="true">
+                                <span className="gw-dot-legend"><i className="is-core" /> Core</span>
+                                <span className="gw-dot-legend"><i className="is-new" /> Recent</span>
+                                <span className="gw-legend-note">Single login, role-scoped</span>
+                            </div>
+                        </div>
+
+                        <div className="gw-module-tiles">
+                            {MODULE_TILES.map((m) => (
+                                <div
+                                    key={m.name}
+                                    className={`gw-mod-tile ${m.tier === 'CORE' ? 'is-core' : ''} ${m.tier === 'NEW' ? 'is-new' : ''}`}
+                                >
+                                    <span className="gw-mod-tile-left">
+                                        <i className={`fa-solid ${m.icon}`} aria-hidden="true" />
+                                        <span>{m.name}</span>
+                                    </span>
+                                    {m.tier && (
+                                        <span
+                                            className={`gw-tier-dot ${m.tier === 'CORE' ? 'is-core' : 'is-new'}`}
+                                            title={m.tier === 'CORE' ? 'Core module' : 'Recent addition'}
+                                        />
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 6: OBJECTION-BUSTING FAQ */}
+                <section id="faq" className="gw-section gw-section--white" aria-labelledby="gw-faq-h">
+                    <div className="gw-container gw-faq-wrap">
+                        <div className="gw-head gw-head--center">
+                            <span className="gw-eyebrow">FAQ</span>
+                            <h2 id="gw-faq-h" className="gw-h2 gw-h2--lg">Common questions from Principals &amp; IT Heads</h2>
+                        </div>
+                        <div className="gw-faq-list">
+                            {FAQS.map((f) => (
+                                <details key={f.q} className="gw-faq-item">
+                                    <summary>{f.q}</summary>
+                                    <p>{f.a}</p>
+                                </details>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* SECTION 7: B2B DEMO REQUEST FORM */}
+                <section id="demo-form" className="gw-section gw-section--dark" aria-labelledby="gw-form-h">
+                    <div className="gw-container gw-demo-grid">
+                        <div className="gw-demo-copy">
+                            <span className="gw-eyebrow gw-eyebrow--light">Schedule a Live Demo</span>
+                            <h2 id="gw-form-h" className="gw-h2 gw-h2--lg gw-h2--light">
+                                See UniLMS running with your campus workflow.
+                            </h2>
+                            <p className="gw-lead gw-lead--light">
+                                Get a 15-minute walkthrough tailored to your NAAC / NBA cycle, fee structure, biometric attendance, and student strength.
+                            </p>
+                            <ul className="gw-demo-points">
+                                <li><i className="fa-solid fa-check" aria-hidden="true" /> Live walkthrough of MIS, Student analysis &amp; IQAC exports</li>
+                                <li><i className="fa-solid fa-check" aria-hidden="true" /> Biometric CSV &amp; Razorpay integration check</li>
+                                <li><i className="fa-solid fa-check" aria-hidden="true" /> Custom rollout plan &amp; per-student pricing</li>
+                            </ul>
+                        </div>
+
+                        <form className="gw-lead-form" onSubmit={handleDemoSubmit}>
+                            <div className="gw-form-row">
+                                <label>
+                                    <span>Full Name *</span>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="Dr. Rajesh Kumar"
+                                        value={lead.name}
+                                        onChange={(e) => setLead({ ...lead, name: e.target.value })}
+                                    />
+                                </label>
+                                <label>
+                                    <span>Role *</span>
+                                    <select
+                                        value={lead.role}
+                                        onChange={(e) => setLead({ ...lead, role: e.target.value })}
+                                    >
+                                        <option>Principal / Director</option>
+                                        <option>Trustee / Chairman</option>
+                                        <option>IQAC Coordinator</option>
+                                        <option>HOD / Dean</option>
+                                        <option>IT Head / Admin</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <label>
+                                <span>College / University Name *</span>
+                                <input
+                                    type="text"
+                                    required
+                                    placeholder="Institution name"
+                                    value={lead.college}
+                                    onChange={(e) => setLead({ ...lead, college: e.target.value })}
+                                />
+                            </label>
+
+                            <div className="gw-form-row">
+                                <label>
+                                    <span>Student Strength</span>
+                                    <select
+                                        value={lead.strength}
+                                        onChange={(e) => setLead({ ...lead, strength: e.target.value })}
+                                    >
+                                        <option>Under 1,000 students</option>
+                                        <option>1,000 – 3,000 students</option>
+                                        <option>3,000 – 10,000 students</option>
+                                        <option>10,000+ students</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>Phone / WhatsApp *</span>
+                                    <input
+                                        type="tel"
+                                        required
+                                        placeholder="+91 98XXX XXXXX"
+                                        value={lead.phone}
+                                        onChange={(e) => setLead({ ...lead, phone: e.target.value })}
+                                    />
+                                </label>
+                            </div>
+
+                            <label>
+                                <span>Work Email *</span>
+                                <input
+                                    type="email"
+                                    required
+                                    placeholder="principal@college.edu.in"
+                                    value={lead.email}
+                                    onChange={(e) => setLead({ ...lead, email: e.target.value })}
+                                />
+                            </label>
+
+                            <button type="submit" className="gw-btn gw-btn--primary gw-btn--lg gw-btn--full">
+                                Request 15-Min Demo <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                            </button>
+
+                            {formNote && <p className="gw-form-note" role="status">{formNote}</p>}
+                        </form>
+                    </div>
+                </section>
+            </main>
+
+            {/* QUIET FOOTER WITH EXISTING-USER PORTAL LINKS */}
+            <footer className="gw-footer">
+                <div className="gw-container">
+                    <div className="gw-footer-top">
+                        <Link to="/" className="gw-brand gw-brand--light">
+                            <span className="gw-brand-mark" aria-hidden="true">
+                                <i className="fa-solid fa-graduation-cap" />
+                            </span>
+                            <span className="gw-brand-name">UniLMS</span>
+                        </Link>
+                        <div className="gw-footer-existing">
+                            <span>Already using UniLMS?</span>
+                            <Link to="/lms/login">Student Portal</Link>
+                            <Link to="/org/login">Faculty &amp; Admin</Link>
+                            <Link to="/parent/login">Parent Portal</Link>
+                        </div>
+                    </div>
+
+                    <div className="gw-footer-bottom">
+                        <span>© {new Date().getFullYear()} UniLMS. All rights reserved.</span>
+                        <div className="gw-footer-meta">
+                            <span>Multi-Tenant Isolation</span>
+                            <span>RBAC</span>
+                            <span>DPDP Act Ready</span>
+                        </div>
+                    </div>
                 </div>
             </footer>
+
+            {/* STICKY MOBILE BUYER CTA BAR */}
+            <div className="gw-mobile-bar">
+                <a href="#demo-form" className="gw-btn gw-btn--primary">Book a Demo</a>
+                <Link to="/lms/login" className="gw-btn gw-btn--outline">Sign in</Link>
+            </div>
         </div>
     );
 };

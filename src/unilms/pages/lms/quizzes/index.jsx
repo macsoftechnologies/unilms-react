@@ -126,7 +126,7 @@ const LmsQuizzesIndex = () => {
         <Link to="/unilms/lms/dashboard" style={{ color: 'var(--primary, #4F46E5)', textDecoration: 'none', fontWeight: '600' }}>
           Student Portal
         </Link>
-        <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px', opacity: 0.6 }}></i>
+        <i className="fa-solid fa-chevron-right" style={{ fontSize: '12px', opacity: 0.6 }}></i>
         <span style={{ fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>CBT Quizzes &amp; Tests</span>
       </div>
 
@@ -157,19 +157,19 @@ const LmsQuizzesIndex = () => {
                 backdropFilter: 'blur(8px)',
                 padding: '2.5px 9px',
                 borderRadius: '16px',
-                fontSize: '9.5px',
+                fontSize: '12px',
                 fontWeight: '700',
                 color: '#38BDF8',
                 marginBottom: '5px'
               }}
             >
-              <i className="fa-solid fa-laptop-code" style={{ fontSize: '9px' }}></i> Computer-Based Test (CBT) Center &bull; Fall Term 2026
+              <i className="fa-solid fa-laptop-code" style={{ fontSize: '12px' }}></i> Computer-Based Test (CBT) Center &bull; Fall Term 2026
             </div>
             <h1
               style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: '17px',
-                fontWeight: '800',
+                fontFamily: "var(--font-sans)",
+                fontSize: '14px',
+                fontWeight: '700',
                 margin: '0 0 3px',
                 color: '#FFFFFF',
                 display: 'flex',
@@ -194,8 +194,8 @@ const LmsQuizzesIndex = () => {
               </span>
               Computer-Based Tests (CBT) &amp; Quizzes
             </h1>
-            <p style={{ margin: 0, fontSize: '11.5px', color: '#BAE6FD', maxWidth: '680px', lineHeight: '1.4' }}>
-              Attempt cohort-assigned timed online quizzes, monitor active test sessions, and analyze score breakdowns.
+            <p style={{ margin: 0, fontSize: '12px', color: '#BAE6FD', maxWidth: '680px', lineHeight: '1.4' }}>
+              Take quizzes and see your scores.
             </p>
           </div>
 
@@ -209,7 +209,7 @@ const LmsQuizzesIndex = () => {
                 backdropFilter: 'blur(8px)',
                 padding: '5px 11px',
                 borderRadius: '7px',
-                fontSize: '10.5px',
+                fontSize: '12px',
                 fontWeight: '700',
                 textDecoration: 'none',
                 display: 'inline-flex',
@@ -239,21 +239,21 @@ const LmsQuizzesIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--primary, #4F46E5)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Total Quizzes
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-            {quizzes.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Assigned</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+            {quizzes.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Assigned</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             <i className="fa-solid fa-layer-group me-1"></i> {quizzes.length > 0 ? `${quizzes.length} Active Modules` : 'No Assessments Assigned'}
           </div>
         </div>
@@ -263,21 +263,21 @@ const LmsQuizzesIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: `3.5px solid ${pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--border, #CBD5E1)'}`,
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Ready To Attempt
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: pendingCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
             {pendingCount} Test Active
           </div>
-          <div style={{ fontSize: '10px', color: pendingCount > 0 ? '#B45309' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: pendingCount > 0 ? '#B45309' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-play me-1"></i> {pendingCount > 0 ? (quizzes.find(q => q.status === 'pending')?.courseName || 'Active Test Window') : 'No Active Tests'}
           </div>
         </div>
@@ -287,21 +287,21 @@ const LmsQuizzesIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: `3.5px solid ${completedCount > 0 ? '#06B6D4' : 'var(--border, #CBD5E1)'}`,
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Completed &amp; Graded
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: completedCount > 0 ? '#06B6D4' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
-            {completedCount} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Evaluated</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: completedCount > 0 ? '#06B6D4' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
+            {completedCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Evaluated</span>
           </div>
-          <div style={{ fontSize: '10px', color: completedCount > 0 ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: completedCount > 0 ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> {completedCount > 0 ? 'Detailed Analysis Ready' : 'No Submissions Yet'}
           </div>
         </div>
@@ -311,21 +311,21 @@ const LmsQuizzesIndex = () => {
           style={{
             padding: '9px 13px',
             borderLeft: `3.5px solid ${avgCbtScore !== null ? 'var(--success, #10B981)' : 'var(--border, #CBD5E1)'}`,
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Average CBT Score
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: avgCbtScore !== null ? 'var(--text-main, #0F172A)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: avgCbtScore !== null ? 'var(--text-main, #0F172A)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
             {avgCbtScore !== null ? `${avgCbtScore}%` : '—'}
           </div>
-          <div style={{ fontSize: '10px', color: avgCbtScore !== null ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: avgCbtScore !== null ? 'var(--success, #10B981)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
             {avgCbtScore !== null ? (
               <><i className="fa-solid fa-arrow-trend-up me-1"></i> Evaluated Standing</>
             ) : (
@@ -344,7 +344,7 @@ const LmsQuizzesIndex = () => {
             onClick={() => setFilter('all')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -363,7 +363,7 @@ const LmsQuizzesIndex = () => {
             onClick={() => setFilter('pending')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -386,7 +386,7 @@ const LmsQuizzesIndex = () => {
             onClick={() => setFilter('completed')}
             style={{
               padding: '5px 12px',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               borderRadius: '6px',
               border: 'none',
@@ -401,7 +401,7 @@ const LmsQuizzesIndex = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-circle-check" style={{ fontSize: '10px', color: '#10B981' }}></i>
+            <i className="fa-solid fa-circle-check" style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}></i>
             Completed ({completedCount})
           </button>
         </div>
@@ -417,7 +417,7 @@ const LmsQuizzesIndex = () => {
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--text-muted, #64748B)',
-                fontSize: '11.5px'
+                fontSize: '12px'
               }}
             ></i>
             <input
@@ -429,7 +429,7 @@ const LmsQuizzesIndex = () => {
                 width: '100%',
                 padding: '6px 26px 6px 30px',
                 borderRadius: '7px',
-                border: '1px solid var(--border, #E2E8F0)',
+                border: '1px solid var(--border, var(--c-border))',
                 background: 'var(--surface, #FFFFFF)',
                 fontSize: '12px',
                 outline: 'none',
@@ -449,7 +449,7 @@ const LmsQuizzesIndex = () => {
                   border: 'none',
                   color: 'var(--text-muted, #64748B)',
                   cursor: 'pointer',
-                  fontSize: '11px'
+                  fontSize: '12px'
                 }}
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -460,7 +460,7 @@ const LmsQuizzesIndex = () => {
       </div>
 
       {/* Grid of Quizzes Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
         {filteredQuizzes.map((q) => {
           const isCompleted = q.status === 'completed';
 
@@ -472,7 +472,7 @@ const LmsQuizzesIndex = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                border: '1px solid var(--border, #E2E8F0)',
+                border: '1px solid var(--border, var(--c-border))',
                 borderRadius: '16px',
                 padding: '20px 22px',
                 background: 'var(--surface, #FFFFFF)',
@@ -501,9 +501,9 @@ const LmsQuizzesIndex = () => {
                     style={{
                       background: q.badgeBg || 'rgba(99, 102, 241, 0.1)',
                       color: q.accentColor || 'var(--primary, #4F46E5)',
-                      border: `1px solid ${q.accentColor}33`,
-                      fontSize: '11px',
-                      fontWeight: '800',
+                      border: `1px solid color-mix(in srgb, ${q.accentColor} 20%, transparent)`,
+                      fontSize: '12px',
+                      fontWeight: '700',
                       padding: '3px 8px',
                       borderRadius: '6px',
                       display: 'inline-flex',
@@ -511,18 +511,18 @@ const LmsQuizzesIndex = () => {
                       gap: '5px'
                     }}
                   >
-                    <i className="fa-solid fa-terminal" style={{ fontSize: '10px' }}></i>
+                    <i className="fa-solid fa-terminal" style={{ fontSize: '12px' }}></i>
                     {q.code} • {q.courseName}
                   </span>
 
                   {isCompleted ? (
                     <span
                       style={{
-                        background: '#ECFDF5',
-                        color: '#059669',
+                        background: 'var(--c-success-bg)',
+                        color: 'var(--c-success-fg)',
                         border: '1px solid #A7F3D0',
-                        fontSize: '11px',
-                        fontWeight: '800',
+                        fontSize: '12px',
+                        fontWeight: '700',
                         padding: '3px 8px',
                         borderRadius: '6px',
                         display: 'inline-flex',
@@ -536,11 +536,11 @@ const LmsQuizzesIndex = () => {
                   ) : (
                     <span
                       style={{
-                        background: '#FFFBEB',
-                        color: '#B45309',
+                        background: 'var(--c-warning-bg)',
+                        color: 'var(--c-warning-fg)',
                         border: '1px solid #FDE68A',
-                        fontSize: '11px',
-                        fontWeight: '800',
+                        fontSize: '12px',
+                        fontWeight: '700',
                         padding: '3px 8px',
                         borderRadius: '6px',
                         display: 'inline-flex',
@@ -558,10 +558,10 @@ const LmsQuizzesIndex = () => {
                 <h3
                   onClick={() => setSelectedQuizModal(q)}
                   style={{
-                    fontFamily: "'Outfit', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     margin: '0 0 8px',
-                    fontSize: '16px',
-                    fontWeight: '800',
+                    fontSize: '14px',
+                    fontWeight: '700',
                     color: 'var(--text-main, #0F172A)',
                     lineHeight: '1.35',
                     cursor: 'pointer'
@@ -591,7 +591,7 @@ const LmsQuizzesIndex = () => {
                       style={{
                         background: 'var(--bg-canvas, #F1F5F9)',
                         color: 'var(--text-muted, #64748B)',
-                        fontSize: '10px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         padding: '2px 7px',
                         borderRadius: '4px'
@@ -610,27 +610,27 @@ const LmsQuizzesIndex = () => {
                     gap: '8px',
                     marginBottom: '14px',
                     background: 'var(--bg-canvas, #F8FAFC)',
-                    border: '1px solid var(--border, #E2E8F0)',
+                    border: '1px solid var(--border, var(--c-border))',
                     padding: '8px 10px',
                     borderRadius: '10px'
                   }}
                 >
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
                       Time Limit
                     </div>
-                    <div style={{ fontWeight: '800', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
-                      <i className="fa-regular fa-clock me-1" style={{ color: q.accentColor, fontSize: '11px' }}></i>
+                    <div style={{ fontWeight: '700', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
+                      <i className="fa-regular fa-clock me-1" style={{ color: q.accentColor, fontSize: '12px' }}></i>
                       {q.timeLimit}
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border, #E2E8F0)' }}>
-                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border, var(--c-border))' }}>
+                    <div style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
                       Attempts
                     </div>
-                    <div style={{ fontWeight: '800', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
-                      <i className="fa-solid fa-rotate-right me-1" style={{ color: q.accentColor, fontSize: '11px' }}></i>
+                    <div style={{ fontWeight: '700', color: 'var(--text-main, #0F172A)', fontSize: '12.5px', marginTop: '2px' }}>
+                      <i className="fa-solid fa-rotate-right me-1" style={{ color: q.accentColor, fontSize: '12px' }}></i>
                       {q.attempts}
                     </div>
                   </div>
@@ -651,15 +651,15 @@ const LmsQuizzesIndex = () => {
                     }}
                   >
                     <div>
-                      <span style={{ fontSize: '11px', color: '#065F46', fontWeight: '700' }}>Obtained Score:</span>{' '}
-                      <strong style={{ fontSize: '13px', color: '#047857', fontWeight: '800' }}>{q.score}</strong>
+                      <span style={{ fontSize: '12px', color: '#065F46', fontWeight: '700' }}>Obtained Score:</span>{' '}
+                      <strong style={{ fontSize: '13px', color: 'var(--c-success-fg)', fontWeight: '700' }}>{q.score}</strong>
                     </div>
                     <span
                       style={{
                         background: '#059669',
                         color: 'white',
-                        fontWeight: '800',
-                        fontSize: '10px',
+                        fontWeight: '700',
+                        fontSize: '12px',
                         padding: '2px 7px',
                         borderRadius: '4px'
                       }}
@@ -680,8 +680,8 @@ const LmsQuizzesIndex = () => {
                       gap: '8px'
                     }}
                   >
-                    <i className="fa-solid fa-stopwatch" style={{ color: '#D97706', fontSize: '12px' }}></i>
-                    <span style={{ fontSize: '11.5px', color: '#92400E', fontWeight: '700' }}>
+                    <i className="fa-solid fa-stopwatch" style={{ color: 'var(--c-warning-fg)', fontSize: '12px' }}></i>
+                    <span style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '700' }}>
                       Timed Assessment • Single Attempt Window Active
                     </span>
                   </div>
@@ -696,7 +696,7 @@ const LmsQuizzesIndex = () => {
                   alignItems: 'center',
                   marginTop: 'auto',
                   paddingTop: '12px',
-                  borderTop: '1px solid var(--border, #E2E8F0)',
+                  borderTop: '1px solid var(--border, var(--c-border))',
                   gap: '8px'
                 }}
               >
@@ -704,12 +704,12 @@ const LmsQuizzesIndex = () => {
                   onClick={() => setSelectedQuizModal(q)}
                   style={{
                     background: 'none',
-                    border: '1px solid var(--border, #E2E8F0)',
+                    border: '1px solid var(--border, var(--c-border))',
                     borderRadius: '8px',
                     padding: '6px 10px',
                     cursor: 'pointer',
                     color: 'var(--text-muted, #64748B)',
-                    fontSize: '11.5px',
+                    fontSize: '12px',
                     fontWeight: '700',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -744,7 +744,7 @@ const LmsQuizzesIndex = () => {
                 >
                   <i className={isCompleted ? 'fa-solid fa-eye' : 'fa-solid fa-pen-nib'}></i>
                   {q.actionText}
-                  {!isCompleted && <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>}
+                  {!isCompleted && <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>}
                 </Link>
               </div>
             </div>
@@ -755,7 +755,7 @@ const LmsQuizzesIndex = () => {
       {filteredQuizzes.length === 0 && (
         <div className="card" style={{ textAlign: 'center', padding: '48px 20px', borderRadius: '16px' }}>
           <i className="fa-regular fa-folder-open" style={{ fontSize: '42px', color: 'var(--text-muted, #64748B)', opacity: 0.4, marginBottom: '12px' }}></i>
-          <h3 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: '800' }}>No Quizzes Found</h3>
+          <h3 style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: '700' }}>No Quizzes Found</h3>
           <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: '0 0 16px' }}>
             No quizzes match your filter criteria. Try resetting your search query.
           </p>
@@ -791,8 +791,8 @@ const LmsQuizzesIndex = () => {
               borderRadius: '18px',
               maxWidth: '540px',
               width: '100%',
-              padding: '24px 28px',
-              border: '1px solid var(--border, #E2E8F0)',
+              padding: '16px 20px',
+              border: '1px solid var(--border, var(--c-border))',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
               position: 'relative'
             }}
@@ -819,7 +819,7 @@ const LmsQuizzesIndex = () => {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span style={{ background: selectedQuizModal.badgeBg, color: selectedQuizModal.accentColor, fontWeight: '800', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+              <span style={{ background: selectedQuizModal.badgeBg, color: selectedQuizModal.accentColor, fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                 {selectedQuizModal.code} • CBT Quiz
               </span>
               <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700' }}>
@@ -827,7 +827,7 @@ const LmsQuizzesIndex = () => {
               </span>
             </div>
 
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', margin: '0 0 10px', color: 'var(--text-main, #0F172A)' }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', margin: '0 0 10px', color: 'var(--text-main, #0F172A)' }}>
               {selectedQuizModal.title}
             </h3>
 
@@ -835,27 +835,27 @@ const LmsQuizzesIndex = () => {
               {selectedQuizModal.description}
             </p>
 
-            <div style={{ background: 'var(--bg-canvas, #F8FAFC)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border, #E2E8F0)', marginBottom: '16px' }}>
+            <div style={{ background: 'var(--bg-canvas, #F8FAFC)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border, var(--c-border))', marginBottom: '16px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', fontSize: '12px' }}>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>TIME LIMIT</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>TIME LIMIT</span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{selectedQuizModal.timeLimit}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>ATTEMPTS</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>ATTEMPTS</span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{selectedQuizModal.attempts}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>FORMAT</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>FORMAT</span>
                   <strong style={{ color: selectedQuizModal.accentColor }}>{selectedQuizModal.questionsCount}</strong>
                 </div>
               </div>
 
               {selectedQuizModal.score && (
-                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed var(--border, #E2E8F0)' }}>
+                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed var(--border, var(--c-border))' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '11px', color: '#059669', fontWeight: '800' }}>OBTAINED EVALUATION:</span>
-                    <strong style={{ fontSize: '13px', color: '#059669' }}>{selectedQuizModal.score} ({selectedQuizModal.percentage}%)</strong>
+                    <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>OBTAINED EVALUATION:</span>
+                    <strong style={{ fontSize: '13px', color: 'var(--c-success-fg)' }}>{selectedQuizModal.score} ({selectedQuizModal.percentage}%)</strong>
                   </div>
                   {selectedQuizModal.feedback && (
                     <span style={{ fontSize: '12px', color: 'var(--text-main, #0F172A)', lineHeight: '1.4', display: 'block' }}>

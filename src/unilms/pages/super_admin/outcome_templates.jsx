@@ -15,12 +15,12 @@ const card = {
   background: 'var(--bg-card, #ffffff)',
   padding: '16px 20px',
   borderRadius: '14px',
-  border: '1px solid var(--border-color, #e2e8f0)',
+  border: '1px solid var(--border-color, var(--c-border))',
   maxWidth: '960px',
   boxShadow: 'var(--shadow-sm)',
   marginTop: '16px',
 };
-const input = { width: '100%', padding: '7px 9px', border: '1px solid #cbd5e1', borderRadius: '7px', fontSize: '13px' };
+const input = { width: '100%', padding: '7px 9px', border: '1px solid var(--c-border)', borderRadius: '7px', fontSize: '13px' };
 const btn = (bg, color = '#fff') => ({
   padding: '8px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700, background: bg, color,
   border: bg === '#fff' ? '1px solid #cbd5e1' : 'none', cursor: 'pointer',
@@ -150,7 +150,7 @@ const OutcomeTemplatesEditor = () => {
   return (
     <div style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
-        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 800, color: '#1e293b' }}>Outcome Templates (Program Outcomes)</h3>
+        <h3 style={{ margin: 0, fontSize: '13.5px', fontWeight: 700, color: 'var(--c-text-strong)' }}>Outcome Templates (Program Outcomes)</h3>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <select value={type} onChange={(e) => setType(e.target.value)} style={{ ...input, width: 'auto', minWidth: '300px' }}>
             {types.map((t) => (
@@ -164,7 +164,7 @@ const OutcomeTemplatesEditor = () => {
           )}
         </div>
       </div>
-      <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748b', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--c-text-muted)', lineHeight: 1.5 }}>
         Paste the official PO wording from the accrediting body&apos;s published document (for engineering: NBA SAR 2025, PO1–PO11).
         Every college&apos;s new program of this type gets these POs. PSOs are not listed here — each department adds its own.
       </p>
@@ -176,7 +176,7 @@ const OutcomeTemplatesEditor = () => {
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left' }}>
                 <th style={{ padding: '8px', width: '80px' }}>Code</th>
                 <th style={{ padding: '8px', width: '240px' }}>Title</th>
                 <th style={{ padding: '8px' }}>Description</th>
@@ -184,20 +184,20 @@ const OutcomeTemplatesEditor = () => {
             </thead>
             <tbody>
               {(usingBuiltIn ? builtIn[type] || [] : rows).map((r, i) => (
-                <tr key={i} style={{ borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }}>
+                <tr key={i} style={{ borderTop: '1px solid var(--c-border)', verticalAlign: 'top' }}>
                   <td style={{ padding: '8px', fontWeight: 700 }}>{r.code}</td>
                   <td style={{ padding: '8px', fontWeight: 600 }}>{r.title}</td>
-                  <td style={{ padding: '8px', color: '#475569' }}>{r.description}</td>
+                  <td style={{ padding: '8px', color: 'var(--c-text)' }}>{r.description}</td>
                 </tr>
               ))}
               {(usingBuiltIn ? builtIn[type] || [] : rows).length === 0 && (
-                <tr><td colSpan={3} style={{ padding: '10px', color: '#64748b' }}>No POs for this type yet. Click Edit to add them.</td></tr>
+                <tr><td colSpan={3} style={{ padding: '10px', color: 'var(--c-text-muted)' }}>No POs for this type yet. Click Edit to add them.</td></tr>
               )}
             </tbody>
           </table>
         </div>
       ) : usingBuiltIn ? (
-        <div style={{ padding: '12px', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', fontSize: '12.5px', color: '#92400E', marginBottom: '12px' }}>
+        <div style={{ padding: '12px', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', borderRadius: '10px', fontSize: '12.5px', color: 'var(--c-warning-fg)', marginBottom: '12px' }}>
           No official wording saved for this type. Programs get the built-in list
           ({(builtIn[type] || []).length} POs{(builtIn[type] || []).length ? ', descriptions are summaries' : ''}).
           <div style={{ marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -211,7 +211,7 @@ const OutcomeTemplatesEditor = () => {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left' }}>
                 <th style={{ padding: '8px', width: '80px' }}>Code</th>
                 <th style={{ padding: '8px', width: '240px' }}>Title</th>
                 <th style={{ padding: '8px' }}>Official description</th>
@@ -220,14 +220,14 @@ const OutcomeTemplatesEditor = () => {
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i} style={{ borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }}>
+                <tr key={i} style={{ borderTop: '1px solid var(--c-border)', verticalAlign: 'top' }}>
                   <td style={{ padding: '6px' }}><input style={input} value={r.code} onChange={(e) => updateRow(i, 'code', e.target.value.toUpperCase())} /></td>
                   <td style={{ padding: '6px' }}><input style={input} value={r.title} onChange={(e) => updateRow(i, 'title', e.target.value)} /></td>
                   <td style={{ padding: '6px' }}>
                     <textarea style={{ ...input, minHeight: '58px', resize: 'vertical' }} value={r.description} onChange={(e) => updateRow(i, 'description', e.target.value)} />
                   </td>
                   <td style={{ padding: '6px' }}>
-                    <button type="button" title="Remove" onClick={() => removeRow(i)} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}>
+                    <button type="button" title="Remove" onClick={() => removeRow(i)} style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer' }}>
                       <i className="fa-solid fa-trash" />
                     </button>
                   </td>
@@ -249,7 +249,7 @@ const OutcomeTemplatesEditor = () => {
               <i className="fa-solid fa-floppy-disk me-1" /> Save Outcome Templates
             </button>
             <button type="button" disabled={busy} onClick={cancelEdit} style={btn('#fff', '#334155')}>Cancel</button>
-            {dirty && <span style={{ fontSize: '12px', color: '#b45309' }}>Unsaved changes</span>}
+            {dirty && <span style={{ fontSize: '12px', color: 'var(--c-warning-fg)' }}>Unsaved changes</span>}
           </>
         ) : (
           <button type="button" disabled={busy} onClick={apply} style={{ ...btn('#0f766e'), opacity: busy ? 0.6 : 1 }}>
@@ -263,7 +263,7 @@ const OutcomeTemplatesEditor = () => {
           <div style={{ fontWeight: 700, marginBottom: '6px' }}>{applyReport.dryRun ? 'Preview' : 'Result'}</div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left' }}>
                 <th style={{ padding: '6px' }}>Program</th><th style={{ padding: '6px' }}>Type</th>
                 <th style={{ padding: '6px' }}>Updated</th><th style={{ padding: '6px' }}>Added</th><th style={{ padding: '6px' }}>Removed</th>
                 <th style={{ padding: '6px' }}>Left as is</th>
@@ -271,13 +271,13 @@ const OutcomeTemplatesEditor = () => {
             </thead>
             <tbody>
               {applyReport.programs.map((p, i) => (
-                <tr key={i} style={{ borderTop: '1px solid #e2e8f0' }}>
+                <tr key={i} style={{ borderTop: '1px solid var(--c-border)' }}>
                   <td style={{ padding: '6px' }}>{p.program}</td>
                   <td style={{ padding: '6px' }}>{p.type}</td>
                   <td style={{ padding: '6px' }}>{p.updated}</td>
                   <td style={{ padding: '6px' }}>{p.added}</td>
                   <td style={{ padding: '6px' }}>{p.removed}</td>
-                  <td style={{ padding: '6px', color: '#92400E' }}>
+                  <td style={{ padding: '6px', color: 'var(--c-warning-fg)' }}>
                     {[
                       p.keptBecauseEditedByCollege?.length ? `edited by college: ${p.keptBecauseEditedByCollege.join(', ')}` : '',
                       p.keptBecauseMapped?.length ? `has CO–PO mappings: ${p.keptBecauseMapped.join(', ')}` : '',

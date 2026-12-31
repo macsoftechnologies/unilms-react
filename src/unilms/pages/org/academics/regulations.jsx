@@ -317,18 +317,18 @@ const OrgAcademicsRegulations = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
               <i className="fa-solid fa-scroll"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Academic Regulations &amp; Policies
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Regulations
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Curriculum regulations (e.g. R20, R23), minimum graduation credits &amp; grading standards
+                Regulations, credits and grading rules.
               </p>
             </div>
           </div>
@@ -360,7 +360,7 @@ const OrgAcademicsRegulations = () => {
             alignItems: 'center',
             gap: '8px',
             marginBottom: '16px',
-            borderBottom: '1px solid var(--border-color, #e2e8f0)',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             paddingBottom: '8px',
           }}
         >
@@ -390,8 +390,8 @@ const OrgAcademicsRegulations = () => {
                 color: activeTab === 'active' ? '#ffffff' : '#475569',
                 padding: '2px 8px',
                 borderRadius: '12px',
-                fontSize: '11px',
-                fontWeight: '800',
+                fontSize: '12px',
+                fontWeight: '700',
               }}
             >
               {activeCount}
@@ -424,8 +424,8 @@ const OrgAcademicsRegulations = () => {
                 color: activeTab === 'archived' ? '#ffffff' : '#475569',
                 padding: '2px 8px',
                 borderRadius: '12px',
-                fontSize: '11px',
-                fontWeight: '800',
+                fontSize: '12px',
+                fontWeight: '700',
               }}
             >
               {archivedCount}
@@ -463,7 +463,7 @@ const OrgAcademicsRegulations = () => {
                         className="badge"
                         style={{
                           background: 'rgba(79, 70, 229, 0.1)',
-                          color: '#4f46e5',
+                          color: 'var(--c-brand)',
                           fontWeight: '700',
                         }}
                       >
@@ -538,7 +538,7 @@ const OrgAcademicsRegulations = () => {
                           style={{
                             border: 'none',
                             background: 'rgba(239, 68, 68, 0.08)',
-                            color: '#ef4444',
+                            color: 'var(--c-danger-fg)',
                             width: '32px',
                             height: '32px',
                             borderRadius: '8px',
@@ -568,14 +568,14 @@ const OrgAcademicsRegulations = () => {
                         }`}
                         style={{ fontSize: '28px', opacity: 0.4, marginBottom: '4px' }}
                       ></i>
-                      <strong style={{ fontSize: '14px', color: '#1e293b' }}>
+                      <strong style={{ fontSize: '13.5px', color: 'var(--c-text-strong)' }}>
                         {activeTab === 'archived'
                           ? 'No Archived Regulations'
                           : activeTab === 'active'
                           ? 'No Active Regulations Found'
                           : 'No Academic Regulations Defined'}
                       </strong>
-                      <span style={{ fontSize: '12.5px', color: '#64748b' }}>
+                      <span style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                         {activeTab === 'archived'
                           ? 'When older batch curriculums are closed or retired, they appear safely archived here.'
                           : activeTab === 'active'
@@ -624,9 +624,9 @@ const OrgAcademicsRegulations = () => {
             style={{
               width: 'min(540px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -639,24 +639,24 @@ const OrgAcademicsRegulations = () => {
                 className="drawer-header"
                 style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
-                  color: '#1e293b',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text-strong)',
                   flexShrink: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                     <i className="fa-solid fa-scroll"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {editingId ? 'Edit Academic Regulation' : 'Add Academic Regulation'}
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       {editingId ? 'Modify curriculum parameters & active status' : 'Configure curriculum structure, grading criteria & credit caps'}
                     </p>
                   </div>
@@ -671,8 +671,8 @@ const OrgAcademicsRegulations = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    fontSize: '16px',
-                    color: '#64748b',
+                    fontSize: '14px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -683,11 +683,11 @@ const OrgAcademicsRegulations = () => {
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '14px' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                      Code <span style={{ color: '#ef4444' }}>*</span>
+                      Code <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -701,7 +701,7 @@ const OrgAcademicsRegulations = () => {
                   </div>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                      Regulation Title <span style={{ color: '#ef4444' }}>*</span>
+                      Regulation Title <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -718,7 +718,7 @@ const OrgAcademicsRegulations = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                      Effective Start Year <span style={{ color: '#ef4444' }}>*</span>
+                      Effective Start Year <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="number"
@@ -731,7 +731,7 @@ const OrgAcademicsRegulations = () => {
                   </div>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                      Graduation Credits <span style={{ color: '#ef4444' }}>*</span>
+                      Graduation Credits <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="number"
@@ -804,9 +804,9 @@ const OrgAcademicsRegulations = () => {
                   ></textarea>
                 </div>
 
-                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontWeight: '700', color: '#1E293B' }}>
-                    <i className="fa-solid fa-graduation-cap me-1" style={{ color: '#4F46E5' }}></i> Optional Promotion Rules (Per Regulation)
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12.5px', color: 'var(--c-text)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                    <i className="fa-solid fa-graduation-cap me-1" style={{ color: 'var(--c-brand)' }}></i> Optional Promotion Rules (Per Regulation)
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                     <div>
@@ -851,22 +851,22 @@ const OrgAcademicsRegulations = () => {
                   </div>
                 </div>
 
-                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ fontWeight: '700', color: '#1E293B' }}>
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12.5px', color: 'var(--c-text)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>
                     <i className="fa-solid fa-sliders me-1" style={{ color: '#0284C7' }}></i> Institutional Attendance &amp; CIE/SEE Rules
                   </div>
                   <div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', margin: '4px 0 6px' }}>
                       <div>
-                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum attendance %</label>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Minimum attendance %</label>
                         <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attMin} onChange={(e) => setAttMin(e.target.value)} />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Condonation minimum %</label>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Condonation minimum %</label>
                         <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attCond} onChange={(e) => setAttCond(e.target.value)} />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>On-duty cap %</label>
+                        <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>On-duty cap %</label>
                         <input type="number" min="0" max="100" step="0.5" className="form-control" placeholder="College rule" value={attOd} onChange={(e) => setAttOd(e.target.value)} />
                       </div>
                     </div>
@@ -888,12 +888,12 @@ const OrgAcademicsRegulations = () => {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Internal share (of 100)</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Internal share (of 100)</label>
                       <input type="number" min="0" max="100" className="form-control" value={internalWeightPct} onChange={(e) => setInternalWeightPct(e.target.value)} />
-                      <div style={{ fontSize: '11px', marginTop: '2px' }}>External = {Math.max(0, 100 - Number(internalWeightPct || 0))}. Use 0 when the university gives the final marks.</div>
+                      <div style={{ fontSize: '12px', marginTop: '2px' }}>External = {Math.max(0, 100 - Number(internalWeightPct || 0))}. Use 0 when the university gives the final marks.</div>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Internal marks from tests</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Internal marks from tests</label>
                       <select className="form-control" value={internalMethod} onChange={(e) => setInternalMethod(e.target.value)}>
                         <option value="AVERAGE">Average of all internal tests</option>
                         <option value="BEST_OF">Best of N tests</option>
@@ -901,30 +901,30 @@ const OrgAcademicsRegulations = () => {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Best of (N tests)</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Best of (N tests)</label>
                       <input type="number" min="1" max="10" className="form-control" value={internalBestOf} disabled={internalMethod !== 'BEST_OF'} onChange={(e) => setInternalBestOf(e.target.value)} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum in external exam %</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Minimum in external exam %</label>
                       <input type="number" min="0" max="100" step="0.5" className="form-control" value={minExternalPct} onChange={(e) => setMinExternalPct(e.target.value)} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Minimum in internals %</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Minimum in internals %</label>
                       <input type="number" min="0" max="100" step="0.5" className="form-control" value={minInternalPct} onChange={(e) => setMinInternalPct(e.target.value)} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Revaluation</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Revaluation</label>
                       <select className="form-control" value={revaluationRule} onChange={(e) => setRevaluationRule(e.target.value)}>
                         <option value="HIGHER">Keep the higher of old and new marks</option>
                         <option value="REPLACE">New marks replace old (can go down)</option>
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontWeight: '600', fontSize: '11.5px', marginBottom: '3px' }}>Days to apply for revaluation</label>
+                      <label style={{ display: 'block', fontWeight: '600', fontSize: '12px', marginBottom: '3px' }}>Days to apply for revaluation</label>
                       <input type="number" min="0" max="180" className="form-control" value={revaluationWindowDays} onChange={(e) => setRevaluationWindowDays(e.target.value)} />
                     </div>
                   </div>
-                  <div style={{ fontSize: '11.5px' }}>
+                  <div style={{ fontSize: '12px' }}>
                     A subject is passed when the external exam is at least {minExternalPct || 0}% and internal + external together reach the overall pass % ({passPercentage || 0}%).
                     Only end-semester (regular) and supplementary exams count for results and CGPA; a supplementary exam re-tests only the external part and the student keeps their internal marks.
                     When a subject has no internal marks, the external exam alone decides the result.
@@ -948,8 +948,8 @@ const OrgAcademicsRegulations = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
-                  background: '#f8fafc',
+                  borderTop: '1px solid var(--c-border)',
+                  background: 'var(--c-surface-subtle)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',
@@ -963,7 +963,7 @@ const OrgAcademicsRegulations = () => {
                   type="submit"
                   className="btn btn-primary"
                   style={{
-                    background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                    background: 'var(--c-brand)',
                     color: '#fff',
                     border: 'none',
                     padding: '8px 18px',

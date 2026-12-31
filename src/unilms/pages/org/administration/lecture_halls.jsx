@@ -209,23 +209,23 @@ const OrgAdministrationLectureHalls = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
             <i className="fa-solid fa-chalkboard"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Lecture Halls &amp; Campus Infrastructure
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Lecture halls
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Smart classrooms, computer labs, seminar halls, and auditoriums for timetable &amp; exam seating
+              Classrooms, labs and halls.
             </p>
           </div>
         </div>
@@ -237,14 +237,14 @@ const OrgAdministrationLectureHalls = () => {
             onClick={() => setShowRoomTypesPanel((v) => !v)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-tags" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-tags" style={{ color: 'var(--c-brand)' }}></i>
             <span>Room Types ({roomTypes.length})</span>
           </button>
           <button 
             type="button" 
             className="btn btn-primary" 
             onClick={handleOpenAdd} 
-            style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)', color: '#fff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
             <i className="fa-solid fa-plus-circle"></i>
             <span>Add Classroom / Lab</span>
@@ -254,7 +254,7 @@ const OrgAdministrationLectureHalls = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-sitemap" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-sitemap" style={{ color: 'var(--c-brand)' }}></i>
             <span>Admin Setup</span>
           </Link>
         </div>
@@ -264,7 +264,7 @@ const OrgAdministrationLectureHalls = () => {
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>College Room Types</h4>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>College Room Types</h4>
               <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Add or remove room categories available when creating classrooms and labs.</p>
             </div>
             <form onSubmit={handleAddRoomType} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -283,14 +283,14 @@ const OrgAdministrationLectureHalls = () => {
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {roomTypes.map((rt) => (
-              <span key={rt} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: '#f1f5f9', border: '1px solid #e2e8f0', fontSize: '12.5px', fontWeight: '600' }}>
+              <span key={rt} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12.5px', fontWeight: '600' }}>
                 {rt}
                 <button
                   type="button"
                   onClick={() => handleRemoveRoomType(rt)}
                   disabled={savingTypes}
                   title="Remove room type"
-                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '0 2px', fontSize: '12px' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--c-text-muted)', cursor: 'pointer', padding: '0 2px', fontSize: '12px' }}
                 >
                   &times;
                 </button>
@@ -303,8 +303,8 @@ const OrgAdministrationLectureHalls = () => {
       <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '22px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>Campus Rooms & Laboratories</h3>
-            <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontSize: '12px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>Campus Rooms & Laboratories</h3>
+            <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px' }}>
               {halls.length} Total Rooms
             </span>
           </div>
@@ -315,7 +315,7 @@ const OrgAdministrationLectureHalls = () => {
               onChange={(e) => setSearchQuery(e.target.value)} 
               className="form-control" 
               placeholder="Search rooms, labs..." 
-              style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', width: '100%', padding: '6px 12px', border: '1px solid var(--border-color)' }} 
+              style={{ height: '38px', fontSize: '13px', borderRadius: '8px', width: '100%', padding: '6px 12px', border: '1px solid var(--border-color)' }} 
             />
           </div>
         </div>
@@ -340,9 +340,9 @@ const OrgAdministrationLectureHalls = () => {
 
                   return (
                     <tr key={hall.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '14px 16px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
+                      <td style={{ padding: '14px 16px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
+                          <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13.5px' }}>
                             {isLab ? (
                               <i className="fa-solid fa-flask"></i>
                             ) : isAuditorium ? (
@@ -355,12 +355,12 @@ const OrgAdministrationLectureHalls = () => {
                         </div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
-                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                           {hall.hall_type}
                         </span>
                       </td>
                       <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                        <strong style={{ fontSize: '14px', color: 'var(--text-primary)' }}>{hall.capacity}</strong>
+                        <strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>{hall.capacity}</strong>
                         <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginLeft: '4px' }}>Seats</span>
                       </td>
                       <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -376,7 +376,7 @@ const OrgAdministrationLectureHalls = () => {
                           type="button" 
                           onClick={() => handleDelete(hall.id)} 
                           className="btn-icon text-danger" 
-                          style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#DC2626', cursor: 'pointer' }} 
+                          style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: 'var(--c-danger-fg)', cursor: 'pointer' }} 
                           title="Delete"
                         >
                           <i className="fa-solid fa-trash"></i>
@@ -409,19 +409,19 @@ const OrgAdministrationLectureHalls = () => {
       <div className={`drawer-overlay ${isDrawerOpen ? 'active' : ''}`} style={{ display: isDrawerOpen ? 'flex' : 'none', position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', zIndex: 9999, justifyContent: 'flex-end' }}>
         <div className="drawer-content" style={{ width: '100%', maxWidth: '480px', background: 'var(--card-bg, #ffffff)', height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            <div className="drawer-header" style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                   <i className="fa-solid fa-chalkboard"></i>
                 </div>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#fff' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#fff' }}>
                   {editingHall ? 'Edit Classroom / Lab' : 'Add Classroom / Lab'}
                 </h3>
               </div>
               <button 
                 type="button" 
                 onClick={() => setIsDrawerOpen(false)} 
-                style={{ color: '#fff', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer' }}
+                style={{ color: '#fff', background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -430,7 +430,7 @@ const OrgAdministrationLectureHalls = () => {
             <div className="drawer-body" style={{ padding: '22px', flex: '1 1 auto' }}>
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                  Hall / Laboratory Name <span style={{ color: '#ef4444' }}>*</span>
+                  Hall / Laboratory Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input 
                   type="text" 
@@ -439,20 +439,20 @@ const OrgAdministrationLectureHalls = () => {
                   className="form-control" 
                   placeholder="e.g. Room 101 - Smart Hall, AI Lab" 
                   required 
-                  style={{ width: '100%', fontSize: '13.5px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
               
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                  Room Type <span style={{ color: '#ef4444' }}>*</span>
+                  Room Type <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select 
                   value={formData.hall_type} 
                   onChange={(e) => setFormData({ ...formData, hall_type: e.target.value })} 
                   className="form-control" 
                   required 
-                  style={{ width: '100%', fontSize: '13.5px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 >
                   {Array.from(new Set([...roomTypes, ...(formData.hall_type ? [formData.hall_type] : [])])).map((rt) => (
                     <option key={rt} value={rt}>{rt}</option>
@@ -462,7 +462,7 @@ const OrgAdministrationLectureHalls = () => {
 
               <div className="form-group" style={{ marginBottom: '20px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                  Student Seating Capacity <span style={{ color: '#ef4444' }}>*</span>
+                  Student Seating Capacity <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input 
                   type="number" 
@@ -472,7 +472,7 @@ const OrgAdministrationLectureHalls = () => {
                   onChange={(e) => setFormData({ ...formData, capacity: e.target.value })} 
                   className="form-control" 
                   required 
-                  style={{ width: '100%', fontSize: '13.5px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13px', padding: '9px 12px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
                 />
               </div>
             </div>
@@ -489,7 +489,7 @@ const OrgAdministrationLectureHalls = () => {
               <button 
                 type="submit" 
                 className="btn btn-primary" 
-                style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', border: 'none', padding: '10px 20px', fontWeight: '700', borderRadius: '6px', cursor: 'pointer' }}
+                style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px 20px', fontWeight: '700', borderRadius: '6px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-check-circle" style={{ marginRight: '6px' }}></i> Save Room
               </button>

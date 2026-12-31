@@ -1,0 +1,39 @@
+/* Creator studio frame (31/12/2026). UI only. */
+.cs-shell { display: flex; min-height: 100vh; background: var(--c-bg); }
+.cs-side { position: sticky; top: 0; height: 100vh; width: 248px; flex-shrink: 0; display: flex; flex-direction: column; padding: 16px 12px; background: var(--c-sidebar-bg); color: #E2E8F0; }
+.cs-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-decoration: none; color: #fff; }
+.cs-brand-mark { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--m-lms), #8B5CF6); color: #fff; }
+.cs-brand-text { display: flex; flex-direction: column; font-size: 15px; font-weight: 700; line-height: 1.15; }
+.cs-brand-text small { font-size: 11px; font-weight: 600; color: #A5B4FC; text-transform: uppercase; letter-spacing: .05em; }
+.cs-group { padding: 10px 10px 6px; font-size: 11px; font-weight: 700; color: rgba(203,213,225,.65); text-transform: uppercase; letter-spacing: .06em; }
+.cs-nav { display: grid; gap: 2px; }
+.cs-link { display: flex !important; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; color: #CBD5E1 !important; text-decoration: none; font-size: 13.5px; font-weight: 500; transition: background-color .15s ease, color .15s ease; }
+.cs-link > i { --sq-fg: var(--m-lms); }
+.cs-link:hover { background: rgba(255,255,255,.06); color: #fff !important; }
+.cs-link.active { background: var(--c-sidebar-active-bg); color: #fff !important; box-shadow: inset 3px 0 0 var(--c-sidebar-active-bar); }
+.cs-user { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.cs-avatar { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--m-lms); color: #fff; font-weight: 700; flex-shrink: 0; }
+.cs-user-text { min-width: 0; display: flex; flex-direction: column; }
+.cs-user-text strong { font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-user-text small { font-size: 11px; color: #94A3B8; }
+.cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cs-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: color-mix(in srgb, var(--c-surface) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-border); }
+.cs-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--c-text-strong); }
+.cs-top-actions { display: flex; align-items: center; gap: 8px; }
+.cs-icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-text); cursor: pointer; }
+.cs-icon-btn:hover { border-color: var(--c-brand); color: var(--c-brand); }
+.cs-signout { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c-danger-fg) 30%, var(--c-border)); background: var(--c-surface); color: var(--c-danger-fg); font-size: 13px; font-weight: 600; cursor: pointer; }
+.cs-signout:hover { background: var(--c-danger-bg); }
+.cs-content { padding: 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
+.cs-mobile-nav { display: none; }
+.cs-locked { max-width: 520px; margin: 60px auto; padding: 32px; border-radius: 16px; background: var(--c-surface); border: 1px solid var(--c-border); text-align: center; display: grid; gap: 10px; justify-items: center; }
+.cs-locked h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.cs-locked p { margin: 0; color: var(--c-text-muted); font-size: 13px; }
+@media (max-width: 900px) {
+  .cs-side { display: none; }
+  .cs-mobile-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; border-bottom: 1px solid var(--c-border); background: var(--c-surface); }
+  .cs-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--c-border); font-size: 12px; font-weight: 600; color: var(--c-text); text-decoration: none; white-space: nowrap; }
+  .cs-chip.active { background: var(--c-brand); border-color: var(--c-brand); color: #fff; }
+  .cs-content { padding: 16px; }
+  .cs-signout span { display: none; }
+}

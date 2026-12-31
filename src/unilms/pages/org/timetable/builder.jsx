@@ -338,12 +338,12 @@ const OrgTimetableBuilder = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
@@ -351,8 +351,8 @@ const OrgTimetableBuilder = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Master Timetable Scheduler &amp; Builder
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Timetable builder
                 </h2>
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -363,7 +363,7 @@ const OrgTimetableBuilder = () => {
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <Link to="/unilms/org/timetable" className="btn btn-outline" style={{ background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-arrow-left" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
               <span>Timetable Hub</span>
             </Link>
             <Link to="/unilms/org/timetable/periods" className="btn btn-outline" style={{ background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -394,7 +394,7 @@ const OrgTimetableBuilder = () => {
         </div>
 
         {/* Filters Bar: Select Cohort Batch & Section */}
-        <div className="card" style={{ padding: '18px 24px', marginBottom: '24px', background: '#fff', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
+        <div className="card" style={{ padding: '18px 24px', marginBottom: '16px', background: 'var(--c-surface)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', alignItems: 'center' }}>
             <div className="form-group" style={{ margin: 0 }}>
               <label style={{ fontSize: '12.5px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
@@ -439,10 +439,10 @@ const OrgTimetableBuilder = () => {
         </div>
 
         {/* Timetable Weekly Grid Matrix */}
-        <div className="card" style={{ background: '#fff', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden' }}>
           <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Weekly Schedule Grid (Monday – Saturday)
               </h3>
               <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
@@ -466,7 +466,7 @@ const OrgTimetableBuilder = () => {
               -webkit-overflow-scrolling: touch;
               border: 1px solid var(--border-color);
               border-radius: 12px;
-              background: #fff;
+              background: var(--c-surface);
               scrollbar-width: thin;
               scrollbar-color: #a855f7 #f1f5f9;
             }
@@ -474,7 +474,7 @@ const OrgTimetableBuilder = () => {
               height: 9px;
             }
             .timetable-matrix-container::-webkit-scrollbar-track {
-              background: #f1f5f9;
+              background: var(--c-surface-subtle);
               border-radius: 4px;
             }
             .timetable-matrix-container::-webkit-scrollbar-thumb {
@@ -501,7 +501,7 @@ const OrgTimetableBuilder = () => {
             }
             .timetable-matrix-table td:hover .slot-placeholder-hover {
               border-color: #7c3aed !important;
-              color: #7c3aed !important;
+              color: var(--c-brand) !important;
               background: rgba(124, 58, 237, 0.04) !important;
             }
           `}</style>
@@ -527,7 +527,7 @@ const OrgTimetableBuilder = () => {
                 ))}
               </colgroup>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th
                     style={{
                       width: '110px',
@@ -537,8 +537,8 @@ const OrgTimetableBuilder = () => {
                       borderRight: '1px solid var(--border-color)',
                       borderBottom: '2px solid var(--border-color)',
                       verticalAlign: 'middle',
-                      background: '#f1f5f9',
-                      fontWeight: '800',
+                      background: 'var(--c-surface-subtle)',
+                      fontWeight: '700',
                       fontSize: '12px',
                       color: 'var(--text-primary)',
                       position: 'sticky',
@@ -566,7 +566,7 @@ const OrgTimetableBuilder = () => {
                     >
                       <div
                         style={{
-                          fontWeight: '800',
+                          fontWeight: '700',
                           color: p.isBreak ? '#b45309' : '#7C3AED',
                           fontSize: '12px',
                           lineHeight: '1.25',
@@ -587,7 +587,7 @@ const OrgTimetableBuilder = () => {
                       </div>
                       <div
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           color: p.isBreak ? '#92400e' : '#64748b',
                           marginTop: '3px',
                           whiteSpace: 'nowrap',
@@ -612,9 +612,9 @@ const OrgTimetableBuilder = () => {
                       style={{
                         width: '110px',
                         minWidth: '110px',
-                        fontWeight: '800',
+                        fontWeight: '700',
                         textAlign: 'center',
-                        background: '#f8fafc',
+                        background: 'var(--c-surface-subtle)',
                         borderRight: '1px solid var(--border-color)',
                         borderBottom: '1px solid var(--border-color)',
                         color: 'var(--text-primary)',
@@ -636,18 +636,18 @@ const OrgTimetableBuilder = () => {
                             style={{
                               width: '140px',
                               minWidth: '140px',
-                              background: '#fffbeb',
+                              background: 'var(--c-warning-bg)',
                               textAlign: 'center',
                               borderRight: '1px solid var(--border-color)',
                               borderBottom: '1px solid var(--border-color)',
-                              color: '#d97706',
+                              color: 'var(--c-warning-fg)',
                               verticalAlign: 'middle',
                               padding: '10px 4px'
                             }}
                           >
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-                              <i className={isLunch ? 'fa-solid fa-utensils' : 'fa-solid fa-mug-hot'} style={{ fontSize: '15px', color: '#d97706' }}></i>
-                              <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '800' }}>
+                              <i className={isLunch ? 'fa-solid fa-utensils' : 'fa-solid fa-mug-hot'} style={{ fontSize: '15px', color: 'var(--c-warning-fg)' }}></i>
+                              <span style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>
                                 {isLunch ? 'Lunch Break' : 'Interval'}
                               </span>
                             </div>
@@ -682,7 +682,7 @@ const OrgTimetableBuilder = () => {
                                 height: '100%',
                                 minHeight: '74px',
                                 justifyContent: 'space-between',
-                                background: '#fff',
+                                background: 'var(--c-surface)',
                                 border: '1.5px solid #c084fc',
                                 borderRadius: '8px',
                                 padding: '7px 8px',
@@ -692,9 +692,9 @@ const OrgTimetableBuilder = () => {
                               <div>
                                 <span
                                   style={{
-                                    fontWeight: '800',
-                                    fontSize: '11.5px',
-                                    color: '#6D28D9',
+                                    fontWeight: '700',
+                                    fontSize: '12px',
+                                    color: 'var(--c-brand)',
                                     display: '-webkit-box',
                                     WebkitLineClamp: 2,
                                     WebkitBoxOrient: 'vertical',
@@ -714,8 +714,8 @@ const OrgTimetableBuilder = () => {
                                   return (
                                     <span
                                       style={{
-                                        fontSize: '11px',
-                                        color: '#64748b',
+                                        fontSize: '12px',
+                                        color: 'var(--c-text-muted)',
                                         display: 'block',
                                         marginTop: '2px',
                                         whiteSpace: 'nowrap',
@@ -742,7 +742,7 @@ const OrgTimetableBuilder = () => {
                                         border: isLabRoom ? '1px solid #bbf7d0' : '1px solid #bfdbfe',
                                         padding: '1px 6px',
                                         borderRadius: '4px',
-                                        fontSize: '10px',
+                                        fontSize: '12px',
                                         color: isLabRoom ? '#15803d' : '#1d4ed8',
                                         fontWeight: '700',
                                         whiteSpace: 'nowrap'
@@ -753,11 +753,11 @@ const OrgTimetableBuilder = () => {
                                     </span>
                                   );
                                 })() : (
-                                  <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '500' }}>
+                                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '500' }}>
                                     Classroom
                                   </span>
                                 )}
-                                <i className="fa-solid fa-pen" style={{ fontSize: '10px', color: '#a855f7' }}></i>
+                                <i className="fa-solid fa-pen" style={{ fontSize: '12px', color: '#a855f7' }}></i>
                               </div>
                             </div>
                           ) : (
@@ -770,14 +770,14 @@ const OrgTimetableBuilder = () => {
                                 flexDirection: 'column',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                border: '1.5px dashed #e2e8f0',
+                                border: '1.5px dashed var(--c-border)',
                                 borderRadius: '8px',
-                                color: '#94a3b8',
+                                color: 'var(--c-text-muted)',
                                 transition: 'all 0.15s ease'
                               }}
                             >
                               <i className="fa-solid fa-plus" style={{ fontSize: '12px' }}></i>
-                              <span style={{ fontSize: '11px', marginTop: '2px', fontWeight: '600' }}>+ Assign Slot</span>
+                              <span style={{ fontSize: '12px', marginTop: '2px', fontWeight: '600' }}>+ Assign Slot</span>
                             </div>
                           )}
                         </td>
@@ -812,7 +812,7 @@ const OrgTimetableBuilder = () => {
               style={{
                 width: 'min(480px, 100vw)',
                 height: '100vh',
-                background: '#ffffff',
+                background: 'var(--c-surface)',
                 boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -820,26 +820,26 @@ const OrgTimetableBuilder = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <form onSubmit={handleSaveSlot} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                       <i className="fa-solid fa-calendar-check"></i>
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+                      <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                         Schedule Period Slot
                       </h3>
-                      <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                      <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         {drawerSlot.day} &bull; {drawerSlot.periodName}
                       </p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748b', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}>
                     <i className="fa-solid fa-xmark"></i>
                   </button>
                 </div>
 
-                <div style={{ padding: '24px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ padding: '18px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                       Course Subject <span className="text-danger">*</span>
@@ -865,7 +865,7 @@ const OrgTimetableBuilder = () => {
                       {cohortSubjects.length === 0 && <option value="">No subjects found for this batch/term</option>}
                     </select>
                     {cohortSubjects.length === 0 && (
-                      <small style={{ color: '#B45309', fontSize: '12px', marginTop: '6px', display: 'block', fontWeight: 600 }}>
+                      <small style={{ color: 'var(--c-warning-fg)', fontSize: '12px', marginTop: '6px', display: 'block', fontWeight: 600 }}>
                         No subject is allocated to this section for its current semester. Allocate one under Academics › Faculty Allocation, then come back.
                       </small>
                     )}
@@ -884,7 +884,7 @@ const OrgTimetableBuilder = () => {
                           disabled={isLocked}
                           value={isLocked ? lockedAllocatedStaffId : drawerSlot.staffId}
                           onChange={(e) => setDrawerSlot({ ...drawerSlot, staffId: e.target.value })}
-                          style={isLocked ? { background: '#f8fafc', cursor: 'not-allowed', fontWeight: '600' } : undefined}
+                          style={isLocked ? { background: 'var(--c-surface-subtle)', cursor: 'not-allowed', fontWeight: '600' } : undefined}
                         >
                           <option value="">-- Assign Instructor --</option>
                           {staffList.map((st) => (
@@ -894,8 +894,8 @@ const OrgTimetableBuilder = () => {
                           ))}
                         </select>
                         {isLocked && (
-                          <small style={{ color: '#64748b', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
-                            <i className="fa-solid fa-lock me-1" style={{ color: '#7C3AED' }}></i>
+                          <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                            <i className="fa-solid fa-lock me-1" style={{ color: 'var(--c-brand)' }}></i>
                             Auto-linked from Faculty Allocations (change in Allocations if needed).
                           </small>
                         )}
@@ -919,7 +919,7 @@ const OrgTimetableBuilder = () => {
                     return (
                       <div className="form-group" style={{ margin: 0 }}>
                         <label style={{ fontSize: '13px', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                          {isLab ? 'Laboratory / Practical Room' : 'Lecture Hall / Classroom'} <span style={{ color: '#64748b', fontWeight: '500', fontSize: '11.5px' }}>(Optional)</span>
+                          {isLab ? 'Laboratory / Practical Room' : 'Lecture Hall / Classroom'} <span style={{ color: 'var(--c-text-muted)', fontWeight: '500', fontSize: '12px' }}>(Optional)</span>
                         </label>
                         <select
                           className="form-control"
@@ -934,27 +934,27 @@ const OrgTimetableBuilder = () => {
                           ))}
                         </select>
                         {allRooms.length === 0 && (
-                          <small style={{ color: '#64748b', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
-                            No rooms/halls configured yet. <Link to="/unilms/org/administration/lecture_halls" style={{ color: '#7C3AED', fontWeight: '600' }}>Add Halls / Rooms &rarr;</Link>
+                          <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                            No rooms/halls configured yet. <Link to="/unilms/org/administration/lecture_halls" style={{ color: 'var(--c-brand)', fontWeight: '600' }}>Add Halls / Rooms &rarr;</Link>
                           </small>
                         )}
                       </div>
                     );
                   })()}
                   {slotError && (
-                    <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '13px', fontWeight: '600' }}>
+                    <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: '600' }}>
                       <i className="fa-solid fa-circle-exclamation me-1"></i> {slotError}
                     </div>
                   )}
                 </div>
 
-                <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '16px 24px', borderTop: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {drawerSlot.id ? (
                     <button
                       type="button"
                       onClick={() => handleDeleteSlot(drawerSlot.id)}
                       className="btn btn-outline"
-                      style={{ color: '#ef4444', borderColor: '#fca5a5' }}
+                      style={{ color: 'var(--c-danger-fg)', borderColor: '#fca5a5' }}
                     >
                       <i className="fa-solid fa-trash me-1"></i> Clear Slot from Grid
                     </button>
@@ -964,7 +964,7 @@ const OrgTimetableBuilder = () => {
                     <button type="button" className="btn btn-outline" onClick={() => setIsDrawerOpen(false)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn btn-primary" style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
+                    <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700' }}>
                       Save Slot
                     </button>
                   </div>

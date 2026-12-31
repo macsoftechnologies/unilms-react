@@ -4,6 +4,7 @@ import { useTenant } from '../../context/TenantContext';
 import { useAuth } from '../../context/AuthContext';
 import NotificationBell from '../../components/NotificationBell';
 import DpdpConsentGate from '../../components/DpdpConsentGate';
+import { Modal } from '../../components/ui';
 
 const ParentLayout = () => {
   const { currentTenant } = useTenant();
@@ -70,7 +71,7 @@ const ParentLayout = () => {
           --parent-primary: #4F46E5;
           --parent-primary-hover: #4338CA;
           --parent-bg: #F8FAFC;
-          --parent-sidebar-bg: #0F172A;
+          --parent-sidebar-bg: var(--c-sidebar-bg);
           --parent-text-main: #0F172A;
           --parent-text-muted: #64748B;
           --parent-border: #E2E8F0;
@@ -80,7 +81,7 @@ const ParentLayout = () => {
           display: flex;
           min-height: 100vh;
           background-color: var(--parent-bg);
-          font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-family: var(--font-sans);
           color: var(--parent-text-main);
         }
 
@@ -236,7 +237,7 @@ const ParentLayout = () => {
           />
         )}
         {/* Left Sidebar */}
-        <aside className={`parent-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
+        <aside data-role="parent" className={`parent-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
           <div>
             <div className="parent-sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Link to="/unilms/parent/dashboard" className="parent-brand" onClick={() => setMobileMenuOpen(false)}>
@@ -244,10 +245,10 @@ const ParentLayout = () => {
                   <i className="fa-solid fa-graduation-cap"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2', maxWidth: '140px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={currentTenant?.name || 'Campus ERP'}>
+                  <div style={{ fontSize: '14px', fontWeight: '700', lineHeight: '1.2', maxWidth: '140px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={currentTenant?.name || 'Campus ERP'}>
                     {currentTenant?.name || 'Campus ERP'}
                   </div>
-                  <div style={{ fontSize: '9px', fontWeight: '700', letterSpacing: '0.8px', color: '#94A3B8', textTransform: 'uppercase' }}>Parent Portal</div>
+                  <div style={{ fontSize: '12px', fontWeight: '700', letterSpacing: '0.8px', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Parent Portal</div>
                 </div>
               </Link>
               <button
@@ -318,7 +319,7 @@ const ParentLayout = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: '800',
+                fontWeight: '700',
                 fontSize: '13px'
               }}>
                 {parentInfo.initials}
@@ -327,20 +328,11 @@ const ParentLayout = () => {
                 <div style={{ fontSize: '13px', fontWeight: '700', color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {parentInfo.name}
                 </div>
-                <div style={{ fontSize: '11px', color: '#94A3B8' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   {parentInfo.wardInfo}
                 </div>
               </div>
             </div>
-
-            <button
-              type="button"
-              className="btn-sidebar-logout"
-              onClick={() => setShowLogout(true)}
-            >
-              <i className="fa-solid fa-arrow-right-from-bracket"></i>
-              <span>Sign Out</span>
-            </button>
           </div>
         </aside>
 
@@ -358,10 +350,10 @@ const ParentLayout = () => {
                   justifyContent: 'center',
                   width: '36px',
                   height: '36px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  background: 'var(--c-surface-subtle)',
+                  border: '1px solid var(--c-border)',
                   borderRadius: '8px',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   cursor: 'pointer',
                   color: 'var(--parent-text-main)',
                   flexShrink: 0
@@ -371,25 +363,32 @@ const ParentLayout = () => {
                 <i className="fa-solid fa-bars"></i>
               </button>
               <div style={{ minWidth: 0 }}>
-                <h1 style={{ margin: 0, fontSize: 'clamp(15px, 2.8vw, 18px)', fontWeight: '800', color: 'var(--parent-text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {path.includes('attendance') ? 'Student Attendance Telemetry' :
+                <h1 style={{ margin: 0, fontSize: 'var(--fs-title)', fontWeight: 700, color: 'var(--c-text-strong)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {path.includes('attendance') ? 'Attendance' :
                     path.includes('fees') ? 'Fee Invoices & Ledger' :
-                      path.includes('marks') ? 'Grade Card & Examination Marks' :
-                        path.includes('homework') ? 'Homework & Lab Milestones' :
-                          path.includes('timetable') ? 'Weekly Class Timetable' :
+                      path.includes('marks') ? 'Marks & Grades' :
+                        path.includes('homework') ? 'Homework' :
+                          path.includes('timetable') ? 'Timetable' :
                             path.includes('hostel') ? 'Hostel & Outings' :
                               path.includes('surveys') ? 'Feedback Surveys' :
                                 path.includes('privacy') ? 'My Data & Privacy' :
-                                  'Parent Guardian Dashboard'}
+                                  'Parent Dashboard'}
                 </h1>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-              <NotificationBell scope="college" buttonStyle={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155' }} />
-              <span className="badge d-none d-sm-inline-flex" style={{ background: '#ECFDF5', color: '#059669', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', border: '1px solid #A7F3D0', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                <i className="fa-solid fa-circle-check me-1"></i> Active Enrolled Ward
-              </span>
+              <NotificationBell scope="college" buttonStyle={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', color: 'var(--c-text)' }} />
+              <button
+                type="button"
+                className="ui-btn ui-btn--secondary"
+                onClick={() => setShowLogout(true)}
+                aria-label="Sign out"
+                style={{ height: 34, padding: '0 12px', fontSize: 'var(--fs-label)' }}
+              >
+                <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
+                <span className="d-none d-sm-inline">Sign Out</span>
+              </button>
             </div>
           </header>
 
@@ -401,21 +400,20 @@ const ParentLayout = () => {
       </div>
 
       {/* Sign Out Modal */}
-      {showLogout && (
-        <div id="parentLogoutModal" style={{ display: 'flex', position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#ffffff', borderRadius: '24px', padding: '32px 32px 28px', maxWidth: '400px', width: '90%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid #E2E8F0', animation: 'modalFadeIn 0.25s ease' }}>
-            <div style={{ width: '56px', height: '56px', margin: '0 auto 16px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
-              <i className="fa-solid fa-arrow-right-from-bracket"></i>
-            </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '22px', fontWeight: '800', color: '#0F172A' }}>Sign Out of LMS?</h3>
-            <p style={{ margin: '0 0 24px', fontSize: '14px', color: '#64748B', lineHeight: '1.5' }}>Are you sure you want to end your parent session?</p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button type="button" onClick={() => setShowLogout(false)} className="btn btn-outline" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: '1.5px solid #E2E8F0', background: 'transparent', color: '#374151', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
-              <button type="button" onClick={handleLogout} className="btn btn-primary" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}>Sign Out</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={showLogout}
+        onClose={() => setShowLogout(false)}
+        title="Sign out?"
+        size="sm"
+        footer={(
+          <>
+            <button type="button" onClick={() => setShowLogout(false)} className="ui-btn ui-btn--secondary">Keep</button>
+            <button type="button" onClick={handleLogout} className="ui-btn ui-btn--danger">Sign out</button>
+          </>
+        )}
+      >
+        <p style={{ margin: 0, color: 'var(--c-text)' }}>Are you sure you want to end your parent session?</p>
+      </Modal>
     </>
   );
 };

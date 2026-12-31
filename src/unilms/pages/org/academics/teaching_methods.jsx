@@ -109,13 +109,13 @@ const TeachingMethods = () => {
     run(() => teachingMethodsService.setSettings(next), next ? 'Teaching methods switched on.' : 'Teaching methods switched off.');
   };
 
-  const cell = { padding: '10px 12px', borderBottom: '1px solid var(--border-color, #e2e8f0)', fontSize: '13px', verticalAlign: 'middle' };
+  const cell = { padding: '10px 12px', borderBottom: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', verticalAlign: 'middle' };
 
   return (
     <section className="view-section active">
       <div className="card" style={{ padding: '18px 20px', borderRadius: '14px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}><i className="fa-solid fa-people-group me-2" style={{ color: 'var(--primary)' }}></i>Teaching Methods</h1>
+          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}><i className="fa-solid fa-people-group me-2" style={{ color: 'var(--primary)' }}></i>Teaching Methods</h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
             Teachers pick these when they mark attendance. "Student-centric" methods count towards NAAC 2.3.1.
           </p>
@@ -193,7 +193,7 @@ const TeachingMethods = () => {
                     <td style={{ ...cell, fontWeight: 600 }}>{m.name}</td>
                     <td style={cell}><code>{m.code}</code></td>
                     <td style={cell}>{catLabel(m.category)}</td>
-                    <td style={cell}>{m.isStudentCentric ? <span style={{ color: '#059669', fontWeight: 700 }}>Yes</span> : 'No'}</td>
+                    <td style={cell}>{m.isStudentCentric ? <span style={{ color: 'var(--c-success-fg)', fontWeight: 700 }}>Yes</span> : 'No'}</td>
                   </>
                 )}
                 <td style={cell}>{m.usedCount || 0}</td>
@@ -209,7 +209,7 @@ const TeachingMethods = () => {
                       <>
                         <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', marginRight: '6px' }} disabled={busy} onClick={() => startEdit(m)}>Edit</button>
                         <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', marginRight: '6px' }} disabled={busy} onClick={() => toggleActive(m)}>{m.isActive ? 'Hide' : 'Show'}</button>
-                        {!m.usedCount && <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', color: '#B91C1C' }} disabled={busy} onClick={() => remove(m)}>Delete</button>}
+                        {!m.usedCount && <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', color: 'var(--c-danger-fg)' }} disabled={busy} onClick={() => remove(m)}>Delete</button>}
                       </>
                     )}
                   </td>

@@ -5,6 +5,9 @@ import './index.css'
 import './unilms/career.css'
 import './unilms/pages/lms/lms.css'
 import AppRoutes from './unilms/AppRoutes.jsx'
+import { startOverlayPolish } from './unilms/components/ui/overlayPolish.js'
+import { startNoticePolish } from './unilms/components/ui/noticePolish.js'
+import { startTablePolish } from './unilms/components/ui/tablePolish.js'
 import { TenantProvider } from './unilms/context/TenantContext.jsx'
 import { AuthProvider } from './unilms/context/AuthContext.jsx'
 
@@ -23,6 +26,10 @@ window.addEventListener('error', (e) => {
     }
   }
 });
+
+startOverlayPolish()
+startNoticePolish()
+startTablePolish()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

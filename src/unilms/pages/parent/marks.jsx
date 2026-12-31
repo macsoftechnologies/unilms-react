@@ -95,10 +95,10 @@ const ParentMarks = () => {
   return (
     <div style={{ padding: '0 0 32px 0' }}>
       {/* Top Header & Ward Switcher */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-            Registered Ward:
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            Child:
           </span>
           {children.length > 0 ? (
             children.map((c) => {
@@ -117,7 +117,7 @@ const ParentMarks = () => {
                     padding: '8px 18px',
                     borderRadius: '20px',
                     fontWeight: '700',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -128,12 +128,12 @@ const ParentMarks = () => {
                 >
                   <i className="fa-solid fa-graduation-cap"></i>
                   {st ? `${st.firstName} ${st.lastName || ''}`.trim() : c.fatherName}
-                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '11px' }}></i>}
+                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '12px' }}></i>}
                 </button>
               );
             })
           ) : (
-            <span style={{ fontSize: '13px', color: '#64748B' }}>Connecting to institutional registry...</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Connecting to institutional registry...</span>
           )}
         </div>
 
@@ -144,13 +144,13 @@ const ParentMarks = () => {
             onClick={() => fetchMarks(false)}
             title="Refresh Data"
             style={{
-              background: '#fff',
-              border: '1px solid #E2E8F0',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
               borderRadius: '8px',
               padding: '6px 12px',
               fontSize: '12px',
               fontWeight: '700',
-              color: '#4F46E5',
+              color: 'var(--c-brand)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -167,121 +167,121 @@ const ParentMarks = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: '14px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
         {/* CGPA */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Cumulative GPA (CGPA)</div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: '#4F46E5', marginTop: '6px' }}>
-            {marksData?.cgpa ? Number(marksData.cgpa).toFixed(2) : '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Cumulative GPA (CGPA)</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '6px' }}>
+            {marksData?.cgpa ? Number(marksData.cgpa).toFixed(2) : '—'} <span style={{ fontSize: '13.5px', color: 'var(--c-text-muted)' }}>/ 10</span>
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             {marksData?.cgpa ? 'From published results' : 'No published results yet'}
           </div>
         </div>
 
         {/* SGPA */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Latest term GPA (SGPA)</div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: '#1E293B', marginTop: '6px' }}>
-            {marksData?.sgpa ? Number(marksData.sgpa).toFixed(2) : '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>/ 10</span>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Latest term GPA (SGPA)</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '6px' }}>
+            {marksData?.sgpa ? Number(marksData.sgpa).toFixed(2) : '—'} <span style={{ fontSize: '13.5px', color: 'var(--c-text-muted)' }}>/ 10</span>
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             {student?.currentSemester ? termLabel(student.currentSemester, student.program) : ''}
           </div>
         </div>
 
         {/* Credits */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #06B6D4' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Credits Earned</div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: '#0891B2', marginTop: '6px' }}>
-            {marksData?.totalCreditsEarned ?? '—'} <span style={{ fontSize: '14px', color: '#64748B' }}>Credits</span>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #06B6D4' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Credits Earned</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: '#0891B2', marginTop: '6px' }}>
+            {marksData?.totalCreditsEarned ?? '—'} <span style={{ fontSize: '13.5px', color: 'var(--c-text-muted)' }}>Credits</span>
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             Curriculum Path on Schedule
           </div>
         </div>
 
         {/* Backlogs */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #8B5CF6' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Active Backlogs</div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: (marksData?.backlogsCount || 0) > 0 ? '#EF4444' : '#059669', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #8B5CF6' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Active Backlogs</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: (marksData?.backlogsCount || 0) > 0 ? '#EF4444' : '#059669', marginTop: '6px' }}>
             {marksData?.backlogsCount ?? 0}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: (marksData?.backlogsCount || 0) > 0 ? '#DC2626' : '#059669', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: (marksData?.backlogsCount || 0) > 0 ? '#DC2626' : '#059669', marginTop: '3px' }}>
             {(marksData?.backlogsCount || 0) > 0 ? 'Supplementary Needed' : '✓ All Clear Record'}
           </div>
         </div>
       </div>
 
       {/* Semester Final Examination Results Table Card */}
-      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', marginBottom: '28px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-        <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-graduation-cap" style={{ color: '#4F46E5' }}></i> Semester End Examination Official Grade Card ({totalExams})
+      <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', marginBottom: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-graduation-cap" style={{ color: 'var(--c-brand)' }}></i> Semester End Examination Official Grade Card ({totalExams})
         </h3>
 
         {loading ? (
           <TableSkeletonLoader standalone rows={4} columns={7} />
         ) : paginatedExams.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '36px 20px', color: '#64748B' }}>
+          <div style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--c-text-muted)' }}>
             <i className="fa-solid fa-file-lines" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
-            <p style={{ margin: 0, fontWeight: '700', fontSize: '14px' }}>No end-semester marks gazetted yet for this candidate.</p>
+            <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px' }}>No end-semester marks gazetted yet for this candidate.</p>
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Course Code</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Subject Title</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Internal (CIE)</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>External (SEE)</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Total Score</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Grade</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Credits</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Status</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Course Code</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Subject Title</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Internal (CIE)</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>External (SEE)</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Total Score</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Grade</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Credits</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'right' }}>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paginatedExams.map((ex) => (
                     <tr key={ex.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#4F46E5' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>
                         {ex.courseCode}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         {ex.courseName}
                       </td>
-                      <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                         {ex.internalMarks} / {ex.maxInternal}
                       </td>
-                      <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                         {ex.externalRawMarks ?? ex.externalMarks} / {ex.externalRawMax ?? ex.maxExternal}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#1E293B' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         {ex.totalMarks} / {ex.maxMarks || 100}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                         <span style={{
                           padding: '4px 10px',
                           borderRadius: '8px',
-                          fontWeight: '800',
+                          fontWeight: '700',
                           fontSize: '12px',
-                          background: '#EEF2FF',
-                          color: '#4F46E5'
+                          background: 'var(--c-brand-tint)',
+                          color: 'var(--c-brand)'
                         }}>
                           {ex.grade} ({ex.gradePoint} GP)
                         </span>
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'center', fontWeight: '700', color: '#475569' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'center', fontWeight: '700', color: 'var(--c-text)' }}>
                         {ex.credits}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                         <span style={{
                           padding: '4px 10px',
                           borderRadius: '20px',
-                          fontSize: '11.5px',
-                          fontWeight: '800',
+                          fontSize: '12px',
+                          fontWeight: '700',
                           background: ex.status === 'PASSED' ? '#DCFCE7' : '#FEE2E2',
                           color: ex.status === 'PASSED' ? '#15803D' : '#B91C1C'
                         }}>
@@ -306,43 +306,43 @@ const ParentMarks = () => {
       </div>
 
       {/* Continuous Assessments (CIE) Card */}
-      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-        <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-list-check" style={{ color: '#10B981' }}></i> Continuous Internal Evaluation (CIE) Tasks ({totalCie})
+      <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-list-check" style={{ color: 'var(--c-success-fg)' }}></i> Continuous Internal Evaluation (CIE) Tasks ({totalCie})
         </h3>
 
         {paginatedCie.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '30px 20px', color: '#64748B' }}>
-            <p style={{ margin: 0, fontWeight: '600', fontSize: '13.5px' }}>No continuous internal assessment marks logged.</p>
+          <div style={{ textAlign: 'center', padding: '30px 20px', color: 'var(--c-text-muted)' }}>
+            <p style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>No continuous internal assessment marks logged.</p>
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Assessment Name</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Course</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Score Scored</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Remarks / Feedback</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Assessment Name</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Course</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Score Scored</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Remarks / Feedback</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paginatedCie.map((ca) => (
                     <tr key={ca.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         {ca.name}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#4F46E5', background: '#EEF2FF', padding: '2px 6px', borderRadius: '4px', marginRight: '6px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', background: 'var(--c-brand-tint)', padding: '2px 6px', borderRadius: '4px', marginRight: '6px' }}>
                           {ca.courseCode}
                         </span>
-                        <span style={{ color: '#475569', fontWeight: '600' }}>{ca.courseName}</span>
+                        <span style={{ color: 'var(--c-text)', fontWeight: '600' }}>{ca.courseName}</span>
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#059669' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                         {ca.score} / {ca.maxMarks}
                       </td>
-                      <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                         {ca.remarks || 'Standard Evaluation Completed'}
                       </td>
                     </tr>

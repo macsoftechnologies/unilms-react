@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
+import AuthShell from '../../components/ui/AuthShell';
 
 const OrgLogin = () => {
   const navigate = useNavigate();
@@ -97,262 +98,34 @@ const OrgLogin = () => {
   };
 
   return (
-    <div 
-      className="org-auth-wrapper"
-      style={{
-        backgroundColor: isDarkMode ? '#0B0E14' : '#F4F7FE',
-        color: isDarkMode ? '#F8FAFC' : '#0F172A',
-        minHeight: '100vh',
-        width: '100vw',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        padding: '16px 20px',
-        boxSizing: 'border-box',
-        overflow: 'hidden',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        transition: 'background-color 0.25s ease'
-      }}
+    <AuthShell
+      role="staff"
+      tenantName={tenant?.name}
+      title={(new URLSearchParams(window.location.search).get('portal') === 'faculty' || new URLSearchParams(window.location.search).get('role') === 'faculty') ? 'Welcome back, teacher' : 'Welcome back'}
+      subtitle="Attendance, marks, fees and college work, all in one place."
+      points={[
+        { icon: 'fa-calendar-check', text: 'Take attendance in seconds' },
+        { icon: 'fa-file-pen', text: 'Enter marks and track outcomes' },
+        { icon: 'fa-indian-rupee-sign', text: 'Collect fees and print receipts' },
+      ]}
+      isDarkMode={isDarkMode}
+      onToggleTheme={toggleTheme}
+      error={error}
+      photo="staff.jpg"
     >
-      <style dangerouslySetInnerHTML={{ __html: `
-        .org-login-card {
-          position: relative;
-          z-index: 2;
-          width: 100%;
-          max-width: 960px;
-          border-radius: 20px;
-          display: flex;
-          overflow: hidden;
-          max-height: 94vh;
-          transition: all 0.25s ease;
-        }
-        @media (max-width: 860px) {
-          .org-login-card {
-            flex-direction: column;
-            max-width: 460px;
-            max-height: none;
-          }
-          .org-brand-panel {
-            display: none !important;
-          }
-        }
-        .org-feature-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-size: 12px;
-          font-weight: 500;
-          color: #E9D5FF;
-        }
-        .org-feature-item i {
-          color: #A855F7;
-          font-size: 13px;
-          flex-shrink: 0;
-        }
-      ` }} />
-
-      {/* Back to Gateway */}
-      <Link 
-        to="/" 
-        style={{ 
-          position: 'absolute', 
-          top: '20px', 
-          left: '20px', 
-          width: '38px', 
-          height: '38px', 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          background: isDarkMode ? '#151A24' : '#ffffff', 
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #e2e8f0', 
-          borderRadius: '50%', 
-          color: isDarkMode ? '#C084FC' : '#7C3AED', 
-          textDecoration: 'none', 
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
-          zIndex: 9999,
-          transition: 'all 0.2s ease'
-        }}
-        title="Back to Gateway"
-      >
-        <i className="fa-solid fa-arrow-left"></i>
-      </Link>
-
-      {/* Dark / Light Mode Toggle Button */}
-      <button 
-        type="button" 
-        onClick={toggleTheme}
-        style={{
-          position: 'absolute',
-          top: '20px',
-          right: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '7px 14px',
-          borderRadius: '24px',
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid #cbd5e1',
-          background: isDarkMode ? '#151A24' : '#ffffff',
-          color: isDarkMode ? '#F8FAFC' : '#1e293b',
-          fontSize: '12.5px',
-          fontWeight: '600',
-          cursor: 'pointer',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          zIndex: 9999,
-          transition: 'all 0.2s ease'
-        }}
-      >
-        <i className={isDarkMode ? "fa-solid fa-sun" : "fa-solid fa-moon"} style={{ color: isDarkMode ? "#FBBF24" : "#7C3AED" }}></i>
-        <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
-      </button>
-
-      {/* Main Container Card */}
-      <div 
-        className="org-login-card"
-        style={{
-          background: isDarkMode ? '#151A24' : '#ffffff',
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
-          boxShadow: isDarkMode 
-            ? '0 25px 65px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08)' 
-            : '0 20px 50px -10px rgba(109, 40, 217, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05)'
-        }}
-      >
-        {/* Left Brand Panel */}
-        <div 
-          className="org-brand-panel"
-          style={{
-            background: 'linear-gradient(135deg, #2E1065 0%, #4C1D95 50%, #6D28D9 100%)',
-            color: 'white',
-            padding: '30px 32px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            width: '360px',
-            flexShrink: 0,
-            position: 'relative',
-            overflow: 'hidden'
-          }}
-        >
-          <div>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              background: 'rgba(255, 255, 255, 0.12)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-              padding: '5px 12px',
-              borderRadius: '20px',
-              fontSize: '11.5px',
-              fontWeight: '600',
-              color: '#E9D5FF',
-              marginBottom: '16px'
-            }}>
-              <i className="fa-solid fa-building-columns"></i> Campus Admin &amp; ERP Suite
-            </div>
-
-            <h1 style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: '23px',
-              fontWeight: '800',
-              lineHeight: 1.25,
-              margin: '0 0 8px 0',
-              color: '#ffffff'
-            }}>
-              Central Administration &amp; Governance
-            </h1>
-
-            <p style={{ fontSize: '12.5px', lineHeight: '1.5', color: '#DDD6FE', margin: '0 0 18px 0' }}>
-              Integrated institutional operations: Department structures, timetable builder, fee collections, daybook ledgers, and platform RBAC settings.
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-              <div className="org-feature-item">
-                <i className="fa-solid fa-circle-check"></i>
-                <span>Degree Programs, Cohorts &amp; Master Timetable</span>
-              </div>
-              <div className="org-feature-item">
-                <i className="fa-solid fa-circle-check"></i>
-                <span>Fee Invoices, Ledger Accounts &amp; Daybook</span>
-              </div>
-              <div className="org-feature-item">
-                <i className="fa-solid fa-circle-check"></i>
-                <span>Staff Directory, Payroll &amp; Access Permissions</span>
-              </div>
-              <div className="org-feature-item">
-                <i className="fa-solid fa-circle-check"></i>
-                <span>Admissions, Enquiries &amp; Offer Generation</span>
-              </div>
-              <div className="org-feature-item">
-                <i className="fa-solid fa-circle-check"></i>
-                <span>Real-Time Audit Logs &amp; Accreditation Metrics</span>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ fontSize: '11.5px', color: '#C4B5FD', marginTop: '16px' }}>
-            {tenant?.name || 'Institution Portal'} • Multi-Campus ERP
-          </div>
-        </div>
-
-        {/* Right Form Panel */}
-        <div 
-          style={{
-            flex: 1,
-            padding: '26px 32px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            background: isDarkMode ? '#151A24' : '#ffffff',
-            color: isDarkMode ? '#F8FAFC' : '#0F172A',
-            transition: 'all 0.25s ease'
-          }}
-        >
-          <div style={{ marginBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <div style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                background: isDarkMode ? 'rgba(168, 85, 247, 0.2)' : 'rgba(109, 40, 217, 0.1)',
-                color: isDarkMode ? '#C084FC' : '#7C3AED',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '13px'
-              }}>
-                <i className="fa-solid fa-shield-halved"></i>
-              </div>
-              <span style={{
-                fontSize: '11.5px',
-                fontWeight: '700',
-                color: isDarkMode ? '#C084FC' : '#7C3AED',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px'
-              }}>
-                {new URLSearchParams(window.location.search).get('portal') === 'faculty' || new URLSearchParams(window.location.search).get('role') === 'faculty'
-                  ? 'Faculty & Staff Console'
-                  : 'College Admin & Staff Console'}
-              </span>
-            </div>
-            <h2 style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: '22px',
-              fontWeight: '800',
-              margin: '0 0 4px 0',
-              color: isDarkMode ? '#FFFFFF' : '#0F172A',
-              letterSpacing: '-0.3px'
-            }}>
+          <div style={{ marginBottom: '18px' }}>
+            <div className="auth-eyebrow">
+              <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
               {new URLSearchParams(window.location.search).get('portal') === 'faculty' || new URLSearchParams(window.location.search).get('role') === 'faculty'
-                ? 'Faculty & Staff Login'
-                : 'Institution Login'}
-            </h2>
-            <div style={{ fontSize: '12.5px', color: isDarkMode ? '#94A3B8' : '#64748B' }}>
-              Sign in to manage admissions, academics, finances and ERP operations
+                ? 'Teachers and staff'
+                : 'College staff'}
             </div>
+            <h2 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 4px', letterSpacing: '-0.02em', color: isDarkMode ? '#F1F5F9' : '#0F172A' }}>Sign in</h2>
+            <div style={{ fontSize: '13px', color: isDarkMode ? '#94A3B8' : '#6B7280' }}>Use your college code and staff ID.</div>
           </div>
 
           {loginNotice && (
-            <div role="status" style={{ background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
+            <div role="status" style={{ background: 'var(--c-success-bg)', color: '#166534', border: '1px solid #BBF7D0', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
               <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }}></i>{loginNotice}
             </div>
           )}
@@ -364,7 +137,7 @@ const OrgLogin = () => {
               padding: '8px 12px',
               marginBottom: '12px',
               fontSize: '12.5px',
-              color: '#ef4444',
+              color: 'var(--c-danger-fg)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -494,7 +267,7 @@ const OrgLogin = () => {
                 >
                   PASSWORD
                 </label>
-                <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
+                <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: isDarkMode ? '#A5B4FC' : 'var(--c-brand)', textDecoration: 'none', fontWeight: '600' }}>
                   Forgot?
                 </Link>
               </div>
@@ -554,15 +327,15 @@ const OrgLogin = () => {
               style={{
                 width: '100%',
                 padding: '11px',
-                background: loading ? '#64748b' : 'linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%)',
+                background: loading ? '#64748b' : 'var(--c-brand, #4F46E5)',
                 color: '#ffffff',
                 border: 'none',
                 borderRadius: '8px',
-                fontFamily: "'Outfit', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: '14.5px',
                 fontWeight: '700',
                 cursor: loading ? 'not-allowed' : 'pointer',
-                boxShadow: isDarkMode ? '0 4px 16px rgba(109, 40, 217, 0.5)' : '0 6px 18px rgba(109, 40, 217, 0.3)',
+                boxShadow: isDarkMode ? '0 4px 16px rgba(79, 70, 229, 0.5)' : '0 6px 18px rgba(79, 70, 229, 0.3)',
                 transition: 'all 0.2s ease',
                 display: 'flex',
                 alignItems: 'center',
@@ -570,25 +343,12 @@ const OrgLogin = () => {
                 gap: '8px'
               }}
             >
-              <span>{loading ? 'Authenticating with Campus Server...' : 'Sign In to Admin ERP'}</span>
+              <span>{loading ? 'Signing in…' : 'Sign in'}</span>
               <i className={loading ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-arrow-right"} style={{ fontSize: '12px' }}></i>
             </button>
           </form>
 
-          <div style={{
-            textAlign: 'center',
-            marginTop: '14px',
-            fontSize: '12px',
-            color: isDarkMode ? '#94A3B8' : '#64748B'
-          }}>
-            Need student access?{' '}
-            <Link to="/lms/login" style={{ color: isDarkMode ? '#C084FC' : '#7C3AED', textDecoration: 'none', fontWeight: '600' }}>
-              Student LMS Portal &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 };
 

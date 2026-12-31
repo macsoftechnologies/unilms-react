@@ -488,11 +488,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -511,22 +511,22 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
           {/* Form Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px' }}>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
                 {editingMaterial ? 'Edit Study Material' : 'Upload Study Material'}
               </h2>
               <p style={{ color: 'var(--text-secondary, #64748b)', fontSize: '13px', margin: '4px 0 0' }}>
-                Distribute lecture notes, lab manuals, and supplementary video links to enrolled student cohorts.
+                Share notes, manuals and videos with your students.
               </p>
             </div>
             <button
               onClick={() => { setViewMode('list'); setEditingMaterial(null); }}
               className="btn btn-outline"
               style={{
-                background: '#fff',
+                background: 'var(--c-surface)',
                 padding: '8px 18px',
                 borderRadius: '8px',
                 fontWeight: '600',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
                 cursor: 'pointer'
               }}
@@ -548,7 +548,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               {/* Row 1: Cascading Department & Degree Program */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '20px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     1. Academic Department
                   </label>
                   <select
@@ -571,7 +571,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                       });
                     }}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px' }}
                   >
                     <option value="">-- Select Department --</option>
                     {departments.map(d => (
@@ -581,7 +581,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     2. Degree Program
                   </label>
                   <select
@@ -598,7 +598,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                       });
                     }}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px' }}
                   >
                     <option value="">-- Select Program --</option>
                     {programs
@@ -613,14 +613,14 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               {/* Row 2: Cascading Cohort & Course Subject */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '20px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     3. Target Cohort / Admitted Batch
                   </label>
                   <select
                     value={formData.cohort_id}
                     onChange={(e) => setFormData({ ...formData, cohort_id: e.target.value, section_id: '' })}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px' }}
                     required
                   >
                     <option value="">-- Select Cohort --</option>
@@ -633,14 +633,14 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Section (Optional)
                   </label>
                   <select
                     value={formData.section_id}
                     onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px' }}
                   >
                     <option value="">All Sections in Batch</option>
                     {(cohorts.find(c => c.id === formData.cohort_id)?.sections || []).map(sec => (
@@ -650,14 +650,14 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     4. Curriculum Subject
                   </label>
                   <select
                     value={formData.subject_id}
                     onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px' }}
                     required
                   >
                     <option value="">-- Select Subject --</option>
@@ -672,7 +672,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Row 3: Title */}
               <div className="form-group" style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Material Title
                 </label>
                 <input
@@ -681,14 +681,14 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 14px', fontSize: '14px' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 14px', fontSize: '13.5px' }}
                   required
                 />
               </div>
 
               {/* Row 4: Description */}
               <div className="form-group" style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Content Description (Optional)
                 </label>
                 <textarea
@@ -697,19 +697,19 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '10px 14px', fontSize: '14px' }}
+                  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '10px 14px', fontSize: '13.5px' }}
                 />
               </div>
 
               {/* Row 5: Type Selection */}
               <div className="form-group" style={{ marginBottom: '22px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Resource Modality
                 </label>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   {[
-                    { key: 'file', label: 'File Upload (PDF / Doc / PPT)', icon: 'fa-file-pdf', color: '#DC2626' },
-                    { key: 'youtube', label: 'YouTube Video Screencast', icon: 'fa-youtube', color: '#EF4444' },
+                    { key: 'file', label: 'File Upload (PDF / Doc / PPT)', icon: 'fa-file-pdf', color: 'var(--c-danger-fg)' },
+                    { key: 'youtube', label: 'YouTube Video Screencast', icon: 'fa-youtube', color: 'var(--c-danger-fg)' },
                     { key: 'link', label: 'External Cloud Link / Docs', icon: 'fa-link', color: '#2563EB' }
                   ].map(t => (
                     <button
@@ -720,7 +720,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                         padding: '10px 18px',
                         borderRadius: '10px',
                         border: formData.type === t.key ? `2px solid ${t.color}` : '1px solid #cbd5e1',
-                        background: formData.type === t.key ? `${t.color}10` : '#fff',
+                        background: formData.type === t.key ? `color-mix(in srgb, ${t.color} 6%, transparent)` : '#fff',
                         color: formData.type === t.key ? t.color : '#475569',
                         fontWeight: '700',
                         fontSize: '13px',
@@ -740,7 +740,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               {/* Row 6: File or URL Input */}
               {formData.type === 'file' ? (
                 <div className="form-group" style={{ marginBottom: '22px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Upload File Attachment (Max 20MB — PDF, DOCX, PPTX, XLSX, JPG, PNG, ZIP)
                   </label>
                   <input
@@ -754,22 +754,22 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                       }
                     }}
                     className="form-control"
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff' }}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}
                   />
                   {uploadingFile && (
-                    <div style={{ marginTop: '6px', fontSize: '12px', color: '#4F46E5', fontWeight: '600' }}>
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>
                       Uploading file...
                     </div>
                   )}
                   {formData.file_name && (
-                    <div style={{ marginTop: '6px', fontSize: '12px', color: '#059669', fontWeight: '600' }}>
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>
                       <i className="fa-solid fa-check"></i> Selected file: {formData.file_name}
                     </div>
                   )}
                 </div>
               ) : (
                 <div className="form-group" style={{ marginBottom: '22px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     {formData.type === 'youtube' ? 'YouTube Video URL' : 'External Web / Cloud Resource URL'}
                   </label>
                   <input
@@ -778,7 +778,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                     value={formData.url}
                     onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 14px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 14px', fontSize: '13.5px' }}
                     required
                   />
                 </div>
@@ -786,7 +786,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Row 7: Visibility Toggle */}
               <div className="form-group" style={{ marginTop: '16px', marginBottom: '26px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', fontSize: '14px', color: '#334155' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', fontSize: '13.5px', color: 'var(--c-text)' }}>
                   <input
                     type="checkbox"
                     checked={formData.is_active}
@@ -805,14 +805,14 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   type="button"
                   onClick={() => { setViewMode('list'); setEditingMaterial(null); }}
                   className="btn btn-outline"
-                  style={{ padding: '9px 24px', borderRadius: '8px', fontWeight: '600', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: 'pointer' }}
+                  style={{ padding: '9px 24px', borderRadius: '8px', fontWeight: '600', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ padding: '9px 28px', borderRadius: '8px', background: '#7C3AED', border: 'none', color: '#fff', fontWeight: '700', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  style={{ padding: '9px 28px', borderRadius: '8px', background: 'var(--c-brand)', border: 'none', color: '#fff', fontWeight: '700', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
                   <i className="fa-solid fa-cloud-arrow-up"></i>
                   {editingMaterial ? 'Update Material' : 'Upload to Content Library'}
@@ -847,12 +847,12 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   height: '46px',
                   minWidth: '46px',
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '22px',
+                  fontSize: '20px',
                   boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
                 }}
               >
@@ -860,10 +860,10 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                    Study Materials &amp; Content Library
+                  <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                    Study materials
                   </h2>
-                  <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+                  <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                     MODULE 05: LMS
                   </span>
                 </div>
@@ -878,7 +878,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 onClick={handleOpenCreate}
                 className="btn btn-primary"
                 style={{
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   border: 'none',
                   padding: '10px 20px',
@@ -901,46 +901,46 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '22px' }}>
             <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Materials</div>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '4px' }}>{materials.length}</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Materials</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '4px' }}>{materials.length}</div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                 <i className="fa-solid fa-book-bookmark"></i>
               </div>
             </div>
 
             <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>PDF Lecture Notes</div>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>PDF Lecture Notes</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>
                   {materials.filter(m => m.raw_type === 'file' || m.type?.toLowerCase().includes('pdf')).length}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                 <i className="fa-solid fa-file-pdf"></i>
               </div>
             </div>
 
             <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Video Lessons</div>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Video Lessons</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>
                   {materials.filter(m => m.raw_type === 'youtube').length}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                 <i className="fa-solid fa-video"></i>
               </div>
             </div>
 
             <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Student Access</div>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Student Access</div>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                   {materials.filter(m => m.is_active).length} Live
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                 <i className="fa-solid fa-circle-check"></i>
               </div>
             </div>
@@ -957,15 +957,15 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
               boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
             }}
           >
-            <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-filter" style={{ color: '#7C3AED' }}></i>
-              <span>4-Tier Cascading Filter Bar</span>
+            <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-filter" style={{ color: 'var(--c-brand)' }}></i>
+              <span>Filters</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
               {/* Tier 1: Department */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   1. DEPARTMENT
                 </label>
                 <select
@@ -983,7 +983,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Tier 2: Degree Program */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   2. DEGREE PROGRAM
                 </label>
                 <select
@@ -1001,7 +1001,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Tier 3: Cohort / Admitted Batch */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   3. ADMITTED BATCH / COHORT
                 </label>
                 <select
@@ -1019,7 +1019,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Tier 4: Course Subject */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   4. COURSE SUBJECT
                 </label>
                 <select
@@ -1037,7 +1037,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Modality Filter */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   RESOURCE TYPE
                 </label>
                 <select
@@ -1055,11 +1055,11 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
               {/* Search Box */}
               <div>
-                <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                   SEARCH TITLE / CODE
                 </label>
                 <div style={{ position: 'relative' }}>
-                  <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8', fontSize: '13px' }}></i>
+                  <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
                   <input
                     type="text"
                     placeholder="Search keywords..."
@@ -1078,27 +1078,27 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>Active Filters:</span>
                   {selectedDeptId !== 'ALL' && (
-                    <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                    <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       Dept: {departments.find(d => d.id === selectedDeptId)?.name}
                     </span>
                   )}
                   {selectedProgramId !== 'ALL' && (
-                    <span className="badge" style={{ background: '#DBEAFE', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                    <span className="badge" style={{ background: 'var(--c-info-bg)', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       Program: {programs.find(p => p.id === selectedProgramId)?.name}
                     </span>
                   )}
                   {selectedCohortId !== 'ALL' && (
-                    <span className="badge" style={{ background: '#DCFCE7', color: '#15803D', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                    <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       Cohort: {cohorts.find(c => c.id === selectedCohortId)?.name}
                     </span>
                   )}
                   {selectedSubjectId !== 'ALL' && (
-                    <span className="badge" style={{ background: '#FEF3C7', color: '#B45309', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                    <span className="badge" style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       Subject: {subjects.find(s => s.id === selectedSubjectId || s.code === selectedSubjectId)?.name}
                     </span>
                   )}
                   {selectedType !== 'ALL' && (
-                    <span className="badge" style={{ background: '#FCE7F3', color: '#BE185D', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                    <span className="badge" style={{ background: '#FCE7F3', color: '#BE185D', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       Type: {selectedType.toUpperCase()}
                     </span>
                   )}
@@ -1112,7 +1112,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                     setSelectedType('ALL');
                     setSearchQuery('');
                   }}
-                  style={{ background: 'transparent', border: 'none', color: '#DC2626', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                 >
                   <i className="fa-solid fa-rotate-left"></i> Reset All
                 </button>
@@ -1140,7 +1140,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                   paginatedMaterials.map((m) => (
                     <tr key={m.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 20px', maxWidth: '300px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                           {m.title}
                         </div>
                         {m.description && (
@@ -1148,18 +1148,18 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                             {m.description}
                           </div>
                         )}
-                        <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                           <i className="fa-solid fa-clock"></i> {m.created_at || 'Recently added'}
                         </div>
                         {m.raw_type === 'file' && !m.file_id && !m.url && (
-                          <div style={{ fontSize: '11.5px', color: '#DC2626', fontWeight: '700', marginTop: '4px' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: '700', marginTop: '4px' }}>
                             <i className="fa-solid fa-triangle-exclamation me-1"></i> File missing — re-upload
                           </div>
                         )}
                       </td>
 
                       <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: '700', color: '#7C3AED', fontSize: '13px' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--c-brand)', fontSize: '13px' }}>
                           {m.subject_code} - {m.subject_name}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -1170,15 +1170,15 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
                       <td style={{ padding: '14px 16px' }}>
                         {m.raw_type === 'youtube' ? (
-                          <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                          <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
                             <i className="fa-brands fa-youtube"></i> Video
                           </span>
                         ) : m.raw_type === 'link' ? (
-                          <span className="badge" style={{ background: '#DBEAFE', color: '#2563EB', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                          <span className="badge" style={{ background: 'var(--c-info-bg)', color: '#2563EB', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
                             <i className="fa-solid fa-link"></i> Web Link
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: '#EDE9FE', color: '#7C3AED', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                          <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontWeight: '600', padding: '5px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
                             <i className="fa-solid fa-file-pdf"></i> PDF Document
                           </span>
                         )}
@@ -1186,18 +1186,18 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
 
                       <td style={{ padding: '14px 16px' }}>
                         {m.is_active ? (
-                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                             <i className="fa-solid fa-circle-check"></i> Live
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.1)', color: '#64748b', fontWeight: '600', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px' }}>
+                          <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.1)', color: 'var(--c-text-muted)', fontWeight: '600', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
                             Hidden
                           </span>
                         )}
                       </td>
 
                       <td style={{ padding: '14px 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                        <i className="fa-solid fa-user-tie" style={{ marginRight: '6px', color: '#94a3b8' }}></i>
+                        <i className="fa-solid fa-user-tie" style={{ marginRight: '6px', color: 'var(--c-text-muted)' }}></i>
                         {m.uploaded_by || 'Faculty'}
                       </td>
 
@@ -1219,7 +1219,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                             onClick={() => handleOpenEdit(m)}
                             title="Edit Material"
                             className="btn btn-outline"
-                            style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: '#7C3AED', borderColor: '#DDD6FE' }}
+                            style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#DDD6FE' }}
                           >
                             <i className="fa-solid fa-pen-to-square"></i>
                           </button>
@@ -1227,7 +1227,7 @@ const FacultyMaterials = ({ defaultView = 'list' }) => {
                             onClick={() => handleDelete(m.id, m.title)}
                             title="Delete Material"
                             className="btn btn-outline"
-                            style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: '#DC2626', borderColor: '#FECACA' }}
+                            style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                           >
                             <i className="fa-solid fa-trash-can"></i>
                           </button>

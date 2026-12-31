@@ -220,11 +220,11 @@ const FacultyPoSetup = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -233,12 +233,12 @@ const FacultyPoSetup = () => {
         {/* Top Header Card */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '22px 26px', marginBottom: '22px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'linear-gradient(135deg, #7C3AED, #4F46E5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)' }}>
               <i className="fa-solid fa-award"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
-                Program Outcomes (PO) &amp; PSOs
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
+                Program outcomes
               </h2>
               <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
                 Configure Graduate Attributes, NBA Criteria 1
@@ -252,7 +252,7 @@ const FacultyPoSetup = () => {
                 type="button"
                 onClick={handleSeedStandard}
                 className="btn"
-                style={{ padding: '10px 16px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', border: '1px solid rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                style={{ padding: '10px 16px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', border: '1px solid rgba(124, 58, 237, 0.25)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 title="Load the standard POs for this program's Accreditation Type (Engineering: NBA 2025, PO1–PO11). PSOs are added by the department."
               >
                 <i className="fa-solid fa-wand-magic-sparkles"></i> Provision Standard POs
@@ -261,7 +261,7 @@ const FacultyPoSetup = () => {
                 type="button"
                 onClick={handleOpenAdd}
                 className="btn btn-primary"
-                style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
               >
                 <i className="fa-solid fa-plus-circle"></i> Add Outcome
               </button>
@@ -270,13 +270,13 @@ const FacultyPoSetup = () => {
         </div>
 
         {/* Program Filter Card */}
-        <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+        <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))' }}>
           <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '8px' }}>Select Academic Degree Program</label>
           <select
             value={selectedProgram}
             onChange={(e) => setSelectedProgram(e.target.value)}
             className="form-control"
-            style={{ maxWidth: '600px', height: '42px', fontSize: '14px' }}
+            style={{ maxWidth: '600px', height: '42px', fontSize: '13.5px' }}
           >
             <option value="">-- Choose Program --</option>
             {programs.map(p => (
@@ -287,22 +287,22 @@ const FacultyPoSetup = () => {
 
         {/* Statistical Badges */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '20px' }}>
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 18px' }}>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>NBA PROGRAM OUTCOMES</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#7C3AED' }}>{poCount} POs</div>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '14px 18px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>NBA PROGRAM OUTCOMES</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)' }}>{poCount} POs</div>
           </div>
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 18px' }}>
-            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>PROGRAM SPECIFIC (PSOs)</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#2563EB' }}>{psoCount} PSOs</div>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '14px 18px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>PROGRAM SPECIFIC (PSOs)</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB' }}>{psoCount} PSOs</div>
           </div>
         </div>
 
         {/* Outcomes Table */}
-        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden' }}>
+        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', overflow: 'hidden' }}>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>Code</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>Type</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px' }}>Description / Graduate Attribute</th>
@@ -318,22 +318,22 @@ const FacultyPoSetup = () => {
                     const outcomeType = isPso ? 'PSO' : 'PO';
                     return (
                       <tr key={o.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '14px 18px', fontWeight: '800', color: isPso ? '#2563EB' : '#7C3AED' }}>{o.code}</td>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: isPso ? '#2563EB' : '#7C3AED' }}>{o.code}</td>
                         <td style={{ padding: '14px 18px' }}>
                           <span className="badge" style={{
                             background: isPso ? '#DBEAFE' : '#EDE9FE',
                             color: isPso ? '#1E40AF' : '#6D28D9',
                             padding: '4px 8px',
                             borderRadius: '4px',
-                            fontSize: '11px',
+                            fontSize: '12px',
                             fontWeight: '700'
                           }}>
                             {outcomeType}
                           </span>
                         </td>
-                        <td style={{ padding: '14px 18px', fontSize: '13.5px', color: '#334155' }}>
+                        <td style={{ padding: '14px 18px', fontSize: '13px', color: 'var(--c-text)' }}>
                           {o.title && o.title !== o.code && (
-                            <strong style={{ display: 'block', color: '#1e293b', marginBottom: '2px' }}>{o.title}</strong>
+                            <strong style={{ display: 'block', color: 'var(--c-text-strong)', marginBottom: '2px' }}>{o.title}</strong>
                           )}
                           {o.description}
                         </td>
@@ -345,7 +345,7 @@ const FacultyPoSetup = () => {
                                 className="btn-icon"
                                 onClick={() => handleEdit(o)}
                                 title="Edit Outcome"
-                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}
+                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                               >
                                 <i className="fa-solid fa-pen"></i>
                               </button>
@@ -354,7 +354,7 @@ const FacultyPoSetup = () => {
                                 className="btn-icon text-danger"
                                 onClick={() => handleDelete(o)}
                                 title="Delete Outcome"
-                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#ef4444' }}
+                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--c-danger-fg)' }}
                               >
                                 <i className="fa-solid fa-trash"></i>
                               </button>
@@ -366,7 +366,7 @@ const FacultyPoSetup = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={canManagePos ? 4 : 3} style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                    <td colSpan={canManagePos ? 4 : 3} style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                       No program outcomes configured yet for this program.{canManagePos ? " Click 'Add Outcome' above." : ''}
                     </td>
                   </tr>
@@ -407,7 +407,7 @@ const FacultyPoSetup = () => {
               style={{
                 width: 'min(500px, 100vw)',
                 height: '100vh',
-                background: '#fff',
+                background: 'var(--c-surface)',
                 boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -415,21 +415,21 @@ const FacultyPoSetup = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <form onSubmit={handleSaveOutcome} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                       <i className="fa-solid fa-award"></i>
                     </div>
-                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {editingOutcome ? 'Edit Program Outcome' : 'Add Program Outcome'}
                     </h3>
                   </div>
-                  <button type="button" onClick={() => setIsAddModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '20px', color: '#64748b', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => setIsAddModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--c-text-muted)', cursor: 'pointer' }}>
                     &times;
                   </button>
                 </div>
 
-                <div style={{ padding: '24px', flex: 1, overflowY: 'auto' }}>
+                <div style={{ padding: '18px', flex: 1, overflowY: 'auto' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px' }}>Outcome Code</label>
@@ -479,7 +479,7 @@ const FacultyPoSetup = () => {
                   </div>
                 </div>
 
-                <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <div style={{ padding: '16px 24px', borderTop: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
@@ -491,7 +491,7 @@ const FacultyPoSetup = () => {
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    style={{ padding: '9px 20px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}
+                    style={{ padding: '9px 20px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}
                   >
                     {editingOutcome ? 'Update Outcome' : 'Save Outcome'}
                   </button>

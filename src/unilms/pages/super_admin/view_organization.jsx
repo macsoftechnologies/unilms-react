@@ -46,7 +46,7 @@ const SuperAdminViewOrganization = () => {
         return (
             <section className="view-section active" style={{ padding: 'clamp(12px, 3vw, 24px) clamp(10px, 2.5vw, 20px)' }}>
                 <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', marginBottom: '16px', color: '#6366f1' }}></i>
+                    <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', marginBottom: '16px', color: 'var(--c-brand)' }}></i>
                     <div>Loading organisation details...</div>
                 </div>
             </section>
@@ -60,14 +60,14 @@ const SuperAdminViewOrganization = () => {
                     background: 'var(--bg-card, #ffffff)',
                     padding: '40px 24px',
                     borderRadius: '16px',
-                    border: '1px solid var(--border-color, #e2e8f0)',
+                    border: '1px solid var(--border-color, var(--c-border))',
                     textAlign: 'center',
                     maxWidth: '540px',
                     margin: '40px auto'
                 }}>
                     <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: '42px', color: '#f59e0b', marginBottom: '16px' }}></i>
-                    <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: '700' }}>Organization Record Not Found</h3>
-                    <p style={{ color: 'var(--text-muted, #64748b)', fontSize: '14px', marginBottom: '24px' }}>
+                    <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '700' }}>Organization Record Not Found</h3>
+                    <p style={{ color: 'var(--text-muted, #64748b)', fontSize: '13.5px', marginBottom: '16px' }}>
                         {error || 'No institution matches the requested identifier in the database.'}
                     </p>
                     <Link to="/unilms/superadmin/organizations" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -87,7 +87,7 @@ const SuperAdminViewOrganization = () => {
             <div
                 style={{
                     background: 'var(--bg-card, #ffffff)',
-                    border: '1px solid var(--border-color, #e2e8f0)',
+                    border: '1px solid var(--border-color, var(--c-border))',
                     borderRadius: '16px',
                     padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                     marginBottom: '22px',
@@ -111,7 +111,7 @@ const SuperAdminViewOrganization = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '20px',
+                            fontSize: '18px',
                             boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
                         }}
                     >
@@ -119,10 +119,10 @@ const SuperAdminViewOrganization = () => {
                     </div>
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 {org.name}
                             </h2>
-                            <span style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', fontFamily: 'monospace' }}>
+                            <span style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)', padding: '2px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', fontFamily: 'monospace' }}>
                                 {org.code}
                             </span>
                             <span className={`badge ${org.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}`}>
@@ -150,46 +150,46 @@ const SuperAdminViewOrganization = () => {
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
                     gap: '12px',
-                    marginBottom: '24px'
+                    marginBottom: '16px'
                 }}
             >
-                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', borderLeft: '4px solid #6366f1' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Assigned Plan</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#6366f1', marginTop: '4px' }}>{org.plan?.name || 'Standard'}</div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>₹{Number(org.plan?.price || 0).toLocaleString()} / {org.plan?.durationMonths || 1}mo</div>
+                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', borderLeft: '4px solid #6366f1' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Assigned Plan</div>
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>{org.plan?.name || 'Standard'}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>₹{Number(org.plan?.price || 0).toLocaleString()} / {org.plan?.durationMonths || 1}mo</div>
                 </div>
 
-                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', borderLeft: '4px solid #10b981' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Subscription Valid Until</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#10b981', marginTop: '4px' }}>
+                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', borderLeft: '4px solid #10b981' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Subscription Valid Until</div>
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                         {org.subscriptionEndDate ? formatDate(org.subscriptionEndDate) : 'Perpetual'}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>License Status: {org.status}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>License Status: {org.status}</div>
                 </div>
 
-                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', borderLeft: '4px solid #06b6d4' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Total Campus Users</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#06b6d4', marginTop: '4px' }}>{counts.users || users.length || 0}</div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Students, Faculty & Staff</div>
+                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', borderLeft: '4px solid #06b6d4' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Total Campus Users</div>
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#06b6d4', marginTop: '4px' }}>{counts.users || users.length || 0}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>Students, Faculty & Staff</div>
                 </div>
 
-                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', borderLeft: '4px solid #f59e0b' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Academic Structure</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: '#f59e0b', marginTop: '4px' }}>
+                <div className="card" style={{ padding: '14px 18px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', borderLeft: '4px solid #f59e0b' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)' }}>Academic Structure</div>
+                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#f59e0b', marginTop: '4px' }}>
                         {counts.departments || 0} Depts • {counts.programs || 0} Progs
                     </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Configured in DB</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>Configured in DB</div>
                 </div>
             </div>
 
             {/* Profile & Entitlements Details Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px', marginBottom: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px', marginBottom: '16px' }}>
                 {/* Details Column */}
-                <div className="card" style={{ background: 'var(--bg-card, #ffffff)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)' }}>
-                    <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
+                <div className="card" style={{ background: 'var(--bg-card, #ffffff)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))' }}>
+                    <h3 style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
                         Institutional Profile
                     </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Admin Email:</span>
                             <span style={{ fontWeight: '600' }}>{org.adminEmail || 'N/A'}</span>
@@ -216,7 +216,7 @@ const SuperAdminViewOrganization = () => {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Campus Code:</span>
-                            <span style={{ fontWeight: '700', color: '#6366f1' }}>{org.code}</span>
+                            <span style={{ fontWeight: '700', color: 'var(--c-brand)' }}>{org.code}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Primary Theme:</span>
@@ -229,26 +229,26 @@ const SuperAdminViewOrganization = () => {
                 </div>
 
                 {/* Modules Entitlements Column */}
-                <div className="card" style={{ background: 'var(--bg-card, #ffffff)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)' }}>
-                    <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
+                <div className="card" style={{ background: 'var(--bg-card, #ffffff)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))' }}>
+                    <h3 style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
                         Licensed Module Entitlements
                     </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <div>
                                 <div style={{ fontWeight: '600' }}>CMS Core Engine</div>
-                                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Academics, Staff, Payroll, Attendance</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Academics, Staff, Payroll, Attendance</div>
                             </div>
-                            <span className={`badge ${org.cmsEnabled ? 'badge-success' : ''}`} style={!org.cmsEnabled ? { background: '#e2e8f0', color: '#64748b' } : {}}>
+                            <span className={`badge ${org.cmsEnabled ? 'badge-success' : ''}`} style={!org.cmsEnabled ? { background: '#e2e8f0', color: 'var(--c-text-muted)' } : {}}>
                                 {org.cmsEnabled ? 'Active' : 'Disabled'}
                             </span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color, #f1f5f9)', paddingBottom: '8px' }}>
                             <div>
                                 <div style={{ fontWeight: '600' }}>LMS & Classroom Engine</div>
-                                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Courses, Modules, CBT Assessments</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Courses, Modules, CBT Assessments</div>
                             </div>
-                            <span className={`badge ${org.lmsEnabled ? 'badge-primary' : ''}`} style={!org.lmsEnabled ? { background: '#e2e8f0', color: '#64748b' } : {}}>
+                            <span className={`badge ${org.lmsEnabled ? 'badge-primary' : ''}`} style={!org.lmsEnabled ? { background: '#e2e8f0', color: 'var(--c-text-muted)' } : {}}>
                                 {org.lmsEnabled ? 'Active' : 'Disabled'}
                             </span>
                         </div>
@@ -257,7 +257,7 @@ const SuperAdminViewOrganization = () => {
                                 {LMS_FEATURE_CATALOG.map((f) => {
                                     const on = !(org.lmsFeatures && org.lmsFeatures[f.key] === false);
                                     return (
-                                        <span key={f.key} style={{ fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '999px', background: on ? '#DCFCE7' : '#F1F5F9', color: on ? '#166534' : '#64748B' }}>
+                                        <span key={f.key} style={{ fontSize: '12px', fontWeight: '600', padding: '2px 8px', borderRadius: '999px', background: on ? '#DCFCE7' : '#F1F5F9', color: on ? '#166534' : '#64748B' }}>
                                             {f.label}: {on ? 'On' : 'Off'}
                                         </span>
                                     );
@@ -267,9 +267,9 @@ const SuperAdminViewOrganization = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '4px' }}>
                             <div>
                                 <div style={{ fontWeight: '600' }}>OBE Analytics & Attainment</div>
-                                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Course Outcomes & Program Attainment</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Course Outcomes & Program Attainment</div>
                             </div>
-                            <span className={`badge ${org.obeEnabled ? 'badge-success' : ''}`} style={!org.obeEnabled ? { background: '#e2e8f0', color: '#64748b' } : {}}>
+                            <span className={`badge ${org.obeEnabled ? 'badge-success' : ''}`} style={!org.obeEnabled ? { background: '#e2e8f0', color: 'var(--c-text-muted)' } : {}}>
                                 {org.obeEnabled ? 'Active' : 'Disabled'}
                             </span>
                         </div>
@@ -281,13 +281,13 @@ const SuperAdminViewOrganization = () => {
             <div style={{
                 background: 'var(--bg-card, #ffffff)',
                 borderRadius: '16px',
-                border: '1px solid var(--border-color, #e2e8f0)',
+                border: '1px solid var(--border-color, var(--c-border))',
                 padding: '20px',
                 boxShadow: 'var(--shadow-sm)'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                     <div>
-                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
+                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
                             Campus Users & Accounts
                         </h3>
                         <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
@@ -299,12 +299,12 @@ const SuperAdminViewOrganization = () => {
                 <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                     <table className="data-table" style={{ width: '100%', minWidth: '600px', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Name</th>
-                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Email</th>
-                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Role</th>
-                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Status</th>
-                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Created At</th>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
+                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Name</th>
+                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Email</th>
+                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Role</th>
+                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Status</th>
+                                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Created At</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -324,7 +324,7 @@ const SuperAdminViewOrganization = () => {
                                             {u.email || 'N/A'}
                                         </td>
                                         <td style={{ padding: '12px 16px' }}>
-                                            <span style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1', padding: '2px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: '600' }}>
+                                            <span style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)', padding: '2px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
                                                 {u.role}
                                             </span>
                                         </td>

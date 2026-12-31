@@ -63,7 +63,7 @@ const DpdpConsentGate = () => {
             <p className="small text-muted mb-2">
               Under the Digital Personal Data Protection (DPDP) framework, please review and accept this privacy notice before continuing.
             </p>
-            <div className="border rounded p-3 bg-light mb-3" style={{ maxHeight: '220px', overflowY: 'auto', whiteSpace: 'pre-wrap', fontSize: '13.5px' }}>
+            <div className="border rounded p-3 bg-light mb-3" style={{ maxHeight: '220px', overflowY: 'auto', whiteSpace: 'pre-wrap', fontSize: '13px' }}>
               {state.notice.body}
             </div>
 

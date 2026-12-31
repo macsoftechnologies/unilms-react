@@ -144,7 +144,7 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
               borderRadius: '9px',
               background: '#EF4444',
               color: '#fff',
-              fontSize: '10px',
+              fontSize: '12px',
               fontWeight: 700,
               lineHeight: '17px',
               textAlign: 'center',
@@ -178,14 +178,14 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '8px', marginBottom: '8px', borderBottom: '1px solid var(--border-color, rgba(0,0,0,0.08))' }}>
-            <div style={{ fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               Notifications
               {unread > 0 && (
-                <span style={{ background: '#EDE9FE', color: '#6D28D9', fontSize: '10px', fontWeight: 700, padding: '1px 7px', borderRadius: '10px' }}>{unread} new</span>
+                <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: 700, padding: '1px 7px', borderRadius: '10px' }}>{unread} new</span>
               )}
             </div>
             {unread > 0 && (
-              <button type="button" onClick={markAll} style={{ background: 'none', border: 'none', color: '#4F46E5', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
+              <button type="button" onClick={markAll} style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
                 Mark all read
               </button>
             )}
@@ -193,15 +193,15 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
 
           <div style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {error && items.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '20px 10px', fontSize: '12.5px', color: '#DC2626' }}>
+              <div style={{ textAlign: 'center', padding: '20px 10px', fontSize: '12.5px', color: 'var(--c-danger-fg)' }}>
                 {error}{' '}
-                <button type="button" onClick={load} style={{ background: 'none', border: 'none', color: '#4F46E5', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
+                <button type="button" onClick={load} style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
                   Retry
                 </button>
               </div>
             ) : items.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '24px 10px', fontSize: '12.5px', color: 'var(--text-muted, #64748B)' }}>
-                <i className="fa-solid fa-check-double" style={{ fontSize: '22px', color: '#10B981', display: 'block', marginBottom: '8px' }}></i>
+                <i className="fa-solid fa-check-double" style={{ fontSize: '22px', color: 'var(--c-success-fg)', display: 'block', marginBottom: '8px' }}></i>
                 You're all caught up.
               </div>
             ) : (
@@ -232,10 +232,10 @@ export default function NotificationBell({ scope = 'college', buttonStyle, iconS
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                         <span style={{ fontWeight: n.isRead ? 600 : 800, fontSize: '12.5px' }}>{n.title}</span>
-                        {!n.isRead && <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#7C3AED', marginTop: '5px', flexShrink: 0 }}></span>}
+                        {!n.isRead && <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--c-brand)', marginTop: '5px', flexShrink: 0 }}></span>}
                       </span>
-                      <span style={{ display: 'block', fontSize: '11.5px', lineHeight: 1.45, color: 'var(--text-secondary, #475569)', marginTop: '2px', overflowWrap: 'anywhere' }}>{n.message}</span>
-                      <span style={{ display: 'block', fontSize: '10.5px', color: 'var(--text-muted, #94A3B8)', marginTop: '4px' }}>{timeAgo(n.createdAt)}</span>
+                      <span style={{ display: 'block', fontSize: '12px', lineHeight: 1.45, color: 'var(--text-secondary, #475569)', marginTop: '2px', overflowWrap: 'anywhere' }}>{n.message}</span>
+                      <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted, #94A3B8)', marginTop: '4px' }}>{timeAgo(n.createdAt)}</span>
                     </span>
                   </button>
                 );

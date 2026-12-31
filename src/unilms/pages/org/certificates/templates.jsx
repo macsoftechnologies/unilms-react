@@ -121,23 +121,23 @@ const OrgCertificatesTemplates = () => {
 
   return (
     <section className="view-section active" style={{ padding: '20px' }}>
-      <div className="view-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="view-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-stamp" style={{ color: '#4F46E5' }}></i>
+          <h2 style={{ fontSize: '18px', fontWeight: '700', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-stamp" style={{ color: 'var(--c-brand)' }}></i>
             <span>Certificate &amp; Document Templates</span>
           </h2>
           <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>
-            Design and customize Transfer Certificates (TC), Bonafide Certificates, Character Certificates, and Transcripts with dynamic shortcodes.
+            Design certificate templates.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          {saving && <span style={{ fontSize: '12px', color: '#4F46E5', fontWeight: '600' }}><i className="fa-solid fa-spinner fa-spin me-1"></i> Saving...</span>}
+          {saving && <span style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}><i className="fa-solid fa-spinner fa-spin me-1"></i> Saving...</span>}
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => setShowModal(true)}
-            style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+            style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
           >
             <i className="fa-solid fa-plus"></i>
             <span>New Template</span>
@@ -145,7 +145,7 @@ const OrgCertificatesTemplates = () => {
           <Link
             to="/unilms/org/certificates/generate"
             className="btn btn-outline"
-            style={{ background: '#fff', border: '1px solid var(--border-color)', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+            style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color)', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
           >
             <i className="fa-solid fa-print"></i>
             <span>Issue Certificate</span>
@@ -153,7 +153,7 @@ const OrgCertificatesTemplates = () => {
         </div>
       </div>
       {loadError && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
           {loadError}
         </div>
       )}
@@ -165,7 +165,7 @@ const OrgCertificatesTemplates = () => {
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-          <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: '#4F46E5' }}></i>
+          <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: 'var(--c-brand)' }}></i>
           <p>Loading certificate templates...</p>
         </div>
       ) : (
@@ -175,7 +175,7 @@ const OrgCertificatesTemplates = () => {
               key={t.id}
               className="card"
               style={{
-                background: '#fff',
+                background: 'var(--c-surface)',
                 padding: '20px',
                 borderRadius: '16px',
                 border: '1px solid var(--border-color)',
@@ -188,8 +188,8 @@ const OrgCertificatesTemplates = () => {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>{t.name}</h3>
-                    <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', marginTop: '6px', display: 'inline-block', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '600' }}>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>{t.name}</h3>
+                    <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', marginTop: '6px', display: 'inline-block', padding: '3px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                       {t.category} &bull; {t.page_size} ({t.orientation})
                     </span>
                   </div>
@@ -205,7 +205,7 @@ const OrgCertificatesTemplates = () => {
 
                 <div
                   style={{
-                    background: '#F8FAFC',
+                    background: 'var(--c-surface-subtle)',
                     border: '1px dashed var(--border-color)',
                     borderRadius: '8px',
                     padding: '12px',
@@ -224,7 +224,7 @@ const OrgCertificatesTemplates = () => {
                 <Link
                   to={`/unilms/org/certificates/generate?template=${t.id}`}
                   className="btn btn-primary"
-                  style={{ padding: '8px 16px', fontSize: '13px', background: '#4F46E5', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  style={{ padding: '8px 16px', fontSize: '13px', background: 'var(--c-brand)', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
                   <i className="fa-solid fa-file-signature"></i>
                   <span>Issue for Student</span>
@@ -244,14 +244,14 @@ const OrgCertificatesTemplates = () => {
       {/* Template Modal */}
       {showModal && (
         <div className="drawer-overlay active" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 99999 }}>
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '16px', maxWidth: '640px', width: '92%', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div className="drawer-content" style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '640px', width: '92%', padding: '18px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleCreateTemplate}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '14px', marginBottom: '18px' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-stamp" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-stamp" style={{ color: 'var(--c-brand)' }}></i>
                   <span>Document Template Builder</span>
                 </h3>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>
+                <button type="button" className="btn-close" onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
@@ -305,7 +305,7 @@ const OrgCertificatesTemplates = () => {
                     <span
                       key={tag}
                       className="badge"
-                      style={{ cursor: 'pointer', background: '#EEF2FF', color: '#4F46E5', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '600' }}
+                      style={{ cursor: 'pointer', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}
                       onClick={() => handleInsertTag(tag)}
                     >
                       {`{{${tag}}}`}
@@ -327,7 +327,7 @@ const OrgCertificatesTemplates = () => {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none' }}>Save Template</button>
+                <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none' }}>Save Template</button>
               </div>
             </form>
           </div>

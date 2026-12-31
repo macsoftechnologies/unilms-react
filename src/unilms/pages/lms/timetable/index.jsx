@@ -12,9 +12,9 @@ const getTypeBadge = (type, marks) => {
           className="badge"
           style={{
             background: 'rgba(239, 68, 68, 0.12)',
-            color: '#DC2626',
-            fontSize: '9.5px',
-            fontWeight: '800',
+            color: 'var(--c-danger-fg)',
+            fontSize: '12px',
+            fontWeight: '700',
             padding: '2px 7px',
             borderRadius: '4px',
             display: 'inline-flex',
@@ -32,8 +32,8 @@ const getTypeBadge = (type, marks) => {
           style={{
             background: 'rgba(13, 148, 136, 0.12)',
             color: '#0D9488',
-            fontSize: '9.5px',
-            fontWeight: '800',
+            fontSize: '12px',
+            fontWeight: '700',
             padding: '2px 7px',
             borderRadius: '4px',
             display: 'inline-flex',
@@ -51,8 +51,8 @@ const getTypeBadge = (type, marks) => {
           style={{
             background: 'rgba(79, 70, 229, 0.1)',
             color: 'var(--primary, #4F46E5)',
-            fontSize: '9.5px',
-            fontWeight: '800',
+            fontSize: '12px',
+            fontWeight: '700',
             padding: '2px 7px',
             borderRadius: '4px',
             display: 'inline-flex',
@@ -194,7 +194,7 @@ const LmsTimetableIndex = () => {
             type="button"
             onClick={() => setSelectedDayFilter('all')}
             className={`btn btn-sm ${selectedDayFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
-            style={{ fontSize: '11.5px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}
+            style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}
           >
             All Days
           </button>
@@ -204,7 +204,7 @@ const LmsTimetableIndex = () => {
               type="button"
               onClick={() => setSelectedDayFilter(d.toLowerCase())}
               className={`btn btn-sm ${selectedDayFilter === d.toLowerCase() ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '11.5px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}
+              style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}
             >
               {d.slice(0, 3)}
               {d.toLowerCase() === currentDayName.toLowerCase() && ' (Today)'}
@@ -228,7 +228,7 @@ const LmsTimetableIndex = () => {
               height: '32px',
               borderRadius: '8px',
               fontSize: '12px',
-              border: '1px solid var(--border, #E2E8F0)',
+              border: '1px solid var(--border, var(--c-border))',
               width: '100%'
             }}
           />
@@ -249,13 +249,13 @@ const LmsTimetableIndex = () => {
                       padding: '10px 8px',
                       textAlign: 'center',
                       background: p.isBreak ? 'rgba(254, 243, 199, 0.4)' : 'transparent',
-                      borderLeft: '1px solid var(--border, #E2E8F0)'
+                      borderLeft: '1px solid var(--border, var(--c-border))'
                     }}
                   >
-                    <div style={{ fontSize: '11px', fontWeight: '800', color: p.isBreak ? '#B45309' : 'var(--text-main, #0F172A)' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', color: p.isBreak ? '#B45309' : 'var(--text-main, #0F172A)' }}>
                       {p.name}
                     </div>
-                    <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', marginTop: '2px', fontWeight: '600' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', marginTop: '2px', fontWeight: '600' }}>
                       {p.startTime} - {p.endTime}
                     </div>
                   </th>
@@ -267,13 +267,13 @@ const LmsTimetableIndex = () => {
                 <TableSkeletonLoader columns={periods.length + 1 || 8} rows={6} />
               ) : (
                 filteredSchedule.map((row) => (
-                  <tr key={row.day} style={{ borderBottom: '1px solid var(--border, #E2E8F0)' }}>
+                  <tr key={row.day} style={{ borderBottom: '1px solid var(--border, var(--c-border))' }}>
                     {/* Day Column */}
                     <td
                       style={{
                         padding: '12px 14px',
                         background: row.isToday ? 'rgba(79, 70, 229, 0.05)' : 'var(--bg-canvas, #F8FAFC)',
-                        borderRight: '1px solid var(--border, #E2E8F0)',
+                        borderRight: '1px solid var(--border, var(--c-border))',
                         verticalAlign: 'middle'
                       }}
                     >
@@ -286,8 +286,8 @@ const LmsTimetableIndex = () => {
                           style={{
                             background: 'var(--primary, #4F46E5)',
                             color: 'white',
-                            fontSize: '8.5px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             padding: '1px 6px',
                             borderRadius: '4px',
                             marginTop: '3px',
@@ -307,7 +307,7 @@ const LmsTimetableIndex = () => {
                           <td
                             key={p.id}
                             style={{
-                              borderLeft: '1px solid var(--border, #E2E8F0)',
+                              borderLeft: '1px solid var(--border, var(--c-border))',
                               textAlign: 'center',
                               padding: '10px 4px',
                               verticalAlign: 'middle',
@@ -315,8 +315,8 @@ const LmsTimetableIndex = () => {
                             }}
                           >
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-                              <i className={`fa-solid ${p.name.toLowerCase().includes('lunch') ? 'fa-utensils' : 'fa-mug-hot'}`} style={{ color: '#D97706', fontSize: '11px' }}></i>
-                              <span style={{ fontSize: '9px', fontWeight: '800', color: '#92400E' }}>
+                              <i className={`fa-solid ${p.name.toLowerCase().includes('lunch') ? 'fa-utensils' : 'fa-mug-hot'}`} style={{ color: 'var(--c-warning-fg)', fontSize: '12px' }}></i>
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                                 {p.name.toLowerCase().includes('lunch') ? 'Lunch Break' : 'Interval'}
                               </span>
                             </div>
@@ -339,7 +339,7 @@ const LmsTimetableIndex = () => {
                           key={p.id}
                           onClick={() => entry && setActiveModalSlot({ ...entry, periodName: p.name, time: `${p.startTime} - ${p.endTime}`, day: row.day })}
                           style={{
-                            borderLeft: '1px solid var(--border, #E2E8F0)',
+                            borderLeft: '1px solid var(--border, var(--c-border))',
                             textAlign: 'center',
                             padding: '8px 6px',
                             verticalAlign: 'middle',
@@ -363,17 +363,17 @@ const LmsTimetableIndex = () => {
                               <div>{getTypeBadge(entry.type)}</div>
                               <strong
                                 style={{
-                                  fontFamily: "'Outfit', sans-serif",
+                                  fontFamily: "var(--font-sans)",
                                   color: entry.type === 'lab' ? '#0F766E' : 'var(--primary, #4F46E5)',
-                                  fontSize: '11px',
-                                  fontWeight: '800',
+                                  fontSize: '12px',
+                                  fontWeight: '700',
                                   lineHeight: '1.25'
                                 }}
                               >
                                 {entry.subject}
                               </strong>
-                              <span style={{ color: 'var(--text-muted, #64748B)', fontSize: '9.5px', fontWeight: '600' }}>
-                                <i className="fa-solid fa-chalkboard-user me-1" style={{ fontSize: '9px' }}></i>
+                              <span style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px', fontWeight: '600' }}>
+                                <i className="fa-solid fa-chalkboard-user me-1" style={{ fontSize: '12px' }}></i>
                                 {entry.faculty}
                               </span>
                               <span
@@ -381,17 +381,17 @@ const LmsTimetableIndex = () => {
                                 style={{
                                   background: 'var(--bg-canvas, #F8FAFC)',
                                   color: 'var(--text-muted, #64748B)',
-                                  border: '1px solid var(--border, #E2E8F0)',
+                                  border: '1px solid var(--border, var(--c-border))',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  fontSize: '9px',
+                                  fontSize: '12px',
                                   fontWeight: '700',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '3px'
                                 }}
                               >
-                                <i className="fa-solid fa-door-open" style={{ color: '#4F46E5', fontSize: '8.5px' }}></i>
+                                <i className="fa-solid fa-door-open" style={{ color: 'var(--c-brand)', fontSize: '12px' }}></i>
                                 {entry.room}
                               </span>
                             </div>
@@ -432,7 +432,7 @@ const LmsTimetableIndex = () => {
               maxWidth: '480px',
               width: '100%',
               padding: '22px 24px',
-              border: '1px solid var(--border, #E2E8F0)',
+              border: '1px solid var(--border, var(--c-border))',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
               position: 'relative'
             }}
@@ -453,7 +453,7 @@ const LmsTimetableIndex = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: 'var(--text-muted, #64748B)',
-                fontSize: '11px'
+                fontSize: '12px'
               }}
             >
               <i className="fa-solid fa-xmark"></i>
@@ -465,9 +465,9 @@ const LmsTimetableIndex = () => {
 
             <h3
               style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: '16.5px',
-                fontWeight: '800',
+                fontFamily: "var(--font-sans)",
+                fontSize: '14px',
+                fontWeight: '700',
                 color: 'var(--text-main, #0F172A)',
                 margin: '0 0 6px'
               }}
@@ -476,13 +476,13 @@ const LmsTimetableIndex = () => {
             </h3>
 
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '10.5px', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontWeight: '700', padding: '2px 7px', borderRadius: '5px' }}>
+              <span style={{ fontSize: '12px', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontWeight: '700', padding: '2px 7px', borderRadius: '5px' }}>
                 {activeModalSlot.code}
               </span>
-              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
                 <i className="fa-solid fa-calendar me-1"></i> {activeModalSlot.day} ({activeModalSlot.periodName})
               </span>
-              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
                 <i className="fa-solid fa-clock me-1"></i> {activeModalSlot.time}
               </span>
             </div>
@@ -492,20 +492,20 @@ const LmsTimetableIndex = () => {
                 background: 'var(--bg-canvas, #F8FAFC)',
                 padding: '12px 14px',
                 borderRadius: '10px',
-                border: '1px solid var(--border, #E2E8F0)',
+                border: '1px solid var(--border, var(--c-border))',
                 marginBottom: '14px',
                 fontSize: '12px'
               }}
             >
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <span style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>
                     FACULTY / INSTRUCTOR
                   </span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{activeModalSlot.faculty}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', display: 'block', fontWeight: '700' }}>
                     LOCATION / HALL
                   </span>
                   <strong style={{ color: 'var(--text-main, #0F172A)' }}>{activeModalSlot.room}</strong>
@@ -522,7 +522,7 @@ const LmsTimetableIndex = () => {
                   borderRadius: '8px',
                   fontWeight: '700',
                   fontSize: '12px',
-                  border: '1px solid var(--border, #E2E8F0)'
+                  border: '1px solid var(--border, var(--c-border))'
                 }}
               >
                 Close

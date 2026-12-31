@@ -161,23 +161,23 @@ const OrgQuizzesBuilder = () => {
 
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>&times;</button>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '15px' }}>&times;</button>
         </div>
       )}
 
       {loadError && (
-        <div role="alert" style={{ padding: '12px 16px', marginBottom: '16px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontWeight: 600, fontSize: '13.5px' }}>
+        <div role="alert" style={{ padding: '12px 16px', marginBottom: '16px', borderRadius: '10px', background: 'var(--c-danger-bg)', border: '1px solid #fecaca', color: '#991b1b', fontWeight: 600, fontSize: '13px' }}>
           <i className="fa-solid fa-circle-exclamation me-2"></i>{loadError}
         </div>
       )}
 
       {/* Breadcrumb Navigation */}
       <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/unilms/org/quizzes" style={{ color: '#7C3AED', textDecoration: 'none', fontSize: '14px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+        <Link to="/unilms/org/quizzes" style={{ color: 'var(--c-brand)', textDecoration: 'none', fontSize: '13.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
           <i className="fa-solid fa-arrow-left"></i> Back to Quizzes Registry
         </Link>
         {activeQuizId && (
@@ -205,7 +205,7 @@ const OrgQuizzesBuilder = () => {
       >
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h1 style={{ margin: 0, fontSize: 'clamp(17px, 2.2vw, 21px)', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.3px', wordBreak: 'break-word' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(17px, 2.2vw, 21px)', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px', wordBreak: 'break-word' }}>
               CBT Question Builder: {quizTitle}
             </h1>
             <span className="badge" style={{ background: isPublished ? 'rgba(16, 185, 129, 0.1)' : 'rgba(100, 116, 139, 0.1)', color: isPublished ? '#059669' : '#64748b', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
@@ -249,7 +249,7 @@ const OrgQuizzesBuilder = () => {
         {/* Left: Questions Feed */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Configured Questions ({questions.length})
             </h3>
             <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -279,10 +279,10 @@ const OrgQuizzesBuilder = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <span style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '800', fontSize: '12px', padding: '4px 8px', borderRadius: '6px', minWidth: '32px', textAlign: 'center' }}>
+                    <span style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 8px', borderRadius: '6px', minWidth: '32px', textAlign: 'center' }}>
                       Q{idx + 1}
                     </span>
-                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', lineHeight: 1.4 }}>
                       {q.question_text}
                     </h4>
                   </div>
@@ -302,7 +302,7 @@ const OrgQuizzesBuilder = () => {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '10px',
-                          fontSize: '13.5px',
+                          fontSize: '13px',
                           padding: '8px 12px',
                           borderRadius: '8px',
                           background: isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'var(--bg-main, #f8fafc)',
@@ -311,16 +311,16 @@ const OrgQuizzesBuilder = () => {
                         }}
                       >
                         {isCorrect ? (
-                          <i className="fa-solid fa-circle-check" style={{ color: '#059669', fontSize: '16px' }}></i>
+                          <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)', fontSize: '16px' }}></i>
                         ) : (
-                          <i className="fa-regular fa-circle" style={{ color: '#94A3B8', fontSize: '16px' }}></i>
+                          <i className="fa-regular fa-circle" style={{ color: 'var(--c-text-muted)', fontSize: '16px' }}></i>
                         )}
                         <span style={{ fontWeight: isCorrect ? '700' : '500' }}>
                           <strong style={{ marginRight: '6px' }}>{String.fromCharCode(65 + optIdx)}.</strong>
                           {opt}
                         </span>
                         {isCorrect && (
-                          <span style={{ marginLeft: 'auto', fontSize: '11px', fontWeight: '800', color: '#059669', textTransform: 'uppercase' }}>
+                          <span style={{ marginLeft: 'auto', fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', textTransform: 'uppercase' }}>
                             Correct Answer
                           </span>
                         )}
@@ -338,7 +338,7 @@ const OrgQuizzesBuilder = () => {
                   <button
                     type="button"
                     onClick={() => handleRemoveQuestion(q.id)}
-                    style={{ background: 'transparent', border: 'none', color: '#DC2626', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
                     <i className="fa-solid fa-trash-can"></i> Remove
                   </button>
@@ -360,17 +360,17 @@ const OrgQuizzesBuilder = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-plus"></i>
               </div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Compose Question
               </h3>
             </div>
 
             <form onSubmit={handleAddQuestion}>
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Question Text
                 </label>
                 <textarea
@@ -379,13 +379,13 @@ const OrgQuizzesBuilder = () => {
                   value={newQuestionText}
                   onChange={(e) => setNewQuestionText(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '10px 12px', fontSize: '13.5px' }}
+                  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '10px 12px', fontSize: '13px' }}
                   required
                 />
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Points / Score
                 </label>
                 <input
@@ -395,13 +395,13 @@ const OrgQuizzesBuilder = () => {
                   value={newPoints}
                   onChange={(e) => setNewPoints(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13.5px' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
                   required
                 />
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Options &amp; Correct Answer Selection
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -415,7 +415,7 @@ const OrgQuizzesBuilder = () => {
                         style={{ width: '18px', height: '18px', accentColor: '#10B981', cursor: 'pointer' }}
                         title="Mark as correct answer"
                       />
-                      <span style={{ fontSize: '13px', fontWeight: '800', width: '22px', color: correctOptionIdx === idx ? '#10B981' : '#64748B' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '700', width: '22px', color: correctOptionIdx === idx ? '#10B981' : '#64748B' }}>
                         {String.fromCharCode(65 + idx)}.
                       </span>
                       <input
@@ -430,13 +430,13 @@ const OrgQuizzesBuilder = () => {
                     </div>
                   ))}
                 </div>
-                <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                   <i className="fa-solid fa-circle-info me-1"></i> Click radio button to mark correct choice.
                 </p>
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Explanation &amp; Rationale (Optional)
                 </label>
                 <textarea
@@ -445,14 +445,14 @@ const OrgQuizzesBuilder = () => {
                   value={newExplanation}
                   onChange={(e) => setNewExplanation(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '8px 12px', fontSize: '13px' }}
+                  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '8px 12px', fontSize: '13px' }}
                 />
               </div>
 
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: '100%', padding: '10px 18px', borderRadius: '8px', background: '#7C3AED', border: 'none', color: '#fff', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                style={{ width: '100%', padding: '10px 18px', borderRadius: '8px', background: 'var(--c-brand)', border: 'none', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
                 <i className="fa-solid fa-plus"></i> Add Question to Bank
               </button>

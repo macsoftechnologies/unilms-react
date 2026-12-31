@@ -134,11 +134,11 @@ export default function OrgTimetableGenerator() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Automatic Timetable Generator</h2>
-          <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>Generate clash-free draft timetables in the background, edit with B2 checks, publish &amp; one-click restore.</p>
+          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Timetable generator</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>Generate a clash-free timetable, then edit and publish.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
@@ -160,7 +160,7 @@ export default function OrgTimetableGenerator() {
 
       {tab === 'generate' && (
         <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '16px', alignItems: 'start' }}>
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Sections</h4>
             <div style={{ maxHeight: '260px', overflowY: 'auto', marginBottom: '12px' }}>
               {sections.map((sec) => (
@@ -190,9 +190,9 @@ export default function OrgTimetableGenerator() {
             ))}
           </div>
 
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             {!activeRun ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: '#6B7280' }}>Select sections and click Generate Draft Timetable.</div>
+              <div style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Select sections and click Generate Draft Timetable.</div>
             ) : (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
@@ -210,7 +210,7 @@ export default function OrgTimetableGenerator() {
                 </div>
 
                 {Array.isArray(activeRun.unplaced) && activeRun.unplaced.length > 0 && (
-                  <div style={{ padding: '10px', background: '#FEF3C7', borderRadius: '8px', marginBottom: '12px', fontSize: '12px' }}>
+                  <div style={{ padding: '10px', background: 'var(--c-warning-bg)', borderRadius: '8px', marginBottom: '12px', fontSize: '12px' }}>
                     <strong>Unplaced Hours ({activeRun.unplaced.length}):</strong>
                     <ul style={{ margin: '4px 0 0 18px' }}>
                       {activeRun.unplaced.map((u, idx) => (
@@ -222,7 +222,7 @@ export default function OrgTimetableGenerator() {
 
                 <div style={{ maxHeight: '460px', overflowY: 'auto' }}>
                   <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
-                    <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '6px', textAlign: 'left' }}>Day</th><th style={{ padding: '6px', textAlign: 'left' }}>Period</th><th style={{ padding: '6px', textAlign: 'left' }}>Subject</th><th style={{ padding: '6px', textAlign: 'left' }}>Teacher</th><th style={{ padding: '6px', textAlign: 'left' }}>Room</th><th style={{ padding: '6px' }}></th></tr></thead>
+                    <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '6px', textAlign: 'left' }}>Day</th><th style={{ padding: '6px', textAlign: 'left' }}>Period</th><th style={{ padding: '6px', textAlign: 'left' }}>Subject</th><th style={{ padding: '6px', textAlign: 'left' }}>Teacher</th><th style={{ padding: '6px', textAlign: 'left' }}>Room</th><th style={{ padding: '6px' }}></th></tr></thead>
                     <tbody>
                       {(activeRun.draftSlots || []).map((sl) => (
                         <tr key={sl.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
@@ -246,7 +246,7 @@ export default function OrgTimetableGenerator() {
       )}
 
       {tab === 'unavail' && (
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '14px' }}>
             <select value={selectedStaffId} onChange={(e) => setSelectedStaffId(e.target.value)} className="form-control" style={{ maxWidth: '320px' }}>
               <option value="">Select Teacher</option>
@@ -265,9 +265,9 @@ export default function OrgTimetableGenerator() {
           {selectedStaffId && (
             <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ background: '#F9FAFB' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '8px', textAlign: 'left' }}>Day / Period</th>
-                  {periods.map((p) => <th key={p.id} style={{ padding: '8px', textAlign: 'center' }}>{p.name}<div style={{ fontSize: '10px', color: '#6B7280' }}>{p.startTime}–{p.endTime}</div></th>)}
+                  {periods.map((p) => <th key={p.id} style={{ padding: '8px', textAlign: 'center' }}>{p.name}<div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{p.startTime}–{p.endTime}</div></th>)}
                 </tr>
               </thead>
               <tbody>
@@ -302,7 +302,7 @@ export default function OrgTimetableGenerator() {
               showMsg(err.response?.data?.message || 'Save failed.', 'error');
             }
           }}
-          style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB', maxWidth: '540px', display: 'grid', gap: '10px' }}
+          style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)', maxWidth: '540px', display: 'grid', gap: '10px' }}
         >
           <h4 style={{ margin: 0 }}>Solver Limits &amp; Rules</h4>
           <div><label style={{ fontSize: '12px', fontWeight: 600 }}>Lab Block Size (consecutive periods)</label><input type="number" min="1" max="4" value={settings.labBlockSize} onChange={(e) => setSettings({ ...settings, labBlockSize: Number(e.target.value) })} className="form-control" /></div>
@@ -327,7 +327,7 @@ export default function OrgTimetableGenerator() {
                 showMsg(err.response?.data?.message || 'Clash detected.', 'error');
               }
             }}
-            style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}
+            style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}
           >
             <h4 style={{ margin: 0 }}>Edit Draft Slot</h4>
             <select value={editingSlot.day} onChange={(e) => setEditingSlot({ ...editingSlot, day: e.target.value })} className="form-control">

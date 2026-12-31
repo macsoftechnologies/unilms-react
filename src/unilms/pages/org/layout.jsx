@@ -17,38 +17,50 @@ const themeGradients = {
   purple: {
     primary: '#7C3AED',
     primaryHover: '#6D28D9',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #7C3AED 0%, #6D28D9 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(192, 132, 252, 0.28) 0%, transparent 70%), linear-gradient(180deg, #4C1D95 0%, #2E1065 35%, #170A38 70%, #0D0520 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(124, 58, 237, 0.55) 0%, rgba(192, 132, 252, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(124, 58, 237, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#C4B5FD'
   },
   blue: {
     primary: '#2563EB',
     primaryHover: '#1D4ED8',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #2563EB 0%, #1D4ED8 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(6, 182, 212, 0.28) 0%, transparent 70%), linear-gradient(180deg, #1E3A8A 0%, #132252 35%, #0B1437 70%, #070D24 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(37, 99, 235, 0.55) 0%, rgba(6, 182, 212, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#93C5FD'
   },
   emerald: {
     primary: '#059669',
     primaryHover: '#047857',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #059669 0%, #047857 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(52, 211, 153, 0.28) 0%, transparent 70%), linear-gradient(180deg, #064E3B 0%, #022C22 35%, #061A14 70%, #020D0A 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(5, 150, 105, 0.55) 0%, rgba(52, 211, 153, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(5, 150, 105, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#6EE7B7'
   },
   amber: {
     primary: '#D97706',
     primaryHover: '#B45309',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #D97706 0%, #B45309 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(251, 191, 36, 0.28) 0%, transparent 70%), linear-gradient(180deg, #78350F 0%, #451A03 35%, #240E02 70%, #140701 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(217, 119, 6, 0.55) 0%, rgba(251, 191, 36, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(217, 119, 6, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#FCD34D'
   },
   rose: {
     primary: '#E11D48',
     primaryHover: '#BE123C',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #E11D48 0%, #BE123C 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(251, 113, 133, 0.28) 0%, transparent 70%), linear-gradient(180deg, #881337 0%, #4C0519 35%, #26020C 70%, #140106 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(225, 29, 72, 0.55) 0%, rgba(251, 113, 133, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(225, 29, 72, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#FDA4AF'
   },
   teal: {
     primary: '#0D9488',
     primaryHover: '#0F766E',
-    sidebarBg: 'radial-gradient(ellipse 130% 50% at 15% 0%, #0D9488 0%, #0F766E 40%, transparent 80%), radial-gradient(ellipse 80% 40% at 100% 30%, rgba(45, 212, 191, 0.28) 0%, transparent 70%), linear-gradient(180deg, #134E4A 0%, #042F2E 35%, #021C1C 70%, #010F0F 100%)',
-    waveBg: 'linear-gradient(160deg, rgba(13, 148, 136, 0.55) 0%, rgba(45, 212, 191, 0.25) 65%, transparent 100%)'
+    // One navy menu for every theme; the theme shows as a faint glow and the active-item bar
+    sidebarBg: 'radial-gradient(ellipse 120% 38% at 12% 0%, rgba(13, 148, 136, 0.22) 0%, transparent 70%), linear-gradient(180deg, #0B1220 0%, #111A33 100%)',
+    waveBg: 'none',
+    accentLight: '#5EEAD4'
   }
 };
 
@@ -64,7 +76,7 @@ const OrgLayout = () => {
     const count = getBadgeCount(route);
     if (!count) return null;
     return (
-      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '10.5px', fontWeight: 800, lineHeight: '16px' }}>
+      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '12px', fontWeight: 700, lineHeight: '16px' }}>
         {count > 99 ? '99+' : count}
       </span>
     );
@@ -278,6 +290,8 @@ const OrgLayout = () => {
       :root, html, body {
         --primary: ${t.primary} !important;
         --primary-hover: ${t.primaryHover} !important;
+        --c-brand: ${t.primary} !important;
+        --c-brand-hover: ${t.primaryHover} !important;
       }
       .sidebar {
         background: ${t.sidebarBg} !important;
@@ -286,14 +300,14 @@ const OrgLayout = () => {
         background: ${t.waveBg} !important;
       }
       .nav-item.active {
-        background: #FFFFFF !important;
-        color: ${t.primary} !important;
-        border-radius: 10px !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+        background: rgba(255, 255, 255, 0.10) !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        box-shadow: inset 3px 0 0 ${t.accentLight || '#818CF8'} !important;
       }
       .nav-item.active i,
       .nav-item.active span {
-        color: ${t.primary} !important;
+        color: #FFFFFF !important;
         opacity: 1 !important;
       }
       .btn-primary {
@@ -369,7 +383,8 @@ const OrgLayout = () => {
 
   // Determine dynamic page title
   const getPageTitle = () => {
-    if (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) return 'Faculty Academic Workbench';
+    if (/\/org\/dashboard\/?$/.test(path)) return 'Home';
+    if (path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard')) return 'Dashboard';
     if (path.includes('/mentor_allocation')) return 'Mentor Allocation';
     if (path.includes('/faculty/my_mentees')) return 'My Mentees';
     if (path.includes('/surveys')) return 'Feedback Surveys';
@@ -381,13 +396,13 @@ const OrgLayout = () => {
     if (path.includes('/privacy')) return 'My Data & Privacy';
     if (path.includes('/accreditation')) return 'Accreditation (NAAC / NBA / NIRF)';
     if (path.includes('/allocations')) return 'Subject & Faculty Allocations';
-    if (path.includes('/faculty/class_teacher_monitor')) return 'Class Teacher Cohort Monitor';
+    if (path.includes('/faculty/class_teacher_monitor')) return 'Class Teacher Monitor';
     if (path.includes('/faculty/profiles')) return 'Faculty Directory & Profiles';
-    if (path.includes('/faculty/subjects')) return 'Course Subjects Directory';
+    if (path.includes('/faculty/subjects')) return 'My Subjects';
     if (path.includes('/attendance')) return 'Attendance Management';
     if (path.includes('/assignments')) return 'Assignments & Tasks';
     if (path.includes('/faculty/marks')) return 'Faculty Marks Entry';
-    if (path.includes('/faculty/timetable')) return 'Weekly Teaching Timetable';
+    if (path.includes('/faculty/timetable')) return 'My Timetable';
     if (path.includes('/faculty/po_setup') || path.includes('/faculty/po-setup')) return 'POs & PSOs Setup';
     if (path.includes('/faculty/co_po_matrix')) return 'CO-PO Articulation Matrix';
     if (path.includes('/faculty/po_attainment')) return 'PO Attainment Report';
@@ -408,10 +423,10 @@ const OrgLayout = () => {
     if (path.includes('/faculty/lesson_plans')) return 'Lesson Plans';
     if (path.includes('/faculty/projects')) return 'My Projects';
     if (path.includes('/org/academics/projects')) return 'Student Projects';
-    if (path.includes('/admissions/joining_analytics') || path.includes('/admissions/joining-analytics') || path.includes('/admissions/funnel')) return 'Admission ➔ Joining Analytics & Funnel';
-    if (path.includes('/academics/student_analysis') || path.includes('/academics/student-analysis') || path.includes('/students/analysis')) return 'Student 360° Analysis & Early Warning';
-    if (path.includes('/mis/dashboard') || path === '/unilms/org/mis') return 'Institutional MIS & Executive Cockpit';
-    if (path.includes('/mis/reports')) return 'Central MIS Reports & Compliance';
+    if (path.includes('/admissions/joining_analytics') || path.includes('/admissions/joining-analytics') || path.includes('/admissions/funnel')) return 'Admissions Funnel';
+    if (path.includes('/academics/student_analysis') || path.includes('/academics/student-analysis') || path.includes('/students/analysis')) return 'Student Analysis';
+    if (path.includes('/mis/dashboard') || path === '/unilms/org/mis') return 'MIS Dashboard';
+    if (path.includes('/mis/reports')) return 'MIS Reports';
     if (path.includes('/admissions/dashboard')) return 'Admissions Dashboard';
     if (path.includes('/admissions/leads')) return 'Leads (CRM)';
     if (path.includes('/admissions/applications')) return 'Applications';
@@ -425,21 +440,21 @@ const OrgLayout = () => {
     if (path.includes('/admissions/scholarships')) return 'Scholarships';
     if (path.includes('/admissions/detained')) return 'Detained Students';
 
-    if (path.includes('/academics/dashboard')) return 'Academics Dashboard';
+    if (path.includes('/academics/dashboard')) return 'Academics';
     if (path.includes('/academics/departments')) return 'Academic Departments';
     if (path.includes('/academics/programs')) return 'Degree Programs';
     if (path.includes('/academics/regulations')) return 'Academic Regulations';
     if (path.includes('/academics/academic_years')) return 'Academic Years';
     if (path.includes('/academics/rollover')) return 'Year-End Rollover';
     if (path.includes('/academics/setup')) return 'College Setup Checklist';
-    if (path.includes('/academics/semesters')) return 'Semesters Setup';
+    if (path.includes('/academics/semesters')) return 'Semesters';
     if (path.includes('/academics/cohorts')) return 'Batches & Cohorts';
     if (path.includes('/academics/sections')) return 'Class Sections';
-    if (path.includes('/academics/subjects')) return 'Subjects & Curriculum';
+    if (path.includes('/academics/subjects')) return 'Subjects';
     if (path.includes('/timetable')) return 'Timetable & Periods';
     if (path.includes('/attendance')) return 'Attendance & Roll Call';
     if (path.includes('/students')) return 'Student Directory';
-    if (path.includes('/materials')) return 'Study Materials & Content Library';
+    if (path.includes('/materials')) return 'Study Materials';
     if (path.includes('/obe/bulk_upload')) return 'Upload COs & CO-PO Mapping';
     if (path.includes('/obe/po_report')) return 'PO Attainment Report';
     if (path.includes('/obe/admin_po_setup') || path.includes('/po_setup')) return 'POs & PSOs Setup';
@@ -447,23 +462,24 @@ const OrgLayout = () => {
     if (path.includes('/obe/attainment_report') || path.includes('/attainment')) return 'Attainment Report';
     if (path.includes('/obe/gap_analysis') || path.includes('/gap_analysis')) return 'CO Gap Analysis & Action Plan';
     if (path.includes('/marks/components') || path.includes('/obe/admin_components_setup')) return 'Components & Assessment Mapping';
-    if (path.includes('/marks/entry') || path.includes('/marks/faculty_marks_entry')) return 'Term Marks Engine & Security State Machine';
-    if (path.includes('/marks/audit')) return 'Marks Security Audit Trail';
-    if (path.includes('/assessments')) return 'Marks & Assessments Management';
+    if (path.includes('/marks/entry') || path.includes('/marks/faculty_marks_entry')) return 'Marks Entry';
+    if (path.includes('/marks/audit')) return 'Marks Audit Log';
+    if (path.includes('/assessments')) return 'Assessments';
 
-    if (path.includes('/examinations')) return 'Examinations Management';
-    if (path.includes('/fees/matrix')) return 'Unified Fee Matrix & Packages';
-    if (path.includes('/fees/invoicing')) return 'Billing & Invoicing Desk';
-    if (path.includes('/fees/collections')) return 'Collections Counter & Cashier Desk';
-    if (path.includes('/fees/dues_list')) return 'Collections Counter & Cashier Desk';
-    if (path.includes('/fees/structures') || path.includes('/fees/program_batches') || path.includes('/fees/semester_plan') || path.includes('/fees/types')) return 'Unified Fee Matrix & Packages';
-    if (path.includes('/fees/manual_assign')) return 'Billing & Invoicing Desk';
-    if (path.includes('/fees/receipt_pdf')) return 'Collections Counter & Cashier Desk';
-    if (path.includes('/fees')) return 'Fee Management & Collections';
-    if (path.includes('/hr')) return 'HR & Payroll Management';
+    if (path.includes('/examinations')) return 'Examinations';
+    if (path.includes('/fees/matrix')) return 'Fee Structure';
+    if (path.includes('/fees/invoicing')) return 'Billing & Invoices';
+    if (path.includes('/fees/collections')) return 'Collections Counter';
+    if (path.includes('/fees/online_payments')) return 'Online Payments';
+    if (path.includes('/fees/dues_list')) return 'Collections Counter';
+    if (path.includes('/fees/structures') || path.includes('/fees/program_batches') || path.includes('/fees/semester_plan') || path.includes('/fees/types')) return 'Fee Structure';
+    if (path.includes('/fees/manual_assign')) return 'Billing & Invoices';
+    if (path.includes('/fees/receipt_pdf')) return 'Collections Counter';
+    if (path.includes('/fees')) return 'Fees';
+    if (path.includes('/hr')) return 'HR & Payroll';
     if (path.includes('/accounts')) return 'Accounts & Finance';
     if (path.includes('/placements')) return 'Placements & Internships';
-    if (path.includes('/transport')) return 'Campus Transport Services';
+    if (path.includes('/transport')) return 'Transport';
     if (path.includes('/library/books')) return 'Books Catalog';
     if (path.includes('/library/members')) return 'Library Members';
     if (path.includes('/library/issues')) return 'Issue & Return Books';
@@ -471,22 +487,22 @@ const OrgLayout = () => {
     if (path.includes('/library/periodicals')) return 'Periodicals & Journals';
     if (path.includes('/library/stock')) return 'Stock Verification';
     if (path.includes('/library/suppliers')) return 'Suppliers & Publishers';
-    if (path.includes('/library')) return 'Central Library Management';
-    if (path.includes('/staff/directory')) return 'Academic Staff Directory';
+    if (path.includes('/library')) return 'Library';
+    if (path.includes('/staff/directory')) return 'Staff Directory';
     if (path.includes('/staff/duties')) return 'Academic Duties';
     if (path.includes('/staff/certificates')) return 'Staff Certificates';
     if (path.includes('/staff/checklists')) return 'Staff Checklists';
-    if (path.includes('/staff')) return 'Academic Staff Directory';
+    if (path.includes('/staff')) return 'Staff Directory';
     if (path.includes('/correspondence/templates')) return 'Message Templates';
     if (path.includes('/correspondence/festivals')) return 'Festival Greetings';
-    if (path.includes('/correspondence')) return 'Correspondence Dashboard';
+    if (path.includes('/correspondence')) return 'Announcements';
 
     // Front Office
-    if (path.includes('/front_office/visitors') || path.includes('/front-office/visitors')) return 'Campus Visitors Book';
+    if (path.includes('/front_office/visitors') || path.includes('/front-office/visitors')) return 'Visitors';
     if (path.includes('/front_office/call_logs') || path.includes('/front_office/calls') || path.includes('/front-office/calls')) return 'Phone Call Logs';
-    if (path.includes('/front_office/postal') || path.includes('/front-office/postal')) return 'Postal Dispatch Records';
+    if (path.includes('/front_office/postal') || path.includes('/front-office/postal')) return 'Postal';
     if (path.includes('/front_office/enquiries') || path.includes('/front-office/enquiries')) return 'Admission Enquiries';
-    if (path.includes('/front_office') || path.includes('/front-office')) return 'Front Office & Reception';
+    if (path.includes('/front_office') || path.includes('/front-office')) return 'Front Office';
 
     // Hostel
     if (path.includes('/hostel/rooms')) return 'Hostel Rooms Setup';
@@ -495,67 +511,70 @@ const OrgLayout = () => {
     if (path.includes('/hostel')) return 'Hostel Dashboard';
 
     // Administration
-    if (path.includes('/administration/college_details') || path.includes('/administration/college-details')) return 'College Profile & Details';
-    if (path.includes('/administration/settings')) return 'Campus Settings & Academic Rules';
-    if (path.includes('/administration/lecture_halls') || path.includes('/administration/lecture-halls')) return 'Lecture Halls Management';
-    if (path.includes('/administration/locations')) return 'Campus Locations & Buildings';
+    if (path.includes('/administration/college_details') || path.includes('/administration/college-details')) return 'College Details';
+    if (path.includes('/administration/settings')) return 'Campus Settings';
+    if (path.includes('/administration/online_payments')) return 'Online Payments Setup';
+    if (path.includes('/administration/sms_log')) return 'SMS Log';
+    if (path.includes('/administration/sms')) return 'SMS Setup';
+    if (path.includes('/administration/lecture_halls') || path.includes('/administration/lecture-halls')) return 'Lecture Halls';
+    if (path.includes('/administration/locations')) return 'Locations';
     if (path.includes('/administration/agents')) return 'Agents & Admission Counselors';
     if (path.includes('/administration/holidays')) return 'Academic & Public Holidays';
     if (path.includes('/administration')) return 'Administration';
 
     // LMS
-    if (path.includes('/lms')) return 'LMS Management & Courses';
+    if (path.includes('/lms')) return 'LMS Courses';
 
     // System Settings
-    if (path.includes('/systems/settings')) return 'Global System Settings';
-    if (path.includes('/systems/users')) return 'User Management';
+    if (path.includes('/systems/settings')) return 'System Settings';
+    if (path.includes('/systems/users')) return 'Users';
     if (path.includes('/systems/access_groups') || path.includes('/systems/access-groups')) return 'Access Groups & Permissions';
-    if (path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs')) return 'Security Audit Trail';
-    if (path.includes('/systems/data_import')) return 'Go-Live Data Import';
+    if (path.includes('/systems/audit_logs') || path.includes('/systems/audit-logs')) return 'Audit Log';
+    if (path.includes('/systems/data_import')) return 'Data Import';
     if (path.includes('/systems')) return 'System Settings';
 
     const moduleFallbacks = {
       admissions: 'Admissions Dashboard',
       academics: 'Academics Management',
-      examinations: 'Examinations Management',
-      fees: 'Fee Management & Collections',
-      hr: 'HR & Payroll Management',
+      examinations: 'Examinations',
+      fees: 'Fees',
+      hr: 'HR & Payroll',
       accounts: 'Accounts & Finance',
       placements: 'Placements & Internships',
-      transport: 'Campus Transport Services',
-      library: 'Central Library Management',
-      staff: 'Academic Staff Directory',
-      correspondence: 'Correspondence Dashboard',
-      front_office: 'Front Office & Reception',
+      transport: 'Transport',
+      library: 'Library',
+      staff: 'Staff Directory',
+      correspondence: 'Announcements',
+      front_office: 'Front Office',
       hostel: 'Hostel Dashboard',
       administration: 'Campus Administration',
-      lms: 'LMS Management & Courses',
+      lms: 'LMS Courses',
       mis: 'Institutional MIS & Analytics',
-      systems: 'Global System Settings',
+      systems: 'System Settings',
     };
     return moduleFallbacks[activeModule] || 'Campus ERP Dashboard';
   };
 
   // Master definition of institutional modules with access group keyword mappings
   const ALL_MODULES = useMemo(() => [
-    { id: 'admissions', label: 'Admissions', path: '/unilms/org/admissions/dashboard', icon: 'fa-solid fa-user-plus', bg: '#EDE9FE', color: '#7C3AED', groupKeywords: ['admission', 'crm', 'leads'] },
+    { id: 'admissions', label: 'Admissions', path: '/unilms/org/admissions/dashboard', icon: 'fa-solid fa-user-plus', bg: '#EDE9FE', color: 'var(--c-brand)', groupKeywords: ['admission', 'crm', 'leads'] },
     { id: 'academics', label: 'Academics', path: '/unilms/org/academics/dashboard', icon: 'fa-solid fa-building-columns', bg: '#E0F2FE', color: '#0284C7', groupKeywords: ['academic', 'faculty allocation', 'curriculum'] },
-    { id: 'examinations', label: 'Examinations', path: '/unilms/org/examinations', icon: 'fa-solid fa-file-pen', bg: '#D1FAE5', color: '#059669', groupKeywords: ['exam', 'marks processing', 'evaluation'] },
-    { id: 'fees', label: 'Fees', path: '/unilms/org/fees/matrix', icon: 'fa-solid fa-indian-rupee-sign', bg: '#FEF3C7', color: '#D97706', groupKeywords: ['fee', 'student accounts'] },
+    { id: 'examinations', label: 'Examinations', path: '/unilms/org/examinations', icon: 'fa-solid fa-file-pen', bg: '#D1FAE5', color: 'var(--c-success-fg)', groupKeywords: ['exam', 'marks processing', 'evaluation'] },
+    { id: 'fees', label: 'Fees', path: '/unilms/org/fees/matrix', icon: 'fa-solid fa-indian-rupee-sign', bg: '#FEF3C7', color: 'var(--c-warning-fg)', groupKeywords: ['fee', 'student accounts'] },
     { id: 'hr', label: 'HR & Payroll', path: '/unilms/org/hr/employees', icon: 'fa-solid fa-users', bg: '#FCE7F3', color: '#DB2777', groupKeywords: ['hr', 'payroll', 'staff'] },
-    { id: 'accounts', label: 'Accounts', path: '/unilms/org/accounts', icon: 'fa-solid fa-credit-card', bg: '#E0E7FF', color: '#4F46E5', groupKeywords: ['account', 'finance', 'ledger'] },
+    { id: 'accounts', label: 'Accounts', path: '/unilms/org/accounts', icon: 'fa-solid fa-credit-card', bg: '#E0E7FF', color: 'var(--c-brand)', groupKeywords: ['account', 'finance', 'ledger'] },
     { id: 'placements', label: 'Placements', path: '/unilms/org/placements', icon: 'fa-solid fa-briefcase', bg: '#FFEDD5', color: '#EA580C', groupKeywords: ['placement', 'corporate', 'drive'] },
     { id: 'transport', label: 'Transport', path: '/unilms/org/transport/vehicles', icon: 'fa-solid fa-bus', bg: '#CCFBF1', color: '#0D9488', groupKeywords: ['transport', 'vehicle', 'bus'] },
-    { id: 'mis', label: 'MIS & Reports', path: '/unilms/org/mis/dashboard', icon: 'fa-solid fa-chart-pie', bg: '#EEF2FF', color: '#4338CA', groupKeywords: ['mis', 'executive', 'cockpit'] },
-    { id: 'library', label: 'Library', path: '/unilms/org/library', icon: 'fa-solid fa-book-bookmark', bg: '#ECFDF5', color: '#059669', groupKeywords: ['library', 'books'] },
+    { id: 'mis', label: 'MIS & Reports', path: '/unilms/org/mis/dashboard', icon: 'fa-solid fa-chart-pie', bg: '#EEF2FF', color: 'var(--c-brand)', groupKeywords: ['mis', 'executive', 'cockpit'] },
+    { id: 'library', label: 'Library', path: '/unilms/org/library', icon: 'fa-solid fa-book-bookmark', bg: '#ECFDF5', color: 'var(--c-success-fg)', groupKeywords: ['library', 'books'] },
     // N11-01: Stores & Assets is its own module so a Stores-only user lands there.
     { id: 'stores', label: 'Stores & Assets', path: '/unilms/org/stores', icon: 'fa-solid fa-boxes-stacked', bg: '#FFF7ED', color: '#C2410C', groupKeywords: ['stores', 'purchase', 'asset'] },
-    { id: 'staff', label: 'Academic Staff', path: '/unilms/org/staff/directory', icon: 'fa-solid fa-user-tie', bg: '#F5F3FF', color: '#7C3AED', groupKeywords: ['staff directory', 'staff'] },
+    { id: 'staff', label: 'Academic Staff', path: '/unilms/org/staff/directory', icon: 'fa-solid fa-user-tie', bg: '#F5F3FF', color: 'var(--c-brand)', groupKeywords: ['staff directory', 'staff'] },
     { id: 'correspondence', label: 'Correspondence', path: '/unilms/org/correspondence', icon: 'fa-solid fa-bullhorn', bg: '#FFF1F2', color: '#E11D48', groupKeywords: ['correspondence', 'notice', 'circular'] },
     { id: 'front_office', label: 'Front Office', path: '/unilms/org/front_office', icon: 'fa-solid fa-headset', bg: '#F0F9FF', color: '#0284C7', groupKeywords: ['front office', 'visitor'] },
-    { id: 'hostel', label: 'Hostel', path: '/unilms/org/hostel', icon: 'fa-solid fa-bed', bg: '#FEF3C7', color: '#D97706', groupKeywords: ['hostel', 'residential'] },
-    { id: 'administration', label: 'Administration', path: '/unilms/org/administration', icon: 'fa-solid fa-building-user', bg: '#F1F5F9', color: '#475569', groupKeywords: ['campus administration', 'college details'] },
-    { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: '#334155', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk', 'audit'] },
+    { id: 'hostel', label: 'Hostel', path: '/unilms/org/hostel', icon: 'fa-solid fa-bed', bg: '#FEF3C7', color: 'var(--c-warning-fg)', groupKeywords: ['hostel', 'residential'] },
+    { id: 'administration', label: 'Administration', path: '/unilms/org/administration', icon: 'fa-solid fa-building-user', bg: '#F1F5F9', color: 'var(--c-text)', groupKeywords: ['campus administration', 'college details'] },
+    { id: 'systems', label: 'Systems', path: '/unilms/org/systems/users', icon: 'fa-solid fa-gear', bg: '#F8FAFC', color: 'var(--c-text)', groupKeywords: ['system', 'security', 'settings', 'it', 'user access', 'helpdesk', 'audit'] },
   ], []);
 
   // What this user may do comes from their access groups on the server (GET /auth/me/access).
@@ -848,7 +867,7 @@ const OrgLayout = () => {
         ></div>
 
         {/* ================= SIDEBAR NAVIGATION ================= */}
-        <aside className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
+        <aside data-role={isFaculty && !inAdminWorkspace ? 'teacher' : 'admin'} className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
           <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Link
               to={
@@ -881,10 +900,10 @@ const OrgLayout = () => {
                 )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <span style={{ fontSize: '17px', fontWeight: '800', color: '#FFFFFF', lineHeight: '1.2', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }} title={currentTenant?.name || 'Campus ERP'}>
+                <span style={{ fontSize: '14px', fontWeight: '700', color: '#FFFFFF', lineHeight: '1.2', letterSpacing: '-0.3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }} title={currentTenant?.name || 'Campus ERP'}>
                   {currentTenant?.name || 'Campus ERP'}
                 </span>
-                <span style={{ fontSize: '11px', fontWeight: '500', color: 'rgba(255,255,255,0.75)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
+                <span style={{ fontSize: '12px', fontWeight: '500', color: 'rgba(255,255,255,0.75)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
                   {currentTenant?.code ? `${currentTenant.code} Portal` : 'Official Portal'}
                 </span>
               </div>
@@ -906,7 +925,7 @@ const OrgLayout = () => {
                   <>
                     <div className="sidebar-section-title" style={{ color: '#6EE7B7' }}><i className="fa-solid fa-users-rectangle me-1"></i> Class Teacher Desk</div>
                     <Link to="/unilms/faculty/dashboard" className={`nav-item ${path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-pie"></i> <span>Batch 360° Overview</span>
+                      <i className="fa-solid fa-chart-pie"></i> <span>Batch Overview</span>
                     </Link>
                     <Link to="/unilms/faculty/class_teacher_monitor" className={`nav-item ${path.includes('class_teacher_monitor') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clipboard-check"></i> <span>Proctor &amp; Defaulter Desk</span>
@@ -981,24 +1000,15 @@ const OrgLayout = () => {
                   </>
                 ) : (
                   <>
-                    <div className="sidebar-section-title"><i className="fa-solid fa-chalkboard-user me-1"></i> Academic Instruction</div>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-chalkboard-user me-1"></i> Teaching</div>
                     <Link to="/unilms/faculty/dashboard" className={`nav-item ${path === '/unilms/faculty/dashboard' || path.includes('/faculty/dashboard') || path.includes('/org/faculty_dashboard') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-table-cells-large"></i> <span>Faculty Dashboard</span>
+                      <i className="fa-solid fa-table-cells-large"></i> <span>Dashboard</span>
                     </Link>
                     <Link to="/unilms/faculty/subjects" className={`nav-item ${path.includes('/faculty/subjects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-book-open"></i> <span>My Subjects</span>
                     </Link>
-                    <Link to="/unilms/faculty/my_mentees" className={`nav-item ${path.includes('/faculty/my_mentees') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-user-group"></i> <span>My Mentees</span>
-                    </Link>
-                    <Link to="/unilms/faculty/surveys" className={`nav-item ${path.includes('/faculty/surveys') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-square-poll-vertical"></i> <span>Feedback Surveys</span>
-                    </Link>
-                    <Link to="/unilms/faculty/my_research" className={`nav-item ${path.includes('/faculty/my_research') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-flask"></i> <span>My Research</span>
-                    </Link>
-                    <Link to="/unilms/faculty/privacy" className={`nav-item ${path.includes('/faculty/privacy') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-shield-halved"></i> <span>My Data &amp; Privacy</span>
+                    <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('/faculty/timetable') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
                     </Link>
                     <Link to="/unilms/faculty/attendance" className={`nav-item ${path.includes('/attendance') ? 'active' : ''}`}>
                       <i className="fa-solid fa-clipboard-user"></i> <span>Session Attendance</span>
@@ -1006,8 +1016,31 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/lesson_plans" className={`nav-item ${path.includes('/faculty/lesson_plans') ? 'active' : ''}`}>
                       <i className="fa-solid fa-list-ol"></i> <span>Lesson Plans</span>
                     </Link>
+                    <Link to="/unilms/faculty/materials" className={`nav-item ${path.includes('/faculty/materials') || path.includes('/org/materials') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-book-open-reader"></i> <span>Study Materials</span>
+                    </Link>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-file-pen me-1"></i> Assessment</div>
                     <Link to="/unilms/faculty/assignments" className={`nav-item ${path.includes('/faculty/assignments') || path.includes('/org/assignments') || path.includes('/org/assessments') ? 'active' : ''}`}>
                       <i className="fa-solid fa-list-check"></i> <span>Assignments &amp; Tasks</span>
+                    </Link>
+                    <Link to="/unilms/org/quizzes" className={`nav-item ${path.includes('/org/quizzes') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-stopwatch"></i> <span>CBT Quizzes</span>
+                    </Link>
+                    <Link to="/unilms/faculty/marks" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-file-pen"></i> <span>Enter Marks</span>
+                    </Link>
+                    <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-table-cells"></i> <span>My CO-PO Matrix</span>
+                    </Link>
+                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-chart-line"></i> <span>My Attainment</span>
+                    </Link>
+                    <Link to="/unilms/faculty/malpractice" className={`nav-item ${path.includes('/faculty/malpractice') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-triangle-exclamation"></i> <span>Report Malpractice</span>
+                    </Link>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-user-graduate me-1"></i> Students</div>
+                    <Link to="/unilms/faculty/my_mentees" className={`nav-item ${path.includes('/faculty/my_mentees') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-user-group"></i> <span>My Mentees</span>
                     </Link>
                     <Link to="/unilms/faculty/groups" className={`nav-item ${path.includes('/faculty/groups') ? 'active' : ''}`}>
                       <i className="fa-solid fa-people-group"></i> <span>Student Groups</span>
@@ -1015,31 +1048,16 @@ const OrgLayout = () => {
                     <Link to="/unilms/faculty/projects" className={`nav-item ${path.includes('/faculty/projects') ? 'active' : ''}`}>
                       <i className="fa-solid fa-diagram-project"></i> <span>My Projects</span>
                     </Link>
-                    <Link to="/unilms/org/quizzes" className={`nav-item ${path.includes('/org/quizzes') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-stopwatch"></i> <span>CBT Quizzes</span>
+                    <Link to="/unilms/faculty/surveys" className={`nav-item ${path.includes('/faculty/surveys') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-square-poll-vertical"></i> <span>Feedback Surveys</span>
                     </Link>
-                    <Link to="/unilms/faculty/materials" className={`nav-item ${path.includes('/faculty/materials') || path.includes('/org/materials') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-book-open-reader"></i> <span>Study Materials</span>
+                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> My account</div>
+                    <Link to="/unilms/faculty/my_research" className={`nav-item ${path.includes('/faculty/my_research') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-flask"></i> <span>My Research</span>
                     </Link>
-                    <Link to="/unilms/faculty/marks" className={`nav-item ${path.includes('/faculty/marks') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-file-pen"></i> <span>Enter Marks</span>
+                    <Link to="/unilms/faculty/privacy" className={`nav-item ${path.includes('/faculty/privacy') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-shield-halved"></i> <span>My Data &amp; Privacy</span>
                     </Link>
-                    <Link to="/unilms/faculty/malpractice" className={`nav-item ${path.includes('/faculty/malpractice') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-triangle-exclamation"></i> <span>Report Malpractice</span>
-                    </Link>
-                    <Link to="/unilms/faculty/timetable" className={`nav-item ${path.includes('/faculty/timetable') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-calendar-days"></i> <span>My Timetable</span>
-                    </Link>
-
-                    <div className="sidebar-section-title"><i className="fa-solid fa-award me-1"></i> Course OBE Mapping</div>
-                    <Link to="/unilms/faculty/co_po_matrix" className={`nav-item ${path.includes('/faculty/co_po_matrix') || path.includes('/org/obe/faculty_mapping_matrix') || path.includes('/org/obe/matrix') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-table-cells"></i> <span>My CO-PO Matrix</span>
-                    </Link>
-                    <Link to="/unilms/faculty/attainment" className={`nav-item ${path.includes('/faculty/attainment') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-line"></i> <span>My Attainment</span>
-                    </Link>
-
-                    <div className="sidebar-section-title"><i className="fa-solid fa-user-check me-1"></i> Personal</div>
                     {staffAttendanceEnabled && (
                       <Link to="/unilms/faculty/my-attendance" className={`nav-item ${path.includes('/faculty/my-attendance') ? 'active' : ''}`}>
                         <i className="fa-solid fa-fingerprint"></i> <span>My Attendance</span>
@@ -1053,9 +1071,6 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/faculty/leaves" className={`nav-item ${path.includes('/faculty/leaves') ? 'active' : ''}`}>
                       <i className="fa-solid fa-calendar-check"></i> <span>My Leaves</span>
-                    </Link>
-                    <Link to="/unilms/faculty/payslips" className={`nav-item ${path.includes('/faculty/payslips') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-file-invoice-dollar"></i> <span>My Payslips</span>
                     </Link>
                   </>
                 )}
@@ -1118,10 +1133,10 @@ const OrgLayout = () => {
                   <>
                     <style>{`
                       .acad-nav-group { margin: 2px 0 4px; }
-                      .acad-nav-group-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 9px 14px 5px; margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: inherit; opacity: .62; cursor: pointer; text-align: left; border-radius: 6px; }
+                      .acad-nav-group-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 9px 14px 5px; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: inherit; opacity: .62; cursor: pointer; text-align: left; border-radius: 6px; }
                       .acad-nav-group-head:hover { opacity: .95; }
                       .acad-nav-group-head.has-active { opacity: .95; }
-                      .acad-nav-chevron { font-size: 9px; opacity: .8; }
+                      .acad-nav-chevron { font-size: 12px; opacity: .8; }
                       .sidebar-collapsed .acad-nav-group-head { display: none; }
                     `}</style>
                     <div className="sidebar-section-title">CMS — Academics</div>
@@ -1241,6 +1256,9 @@ const OrgLayout = () => {
                     </Link>
                     <Link to="/unilms/org/fees/collections" className={`nav-item ${path.includes('/collections') || path.includes('/dues_list') || path.includes('/receipt_pdf') ? 'active' : ''}`}>
                       <i className="fa-solid fa-cash-register"></i> <span>Collections Counter</span>
+                    </Link>
+                    <Link to="/unilms/org/fees/online_payments" className={`nav-item ${path.includes('/fees/online_payments') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-globe"></i> <span>Online Payments</span>
                     </Link>
                     <Link to="/unilms/org/fees/settings" className={`nav-item ${path.includes('/fees/settings') ? 'active' : ''}`}>
                       <i className="fa-solid fa-sliders"></i> <span>Fee Settings & Ops</span>
@@ -1481,6 +1499,15 @@ const OrgLayout = () => {
                     <Link to="/unilms/org/administration/settings" className={`nav-item ${path.includes('/administration/settings') ? 'active' : ''}`}>
                       <i className="fa-solid fa-sliders"></i> <span>Campus Settings &amp; Academic Rules</span>
                     </Link>
+                    <Link to="/unilms/org/administration/online_payments" className={`nav-item ${path.includes('/administration/online_payments') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-credit-card"></i> <span>Online Payments Setup</span>
+                    </Link>
+                    <Link to="/unilms/org/administration/sms" className={`nav-item ${path.includes('/administration/sms') && !path.includes('/sms_log') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-comment-sms"></i> <span>SMS Setup</span>
+                    </Link>
+                    <Link to="/unilms/org/administration/sms_log" className={`nav-item ${path.includes('/administration/sms_log') ? 'active' : ''}`}>
+                      <i className="fa-solid fa-list-check"></i> <span>SMS Log</span>
+                    </Link>
                     <Link to="/unilms/org/administration/lecture_halls" className={`nav-item ${path.includes('/administration/lecture_halls') || path.includes('/administration/lecture-halls') ? 'active' : ''}`}>
                       <i className="fa-solid fa-chalkboard"></i> <span>Lecture Halls</span>
                     </Link>
@@ -1523,7 +1550,7 @@ const OrgLayout = () => {
                   <>
                     <div className="sidebar-section-title">CMS — MIS & REPORTS</div>
                     <Link to="/unilms/org/mis/dashboard" className={`nav-item ${path === '/unilms/org/mis/dashboard' || path === '/unilms/org/mis' ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-pie"></i> <span>Executive Cockpit</span>
+                      <i className="fa-solid fa-chart-pie"></i> <span>MIS Dashboard</span>
                     </Link>
                     <Link to="/unilms/org/mis/reports" className={`nav-item ${path.includes('/mis/reports') ? 'active' : ''}`}>
                       <i className="fa-solid fa-table-list"></i> <span>Cross-Module Reports</span>
@@ -1537,7 +1564,7 @@ const OrgLayout = () => {
                       <i className="fa-solid fa-filter-circle-dollar"></i> <span>Admission ➔ Joining Funnel</span>
                     </Link>
                     <Link to="/unilms/org/academics/student_analysis" className={`nav-item ${path.includes('/academics/student_analysis') ? 'active' : ''}`}>
-                      <i className="fa-solid fa-chart-user"></i> <span>Student 360° & At-Risk</span>
+                      <i className="fa-solid fa-chart-user"></i> <span>Student Analysis</span>
                     </Link>
                   </>
                 )}
@@ -1664,25 +1691,25 @@ const OrgLayout = () => {
                     type="button"
                     onClick={() => setShowPalette(!showPalette)}
                     className="paletteBtn"
-                    style={{ background: 'var(--card-bg, #ffffff)', border: '2px solid #0F172A', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', transition: 'all 0.2s ease', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', fontSize: '15px', padding: 0 }}
+                    style={{ background: 'var(--card-bg, #ffffff)', border: '2px solid #0F172A', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-primary)', transition: 'all 0.2s ease', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', fontSize: '14px', padding: 0 }}
                     title="Theme & Color Customizer"
                   >
                     🎨
                   </button>
                   {showPalette && (
                     <div id="paletteDropdown" style={{ display: 'block', position: 'absolute', right: 0, top: '34px', zIndex: 9999, background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '12px 14px', boxShadow: '0 8px 24px rgba(0,0,0,0.15)', width: '210px', maxWidth: 'calc(100vw - 20px)', boxSizing: 'border-box', animation: 'modalFadeIn 0.2s ease' }}>
-                      <div style={{ fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.4px' }}>Theme Accent Color</div>
+                      <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.4px' }}>Theme Accent Color</div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', marginBottom: '12px' }}>
-                        <button type="button" onClick={() => { setActiveTheme('purple'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#7C3AED', border: '2px solid #fff', boxShadow: '0 0 0 1px #7C3AED', cursor: 'pointer' }} title="Royal Purple"></button>
-                        <button type="button" onClick={() => { setActiveTheme('blue'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#2563EB', border: '2px solid #fff', boxShadow: '0 0 0 1px #2563EB', cursor: 'pointer' }} title="Sapphire Blue"></button>
-                        <button type="button" onClick={() => { setActiveTheme('emerald'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#059669', border: '2px solid #fff', boxShadow: '0 0 0 1px #059669', cursor: 'pointer' }} title="Emerald Green"></button>
-                        <button type="button" onClick={() => { setActiveTheme('amber'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#D97706', border: '2px solid #fff', boxShadow: '0 0 0 1px #D97706', cursor: 'pointer' }} title="Sunset Amber"></button>
-                        <button type="button" onClick={() => { setActiveTheme('rose'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#E11D48', border: '2px solid #fff', boxShadow: '0 0 0 1px #E11D48', cursor: 'pointer' }} title="Crimson Rose"></button>
-                        <button type="button" onClick={() => { setActiveTheme('teal'); setShowPalette(false); }} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#0D9488', border: '2px solid #fff', boxShadow: '0 0 0 1px #0D9488', cursor: 'pointer' }} title="Deep Teal"></button>
+                        <button type="button" onClick={() => { setActiveTheme('purple'); setShowPalette(false); }} aria-pressed={activeTheme === 'purple'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#7C3AED', border: '2px solid #fff', boxShadow: activeTheme === 'purple' ? '0 0 0 2px #7C3AED, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'purple' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Royal Purple"></button>
+                        <button type="button" onClick={() => { setActiveTheme('blue'); setShowPalette(false); }} aria-pressed={activeTheme === 'blue'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#2563EB', border: '2px solid #fff', boxShadow: activeTheme === 'blue' ? '0 0 0 2px #2563EB, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'blue' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Sapphire Blue"></button>
+                        <button type="button" onClick={() => { setActiveTheme('emerald'); setShowPalette(false); }} aria-pressed={activeTheme === 'emerald'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#059669', border: '2px solid #fff', boxShadow: activeTheme === 'emerald' ? '0 0 0 2px #059669, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'emerald' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Emerald Green"></button>
+                        <button type="button" onClick={() => { setActiveTheme('amber'); setShowPalette(false); }} aria-pressed={activeTheme === 'amber'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#D97706', border: '2px solid #fff', boxShadow: activeTheme === 'amber' ? '0 0 0 2px #D97706, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'amber' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Sunset Amber"></button>
+                        <button type="button" onClick={() => { setActiveTheme('rose'); setShowPalette(false); }} aria-pressed={activeTheme === 'rose'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#E11D48', border: '2px solid #fff', boxShadow: activeTheme === 'rose' ? '0 0 0 2px #E11D48, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'rose' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Crimson Rose"></button>
+                        <button type="button" onClick={() => { setActiveTheme('teal'); setShowPalette(false); }} aria-pressed={activeTheme === 'teal'} style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#0891B2', border: '2px solid #fff', boxShadow: activeTheme === 'teal' ? '0 0 0 2px #0891B2, 0 2px 6px rgba(0,0,0,.25)' : '0 0 0 1px rgba(15,23,42,.12)', transform: activeTheme === 'teal' ? 'scale(1.12)' : 'none', cursor: 'pointer', transition: 'transform .15s' }} title="Ocean Cyan"></button>
                       </div>
                       <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-primary)' }}>Dark Theme</span>
-                        <button type="button" onClick={() => setDarkMode(!darkMode)} className="darkModeToggleBtn" style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '3px 8px', fontSize: '10.5px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-primary)' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)' }}>Dark Theme</span>
+                        <button type="button" onClick={() => setDarkMode(!darkMode)} className="darkModeToggleBtn" style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '3px 8px', fontSize: '12px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-primary)' }}>
                           <i className={`fa-solid ${darkMode ? 'fa-sun' : 'fa-moon'}`}></i> <span>Toggle</span>
                         </button>
                       </div>
@@ -1712,7 +1739,7 @@ const OrgLayout = () => {
                     }}
                     title="Click for Executive Suite & Account Options"
                   >
-                    <div className="avatar" style={{ background: '#7C3AED', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '13px', width: '28px', height: '28px' }}>
+                    <div className="avatar" style={{ background: 'var(--c-brand)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '13px', width: '28px', height: '28px' }}>
                       {((currentUser?.name || currentUser?.email || (isFaculty ? 'Faculty' : 'Admin')).trim().charAt(0)).toUpperCase()}
                     </div>
                     <div className="user-info">
@@ -1720,9 +1747,9 @@ const OrgLayout = () => {
                         <span className="user-name" style={{ fontWeight: '600', fontSize: '12px' }}>
                           {currentUser?.email || currentUser?.name || currentUser?.employeeCode || (isFaculty ? 'Faculty Member' : 'Organization Admin')}
                         </span>
-                        <i className={`fa-solid fa-chevron-down`} style={{ fontSize: '9px', color: 'var(--text-muted)', transition: 'transform 0.2s ease', transform: showUserDropdown ? 'rotate(180deg)' : 'none' }}></i>
+                        <i className={`fa-solid fa-chevron-down`} style={{ fontSize: '12px', color: 'var(--text-muted)', transition: 'transform 0.2s ease', transform: showUserDropdown ? 'rotate(180deg)' : 'none' }}></i>
                       </div>
-                      <span className="user-role" style={{ fontSize: '10px' }}>
+                      <span className="user-role" style={{ fontSize: '12px' }}>
                         {isOrgAdmin
                           ? 'Organization Admin'
                           : (isFaculty
@@ -1755,14 +1782,14 @@ const OrgLayout = () => {
                     >
                       {/* Identity Header */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingBottom: '10px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                        <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#7C3AED', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '16px' }}>
+                        <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '14px' }}>
                           {((currentUser?.name || currentUser?.email || (isFaculty ? 'Faculty' : 'Admin')).trim().charAt(0)).toUpperCase()}
                         </div>
                         <div>
-                          <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>
+                          <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>
                             {currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : (isFaculty ? 'Faculty Member' : 'Organization Admin'))}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#059669', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '600' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '600' }}>
                             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
                             {userRole === 'admin' || userRole === 'campus_admin'
                               ? (currentUser?.tenant?.name ? `${currentUser.tenant.name}` : (currentTenant?.name || 'Organization Admin'))
@@ -1773,7 +1800,7 @@ const OrgLayout = () => {
                             }
                           </div>
                           {currentUser?.email && (
-                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                               {currentUser.email}
                             </div>
                           )}
@@ -1786,7 +1813,7 @@ const OrgLayout = () => {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                         {isOrgAdmin && (
                           <>
-                            <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-muted, #64748b)' }}>
+                            <div style={{ padding: '6px 10px 4px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-muted, #64748b)' }}>
                               Direct View Shortcuts (New Tab)
                             </div>
 
@@ -1810,15 +1837,15 @@ const OrgLayout = () => {
                               onMouseEnter={(e) => { e.currentTarget.style.color = '#7C3AED'; e.currentTarget.style.background = 'rgba(124, 58, 237, 0.08)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
                             >
-                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                                 <i className="fa-solid fa-chart-pie"></i>
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                  <span>MIS Executive Cockpit</span>
-                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', color: '#94a3b8' }}></i>
+                                  <span>MIS Dashboard</span>
+                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}></i>
                                 </div>
-                                <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Boardroom KPIs, financials &amp; health</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Key numbers and reports</div>
                               </div>
                             </a>
 
@@ -1842,15 +1869,15 @@ const OrgLayout = () => {
                               onMouseEnter={(e) => { e.currentTarget.style.color = '#0284C7'; e.currentTarget.style.background = 'rgba(2, 132, 199, 0.08)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
                             >
-                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#E0F2FE', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--c-info-bg)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                                 <i className="fa-solid fa-filter-circle-dollar"></i>
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                   <span>Admissions &amp; Yield Funnel</span>
-                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', color: '#94a3b8' }}></i>
+                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}></i>
                                 </div>
-                                <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>7-stage funnel &amp; AI narrative</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>7-stage funnel &amp; AI narrative</div>
                               </div>
                             </a>
 
@@ -1874,15 +1901,15 @@ const OrgLayout = () => {
                               onMouseEnter={(e) => { e.currentTarget.style.color = '#16A34A'; e.currentTarget.style.background = 'rgba(22, 163, 74, 0.08)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
                             >
-                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                                 <i className="fa-solid fa-user-shield"></i>
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                  <span>Student 360° &amp; Risk Radar</span>
-                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', color: '#94a3b8' }}></i>
+                                  <span>Student Analysis</span>
+                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}></i>
                                 </div>
-                                <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Attendance detention &amp; backlogs</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Attendance detention &amp; backlogs</div>
                               </div>
                             </a>
 
@@ -1906,15 +1933,15 @@ const OrgLayout = () => {
                               onMouseEnter={(e) => { e.currentTarget.style.color = '#D97706'; e.currentTarget.style.background = 'rgba(217, 119, 6, 0.08)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none'; }}
                             >
-                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                              <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                                 <i className="fa-solid fa-table-list"></i>
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                   <span>Central Reports &amp; NAAC</span>
-                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '9px', color: '#94a3b8' }}></i>
+                                  <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}></i>
                                 </div>
-                                <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Compliance SSR &amp; Excel exports</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Compliance SSR &amp; Excel exports</div>
                               </div>
                             </a>
 
@@ -1961,7 +1988,7 @@ const OrgLayout = () => {
                             fontWeight: '600',
                           }}
                         >
-                          <i className="fa-solid fa-user-shield" style={{ width: '16px', color: '#6366F1' }}></i>
+                          <i className="fa-solid fa-user-shield" style={{ width: '16px', color: 'var(--c-brand)' }}></i>
                           <span>My Privacy &amp; Consent</span>
                         </Link>
                                                 <Link
@@ -1979,7 +2006,7 @@ const OrgLayout = () => {
                             fontWeight: '600',
                           }}
                         >
-                          <i className="fa-solid fa-key" style={{ width: '16px', color: '#6366F1' }}></i>
+                          <i className="fa-solid fa-key" style={{ width: '16px', color: 'var(--c-brand)' }}></i>
                           <span>Change Password</span>
                         </Link>
                         <button
@@ -1996,7 +2023,7 @@ const OrgLayout = () => {
                             borderRadius: '8px',
                             background: 'none',
                             border: 'none',
-                            color: '#DC2626',
+                            color: 'var(--c-danger-fg)',
                             fontSize: '12px',
                             fontWeight: '700',
                             cursor: 'pointer',
@@ -2045,10 +2072,10 @@ const OrgLayout = () => {
                         aria-haspopup="true"
                         title="More Modules"
                       >
-                        <div className="module-icon-circle module-icon-more" style={{ background: '#FFFFFF', color: '#334155', border: '2px solid #7C3AED' }}>
+                        <div className="module-icon-circle module-icon-more" style={{ background: 'var(--c-surface)', color: 'var(--c-text)', border: '2px solid #7C3AED' }}>
                           <i className="fa-solid fa-table-cells-large"></i>
                         </div>
-                        <span className="module-nav-label module-nav-label-more" style={{ color: '#7C3AED', fontWeight: 700 }}>More</span>
+                        <span className="module-nav-label module-nav-label-more" style={{ color: 'var(--c-brand)', fontWeight: 700 }}>More</span>
                       </button>
 
                       {/* Dropdown Menu Portaled to document.body */}
@@ -2100,9 +2127,9 @@ const OrgLayout = () => {
             {isOrgAdmin && <SubscriptionBanner />}
             <ErrorBoundary>
               {!isLmsEnabled && path.includes('/org/lms') ? (
-                <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', textAlign: 'center' }}>
-                  <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '14px' }}>
+                <div style={{ maxWidth: '520px', margin: '60px auto', padding: '22px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', textAlign: 'center' }}>
+                  <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 700 }}>Not included in your plan</h2>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '13.5px' }}>
                     The LMS module is not enabled for your institution. Contact your campus administrator to upgrade.
                   </p>
                 </div>
@@ -2118,14 +2145,14 @@ const OrgLayout = () => {
       {/* ================= CONFIRM LOGOUT MODAL ================= */}
       {showLogoutModal && (
         <div id="logoutModal" style={{ display: 'flex', position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '24px', padding: '32px 32px 28px', maxWidth: '400px', width: '90%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid var(--border-color, #e2e8f0)', animation: 'modalFadeIn 0.25s ease' }}>
-            <div style={{ width: '56px', height: '56px', margin: '0 auto 16px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+          <div style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '24px', padding: '32px 32px 28px', maxWidth: '400px', width: '90%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid var(--border-color, var(--c-border))', animation: 'modalFadeIn 0.25s ease' }}>
+            <div style={{ width: '56px', height: '56px', margin: '0 auto 16px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
               <i className="fa-solid fa-arrow-right-from-bracket"></i>
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '22px', fontWeight: '800', color: 'var(--text-primary, #0F172A)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: '700', color: 'var(--text-primary, #0F172A)' }}>
               Sign Out of LMS?
             </h3>
-            <p style={{ margin: '0 0 24px', fontSize: '14px', color: 'var(--text-muted, #64748B)', lineHeight: '1.5' }}>
+            <p style={{ margin: '0 0 24px', fontSize: '13.5px', color: 'var(--text-muted, #64748B)', lineHeight: '1.5' }}>
               Are you sure you want to end your {isFaculty ? 'faculty' : 'student'} session?
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -2133,7 +2160,7 @@ const OrgLayout = () => {
                 type="button"
                 onClick={() => setShowLogoutModal(false)}
                 className="btn btn-outline"
-                style={{ flex: 1, padding: '10px 18px', borderRadius: '12px', border: '1.5px solid var(--border-color, #E2E8F0)', background: 'transparent', color: 'var(--text-primary, #374151)', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}
+                style={{ flex: 1, padding: '10px 18px', borderRadius: '12px', border: '1.5px solid var(--border-color, var(--c-border))', background: 'transparent', color: 'var(--text-primary, #374151)', fontSize: '13.5px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}
               >
                 Cancel
               </button>
@@ -2141,7 +2168,7 @@ const OrgLayout = () => {
                 type="button"
                 onClick={handleLogout}
                 className="btn btn-primary"
-                style={{ flex: 1, padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '14px', fontWeight: '600', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}
+                style={{ flex: 1, padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '13.5px', fontWeight: '600', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}
               >
                 Sign Out
               </button>

@@ -111,7 +111,7 @@ const OrgCertificatesGenerate = () => {
           <div>
             <h2><i className="fa-solid fa-stamp text-primary me-2"></i> Issue Official Institutional Certificate</h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Select a verified enrolled student and authorized template to generate, preview, and print formal university certificates.
+              Pick a student and template to print a certificate.
             </p>
           </div>
         </div>

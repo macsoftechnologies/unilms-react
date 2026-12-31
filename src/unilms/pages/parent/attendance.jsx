@@ -86,10 +86,10 @@ const ParentAttendance = () => {
   return (
     <div style={{ padding: '0 0 32px 0' }}>
       {/* Top Header & Ward Switcher */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-            Registered Ward:
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            Child:
           </span>
           {children.length > 0 ? (
             children.map((c) => {
@@ -108,7 +108,7 @@ const ParentAttendance = () => {
                     padding: '8px 18px',
                     borderRadius: '20px',
                     fontWeight: '700',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -119,12 +119,12 @@ const ParentAttendance = () => {
                 >
                   <i className="fa-solid fa-graduation-cap"></i>
                   {st ? `${st.firstName} ${st.lastName || ''}`.trim() : c.fatherName}
-                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '11px' }}></i>}
+                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '12px' }}></i>}
                 </button>
               );
             })
           ) : (
-            <span style={{ fontSize: '13px', color: '#64748B' }}>Connecting to institutional registry...</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Connecting to institutional registry...</span>
           )}
         </div>
 
@@ -135,13 +135,13 @@ const ParentAttendance = () => {
             onClick={() => fetchAttendance(false)}
             title="Refresh Data"
             style={{
-              background: '#fff',
-              border: '1px solid #E2E8F0',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
               borderRadius: '8px',
               padding: '6px 12px',
               fontSize: '12px',
               fontWeight: '700',
-              color: '#4F46E5',
+              color: 'var(--c-brand)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -155,19 +155,19 @@ const ParentAttendance = () => {
 
       {/* Ward Info Strip */}
       {student && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '12px 18px', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '12px 18px', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '14px', fontWeight: '800', color: '#1E293B' }}>{student.name}</span>
-            <span style={{ background: '#EEF2FF', color: '#4F46E5', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>
+            <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{student.name}</span>
+            <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>
               Roll: {student.rollNumber}
             </span>
-            <span style={{ fontSize: '13px', color: '#64748B' }}>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>
               {student.program} &bull; Cohort {student.cohort}
             </span>
           </div>
           <div style={{
             fontSize: '12px',
-            fontWeight: '800',
+            fontWeight: '700',
             padding: '4px 12px',
             borderRadius: '20px',
             background: (summary.attendanceRate || 0) >= (summary.attendanceThresholdPct || 75) ? '#ECFDF5' : '#FEF2F2',
@@ -191,79 +191,79 @@ const ParentAttendance = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: '14px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
         {/* Attendance Rate */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Overall Attendance Rate</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#4F46E5', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Overall Attendance Rate</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '6px' }}>
             {(summary.totalSessions ?? 0) === 0 || summary.attendanceRate == null ? 'No classes yet' : `${summary.attendanceRate}%`}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: ((summary.totalSessions ?? 0) === 0 || (summary.attendanceRate ?? 0) >= (summary.attendanceThresholdPct || 75)) ? '#059669' : '#DC2626', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: ((summary.totalSessions ?? 0) === 0 || (summary.attendanceRate ?? 0) >= (summary.attendanceThresholdPct || 75)) ? '#059669' : '#DC2626', marginTop: '3px' }}>
             College minimum: {summary.attendanceThresholdPct || 75}%
           </div>
         </div>
 
         {/* Present Sessions */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Classes Attended</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Classes Attended</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '6px' }}>
             {summary.presentCount ?? 0}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#059669', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-success-fg)', marginTop: '3px' }}>
             Of {summary.totalSessions ?? 0} Recorded Sessions
           </div>
         </div>
 
         {/* Absent Sessions */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #EF4444' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Classes Missed</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#EF4444', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #EF4444' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Classes Missed</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '6px' }}>
             {summary.absentCount ?? 0}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             Unexcused / Absent Log
           </div>
         </div>
 
         {/* Late Sessions */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #F59E0B' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Late Arrivals</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #F59E0B' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Late Arrivals</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '6px' }}>
             {summary.lateCount ?? 0}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             Recorded by Faculty
           </div>
         </div>
       </div>
 
       {/* Attendance Register Table Card */}
-      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+      <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-clipboard-user" style={{ color: '#4F46E5' }}></i> Daily Period Roll-Call Log ({totalItems})
+          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-clipboard-user" style={{ color: 'var(--c-brand)' }}></i> Daily Period Roll-Call Log ({totalItems})
           </h3>
         </div>
 
         {loading ? (
           <TableSkeletonLoader standalone rows={6} columns={5} />
         ) : paginatedItems.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
             <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
-            <p style={{ margin: 0, fontWeight: '700', fontSize: '14px' }}>No period roll-call records found for this student.</p>
+            <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px' }}>No period roll-call records found for this student.</p>
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Date</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Subject / Course</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Topic Covered / Session</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Recorded By</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Attendance Status</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Date</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Subject / Course</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Topic Covered / Session</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Recorded By</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Attendance Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -275,19 +275,19 @@ const ParentAttendance = () => {
 
                     return (
                       <tr key={r.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {formatDate(r.date)}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <span style={{ fontSize: '11px', fontWeight: '800', color: '#4F46E5', background: '#EEF2FF', padding: '2px 6px', borderRadius: '4px', marginRight: '6px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', background: 'var(--c-brand-tint)', padding: '2px 6px', borderRadius: '4px', marginRight: '6px' }}>
                             {r.courseCode}
                           </span>
-                          <span style={{ fontWeight: '700', color: '#1E293B' }}>{r.courseName}</span>
+                          <span style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{r.courseName}</span>
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#475569' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--c-text)' }}>
                           {r.topic}
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#64748B', fontWeight: '600' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
                           <i className="fa-solid fa-chalkboard-user me-1 text-primary opacity-75"></i> {r.markedBy}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -298,7 +298,7 @@ const ParentAttendance = () => {
                             padding: '4px 12px',
                             borderRadius: '20px',
                             fontSize: '12px',
-                            fontWeight: '800',
+                            fontWeight: '700',
                             background: isPresent ? '#DCFCE7' : isAbsent ? '#FEE2E2' : '#FEF3C7',
                             color: isPresent ? '#15803D' : isAbsent ? '#B91C1C' : '#B45309'
                           }}>

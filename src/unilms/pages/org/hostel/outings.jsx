@@ -296,18 +296,18 @@ const OrgHostelOutings = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(217, 119, 6, 0.3)'
               }}
             >
               <i className="fa-solid fa-person-walking-arrow-right"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Hostel Outings &amp; Digital Gatepasses
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Outings
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Warden approvals, biometric exit/entry verification, and parent consent telemetry
+                Outing requests and approvals.
               </p>
             </div>
           </div>
@@ -317,7 +317,7 @@ const OrgHostelOutings = () => {
               type="button"
               onClick={() => loadData(false)}
               className="btn btn-outline"
-              style={{ padding: '8px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+              style={{ padding: '8px 14px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               title="Refresh Data"
             >
               <i className={`fa-solid fa-rotate-right ${isPolling ? 'fa-spin' : ''}`}></i>
@@ -388,30 +388,30 @@ const OrgHostelOutings = () => {
         />
 
         {/* Outings Table Card */}
-        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-ticket" style={{ color: '#D97706' }}></i> Outing &amp; Gatepass Registry ({totalItems})
+        <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-ticket" style={{ color: 'var(--c-warning-fg)' }}></i> Outing &amp; Gatepass Registry ({totalItems})
           </h3>
 
           {loading ? (
             <TableSkeletonLoader standalone rows={6} columns={6} />
           ) : paginatedOutings.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
               <i className="fa-solid fa-clipboard-check" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
-              <p style={{ margin: 0, fontWeight: '700', fontSize: '14px' }}>No student outings logged matching the selected filter.</p>
+              <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px' }}>No student outings logged matching the selected filter.</p>
             </div>
           ) : (
             <>
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Resident</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Purpose &amp; Destination</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Out Time</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>In Time (Actual)</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Gatepass Status</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
+                    <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Resident</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Purpose &amp; Destination</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Out Time</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>In Time (Actual)</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Gatepass Status</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -423,35 +423,35 @@ const OrgHostelOutings = () => {
                       return (
                         <tr key={o.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: '800', color: '#1E293B' }}>{o.student_name}</div>
-                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#4F46E5', background: '#EEF2FF', padding: '2px 6px', borderRadius: '4px' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{o.student_name}</div>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', background: 'var(--c-brand-tint)', padding: '2px 6px', borderRadius: '4px' }}>
                               {o.roll_no}
                             </span>
                           </td>
-                          <td style={{ padding: '12px 14px', color: '#334155' }}>
+                          <td style={{ padding: '12px 14px', color: 'var(--c-text)' }}>
                             <div style={{ fontWeight: '600' }}>{o.purpose}</div>
-                            <div style={{ fontSize: '11.5px', color: o.parent_approved ? '#059669' : '#D97706', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', color: o.parent_approved ? '#059669' : '#D97706', marginTop: '2px' }}>
                               <i className={`fa-solid ${o.parent_approved ? 'fa-shield-halved' : 'fa-triangle-exclamation'} me-1`}></i>
                               {o.parent_approved ? 'Parent Consent Verified' : 'Parent Consent Unconfirmed'}
                             </div>
                           </td>
-                          <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                          <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                             <div>{o.out_time}</div>
                             {o.expected_return_time && (
-                              <div style={{ fontSize: '11px', color: o.is_late ? '#DC2626' : '#475569', fontWeight: o.is_late ? '700' : '500' }}>
+                              <div style={{ fontSize: '12px', color: o.is_late ? '#DC2626' : '#475569', fontWeight: o.is_late ? '700' : '500' }}>
                                 Return by: {o.expected_return_time} {o.is_late ? '(OVERDUE)' : ''}
                               </div>
                             )}
                           </td>
-                          <td style={{ padding: '12px 14px', color: '#64748B' }}>
-                            {o.in_time || <span style={{ color: '#94A3B8', fontStyle: 'italic' }}>Pending Return</span>}
+                          <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
+                            {o.in_time || <span style={{ color: 'var(--c-text-muted)', fontStyle: 'italic' }}>Pending Return</span>}
                           </td>
                           <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                             <span style={{
                               padding: '4px 10px',
                               borderRadius: '20px',
-                              fontSize: '11.5px',
-                              fontWeight: '800',
+                              fontSize: '12px',
+                              fontWeight: '700',
                               background: isApproved ? '#FEF3C7' : isReturned ? '#DCFCE7' : isPending ? '#EEF2FF' : '#FEE2E2',
                               color: isApproved ? '#B45309' : isReturned ? '#15803D' : isPending ? '#4F46E5' : '#B91C1C'
                             }}>
@@ -464,14 +464,14 @@ const OrgHostelOutings = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleApprove(o)}
-                                  style={{ background: '#DCFCE7', color: '#15803D', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                                  style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                                 >
                                   Approve
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleReject(o)}
-                                  style={{ background: '#FEE2E2', color: '#B91C1C', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                                  style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                                 >
                                   Reject
                                 </button>
@@ -487,21 +487,21 @@ const OrgHostelOutings = () => {
                                     win.document.write(`<html><head><title>Hostel Gatepass</title><style>body{font-family:sans-serif;padding:28px;color:#111}h2{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:8px;border:1px solid #ddd;font-size:13px}</style></head><body><h2>Hostel Outing Gatepass</h2><div>Pass ID: ${o.id}</div><table><tr><td><strong>Student</strong></td><td>${o.student_name} (${o.roll_no})</td></tr><tr><td><strong>Purpose</strong></td><td>${o.purpose}</td></tr><tr><td><strong>Out Time</strong></td><td>${o.out_time}</td></tr><tr><td><strong>Expected Return</strong></td><td>${o.expected_return_time || 'Same Day'}</td></tr><tr><td><strong>Parent Consent</strong></td><td>${o.parent_approved ? 'Verified' : 'Unconfirmed'}</td></tr><tr><td><strong>Status</strong></td><td>${o.status}</td></tr></table><script>window.print();</script></body></html>`);
                                     win.document.close();
                                   }}
-                                  style={{ background: '#F8FAFC', color: '#334155', border: '1px solid #CBD5E1', borderRadius: '6px', padding: '5px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                                  style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', border: '1px solid var(--c-border)', borderRadius: '6px', padding: '5px 10px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                                 >
                                   <i className="fa-solid fa-print me-1"></i> Print Pass
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleMarkReturned(o)}
-                                  style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 12px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                  style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 12px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                                 >
                                   <i className="fa-solid fa-arrow-left"></i> Mark Returned
                                 </button>
                               </div>
                             )}
                             {isReturned && (
-                              <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                                 <i className="fa-solid fa-check me-1"></i> Completed
                               </span>
                             )}
@@ -527,22 +527,22 @@ const OrgHostelOutings = () => {
         {/* New Outing Modal */}
         {isModalOpen && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '16px' }}>
-            <div style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '500px', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#1E293B' }}>
+            <div style={{ background: 'var(--c-surface)', borderRadius: '16px', width: '100%', maxWidth: '500px', padding: '18px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--c-border)', paddingBottom: '12px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   <i className="fa-solid fa-person-walking-arrow-right text-warning me-2"></i> Submit Outing Gatepass
                 </h3>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}>&times;</button>
+                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}>&times;</button>
               </div>
 
               <form onSubmit={handleSubmit}>
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Resident Candidate</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Resident Candidate</label>
                   <select
                     value={formData.student_id}
                     onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
                     required
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     <option value="">-- Select Resident Student --</option>
                     {students.map(s => (
@@ -552,20 +552,20 @@ const OrgHostelOutings = () => {
                 </div>
 
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Purpose / Destination</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Purpose / Destination</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Weekend Library Research, Medical Visit, etc."
                     value={formData.purpose}
                     onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Planned Out-Time</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Planned Out-Time</label>
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <IndianDateInput
                         value={(formData.out_time || '').split('T')[0] || ''}
@@ -575,12 +575,12 @@ const OrgHostelOutings = () => {
                         type="time"
                         value={(formData.out_time || '').split('T')[1]?.slice(0, 5) || '09:00'}
                         onChange={(e) => setFormData({ ...formData, out_time: `${(formData.out_time || '').split('T')[0] || new Date().toISOString().split('T')[0]}T${e.target.value || '09:00'}` })}
-                        style={{ width: '115px', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                        style={{ width: '115px', padding: '9px 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                       />
                     </div>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Planned Return Date &amp; Time</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Planned Return Date &amp; Time</label>
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <IndianDateInput
                         value={(formData.expected_return_time || '').split('T')[0] || ''}
@@ -590,14 +590,14 @@ const OrgHostelOutings = () => {
                         type="time"
                         value={(formData.expected_return_time || '').split('T')[1]?.slice(0, 5) || '18:00'}
                         onChange={(e) => setFormData({ ...formData, expected_return_time: `${(formData.expected_return_time || '').split('T')[0] || new Date().toISOString().split('T')[0]}T${e.target.value || '18:00'}` })}
-                        style={{ width: '115px', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                        style={{ width: '115px', padding: '9px 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                       />
                     </div>
                   </div>
                 </div>
 
                 <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13.5px', fontWeight: '600', color: '#1E293B' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)' }}>
                     <input
                       type="checkbox"
                       checked={formData.parent_approved}
@@ -608,8 +608,8 @@ const OrgHostelOutings = () => {
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                  <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: '#475569' }}>Cancel</button>
-                  <button type="submit" style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#D97706', color: '#fff', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer' }}>Generate Request</button>
+                  <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: 'var(--c-text)' }}>Cancel</button>
+                  <button type="submit" style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#D97706', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>Generate Request</button>
                 </div>
               </form>
             </div>

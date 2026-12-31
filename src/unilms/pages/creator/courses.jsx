@@ -140,7 +140,7 @@ const CreatorCourses = () => {
       {loading ? (
         <div style={card}>Loading…</div>
       ) : courses.length === 0 ? (
-        <div style={{ ...card, textAlign: 'center', padding: '40px' }}>
+        <div style={{ ...card, textAlign: 'center', padding: '28px' }}>
           <div className="fw-bold mb-1">No courses yet</div>
           <div className="text-muted small mb-3">Create your first course to get started.</div>
           <Link to="/unilms/creator/create" className="btn btn-primary rounded-pill px-4">
@@ -157,12 +157,12 @@ const CreatorCourses = () => {
                 <div className="d-flex justify-content-between flex-wrap gap-2">
                   <div style={{ minWidth: 0 }}>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <span className="fw-bold" style={{ fontSize: '16px', color: 'var(--text-dark)' }}>
+                      <span className="fw-bold" style={{ fontSize: '14px', color: 'var(--text-dark)' }}>
                         {c.title}
                       </span>
-                      <span style={{ background: st.bg, color: st.fg, padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>{c.status}</span>
+                      <span style={{ background: st.bg, color: st.fg, padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>{c.status}</span>
                       {c.revisionOf && (
-                        <span style={{ background: '#EEF2FF', color: '#4338CA', padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>
+                        <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>
                           New version of “{c.revisionOf.title}”
                         </span>
                       )}
@@ -177,7 +177,7 @@ const CreatorCourses = () => {
                       <span>{c.completions} completed</span>
                     </div>
                     {c.status === 'Changes requested' && c.reviewNote && (
-                      <div className="small mt-2" style={{ color: '#B91C1C' }}>
+                      <div className="small mt-2" style={{ color: 'var(--c-danger-fg)' }}>
                         <strong>Reviewer:</strong> {c.reviewNote}
                       </div>
                     )}

@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams, Link } from 'react-router-dom';
 import Gateway from './pages/Gateway.jsx';
+import AppHelpers from './components/ui/AppHelpers.jsx';
+import FormGuard from './components/ui/FormGuard.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LmsFeatureRoute from './components/LmsFeatureRoute.jsx';
 
@@ -11,7 +13,6 @@ const SuperAdminRedirect = () => {
 const SuperAdminActivityLogs = lazy(() => import('./pages/super_admin/activity_logs.jsx'));
 const SuperAdminCreators = lazy(() => import('./pages/super_admin/creators.jsx'));
 const SuperAdminCourses = lazy(() => import('./pages/super_admin/courses.jsx'));
-const SuperAdminInterviewBank = lazy(() => import('./pages/super_admin/interview_bank.jsx'));
 const SuperAdminDashboard = lazy(() => import('./pages/super_admin/dashboard.jsx'));
 const SuperAdminExpiring = lazy(() => import('./pages/super_admin/expiring.jsx'));
 const SuperAdminLayout = lazy(() => import('./pages/super_admin/layout.jsx'));
@@ -101,6 +102,9 @@ const OrgAdministrationIndex = lazy(() => import('./pages/org/administration/ind
 const OrgAdministrationLectureHalls = lazy(() => import('./pages/org/administration/lecture_halls.jsx'));
 const OrgAdministrationLocations = lazy(() => import('./pages/org/administration/locations.jsx'));
 const OrgAdministrationSettings = lazy(() => import('./pages/org/administration/settings.jsx'));
+const OrgOnlinePaymentsSetup = lazy(() => import('./pages/org/administration/online_payments.jsx'));
+const OrgSmsSetup = lazy(() => import('./pages/org/administration/sms.jsx'));
+const OrgSmsLog = lazy(() => import('./pages/org/administration/sms_log.jsx'));
 const OrgAdmissionsApplications = lazy(() => import('./pages/org/admissions/applications.jsx'));
 const OrgAdmissionsCategories = lazy(() => import('./pages/org/admissions/categories.jsx'));
 const OrgAdmissionsCollegeStrength = lazy(() => import('./pages/org/admissions/college_strength.jsx'));
@@ -191,6 +195,7 @@ const FacultyTimetable = lazy(() => import('./pages/faculty/timetable.jsx'));
 const OrgFeesMatrix = lazy(() => import('./pages/org/fees/matrix.jsx'));
 const OrgFeesInvoicing = lazy(() => import('./pages/org/fees/invoicing.jsx'));
 const OrgFeesCollections = lazy(() => import('./pages/org/fees/collections.jsx'));
+const OrgFeesOnlinePayments = lazy(() => import('./pages/org/fees/online_payments.jsx'));
 const OrgFeesSettings = lazy(() => import('./pages/org/fees/settings.jsx'));
 const OrgFeesDuesList = lazy(() => import('./pages/org/fees/dues_list.jsx'));
 const OrgFeesManualAssign = lazy(() => import('./pages/org/fees/manual_assign.jsx'));
@@ -303,6 +308,7 @@ const CreatorCreate = lazy(() => import('./pages/creator/create.jsx'));
 const CreatorLayout = lazy(() => import('./pages/creator/layout.jsx'));
 const CreatorLogin = lazy(() => import('./pages/creator/login.jsx'));
 const CreatorPreview = lazy(() => import('./pages/creator/preview.jsx'));
+const CreatorInterview = lazy(() => import('./pages/creator/interview.jsx'));
 const SupervisorInvalidToken = lazy(() => import('./pages/supervisor/invalid_token.jsx'));
 const SupervisorPortal = lazy(() => import('./pages/supervisor/portal.jsx'));
 const SupervisorV2Portal = lazy(() => import('./pages/supervisor/v2_portal.jsx'));
@@ -319,8 +325,8 @@ const PageLoader = () => (
     minHeight: '60vh',
     width: '100%',
     padding: '40px 20px',
-    color: '#6366f1',
-    fontFamily: "'Outfit', -apple-system, BlinkMacSystemFont, sans-serif"
+    color: 'var(--c-brand)',
+    fontFamily: "var(--font-sans)"
   }}>
     <div style={{
       width: '40px',
@@ -340,6 +346,8 @@ const PageLoader = () => (
 const AppRoutes = () => {
   return (
     <Router basename={import.meta.env.BASE_URL}>
+      <AppHelpers />
+      <FormGuard />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Gateway />} />
@@ -398,7 +406,7 @@ const AppRoutes = () => {
               <Route path="/unilms/superadmin/activity_logs" element={<SuperAdminActivityLogs />} />
               <Route path="/unilms/superadmin/creators" element={<SuperAdminCreators />} />
               <Route path="/unilms/superadmin/courses" element={<SuperAdminCourses />} />
-              <Route path="/unilms/superadmin/interview_bank" element={<SuperAdminInterviewBank />} />
+              <Route path="/unilms/superadmin/interview_bank" element={<Navigate to="/unilms/superadmin/creators" replace />} />
               <Route path="/unilms/superadmin/dashboard" element={<SuperAdminDashboard />} />
               <Route path="/unilms/superadmin/expiring" element={<SuperAdminExpiring />} />
               <Route path="/unilms/superadmin/organizations" element={<SuperAdminOrganizations />} />
@@ -613,6 +621,9 @@ const AppRoutes = () => {
               <Route path="/unilms/org/administration/lecture-halls" element={<OrgAdministrationLectureHalls />} />
               <Route path="/unilms/org/administration/locations" element={<OrgAdministrationLocations />} />
               <Route path="/unilms/org/administration/settings" element={<OrgAdministrationSettings />} />
+              <Route path="/unilms/org/administration/online_payments" element={<OrgOnlinePaymentsSetup />} />
+              <Route path="/unilms/org/administration/sms" element={<OrgSmsSetup />} />
+              <Route path="/unilms/org/administration/sms_log" element={<OrgSmsLog />} />
               <Route path="/unilms/org/admissions/applications" element={<OrgAdmissionsApplications />} />
               <Route path="/unilms/org/admissions/categories" element={<OrgAdmissionsCategories />} />
               <Route path="/unilms/org/admissions/college_strength" element={<OrgAdmissionsCollegeStrength />} />
@@ -672,6 +683,7 @@ const AppRoutes = () => {
               <Route path="/unilms/org/fees/matrix" element={<OrgFeesMatrix />} />
               <Route path="/unilms/org/fees/invoicing" element={<OrgFeesInvoicing />} />
               <Route path="/unilms/org/fees/collections" element={<OrgFeesCollections />} />
+              <Route path="/unilms/org/fees/online_payments" element={<OrgFeesOnlinePayments />} />
               <Route path="/unilms/org/fees/settings" element={<OrgFeesSettings />} />
               <Route path="/unilms/org/fees/dues_list" element={<OrgFeesDuesList />} />
               <Route path="/unilms/org/fees/manual_assign" element={<OrgFeesManualAssign />} />
@@ -835,6 +847,7 @@ const AppRoutes = () => {
               <Route path="/unilms/creator/courses" element={<CreatorCourses />} />
               <Route path="/unilms/creator/create" element={<CreatorCreate />} />
               <Route path="/unilms/creator/preview" element={<CreatorPreview />} />
+              <Route path="/unilms/creator/interview" element={<CreatorInterview />} />
             </Route>
           </Route>
           <Route path="/unilms/creator/login" element={<CreatorLogin />} />
@@ -851,14 +864,14 @@ const AppRoutes = () => {
           <Route
             path="*"
             element={
-              <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
-                <div style={{ maxWidth: '460px', width: '100%', background: '#fff', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '32px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.06)' }}>
-                  <div style={{ fontSize: '42px', fontWeight: 900, color: '#4F46E5', marginBottom: '8px' }}>404</div>
-                  <h2 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 8px', color: '#0F172A' }}>Page Not Found</h2>
-                  <p style={{ fontSize: '14px', color: '#64748B', marginBottom: '20px' }}>
+              <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px' }}>
+                <div style={{ maxWidth: '460px', width: '100%', background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '16px', padding: '22px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.06)' }}>
+                  <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--c-brand)', marginBottom: '8px' }}>404</div>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 8px', color: 'var(--c-text-strong)' }}>Page Not Found</h2>
+                  <p style={{ fontSize: '13.5px', color: 'var(--c-text-muted)', marginBottom: '20px' }}>
                     The address you entered does not exist or has moved.
                   </p>
-                  <Link to="/unilms" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: '10px', fontWeight: 700, textDecoration: 'none', background: '#4F46E5', color: '#fff' }}>
+                  <Link to="/unilms" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: '10px', fontWeight: 700, textDecoration: 'none', background: 'var(--c-brand)', color: '#fff' }}>
                     Back to Portal Home
                   </Link>
                 </div>

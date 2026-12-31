@@ -109,14 +109,14 @@ export default function OrgAccountsTally() {
 
   const renderGroup = (title, groupKey, items) => (
     <div style={{ marginBottom: '16px' }}>
-      <h5 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700, color: '#374151' }}>{title}</h5>
+      <h5 style={{ margin: '0 0 8px', fontSize: '13.5px', fontWeight: 700, color: 'var(--c-text)' }}>{title}</h5>
       {items.length === 0 ? (
-        <div style={{ fontSize: '12px', color: '#9CA3AF' }}>None configured yet.</div>
+        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>None configured yet.</div>
       ) : (
         <div style={{ display: 'grid', gap: '8px' }}>
           {items.map((item, idx) => (
             <div key={`${item.sourceType}-${item.sourceId || idx}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', alignItems: 'center' }}>
-              <div style={{ fontSize: '13px', color: '#111827' }}>{item.label}</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text-strong)' }}>{item.label}</div>
               <input
                 className="form-control"
                 placeholder="Exact Tally Ledger Name"
@@ -131,10 +131,10 @@ export default function OrgAccountsTally() {
   );
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ marginBottom: '16px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Tally Prime XML Export</h2>
-        <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>Map fee heads, account heads, and bank accounts to exact Tally ledger names and export vouchers without duplicates.</p>
+        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Tally Prime XML Export</h2>
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>Map ledgers and export vouchers to Tally.</p>
       </div>
 
       {banner && (
@@ -149,12 +149,12 @@ export default function OrgAccountsTally() {
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '18px', alignItems: 'start' }}>
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <h4 style={{ margin: 0 }}>Ledger Mappings</h4>
             <button type="button" disabled={busy} onClick={handleSaveMappings} className="btn btn-primary">Save Mappings</button>
           </div>
-          <p style={{ fontSize: '12px', color: '#6B7280', marginTop: '-6px', marginBottom: '12px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '-6px', marginBottom: '12px' }}>
             Note: Fee heads are matched from the invoice title (since student invoices have no line items); unrecognised titles fall back to Student Debtors.
           </p>
           {renderGroup('System Ledgers', 'systemLedgers', mappings.systemLedgers || [])}
@@ -164,7 +164,7 @@ export default function OrgAccountsTally() {
         </div>
 
         <div style={{ display: 'grid', gap: '16px' }}>
-          <form onSubmit={handleExport} style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '10px' }}>
+          <form onSubmit={handleExport} style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '10px' }}>
             <h4 style={{ margin: 0 }}>Export Vouchers</h4>
             <div>
               <label style={{ fontSize: '12px', fontWeight: 600 }}>From Date</label>
@@ -181,13 +181,13 @@ export default function OrgAccountsTally() {
             <button type="submit" disabled={busy} className="btn btn-primary">Generate &amp; Download Tally XML</button>
           </form>
 
-          <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ margin: '0 0 10px' }}>Export History</h4>
             {batches.length === 0 ? (
-              <div style={{ fontSize: '13px', color: '#6B7280' }}>No exports yet.</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>No exports yet.</div>
             ) : (
               <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
-                <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '6px', textAlign: 'left' }}>Range</th><th style={{ padding: '6px', textAlign: 'right' }}>Vouchers</th><th style={{ padding: '6px', textAlign: 'left' }}>Exported</th><th style={{ padding: '6px' }}></th></tr></thead>
+                <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '6px', textAlign: 'left' }}>Range</th><th style={{ padding: '6px', textAlign: 'right' }}>Vouchers</th><th style={{ padding: '6px', textAlign: 'left' }}>Exported</th><th style={{ padding: '6px' }}></th></tr></thead>
                 <tbody>
                   {batches.map((b) => (
                     <tr key={b.id} style={{ borderBottom: '1px solid #F3F4F6' }}>

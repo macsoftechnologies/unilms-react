@@ -5,6 +5,7 @@ import { usePagedList } from '../../../hooks/usePagedList';
 import financeService from '../../../services/finance.service';
 import academicsService from '../../../services/academics.service';
 import { notify } from '../../../utils/notify';
+import { OnlineVsCounterCard } from './online_payments';
 
 const numberToWords = (num) => {
   if (!num || isNaN(num)) return 'Zero Rupees Only';
@@ -235,131 +236,86 @@ const OrgFeesCollections = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>&times;</button>
           </div>
         )}
 
-        {/* Help Note linking Collections to Billing */}
-        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
-          <i className="fa-solid fa-circle-info me-2"></i>
-          Record payments against invoices created in <Link to="/unilms/org/fees/invoicing" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Billing &amp; Invoicing</Link>.
-        </div>
-
-        {/* Top Header Card */}
-        <div
-          style={{
-            background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '16px',
-            padding: '20px 24px',
-            marginBottom: '20px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '16px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                minWidth: '46px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
-              }}
-            >
-              <i className="fa-solid fa-cash-register"></i>
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Fee Collections &amp; Cashier Counter
-                </h2>
-                <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
-                  ERP DESK 3
-                </span>
-              </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Collect student installments, issue instant university fee receipt vouchers, and monitor overdue accounts
-              </p>
-            </div>
+        {/* Page header (one row) */}
+        <header className="ui-page-header">
+          <div style={{ minWidth: 0, flex: '1 1 auto' }}>
+            <h1 className="ui-page-header-title">Collections counter</h1>
+            <p className="ui-page-header-subtitle">
+              Record payments against invoices from <Link to="/unilms/org/fees/invoicing">Billing &amp; invoices</Link> and print receipts
+            </p>
           </div>
-
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <Link to="/unilms/org/fees/matrix" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', padding: '9px 14px', borderRadius: '8px', textDecoration: 'none' }}>
-              <i className="fa-solid fa-layer-group"></i> Fee Matrix
+          <div className="ui-page-header-actions">
+            <Link to="/unilms/org/fees/matrix" className="ui-btn ui-btn--secondary" style={{ textDecoration: 'none' }}>
+              <i className="fa-solid fa-layer-group"></i> Fee structure
             </Link>
-            <Link to="/unilms/org/fees/invoicing" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', padding: '9px 16px', borderRadius: '8px', textDecoration: 'none', fontWeight: '700' }}>
-              <i className="fa-solid fa-plus"></i> Issue New Invoices
+            <Link to="/unilms/org/fees/invoicing" className="ui-btn ui-btn--primary" style={{ textDecoration: 'none' }}>
+              <i className="fa-solid fa-plus"></i> Issue invoices
             </Link>
           </div>
-        </div>
+        </header>
+
+        <OnlineVsCounterCard onlyWhenUsed />
 
         {/* 4 Financial KPI Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '22px' }}>
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Demands Billed</div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Demands Billed</div>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '4px' }}>
                 ₹{totalBilled.toLocaleString()}
               </div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>{invoices.length} Invoices Issued</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{invoices.length} Invoices Issued</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
               <i className="fa-solid fa-file-invoice-dollar"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Collected (Bank/Cash)</div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Collected (Bank/Cash)</div>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                 ₹{totalCollected.toLocaleString()}
               </div>
-              <div style={{ fontSize: '11.5px', color: '#059669', marginTop: '2px', fontWeight: '600' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '2px', fontWeight: '600' }}>
                 {totalBilled > 0 ? `${Math.round((totalCollected / totalBilled) * 100)}% Collected` : '0%'}
               </div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
               <i className="fa-solid fa-circle-check"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Outstanding Net Dues</div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Outstanding Net Dues</div>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '4px' }}>
                 ₹{pendingDues.toLocaleString()}
               </div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>Awaiting settlement</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>Awaiting settlement</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(217, 119, 6, 0.1)', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(217, 119, 6, 0.1)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
               <i className="fa-solid fa-clock"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Overdue Defaulters</div>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Overdue Defaulters</div>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>
                 {overdueCount} Accounts
               </div>
-              <div style={{ fontSize: '11.5px', color: '#DC2626', marginTop: '2px', fontWeight: '600' }}>Past Due Date</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', marginTop: '2px', fontWeight: '600' }}>Past Due Date</div>
             </div>
-            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
           </div>
@@ -404,7 +360,7 @@ const OrgFeesCollections = () => {
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Invoice Number</th>
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>Total (₹)</th>
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>Paid (₹)</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '800' }}>Balance Due (₹)</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700' }}>Balance Due (₹)</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Due Date</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Status</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Counter Actions</th>
@@ -413,7 +369,7 @@ const OrgFeesCollections = () => {
               <tbody>
                 {paginatedInvoices.length === 0 && !loading && (
                   <tr>
-                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                       No invoices found matching criteria. Go to Billing Desk to issue demands.
                     </td>
                   </tr>
@@ -425,11 +381,11 @@ const OrgFeesCollections = () => {
                   return (
                     <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
                           {inv.student?.firstName} {inv.student?.lastName || ''}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontSize: '10.5px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontSize: '12px' }}>
                             {inv.student?.rollNumber || 'No Roll'}
                           </span>
                         </div>
@@ -439,7 +395,7 @@ const OrgFeesCollections = () => {
                         <div style={{ fontWeight: '700', fontSize: '12.5px', color: 'var(--text-primary)' }}>
                           {inv.student?.program?.code || 'DEGREE'} &bull; {inv.semester || 'Sem 1'}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={inv.title}>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={inv.title}>
                           {inv.title || 'Term Tuition Package'}
                         </div>
                       </td>
@@ -452,11 +408,11 @@ const OrgFeesCollections = () => {
                         ₹{Number(inv.totalAmount).toLocaleString()}
                       </td>
 
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                         ₹{Number(inv.paidAmount).toLocaleString()}
                       </td>
 
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', color: Number(inv.balanceAmount) > 0 ? '#DC2626' : '#059669', fontSize: '14px' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: Number(inv.balanceAmount) > 0 ? '#DC2626' : '#059669', fontSize: '13.5px' }}>
                         ₹{Number(inv.balanceAmount).toLocaleString()}
                       </td>
 
@@ -465,7 +421,7 @@ const OrgFeesCollections = () => {
                           {new Date(inv.dueDate).toLocaleDateString('en-GB')}
                         </div>
                         {isOverdue && (
-                          <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '10px', fontWeight: '700' }}>
+                          <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700' }}>
                             OVERDUE
                           </span>
                         )}
@@ -478,7 +434,7 @@ const OrgFeesCollections = () => {
                             background: inv.status === 'PAID' ? '#D1FAE5' : inv.status === 'PARTIAL' ? '#FEF3C7' : '#FEE2E2',
                             color: inv.status === 'PAID' ? '#059669' : inv.status === 'PARTIAL' ? '#D97706' : '#DC2626',
                             fontWeight: '700',
-                            fontSize: '11px'
+                            fontSize: '12px'
                           }}
                         >
                           {inv.status}
@@ -512,7 +468,7 @@ const OrgFeesCollections = () => {
                             <button
                               onClick={() => showToast(`Reminder dispatched to ${inv.student?.firstName} for overdue dues of ₹${Number(inv.balanceAmount).toLocaleString()}`)}
                               className="btn btn-outline"
-                              style={{ padding: '5px 8px', fontSize: '11px', borderRadius: '6px', color: '#DC2626', borderColor: '#DC2626' }}
+                              style={{ padding: '5px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#DC2626' }}
                               title="Send Reminder"
                             >
                               <i className="fa-solid fa-bell"></i>
@@ -560,13 +516,13 @@ const OrgFeesCollections = () => {
                 borderRadius: '16px',
                 width: '100%',
                 maxWidth: '480px',
-                padding: '24px',
+                padding: '18px',
                 boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800' }}>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                     Record Fee Collection / Installment
                   </h3>
                   <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -575,7 +531,7 @@ const OrgFeesCollections = () => {
                 </div>
                 <button
                   onClick={() => setIsCollectModalOpen(false)}
-                  style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  style={{ background: 'transparent', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)' }}
                 >
                   &times;
                 </button>
@@ -584,16 +540,16 @@ const OrgFeesCollections = () => {
               {/* Outstanding Due Snapshot */}
               <div style={{ background: 'rgba(37, 99, 235, 0.05)', border: '1px solid rgba(37, 99, 235, 0.15)', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Total Invoiced</div>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>₹{Number(selectedInvoice.totalAmount).toLocaleString()}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Total Invoiced</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>₹{Number(selectedInvoice.totalAmount).toLocaleString()}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Already Paid</div>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#059669' }}>₹{Number(selectedInvoice.paidAmount).toLocaleString()}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Already Paid</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-success-fg)' }}>₹{Number(selectedInvoice.paidAmount).toLocaleString()}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: '#DC2626', textTransform: 'uppercase', fontWeight: '800' }}>Current Due</div>
-                  <div style={{ fontSize: '16px', fontWeight: '900', color: '#DC2626' }}>₹{Number(selectedInvoice.balanceAmount).toLocaleString()}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', textTransform: 'uppercase', fontWeight: '700' }}>Current Due</div>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>₹{Number(selectedInvoice.balanceAmount).toLocaleString()}</div>
                 </div>
               </div>
 
@@ -608,9 +564,9 @@ const OrgFeesCollections = () => {
                     onChange={(e) => setCollectAmount(e.target.value)}
                     className="form-control"
                     required
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '800', fontSize: '16px', color: '#059669' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '700', fontSize: '14px', color: 'var(--c-success-fg)' }}
                   />
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                     Supports partial installment payment (e.g. paying ₹30,000 today)
                   </div>
                 </div>
@@ -692,7 +648,7 @@ const OrgFeesCollections = () => {
           >
             <div
               style={{
-                background: '#fff',
+                background: 'var(--c-surface)',
                 borderRadius: '16px',
                 width: '100%',
                 maxWidth: '680px',
@@ -704,13 +660,13 @@ const OrgFeesCollections = () => {
               }}
             >
               {/* Close and Print Bar (Hidden on window.print) */}
-              <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #E5E7EB' }}>
+              <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid var(--c-border)' }}>
                 {receiptData?.status === 'CANCELLED' ? (
-                  <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
+                  <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
                     <i className="fa-solid fa-ban me-1"></i> CANCELLED RECEIPT
                   </span>
                 ) : (
-                  <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
+                  <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '5px 10px', borderRadius: '6px' }}>
                     <i className="fa-solid fa-circle-check me-1"></i> Transaction Settled &bull; Official Voucher
                   </span>
                 )}
@@ -719,7 +675,7 @@ const OrgFeesCollections = () => {
                     <button
                       onClick={handleCancelReceipt}
                       className="btn btn-outline"
-                      style={{ padding: '7px 14px', fontSize: '13px', fontWeight: '700', borderRadius: '8px', color: '#DC2626', borderColor: '#DC2626', display: 'flex', alignItems: 'center', gap: '6px' }}
+                      style={{ padding: '7px 14px', fontSize: '13px', fontWeight: '700', borderRadius: '8px', color: 'var(--c-danger-fg)', borderColor: '#DC2626', display: 'flex', alignItems: 'center', gap: '6px' }}
                     >
                       <i className="fa-solid fa-ban"></i> Cancel Receipt
                     </button>
@@ -733,7 +689,7 @@ const OrgFeesCollections = () => {
                   </button>
                   <button
                     onClick={() => setIsReceiptModalOpen(false)}
-                    style={{ background: '#F3F4F6', border: 'none', borderRadius: '8px', width: '34px', height: '34px', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ background: '#F3F4F6', border: 'none', borderRadius: '8px', width: '34px', height: '34px', fontSize: '15px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     &times;
                   </button>
@@ -741,49 +697,49 @@ const OrgFeesCollections = () => {
               </div>
 
               {loadingReceipt && (
-                <div style={{ textAlign: 'center', padding: '40px', color: '#6B7280' }}>
+                <div style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                   <i className="fa-solid fa-spinner fa-spin fa-2x"></i>
                   <div style={{ marginTop: '10px', fontWeight: '600' }}>Fetching official voucher from registry...</div>
                 </div>
               )}
 
               {receiptData && !loadingReceipt && (
-                <div id="receipt-print-area" style={{ border: '2px solid #E5E7EB', borderRadius: '12px', padding: '24px', background: '#fff' }}>
+                <div id="receipt-print-area" style={{ border: '2px solid var(--c-border)', borderRadius: '12px', padding: '18px', background: 'var(--c-surface)' }}>
                   {/* Institutional Header */}
                   <div style={{ textAlign: 'center', borderBottom: '2px dashed #D1D5DB', paddingBottom: '16px', marginBottom: '18px' }}>
                     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                      <div style={{ width: '38px', height: '38px', borderRadius: '8px', background: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                      <div style={{ width: '38px', height: '38px', borderRadius: '8px', background: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                         <i className="fa-solid fa-building-columns"></i>
                       </div>
-                      <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '900', color: '#111827', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
+                      <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
                         {receiptData.college_name || 'Institution'}
                       </h2>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#4B5563' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text)' }}>
                       {receiptData.address || 'University Knowledge Park, Academic Block A'}
                     </div>
-                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#2563EB', marginTop: '6px', letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#2563EB', marginTop: '6px', letterSpacing: '0.5px' }}>
                       OFFICIAL STUDENT FEE PAYMENT RECEIPT
                     </div>
                   </div>
 
                   {/* Metadata Row */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px', fontSize: '12.5px', background: '#F9FAFB', padding: '14px', borderRadius: '8px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px', fontSize: '12.5px', background: 'var(--c-surface-subtle)', padding: '14px', borderRadius: '8px' }}>
                     <div>
-                      <div><strong style={{ color: '#4B5563' }}>Receipt Voucher #:</strong> <span style={{ color: '#111827', fontWeight: '700' }}>{receiptData.receipt_no}</span></div>
-                      <div><strong style={{ color: '#4B5563' }}>Invoice Reference:</strong> <span style={{ color: '#111827' }}>{receiptData.invoice_number}</span></div>
-                      <div><strong style={{ color: '#4B5563' }}>Transaction Date:</strong> <span style={{ color: '#111827' }}>{receiptData.date}</span></div>
+                      <div><strong style={{ color: 'var(--c-text)' }}>Receipt Voucher #:</strong> <span style={{ color: 'var(--c-text-strong)', fontWeight: '700' }}>{receiptData.receipt_no}</span></div>
+                      <div><strong style={{ color: 'var(--c-text)' }}>Invoice Reference:</strong> <span style={{ color: 'var(--c-text-strong)' }}>{receiptData.invoice_number}</span></div>
+                      <div><strong style={{ color: 'var(--c-text)' }}>Transaction Date:</strong> <span style={{ color: 'var(--c-text-strong)' }}>{receiptData.date}</span></div>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                       <div>
-                        <div><strong style={{ color: '#4B5563' }}>Student Name:</strong> <span style={{ color: '#111827', fontWeight: '800' }}>{receiptData.student_name}</span></div>
-                        <div><strong style={{ color: '#4B5563' }}>Roll / Enrollment:</strong> <span style={{ color: '#2563EB', fontWeight: '800' }}>{receiptData.roll_number}</span></div>
-                        <div><strong style={{ color: '#4B5563' }}>Program / Term:</strong> <span style={{ color: '#111827' }}>{receiptData.program_name} ({receiptData.semester})</span></div>
+                        <div><strong style={{ color: 'var(--c-text)' }}>Student Name:</strong> <span style={{ color: 'var(--c-text-strong)', fontWeight: '700' }}>{receiptData.student_name}</span></div>
+                        <div><strong style={{ color: 'var(--c-text)' }}>Roll / Enrollment:</strong> <span style={{ color: '#2563EB', fontWeight: '700' }}>{receiptData.roll_number}</span></div>
+                        <div><strong style={{ color: 'var(--c-text)' }}>Program / Term:</strong> <span style={{ color: 'var(--c-text-strong)' }}>{receiptData.program_name} ({receiptData.semester})</span></div>
                       </div>
                       {receiptData.qr?.qrDataUri && (
                         <div style={{ textAlign: 'center' }}>
                           <img src={receiptData.qr.qrDataUri} alt="Receipt verification QR" style={{ width: '80px', height: '80px' }} />
-                          <div style={{ fontSize: '9px', color: '#6B7280' }}>Scan to verify</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Scan to verify</div>
                         </div>
                       )}
                     </div>
@@ -800,10 +756,10 @@ const OrgFeesCollections = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr style={{ borderBottom: '1px solid #E5E7EB' }}>
+                      <tr style={{ borderBottom: '1px solid var(--c-border)' }}>
                         <td style={{ padding: '10px' }}>
-                          <div style={{ fontWeight: '700', color: '#111827' }}>Term Fee Clearance &amp; Academic Invoicing</div>
-                          <div style={{ fontSize: '11px', color: '#6B7280' }}>Electronic Treasury Credit</div>
+                          <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>Term Fee Clearance &amp; Academic Invoicing</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Electronic Treasury Credit</div>
                         </td>
                         <td style={{ padding: '10px', textAlign: 'center' }}>
                           <span className="badge" style={{ background: '#EFF6FF', color: '#2563EB', fontWeight: '700' }}>
@@ -813,7 +769,7 @@ const OrgFeesCollections = () => {
                         <td style={{ padding: '10px', textAlign: 'center', fontFamily: 'monospace' }}>
                           {receiptData.bank_ref}
                         </td>
-                        <td style={{ padding: '10px', textAlign: 'right', fontWeight: '900', color: '#059669', fontSize: '15px' }}>
+                        <td style={{ padding: '10px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '14px' }}>
                           ₹{receiptData.amount.toLocaleString()}
                         </td>
                       </tr>
@@ -821,9 +777,9 @@ const OrgFeesCollections = () => {
                   </table>
 
                   {/* Amount in words */}
-                  <div style={{ background: '#F9FAFB', padding: '10px 14px', borderRadius: '8px', marginBottom: '22px', fontSize: '12.5px' }}>
-                    <strong style={{ color: '#4B5563' }}>Amount in Words: </strong>
-                    <span style={{ color: '#111827', fontWeight: '700', fontStyle: 'italic' }}>
+                  <div style={{ background: 'var(--c-surface-subtle)', padding: '10px 14px', borderRadius: '8px', marginBottom: '22px', fontSize: '12.5px' }}>
+                    <strong style={{ color: 'var(--c-text)' }}>Amount in Words: </strong>
+                    <span style={{ color: 'var(--c-text-strong)', fontWeight: '700', fontStyle: 'italic' }}>
                       {numberToWords(receiptData.amount)}
                     </span>
                   </div>
@@ -831,15 +787,15 @@ const OrgFeesCollections = () => {
                   {/* Signatures & Seal */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: '20px', borderTop: '1px dashed #D1D5DB' }}>
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #2563EB', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px auto', fontSize: '10px', fontWeight: '900', transform: 'rotate(-10deg)' }}>
+                      <div style={{ width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #2563EB', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 6px auto', fontSize: '12px', fontWeight: '700', transform: 'rotate(-10deg)' }}>
                         SEAL
                       </div>
-                      <div style={{ fontSize: '11px', color: '#6B7280' }}>University Cashier</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>University Cashier</div>
                     </div>
 
                     <div style={{ textAlign: 'center' }}>
                       <div style={{ height: '32px' }}></div>
-                      <div style={{ borderTop: '1px solid #9CA3AF', width: '170px', paddingTop: '4px', fontSize: '11.5px', fontWeight: '700', color: '#374151' }}>
+                      <div style={{ borderTop: '1px solid #9CA3AF', width: '170px', paddingTop: '4px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>
                         Registrar (Finance &amp; Accounts)
                       </div>
                     </div>

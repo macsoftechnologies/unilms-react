@@ -128,7 +128,7 @@ const OrgAdministrationBankDetails = () => {
   return (
     <>
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
           <i className="fa-solid fa-circle-exclamation me-2"></i>
           {errorMsg}
         </div>
@@ -156,23 +156,23 @@ const OrgAdministrationBankDetails = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
             <i className="fa-solid fa-building-columns"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Institutional Bank Accounts
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Bank accounts
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Configure organization bank details for fee collection, student refunds &amp; payroll processing
+              Bank accounts for fees, refunds and payroll.
             </p>
           </div>
         </div>
@@ -195,17 +195,17 @@ const OrgAdministrationBankDetails = () => {
               textDecoration: 'none'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
             <span>Administration Hub</span>
           </Link>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '16px' }}>
         {/* Form Column */}
         <div>
           <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '22px' }}>
-            <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
+            <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
               {editingId ? 'Edit Bank Details' : 'Add Bank Account'}
             </h2>
             <form onSubmit={handleSubmit}>
@@ -285,7 +285,7 @@ const OrgAdministrationBankDetails = () => {
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ flex: 1, background: '#7C3AED', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
+                  style={{ flex: 1, background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-save" style={{ marginRight: '6px' }}></i> {editingId ? 'Update' : 'Save Bank Details'}
                 </button>
@@ -325,7 +325,7 @@ const OrgAdministrationBankDetails = () => {
                       <td style={{ padding: '12px 14px', color: 'var(--text-primary)' }}>
                         <strong>{b.bank_name}</strong>
                         {b.branch_name && (
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{b.branch_name}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{b.branch_name}</div>
                         )}
                       </td>
                       <td style={{ padding: '12px 14px', fontSize: '13px' }}>
@@ -335,7 +335,7 @@ const OrgAdministrationBankDetails = () => {
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         {b.is_primary ? (
-                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                             <i className="fa-solid fa-check"></i> Primary
                           </span>
                         ) : (
@@ -354,7 +354,7 @@ const OrgAdministrationBankDetails = () => {
                         <button
                           type="button"
                           className="btn-icon text-danger"
-                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '13px' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '13px' }}
                           onClick={() => handleDelete(b.id)}
                           title="Delete"
                         >
@@ -365,7 +365,7 @@ const OrgAdministrationBankDetails = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                    <td colSpan="4" style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                       No bank accounts configured yet.
                     </td>
                   </tr>
@@ -387,4 +387,4 @@ const OrgAdministrationBankDetails = () => {
   );
 };
 
-export default OrgAdministrationBankDetails;
+export default OrgAdministrationBankDetails;

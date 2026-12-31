@@ -251,14 +251,14 @@ const OrgFacultyLogin = () => {
             </div>
 
             <h1 style={{
-              fontFamily: "'Outfit', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: '27px',
               fontWeight: '800',
               lineHeight: 1.25,
               margin: '0 0 12px 0',
               color: '#ffffff'
             }}>
-              Faculty &amp; Teaching Workspace
+              Teaching
             </h1>
 
             <p style={{ fontSize: '13.5px', lineHeight: '1.6', color: '#C7D2FE', margin: '0 0 26px 0' }}>
@@ -272,7 +272,7 @@ const OrgFacultyLogin = () => {
               </li>
               <li className="faculty-feature-item">
                 <i className="fa-solid fa-circle-check"></i>
-                <span>Classroom Attendance &amp; Defaulter Telemetry</span>
+                <span>Attendance and shortage lists</span>
               </li>
               <li className="faculty-feature-item">
                 <i className="fa-solid fa-circle-check"></i>
@@ -309,7 +309,7 @@ const OrgFacultyLogin = () => {
         >
           <div style={{ marginBottom: '22px' }}>
             <h2 style={{
-              fontFamily: "'Outfit', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: '26px',
               fontWeight: '800',
               margin: '0 0 6px 0',
@@ -331,7 +331,7 @@ const OrgFacultyLogin = () => {
               padding: '10px 14px',
               marginBottom: '16px',
               fontSize: '13px',
-              color: '#ef4444',
+              color: 'var(--c-danger-fg)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -524,7 +524,7 @@ const OrgFacultyLogin = () => {
                 color: '#ffffff',
                 border: 'none',
                 borderRadius: '10px',
-                fontFamily: "'Outfit', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontSize: '15px',
                 fontWeight: '700',
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -558,4 +558,4 @@ const OrgFacultyLogin = () => {
   );
 };
 
-export default OrgFacultyLogin;
+export default OrgFacultyLogin;

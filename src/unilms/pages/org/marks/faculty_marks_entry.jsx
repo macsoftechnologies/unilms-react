@@ -192,11 +192,11 @@ const OrgMarksFacultyMarksEntry = () => {
     <section className="view-section active">
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -205,11 +205,11 @@ const OrgMarksFacultyMarksEntry = () => {
       {/* Header */}
       <div className="view-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '22px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-            <i className="fa-solid fa-file-signature" style={{ color: '#7c3aed' }}></i> Term Marks Engine & Security State Machine
+          <h2 style={{ fontSize: '20px', fontWeight: '700', margin: '0', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
+            <i className="fa-solid fa-file-signature" style={{ color: 'var(--c-brand)' }}></i> Term Marks Engine & Security State Machine
           </h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-muted, #64748b)', fontSize: '13.5px' }}>
-            Standardized exam evaluations (Internal 1-3, Midterm, Final, Practical) with audit-locked states.
+          <p style={{ margin: '4px 0 0', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>
+            Enter internal, midterm and practical marks.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -220,7 +220,7 @@ const OrgMarksFacultyMarksEntry = () => {
               display: 'inline-flex', 
               alignItems: 'center', 
               gap: '8px', 
-              background: 'linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)', 
+              background: 'var(--c-brand)', 
               color: '#fff', 
               padding: '9px 18px', 
               borderRadius: '10px', 
@@ -243,7 +243,7 @@ const OrgMarksFacultyMarksEntry = () => {
               fontWeight: '600', 
               textDecoration: 'none',
               border: '1px solid var(--border-color)',
-              background: '#fff',
+              background: 'var(--c-surface)',
               color: 'var(--text-primary)' 
             }}
           >
@@ -253,7 +253,7 @@ const OrgMarksFacultyMarksEntry = () => {
       </div>
 
       {/* Filter Card */}
-      <div className="card" style={{ padding: '20px', borderRadius: '14px', marginBottom: '24px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '14px', marginBottom: '16px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Subject</label>
@@ -331,7 +331,7 @@ const OrgMarksFacultyMarksEntry = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <i className={`fa-solid ${isLocked ? 'fa-lock text-danger' : 'fa-lock-open text-success'}`} style={{ fontSize: '18px' }}></i>
           <div>
-            <div style={{ fontWeight: '700', fontSize: '14px', color: isLocked ? '#dc2626' : '#059669' }}>
+            <div style={{ fontWeight: '700', fontSize: '13.5px', color: isLocked ? '#dc2626' : '#059669' }}>
               State: {isLocked ? 'Marks Finalized & Locked' : 'Marks Entry Open for Faculty Input'}
             </div>
             <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -345,7 +345,7 @@ const OrgMarksFacultyMarksEntry = () => {
               type="button" 
               onClick={handleUnlockMarks}
               className="btn btn-outline"
-              style={{ borderColor: '#dc2626', color: '#dc2626', padding: '7px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+              style={{ borderColor: '#dc2626', color: 'var(--c-danger-fg)', padding: '7px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
             >
               <i className="fa-solid fa-unlock me-1"></i> Request Admin Unlock
             </button>
@@ -354,7 +354,7 @@ const OrgMarksFacultyMarksEntry = () => {
               type="button" 
               onClick={handleLockMarks}
               className="btn btn-outline"
-              style={{ borderColor: '#059669', color: '#059669', padding: '7px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+              style={{ borderColor: '#059669', color: 'var(--c-success-fg)', padding: '7px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
             >
               <i className="fa-solid fa-lock me-1"></i> Lock & Freeze Marks
             </button>
@@ -388,7 +388,7 @@ const OrgMarksFacultyMarksEntry = () => {
                 return (
                   <tr key={st.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <span style={{ fontWeight: '700', color: '#6366f1', background: 'rgba(99, 102, 241, 0.08)', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace' }}>
+                      <span style={{ fontWeight: '700', color: 'var(--c-brand)', background: 'rgba(99, 102, 241, 0.08)', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace' }}>
                         {st.roll_number}
                       </span>
                     </td>
@@ -442,7 +442,7 @@ const OrgMarksFacultyMarksEntry = () => {
               type="submit" 
               disabled={isLocked}
               className="btn btn-primary"
-              style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', border: 'none', color: '#fff', padding: '10px 22px', borderRadius: '10px', fontWeight: '700', cursor: isLocked ? 'not-allowed' : 'pointer' }}
+              style={{ background: 'var(--c-brand)', border: 'none', color: '#fff', padding: '10px 22px', borderRadius: '10px', fontWeight: '700', cursor: isLocked ? 'not-allowed' : 'pointer' }}
             >
               <i className="fa-solid fa-floppy-disk me-1"></i> Save Marks Draft
             </button>

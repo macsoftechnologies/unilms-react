@@ -137,36 +137,36 @@ const OrgObeFacultyCoSetup = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #8B5CF6, #6D28D9)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(109, 40, 217, 0.3)'
             }}
           >
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Course Outcomes (CO) Setup
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Course outcomes
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Define measurable Bloom's Taxonomy learning outcomes for NBA/NAAC accreditation
+              Course outcomes for each subject.
             </p>
           </div>
         </div>
       </div>
 
       {/* Subject Filter Card */}
-      <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+      <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))' }}>
         <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '8px' }}>Select Subject Course</label>
         <select
           value={selectedSubject}
           onChange={(e) => setSelectedSubject(e.target.value)}
           className="form-control"
-          style={{ maxWidth: '600px', height: '42px', fontSize: '14px' }}
+          style={{ maxWidth: '600px', height: '42px', fontSize: '13.5px' }}
         >
           <option value="">-- Choose Subject Course --</option>
           {subjects.map(s => (
@@ -176,16 +176,16 @@ const OrgObeFacultyCoSetup = () => {
       </div>
 
       {/* Create / Edit CO Card */}
-      <div className="card" style={{ marginBottom: '24px', padding: '20px', background: '#fff', borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+      <div className="card" style={{ marginBottom: '16px', padding: '20px', background: 'var(--c-surface)', borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
             {editingCoId ? 'Edit Course Outcome (CO)' : 'Add New Course Outcome (CO)'}
           </h3>
           {editingCoId && (
             <button
               type="button"
               onClick={() => { setEditingCoId(null); setCode(''); setDescription(''); setTargetPercent(60); }}
-              style={{ background: '#F1F5F9', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', color: '#475569' }}
+              style={{ background: 'var(--c-surface-subtle)', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', color: 'var(--c-text)' }}
             >
               Cancel Edit
             </button>
@@ -248,7 +248,7 @@ const OrgObeFacultyCoSetup = () => {
           <button
             type="submit"
             className="btn btn-primary"
-            style={{ gridColumn: '1 / -1', padding: '10px 18px', background: '#7C3AED', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
+            style={{ gridColumn: '1 / -1', padding: '10px 18px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
           >
             {editingCoId ? 'Save Course Outcome Changes' : 'Create Course Outcome'}
           </button>
@@ -256,11 +256,11 @@ const OrgObeFacultyCoSetup = () => {
       </div>
 
       {/* CO Table Card */}
-      <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden' }}>
+      <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', overflow: 'hidden' }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', margin: 0 }}>
             <thead>
-              <tr style={{ background: '#f8fafc' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)' }}>
                 <th style={{ padding: '14px 18px', fontSize: '12px', width: '120px' }}>CO Code</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px' }}>Outcome Statement</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', width: '160px' }}>Bloom's Level</th>
@@ -274,14 +274,14 @@ const OrgObeFacultyCoSetup = () => {
               ) : paginatedCos.length > 0 ? (
                 paginatedCos.map((c) => (
                   <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 18px', fontWeight: '800', color: '#7C3AED' }}>{c.code}</td>
-                    <td style={{ padding: '14px 18px', fontSize: '13.5px' }}>{c.description}</td>
+                    <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-brand)' }}>{c.code}</td>
+                    <td style={{ padding: '14px 18px', fontSize: '13px' }}>{c.description}</td>
                     <td style={{ padding: '14px 18px' }}>
-                      <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                      <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>
                         {c.bloomLevel}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
+                    <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                       {Number(c.targetPercentage ?? c.targetPercent ?? 60)}%
                     </td>
                     <td style={{ padding: '14px 18px', textAlign: 'right' }}>
@@ -289,14 +289,14 @@ const OrgObeFacultyCoSetup = () => {
                         <button
                           type="button"
                           onClick={() => handleEditCo(c)}
-                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#fff', color: '#334155', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteCo(c)}
-                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                         >
                           Delete
                         </button>
@@ -306,7 +306,7 @@ const OrgObeFacultyCoSetup = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                     No Course Outcomes defined for this subject yet. Add one above.
                   </td>
                 </tr>

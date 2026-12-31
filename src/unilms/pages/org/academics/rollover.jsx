@@ -5,13 +5,13 @@ import { notify, confirmDialog } from '../../../utils/notify';
 
 const STATUS_STYLE = {
   done: { bg: '#DCFCE7', color: '#166534', icon: 'fa-circle-check', label: 'Done' },
-  pending: { bg: '#FEF3C7', color: '#92400E', icon: 'fa-hourglass-half', label: 'To do' },
+  pending: { bg: '#FEF3C7', color: 'var(--c-warning-fg)', icon: 'fa-hourglass-half', label: 'To do' },
 };
 const ACTION_STYLE = {
   OK: { color: '#166534', label: 'In place' },
-  PROMOTE: { color: '#B45309', label: 'Promote' },
-  GRADUATE: { color: '#7C3AED', label: 'Mark as graduated' },
-  CHECK: { color: '#B91C1C', label: 'Check by hand' },
+  PROMOTE: { color: 'var(--c-warning-fg)', label: 'Promote' },
+  GRADUATE: { color: 'var(--c-brand)', label: 'Mark as graduated' },
+  CHECK: { color: 'var(--c-danger-fg)', label: 'Check by hand' },
 };
 
 const nextYearName = (name) => {
@@ -130,14 +130,14 @@ const OrgAcademicsRollover = () => {
     }
   };
 
-  const card = { background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', padding: '18px 20px', marginBottom: '16px' };
+  const card = { background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '18px 20px', marginBottom: '16px' };
 
   return (
     <section className="view-section active">
       <div style={card}>
-        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>Year-End Rollover</h2>
-        <p style={{ margin: '4px 0 12px', fontSize: '13px', color: '#64748b' }}>
-          Everything to do when one academic year ends and the next begins, in order. Each step opens the screen that does it; nothing changes until you click.
+        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Year-End Rollover</h2>
+        <p style={{ margin: '4px 0 12px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+          Steps to move to the next academic year.
         </p>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
           <label style={{ fontSize: '13px', fontWeight: 600 }}>Year ending</label>
@@ -146,7 +146,7 @@ const OrgAcademicsRollover = () => {
           </select>
           <label style={{ fontSize: '13px', fontWeight: 600 }}>New year</label>
           <input className="form-control" style={{ width: '140px' }} value={to} onChange={(e) => setTo(e.target.value)} />
-          {status && <span style={{ fontSize: '13px', fontWeight: 700, color: '#4F46E5' }}>{doneCount} of {status.steps.length} steps done</span>}
+          {status && <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--c-brand)' }}>{doneCount} of {status.steps.length} steps done</span>}
         </div>
       </div>
 
@@ -159,15 +159,15 @@ const OrgAcademicsRollover = () => {
               const st = STATUS_STYLE[s.status] || STATUS_STYLE.pending;
               return (
                 <div key={s.key} style={{ display: 'flex', gap: '12px', padding: '12px 0', borderTop: i ? '1px solid #f1f5f9' : 'none', alignItems: 'flex-start' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#EEF2FF', color: '#4F46E5', fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</div>
+                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 700 }}>{s.title}</span>
-                      <span style={{ background: st.bg, color: st.color, fontSize: '11.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px' }}>
+                      <span style={{ background: st.bg, color: st.color, fontSize: '12px', fontWeight: 700, padding: '2px 8px', borderRadius: '6px' }}>
                         <i className={`fa-solid ${st.icon} me-1`}></i>{st.label}
                       </span>
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '3px' }}>{s.detail}</div>
+                    <div style={{ fontSize: '12.5px', color: 'var(--c-text)', marginTop: '3px' }}>{s.detail}</div>
 
                     {s.key === 'fees' && (
                       <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -177,7 +177,7 @@ const OrgAcademicsRollover = () => {
                         {feePreview && feePreview.count > 0 && (
                           <button type="button" className="btn btn-primary" disabled={busy} onClick={copyFees}>Copy {feePreview.count} structure(s)</button>
                         )}
-                        {feePreview && feePreview.count === 0 && <span style={{ fontSize: '12.5px', color: '#64748b' }}>Nothing to copy (already there, or no fees for the previous intake).</span>}
+                        {feePreview && feePreview.count === 0 && <span style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>Nothing to copy (already there, or no fees for the previous intake).</span>}
                       </div>
                     )}
                     {s.key === 'fees' && feePreview?.rows?.length > 0 && (
@@ -201,7 +201,7 @@ const OrgAcademicsRollover = () => {
                     )}
                     {s.link && (
                       <div style={{ marginTop: '6px' }}>
-                        <Link to={s.link} style={{ fontSize: '12.5px', fontWeight: 700, color: '#4F46E5' }}>Open the screen →</Link>
+                        <Link to={s.link} style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--c-brand)' }}>Open the screen →</Link>
                       </div>
                     )}
                   </div>
@@ -211,7 +211,7 @@ const OrgAcademicsRollover = () => {
           </div>
 
           <div style={card}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 800 }}>Batches in {status.to}</h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700 }}>Batches in {status.to}</h3>
             <div style={{ overflowX: 'auto' }}>
               <table className="data-table" style={{ width: '100%', fontSize: '13px' }}>
                 <thead><tr><th>Batch</th><th>Program</th><th>Now</th><th>Should be in {status.to}</th><th>Action</th></tr></thead>
@@ -225,7 +225,7 @@ const OrgAcademicsRollover = () => {
                       </tr>
                     );
                   })}
-                  {status.batches.length === 0 && <tr><td colSpan="5" style={{ textAlign: 'center', color: '#64748b' }}>No batches.</td></tr>}
+                  {status.batches.length === 0 && <tr><td colSpan="5" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No batches.</td></tr>}
                 </tbody>
               </table>
             </div>

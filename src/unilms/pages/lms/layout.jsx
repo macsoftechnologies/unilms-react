@@ -23,7 +23,7 @@ const LmsLayout = () => {
     const count = getBadgeCount(route);
     if (!count) return null;
     return (
-      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '10.5px', fontWeight: 800, lineHeight: '16px' }}>
+      <span style={{ marginLeft: 'auto', background: '#EF4444', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '12px', fontWeight: 700, lineHeight: '16px' }}>
         {count > 99 ? '99+' : count}
       </span>
     );
@@ -33,6 +33,22 @@ const LmsLayout = () => {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const userDropdownRef = useRef(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // Collapsible menu groups (remembered in this browser); the group holding the current page stays open
+  const [closedGroups, setClosedGroups] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lms_menu_closed') || '[]'); } catch { return []; }
+  });
+  const GROUP_PATHS = {
+    academics: ['/lms/dashboard', '/lms/assignments', 'my_groups', 'my_project', '/lms/quizzes', '/lms/timetable', '/lms/attendance', 'grade_card', '/lms/materials', '/lms/obe'],
+    career: ['/lms/internships', '/lms/placements', '/lms/learn'],
+  };
+  const groupHasActive = (key) => key === 'services'
+    ? !Object.values(GROUP_PATHS).flat().some((p) => path.includes(p))
+    : (GROUP_PATHS[key] || []).some((p) => path.includes(p));
+  const toggleGroup = (key) => setClosedGroups((prev) => {
+    const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+    try { localStorage.setItem('lms_menu_closed', JSON.stringify(next)); } catch { /* ignore */ }
+    return next;
+  });
   const [studentInfo, setStudentInfo] = useState(() => {
     try {
       const cachedProf = studentsService.getCachedSelfServiceSummary();
@@ -155,7 +171,7 @@ const LmsLayout = () => {
     { id: 'emerald', name: 'Emerald Green', color: '#059669' },
     { id: 'amber', name: 'Sunset Amber', color: '#D97706' },
     { id: 'rose', name: 'Crimson Rose', color: '#E11D48' },
-    { id: 'teal', name: 'Deep Teal', color: '#0D9488' }
+    { id: 'teal', name: 'Ocean Cyan', color: '#0891B2' }
   ];
 
   const handleLogout = (e) => {
@@ -203,7 +219,7 @@ const LmsLayout = () => {
           ></div>
 
           {/* Persistent Sidebar */}
-          <aside className={`lms-sidebar ${isSidebarOpen ? 'active' : ''}`} id="lmsSidebar">
+          <aside data-role="student" className={`lms-sidebar ${isSidebarOpen ? 'active' : ''}`} id="lmsSidebar">
             {/* Header Brand */}
             <div className="sidebar-brand">
               <div className="brand-logo-icon">
@@ -241,7 +257,10 @@ const LmsLayout = () => {
             {/* Full Unified Navigation Menu with All Items */}
             <div className="sidebar-nav-container">
               {/* Academics & Learning */}
-              <div className="nav-category-header">Academics &amp; Learning</div>
+              <button type="button" className="nav-category-header nav-group-toggle" aria-expanded={!closedGroups.includes('academics')} onClick={() => toggleGroup('academics')}>
+                <span>Academics &amp; Learning</span><i className={`fa-solid fa-chevron-${closedGroups.includes('academics') ? 'right' : 'down'}`} aria-hidden="true"></i>
+              </button>
+              <div className={`nav-group ${closedGroups.includes('academics') && !groupHasActive('academics') ? 'nav-group-closed' : ''}`}>
               <Link to="/unilms/lms/dashboard" className={`sidebar-nav-link ${path.includes('dashboard') ? 'active' : ''}`}>
                 <i className="fa-solid fa-gauge-high nav-icon"></i>
                 <span>Dashboard</span>
@@ -252,7 +271,7 @@ const LmsLayout = () => {
                 {renderBadge('/unilms/lms/assignments')}
               </Link>
               <Link to="/unilms/lms/portal/my_groups" className={`sidebar-nav-link ${path.includes('my_groups') ? 'active' : ''}`}>
-                <i className="fa-solid fa-people-group nav-icon" style={{ color: "#7C3AED" }}></i>
+                <i className="fa-solid fa-people-group nav-icon" style={{ color: "var(--c-brand)" }}></i>
                 <span>My Groups</span>
               </Link>
               <Link to="/unilms/lms/portal/my_project" className={`sidebar-nav-link ${path.includes('my_project') ? 'active' : ''}`}>
@@ -261,7 +280,7 @@ const LmsLayout = () => {
               </Link>
               {isLmsEnabled && (
                 <Link to="/unilms/lms/quizzes" className={`sidebar-nav-link ${path.includes('quizzes') ? 'active' : ''}`}>
-                  <i className="fa-solid fa-circle-question nav-icon" style={{ color: "#059669" }}></i>
+                  <i className="fa-solid fa-circle-question nav-icon" style={{ color: "var(--c-success-fg)" }}></i>
                   <span>CBT Quizzes &amp; Tests</span>
                   {renderBadge('/unilms/lms/quizzes')}
                 </Link>
@@ -287,8 +306,12 @@ const LmsLayout = () => {
                 <span>OBE Outcomes &amp; Matrix</span>
               </Link>
 
+              </div>
               {/* Career & Industry */}
-              <div className="nav-category-header">Career &amp; Industry</div>
+              <button type="button" className="nav-category-header nav-group-toggle" aria-expanded={!closedGroups.includes('career')} onClick={() => toggleGroup('career')}>
+                <span>Career &amp; Industry</span><i className={`fa-solid fa-chevron-${closedGroups.includes('career') ? 'right' : 'down'}`} aria-hidden="true"></i>
+              </button>
+              <div className={`nav-group ${closedGroups.includes('career') && !groupHasActive('career') ? 'nav-group-closed' : ''}`}>
               <Link to="/unilms/lms/internships/v2" className={`sidebar-nav-link ${path.includes('internships') ? 'active' : ''}`}>
                 <i className="fa-solid fa-route nav-icon"></i>
                 <span>Industry Internships</span>
@@ -302,13 +325,16 @@ const LmsLayout = () => {
               {isLmsEnabled && isLmsFeatureOn(currentTenant, 'masterclasses') && (
                 <Link to="/unilms/lms/learn" className={`sidebar-nav-link ${path.includes('learn') ? 'active' : ''}`}>
                   <i className="fa-solid fa-graduation-cap nav-icon" style={{ color: "#A855F7" }}></i>
-                  <span>Next-Gen LMS Cloud</span>
-                  <span className="nav-pill-badge">PRO</span>
+                  <span>Courses</span>
                 </Link>
               )}
 
+              </div>
               {/* Student Services & Desk */}
-              <div className="nav-category-header">Campus Life &amp; Services</div>
+              <button type="button" className="nav-category-header nav-group-toggle" aria-expanded={!closedGroups.includes('services')} onClick={() => toggleGroup('services')}>
+                <span>Campus Life &amp; Services</span><i className={`fa-solid fa-chevron-${closedGroups.includes('services') ? 'right' : 'down'}`} aria-hidden="true"></i>
+              </button>
+              <div className={`nav-group ${closedGroups.includes('services') && !groupHasActive('services') ? 'nav-group-closed' : ''}`}>
               <Link to="/unilms/lms/fees" className={`sidebar-nav-link ${path.includes('fees') ? 'active' : ''}`}>
                 <i className="fa-solid fa-indian-rupee-sign nav-icon"></i>
                 <span>Fee Ledger &amp; Dues</span>
@@ -382,6 +408,7 @@ const LmsLayout = () => {
                   </Link>
                 </>
               )}
+              </div>
             </div>
           </aside>
 
@@ -403,7 +430,7 @@ const LmsLayout = () => {
                   <span className="breadcrumb-root">Student Portal</span>
                   {getPageName() && (
                     <>
-                      <i className="fa-solid fa-chevron-right breadcrumb-sep" style={{ fontSize: "11px", opacity: 0.5 }}></i>
+                      <i className="fa-solid fa-chevron-right breadcrumb-sep" style={{ fontSize: "12px", opacity: 0.5 }}></i>
                       <span className="current">{getPageName()}</span>
                     </>
                   )}
@@ -412,13 +439,8 @@ const LmsLayout = () => {
 
               <div className="header-right">
                 {isLmsEnabled && isLmsFeatureOn(currentTenant, 'masterclasses') && (
-                  <Link to="/unilms/lms/learn" className="lms-launch-btn" title="Open Next-Gen LMS Learning Cloud">
-                    <span className="lms-btn-icon"><i className="fa-solid fa-graduation-cap"></i></span>
-                    <span className="lms-btn-text">
-                      <span className="lms-btn-name">LMS Portal</span>
-                      <span className="lms-btn-tag">Next-Gen ✨</span>
-                    </span>
-                    <span className="lms-btn-arrow"><i className="fa-solid fa-arrow-up-right-from-square"></i></span>
+                  <Link to="/unilms/lms/learn" className="ui-btn ui-btn--secondary" title="Open courses" style={{ textDecoration: 'none' }}>
+                    <i className="fa-solid fa-graduation-cap"></i> <span>Courses</span>
                   </Link>
                 )}
 
@@ -522,14 +544,14 @@ const LmsLayout = () => {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingBottom: '10px', borderBottom: '1px solid var(--border, rgba(0,0,0,0.06))' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #7C3AED, #4F46E5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '15px' }}>
+                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '14px' }}>
                           {studentInfo.name.charAt(0)}
                         </div>
                         <div>
-                          <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main, #0F172A)' }}>
+                          <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main, #0F172A)' }}>
                             {studentInfo.name}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>
                             {studentInfo.rollNumber} &bull; {studentInfo.program}
                           </div>
                         </div>
@@ -553,7 +575,7 @@ const LmsLayout = () => {
                           fontWeight: '600',
                         }}
                       >
-                        <i className="fa-solid fa-id-card" style={{ width: '16px', color: '#6366F1' }}></i>
+                        <i className="fa-solid fa-id-card" style={{ width: '16px', color: 'var(--c-brand)' }}></i>
                         <span>My Profile</span>
                       </Link>
                                             <Link
@@ -571,7 +593,7 @@ const LmsLayout = () => {
                           fontWeight: '600',
                         }}
                       >
-                        <i className="fa-solid fa-key" style={{ width: '16px', color: '#6366F1' }}></i>
+                        <i className="fa-solid fa-key" style={{ width: '16px', color: 'var(--c-brand)' }}></i>
                         <span>Change Password</span>
                       </Link>
 
@@ -589,7 +611,7 @@ const LmsLayout = () => {
                           borderRadius: '8px',
                           background: 'none',
                           border: 'none',
-                          color: '#DC2626',
+                          color: 'var(--c-danger-fg)',
                           fontSize: '13px',
                           fontWeight: '700',
                           cursor: 'pointer',
@@ -609,15 +631,15 @@ const LmsLayout = () => {
             {/* Sub-Page Content Container */}
             <main className="lms-page-container">
               <React.Suspense fallback={
-                <div style={{ padding: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
+                <div style={{ padding: '28px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
                   <div style={{ width: '28px', height: '28px', border: '2.5px solid rgba(99,102,241,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'unilmsSpin 0.75s linear infinite' }} />
                 </div>
               }>
                 {/* N11-07: only the LMS-tab pages need the LMS plan; course materials and their player are part of Academics (CMS). */}
                 {!isLmsEnabled && (path.includes('/lms/learn') || path.includes('/lms/career') || path.includes('/lms/quizzes')) ? (
-                  <div style={{ maxWidth: '520px', margin: '60px auto', padding: '32px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)', textAlign: 'center' }}>
-                    <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Not included in your plan</h2>
-                    <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
+                  <div style={{ maxWidth: '520px', margin: '60px auto', padding: '22px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)', textAlign: 'center' }}>
+                    <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 700 }}>Not included in your plan</h2>
+                    <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>
                       The LMS &amp; Career Suite is not enabled for your institution. Contact your campus administrator to upgrade.
                     </p>
                   </div>
@@ -632,11 +654,11 @@ const LmsLayout = () => {
           {showLogout && (
             <div id="lmsLogoutModal" style={{ display: "flex", position: "fixed", inset: "0", background: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)", zIndex: 9999, alignItems: "center", justifyContent: "center" }}>
               <div style={{ background: "var(--surface)", borderRadius: "20px", padding: "28px", width: "100%", maxWidth: "380px", textAlign: "center", boxShadow: "0 20px 40px rgba(0,0,0,0.25)", border: "1px solid var(--border)" }}>
-                <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "rgba(239, 68, 68, 0.1)", color: "#ef4444", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px", margin: "0 auto 16px" }}>
+                <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "rgba(239, 68, 68, 0.1)", color: "var(--c-danger-fg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", margin: "0 auto 16px" }}>
                   <i className="fa-solid fa-arrow-right-from-bracket"></i>
                 </div>
-                <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "20px", fontWeight: "700", marginBottom: "8px" }}>Sign Out of LMS?</h3>
-                <p style={{ color: "var(--text-muted)", fontSize: "14px", marginBottom: "24px" }}>Are you sure you want to end your student session?</p>
+                <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "18px", fontWeight: "700", marginBottom: "8px" }}>Sign Out of LMS?</h3>
+                <p style={{ color: "var(--text-muted)", fontSize: "13.5px", marginBottom: "24px" }}>Are you sure you want to end your student session?</p>
                 <div style={{ display: "flex", gap: "10px" }}>
                   <button type="button" onClick={() => setShowLogout(false)} className="btn btn-outline" style={{ flex: "1" }}>Cancel</button>
                   <button type="button" onClick={handleLogout} className="btn btn-primary" style={{ flex: "1", background: "#ef4444", border: "none", color: "white" }}>Sign Out</button>

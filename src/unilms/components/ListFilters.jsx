@@ -141,7 +141,7 @@ const ModernListFilters = ({
         gap: '10px',
         padding: '12px 14px',
         background: 'var(--bg-surface, #ffffff)',
-        border: '1px solid var(--border-color, #e2e8f0)',
+        border: '1px solid var(--border-color, var(--c-border))',
         borderRadius: '10px',
         marginBottom: '14px',
       }}
@@ -155,7 +155,7 @@ const ModernListFilters = ({
               left: '10px',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: '#94a3b8',
+              color: 'var(--c-text-muted)',
               fontSize: '13px',
               pointerEvents: 'none',
             }}
@@ -181,7 +181,7 @@ const ModernListFilters = ({
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#64748b',
+                color: 'var(--c-text-muted)',
                 padding: '2px',
               }}
             >
@@ -298,7 +298,7 @@ const ModernListFilters = ({
                 style={{ height: '36px' }}
               />
             </div>
-            <span style={{ color: '#94a3b8', fontSize: '12px' }}>to</span>
+            <span style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>to</span>
             <div style={{ width: '150px' }}>
               <IndianDateInput
                 value={filters.to || ''}
@@ -388,7 +388,7 @@ const ModernListFilters = ({
                 {countVal !== null && countVal !== undefined && (
                   <span
                     style={{
-                      fontSize: '11px',
+                      fontSize: '12px',
                       padding: '0 6px',
                       borderRadius: '999px',
                       background: isActive ? '#4f46e5' : '#e2e8f0',
@@ -456,7 +456,7 @@ const LegacyListFilters = ({
         gap: '10px',
         padding: '12px 14px',
         background: 'var(--bg-surface, #ffffff)',
-        border: '1px solid var(--border-color, #e2e8f0)',
+        border: '1px solid var(--border-color, var(--c-border))',
         borderRadius: '10px',
         marginBottom: '14px',
       }}
@@ -465,7 +465,7 @@ const LegacyListFilters = ({
         <div style={{ position: 'relative', flex: '1 1 220px', minWidth: '200px' }}>
           <i
             className="fa-solid fa-magnifying-glass"
-            style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '13px', pointerEvents: 'none' }}
+            style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px', pointerEvents: 'none' }}
           ></i>
           <input
             type="text"
@@ -556,7 +556,7 @@ const LegacyListFilters = ({
               >
                 <span>{opt.label}</span>
                 {opt.count !== null && opt.count !== undefined && (
-                  <span style={{ fontSize: '11px', padding: '0 6px', borderRadius: '999px', background: isActive ? '#4f46e5' : '#e2e8f0', color: isActive ? '#ffffff' : '#334155' }}>
+                  <span style={{ fontSize: '12px', padding: '0 6px', borderRadius: '999px', background: isActive ? '#4f46e5' : '#e2e8f0', color: isActive ? '#ffffff' : '#334155' }}>
                     {opt.count}
                   </span>
                 )}
@@ -564,7 +564,7 @@ const LegacyListFilters = ({
             );
           })}
           {typeof total === 'number' && (
-            <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#64748b' }}>
+            <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--c-text-muted)' }}>
               {total.toLocaleString('en-IN')} record{total === 1 ? '' : 's'}
             </span>
           )}
@@ -572,7 +572,7 @@ const LegacyListFilters = ({
       )}
 
       {(exportWarning || isTruncated) && (
-        <div style={{ fontSize: '12px', color: '#b45309' }}>
+        <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)' }}>
           {exportWarning || 'Only part of the list is shown. Use the filters to narrow it down.'}
         </div>
       )}

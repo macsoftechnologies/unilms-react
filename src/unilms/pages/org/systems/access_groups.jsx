@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import academicsService from '../../../services/academics.service';import { confirmText, notify } from '../../../utils/notify';
+import academicsService from '../../../services/academics.service';
+import { confirmText, notify } from '../../../utils/notify';
 
 
 const OrgSystemsAccessGroups = () => {
@@ -62,23 +63,23 @@ const OrgSystemsAccessGroups = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
               <i className="fa-solid fa-shield-halved"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Security Roles &amp; Access Groups
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Access groups
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Define modular permission roles and granular access rights for faculty, accountants, wardens, and administrative staff
+                Who can see and do what.
               </p>
             </div>
           </div>
@@ -88,7 +89,7 @@ const OrgSystemsAccessGroups = () => {
               to="/unilms/org/systems/access_group_form"
               className="btn btn-primary"
               style={{ 
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)', 
+                background: 'var(--c-brand)', 
                 color: '#ffffff', 
                 border: 'none', 
                 padding: '10px 18px', 
@@ -125,18 +126,18 @@ const OrgSystemsAccessGroups = () => {
                 whiteSpace: 'nowrap'
               }}
             >
-              <i className="fa-solid fa-users" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-users" style={{ color: 'var(--c-brand)' }}></i>
               <span>User Directory</span>
             </Link>
           </div>
         </div>
 
         {loadError && (
-          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>{loadError}</div>
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '13px' }}>{loadError}</div>
         )}
         {/* Group Cards Grid - Exactly matching Image 2 */}
         {groups.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '16px' }}>
             {groups.map((group) => (
               <div 
                 key={group.id} 
@@ -147,17 +148,17 @@ const OrgSystemsAccessGroups = () => {
                   borderRadius: '14px', 
                   border: '1px solid var(--border-color)', 
                   background: 'var(--card-bg, #ffffff)', 
-                  padding: '24px',
+                  padding: '18px',
                   boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
                 }}
               >
                 <div style={{ marginBottom: '16px', flex: '1 0 auto' }}>
-                  <h3 style={{ fontSize: '17px', fontWeight: '700', margin: '0 0 8px 0', color: 'var(--text-primary)' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 8px 0', color: 'var(--text-primary)' }}>
                     {group.name}
                     {group.isAdminGroup ? (
-                      <span style={{ marginLeft: '8px', fontSize: '11px', fontWeight: 700, color: '#7C3AED', background: '#F5F3FF', padding: '2px 8px', borderRadius: '999px' }}>Full access</span>
+                      <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: 700, color: 'var(--c-brand)', background: 'var(--c-brand-tint)', padding: '2px 8px', borderRadius: '999px' }}>Full access</span>
                     ) : group.isSystem ? (
-                      <span style={{ marginLeft: '8px', fontSize: '11px', fontWeight: 700, color: '#475569', background: '#F1F5F9', padding: '2px 8px', borderRadius: '999px' }}>Standard</span>
+                      <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: 700, color: 'var(--c-text)', background: 'var(--c-surface-subtle)', padding: '2px 8px', borderRadius: '999px' }}>Standard</span>
                     ) : null}
                   </h3>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>
@@ -166,9 +167,9 @@ const OrgSystemsAccessGroups = () => {
                 </div>
 
                 {/* Permissions and Users Metric Counters */}
-                <div style={{ display: 'flex', gap: '24px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', gap: '16px', marginBottom: '20px' }}>
                   <div>
-                    <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
+                    <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
                       {group.isAdminGroup ? 'All' : (group.permissions || []).length}
                     </span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
@@ -176,7 +177,7 @@ const OrgSystemsAccessGroups = () => {
                     </span>
                   </div>
                   <div>
-                    <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
+                    <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', display: 'block', lineHeight: 1 }}>
                       {group.usersCount || 0}
                     </span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
@@ -203,9 +204,9 @@ const OrgSystemsAccessGroups = () => {
                       alignItems: 'center', 
                       gap: '6px', 
                       textDecoration: 'none',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid var(--c-border)',
                       color: 'var(--text-primary)',
-                      background: '#ffffff'
+                      background: 'var(--c-surface)'
                     }}
                   >
                     <i className="fa-solid fa-pen"></i> {group.isSystem ? 'Edit permissions' : 'Edit'}
@@ -223,9 +224,9 @@ const OrgSystemsAccessGroups = () => {
                       fontSize: '13px', 
                       fontWeight: '600', 
                       borderRadius: '8px', 
-                      color: '#EF4444', 
+                      color: 'var(--c-danger-fg)', 
                       border: '1px solid #FCA5A5', 
-                      background: '#ffffff',
+                      background: 'var(--c-surface)',
                       cursor: 'pointer', 
                       display: 'inline-flex', 
                       alignItems: 'center', 
@@ -247,12 +248,12 @@ const OrgSystemsAccessGroups = () => {
         ) : (
           <div className="table-container card" style={{ padding: '60px', textAlign: 'center', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
             <i className="fa-solid fa-shield-halved" style={{ fontSize: '48px', color: 'var(--text-muted)', marginBottom: '16px' }}></i>
-            <h3 style={{ marginBottom: '8px', fontSize: '18px' }}>No Access Groups Yet</h3>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>Create your first Access Group to start defining custom roles for your team.</p>
+            <h3 style={{ marginBottom: '8px', fontSize: '15px' }}>No Access Groups Yet</h3>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>Create your first Access Group to start defining custom roles for your team.</p>
             <Link 
               to="/unilms/org/systems/access_group_form"
               className="btn btn-primary"
-              style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
               <i className="fa-solid fa-plus"></i> Create Access Group
             </Link>
@@ -263,4 +264,4 @@ const OrgSystemsAccessGroups = () => {
   );
 };
 
-export default OrgSystemsAccessGroups;
+export default OrgSystemsAccessGroups;

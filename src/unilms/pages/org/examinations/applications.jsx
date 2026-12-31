@@ -242,18 +242,18 @@ const OrgExaminationsApplications = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
             }}
           >
             <i className="fa-solid fa-address-card"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Student Examination Candidature &amp; Applications
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Exam applications
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Review exam registrations, verify student fee dues clearance &amp; authorize examination admit cards
+              Review exam registrations and approve hall tickets.
             </p>
           </div>
         </div>
@@ -291,11 +291,11 @@ const OrgExaminationsApplications = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <i className="fa-solid fa-filter" style={{ color: '#16A34A', fontSize: '13px' }}></i>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <i className="fa-solid fa-filter" style={{ color: 'var(--c-success-fg)', fontSize: '13px' }}></i>
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Academic Candidature Filter Bar
           </span>
-          <span style={{ fontSize: '11px', color: '#64748B', marginLeft: 'auto' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginLeft: 'auto' }}>
             Showing <strong>{filteredApplications.length}</strong> registered candidatures
           </span>
         </div>
@@ -303,7 +303,7 @@ const OrgExaminationsApplications = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'center' }}>
           {/* Tier 1: Department */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEPARTMENT</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEPARTMENT</label>
             <select
               value={selectedDeptId}
               onChange={(e) => {
@@ -311,7 +311,7 @@ const OrgExaminationsApplications = () => {
                 setSelectedProgramId('ALL');
                 setSelectedCohortId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Departments</option>
               {departments.map(d => (
@@ -322,14 +322,14 @@ const OrgExaminationsApplications = () => {
 
           {/* Tier 2: Degree Program */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEGREE PROGRAM</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEGREE PROGRAM</label>
             <select
               value={selectedProgramId}
               onChange={(e) => {
                 setSelectedProgramId(e.target.value);
                 setSelectedCohortId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Degree Programs</option>
               {availablePrograms.map(p => (
@@ -340,11 +340,11 @@ const OrgExaminationsApplications = () => {
 
           {/* Tier 3: Cohort / Batch */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>ADMITTED BATCH</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>ADMITTED BATCH</label>
             <select
               value={selectedCohortId}
               onChange={(e) => setSelectedCohortId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Batches</option>
               {availableCohorts.map(c => (
@@ -355,11 +355,11 @@ const OrgExaminationsApplications = () => {
 
           {/* Tier 4: Exam Cycle */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>EXAM CYCLE</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>EXAM CYCLE</label>
             <select
               value={selectedExamId}
               onChange={(e) => setSelectedExamId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Exam Cycles</option>
               {exams.map(e => (
@@ -370,11 +370,11 @@ const OrgExaminationsApplications = () => {
 
           {/* Status Filter */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>APPROVAL STATUS</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>APPROVAL STATUS</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Statuses</option>
               <option value="Approved">Approved</option>
@@ -385,9 +385,9 @@ const OrgExaminationsApplications = () => {
 
           {/* Search Box */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>SEARCH CANDIDATE</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>SEARCH CANDIDATE</label>
             <div style={{ position: 'relative' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
               <input
                 type="text"
                 value={searchQuery}
@@ -405,7 +405,7 @@ const OrgExaminationsApplications = () => {
         <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Candidate Name &amp; Roll</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Academic Program</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Exam Cycle</th>
@@ -424,15 +424,15 @@ const OrgExaminationsApplications = () => {
                       <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
                         {app.first_name} {app.last_name}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontFamily: 'monospace' }}>
                         {app.roll_number}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
                       <div>{app.program_name}</div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>{app.cohort_name}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{app.cohort_name}</div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#0F172A', fontWeight: '600' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text-strong)', fontWeight: '600' }}>
                       {app.exam_name}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -445,7 +445,7 @@ const OrgExaminationsApplications = () => {
                           border: 'none',
                           padding: '4px 8px',
                           borderRadius: '6px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
@@ -460,7 +460,7 @@ const OrgExaminationsApplications = () => {
                         style={{
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: app.status === 'Approved' ? '#DCFCE7' : app.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7',
                           color: app.status === 'Approved' ? '#16A34A' : app.status === 'Rejected' ? '#DC2626' : '#D97706'
@@ -476,7 +476,7 @@ const OrgExaminationsApplications = () => {
                             type="button"
                             onClick={() => handleStatusUpdate(app.id, 'Approved')}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', color: '#16A34A', borderColor: '#BBF7D0' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', color: 'var(--c-success-fg)', borderColor: '#BBF7D0' }}
                           >
                             Approve
                           </button>
@@ -486,7 +486,7 @@ const OrgExaminationsApplications = () => {
                             type="button"
                             onClick={() => handleStatusUpdate(app.id, 'Rejected')}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', color: '#DC2626', borderColor: '#FECACA' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                           >
                             Reject
                           </button>
@@ -497,7 +497,7 @@ const OrgExaminationsApplications = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     No candidatures found for selected criteria.
                   </td>
                 </tr>
@@ -533,7 +533,7 @@ const OrgExaminationsApplications = () => {
           padding: '16px'
         }}>
           <div style={{
-            background: '#fff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '520px',
@@ -546,15 +546,15 @@ const OrgExaminationsApplications = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 Register Exam Candidature
               </h3>
               <button
                 type="button"
                 onClick={() => setIsRegisterModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '20px', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 &times;
               </button>
@@ -562,12 +562,12 @@ const OrgExaminationsApplications = () => {
 
             <form onSubmit={handleRegisterSubmit} style={{ padding: '20px 24px' }}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Enrolled Student *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Enrolled Student *</label>
                 <select
                   value={formStudentId}
                   onChange={(e) => setFormStudentId(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                 >
                   {students.map(s => (
                     <option key={s.id} value={s.id}>
@@ -578,12 +578,12 @@ const OrgExaminationsApplications = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Examination Cycle *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Examination Cycle *</label>
                 <select
                   value={formExamId}
                   onChange={(e) => setFormExamId(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                 >
                   {exams.map(e => (
                     <option key={e.id} value={e.id}>{e.title || e.name} ({e.type})</option>
@@ -593,22 +593,22 @@ const OrgExaminationsApplications = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Approval Status</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Approval Status</label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value)}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="Approved">Approved</option>
                     <option value="Pending">Applied / Pending</option>
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Fee Clearance</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Fee Clearance</label>
                   <select
                     value={formFeePaid ? 'true' : 'false'}
                     onChange={(e) => setFormFeePaid(e.target.value === 'true')}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="true">Cleared (Eligible for Admit Card)</option>
                     <option value="false">Withheld (Pending Fees)</option>

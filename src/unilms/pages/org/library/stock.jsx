@@ -158,7 +158,7 @@ const OrgLibraryStock = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
@@ -182,7 +182,7 @@ const OrgLibraryStock = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
             }}
           >
@@ -190,17 +190,17 @@ const OrgLibraryStock = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Physical Stock Verification & Audit
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Stock check
               </h2>
               {isSyncing && (
-                <span style={{ fontSize: '11px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
                 </span>
               )}
             </div>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Shelf-by-shelf audit of physical books, loss detection, and annual reconciliation records &bull; Realtime DB &bull; Synced at {lastSyncTime}
+              Shelf-by-shelf audit of physical books, loss detection, and annual reconciliation records &bull; Updated {lastSyncTime}
             </p>
           </div>
         </div>
@@ -238,7 +238,7 @@ const OrgLibraryStock = () => {
               fontWeight: '700',
               fontSize: '13px',
               textDecoration: 'none',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               background: 'var(--card-bg, #fff)',
               color: 'var(--text-primary, #334155)',
               display: 'inline-flex',
@@ -247,7 +247,7 @@ const OrgLibraryStock = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-book" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-book" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Books Catalog</span>
           </Link>
         </div>
@@ -260,7 +260,7 @@ const OrgLibraryStock = () => {
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -268,7 +268,7 @@ const OrgLibraryStock = () => {
         gap: '12px'
       }}>
         <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
           <input 
             type="text"
             placeholder="Search by rack/scope, auditor, recorded by, remarks..."
@@ -278,13 +278,13 @@ const OrgLibraryStock = () => {
             style={{
               paddingLeft: '36px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontSize: '13.5px',
+              border: '1px solid var(--c-border)',
+              fontSize: '13px',
               width: '100%'
             }}
           />
         </div>
-        <div style={{ fontSize: '13px', color: '#64748b' }}>
+        <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>
           Total audits: <strong>{stockList.length}</strong> physical inspections recorded
         </div>
       </div>
@@ -294,21 +294,21 @@ const OrgLibraryStock = () => {
         background: 'var(--card-bg, #fff)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         overflow: 'hidden'
       }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Audit Target / Scope</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Auditor</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Recorded By</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Physical</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Verified Count</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Discrepancies</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Audit Target / Scope</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Auditor</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Recorded By</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Physical</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Verified Count</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Discrepancies</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -324,30 +324,30 @@ const OrgLibraryStock = () => {
                           display: 'inline-block',
                           padding: '4px 10px',
                           borderRadius: '6px',
-                          background: '#F1F5F9',
-                          color: '#1E293B',
+                          background: 'var(--c-surface-subtle)',
+                          color: 'var(--c-text-strong)',
                           fontSize: '13px',
                           fontWeight: '700'
                         }}>
                           {v.remarks || 'General Stock Audit'}
                         </span>
-                        <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '3px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px' }}>
                           Date: {v.auditDate ? new Date(v.auditDate).toLocaleDateString('en-GB') : '—'}
                         </div>
                       </td>
-                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
-                        <i className="fa-solid fa-user-check me-1" style={{ color: '#059669' }}></i>
+                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
+                        <i className="fa-solid fa-user-check me-1" style={{ color: 'var(--c-success-fg)' }}></i>
                         {v.auditorName || '—'}
                       </td>
-                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
+                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
                         {v.recordedByName || 'Not recorded'}
                       </td>
-                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
+                      <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
                         {v.totalPhysical} vols
                       </td>
                       <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
                         <span style={{
-                          fontSize: '13.5px',
+                          fontSize: '13px',
                           fontWeight: '700',
                           color: hasDiscrepancy ? '#ea580c' : '#16a34a'
                         }}>
@@ -356,15 +356,15 @@ const OrgLibraryStock = () => {
                       </td>
                       <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px' }}>
                         {Number(v.missingCount || 0) > 0 ? (
-                          <span style={{ color: '#dc2626', fontWeight: '700' }}>
+                          <span style={{ color: 'var(--c-danger-fg)', fontWeight: '700' }}>
                             <i className="fa-solid fa-triangle-exclamation me-1"></i>
                             {v.missingCount} Missing
                           </span>
                         ) : (
-                          <span style={{ color: '#16a34a' }}>0 missing</span>
+                          <span style={{ color: 'var(--c-success-fg)' }}>0 missing</span>
                         )}
                         {Number(v.damagedCount || 0) > 0 && (
-                          <div style={{ fontSize: '11px', color: '#ea580c' }}>
+                          <div style={{ fontSize: '12px', color: '#ea580c' }}>
                             {v.damagedCount} damaged
                           </div>
                         )}
@@ -396,8 +396,8 @@ const OrgLibraryStock = () => {
                               fontSize: '12px',
                               borderRadius: '6px',
                               cursor: 'pointer',
-                              color: '#334155',
-                              borderColor: '#cbd5e1'
+                              color: 'var(--c-text)',
+                              borderColor: 'var(--c-border)'
                             }}
                           >
                             <i className="fa-solid fa-pen-to-square me-1"></i> Edit
@@ -411,7 +411,7 @@ const OrgLibraryStock = () => {
                               fontSize: '12px',
                               borderRadius: '6px',
                               cursor: 'pointer',
-                              color: '#ef4444',
+                              color: 'var(--c-danger-fg)',
                               borderColor: '#fca5a5'
                             }}
                           >
@@ -424,7 +424,7 @@ const OrgLibraryStock = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ padding: '36px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="7" style={{ padding: '36px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-boxes-stacked" style={{ fontSize: '32px', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}></i>
                     No stock verification records found.
                   </td>
@@ -474,24 +474,24 @@ const OrgLibraryStock = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderBottom: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {editingStock ? 'Edit Stock Audit' : 'New Stock Verification Log'}
                 </h3>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Audit Target / Rack / Scope *
                   </label>
                   <input 
@@ -501,12 +501,12 @@ const OrgLibraryStock = () => {
                     onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
                     className="form-control"
                     placeholder="e.g. CS-RACK-01 Annual Audit"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Auditor / Staff In-Charge *
                   </label>
                   <input 
@@ -516,14 +516,14 @@ const OrgLibraryStock = () => {
                     onChange={(e) => setFormData({ ...formData, auditorName: e.target.value })}
                     className="form-control"
                     placeholder="Name of the person who performed the audit"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
-                  <small style={{ color: '#64748b' }}>Recorded By is set automatically from the signed-in account.</small>
+                  <small style={{ color: 'var(--c-text-muted)' }}>Recorded By is set automatically from the signed-in account.</small>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Total Physical Count *
                     </label>
                     <input 
@@ -540,11 +540,11 @@ const OrgLibraryStock = () => {
                         });
                       }}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Verified Physical *
                     </label>
                     <input 
@@ -561,14 +561,14 @@ const OrgLibraryStock = () => {
                         });
                       }}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Missing Books Count
                     </label>
                     <input 
@@ -577,11 +577,11 @@ const OrgLibraryStock = () => {
                       value={formData.missingCount}
                       onChange={(e) => setFormData({ ...formData, missingCount: Number(e.target.value) })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Damaged Books Count
                     </label>
                     <input 
@@ -590,20 +590,20 @@ const OrgLibraryStock = () => {
                       value={formData.damagedCount}
                       onChange={(e) => setFormData({ ...formData, damagedCount: Number(e.target.value) })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Audit Status
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     <option value="Completed">Completed</option>
                     <option value="In Progress">In Progress</option>
@@ -614,8 +614,8 @@ const OrgLibraryStock = () => {
 
               <div style={{
                 padding: '16px 24px',
-                background: '#f8fafc',
-                borderTop: '1px solid #e2e8f0',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px'
@@ -626,9 +626,9 @@ const OrgLibraryStock = () => {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#fff',
-                    color: '#475569',
+                    border: '1px solid var(--c-border)',
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
                     fontWeight: '600',
                     cursor: 'pointer'
                   }}

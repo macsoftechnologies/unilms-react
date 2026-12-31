@@ -468,11 +468,11 @@ const OrgFeesMatrix = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>&times;</button>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '15px' }}>&times;</button>
           </div>
         )}
 
@@ -499,12 +499,12 @@ const OrgFeesMatrix = () => {
                 height: '48px',
                 minWidth: '48px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #4C1D95)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
@@ -512,15 +512,12 @@ const OrgFeesMatrix = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Unified Fee Matrix &amp; Department Packages
+                <h2 style={{ fontSize: 'var(--fs-title)', fontWeight: '700', margin: 0, color: 'var(--c-text-strong)' }}>
+                  Fee structure
                 </h2>
-                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
-                  ERP DESK 1
-                </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Configure department-wise degree fee matrices, one-time building funds, and term breakdown across joining batches
+              <p style={{ margin: '4px 0 0 0', fontSize: '13.5px', color: 'var(--c-text-muted)' }}>
+                Configure programme fee structures, one-time fees and semester breakdowns
               </p>
             </div>
           </div>
@@ -569,13 +566,13 @@ const OrgFeesMatrix = () => {
         >
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px', textTransform: 'uppercase' }}>
-              <i className="fa-solid fa-building-columns me-1" style={{ color: '#7C3AED' }}></i> 1. Academic Department
+              <i className="fa-solid fa-building-columns me-1" style={{ color: 'var(--c-brand)' }}></i> 1. Academic Department
             </label>
             <select
               value={selectedDeptId}
               onChange={(e) => handleDepartmentChange(e.target.value)}
               className="form-control"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13.5px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13px' }}
             >
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -593,7 +590,7 @@ const OrgFeesMatrix = () => {
               value={selectedProgramId}
               onChange={(e) => handleProgramChange(e.target.value)}
               className="form-control"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13.5px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13px' }}
             >
               {programs
                 .filter(p => !selectedDeptId || p.departmentId === selectedDeptId || p.department?.id === selectedDeptId)
@@ -607,13 +604,13 @@ const OrgFeesMatrix = () => {
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px', textTransform: 'uppercase' }}>
-              <i className="fa-solid fa-calendar-days me-1" style={{ color: '#D97706' }}></i> 3. Admitted Batch / Cohort
+              <i className="fa-solid fa-calendar-days me-1" style={{ color: 'var(--c-warning-fg)' }}></i> 3. Admitted Batch / Cohort
             </label>
             <select
               value={selectedBatchYear}
               onChange={(e) => setSelectedBatchYear(e.target.value)}
               className="form-control"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13.5px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', fontWeight: '600', fontSize: '13px' }}
             >
               {programCohorts.length > 0 ? (
                 programCohorts.map((c) => {
@@ -656,10 +653,10 @@ const OrgFeesMatrix = () => {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="badge" style={{ background: '#7C3AED', color: '#fff', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+              <span className="badge" style={{ background: 'var(--c-brand)', color: '#fff', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                 {programCode}
               </span>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 {programName}
               </h3>
               <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -670,10 +667,10 @@ const OrgFeesMatrix = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: '700' }}>
+              <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: '700' }}>
                 Total 1-Time Joining Charges
               </div>
-              <div style={{ fontSize: '17px', fontWeight: '800', color: '#D97706' }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                 ₹{oneTimeJoiningSubtotal.toLocaleString()}
               </div>
             </div>
@@ -681,10 +678,10 @@ const OrgFeesMatrix = () => {
             <div style={{ width: '1px', height: '32px', background: 'var(--border-color)' }}></div>
 
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: '700' }}>
+              <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: '700' }}>
                 Total Program Commitment
               </div>
-              <div style={{ fontSize: '20px', fontWeight: '900', color: '#7C3AED' }}>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-brand)' }}>
                 ₹{degreeGrandTotal.toLocaleString()}
               </div>
             </div>
@@ -704,11 +701,11 @@ const OrgFeesMatrix = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(217, 119, 6, 0.12)', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(217, 119, 6, 0.12)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-landmark"></i>
               </div>
               <div>
-                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Section A: One-Time Joining Fees (Applies strictly to {termUnit} 1 on Matriculation)
                 </h4>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -716,7 +713,7 @@ const OrgFeesMatrix = () => {
                 </div>
               </div>
             </div>
-            <span className="badge" style={{ background: 'rgba(217, 119, 6, 0.1)', color: '#D97706', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+            <span className="badge" style={{ background: 'rgba(217, 119, 6, 0.1)', color: 'var(--c-warning-fg)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
               Subtotal: ₹{oneTimeJoiningSubtotal.toLocaleString()}
             </span>
           </div>
@@ -727,9 +724,9 @@ const OrgFeesMatrix = () => {
                 <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Building &amp; Infra Development Fund
                 </span>
-                <span className="badge" style={{ background: '#FEE2E2', color: '#DC2626', fontSize: '10px', fontWeight: '700' }}>Non-Refundable</span>
+                <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700' }}>Non-Refundable</span>
               </div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                 Institutional capital expansion, campus facilities, and infrastructure
               </div>
               <div style={{ position: 'relative' }}>
@@ -739,7 +736,7 @@ const OrgFeesMatrix = () => {
                   value={joiningFees.bldgFund}
                   onChange={(e) => setJoiningFees({ ...joiningFees, bldgFund: Number(e.target.value) })}
                   className="form-control"
-                  style={{ paddingLeft: '26px', fontWeight: '800', fontSize: '14px', borderRadius: '8px' }}
+                  style={{ paddingLeft: '26px', fontWeight: '700', fontSize: '13.5px', borderRadius: '8px' }}
                 />
               </div>
             </div>
@@ -749,9 +746,9 @@ const OrgFeesMatrix = () => {
                 <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Caution &amp; Security Deposit
                 </span>
-                <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontSize: '10px', fontWeight: '700' }}>Refundable</span>
+                <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700' }}>Refundable</span>
               </div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                 Held in trust against library &amp; lab damages; refunded upon final graduation
               </div>
               <div style={{ position: 'relative' }}>
@@ -761,7 +758,7 @@ const OrgFeesMatrix = () => {
                   value={joiningFees.cautionDeposit}
                   onChange={(e) => setJoiningFees({ ...joiningFees, cautionDeposit: Number(e.target.value) })}
                   className="form-control"
-                  style={{ paddingLeft: '26px', fontWeight: '800', fontSize: '14px', borderRadius: '8px' }}
+                  style={{ paddingLeft: '26px', fontWeight: '700', fontSize: '13.5px', borderRadius: '8px' }}
                 />
               </div>
             </div>
@@ -771,9 +768,9 @@ const OrgFeesMatrix = () => {
                 <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Admission &amp; Student Kit Fee
                 </span>
-                <span className="badge" style={{ background: '#EFF6FF', color: '#2563EB', fontSize: '10px', fontWeight: '700' }}>Admin Kit</span>
+                <span className="badge" style={{ background: '#EFF6FF', color: '#2563EB', fontSize: '12px', fontWeight: '700' }}>Admin Kit</span>
               </div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                 Identity smart card, orientation, university handbook, and registration
               </div>
               <div style={{ position: 'relative' }}>
@@ -783,7 +780,7 @@ const OrgFeesMatrix = () => {
                   value={joiningFees.admissionFee}
                   onChange={(e) => setJoiningFees({ ...joiningFees, admissionFee: Number(e.target.value) })}
                   className="form-control"
-                  style={{ paddingLeft: '26px', fontWeight: '800', fontSize: '14px', borderRadius: '8px' }}
+                  style={{ paddingLeft: '26px', fontWeight: '700', fontSize: '13.5px', borderRadius: '8px' }}
                 />
               </div>
             </div>
@@ -797,17 +794,17 @@ const OrgFeesMatrix = () => {
             border: '1px solid var(--border-color)',
             borderRadius: '14px',
             padding: '20px',
-            marginBottom: '24px',
+            marginBottom: '16px',
             boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.12)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(37, 99, 235, 0.12)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-calendar-check"></i>
               </div>
               <div>
-                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Section B: {termUnit}-Wise Academic Breakdown ({totalSemestersCount} {termUnit}{totalSemestersCount > 1 ? 's' : ''})
                 </h4>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -827,7 +824,7 @@ const OrgFeesMatrix = () => {
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>Lab / Immersion</th>
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>Exam &amp; Library</th>
                   <th style={{ padding: '12px 14px', textAlign: 'right' }}>1-Time Joining</th>
-                  <th style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '800', color: 'var(--text-primary)' }}>Total Demand (₹)</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: 'var(--text-primary)' }}>Total Demand (₹)</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Status</th>
                   <th style={{ padding: '12px 14px', textAlign: 'center' }}>Action</th>
                 </tr>
@@ -836,10 +833,10 @@ const OrgFeesMatrix = () => {
                 {semesterRows.map((row) => (
                   <tr key={row.semesterNum} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
                         {termUnit} {row.semesterNum}
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {isAnnual ? (row.semesterNum === 1 ? 'Admission Year' : 'Annual Term') : `Year ${row.yearNum} ${row.semesterNum === 1 ? '• Admission Term' : ''}`}
                       </div>
                     </td>
@@ -857,23 +854,23 @@ const OrgFeesMatrix = () => {
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       {row.joiningFee > 0 ? (
-                        <span className="badge" style={{ background: '#FEF3C7', color: '#B45309', fontWeight: '700' }}>
+                        <span className="badge" style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', fontWeight: '700' }}>
                           +₹{row.joiningFee.toLocaleString()}
                         </span>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>—</span>
                       )}
                     </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '900', color: row.totalDemand != null ? '#7C3AED' : 'var(--text-muted)', fontSize: '14.5px' }}>
+                    <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: '700', color: row.totalDemand != null ? '#7C3AED' : 'var(--text-muted)', fontSize: '13.5px' }}>
                       {row.totalDemand != null ? `₹${row.totalDemand.toLocaleString()}` : '—'}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                       {row.isConfigured ? (
-                        <span className="badge" style={{ background: '#D1FAE5', color: '#059669', fontWeight: '700', fontSize: '11px' }}>
+                        <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px' }}>
                           <i className="fa-solid fa-circle-check me-1"></i> Saved
                         </span>
                       ) : (
-                        <span className="badge" style={{ background: 'rgba(100,116,139,0.12)', color: '#64748B', fontWeight: '600', fontSize: '11px' }}>
+                        <span className="badge" style={{ background: 'rgba(100,116,139,0.12)', color: 'var(--c-text-muted)', fontWeight: '600', fontSize: '12px' }}>
                           Not set
                         </span>
                       )}
@@ -918,13 +915,13 @@ const OrgFeesMatrix = () => {
                 borderRadius: '16px',
                 width: '100%',
                 maxWidth: '480px',
-                padding: '24px',
+                padding: '18px',
                 boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800' }}>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                     Configure {termUnit} {editingSemester.semesterNum} Heads
                   </h3>
                   <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -933,7 +930,7 @@ const OrgFeesMatrix = () => {
                 </div>
                 <button
                   onClick={() => setIsEditModalOpen(false)}
-                  style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  style={{ background: 'transparent', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)' }}
                 >
                   &times;
                 </button>
@@ -983,7 +980,7 @@ const OrgFeesMatrix = () => {
                 </div>
 
                 {editingSemester.semesterNum === 1 && (
-                  <div style={{ background: '#FEF3C7', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: '#92400E' }}>
+                  <div style={{ background: 'var(--c-warning-bg)', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px', fontSize: '12px', color: 'var(--c-warning-fg)' }}>
                     <i className="fa-solid fa-circle-info me-1"></i>
                     Semester 1 automatically inherits Section A One-Time Joining Fees (+₹{oneTimeJoiningSubtotal.toLocaleString()}).
                   </div>
@@ -1041,17 +1038,17 @@ const OrgFeesMatrix = () => {
             >
               <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <i className="fa-solid fa-tags"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Fee Heads Catalog</h3>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Fee Heads Catalog</h3>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Institutional Chart of Accounts Heads</div>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsCatalogDrawerOpen(false)}
-                  style={{ background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}
                 >
                   &times;
                 </button>
@@ -1059,7 +1056,7 @@ const OrgFeesMatrix = () => {
 
               <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
                 <form onSubmit={handleCreateFeeType} style={{ background: 'rgba(0,0,0,0.02)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '14px', marginBottom: '20px' }}>
-                  <div style={{ fontSize: '13px', fontWeight: '800', marginBottom: '10px', color: 'var(--text-primary)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '700', marginBottom: '10px', color: 'var(--text-primary)' }}>
                     + Add New Fee Head to Catalog
                   </div>
                   <div style={{ marginBottom: '10px' }}>
@@ -1098,7 +1095,7 @@ const OrgFeesMatrix = () => {
                   </button>
                 </form>
 
-                <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '10px' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '10px' }}>
                   Active Fee Heads in System ({feeTypes.length})
                 </div>
 
@@ -1107,9 +1104,9 @@ const OrgFeesMatrix = () => {
                     <div key={ft.id} style={{ border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 12px', background: 'var(--card-bg, #fff)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)' }}>{ft.name}</span>
-                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontSize: '10.5px' }}>{ft.code || 'FEE'}</span>
+                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontSize: '12px' }}>{ft.code || 'FEE'}</span>
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '3px' }}>
                         Applicability: {ft.applicableTo || 'All Students'} &bull; GL: {ft.glHead || 'General Ledger'}
                       </div>
                     </div>

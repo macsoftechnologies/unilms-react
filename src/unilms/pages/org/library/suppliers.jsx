@@ -166,7 +166,7 @@ const OrgLibrarySuppliers = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
@@ -190,7 +190,7 @@ const OrgLibrarySuppliers = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
             }}
           >
@@ -198,11 +198,11 @@ const OrgLibrarySuppliers = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Publishers & Book Distributors
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Suppliers
               </h2>
               {isSyncing && (
-                <span style={{ fontSize: '11px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
                 </span>
               )}
@@ -246,7 +246,7 @@ const OrgLibrarySuppliers = () => {
               fontWeight: '700',
               fontSize: '13px',
               textDecoration: 'none',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               background: 'var(--card-bg, #fff)',
               color: 'var(--text-primary, #334155)',
               display: 'inline-flex',
@@ -255,7 +255,7 @@ const OrgLibrarySuppliers = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-book-open" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-book-open" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Library Overview</span>
           </Link>
         </div>
@@ -268,7 +268,7 @@ const OrgLibrarySuppliers = () => {
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -276,7 +276,7 @@ const OrgLibrarySuppliers = () => {
         gap: '12px'
       }}>
         <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+          <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
           <input 
             type="text"
             placeholder="Search by vendor name, contact person, or email..."
@@ -286,13 +286,13 @@ const OrgLibrarySuppliers = () => {
             style={{
               paddingLeft: '36px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontSize: '13.5px',
+              border: '1px solid var(--c-border)',
+              fontSize: '13px',
               width: '100%'
             }}
           />
         </div>
-        <div style={{ fontSize: '13px', color: '#64748b' }}>
+        <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>
           Active vendors: <strong>{suppliers.length}</strong> registered partners
         </div>
       </div>
@@ -302,19 +302,19 @@ const OrgLibrarySuppliers = () => {
         background: 'var(--card-bg, #fff)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         overflow: 'hidden'
       }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publisher / Vendor Name</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Contact Person</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Phone</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Email</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>GSTIN / Tax ID</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publisher / Vendor Name</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Contact Person</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Phone</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Email</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>GSTIN / Tax ID</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -324,31 +324,31 @@ const OrgLibrarySuppliers = () => {
                 paginatedSuppliers.map((sup) => (
                   <tr key={sup.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px' }}>{sup.name}</strong>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{sup.name}</strong>
                       {sup.address && (
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', maxWidth: '300px' }}>
-                          <i className="fa-solid fa-location-dot me-1" style={{ color: '#94a3b8' }}></i>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px', maxWidth: '300px' }}>
+                          <i className="fa-solid fa-location-dot me-1" style={{ color: 'var(--c-text-muted)' }}></i>
                           {sup.address}
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
                       {sup.contactPerson || sup.contact_person || '—'}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#475569' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {sup.phone ? (
-                        <span><i className="fa-solid fa-phone me-1" style={{ color: '#94a3b8' }}></i>{sup.phone}</span>
+                        <span><i className="fa-solid fa-phone me-1" style={{ color: 'var(--c-text-muted)' }}></i>{sup.phone}</span>
                       ) : '—'}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#475569' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {sup.email ? (
                         <span style={{ color: '#2563eb' }}>
-                          <i className="fa-regular fa-envelope me-1" style={{ color: '#94a3b8' }}></i>
+                          <i className="fa-regular fa-envelope me-1" style={{ color: 'var(--c-text-muted)' }}></i>
                           {sup.email}
                         </span>
                       ) : '—'}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: '#64748b', fontFamily: 'monospace' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text-muted)', fontFamily: 'monospace' }}>
                       {sup.gstin || '—'}
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle', textAlign: 'right' }}>
@@ -362,8 +362,8 @@ const OrgLibrarySuppliers = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#334155',
-                            borderColor: '#cbd5e1'
+                            color: 'var(--c-text)',
+                            borderColor: 'var(--c-border)'
                           }}
                         >
                           <i className="fa-solid fa-pen-to-square me-1"></i> Edit
@@ -377,7 +377,7 @@ const OrgLibrarySuppliers = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#ef4444',
+                            color: 'var(--c-danger-fg)',
                             borderColor: '#fca5a5'
                           }}
                         >
@@ -389,7 +389,7 @@ const OrgLibrarySuppliers = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ padding: '36px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="6" style={{ padding: '36px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-building-circle-xmark" style={{ fontSize: '32px', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}></i>
                     No suppliers or publishers found.
                   </td>
@@ -439,24 +439,24 @@ const OrgLibrarySuppliers = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderBottom: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
                 </h3>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Publisher / Vendor Name *
                   </label>
                   <input 
@@ -467,12 +467,12 @@ const OrgLibrarySuppliers = () => {
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="form-control"
                     placeholder="e.g. Pearson India Education Services"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Contact Person
                   </label>
                   <input 
@@ -482,13 +482,13 @@ const OrgLibrarySuppliers = () => {
                     onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                     className="form-control"
                     placeholder="e.g. Amit Deshmukh"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Phone
                     </label>
                     <input 
@@ -500,11 +500,11 @@ const OrgLibrarySuppliers = () => {
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="form-control"
                       placeholder="e.g. 9876543210"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Email
                     </label>
                     <input 
@@ -514,13 +514,13 @@ const OrgLibrarySuppliers = () => {
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="form-control"
                       placeholder="e.g. sales@pearson.co.in"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     GSTIN / Tax ID
                   </label>
                   <input 
@@ -530,12 +530,12 @@ const OrgLibrarySuppliers = () => {
                     onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
                     className="form-control"
                     placeholder="e.g. 27AABCP1234F1Z5"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Office Address
                   </label>
                   <textarea 
@@ -545,15 +545,15 @@ const OrgLibrarySuppliers = () => {
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     className="form-control"
                     placeholder="e.g. 7th Floor, Knowledge City, Pune - 411001"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   ></textarea>
                 </div>
               </div>
 
               <div style={{
                 padding: '16px 24px',
-                background: '#f8fafc',
-                borderTop: '1px solid #e2e8f0',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px'
@@ -564,9 +564,9 @@ const OrgLibrarySuppliers = () => {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#fff',
-                    color: '#475569',
+                    border: '1px solid var(--c-border)',
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
                     fontWeight: '600',
                     cursor: 'pointer'
                   }}

@@ -16,7 +16,7 @@ const SETUP_STEPS = [
     to: '/unilms/org/systems/settings',
     cta: 'Open Settings',
     icon: 'fa-solid fa-gear',
-    color: '#7C3AED',
+    color: 'var(--c-brand)',
   },
   {
     key: 'academicYearsDone',
@@ -49,7 +49,7 @@ const SETUP_STEPS = [
     to: '/unilms/org/academics/departments',
     cta: 'Configure Departments',
     icon: 'fa-solid fa-building-columns',
-    color: '#4F46E5',
+    color: 'var(--c-brand)',
   },
   {
     key: 'programsDone',
@@ -82,7 +82,7 @@ const SETUP_STEPS = [
     to: '/unilms/org/academics/subjects',
     cta: 'Configure Subjects',
     icon: 'fa-solid fa-book',
-    color: '#D97706',
+    color: 'var(--c-warning-fg)',
   },
   {
     key: 'studentsDone',
@@ -93,7 +93,7 @@ const SETUP_STEPS = [
     to: '/unilms/org/students',
     cta: 'Go to Students',
     icon: 'fa-solid fa-user-graduate',
-    color: '#059669',
+    color: 'var(--c-success-fg)',
   },
 ];
 
@@ -212,7 +212,7 @@ const CampusSetupGuide = () => {
           maxWidth: '520px',
           background: 'var(--bg-card, #FFFFFF)',
           borderRadius: '20px',
-          border: '1px solid var(--border-color, #E2E8F0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           boxShadow: '0 24px 60px rgba(15, 23, 42, 0.25)',
           overflow: 'hidden',
         }}
@@ -221,7 +221,7 @@ const CampusSetupGuide = () => {
         <div
           style={{
             padding: '16px 22px',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -229,10 +229,10 @@ const CampusSetupGuide = () => {
           }}
         >
           <div>
-            <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#7C3AED', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
               Welcome to {tenant?.name || 'UniLMS'}
             </div>
-            <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
               Campus Setup Tour ({completedCount}/{SETUP_STEPS.length} Done)
             </div>
           </div>
@@ -242,7 +242,7 @@ const CampusSetupGuide = () => {
             style={{
               background: 'none',
               border: 'none',
-              color: '#64748B',
+              color: 'var(--c-text-muted)',
               fontSize: '12.5px',
               fontWeight: '700',
               cursor: 'pointer',
@@ -260,12 +260,12 @@ const CampusSetupGuide = () => {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: `${current.color}18`,
+              background: `color-mix(in srgb, ${current.color} 9%, transparent)`,
               color: current.color,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '24px',
+              fontSize: '20px',
               marginBottom: '14px',
             }}
           >
@@ -273,20 +273,20 @@ const CampusSetupGuide = () => {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span style={{ fontSize: '11px', fontWeight: '800', color: current.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <span style={{ fontSize: '12px', fontWeight: '700', color: current.color, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {current.step} &bull; {current.subtitle}
             </span>
             {isStepDone && (
-              <span style={{ fontSize: '10.5px', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', background: '#DCFCE7', color: '#15803D' }}>
+              <span style={{ fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)' }}>
                 Done ✓
               </span>
             )}
           </div>
 
-          <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
             {current.title}
           </h3>
-          <p style={{ margin: '0 auto 18px', maxWidth: '420px', fontSize: '13.5px', color: 'var(--text-muted, #64748B)', lineHeight: '1.55' }}>
+          <p style={{ margin: '0 auto 18px', maxWidth: '420px', fontSize: '13px', color: 'var(--text-muted, #64748B)', lineHeight: '1.55' }}>
             {current.desc}
           </p>
 
@@ -341,7 +341,7 @@ const CampusSetupGuide = () => {
         <div
           style={{
             padding: '14px 22px',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -375,7 +375,7 @@ const CampusSetupGuide = () => {
                 borderRadius: '8px',
                 fontSize: '12.5px',
                 fontWeight: '700',
-                background: '#7C3AED',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
                 border: 'none',
                 cursor: 'pointer',

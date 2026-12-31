@@ -116,7 +116,7 @@ const initialGateways = [
 
 const SuperAdminSettings = () => {
   // Navigation Tabs: 'gateways' (default as requested) | 'general' | 'smtp' | 'security'
-  const [activeTab, setActiveTab] = useState('gateways');
+  const [activeTab, setActiveTab] = useState('general');
 
   // General Settings State (loaded from PostgreSQL PlatformSetting)
   const [settings, setSettings] = useState({
@@ -411,7 +411,7 @@ const SuperAdminSettings = () => {
         <div
           style={{
             background: 'var(--bg-card, #ffffff)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             padding: '8px 16px',
             marginBottom: '10px',
@@ -430,19 +430,19 @@ const SuperAdminSettings = () => {
                 height: '32px',
                 minWidth: '32px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #4F46E5, #3730A3)',
+                background: 'var(--c-brand)',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '15px',
+                fontSize: '14px',
                 boxShadow: '0 2px 8px rgba(79, 70, 229, 0.25)'
               }}
             >
               <i className="fa-solid fa-gear"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '14px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)' }}>
+              <h2 style={{ fontSize: '13.5px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)' }}>
                 System &amp; Gateway Settings
               </h2>
             </div>
@@ -464,7 +464,7 @@ const SuperAdminSettings = () => {
               }}
               className="btn btn-primary"
               style={{
-                background: '#4F46E5',
+                background: 'var(--c-brand)',
                 border: 'none',
                 padding: '6px 14px',
                 borderRadius: '7px',
@@ -490,11 +490,11 @@ const SuperAdminSettings = () => {
               padding: '12px 20px',
               marginBottom: '20px',
               borderRadius: '12px',
-              background: '#ECFDF5',
+              background: 'var(--c-success-bg)',
               border: '1px solid #A7F3D0',
               color: '#065F46',
               fontWeight: '600',
-              fontSize: '13.5px',
+              fontSize: '13px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -502,12 +502,12 @@ const SuperAdminSettings = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <i className="fa-solid fa-circle-check" style={{ color: '#10B981', fontSize: '16px' }}></i>
+              <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)', fontSize: '16px' }}></i>
               <span>{savedToast}</span>
             </div>
             <button
               onClick={() => setSavedToast(null)}
-              style={{ background: 'none', border: 'none', color: '#065F46', cursor: 'pointer', fontSize: '14px' }}
+              style={{ background: 'none', border: 'none', color: '#065F46', cursor: 'pointer', fontSize: '13.5px' }}
             >
               <i className="fa-solid fa-xmark"></i>
             </button>
@@ -518,7 +518,7 @@ const SuperAdminSettings = () => {
         <div
           style={{
             background: 'var(--bg-card, #ffffff)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             padding: '4px',
             marginBottom: '12px',
@@ -527,39 +527,7 @@ const SuperAdminSettings = () => {
             gap: '4px'
           }}
         >
-          <button
-            type="button"
-            onClick={() => setActiveTab('gateways')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '6px',
-              fontSize: '12px',
-              fontWeight: '700',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s',
-              background: activeTab === 'gateways' ? '#4F46E5' : 'transparent',
-              color: activeTab === 'gateways' ? '#ffffff' : 'var(--text-main, #334155)'
-            }}
-          >
-            <i className="fa-solid fa-credit-card"></i>
-            <span>Payment Gateways</span>
-            <span
-              style={{
-                fontSize: '10px',
-                background: activeTab === 'gateways' ? 'rgba(255,255,255,0.25)' : '#e2e8f0',
-                color: activeTab === 'gateways' ? '#fff' : '#475569',
-                padding: '1px 6px',
-                borderRadius: '8px',
-                fontWeight: '800'
-              }}
-            >
-              {gateways.length}
-            </span>
-          </button>
+          {/* v1.1: 'gateways' tab hidden - each college sets this up under Administration */}
 
           <button
             type="button"
@@ -627,39 +595,7 @@ const SuperAdminSettings = () => {
             <span>Security &amp; Access</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('sms')}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '6px',
-              fontSize: '12px',
-              fontWeight: '700',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s',
-              background: activeTab === 'sms' ? '#4F46E5' : 'transparent',
-              color: activeTab === 'sms' ? '#ffffff' : 'var(--text-main, #334155)'
-            }}
-          >
-            <i className="fa-solid fa-comment-sms"></i>
-            <span>SMS Gateway</span>
-            <span
-              style={{
-                fontSize: '9.5px',
-                background: smsSettings.enabled ? '#059669' : '#94a3b8',
-                color: '#fff',
-                padding: '1px 6px',
-                borderRadius: '8px',
-                fontWeight: '800'
-              }}
-            >
-              {smsSettings.enabled ? 'ACTIVE' : 'FALLBACK'}
-            </span>
-          </button>
+          {/* v1.1: 'sms' tab hidden - each college sets this up under Administration */}
 
           <button
             type="button"
@@ -683,12 +619,12 @@ const SuperAdminSettings = () => {
             <span>Master Data</span>
             <span
               style={{
-                fontSize: '9.5px',
+                fontSize: '12px',
                 background: activeTab === 'masterdata' ? 'rgba(255,255,255,0.25)' : '#e2e8f0',
                 color: activeTab === 'masterdata' ? '#fff' : '#475569',
                 padding: '1px 6px',
                 borderRadius: '8px',
-                fontWeight: '800'
+                fontWeight: '700'
               }}
             >
               {degreeStreams.length}
@@ -729,8 +665,8 @@ const SuperAdminSettings = () => {
               padding: '12px 16px',
               borderRadius: '10px',
               border: '1px solid #fcd34d',
-              background: '#fffbeb',
-              color: '#92400e',
+              background: 'var(--c-warning-bg)',
+              color: 'var(--c-warning-fg)',
               fontSize: '12.5px',
               lineHeight: 1.55,
               display: 'flex',
@@ -759,7 +695,7 @@ const SuperAdminSettings = () => {
         {activeTab === 'masterdata' && (
           <div
             role="note"
-            style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: '10px', border: '1px solid #a7f3d0', background: '#ecfdf5', color: '#065f46', fontSize: '12.5px', lineHeight: 1.55 }}
+            style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: '10px', border: '1px solid #a7f3d0', background: 'var(--c-success-bg)', color: '#065f46', fontSize: '12.5px', lineHeight: 1.55 }}
           >
             <i className="fa-solid fa-circle-check me-1"></i>
             <strong>Shared by every college.</strong> The Degree Catalogue, Outcome Templates and Academic Levels here are used by all institutions (College Admin → Academics → Programs). Each section opens read-only — click Edit to change it.
@@ -783,7 +719,7 @@ const SuperAdminSettings = () => {
               <div
                 style={{
                   background: 'var(--bg-card, #fff)',
-                  border: '1px solid var(--border-color, #e2e8f0)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   borderRadius: '14px',
                   padding: '16px 20px',
                   display: 'flex',
@@ -801,19 +737,19 @@ const SuperAdminSettings = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '20px'
+                    fontSize: '18px'
                   }}
                 >
                   <i className="fa-solid fa-bolt"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
                     Primary Payment Gateway
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main, #1e293b)' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
                     {defaultGateway ? defaultGateway.name : 'Razorpay'}
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#10B981', fontWeight: '700' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>
                     <i className="fa-solid fa-circle-check me-1"></i> Default Routing Active
                   </div>
                 </div>
@@ -822,7 +758,7 @@ const SuperAdminSettings = () => {
               <div
                 style={{
                   background: 'var(--bg-card, #fff)',
-                  border: '1px solid var(--border-color, #e2e8f0)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   borderRadius: '14px',
                   padding: '16px 20px',
                   display: 'flex',
@@ -836,23 +772,23 @@ const SuperAdminSettings = () => {
                     height: '44px',
                     borderRadius: '12px',
                     background: 'rgba(16, 185, 129, 0.12)',
-                    color: '#10B981',
+                    color: 'var(--c-success-fg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '20px'
+                    fontSize: '18px'
                   }}
                 >
                   <i className="fa-solid fa-toggle-on"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
                     Active Gateways
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main, #1e293b)' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>
                     {enabledCount} of {gateways.length} Enabled
                   </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
                     Ready for Checkout &amp; Invoicing
                   </div>
                 </div>
@@ -861,7 +797,7 @@ const SuperAdminSettings = () => {
               <div
                 style={{
                   background: 'var(--bg-card, #fff)',
-                  border: '1px solid var(--border-color, #e2e8f0)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   borderRadius: '14px',
                   padding: '16px 20px',
                   display: 'flex',
@@ -875,23 +811,23 @@ const SuperAdminSettings = () => {
                     height: '44px',
                     borderRadius: '12px',
                     background: 'rgba(245, 158, 11, 0.12)',
-                    color: '#D97706',
+                    color: 'var(--c-warning-fg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '20px'
+                    fontSize: '18px'
                   }}
                 >
                   <i className="fa-solid fa-flask"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
                     Environment Mode
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#D97706' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                     Test &amp; Live Available
                   </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
                     Per-gateway toggle enabled
                   </div>
                 </div>
@@ -900,7 +836,7 @@ const SuperAdminSettings = () => {
               <div
                 style={{
                   background: 'var(--bg-card, #fff)',
-                  border: '1px solid var(--border-color, #e2e8f0)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   borderRadius: '14px',
                   padding: '16px 20px',
                   display: 'flex',
@@ -914,23 +850,23 @@ const SuperAdminSettings = () => {
                     height: '44px',
                     borderRadius: '12px',
                     background: 'rgba(99, 102, 241, 0.12)',
-                    color: '#6366F1',
+                    color: 'var(--c-brand)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '20px'
+                    fontSize: '18px'
                   }}
                 >
                   <i className="fa-solid fa-webhook"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase' }}>
                     Webhook Listener
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#6366F1' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-brand)' }}>
                     Real-time Sync
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#10B981', fontWeight: '700' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>
                     <i className="fa-solid fa-arrow-trend-up me-1"></i> Auto Payment Reconciliation
                   </div>
                 </div>
@@ -941,7 +877,7 @@ const SuperAdminSettings = () => {
             <div
               style={{
                 background: 'var(--bg-card, #fff)',
-                border: '1px solid var(--border-color, #e2e8f0)',
+                border: '1px solid var(--border-color, var(--c-border))',
                 borderRadius: '14px',
                 padding: '12px 18px',
                 marginBottom: '20px',
@@ -954,7 +890,7 @@ const SuperAdminSettings = () => {
             >
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', flex: 1, maxWidth: '700px' }}>
                 <div style={{ position: 'relative', flex: 1, minWidth: 'min(100%, 220px)' }}>
-                  <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '13px' }}></i>
+                  <i className="fa-solid fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
                   <input
                     type="text"
                     placeholder="Search payment gateways (e.g. Razorpay, Stripe)..."
@@ -967,9 +903,9 @@ const SuperAdminSettings = () => {
                       height: '34px',
                       fontSize: '12.5px',
                       borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--c-border)',
                       outline: 'none',
-                      background: '#fff'
+                      background: 'var(--c-surface)'
                     }}
                   />
                 </div>
@@ -981,10 +917,10 @@ const SuperAdminSettings = () => {
                     height: '34px',
                     fontSize: '12.5px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--c-border)',
                     padding: '0 12px',
                     outline: 'none',
-                    background: '#fff',
+                    background: 'var(--c-surface)',
                     cursor: 'pointer'
                   }}
                 >
@@ -1005,16 +941,16 @@ const SuperAdminSettings = () => {
                     borderRadius: '8px',
                     fontSize: '12.5px',
                     fontWeight: '700',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
-                    color: '#334155',
+                    border: '1px solid var(--c-border)',
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
                     cursor: 'pointer'
                   }}
                 >
-                  <i className="fa-solid fa-plus-circle" style={{ color: '#4F46E5' }}></i>
+                  <i className="fa-solid fa-plus-circle" style={{ color: 'var(--c-brand)' }}></i>
                   <span>Add Custom Gateway</span>
                 </button>
               </div>
@@ -1065,8 +1001,8 @@ const SuperAdminSettings = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '20px',
-                            boxShadow: `0 3px 10px ${gw.accentColor}40`
+                            fontSize: '18px',
+                            boxShadow: `0 3px 10px color-mix(in srgb, ${gw.accentColor} 25%, transparent)`
                           }}
                         >
                           <i className={gw.icon}></i>
@@ -1074,16 +1010,16 @@ const SuperAdminSettings = () => {
 
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#1e293b' }}>
+                            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                               {gw.name}
                             </h3>
                             {gw.isDefault && (
                               <span
                                 style={{
                                   background: 'rgba(79, 70, 229, 0.1)',
-                                  color: '#4F46E5',
-                                  fontSize: '11px',
-                                  fontWeight: '800',
+                                  color: 'var(--c-brand)',
+                                  fontSize: '12px',
+                                  fontWeight: '700',
                                   padding: '2px 8px',
                                   borderRadius: '12px',
                                   border: '1px solid rgba(79, 70, 229, 0.2)'
@@ -1096,8 +1032,8 @@ const SuperAdminSettings = () => {
                               style={{
                                 background: isLive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
                                 color: isLive ? '#059669' : '#D97706',
-                                fontSize: '11px',
-                                fontWeight: '800',
+                                fontSize: '12px',
+                                fontWeight: '700',
                                 padding: '2px 8px',
                                 borderRadius: '12px',
                                 border: isLive ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)',
@@ -1108,7 +1044,7 @@ const SuperAdminSettings = () => {
                               {isLive ? 'Live Mode' : 'Test Mode'}
                             </span>
                           </div>
-                          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+                          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                             {gw.description}
                           </p>
                         </div>
@@ -1149,7 +1085,7 @@ const SuperAdminSettings = () => {
                           type="button"
                           onClick={() => setExpandedGateway(isExpanded ? null : gw.id)}
                           style={{
-                            background: '#f1f5f9',
+                            background: 'var(--c-surface-subtle)',
                             border: 'none',
                             width: '32px',
                             height: '32px',
@@ -1158,7 +1094,7 @@ const SuperAdminSettings = () => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            color: '#475569'
+                            color: 'var(--c-text)'
                           }}
                         >
                           <i className={`fa-solid fa-chevron-${isExpanded ? 'up' : 'down'}`} style={{ fontSize: '12px' }}></i>
@@ -1168,12 +1104,12 @@ const SuperAdminSettings = () => {
 
                     {/* Expanded Configuration Body */}
                     {isExpanded && (
-                      <div style={{ padding: '20px 24px', background: '#ffffff' }}>
+                      <div style={{ padding: '20px 24px', background: 'var(--c-surface)' }}>
                         {/* Environment Mode Switcher Radio Pill */}
                         <div
                           style={{
-                            background: '#f8fafc',
-                            border: '1px solid #e2e8f0',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '12px',
                             padding: '14px 18px',
                             marginBottom: '20px',
@@ -1185,10 +1121,10 @@ const SuperAdminSettings = () => {
                           }}
                         >
                           <div>
-                            <div style={{ fontSize: '13px', fontWeight: '800', color: '#1e293b' }}>
+                            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                               Gateway Environment Mode
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                               Select whether this provider executes simulated transactions (Sandbox) or real credit/UPI debits.
                             </div>
                           </div>
@@ -1196,8 +1132,8 @@ const SuperAdminSettings = () => {
                           <div
                             style={{
                               display: 'inline-flex',
-                              background: '#ffffff',
-                              border: '1px solid #cbd5e1',
+                              background: 'var(--c-surface)',
+                              border: '1px solid var(--c-border)',
                               padding: '3px',
                               borderRadius: '10px',
                               gap: '4px'
@@ -1258,18 +1194,18 @@ const SuperAdminSettings = () => {
                           {/* Column 1: Test / Sandbox Keys */}
                           <div
                             style={{
-                              background: '#fffbeb',
+                              background: 'var(--c-warning-bg)',
                               border: '1px solid #fde68a',
                               borderRadius: '14px',
                               padding: '18px'
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                              <i className="fa-solid fa-flask" style={{ color: '#D97706' }}></i>
-                              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#92400e' }}>
+                              <i className="fa-solid fa-flask" style={{ color: 'var(--c-warning-fg)' }}></i>
+                              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                                 Test / Sandbox API Keys
                               </h4>
-                              <span style={{ fontSize: '11px', color: '#b45309', background: '#fef3c7', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                              <span style={{ fontSize: '12px', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
                                 Safe for Testing
                               </span>
                             </div>
@@ -1290,8 +1226,8 @@ const SuperAdminSettings = () => {
                                     padding: '9px 40px 9px 12px',
                                     fontSize: '12.5px',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#ffffff',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface)',
                                     fontFamily: 'monospace',
                                     outline: 'none'
                                   }}
@@ -1315,7 +1251,7 @@ const SuperAdminSettings = () => {
                                   <i className={`fa-solid ${copiedKey === `${gw.id}_testKeyId` ? 'fa-check' : 'fa-copy'}`}></i>
                                 </button>
                               </div>
-                              <small style={{ fontSize: '11px', color: '#92400e', marginTop: '4px', display: 'block' }}>
+                              <small style={{ fontSize: '12px', color: 'var(--c-warning-fg)', marginTop: '4px', display: 'block' }}>
                                 Public key used in client-side checkout scripts
                               </small>
                             </div>
@@ -1336,8 +1272,8 @@ const SuperAdminSettings = () => {
                                     padding: '9px 70px 9px 12px',
                                     fontSize: '12.5px',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#ffffff',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface)',
                                     fontFamily: 'monospace',
                                     outline: 'none'
                                   }}
@@ -1350,7 +1286,7 @@ const SuperAdminSettings = () => {
                                     style={{
                                       background: 'none',
                                       border: 'none',
-                                      color: '#64748b',
+                                      color: 'var(--c-text-muted)',
                                       cursor: 'pointer',
                                       fontSize: '13px'
                                     }}
@@ -1373,7 +1309,7 @@ const SuperAdminSettings = () => {
                                   </button>
                                 </div>
                               </div>
-                              <small style={{ fontSize: '11px', color: '#92400e', marginTop: '4px', display: 'block' }}>
+                              <small style={{ fontSize: '12px', color: 'var(--c-warning-fg)', marginTop: '4px', display: 'block' }}>
                                 Keep confidential. Used for payment capture &amp; server signature
                               </small>
                             </div>
@@ -1382,18 +1318,18 @@ const SuperAdminSettings = () => {
                           {/* Column 2: Live / Production Keys */}
                           <div
                             style={{
-                              background: '#ecfdf5',
+                              background: 'var(--c-success-bg)',
                               border: '1px solid #a7f3d0',
                               borderRadius: '14px',
                               padding: '18px'
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                              <i className="fa-solid fa-satellite-dish" style={{ color: '#059669' }}></i>
-                              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#065f46' }}>
+                              <i className="fa-solid fa-satellite-dish" style={{ color: 'var(--c-success-fg)' }}></i>
+                              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '700', color: '#065f46' }}>
                                 Live / Production API Keys
                               </h4>
-                              <span style={{ fontSize: '11px', color: '#047857', background: '#d1fae5', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                              <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', background: 'var(--c-success-bg)', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
                                 Real Money Transactions
                               </span>
                             </div>
@@ -1414,8 +1350,8 @@ const SuperAdminSettings = () => {
                                     padding: '9px 40px 9px 12px',
                                     fontSize: '12.5px',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#ffffff',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface)',
                                     fontFamily: 'monospace',
                                     outline: 'none'
                                   }}
@@ -1439,7 +1375,7 @@ const SuperAdminSettings = () => {
                                   <i className={`fa-solid ${copiedKey === `${gw.id}_liveKeyId` ? 'fa-check' : 'fa-copy'}`}></i>
                                 </button>
                               </div>
-                              <small style={{ fontSize: '11px', color: '#047857', marginTop: '4px', display: 'block' }}>
+                              <small style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px', display: 'block' }}>
                                 Provided in your {gw.name} merchant dashboard under API Keys
                               </small>
                             </div>
@@ -1460,8 +1396,8 @@ const SuperAdminSettings = () => {
                                     padding: '9px 70px 9px 12px',
                                     fontSize: '12.5px',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#ffffff',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface)',
                                     fontFamily: 'monospace',
                                     outline: 'none'
                                   }}
@@ -1474,7 +1410,7 @@ const SuperAdminSettings = () => {
                                     style={{
                                       background: 'none',
                                       border: 'none',
-                                      color: '#64748b',
+                                      color: 'var(--c-text-muted)',
                                       cursor: 'pointer',
                                       fontSize: '13px'
                                     }}
@@ -1497,7 +1433,7 @@ const SuperAdminSettings = () => {
                                   </button>
                                 </div>
                               </div>
-                              <small style={{ fontSize: '11px', color: '#047857', marginTop: '4px', display: 'block' }}>
+                              <small style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px', display: 'block' }}>
                                 Encrypted in storage. Never share this secret with clients
                               </small>
                             </div>
@@ -1507,15 +1443,15 @@ const SuperAdminSettings = () => {
                         {/* Webhook & Advanced Settings */}
                         <div
                           style={{
-                            background: '#f8fafc',
-                            border: '1px solid #e2e8f0',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '12px',
                             padding: '16px 18px',
                             marginBottom: '20px'
                           }}
                         >
-                          <h4 style={{ margin: '0 0 12px', fontSize: '13px', fontWeight: '800', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <i className="fa-solid fa-code-fork" style={{ color: '#4F46E5' }}></i> Webhook &amp; Realtime Settlement Configuration
+                          <h4 style={{ margin: '0 0 12px', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <i className="fa-solid fa-code-fork" style={{ color: 'var(--c-brand)' }}></i> Webhook &amp; Realtime Settlement Configuration
                           </h4>
 
                           <div
@@ -1527,7 +1463,7 @@ const SuperAdminSettings = () => {
                           >
                             {/* Webhook Secret */}
                             <div>
-                              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '5px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '5px' }}>
                                 Webhook Secret / Signature Key
                               </label>
                               <div style={{ position: 'relative' }}>
@@ -1541,15 +1477,15 @@ const SuperAdminSettings = () => {
                                     padding: '8px 40px 8px 12px',
                                     fontSize: '12px',
                                     borderRadius: '7px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#fff',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface)',
                                     fontFamily: 'monospace'
                                   }}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => toggleSecretMask(`${gw.id}_webhookSecret`)}
-                                  style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                                  style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--c-text-muted)', cursor: 'pointer' }}
                                 >
                                   <i className={`fa-solid ${showSecrets[`${gw.id}_webhookSecret`] ? 'fa-eye-slash' : 'fa-eye'}`}></i>
                                 </button>
@@ -1558,7 +1494,7 @@ const SuperAdminSettings = () => {
 
                             {/* Callback URL */}
                             <div>
-                              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '5px' }}>
+                              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '5px' }}>
                                 Webhook Callback URL (Copy to {gw.name} Dashboard)
                               </label>
                               <div style={{ position: 'relative' }}>
@@ -1571,9 +1507,9 @@ const SuperAdminSettings = () => {
                                     padding: '8px 36px 8px 12px',
                                     fontSize: '12px',
                                     borderRadius: '7px',
-                                    border: '1px solid #cbd5e1',
-                                    background: '#f1f5f9',
-                                    color: '#475569',
+                                    border: '1px solid var(--c-border)',
+                                    background: 'var(--c-surface-subtle)',
+                                    color: 'var(--c-text)',
                                     fontFamily: 'monospace'
                                   }}
                                 />
@@ -1621,8 +1557,8 @@ const SuperAdminSettings = () => {
                                 fontSize: '12.5px',
                                 fontWeight: '600',
                                 border: '1px solid #fecaca',
-                                background: '#ffffff',
-                                color: '#dc2626',
+                                background: 'var(--c-surface)',
+                                color: 'var(--c-danger-fg)',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
@@ -1644,9 +1580,9 @@ const SuperAdminSettings = () => {
                                   borderRadius: '8px',
                                   fontSize: '12.5px',
                                   fontWeight: '700',
-                                  border: '1px solid #cbd5e1',
-                                  background: '#ffffff',
-                                  color: '#334155',
+                                  border: '1px solid var(--c-border)',
+                                  background: 'var(--c-surface)',
+                                  color: 'var(--c-text)',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '6px',
@@ -1670,7 +1606,7 @@ const SuperAdminSettings = () => {
                               borderRadius: '8px',
                               fontSize: '12.5px',
                               fontWeight: '700',
-                              background: '#4F46E5',
+                              background: 'var(--c-brand)',
                               border: 'none',
                               color: '#fff',
                               display: 'inline-flex',
@@ -1701,25 +1637,25 @@ const SuperAdminSettings = () => {
               background: 'var(--bg-card, #ffffff)',
               padding: '16px 20px',
               borderRadius: '12px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               maxWidth: '850px',
               boxShadow: 'var(--shadow-sm)'
             }}
           >
-            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               Global Platform Parameters
             </h3>
 
             <form onSubmit={handleGeneralSubmit}>
               <div className="form-group" style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   Platform Site Name
                 </label>
                 <input
                   type="text"
                   name="site_name"
                   className="form-control"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                   value={settings.site_name}
                   onChange={(e) => setSettings({ ...settings, site_name: e.target.value })}
                   required
@@ -1727,14 +1663,14 @@ const SuperAdminSettings = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   Institutional Escalation &amp; Support Email
                 </label>
                 <input
                   type="email"
                   name="support_email"
                   className="form-control"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                   value={settings.support_email}
                   onChange={(e) => setSettings({ ...settings, support_email: e.target.value })}
                   required
@@ -1743,13 +1679,13 @@ const SuperAdminSettings = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                  <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                     Default Settlement Currency
                   </label>
                   <select
                     name="default_currency"
                     className="form-control"
-                    style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                    style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                     value={settings.default_currency}
                     onChange={(e) => setSettings({ ...settings, default_currency: e.target.value })}
                   >
@@ -1762,13 +1698,13 @@ const SuperAdminSettings = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                  <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                     System Server Timezone
                   </label>
                   <select
                     name="timezone"
                     className="form-control"
-                    style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                    style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                     value={settings.timezone}
                     onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
                   >
@@ -1781,9 +1717,9 @@ const SuperAdminSettings = () => {
                 </div>
               </div>
 
-              <div className="form-group" style={{ marginBottom: '16px', padding: '12px', borderRadius: '8px', border: '1px solid #a7f3d0', background: '#ecfdf5' }}>
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
-                  Subscription Grace Period (days) <span style={{ color: '#047857', fontWeight: 800 }}>· Active</span>
+              <div className="form-group" style={{ marginBottom: '16px', padding: '12px', borderRadius: '8px', border: '1px solid #a7f3d0', background: 'var(--c-success-bg)' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
+                  Subscription Grace Period (days) <span style={{ color: 'var(--c-success-fg)', fontWeight: 700 }}>· Active</span>
                 </label>
                 <input
                   type="number"
@@ -1791,23 +1727,23 @@ const SuperAdminSettings = () => {
                   max="90"
                   name="subscription_grace_days"
                   className="form-control"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                   value={settings.subscription_grace_days ?? '7'}
                   onChange={(e) => setSettings({ ...settings, subscription_grace_days: e.target.value })}
                 />
-                <div style={{ fontSize: '11.5px', color: '#065f46', marginTop: '6px' }}>
+                <div style={{ fontSize: '12px', color: '#065f46', marginTop: '6px' }}>
                   After an institution's subscription end date, its users can keep working for this many days (with a renewal warning). After that, login is blocked until renewed. Applied by the server immediately on save (0–90).
                 </div>
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
-                  Platform Maintenance Mode <span style={{ color: '#b45309', fontWeight: 700 }}>· Saved only – not enforced yet</span>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
+                  Platform Maintenance Mode <span style={{ color: 'var(--c-warning-fg)', fontWeight: 700 }}>· Saved only – not enforced yet</span>
                 </label>
                 <select
                   name="maintenance_mode"
                   className="form-control"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', background: '#fff', color: '#1e293b' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                   value={settings.maintenance_mode}
                   onChange={(e) => setSettings({ ...settings, maintenance_mode: e.target.value })}
                 >
@@ -1827,7 +1763,7 @@ const SuperAdminSettings = () => {
                   fontSize: '12px',
                   fontWeight: '700',
                   borderRadius: '6px',
-                  background: '#4F46E5',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   color: '#fff',
                   cursor: 'pointer'
@@ -1848,18 +1784,18 @@ const SuperAdminSettings = () => {
               background: 'var(--bg-card, #ffffff)',
               padding: '16px 20px',
               borderRadius: '12px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               maxWidth: '850px',
               boxShadow: 'var(--shadow-sm)'
             }}
           >
-            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               Outgoing SMTP Mail Server Settings
             </h3>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   SMTP Host Server
                 </label>
                 <input
@@ -1867,12 +1803,12 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.host || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, host: e.target.value })}
                   placeholder="e.g. smtp.sendgrid.net or smtp.gmail.com"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   SMTP Port
                 </label>
                 <input
@@ -1880,14 +1816,14 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.port || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, port: e.target.value })}
                   placeholder="e.g. 587 (TLS) or 465 (SSL)"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   SMTP Username / API Key
                 </label>
                 <input
@@ -1895,12 +1831,12 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.username || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, username: e.target.value })}
                   placeholder="Enter SMTP Username / API Key"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   SMTP Password / Secret
                 </label>
                 <input
@@ -1908,14 +1844,14 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.password || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, password: e.target.value })}
                   placeholder="Enter SMTP Password / Secret Key"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginBottom: '16px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   From Email Address
                 </label>
                 <input
@@ -1923,12 +1859,12 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.fromEmail || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, fromEmail: e.target.value })}
                   placeholder="e.g. no-reply@unilms.edu"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                   From Display Name
                 </label>
                 <input
@@ -1936,7 +1872,7 @@ const SuperAdminSettings = () => {
                   value={smtpSettings.fromName || ''}
                   onChange={(e) => setSmtpSettings({ ...smtpSettings, fromName: e.target.value })}
                   placeholder="e.g. UNILMS Notification System"
-                  style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                  style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
                 />
               </div>
             </div>
@@ -1952,9 +1888,9 @@ const SuperAdminSettings = () => {
                   }
                 }}
                 className="btn btn-outline"
-                style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
+                style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', border: '1px solid var(--c-border)', background: 'var(--c-surface)', cursor: 'pointer' }}
               >
-                <i className="fa-solid fa-paper-plane me-1" style={{ color: '#059669' }}></i> Send Test Email
+                <i className="fa-solid fa-paper-plane me-1" style={{ color: 'var(--c-success-fg)' }}></i> Send Test Email
               </button>
               <button
                 type="button"
@@ -1962,7 +1898,7 @@ const SuperAdminSettings = () => {
                   saveToDatabase('smtp', smtpSettings, 'SMTP credentials and server configuration saved to database!');
                 }}
                 className="btn btn-primary"
-                style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', background: '#4F46E5', border: 'none', color: '#fff', cursor: 'pointer' }}
+                style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
               </button>
@@ -1979,23 +1915,23 @@ const SuperAdminSettings = () => {
               background: 'var(--bg-card, #ffffff)',
               padding: '16px 20px',
               borderRadius: '12px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               maxWidth: '850px',
               boxShadow: 'var(--shadow-sm)'
             }}
           >
-            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               Platform Security &amp; Access Controls
             </h3>
 
             <div className="form-group" style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                 Admin Inactive Session Timeout
               </label>
               <select
                 value={securitySettings.timeout || '60'}
                 onChange={(e) => setSecuritySettings({ ...securitySettings, timeout: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
               >
                 <option value="15">15 Minutes</option>
                 <option value="30">30 Minutes</option>
@@ -2006,13 +1942,13 @@ const SuperAdminSettings = () => {
             </div>
 
             <div className="form-group" style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                 Maximum Failed Login Attempts Before IP Lockout
               </label>
               <select
                 value={securitySettings.maxAttempts || '5'}
                 onChange={(e) => setSecuritySettings({ ...securitySettings, maxAttempts: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
               >
                 <option value="3">3 Attempts (Strict)</option>
                 <option value="5">5 Attempts (Recommended)</option>
@@ -2021,13 +1957,13 @@ const SuperAdminSettings = () => {
             </div>
 
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: '#1e293b' }}>
+              <label style={{ display: 'block', fontWeight: '700', marginBottom: '4px', fontSize: '12px', color: 'var(--c-text-strong)' }}>
                 Enforce Two-Factor Authentication (2FA / OTP)
               </label>
               <select
                 value={securitySettings.enforce2fa || 'superadmins_only'}
                 onChange={(e) => setSecuritySettings({ ...securitySettings, enforce2fa: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px' }}
+                style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12.5px' }}
               >
                 <option value="disabled">Disabled for all accounts</option>
                 <option value="superadmins_only">Mandatory for SuperAdmin &amp; Finance Admins</option>
@@ -2041,7 +1977,7 @@ const SuperAdminSettings = () => {
                 saveToDatabase('security', securitySettings, 'Security policies updated and saved to database!');
               }}
               className="btn btn-primary"
-              style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', background: '#4F46E5', border: 'none', color: '#fff', cursor: 'pointer' }}
+              style={{ padding: '7px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer' }}
             >
               <i className="fa-solid fa-floppy-disk me-1"></i> Save Security Policies
             </button>
@@ -2057,17 +1993,17 @@ const SuperAdminSettings = () => {
               background: 'var(--bg-card, #ffffff)',
               padding: '16px 20px',
               borderRadius: '14px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               maxWidth: '850px',
               boxShadow: 'var(--shadow-sm)'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 SMS Gateway Configuration
               </h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: '700', color: smsSettings.enabled ? '#059669' : '#94a3b8' }}>
+                <span style={{ fontSize: '12px', fontWeight: '700', color: smsSettings.enabled ? '#059669' : '#94a3b8' }}>
                   {smsSettings.enabled ? 'SMS Active' : 'Fallback to In-App'}
                 </span>
                 <button
@@ -2094,7 +2030,7 @@ const SuperAdminSettings = () => {
                     width: '16px',
                     height: '16px',
                     borderRadius: '50%',
-                    background: '#fff',
+                    background: 'var(--c-surface)',
                     position: 'absolute',
                     top: '3px',
                     left: smsSettings.enabled ? '23px' : '3px',
@@ -2107,13 +2043,13 @@ const SuperAdminSettings = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '18px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
-                  SMS Provider / Aggregator <span style={{ color: '#ef4444' }}>*</span>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
+                  SMS Provider / Aggregator <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select
                   value={smsSettings.provider || ''}
                   onChange={(e) => setSmsSettings({ ...smsSettings, provider: e.target.value })}
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 >
                   <option value="">— Select Provider —</option>
                   <option value="msg91">MSG91 (India - Fast OTP &amp; DLT)</option>
@@ -2127,22 +2063,22 @@ const SuperAdminSettings = () => {
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
-                  API Key / Auth Token <span style={{ color: '#ef4444' }}>*</span>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
+                  API Key / Auth Token <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input
                   type="password"
                   value={smsSettings.apiKey || ''}
                   onChange={(e) => setSmsSettings({ ...smsSettings, apiKey: e.target.value })}
                   placeholder="Enter provider API Auth Key"
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 />
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '18px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
                   API Secret (if required)
                 </label>
                 <input
@@ -2150,13 +2086,13 @@ const SuperAdminSettings = () => {
                   value={smsSettings.apiSecret || ''}
                   onChange={(e) => setSmsSettings({ ...smsSettings, apiSecret: e.target.value })}
                   placeholder="Enter API Secret / Account SID"
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 />
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
-                  Sender ID (DLT Header) <span style={{ color: '#ef4444' }}>*</span>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
+                  Sender ID (DLT Header) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -2164,9 +2100,9 @@ const SuperAdminSettings = () => {
                   onChange={(e) => setSmsSettings({ ...smsSettings, senderId: e.target.value.toUpperCase() })}
                   placeholder="e.g. UNILMS or COLLEG"
                   maxLength={6}
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 />
-                <small style={{ color: '#64748b', marginTop: '4px', display: 'block', fontSize: '11px' }}>
+                <small style={{ color: 'var(--c-text-muted)', marginTop: '4px', display: 'block', fontSize: '12px' }}>
                   6-character alphanumeric sender ID approved under TRAI DLT regulations
                 </small>
               </div>
@@ -2174,7 +2110,7 @@ const SuperAdminSettings = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '18px' }}>
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
                   DLT Principal Entity ID
                 </label>
                 <input
@@ -2182,15 +2118,15 @@ const SuperAdminSettings = () => {
                   value={smsSettings.dltEntityId || ''}
                   onChange={(e) => setSmsSettings({ ...smsSettings, dltEntityId: e.target.value })}
                   placeholder="e.g. 1101452390000012345"
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 />
-                <small style={{ color: '#64748b', marginTop: '4px', display: 'block', fontSize: '11px' }}>
+                <small style={{ color: 'var(--c-text-muted)', marginTop: '4px', display: 'block', fontSize: '12px' }}>
                   TRAI DLT registered business / institution entity ID
                 </small>
               </div>
 
               <div className="form-group">
-                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
+                <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
                   Default Template ID
                 </label>
                 <input
@@ -2198,16 +2134,16 @@ const SuperAdminSettings = () => {
                   value={smsSettings.templateId || ''}
                   onChange={(e) => setSmsSettings({ ...smsSettings, templateId: e.target.value })}
                   placeholder="e.g. 1007234891234567890"
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
                 />
-                <small style={{ color: '#64748b', marginTop: '4px', display: 'block', fontSize: '11px' }}>
+                <small style={{ color: 'var(--c-text-muted)', marginTop: '4px', display: 'block', fontSize: '12px' }}>
                   DLT approved Content Template ID for OTPs
                 </small>
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '24px' }}>
-              <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: '#1e293b' }}>
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontWeight: '700', marginBottom: '6px', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
                 Delivery Callback / Webhook URL
               </label>
               <input
@@ -2215,7 +2151,7 @@ const SuperAdminSettings = () => {
                 value={smsSettings.webhookUrl || ''}
                 onChange={(e) => setSmsSettings({ ...smsSettings, webhookUrl: e.target.value })}
                 placeholder="https://api.unilms.edu/api/v1/sms/callback"
-                style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--c-border)', borderRadius: '8px', fontSize: '13px' }}
               />
             </div>
 
@@ -2230,9 +2166,9 @@ const SuperAdminSettings = () => {
                   }
                 }}
                 className="btn btn-outline"
-                style={{ padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
+                style={{ padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', border: '1px solid var(--c-border)', background: 'var(--c-surface)', cursor: 'pointer' }}
               >
-                <i className="fa-solid fa-paper-plane me-1" style={{ color: '#059669' }}></i> Send Test SMS
+                <i className="fa-solid fa-paper-plane me-1" style={{ color: 'var(--c-success-fg)' }}></i> Send Test SMS
               </button>
               <button
                 type="button"
@@ -2240,7 +2176,7 @@ const SuperAdminSettings = () => {
                   saveToDatabase('sms', smsSettings, 'SMS Gateway settings successfully saved to database!');
                 }}
                 className="btn btn-primary"
-                style={{ padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: '#4F46E5', border: 'none', color: '#fff', cursor: 'pointer' }}
+                style={{ padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-floppy-disk me-1"></i> Save SMS Settings
               </button>
@@ -2260,17 +2196,17 @@ const SuperAdminSettings = () => {
               padding: '16px 20px',
               marginTop: '16px',
               borderRadius: '14px',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               maxWidth: '960px',
               boxShadow: 'var(--shadow-sm)'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   Academic Levels
                 </h3>
-                <div style={{ fontSize: '12px', color: '#64748b', marginTop: '3px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px' }}>
                   Used only when a college creates a program that is not in the Degree Catalogue ("Other"). Catalogue degrees carry their own level.
                 </div>
               </div>
@@ -2278,7 +2214,7 @@ const SuperAdminSettings = () => {
                 <button
                   type="button"
                   onClick={() => setStreamsEdit(true)}
-                  style={{ padding: '6px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, background: '#EEF2FF', color: '#4F46E5', border: '1px solid #C7D2FE', cursor: 'pointer' }}
+                  style={{ padding: '6px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: '1px solid #C7D2FE', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-pen me-1"></i> Edit
                 </button>
@@ -2287,7 +2223,7 @@ const SuperAdminSettings = () => {
               <button
                 type="button"
                 onClick={() => { setStreamsEdit(false); setShowAddStream(false); setEditingStream(null); }}
-                style={{ padding: '6px 12px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, background: '#fff', border: '1px solid #cbd5e1', color: '#334155', cursor: 'pointer' }}
+                style={{ padding: '6px 12px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, background: 'var(--c-surface)', border: '1px solid var(--c-border)', color: 'var(--c-text)', cursor: 'pointer' }}
               >
                 Done
               </button>
@@ -2300,7 +2236,7 @@ const SuperAdminSettings = () => {
                   borderRadius: '7px',
                   fontSize: '12px',
                   fontWeight: '700',
-                  background: '#4F46E5',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   color: '#fff',
                   cursor: 'pointer',
@@ -2318,44 +2254,44 @@ const SuperAdminSettings = () => {
             {/* Add New Stream Drawer/Card */}
             {streamsEdit && showAddStream && (
               <div style={{
-                background: '#F8FAFC',
-                border: '1px solid #CBD5E1',
+                background: 'var(--c-surface-subtle)',
+                border: '1px solid var(--c-border)',
                 borderRadius: '12px',
                 padding: '18px',
                 marginBottom: '18px',
                 animation: 'unilmsFadeIn 0.2s ease'
               }}>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#1e293b', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-plus-circle" style={{ color: '#4F46E5' }}></i>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-plus-circle" style={{ color: 'var(--c-brand)' }}></i>
                   <span>Define New Degree Stream / Level</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#475569', marginBottom: '4px' }}>
-                      Stream Code <span style={{ color: '#ef4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px' }}>
+                      Stream Code <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. INTEGRATED, PHARMD, UG"
                       value={newStream.code}
                       onChange={(e) => setNewStream({ ...newStream, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })}
-                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#475569', marginBottom: '4px' }}>
-                      Stream / Level Name <span style={{ color: '#ef4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px' }}>
+                      Stream / Level Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. Integrated Dual Degree (UG+PG)"
                       value={newStream.name}
                       onChange={(e) => setNewStream({ ...newStream, name: e.target.value })}
-                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#475569', marginBottom: '4px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px' }}>
                       Example Programs
                     </label>
                     <input
@@ -2363,12 +2299,12 @@ const SuperAdminSettings = () => {
                       placeholder="e.g. B.Tech+M.Tech, B.A+LLB, Pharm.D"
                       value={newStream.examples}
                       onChange={(e) => setNewStream({ ...newStream, examples: e.target.value })}
-                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#475569', marginBottom: '4px' }}>
-                      Default Duration (Years) <span style={{ color: '#ef4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px' }}>
+                      Default Duration (Years) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input
                       type="number"
@@ -2376,7 +2312,7 @@ const SuperAdminSettings = () => {
                       max="10"
                       value={newStream.defaultDuration}
                       onChange={(e) => setNewStream({ ...newStream, defaultDuration: parseInt(e.target.value) || 4 })}
-                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                 </div>
@@ -2407,7 +2343,7 @@ const SuperAdminSettings = () => {
                       setNewStream({ code: '', name: '', examples: '', defaultDuration: 4 });
                       setShowAddStream(false);
                     }}
-                    style={{ padding: '7px 16px', borderRadius: '6px', background: '#4F46E5', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                    style={{ padding: '7px 16px', borderRadius: '6px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                   >
                     <i className="fa-solid fa-check me-1"></i> Add Stream
                   </button>
@@ -2417,7 +2353,7 @@ const SuperAdminSettings = () => {
                       setShowAddStream(false);
                       setNewStream({ code: '', name: '', examples: '', defaultDuration: 4 });
                     }}
-                    style={{ padding: '7px 16px', borderRadius: '6px', background: '#fff', color: '#64748b', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '7px 16px', borderRadius: '6px', background: 'var(--c-surface)', color: 'var(--c-text-muted)', border: '1px solid var(--c-border)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
@@ -2426,43 +2362,43 @@ const SuperAdminSettings = () => {
             )}
 
             {/* Master Data Table */}
-            <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+            <div style={{ overflowX: 'auto', border: '1px solid var(--c-border)', borderRadius: '10px' }}>
               <table className="data-table" style={{ width: '100%', minWidth: '650px', margin: 0 }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #e2e8f0' }}>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b' }}>Code</th>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b' }}>Stream / Level Name</th>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b' }}>Example Disciplines</th>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b', textAlign: 'center' }}>Duration</th>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b', textAlign: 'center' }}>Status</th>
-                    <th style={{ padding: '10px 14px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b', textAlign: 'center' }}>Actions</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Code</th>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Stream / Level Name</th>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Example Disciplines</th>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', textAlign: 'center' }}>Duration</th>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', textAlign: 'center' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {degreeStreams.map((stream) => (
                     <tr key={stream.id || stream.code} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '10px 14px' }}>
-                        <span style={{ background: '#EEF2FF', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontSize: '11.5px', fontWeight: '700', fontFamily: 'monospace' }}>
+                        <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', fontFamily: 'monospace' }}>
                           {stream.code}
                         </span>
                       </td>
-                      <td style={{ padding: '10px 14px', fontWeight: '700', fontSize: '12.5px', color: '#1e293b' }}>
+                      <td style={{ padding: '10px 14px', fontWeight: '700', fontSize: '12.5px', color: 'var(--c-text-strong)' }}>
                         {editingStream === stream.id ? (
                           <input
                             type="text"
                             value={stream.name}
                             onChange={(e) => setDegreeStreams(prev => prev.map(s => s.id === stream.id ? { ...s, name: e.target.value } : s))}
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid #cbd5e1', width: '220px' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--c-border)', width: '220px' }}
                           />
                         ) : stream.name}
                       </td>
-                      <td style={{ padding: '10px 14px', fontSize: '12px', color: '#64748b' }}>
+                      <td style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         {editingStream === stream.id ? (
                           <input
                             type="text"
                             value={stream.examples}
                             onChange={(e) => setDegreeStreams(prev => prev.map(s => s.id === stream.id ? { ...s, examples: e.target.value } : s))}
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid #cbd5e1', width: '200px' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--c-border)', width: '200px' }}
                           />
                         ) : (stream.examples || '—')}
                       </td>
@@ -2474,7 +2410,7 @@ const SuperAdminSettings = () => {
                             max="10"
                             value={stream.defaultDuration}
                             onChange={(e) => setDegreeStreams(prev => prev.map(s => s.id === stream.id ? { ...s, defaultDuration: parseInt(e.target.value) || 4 } : s))}
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid #cbd5e1', width: '60px', textAlign: 'center' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--c-border)', width: '60px', textAlign: 'center' }}
                           />
                         ) : `${stream.defaultDuration} Yrs`}
                       </td>
@@ -2485,7 +2421,7 @@ const SuperAdminSettings = () => {
                             color: stream.active ? '#059669' : '#DC2626',
                             padding: '3px 10px',
                             borderRadius: '6px',
-                            fontSize: '11px',
+                            fontSize: '12px',
                             fontWeight: '700'
                           }}
                         >
@@ -2493,7 +2429,7 @@ const SuperAdminSettings = () => {
                         </span>
                       </td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                        {!streamsEdit ? <span style={{ color: '#94a3b8', fontSize: '11px' }}>—</span> : (
+                        {!streamsEdit ? <span style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>—</span> : (
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '6px' }}>
                           {editingStream === stream.id ? (
                             <button
@@ -2502,7 +2438,7 @@ const SuperAdminSettings = () => {
                                 setEditingStream(null);
                                 saveToDatabase('degree_streams', degreeStreams, `"${stream.name}" updated in master data database.`);
                               }}
-                              style={{ padding: '4px 10px', borderRadius: '4px', background: '#059669', color: '#fff', border: 'none', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}
+                              style={{ padding: '4px 10px', borderRadius: '4px', background: '#059669', color: '#fff', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-check"></i> Save
                             </button>
@@ -2511,7 +2447,7 @@ const SuperAdminSettings = () => {
                               type="button"
                               onClick={() => setEditingStream(stream.id)}
                               title="Edit Stream"
-                              style={{ padding: '4px 8px', borderRadius: '4px', background: '#EEF2FF', color: '#4F46E5', border: 'none', fontSize: '11px', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', borderRadius: '4px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: 'none', fontSize: '12px', cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-pen"></i>
                             </button>
@@ -2524,7 +2460,7 @@ const SuperAdminSettings = () => {
                               saveToDatabase('degree_streams', updated, `"${stream.name}" ${stream.active ? 'deactivated' : 'activated'} in database.`);
                             }}
                             title={stream.active ? 'Deactivate' : 'Activate'}
-                            style={{ padding: '4px 8px', borderRadius: '4px', background: stream.active ? '#FEF3C7' : '#DCFCE7', color: stream.active ? '#D97706' : '#059669', border: 'none', fontSize: '11px', cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', borderRadius: '4px', background: stream.active ? '#FEF3C7' : '#DCFCE7', color: stream.active ? '#D97706' : '#059669', border: 'none', fontSize: '12px', cursor: 'pointer' }}
                           >
                             <i className={`fa-solid ${stream.active ? 'fa-pause' : 'fa-play'}`}></i>
                           </button>
@@ -2544,7 +2480,7 @@ const SuperAdminSettings = () => {
                               }
                             }}
                             title="Delete"
-                            style={{ padding: '4px 8px', borderRadius: '4px', background: '#FEF2F2', color: '#DC2626', border: 'none', fontSize: '11px', cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', borderRadius: '4px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: 'none', fontSize: '12px', cursor: 'pointer' }}
                           >
                             <i className="fa-solid fa-trash"></i>
                           </button>
@@ -2565,7 +2501,7 @@ const SuperAdminSettings = () => {
                   saveToDatabase('degree_streams', degreeStreams, 'Master Data saved to database! Degree streams are synchronized across all organizations.');
                 }}
                 className="btn btn-primary"
-                style={{ padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: '#4F46E5', border: 'none', color: '#fff', cursor: 'pointer' }}
+                style={{ padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-floppy-disk me-1"></i> Save Levels
               </button>
@@ -2597,9 +2533,9 @@ const SuperAdminSettings = () => {
               style={{
                 width: 'min(560px, 100vw)',
                 height: '100vh',
-                background: '#ffffff',
+                background: 'var(--c-surface)',
                 boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                borderLeft: '1px solid #e2e8f0',
+                borderLeft: '1px solid var(--c-border)',
                 display: 'flex',
                 flexDirection: 'column',
                 animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -2611,11 +2547,11 @@ const SuperAdminSettings = () => {
                 {/* Drawer Fixed Header */}
                 <div style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
+                  background: 'var(--c-surface)',
                   flexShrink: 0
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -2624,19 +2560,19 @@ const SuperAdminSettings = () => {
                       height: '40px',
                       borderRadius: '12px',
                       background: 'rgba(79, 70, 229, 0.1)',
-                      color: '#4F46E5',
+                      color: 'var(--c-brand)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '18px'
+                      fontSize: '15px'
                     }}>
                       <i className="fa-solid fa-plus-circle"></i>
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                      <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         Add Custom Payment Gateway
                       </h3>
-                      <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+                      <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                         Configure custom merchant keys & channels
                       </p>
                     </div>
@@ -2650,8 +2586,8 @@ const SuperAdminSettings = () => {
                       width: '32px',
                       height: '32px',
                       borderRadius: '8px',
-                      fontSize: '16px',
-                      color: '#64748b',
+                      fontSize: '14px',
+                      color: 'var(--c-text-muted)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -2672,7 +2608,7 @@ const SuperAdminSettings = () => {
                   gap: '16px'
                 }}>
                   <div className="form-group" style={{ margin: 0 }}>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>
+                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>
                       Gateway Provider Name *
                     </label>
                     <input
@@ -2681,19 +2617,19 @@ const SuperAdminSettings = () => {
                       placeholder="e.g. PhonePe PG, CCAvenue, Paytm, Instamojo"
                       value={newGateway.name}
                       onChange={(e) => setNewGateway({ ...newGateway, name: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>
+                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>
                         Category
                       </label>
                       <select
                         value={newGateway.category}
                         onChange={(e) => setNewGateway({ ...newGateway, category: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px 12px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                       >
                         <option value="domestic">Domestic (India / UPI)</option>
                         <option value="international">International (Multi-Currency)</option>
@@ -2701,20 +2637,20 @@ const SuperAdminSettings = () => {
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>
+                      <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>
                         Currency
                       </label>
                       <input
                         type="text"
                         value={newGateway.currency}
                         onChange={(e) => setNewGateway({ ...newGateway, currency: e.target.value })}
-                        style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
 
                   <div className="form-group" style={{ margin: 0 }}>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>
+                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>
                       Description / Supported Channels
                     </label>
                     <input
@@ -2722,55 +2658,55 @@ const SuperAdminSettings = () => {
                       placeholder="e.g. UPI, QR Codes, NetBanking & Corporate Cards"
                       value={newGateway.description}
                       onChange={(e) => setNewGateway({ ...newGateway, description: e.target.value })}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
 
-                  <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '12px', fontWeight: '800', color: '#334155', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '12px' }}>
+                  <div style={{ background: 'var(--c-surface-subtle)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '12px' }}>
                       Initial API Credentials
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                       <div>
-                        <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Test Key ID / App ID</label>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '4px' }}>Test Key ID / App ID</label>
                         <input
                           type="text"
                           placeholder="rzp_test_..."
                           value={newGateway.testKeyId}
                           onChange={(e) => setNewGateway({ ...newGateway, testKeyId: e.target.value })}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                         />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Test Key Secret</label>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '4px' }}>Test Key Secret</label>
                         <input
                           type="text"
                           placeholder="Secret..."
                           value={newGateway.testKeySecret}
                           onChange={(e) => setNewGateway({ ...newGateway, testKeySecret: e.target.value })}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                         />
                       </div>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                       <div>
-                        <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Live Key ID (Optional)</label>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '4px' }}>Live Key ID (Optional)</label>
                         <input
                           type="text"
                           placeholder="rzp_live_..."
                           value={newGateway.liveKeyId}
                           onChange={(e) => setNewGateway({ ...newGateway, liveKeyId: e.target.value })}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                         />
                       </div>
                       <div>
-                        <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '600', color: '#64748b', marginBottom: '4px' }}>Live Key Secret (Optional)</label>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '4px' }}>Live Key Secret (Optional)</label>
                         <input
                           type="text"
                           placeholder="Secret..."
                           value={newGateway.liveKeySecret}
                           onChange={(e) => setNewGateway({ ...newGateway, liveKeySecret: e.target.value })}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                          style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px', borderRadius: '6px', border: '1px solid var(--c-border)', boxSizing: 'border-box' }}
                         />
                       </div>
                     </div>
@@ -2780,24 +2716,24 @@ const SuperAdminSettings = () => {
                 {/* Drawer Fixed Footer */}
                 <div style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
+                  borderTop: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',
-                  background: '#ffffff',
+                  background: 'var(--c-surface)',
                   flexShrink: 0,
                   boxShadow: '0 -4px 14px rgba(0,0,0,0.03)'
                 }}>
                   <button
                     type="button"
                     onClick={() => setIsAddGatewayModalOpen(false)}
-                    style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    style={{ padding: '9px 22px', borderRadius: '8px', border: 'none', background: '#4F46E5', color: '#fff', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                    style={{ padding: '9px 22px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#fff', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                   >
                     <i className="fa-solid fa-check"></i> Add Gateway
                   </button>

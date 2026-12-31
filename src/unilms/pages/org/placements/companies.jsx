@@ -251,18 +251,18 @@ const OrgPlacementsCompanies = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
             }}
           >
             <i className="fa-solid fa-building"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Partners &amp; Recruiting Companies
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Companies
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage campus hiring partners, signed MOUs, HR representatives &amp; enterprise contacts
+              Recruiting companies and contacts.
             </p>
           </div>
         </div>
@@ -314,60 +314,60 @@ const OrgPlacementsCompanies = () => {
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-building"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Total Partners</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalPartners} Companies</div>
-            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600' }}>Active in Portal</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Total Partners</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalPartners} Companies</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Active in Portal</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-file-contract"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Signed MOUs</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{mouSignedCount} Active</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>Legally Valid Agreements</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Signed MOUs</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{mouSignedCount} Active</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Legally Valid Agreements</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-star"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Super Dream & Tier 1</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{tier1Count} Marquee</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>CTC &gt; ₹10 LPA</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Super Dream & Tier 1</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{tier1Count} Marquee</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600' }}>CTC &gt; ₹10 LPA</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#F1F5F9', color: '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-layer-group"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Industry Sectors</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{industriesCount} Sectors</div>
-            <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>IT, Core, Cloud, FinTech</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Industry Sectors</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{industriesCount} Sectors</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>IT, Core, Cloud, FinTech</div>
           </div>
         </div>
       </div>
 
       {/* Main Companies Table with Search and Filters */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Corporate Partners Directory
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Company list
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Showing {filteredCompanies.length} of {companies.length} recruiting partners
             </p>
           </div>
@@ -382,12 +382,12 @@ const OrgPlacementsCompanies = () => {
                 style={{
                   padding: '7px 12px 7px 32px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--c-border)',
                   fontSize: '13px',
                   width: '240px'
                 }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
 
             <select
@@ -396,9 +396,9 @@ const OrgPlacementsCompanies = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Tiers</option>
@@ -413,9 +413,9 @@ const OrgPlacementsCompanies = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All MOUs</option>
@@ -428,13 +428,13 @@ const OrgPlacementsCompanies = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Company & Tier</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Industry Sector</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>HR Representative</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Location / HQ</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>MOU Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Company & Tier</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Industry Sector</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>HR Representative</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Location / HQ</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>MOU Status</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -444,12 +444,12 @@ const OrgPlacementsCompanies = () => {
                 paginatedCompanies.map(c => (
                   <tr key={c.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '14px' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--c-text-strong)', fontSize: '13.5px' }}>
                         {c.company_name}
                       </div>
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '3px' }}>
                         <span style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           padding: '2px 8px',
                           borderRadius: '10px',
@@ -459,36 +459,36 @@ const OrgPlacementsCompanies = () => {
                           {c.tier}
                         </span>
                         {c.website && (
-                          <a href={c.website} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: '#64748B' }} title="Visit Website">
+                          <a href={c.website} target="_blank" rel="noreferrer" style={{ fontSize: '12px', color: 'var(--c-text-muted)' }} title="Visit Website">
                             <i className="fa-solid fa-link"></i>
                           </a>
                         )}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#334155' }}>
-                      <span className="badge" style={{ background: '#F1F5F9', color: '#475569', fontWeight: '600', padding: '4px 8px' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--c-text)' }}>
+                      <span className="badge" style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontWeight: '600', padding: '4px 8px' }}>
                         {c.industry}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '600', fontSize: '13px', color: '#1E293B' }}>{c.hr_contact_name}</div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontWeight: '600', fontSize: '13px', color: 'var(--c-text-strong)' }}>{c.hr_contact_name}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         <i className="fa-solid fa-envelope me-1"></i> {c.hr_email}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         <i className="fa-solid fa-phone me-1"></i> {c.hr_phone}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#64748B' }}>
-                      <i className="fa-solid fa-location-dot me-1" style={{ color: '#94A3B8' }}></i> {c.location || '—'}
+                    <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+                      <i className="fa-solid fa-location-dot me-1" style={{ color: 'var(--c-text-muted)' }}></i> {c.location || '—'}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {c.mou_signed === 1 || c.mou_signed === true ? (
-                        <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-check me-1"></i> SIGNED
                         </span>
                       ) : (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-clock me-1"></i> PENDING
                         </span>
                       )}
@@ -500,12 +500,12 @@ const OrgPlacementsCompanies = () => {
                           onClick={() => handleOpenEditModal(c)}
                           className="btn-icon"
                           style={{
-                            background: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#475569'
+                            color: 'var(--c-text)'
                           }}
                           title="Edit Partner"
                         >
@@ -516,12 +516,12 @@ const OrgPlacementsCompanies = () => {
                           onClick={() => handleDelete(c.id)}
                           className="btn-icon"
                           style={{
-                            background: '#FEE2E2',
+                            background: 'var(--c-danger-bg)',
                             border: '1px solid #FECACA',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#DC2626'
+                            color: 'var(--c-danger-fg)'
                           }}
                           title="Delete Partner"
                         >
@@ -533,7 +533,7 @@ const OrgPlacementsCompanies = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No corporate partners found matching search criteria.
                   </td>
                 </tr>
@@ -568,7 +568,7 @@ const OrgPlacementsCompanies = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             maxWidth: '600px',
             width: '100%',
@@ -577,36 +577,36 @@ const OrgPlacementsCompanies = () => {
           }}>
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-building me-2" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-building me-2" style={{ color: 'var(--c-brand)' }}></i>
                   {editingCompany ? 'Edit Corporate Partner' : 'Add Corporate Partner'}
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Enter organization profile, recruitment tier, and HR representative details.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
+              <div style={{ padding: '18px', maxHeight: '70vh', overflowY: 'auto' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Company Name *
                     </label>
                     <input
@@ -620,7 +620,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Industry Sector *
                     </label>
                     <input
@@ -634,7 +634,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Recruiter Tier
                     </label>
                     <select
@@ -650,7 +650,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       HR Contact Person
                     </label>
                     <input
@@ -663,7 +663,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       HR Official Email
                     </label>
                     <input
@@ -676,7 +676,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       HR Direct Phone
                     </label>
                     <input
@@ -689,7 +689,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Location / HQ
                     </label>
                     <input
@@ -702,7 +702,7 @@ const OrgPlacementsCompanies = () => {
                   </div>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Website URL
                     </label>
                     <input
@@ -714,7 +714,7 @@ const OrgPlacementsCompanies = () => {
                     />
                   </div>
 
-                  <div className="form-group" style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '10px', background: '#F8FAFC', padding: '12px', borderRadius: '8px' }}>
+                  <div className="form-group" style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '10px', background: 'var(--c-surface-subtle)', padding: '12px', borderRadius: '8px' }}>
                     <input
                       type="checkbox"
                       id="mouCheckbox"
@@ -722,7 +722,7 @@ const OrgPlacementsCompanies = () => {
                       onChange={e => setFormData({ ...formData, mou_signed: e.target.checked })}
                       style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                     />
-                    <label htmlFor="mouCheckbox" style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#1E293B', cursor: 'pointer' }}>
+                    <label htmlFor="mouCheckbox" style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)', cursor: 'pointer' }}>
                       Memorandum of Understanding (MOU) Signed with Institute
                     </label>
                   </div>
@@ -731,11 +731,11 @@ const OrgPlacementsCompanies = () => {
 
               <div style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',
-                background: '#F8FAFC'
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"

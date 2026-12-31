@@ -143,7 +143,7 @@ const SuperAdminExpiring = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -167,14 +167,14 @@ const SuperAdminExpiring = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(245, 158, 11, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-hourglass-half"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Expiring Soon
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
@@ -185,7 +185,7 @@ const SuperAdminExpiring = () => {
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                         <span className="badge" style={{
                             background: 'rgba(245, 158, 11, 0.12)',
-                            color: '#d97706',
+                            color: 'var(--c-warning-fg)',
                             padding: '8px 16px',
                             borderRadius: '20px',
                             fontSize: '12px',
@@ -212,10 +212,10 @@ const SuperAdminExpiring = () => {
                 </div>
 
                 {/* Modern Card Wrapped Table Container */}
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Organization</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Plan</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Subscription End Date</th>
@@ -255,7 +255,7 @@ const SuperAdminExpiring = () => {
                                                 {org.subscription_end_date}
                                             </span>
                                         </td>
-                                        <td style={{ padding: '14px 20px', color: org.days_remaining < 0 ? 'var(--danger, #ef4444)' : 'var(--warning, #d97706)', fontWeight: '700', fontSize: '14px' }}>
+                                        <td style={{ padding: '14px 20px', color: org.days_remaining < 0 ? 'var(--danger, #ef4444)' : 'var(--warning, #d97706)', fontWeight: '700', fontSize: '13.5px' }}>
                                             {org.access_blocked || org.status === 'EXPIRED' ? (
                                                 <span><i className="fa-solid fa-lock me-1"></i> Expired – access blocked</span>
                                             ) : org.in_grace ? (
@@ -321,7 +321,7 @@ const SuperAdminExpiring = () => {
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             overflow: 'hidden'
                         }}
                     >
@@ -329,7 +329,7 @@ const SuperAdminExpiring = () => {
                             {/* Drawer Fixed Header */}
                             <div style={{
                                 padding: '18px 24px',
-                                borderBottom: '1px solid var(--border-color, #e2e8f0)',
+                                borderBottom: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -342,16 +342,16 @@ const SuperAdminExpiring = () => {
                                         height: '40px',
                                         borderRadius: '12px',
                                         background: 'rgba(245, 158, 11, 0.12)',
-                                        color: '#d97706',
+                                        color: 'var(--c-warning-fg)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        fontSize: '18px'
+                                        fontSize: '15px'
                                     }}>
                                         <i className="fa-solid fa-clock-rotate-left"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', letterSpacing: '-0.3px', color: 'var(--text-main, #1e293b)' }}>
+                                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', letterSpacing: '-0.3px', color: 'var(--text-main, #1e293b)' }}>
                                             Record Payment / Renew
                                         </h3>
                                         <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
@@ -368,7 +368,7 @@ const SuperAdminExpiring = () => {
                                         width: '32px',
                                         height: '32px',
                                         borderRadius: '8px',
-                                        fontSize: '16px',
+                                        fontSize: '14px',
                                         color: 'var(--text-muted, #64748b)',
                                         cursor: 'pointer',
                                         display: 'flex',
@@ -391,10 +391,10 @@ const SuperAdminExpiring = () => {
                             }}>
                                 {selectedOrg && (
                                     <div style={{ background: 'rgba(245, 158, 11, 0.08)', padding: '14px 18px', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                                        <div style={{ fontSize: '12px', color: '#b45309', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Target Institution</div>
-                                        <div style={{ fontWeight: '800', fontSize: '15.5px', color: 'var(--text-main, #1e293b)', marginTop: '2px' }}>{selectedOrg.name}</div>
+                                        <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Target Institution</div>
+                                        <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main, #1e293b)', marginTop: '2px' }}>{selectedOrg.name}</div>
                                         <div style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
-                                            Current validity: <span style={{ color: '#dc2626', fontWeight: '700' }}>{selectedOrg.subscription_end_date || '—'}</span>
+                                            Current validity: <span style={{ color: 'var(--c-danger-fg)', fontWeight: '700' }}>{selectedOrg.subscription_end_date || '—'}</span>
                                         </div>
                                     </div>
                                 )}
@@ -421,12 +421,12 @@ const SuperAdminExpiring = () => {
                                                     position: 'relative'
                                                 }}
                                             >
-                                                <div style={{ fontWeight: '700', fontSize: '13.5px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
-                                                <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--primary, #6366f1)' }}>
-                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
+                                                <div style={{ fontWeight: '700', fontSize: '13px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
+                                                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #6366f1)' }}>
+                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
                                                 </div>
                                                 {selectedPlanId === p.id && (
-                                                    <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '14px' }}>
+                                                    <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '13.5px' }}>
                                                         <i className="fa-solid fa-circle-check"></i>
                                                     </div>
                                                 )}
@@ -448,7 +448,7 @@ const SuperAdminExpiring = () => {
                                         value={renewAmount} 
                                         onChange={(e) => setRenewAmount(e.target.value)} 
                                         placeholder="e.g. 4999" 
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '14px' }}
+                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13.5px' }}
                                     />
                                 </div>
 
@@ -461,11 +461,11 @@ const SuperAdminExpiring = () => {
                                             value={paymentMethod}
                                             onChange={(e) => setPaymentMethod(e.target.value)}
                                             className="form-control"
-                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', background: 'var(--bg-card, #fff)' }}
                                         >
                                             {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                                         </select>
-                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                        <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
                                             Payments are recorded by hand — no payment gateway is connected yet.
                                         </div>
                                     </div>
@@ -478,7 +478,7 @@ const SuperAdminExpiring = () => {
                             {/* Drawer Fixed Footer */}
                             <div style={{
                                 padding: '16px 24px',
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                borderTop: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'flex-end',
                                 gap: '10px',

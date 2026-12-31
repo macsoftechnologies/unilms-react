@@ -173,20 +173,20 @@ const OrgAssignmentsSubmissions = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
               <i className="fa-solid fa-list-check"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Assignment Submissions &amp; Grading Review
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Submissions
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
                 {selectedAssessment
@@ -215,14 +215,14 @@ const OrgAssignmentsSubmissions = () => {
                 cursor: 'pointer'
               }}
             >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
               <span>Back to Assignments</span>
             </button>
           </div>
         </div>
 
         {errorMsg && (
-          <div style={{ marginBottom: '14px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '13px', fontWeight: '600' }}>
+          <div style={{ marginBottom: '14px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: '600' }}>
             {errorMsg}
           </div>
         )}
@@ -232,7 +232,7 @@ const OrgAssignmentsSubmissions = () => {
             <select
               value={selectedAssignmentId}
               onChange={(e) => setSelectedAssignmentId(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff', minWidth: '260px' }}
+              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)', minWidth: '260px' }}
             >
               {assignments.length === 0 ? (
                 <option value="">No assignments available</option>
@@ -252,12 +252,12 @@ const OrgAssignmentsSubmissions = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{ padding: '8px 12px 8px 32px', borderRadius: '6px', border: '1px solid var(--border-color)', width: '100%', fontSize: '13px' }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94a3b8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
             >
               <option value="All">All Statuses</option>
               <option value="Graded">Graded</option>
@@ -270,7 +270,7 @@ const OrgAssignmentsSubmissions = () => {
         <div className="table-container card" style={{ padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)', overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Roll Number</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Student</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Submission Status</th>
@@ -286,32 +286,32 @@ const OrgAssignmentsSubmissions = () => {
                 paginatedSubmissions.map((st) => (
                   <tr key={st.studentId || st.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ fontFamily: 'monospace', fontWeight: '700', color: '#475569', background: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', fontSize: '12px' }}>
+                      <span style={{ fontFamily: 'monospace', fontWeight: '700', color: 'var(--c-text)', background: 'var(--c-surface-subtle)', padding: '2px 6px', borderRadius: '4px', fontSize: '12px' }}>
                         {st.rollNumber || '—'}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
                       {st.studentName}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {st.status === 'Graded' && (
                         <div>
-                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>
+                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                             Graded
                           </span>
-                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
+                          {st.submittedAt && <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
                         </div>
                       )}
                       {st.status === 'Submitted' && (
                         <div>
-                          <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#d97706', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>
+                          <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                             Submitted (Pending)
                           </span>
-                          {st.submittedAt && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
+                          {st.submittedAt && <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date(st.submittedAt).toLocaleString('en-IN')}</div>}
                         </div>
                       )}
                       {st.status === 'Not Submitted' && (
-                        <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#dc2626', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>
+                        <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                           Not Submitted
                         </span>
                       )}
@@ -322,9 +322,9 @@ const OrgAssignmentsSubmissions = () => {
                           type="button"
                           onClick={() => filesService.downloadFile(st.file.id, st.file.originalName || 'submission').catch(() => setErrorMsg('Could not download the file.'))}
                           className="btn btn-outline"
-                          style={{ padding: '4px 10px', fontSize: '11.5px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                          style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <i className="fa-solid fa-file-arrow-down" style={{ color: '#7C3AED' }}></i>
+                          <i className="fa-solid fa-file-arrow-down" style={{ color: 'var(--c-brand)' }}></i>
                           <span>{st.file.originalName ? 'Download' : 'View File'}</span>
                         </button>
                       ) : st.text ? (
@@ -337,7 +337,7 @@ const OrgAssignmentsSubmissions = () => {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {st.marksObtained !== null && st.marksObtained !== undefined ? (
-                        <strong style={{ fontSize: '14px', color: '#7C3AED' }}>
+                        <strong style={{ fontSize: '13.5px', color: 'var(--c-brand)' }}>
                           {st.marksObtained}{' '}
                           <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 'normal' }}>/ {maxMarks}</span>
                         </strong>
@@ -351,7 +351,7 @@ const OrgAssignmentsSubmissions = () => {
                           type="button"
                           onClick={() => handleOpenGrade(st)}
                           className="btn btn-primary"
-                          style={{ padding: '5px 12px', fontSize: '12px', background: '#7C3AED', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', cursor: 'pointer' }}
+                          style={{ padding: '5px 12px', fontSize: '12px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '700', cursor: 'pointer' }}
                         >
                           <i className="fa-solid fa-check me-1"></i> {st.status === 'Graded' ? 'Edit Grade' : 'Grade'}
                         </button>
@@ -384,18 +384,18 @@ const OrgAssignmentsSubmissions = () => {
           }}
           style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         >
-          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div className="drawer-content" style={{ height: 'auto', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', transform: 'none', background: 'var(--c-surface)', borderRadius: '14px', width: '100%', maxWidth: '480px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <form onSubmit={handleSaveGrade}>
-              <div style={{ background: 'linear-gradient(135deg, #7C3AED, #6D28D9)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Grade Submission</h3>
-                <button type="button" onClick={() => setGradingItem(null)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
+              <div style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Grade Submission</h3>
+                <button type="button" onClick={() => setGradingItem(null)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div style={{ marginBottom: '16px' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Student Candidate</span>
-                  <div style={{ fontSize: '16px', fontWeight: '700', marginTop: '2px', color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Student Candidate</span>
+                  <div style={{ fontSize: '14px', fontWeight: '700', marginTop: '2px', color: 'var(--text-primary)' }}>
                     {gradingItem.studentName} ({gradingItem.rollNumber})
                   </div>
                 </div>
@@ -410,7 +410,7 @@ const OrgAssignmentsSubmissions = () => {
                     required
                     value={gradeMarks}
                     onChange={(e) => setGradeMarks(e.target.value)}
-                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', fontSize: '14px', fontWeight: '700' }}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px', fontSize: '13.5px', fontWeight: '700' }}
                   />
                 </div>
 
@@ -425,9 +425,9 @@ const OrgAssignmentsSubmissions = () => {
                   ></textarea>
                 </div>
               </div>
-              <div style={{ padding: '16px 24px', background: '#F8FAFC', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <div style={{ padding: '16px 24px', background: 'var(--c-surface-subtle)', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setGradingItem(null)} disabled={saving}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={saving} style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '8px', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" disabled={saving} style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '8px', fontWeight: '700' }}>
                   {saving ? 'Saving...' : 'Commit Grade'}
                 </button>
               </div>

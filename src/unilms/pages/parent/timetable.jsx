@@ -89,10 +89,10 @@ const ParentTimetable = () => {
   return (
     <div style={{ padding: '0 0 32px 0' }}>
       {/* Top Header & Ward Switcher */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-            Registered Ward:
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            Child:
           </span>
           {children.length > 0 ? (
             children.map((c) => {
@@ -111,7 +111,7 @@ const ParentTimetable = () => {
                     padding: '8px 18px',
                     borderRadius: '20px',
                     fontWeight: '700',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -122,12 +122,12 @@ const ParentTimetable = () => {
                 >
                   <i className="fa-solid fa-graduation-cap"></i>
                   {st ? `${st.firstName} ${st.lastName || ''}`.trim() : c.fatherName}
-                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '11px' }}></i>}
+                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '12px' }}></i>}
                 </button>
               );
             })
           ) : (
-            <span style={{ fontSize: '13px', color: '#64748B' }}>Connecting to institutional registry...</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Connecting to institutional registry...</span>
           )}
         </div>
 
@@ -138,13 +138,13 @@ const ParentTimetable = () => {
             onClick={() => fetchTimetable(false)}
             title="Refresh Data"
             style={{
-              background: '#fff',
-              border: '1px solid #E2E8F0',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
               borderRadius: '8px',
               padding: '6px 12px',
               fontSize: '12px',
               fontWeight: '700',
-              color: '#4F46E5',
+              color: 'var(--c-brand)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -158,17 +158,17 @@ const ParentTimetable = () => {
 
       {/* Ward Info Strip */}
       {ward.name && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '12px 18px', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '12px 18px', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '14px', fontWeight: '800', color: '#1E293B' }}>{ward.name}</span>
-            <span style={{ background: '#EEF2FF', color: '#4F46E5', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>
+            <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{ward.name}</span>
+            <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>
               Roll: {ward.rollNumber}
             </span>
-            <span style={{ fontSize: '13px', color: '#64748B' }}>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Cohort: {ward.cohort} &bull; Section: {ward.section}
             </span>
           </div>
-          <div style={{ fontSize: '12px', fontWeight: '700', color: '#4F46E5' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-clock me-1"></i> {periods.length} Daily Periods Configured
           </div>
         </div>
@@ -221,10 +221,10 @@ const ParentTimetable = () => {
       {loading ? (
         <TableSkeletonLoader standalone rows={4} columns={3} />
       ) : displayedDays.length === 0 ? (
-        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '48px 20px', textAlign: 'center', color: '#64748B' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '48px 20px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
           <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '40px', color: '#CBD5E1', marginBottom: '14px' }}></i>
-          <h4 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: '800', color: '#1E293B' }}>No Timetable Slots Published</h4>
-          <p style={{ margin: 0, fontSize: '13.5px' }}>The academic department has not yet published timetable slots for this section.</p>
+          <h4 style={{ margin: '0 0 6px 0', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>No Timetable Slots Published</h4>
+          <p style={{ margin: 0, fontSize: '13px' }}>The academic department has not yet published timetable slots for this section.</p>
         </div>
       ) : (
         /* Days Grid */
@@ -235,9 +235,9 @@ const ParentTimetable = () => {
               <div
                 key={day}
                 style={{
-                  background: '#fff',
+                  background: 'var(--c-surface)',
                   borderRadius: '16px',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid var(--c-border)',
                   padding: '20px',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
                   display: 'flex',
@@ -245,16 +245,16 @@ const ParentTimetable = () => {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #F1F5F9', paddingBottom: '10px' }}>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-calendar-day" style={{ color: '#4F46E5' }}></i> {day}
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fa-solid fa-calendar-day" style={{ color: 'var(--c-brand)' }}></i> {day}
                   </h3>
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#4F46E5', background: '#EEF2FF', padding: '2px 8px', borderRadius: '6px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', background: 'var(--c-brand-tint)', padding: '2px 8px', borderRadius: '6px' }}>
                     {daySlots.length} Classes
                   </span>
                 </div>
 
                 {daySlots.length === 0 ? (
-                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>
+                  <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--c-text-muted)', fontSize: '13px' }}>
                     No lecture sessions scheduled for {day}.
                   </div>
                 ) : (
@@ -263,29 +263,29 @@ const ParentTimetable = () => {
                       <div
                         key={s.id}
                         style={{
-                          background: '#F8FAFC',
+                          background: 'var(--c-surface-subtle)',
                           borderRadius: '10px',
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid var(--c-border)',
                           padding: '12px 14px',
                           borderLeft: '4px solid #4F46E5'
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '11px', fontWeight: '800', color: '#4F46E5', textTransform: 'uppercase' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase' }}>
                             Period {s.periodNumber} &bull; {s.periodTime}
                           </span>
-                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', background: '#fff', padding: '2px 6px', borderRadius: '4px', border: '1px solid #E2E8F0' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', background: 'var(--c-surface)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--c-border)' }}>
                             <i className="fa-solid fa-door-open me-1"></i> {s.roomName}
                           </span>
                         </div>
-                        <div style={{ fontSize: '14px', fontWeight: '800', color: '#1E293B' }}>
+                        <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {s.subjectName}
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '12px', color: '#64748B' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                           <span>
                             <i className="fa-solid fa-chalkboard-user me-1 text-primary"></i> {s.facultyName}
                           </span>
-                          <span style={{ fontWeight: '700', color: '#475569' }}>
+                          <span style={{ fontWeight: '700', color: 'var(--c-text)' }}>
                             {s.subjectCode}
                           </span>
                         </div>

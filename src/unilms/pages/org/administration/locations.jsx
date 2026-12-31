@@ -130,18 +130,18 @@ const OrgAdministrationLocations = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
             }}
           >
             <i className="fa-solid fa-map-location-dot"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Campus Locations &amp; Facilities
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Locations
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage Campuses, Buildings, Floors, Laboratories, and Lecture Rooms
+              Campuses, buildings and rooms.
             </p>
           </div>
         </div>
@@ -152,7 +152,7 @@ const OrgAdministrationLocations = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-sitemap" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-sitemap" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Admin Setup</span>
           </Link>
           <Link
@@ -166,11 +166,11 @@ const OrgAdministrationLocations = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '16px' }}>
         {/* Form Column */}
         <div>
           <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '22px' }}>
-            <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
+            <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
               {editingId ? 'Edit Location' : 'Add New Location'}
             </h2>
             <form onSubmit={handleSubmit}>
@@ -220,7 +220,7 @@ const OrgAdministrationLocations = () => {
                 <button 
                   type="submit" 
                   className="btn btn-primary" 
-                  style={{ flex: 1, background: '#7C3AED', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
+                  style={{ flex: 1, background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-save" style={{ marginRight: '6px' }}></i> {editingId ? 'Update' : 'Save Location'}
                 </button>
@@ -261,7 +261,7 @@ const OrgAdministrationLocations = () => {
                         {l.name}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <span className="badge" style={{ background: 'rgba(5, 150, 105, 0.1)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600' }}>
+                        <span className="badge" style={{ background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '600' }}>
                           {l.type}
                         </span>
                       </td>
@@ -280,7 +280,7 @@ const OrgAdministrationLocations = () => {
                         <button 
                           type="button" 
                           className="btn-icon text-danger" 
-                          style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '13px' }} 
+                          style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '13px' }} 
                           onClick={() => handleDelete(l.id)}
                           title="Delete"
                         >
@@ -291,7 +291,7 @@ const OrgAdministrationLocations = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="4" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                    <td colSpan="4" style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                       No campus locations found.
                     </td>
                   </tr>

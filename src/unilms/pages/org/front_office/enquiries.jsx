@@ -247,7 +247,7 @@ const OrgFrontOfficeEnquiries = () => {
         <div
           style={{
             background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '16px',
             padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
             marginBottom: '20px',
@@ -271,7 +271,7 @@ const OrgFrontOfficeEnquiries = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
@@ -279,17 +279,17 @@ const OrgFrontOfficeEnquiries = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Admission &amp; Academic Enquiries
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Enquiries
                 </h2>
                 {isSyncing && (
-                  <span style={{ fontSize: '11px', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ fontSize: '12px', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
                   </span>
                 )}
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Reception walk-in prospects, online inquiries, and direct conversion to Module 02 Admissions CRM &bull; Realtime DB &bull; Synced at {lastSyncTime}
+                Reception walk-in prospects, online inquiries, and direct conversion to Module 02 Admissions CRM &bull; Updated {lastSyncTime}
               </p>
             </div>
           </div>
@@ -321,7 +321,7 @@ const OrgFrontOfficeEnquiries = () => {
             <Link 
               to="/unilms/org/front_office" 
               className="btn btn-outline"
-              style={{ padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', color: 'var(--text-primary, #334155)', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
+              style={{ padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', color: 'var(--text-primary, #334155)', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
             >
               <i className="fa-solid fa-desktop" style={{ color: '#0284C7' }}></i>
               <span>Reception Desk</span>
@@ -330,7 +330,7 @@ const OrgFrontOfficeEnquiries = () => {
         </div>
 
         {/* Filter Bar & Search */}
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {['', 'New', 'Contacted', 'Campus Visit Scheduled', 'Converted'].map(st => (
               <button
@@ -346,7 +346,7 @@ const OrgFrontOfficeEnquiries = () => {
                   cursor: 'pointer',
                   background: selectedStatus === st ? '#0284C7' : '#fff',
                   color: selectedStatus === st ? '#fff' : '#475569',
-                  border: '1px solid #cbd5e1'
+                  border: '1px solid var(--c-border)'
                 }}
               >
                 {st === '' ? 'ALL ENQUIRIES' : st.toUpperCase()}
@@ -355,7 +355,7 @@ const OrgFrontOfficeEnquiries = () => {
           </div>
 
           <div style={{ position: 'relative', width: '100%', maxWidth: '320px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
             <input 
               type="text"
               placeholder="Search candidate, mobile, enq no..."
@@ -365,7 +365,7 @@ const OrgFrontOfficeEnquiries = () => {
               style={{
                 paddingLeft: '36px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
                 width: '100%'
               }}
@@ -374,17 +374,17 @@ const OrgFrontOfficeEnquiries = () => {
         </div>
 
         {/* Enquiries Table */}
-        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', overflow: 'hidden' }}>
+        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', overflow: 'hidden' }}>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0, borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ background: '#f8fafc', textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Enquiry No</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Candidate Details</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Target Program</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Source / Counsellor</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Pipeline Status</th>
-                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+                <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left', borderBottom: '1px solid var(--c-border)' }}>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Enquiry No</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Candidate Details</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Target Program</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Source / Counsellor</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Pipeline Status</th>
+                  <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -395,23 +395,23 @@ const OrgFrontOfficeEnquiries = () => {
                     const isConverted = enq.status === 'Converted' || enq.status === 'Applied';
                     return (
                       <tr key={enq.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '14px 18px', fontWeight: '800', color: '#0284C7', verticalAlign: 'middle' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: '#0284C7', verticalAlign: 'middle' }}>
                           {enq.enquiryNumber || enq.enquiry_number}
                         </td>
                         <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                          <strong style={{ color: '#1E293B', fontSize: '13.5px', display: 'block' }}>{enq.studentName || enq.student_name}</strong>
-                          <div style={{ fontSize: '12px', color: '#64748B' }}>
-                            <i className="fa-solid fa-phone me-1" style={{ color: '#94a3b8' }}></i>
+                          <strong style={{ color: 'var(--c-text-strong)', fontSize: '13px', display: 'block' }}>{enq.studentName || enq.student_name}</strong>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
+                            <i className="fa-solid fa-phone me-1" style={{ color: 'var(--c-text-muted)' }}></i>
                             {enq.mobile} {enq.parentName && `• Parent: ${enq.parentName}`}
                           </div>
                           {enq.remarks && (
-                            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px' }}>{enq.remarks}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>{enq.remarks}</div>
                           )}
                         </td>
-                        <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: '#334155', fontWeight: '600' }}>
+                        <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
                           {enq.program || enq.program_id}
                         </td>
-                        <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '12.5px', color: '#475569' }}>
+                        <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '12.5px', color: 'var(--c-text)' }}>
                           <div><span style={{ fontWeight: '600' }}>Source:</span> {enq.enquirySource || enq.enquiry_source}</div>
                           <small style={{ color: '#0284c7' }}>Counsellor: {enq.assignedCounsellor || enq.assigned_counsellor || 'Unassigned'}</small>
                           {enq.nextFollowUpDate && (() => {
@@ -419,7 +419,7 @@ const OrgFrontOfficeEnquiries = () => {
                             const due = new Date(enq.nextFollowUpDate).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
                             const overdue = due < today && enq.status !== 'Converted';
                             return (
-                              <div style={{ fontSize: '11.5px', marginTop: '2px', fontWeight: '700', color: overdue ? '#DC2626' : due === today ? '#D97706' : '#475569' }}>
+                              <div style={{ fontSize: '12px', marginTop: '2px', fontWeight: '700', color: overdue ? '#DC2626' : due === today ? '#D97706' : '#475569' }}>
                                 <i className="fa-regular fa-calendar me-1"></i>Follow-up: {formatDate(enq.nextFollowUpDate)}{overdue ? ' (overdue)' : due === today ? ' (today)' : ''}
                               </div>
                             );
@@ -431,7 +431,7 @@ const OrgFrontOfficeEnquiries = () => {
                             color: isConverted ? '#059669' : enq.status === 'Campus Visit Scheduled' ? '#0284c7' : '#d97706',
                             padding: '4px 10px',
                             borderRadius: '12px',
-                            fontSize: '11.5px',
+                            fontSize: '12px',
                             fontWeight: '700',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -448,7 +448,7 @@ const OrgFrontOfficeEnquiries = () => {
                                 type="button"
                                 onClick={() => handleConvertLead(enq)}
                                 className="btn btn-outline"
-                                style={{ padding: '4px 10px', fontSize: '12px', fontWeight: '700', borderRadius: '6px', color: '#059669', borderColor: '#a7f3d0', cursor: 'pointer', background: '#f0fdf4' }}
+                                style={{ padding: '4px 10px', fontSize: '12px', fontWeight: '700', borderRadius: '6px', color: 'var(--c-success-fg)', borderColor: '#a7f3d0', cursor: 'pointer', background: '#f0fdf4' }}
                                 title="Forward to Module 02 Admissions CRM"
                               >
                                 <i className="fa-solid fa-arrow-right-to-bracket me-1"></i> Convert to Lead
@@ -467,7 +467,7 @@ const OrgFrontOfficeEnquiries = () => {
                               type="button"
                               onClick={() => handleOpenEditModal(enq)}
                               className="btn btn-outline"
-                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#334155', borderColor: '#cbd5e1', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-text)', borderColor: 'var(--c-border)', cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-pen-to-square"></i>
                             </button>
@@ -475,7 +475,7 @@ const OrgFrontOfficeEnquiries = () => {
                               type="button"
                               onClick={() => handleDelete(enq)}
                               className="btn btn-outline"
-                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#ef4444', borderColor: '#fca5a5', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#fca5a5', cursor: 'pointer' }}
                               title="Delete enquiry"
                             >
                               <i className="fa-solid fa-trash"></i>
@@ -487,7 +487,7 @@ const OrgFrontOfficeEnquiries = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                       No admission enquiries yet.
                     </td>
                   </tr>
@@ -510,21 +510,21 @@ const OrgFrontOfficeEnquiries = () => {
         {/* Follow-up Note Modal */}
         {followupModalData && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(3px)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-            <div style={{ background: '#fff', borderRadius: '14px', padding: '24px', maxWidth: '460px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#0f172a' }}>
+            <div style={{ background: 'var(--c-surface)', borderRadius: '14px', padding: '18px', maxWidth: '460px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--c-border)', paddingBottom: '10px' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   Log Counselling Follow-Up
                 </h3>
-                <button onClick={() => setFollowupModalData(null)} style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+                <button onClick={() => setFollowupModalData(null)} style={{ background: 'transparent', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}>&times;</button>
               </div>
 
-              <div style={{ marginBottom: '14px', fontSize: '13px', color: '#475569' }}>
+              <div style={{ marginBottom: '14px', fontSize: '13px', color: 'var(--c-text)' }}>
                 Prospect: <strong>{followupModalData.studentName || followupModalData.student_name}</strong> ({followupModalData.enquiryNumber || followupModalData.enquiry_number})
               </div>
 
               <form onSubmit={handleSaveFollowup}>
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Follow-Up Discussion Notes *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Follow-Up Discussion Notes *</label>
                   <textarea
                     rows={3}
                     required
@@ -532,20 +532,20 @@ const OrgFrontOfficeEnquiries = () => {
                     value={followupText}
                     onChange={e => setFollowupText(e.target.value)}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Next Follow-up Date</label>
-                  <IndianDateInput value={followupNextDate} onChange={(v) => setFollowupNextDate(v)} className="form-control" style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }} />
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Next Follow-up Date</label>
+                  <IndianDateInput value={followupNextDate} onChange={(v) => setFollowupNextDate(v)} className="form-control" style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }} />
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', borderTop: '1px solid #e2e8f0', paddingTop: '14px' }}>
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', borderTop: '1px solid var(--c-border)', paddingTop: '14px' }}>
                   <button
                     type="button"
                     onClick={() => setFollowupModalData(null)}
-                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
@@ -564,18 +564,18 @@ const OrgFrontOfficeEnquiries = () => {
         {/* New / Edit Enquiry Modal */}
         {isModalOpen && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(3px)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-            <div style={{ background: '#fff', borderRadius: '14px', padding: '24px', maxWidth: '520px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>
+            <div style={{ background: 'var(--c-surface)', borderRadius: '14px', padding: '18px', maxWidth: '520px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--c-border)', paddingBottom: '12px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {editingEnquiry ? 'Edit Admission Enquiry' : 'Log New Prospect Enquiry'}
                 </h3>
-                <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+                <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}>&times;</button>
               </div>
 
               <form onSubmit={handleSave}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Candidate Full Name *</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Candidate Full Name *</label>
                     <input
                       type="text"
                       placeholder="e.g. Sameer Joshi"
@@ -583,25 +583,25 @@ const OrgFrontOfficeEnquiries = () => {
                       onChange={e => setFormData({ ...formData, student_name: e.target.value })}
                       className="form-control"
                       required
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Parent / Guardian Name</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Parent / Guardian Name</label>
                     <input
                       type="text"
                       placeholder="e.g. Anand Joshi"
                       value={formData.parent_name}
                       onChange={e => setFormData({ ...formData, parent_name: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Mobile Number *</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Mobile Number *</label>
                     <input
                       type="tel"
                       placeholder="e.g. 9822011223"
@@ -609,30 +609,30 @@ const OrgFrontOfficeEnquiries = () => {
                       onChange={e => setFormData({ ...formData, mobile: e.target.value })}
                       className="form-control"
                       required
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Email Address</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Email Address</label>
                     <input
                       type="email"
                       placeholder="e.g. sameer.joshi@gmail.com"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Enquiry Source</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Enquiry Source</label>
                     <select
                       value={formData.enquiry_source}
                       onChange={e => setFormData({ ...formData, enquiry_source: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       <option value="Walk-In">Walk-In (Campus)</option>
                       <option value="Website">Website Form</option>
@@ -642,12 +642,12 @@ const OrgFrontOfficeEnquiries = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Target Academic Program</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Target Academic Program</label>
                       <select
                         value={formData.program_id}
                         onChange={e => setFormData({ ...formData, program_id: e.target.value })}
                         className="form-control"
-                        style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                        style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                       >
                         <option value="">-- Undecided --</option>
                         {programsList.map(p => (
@@ -661,12 +661,12 @@ const OrgFrontOfficeEnquiries = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Assigned Counsellor</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Assigned Counsellor</label>
                     <select
                       value={formData.assigned_counsellor}
                       onChange={e => setFormData({ ...formData, assigned_counsellor: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       <option value="General Reception / Unassigned">General Reception / Unassigned</option>
                       {counsellorsList.map(c => (
@@ -677,12 +677,12 @@ const OrgFrontOfficeEnquiries = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Enquiry Pipeline Status</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Enquiry Pipeline Status</label>
                     <select
                       value={formData.status}
                       onChange={e => setFormData({ ...formData, status: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       <option value="New">New</option>
                       <option value="Contacted">Contacted</option>
@@ -693,27 +693,27 @@ const OrgFrontOfficeEnquiries = () => {
                 </div>
 
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Discussion Notes &amp; Prospect Remarks</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Discussion Notes &amp; Prospect Remarks</label>
                   <textarea
                     rows={2}
                     placeholder="e.g. Inquired about merit scholarships, hostel accommodation, and placement statistics..."
                     value={formData.remarks}
                     onChange={e => setFormData({ ...formData, remarks: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: '#334155' }}>Next Follow-up Date</label>
-                  <IndianDateInput value={formData.next_follow_up_date} onChange={(v) => setFormData({ ...formData, next_follow_up_date: v })} className="form-control" style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }} />
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px', color: 'var(--c-text)' }}>Next Follow-up Date</label>
+                  <IndianDateInput value={formData.next_follow_up_date} onChange={(v) => setFormData({ ...formData, next_follow_up_date: v })} className="form-control" style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }} />
                 </div>
 
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
+                <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid var(--c-border)', paddingTop: '16px' }}>
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>

@@ -252,23 +252,23 @@ const OrgStaffChecklists = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
             <i className="fa-solid fa-list-check"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Staff Checklists &amp; Standard Operating Procedures
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Checklists
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Employee onboarding, routine compliance tasks &amp; departmental handover checklists
+              Onboarding and handover checklists.
             </p>
           </div>
         </div>
@@ -283,7 +283,7 @@ const OrgStaffChecklists = () => {
               borderRadius: '10px',
               fontWeight: '700',
               fontSize: '13px',
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+              background: 'var(--c-brand)',
               color: '#ffffff',
               border: 'none',
               cursor: 'pointer',
@@ -315,7 +315,7 @@ const OrgStaffChecklists = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-briefcase" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-briefcase" style={{ color: 'var(--c-brand)' }}></i>
             <span>Duty Rosters</span>
           </Link>
         </div>
@@ -326,35 +326,35 @@ const OrgStaffChecklists = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
         gap: '20px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Total Checklist Items</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#1e293b', margin: '4px 0' }}>{totalItemsCount}</div>
-          <span style={{ fontSize: '12px', color: '#64748b' }}>Across all faculty</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Total Checklist Items</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '4px 0' }}>{totalItemsCount}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Across all faculty</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Completed Items</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#16a34a', margin: '4px 0' }}>{completedCount}</div>
-          <span style={{ fontSize: '12px', color: '#16a34a' }}>Cleared & documented</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Completed Items</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-success-fg)', margin: '4px 0' }}>{completedCount}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}>Cleared & documented</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Pending Verification</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#dc2626', margin: '4px 0' }}>{pendingCount}</div>
-          <span style={{ fontSize: '12px', color: '#dc2626' }}>Action required</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Pending Verification</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-danger-fg)', margin: '4px 0' }}>{pendingCount}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-danger-fg)' }}>Action required</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '12px',
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -363,7 +363,7 @@ const OrgStaffChecklists = () => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1', minWidth: '280px' }}>
           <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
             <input 
               type="text"
               placeholder="Search by faculty name or item description..."
@@ -373,8 +373,8 @@ const OrgStaffChecklists = () => {
               style={{
                 paddingLeft: '36px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13.5px',
+                border: '1px solid var(--c-border)',
+                fontSize: '13px',
                 width: '100%'
               }}
             />
@@ -383,12 +383,12 @@ const OrgStaffChecklists = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Type:</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '500' }}>Type:</span>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="form-control"
-              style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
+              style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', padding: '6px 12px' }}
             >
               <option value="All">All Types</option>
               <option value="Joining">Joining / Onboarding</option>
@@ -397,12 +397,12 @@ const OrgStaffChecklists = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Status:</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '500' }}>Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="form-control"
-              style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
+              style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', padding: '6px 12px' }}
             >
               <option value="All">All</option>
               <option value="completed">Completed</option>
@@ -414,21 +414,21 @@ const OrgStaffChecklists = () => {
 
       {/* Table matching php_source/app/Views/org/staff/checklists.php */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         overflow: 'hidden'
       }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Item Description</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Item Description</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -438,7 +438,7 @@ const OrgStaffChecklists = () => {
                 paginatedChecklists.map((c) => (
                   <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px' }}>{c.staff_name}</strong>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{c.staff_name}</strong>
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
                       <span style={{
@@ -453,7 +453,7 @@ const OrgStaffChecklists = () => {
                         {c.checklist_type}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {c.item_name}
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
@@ -488,8 +488,8 @@ const OrgStaffChecklists = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#334155',
-                            borderColor: '#cbd5e1'
+                            color: 'var(--c-text)',
+                            borderColor: 'var(--c-border)'
                           }}
                         >
                           <i className="fa-solid fa-pen-to-square me-1"></i> Edit
@@ -503,7 +503,7 @@ const OrgStaffChecklists = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#ef4444',
+                            color: 'var(--c-danger-fg)',
                             borderColor: '#fca5a5'
                           }}
                         >
@@ -515,7 +515,7 @@ const OrgStaffChecklists = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="5" style={{ padding: '36px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="5" style={{ padding: '36px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-clipboard-check" style={{ fontSize: '32px', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}></i>
                     No checklist items found.
                   </td>
@@ -551,7 +551,7 @@ const OrgStaffChecklists = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '14px',
             width: '520px',
             maxWidth: '100%',
@@ -564,24 +564,24 @@ const OrgStaffChecklists = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderBottom: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {editingChecklist ? 'Edit Checklist Item' : 'Add Checklist Item'}
                 </h3>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Select Staff *
                   </label>
                   <select
@@ -590,7 +590,7 @@ const OrgStaffChecklists = () => {
                     value={formData.staff_id}
                     onChange={(e) => setFormData({ ...formData, staff_id: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     {staffList.map((sl) => (
                       <option key={sl.id} value={sl.id}>
@@ -601,7 +601,7 @@ const OrgStaffChecklists = () => {
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Checklist Type *
                   </label>
                   <select
@@ -610,7 +610,7 @@ const OrgStaffChecklists = () => {
                     value={formData.checklist_type}
                     onChange={(e) => setFormData({ ...formData, checklist_type: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     <option value="Joining">Joining / Onboarding</option>
                     <option value="Exit">Exit / Offboarding</option>
@@ -618,7 +618,7 @@ const OrgStaffChecklists = () => {
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Item Description *
                   </label>
                   <input 
@@ -629,7 +629,7 @@ const OrgStaffChecklists = () => {
                     onChange={(e) => setFormData({ ...formData, item_name: e.target.value })}
                     className="form-control"
                     placeholder="e.g. ID Card Issued, Lab Keys Returned"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
@@ -641,7 +641,7 @@ const OrgStaffChecklists = () => {
                     onChange={(e) => setFormData({ ...formData, is_completed: e.target.checked ? 1 : 0 })}
                     style={{ width: '18px', height: '18px', accentColor: '#7C3AED', cursor: 'pointer' }}
                   />
-                  <label htmlFor="is_completed" style={{ fontSize: '13.5px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}>
+                  <label htmlFor="is_completed" style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', cursor: 'pointer' }}>
                     Mark as Completed
                   </label>
                 </div>
@@ -652,8 +652,8 @@ const OrgStaffChecklists = () => {
                 justifyContent: 'flex-end',
                 gap: '12px',
                 padding: '16px 24px',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"
@@ -663,10 +663,10 @@ const OrgStaffChecklists = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#334155',
+                    fontSize: '13px',
+                    background: 'var(--c-surface)',
+                    border: '1px solid var(--c-border)',
+                    color: 'var(--c-text)',
                     cursor: 'pointer'
                   }}
                 >
@@ -679,8 +679,8 @@ const OrgStaffChecklists = () => {
                     padding: '8px 22px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#7C3AED',
+                    fontSize: '13px',
+                    background: 'var(--c-brand)',
                     color: '#ffffff',
                     border: 'none',
                     cursor: 'pointer',

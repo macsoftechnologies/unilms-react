@@ -284,11 +284,11 @@ const OrgQuizzesIndex = () => {
 
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>&times;</button>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '15px' }}>&times;</button>
         </div>
       )}
 
@@ -315,12 +315,12 @@ const OrgQuizzesIndex = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(99, 102, 241, 0.3)'
             }}
           >
@@ -328,10 +328,10 @@ const OrgQuizzesIndex = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Online CBT Quizzes &amp; Question Banks
+              <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Quizzes
               </h2>
-              <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+              <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                 CBT ENGINE
               </span>
             </div>
@@ -353,7 +353,7 @@ const OrgQuizzesIndex = () => {
             }}
             className="btn btn-primary"
             style={{
-              background: '#4F46E5',
+              background: 'var(--c-brand)',
               borderColor: '#4F46E5',
               color: '#fff',
               padding: '9px 18px',
@@ -376,44 +376,44 @@ const OrgQuizzesIndex = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '22px' }}>
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Quizzes</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '4px' }}>{quizzes.length}</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Quizzes</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '4px' }}>{quizzes.length}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-list-check"></i>
           </div>
         </div>
 
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Live Published</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Live Published</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
               {quizzes.filter(q => q.status === 'Published').length}
             </div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-circle-check"></i>
           </div>
         </div>
 
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Draft Stage</div>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#F59E0B', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Draft Stage</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: '#F59E0B', marginTop: '4px' }}>
               {quizzes.filter(q => q.status === 'Draft').length}
             </div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-pen-ruler"></i>
           </div>
         </div>
 
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
           <div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>CBT Proctoring</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>Active Sync</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>CBT Proctoring</div>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>Active Sync</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-shield-halved"></i>
           </div>
         </div>
@@ -430,15 +430,15 @@ const OrgQuizzesIndex = () => {
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
         }}
       >
-        <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-filter" style={{ color: '#4F46E5' }}></i>
-          <span>4-Tier Cascading Filter Bar</span>
+        <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-filter" style={{ color: 'var(--c-brand)' }}></i>
+          <span>Filters</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
           {/* Tier 1: Department */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               1. DEPARTMENT
             </label>
             <select
@@ -456,7 +456,7 @@ const OrgQuizzesIndex = () => {
 
           {/* Tier 2: Degree Program */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               2. DEGREE PROGRAM
             </label>
             <select
@@ -474,7 +474,7 @@ const OrgQuizzesIndex = () => {
 
           {/* Tier 3: Cohort / Batch */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               3. ADMITTED BATCH / COHORT
             </label>
             <select
@@ -492,7 +492,7 @@ const OrgQuizzesIndex = () => {
 
           {/* Tier 4: Course Subject */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               4. COURSE SUBJECT
             </label>
             <select
@@ -510,7 +510,7 @@ const OrgQuizzesIndex = () => {
 
           {/* Status Filter */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               QUIZ STATUS
             </label>
             <select
@@ -527,11 +527,11 @@ const OrgQuizzesIndex = () => {
 
           {/* Search Box */}
           <div>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
               SEARCH TITLE / FACULTY
             </label>
             <div style={{ position: 'relative' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8', fontSize: '13px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
               <input
                 type="text"
                 placeholder="Search quiz..."
@@ -550,27 +550,27 @@ const OrgQuizzesIndex = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>Active Filters:</span>
               {selectedDeptId !== 'ALL' && (
-                <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                   Dept: {departments.find(d => d.id === selectedDeptId)?.name}
                 </span>
               )}
               {selectedProgramId !== 'ALL' && (
-                <span className="badge" style={{ background: '#DBEAFE', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                <span className="badge" style={{ background: 'var(--c-info-bg)', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                   Program: {programs.find(p => p.id === selectedProgramId)?.name}
                 </span>
               )}
               {selectedCohortId !== 'ALL' && (
-                <span className="badge" style={{ background: '#DCFCE7', color: '#15803D', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                   Cohort: {cohorts.find(c => c.id === selectedCohortId)?.name}
                 </span>
               )}
               {selectedSubjectId !== 'ALL' && (
-                <span className="badge" style={{ background: '#FEF3C7', color: '#B45309', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                <span className="badge" style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                   Subject: {subjects.find(s => s.id === selectedSubjectId || s.code === selectedSubjectId)?.name}
                 </span>
               )}
               {selectedStatus !== 'ALL' && (
-                <span className="badge" style={{ background: '#F1F5F9', color: '#475569', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                <span className="badge" style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                   Status: {selectedStatus}
                 </span>
               )}
@@ -584,7 +584,7 @@ const OrgQuizzesIndex = () => {
                 setSelectedStatus('ALL');
                 setSearchQuery('');
               }}
-              style={{ background: 'transparent', border: 'none', color: '#DC2626', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
               <i className="fa-solid fa-rotate-left"></i> Reset All
             </button>
@@ -612,7 +612,7 @@ const OrgQuizzesIndex = () => {
               paginatedQuizzes.map((q) => (
                 <tr key={q.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: '14px 20px', maxWidth: '300px' }}>
-                    <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
+                    <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                       {q.title}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -621,7 +621,7 @@ const OrgQuizzesIndex = () => {
                   </td>
 
                   <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: '700', color: '#4F46E5', fontSize: '13px' }}>
+                    <div style={{ fontWeight: '700', color: 'var(--c-brand)', fontSize: '13px' }}>
                       {q.subject_code} - {q.subject_name}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -631,12 +631,12 @@ const OrgQuizzesIndex = () => {
                   </td>
 
                   <td style={{ padding: '14px 16px', fontSize: '13px', fontWeight: '600' }}>
-                    <i className="fa-solid fa-clock" style={{ color: '#6366F1', marginRight: '6px' }}></i>
+                    <i className="fa-solid fa-clock" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i>
                     {q.duration} Mins
                   </td>
 
                   <td style={{ padding: '14px 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                    <i className="fa-solid fa-user-tie" style={{ color: '#94a3b8', marginRight: '6px' }}></i>
+                    <i className="fa-solid fa-user-tie" style={{ color: 'var(--c-text-muted)', marginRight: '6px' }}></i>
                     {q.faculty_name}
                   </td>
 
@@ -650,7 +650,7 @@ const OrgQuizzesIndex = () => {
                         border: 'none',
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        fontSize: '11.5px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         cursor: 'pointer',
                         display: 'inline-flex',
@@ -669,7 +669,7 @@ const OrgQuizzesIndex = () => {
                       <Link
                         to={`/unilms/org/quizzes/builder?id=${q.id}`}
                         className="btn btn-outline"
-                        style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700' }}
+                        style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#C7D2FE', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '700' }}
                         title="Open Question Builder"
                       >
                         <i className="fa-solid fa-pen-ruler"></i> Builder
@@ -686,7 +686,7 @@ const OrgQuizzesIndex = () => {
                         type="button"
                         onClick={() => handleDelete(q.id)}
                         className="btn btn-outline"
-                        style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: '#DC2626', borderColor: '#FECACA' }}
+                        style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                         title="Delete Quiz"
                       >
                         <i className="fa-solid fa-trash-can"></i>
@@ -720,12 +720,12 @@ const OrgQuizzesIndex = () => {
       {/* Create Quiz Modal */}
       {isModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.5)', zIndex: 1050, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}>
-          <div style={{ width: '100%', maxWidth: '640px', background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '28px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)' }}>
+          <div style={{ width: '100%', maxWidth: '640px', background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '20px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800' }}>
-                <i className="fa-solid fa-clipboard-question me-2" style={{ color: '#4F46E5' }}></i> Create New CBT Quiz
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
+                <i className="fa-solid fa-clipboard-question me-2" style={{ color: 'var(--c-brand)' }}></i> Create New CBT Quiz
               </h3>
-              <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
+              <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
             </div>
 
             <form onSubmit={handleCreateQuiz}>
@@ -737,7 +737,7 @@ const OrgQuizzesIndex = () => {
                   value={modalTitle}
                   onChange={(e) => setModalTitle(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13.5px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13px' }}
                   required
                 />
               </div>
@@ -855,7 +855,7 @@ const OrgQuizzesIndex = () => {
                   value={modalDuration}
                   onChange={(e) => setModalDuration(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13.5px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px', fontSize: '13px' }}
                   required
                 />
               </div>
@@ -872,7 +872,7 @@ const OrgQuizzesIndex = () => {
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ background: '#4F46E5', borderColor: '#4F46E5', color: '#fff', padding: '8px 22px', borderRadius: '8px', fontWeight: '700' }}
+                  style={{ background: 'var(--c-brand)', borderColor: '#4F46E5', color: '#fff', padding: '8px 22px', borderRadius: '8px', fontWeight: '700' }}
                 >
                   <i className="fa-solid fa-plus me-1"></i> Create &amp; Add Questions
                 </button>

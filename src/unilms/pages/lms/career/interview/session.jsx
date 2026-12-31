@@ -5,9 +5,9 @@ import { useConfirmDialog } from '../../../../components';
 
 const card = {
   background: 'var(--surface, #ffffff)',
-  border: '1px solid var(--border-color, #e2e8f0)',
+  border: '1px solid var(--border-color, var(--c-border))',
   borderRadius: '16px',
-  padding: '24px',
+  padding: '18px',
   color: 'var(--text-main, #0f172a)',
   boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
 };
@@ -146,7 +146,7 @@ const InterviewSessionPage = () => {
   };
 
   if (loading && !state) {
-    return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted, #64748b)' }}>Loading session…</div>;
+    return <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted, #64748b)' }}>Loading session…</div>;
   }
 
   const pct = state?.totalQuestions ? Math.round((currentIndex / state.totalQuestions) * 100) : 0;
@@ -158,7 +158,7 @@ const InterviewSessionPage = () => {
       {/* Top Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <div style={{ fontSize: '12px', color: '#7C3AED', fontWeight: 700 }}>{state?.targetRole} · {state?.type}</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: 700 }}>{state?.targetRole} · {state?.type}</div>
           <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-main, #0f172a)' }}>
             Question {currentIndex} of {state?.totalQuestions || 0}
           </div>
@@ -172,7 +172,7 @@ const InterviewSessionPage = () => {
           <button
             type="button"
             onClick={handleExit}
-            style={{ padding: '7px 14px', borderRadius: '8px', background: '#fff', border: '1px solid #FECACA', color: '#DC2626', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer' }}
+            style={{ padding: '7px 14px', borderRadius: '8px', background: 'var(--c-surface)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer' }}
           >
             Exit
           </button>
@@ -181,11 +181,11 @@ const InterviewSessionPage = () => {
 
       {/* Progress Bar */}
       <div style={{ height: '6px', borderRadius: '999px', background: 'var(--border-color, #e2e8f0)', overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #6366f1, #a855f7)', transition: 'width 0.25s' }} />
+        <div style={{ width: `${pct}%`, height: '100%', background: 'var(--c-brand)', transition: 'width 0.25s' }} />
       </div>
 
       {error && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '10px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600 }}>
           {error}
         </div>
       )}
@@ -193,8 +193,8 @@ const InterviewSessionPage = () => {
       {q && (
         <div style={card}>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: '#EEF2FF', color: '#4338CA' }}>{q.type}</span>
-            <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: '#F1F5F9', color: '#475569' }}>{q.difficulty}</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)' }}>{q.type}</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)' }}>{q.difficulty}</span>
           </div>
 
           <h2 style={{ margin: '0 0 18px', fontSize: '17px', lineHeight: 1.5, fontWeight: 700, color: 'var(--text-main, #0f172a)' }}>{q.questionText}</h2>
@@ -230,9 +230,9 @@ const InterviewSessionPage = () => {
                     value={answerText}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Write your answer (minimum 30 characters)…"
-                    style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--surface, #ffffff)', border: '1.5px solid var(--border-color, #cbd5e1)', color: 'var(--text-main, #0f172a)', fontSize: '14px' }}
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--surface, #ffffff)', border: '1.5px solid var(--border-color, var(--c-border))', color: 'var(--text-main, #0f172a)', fontSize: '14px' }}
                   />
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                     {answerText.trim().length} / 30 minimum characters
                   </div>
                 </div>
@@ -246,7 +246,7 @@ const InterviewSessionPage = () => {
                   padding: '12px 18px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   fontWeight: 700,
                   fontSize: '14px',
@@ -258,8 +258,8 @@ const InterviewSessionPage = () => {
             </form>
           ) : (
             <div style={{ display: 'grid', gap: '14px' }}>
-              <div style={{ padding: '14px', borderRadius: '10px', background: '#ECFDF5', border: '1px solid #A7F3D0' }}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#047857', marginBottom: '6px' }}>Model Answer</div>
+              <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--c-success-bg)', border: '1px solid #A7F3D0' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-success-fg)', marginBottom: '6px' }}>Model Answer</div>
                 <div style={{ fontSize: '13.5px', lineHeight: 1.55, color: '#065F46' }}>{modelAnswer}</div>
               </div>
 
@@ -296,7 +296,7 @@ const InterviewSessionPage = () => {
                   padding: '12px 18px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   fontWeight: 700,
                   fontSize: '14px',

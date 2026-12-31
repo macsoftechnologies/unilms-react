@@ -4,6 +4,8 @@ import { useTenant } from '../../context/TenantContext';
 import lmsStudentService from '../../services/lmsStudent.service';
 import { lmsService } from '../../services/lms.service';
 import { formatDate } from '../../utils/date';
+import apiClient from '../../services/api';
+import './student-home.css';
 
 const LmsDashboard = () => {
   const { tenant } = useTenant();
@@ -98,411 +100,314 @@ const LmsDashboard = () => {
   const attendanceRate = attendance?.summary?.attendanceRate ?? attendance.attendanceRate ?? attendance.attendancePercentage ?? metrics.attendancePct ?? 0;
   const todayFormatted = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
-  return (
-    <>
-      {/* Main Header Banner with Deep Cosmic Slate Indigo Gradient */}
-      <div
-        className="card"
-        style={{
-          background: 'linear-gradient(135deg, #090E1A 0%, #111A33 35%, #182852 70%, #203A78 100%)',
-          borderRadius: '13px',
-          padding: '14px 20px',
-          color: '#FFFFFF',
-          marginBottom: '16px',
-          border: '1px solid rgba(129, 140, 248, 0.22)',
-          boxShadow: '0 4px 18px -2px rgba(17, 26, 51, 0.45)',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
-      >
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(129, 140, 248, 0.12)',
-                border: '1px solid rgba(129, 140, 248, 0.3)',
-                backdropFilter: 'blur(8px)',
-                padding: '2.5px 9px',
-                borderRadius: '16px',
-                fontSize: '9.5px',
-                fontWeight: '700',
-                color: '#A5B4FC',
-                marginBottom: '5px'
-              }}
-            >
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '9px' }}></i> {programName} &bull; {cohortName}{sectionName ? ` • ${sectionName}` : ''} {rollNo ? `• Roll: ${rollNo}` : ''}
-            </div>
-            <h1
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: '17px',
-                fontWeight: '800',
-                margin: '0 0 3px',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              Welcome back, {studentName}! 👋
-            </h1>
-            <p style={{ margin: 0, fontSize: '11.5px', color: '#C7D2FE', maxWidth: '680px', lineHeight: '1.4' }}>
-              Academic schedule for <strong>{todayFormatted}</strong> &bull;{' '}
-              {totalAttendanceSessions > 0
-                ? <>Current attendance health: <strong>{attendanceRate}%</strong>.</>
-                : 'Attendance tracking starts once sessions are marked.'}
-            </p>
-          </div>
+  /* ---------- Student home (UI only, 31/12/2026) ---------- */
+  const [notes, setNotes] = useState([]);
+  const [slide, setSlide] = useState(0);
+  const [hidden, setHidden] = useState(() => { try { return JSON.parse(localStorage.getItem('stu_home_hidden') || '[]'); } catch { return []; } });
+  useEffect(() => {
+    let alive = true;
+    apiClient.get('/notifications').then((res) => {
+      if (!alive) return;
+      const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+      setNotes(list);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {isLmsEnabled && (
-              <Link
-                to="/unilms/lms/learn"
-                style={{
-                  background: '#FFFFFF',
-                  color: '#1E1B4B',
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  fontSize: '10.5px',
-                  fontWeight: '700',
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
-                }}
-              >
-                <i className="fa-solid fa-play" style={{ fontSize: '9px' }}></i> Continue Learning
-              </Link>
-            )}
-            <Link
-              to="/unilms/lms/timetable"
-              style={{
-                background: 'rgba(255, 255, 255, 0.14)',
-                color: '#FFFFFF',
-                border: '1px solid rgba(255, 255, 255, 0.28)',
-                backdropFilter: 'blur(8px)',
-                padding: '5px 11px',
-                borderRadius: '7px',
-                fontSize: '10.5px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <i className="fa-solid fa-calendar-days"></i> Full Timetable
-            </Link>
+  const hour = Number(new Date().toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }));
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = String(studentName).split(' ')[0];
+  const todayDdMm = formatDate(new Date());
+  const attPct = Math.round(Number(attendanceRate) || 0);
+  const attTone = attPct >= 75 ? 'good' : attPct >= 65 ? 'warn' : 'bad';
+  const dueAmount = Number(balanceDue) || 0;
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
+  const pending = assessmentsList.filter((a) => !a.submitted && !a.isCompleted && String(a.submissionStatus || 'PENDING').toUpperCase() === 'PENDING');
+  const dayMs = 86400000;
+  const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+  const daysLeft = (d) => (d ? Math.floor((new Date(d).setHours(0, 0, 0, 0) - startToday.getTime()) / dayMs) : null);
+  const dueSoon = pending
+    .map((a) => ({ ...a, _left: daysLeft(a.dueDate) }))
+    .sort((a, b) => (a._left ?? 999) - (b._left ?? 999))
+    .slice(0, 5);
+  const dueToday = dueSoon.filter((a) => a._left === 0).length;
+  const overdue = dueSoon.filter((a) => a._left !== null && a._left < 0).length;
+
+  const nowMin = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+  const toMin = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if (!m) return null; let h = Number(m[1]); if (m[3]) { const pm = m[3].toUpperCase() === 'PM'; if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; } return h * 60 + Number(m[2]); };
+  const classesToday = todayClasses.map((c) => {
+    const st = toMin(c.startTime); const en = toMin(c.endTime);
+    const state = st !== null && en !== null ? (nowMin >= st && nowMin < en ? 'now' : nowMin < st ? 'later' : 'done') : 'later';
+    return { ...c, state };
+  });
+  const nextIdx = classesToday.findIndex((c) => c.state === 'later');
+
+  const streak = (() => {
+    let n = 0;
+    for (const r of recentAttendance) {
+      const st = String(r.status || r.attendanceStatus || '').toUpperCase();
+      if (st.startsWith('P')) n += 1; else break;
+    }
+    return n;
+  })();
+
+  const importantTypes = ['warning', 'danger', 'academic', 'lms', 'success'];
+  const weekAgo = Date.now() - 7 * dayMs;
+  const slides = notes.filter((n) => !hidden.includes(n.id) && (importantTypes.includes(n.type) || (!n.isRead && new Date(n.createdAt).getTime() > weekAgo))).slice(0, 3);
+  useEffect(() => {
+    if (slides.length < 2) return undefined;
+    const t = setInterval(() => setSlide((i) => (i + 1) % slides.length), 6000);
+    return () => clearInterval(t);
+  }, [slides.length]);
+  const hideSlide = (id) => {
+    const next = [...hidden, id];
+    setHidden(next);
+    try { localStorage.setItem('stu_home_hidden', JSON.stringify(next.slice(-50))); } catch { /* ignore */ }
+    setSlide(0);
+  };
+  const unread = notes.filter((n) => !n.isRead).length;
+  const NOTE_LOOK = {
+    warning: ['fa-triangle-exclamation', 'var(--c-warning-fg)', 'var(--c-warning-bg)'],
+    danger: ['fa-circle-exclamation', 'var(--c-danger-fg)', 'var(--c-danger-bg)'],
+    academic: ['fa-graduation-cap', 'var(--m-exams)', 'var(--m-exams-bg)'],
+    lms: ['fa-book-open', 'var(--m-lms)', 'var(--m-lms-bg)'],
+    success: ['fa-circle-check', 'var(--c-success-fg)', 'var(--c-success-bg)'],
+    info: ['fa-circle-info', 'var(--c-info-fg)', 'var(--c-info-bg)'],
+  };
+  const ago = (v) => { const t = new Date(v).getTime(); if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); if (m < 60) return `${Math.max(1, m)} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} hr ago`; return formatDate(v); };
+  const isToday = (v) => { const d = new Date(v); return d.toDateString() === new Date().toDateString(); };
+
+  const alerts = [];
+  if (totalAttendanceSessions > 0 && attPct < 75) alerts.push({ tone: 'bad', icon: 'fa-user-clock', text: `Your attendance is ${attPct}%. Attend more classes to stay above the limit.`, to: '/unilms/lms/attendance', cta: 'View attendance' });
+  if (dueAmount > 0) alerts.push({ tone: 'warn', icon: 'fa-indian-rupee-sign', text: `Fee of ${inr(dueAmount)} is pending.`, to: '/unilms/lms/fees', cta: 'Pay now' });
+  if (overdue > 0) alerts.push({ tone: 'bad', icon: 'fa-hourglass-end', text: `${overdue} assignment${overdue > 1 ? 's are' : ' is'} overdue.`, to: '/unilms/lms/assessments', cta: 'Open' });
+  else if (dueToday > 0) alerts.push({ tone: 'warn', icon: 'fa-hourglass-half', text: `${dueToday} assignment${dueToday > 1 ? 's are' : ' is'} due today.`, to: '/unilms/lms/assessments', cta: 'Submit' });
+
+  const upcoming = pending.filter((a) => a.dueDate && daysLeft(a.dueDate) >= 0 && daysLeft(a.dueDate) <= 14)
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate)).slice(0, 4);
+
+  const quick = [
+    ['fa-indian-rupee-sign', 'Pay fees', '/unilms/lms/fees', 'fees'],
+    ['fa-plane-departure', 'Apply leave', '/unilms/lms/portal/leaves', 'attendance'],
+    ['fa-file-signature', 'Certificates', '/unilms/lms/portal/certificate_requests', 'students'],
+    ['fa-award', 'Grade card', '/unilms/lms/portal/grade_card', 'exams'],
+    ['fa-headset', 'Complaints', '/unilms/lms/portal/complaints', 'comms'],
+    ['fa-book', 'Library', '/unilms/lms/portal/library', 'library'],
+    ['fa-bus', 'Transport', '/unilms/lms/portal/transport', 'transport'],
+    ['fa-bed', 'Hostel', '/unilms/lms/portal/hostel', 'hostel'],
+  ];
+  const tone = (t) => ({ good: ['var(--c-success-fg)', 'var(--c-success-bg)'], warn: ['var(--c-warning-fg)', 'var(--c-warning-bg)'], bad: ['var(--c-danger-fg)', 'var(--c-danger-bg)'] }[t]);
+  const sq = (m) => ({ '--sq-fg': `var(--m-${m})`, '--sq-bg': `var(--m-${m}-bg)` });
+  const Skel = ({ h = 14, w = '100%' }) => <div className="ui-shimmer" style={{ height: h, width: w, marginBottom: 8 }} />;
+
+  return (
+    <div className="sh">
+      {slides.length > 0 && (
+        <section className="sh-banner ui-rise" aria-label="Announcements">
+          {slides.map((n, i) => {
+            const [ic, fg, bg] = NOTE_LOOK[n.type] || NOTE_LOOK.info;
+            return (
+              <div key={n.id || i} className={`sh-slide ${i === slide ? 'is-on' : ''}`} style={{ '--sl-fg': fg, '--sl-bg': bg }} aria-hidden={i !== slide}>
+                <span className="ui-icon-sq" style={{ '--sq-fg': fg, '--sq-bg': '#fff' }}><i className={`fa-solid ${ic}`} aria-hidden="true" /></span>
+                <div className="sh-slide-text">
+                  <strong>{n.title || 'Announcement'}</strong>
+                  {n.message && <span>{n.message}</span>}
+                </div>
+                <button type="button" className="sh-x" onClick={() => hideSlide(n.id)} aria-label="Dismiss announcement"><i className="fa-solid fa-xmark" aria-hidden="true" /></button>
+              </div>
+            );
+          })}
+          {slides.length > 1 && (
+            <div className="sh-dots">
+              {slides.map((n, i) => <button key={n.id || i} type="button" className={i === slide ? 'is-on' : ''} onClick={() => setSlide(i)} aria-label={`Show announcement ${i + 1}`} />)}
+            </div>
+          )}
+        </section>
+      )}
+
+      <header className="sh-greet ui-rise" style={{ animationDelay: '60ms' }}>
+        <div className="sh-avatar" aria-hidden="true">{String(studentName).trim().charAt(0).toUpperCase() || 'S'}</div>
+        <div className="sh-greet-text">
+          <h1>{greet}, {firstName}</h1>
+          <div className="sh-meta">
+            {rollNo && <span className="sh-chip"><i className="fa-solid fa-id-card" aria-hidden="true" /> {rollNo}</span>}
+            <span className="sh-chip"><i className="fa-solid fa-graduation-cap" aria-hidden="true" /> {programName}{sectionName ? ` · ${sectionName}` : ''}</span>
+            <span className="sh-chip"><i className="fa-regular fa-calendar" aria-hidden="true" /> {todayDdMm}</span>
+            {streak >= 3 && <span className="sh-chip sh-chip--good"><i className="fa-solid fa-fire" aria-hidden="true" /> {streak} days present in a row</span>}
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Academic Summary KPI Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '10px',
-          marginBottom: '20px'
-        }}
-      >
-        <Link
-          to="/unilms/lms/attendance"
-          style={{ textDecoration: 'none', color: 'inherit' }}
-        >
-          <div
-            className="card"
-            style={{
-              padding: '9px 13px',
-              borderLeft: '3.5px solid var(--primary, #4F46E5)',
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
-              borderRadius: '10px',
-              background: 'var(--surface, #FFFFFF)',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              height: '100%'
-            }}
-          >
-            <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-              Attendance (current term)
-            </div>
-            <div style={{ fontSize: '16.5px', fontWeight: '800', color: totalAttendanceSessions > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
-              {totalAttendanceSessions > 0 ? `${attendanceRate}%` : '—'}{' '}
-              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
-                {totalAttendanceSessions > 0 ? 'Overall' : 'No Sessions'}
-              </span>
-            </div>
-            <div style={{ fontSize: '10px', color: totalAttendanceSessions === 0 ? 'var(--text-muted, #64748B)' : (attendanceRate >= 75 ? 'var(--success, #10B981)' : '#EF4444'), fontWeight: '700', marginTop: '2px' }}>
-              <i className={`fa-solid ${totalAttendanceSessions === 0 ? 'fa-clock' : (attendanceRate >= 75 ? 'fa-circle-check' : 'fa-triangle-exclamation')} me-1`}></i>
-              {totalAttendanceSessions === 0 ? 'Awaiting First Session' : (attendanceRate >= 75 ? 'Good Standing' : 'Detention Alert (<75%)')}
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          to="/unilms/lms/assessments"
-          style={{ textDecoration: 'none', color: 'inherit' }}
-        >
-          <div
-            className="card"
-            style={{
-              padding: '9px 13px',
-              borderLeft: '3.5px solid var(--success, #10B981)',
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
-              borderRadius: '10px',
-              background: 'var(--surface, #FFFFFF)',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              height: '100%'
-            }}
-          >
-            <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-              Continuous Evaluation
-            </div>
-            <div style={{ fontSize: '16.5px', fontWeight: '800', color: activeCieCount > 0 ? 'var(--text-main, #0F172A)' : 'var(--text-muted, #64748B)', marginTop: '2px', lineHeight: '1.2' }}>
-              {activeCieCount > 0 ? `${activeCieCount} Active CIE` : 'No Active CIE'}
-            </div>
-            <div style={{ fontSize: '10px', color: activeCieCount > 0 ? 'var(--warning, #F59E0B)' : 'var(--text-muted, #64748B)', fontWeight: '700', marginTop: '2px' }}>
-              <i className="fa-solid fa-clock me-1"></i> Continuous Internal Evaluation
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          to="/unilms/lms/timetable"
-          style={{ textDecoration: 'none', color: 'inherit' }}
-        >
-          <div
-            className="card"
-            style={{
-              padding: '9px 13px',
-              borderLeft: '3.5px solid #06B6D4',
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
-              borderRadius: '10px',
-              background: 'var(--surface, #FFFFFF)',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              height: '100%'
-            }}
-          >
-            <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-              Active Timetable
-            </div>
-            <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-              Weekly Grid <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Live</span>
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
-              <i className="fa-solid fa-calendar-check me-1"></i> Section Academic Periods
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          to="/unilms/lms/fees"
-          style={{ textDecoration: 'none', color: 'inherit' }}
-        >
-          <div
-            className="card"
-            style={{
-              padding: '9px 13px',
-              borderLeft: `3.5px solid ${balanceDue > 0 ? 'var(--warning, #F59E0B)' : totalBilled === 0 ? 'var(--border, #CBD5E1)' : 'var(--success, #10B981)'}`,
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
-              borderRadius: '10px',
-              background: 'var(--surface, #FFFFFF)',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              height: '100%'
-            }}
-          >
-            <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
-              Term Fee Balance
-            </div>
-            <div style={{ fontSize: '16.5px', fontWeight: '800', color: balanceDue > 0 ? 'var(--warning, #F59E0B)' : totalBilled === 0 ? 'var(--text-muted, #64748B)' : 'var(--success, #10B981)', marginTop: '2px', lineHeight: '1.2' }}>
-              {totalBilled === 0 ? '₹0' : `₹${Number(balanceDue).toLocaleString('en-IN')}`}
-            </div>
-            <div style={{ fontSize: '10px', color: balanceDue > 0 ? '#DC2626' : totalBilled === 0 ? 'var(--text-muted, #64748B)' : 'var(--success, #10B981)', fontWeight: '600', marginTop: '2px' }}>
-              {balanceDue > 0 ? 'Pending Dues' : totalBilled === 0 ? 'No Invoices Issued' : '100% Cleared / No Dues'}
-            </div>
-          </div>
-        </Link>
-      </div>
-
-      <div className="lms-dashboard-main-grid">
-        <div>
-          {isLmsEnabled && (
-          <div className="card" style={{ marginBottom: "24px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <div>
-                <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "19px", fontWeight: "800", marginBottom: "2px" }}>
-                  <i className="fa-solid fa-play-circle me-2" style={{ color: "var(--primary)" }}></i> Active Video Courses (Blended Learning)
-                </h2>
-                <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: "0" }}>Resume video masterclasses and download modular notes</p>
+      {alerts.length > 0 && (
+        <section className="sh-alerts" aria-label="Needs your attention">
+          {alerts.map((a, i) => {
+            const [fg, bg] = tone(a.tone);
+            return (
+              <div key={i} className="sh-alert ui-rise" style={{ '--al-fg': fg, '--al-bg': bg, animationDelay: `${100 + i * 60}ms` }}>
+                <i className={`fa-solid ${a.icon}`} aria-hidden="true" />
+                <span>{a.text}</span>
+                <Link to={a.to} className="sh-alert-btn">{a.cta}</Link>
               </div>
-              <Link to="/unilms/lms/learn" className="btn btn-outline" style={{ fontSize: "12.5px", padding: "6px 14px", borderRadius: "20px" }}>
-                All Courses <i className="fa-solid fa-arrow-right ms-1"></i>
-              </Link>
-            </div>
+            );
+          })}
+        </section>
+      )}
 
-            {videoCourses.length > 0 ? (
-              <div className="quick-course-card">
-                <div className="quick-course-thumb">
-                  <i className="fa-solid fa-play"></i>
-                </div>
-                <div style={{ flex: "1", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                      <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", fontWeight: "700", padding: "2px 8px", borderRadius: "12px" }}>
-                        Blended Learning
-                      </span>
-                      <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                        <i className="fa-solid fa-layer-group me-1"></i> {videoCourses[0].lessons || 12} Lessons
-                      </span>
-                    </div>
-                    <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "16px", fontWeight: "700", marginBottom: "4px" }}>
-                      {videoCourses[0].title}
-                    </h3>
-                    <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: "0", lineHeight: "1.4" }}>
-                      {videoCourses[0].description}
-                    </p>
-                  </div>
+      <section className="sh-cards">
+        <Link to="/unilms/lms/attendance" className="sh-card ui-rise" style={{ animationDelay: '120ms' }}>
+          <div className={`sh-ring sh-ring--${attTone}`} style={{ '--pct': attPct }}><span>{loading ? '…' : `${attPct}%`}</span></div>
+          <div><div className="sh-card-label">Attendance</div><div className="sh-card-sub">{totalAttendanceSessions} {Number(totalAttendanceSessions) === 1 ? 'class' : 'classes'} recorded</div></div>
+        </Link>
+        <Link to="/unilms/lms/fees" className="sh-card ui-rise" style={{ animationDelay: '180ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('fees')}><i className="fa-solid fa-indian-rupee-sign" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{loading ? '…' : inr(dueAmount)}</div><div className="sh-card-sub">{dueAmount > 0 ? 'Fees due · Pay now' : (Number(totalBilled) > 0 ? `All paid of ${inr(totalBilled)}` : 'No fees due')}</div></div>
+        </Link>
+        <Link to="/unilms/lms/assessments" className="sh-card ui-rise" style={{ animationDelay: '240ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('exams')}><i className="fa-solid fa-list-check" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{loading ? '…' : activeCieCount}</div><div className="sh-card-sub">Pending assignments and quizzes</div></div>
+        </Link>
+        <Link to="/unilms/lms/timetable" className="sh-card ui-rise" style={{ animationDelay: '300ms' }}>
+          <span className="ui-icon-sq ui-icon-sq--lg" style={sq('academics')}><i className="fa-solid fa-calendar-day" aria-hidden="true" /></span>
+          <div><div className="sh-card-value">{loading ? '…' : classesToday.length}</div><div className="sh-card-sub">Classes today</div></div>
+        </Link>
+      </section>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "10px", borderTop: "1px solid var(--border)", marginTop: "8px" }}>
-                    <div style={{ fontSize: "12px", color: "#10b981", fontWeight: "700" }}>
-                      <i className="fa-solid fa-circle-check me-1"></i> Active Course
-                    </div>
-                    <Link to="/unilms/lms/learn" className="btn btn-primary" style={{ padding: "6px 16px", fontSize: "12.5px", borderRadius: "20px" }}>
-                      Resume Video <i className="fa-solid fa-arrow-right ms-1"></i>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+      <div className="sh-grid">
+        <div className="sh-main">
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('academics')}><i className="fa-solid fa-clock" aria-hidden="true" /></span> Today's classes</h2><Link to="/unilms/lms/timetable">Full timetable</Link></div>
+            {loading ? <><Skel h={44} /><Skel h={44} /></> : classesToday.length === 0 ? (
+              <div className="sh-empty"><i className="fa-solid fa-mug-hot" aria-hidden="true" /><span>No classes today. Enjoy the break!</span></div>
             ) : (
-              <div style={{ padding: '28px 16px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: '12px' }}>
-                <i className="fa-solid fa-video-slash" style={{ fontSize: '26px', marginBottom: '8px', display: 'block', opacity: 0.5 }}></i>
-                <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>No published blended courses assigned yet</div>
-                <div style={{ fontSize: '12px', marginTop: '3px' }}>Course video masterclasses published by your faculty will appear here</div>
-              </div>
+              <ol className="sh-timeline">
+                {classesToday.map((c, i) => (
+                  <li key={i} className={`sh-tl sh-tl--${c.state} ${i === nextIdx ? 'is-next' : ''}`}>
+                    <div className="sh-tl-time">{c.startTime}<small>{c.endTime}</small></div>
+                    <div className="sh-tl-dot" aria-hidden="true" />
+                    <div className="sh-tl-body">
+                      <strong>{c.subject}</strong>
+                      <span>{[c.period ? `Period ${c.period}` : '', c.room, c.faculty].filter(Boolean).join(' · ')}</span>
+                    </div>
+                    {c.state === 'now' && <span className="sh-badge sh-badge--now">Now</span>}
+                    {i === nextIdx && c.state !== 'now' && <span className="sh-badge">Up next</span>}
+                  </li>
+                ))}
+              </ol>
             )}
-          </div>
+          </section>
+
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('exams')}><i className="fa-solid fa-hourglass-half" aria-hidden="true" /></span> Due soon</h2><Link to="/unilms/lms/assessments">View all</Link></div>
+            {loading ? <><Skel h={40} /><Skel h={40} /></> : dueSoon.length === 0 ? (
+              <div className="sh-empty"><i className="fa-solid fa-circle-check" aria-hidden="true" /><span>Nothing pending. You're all caught up!</span></div>
+            ) : (
+              <ul className="sh-list">
+                {dueSoon.map((a, i) => {
+                  const left = a._left;
+                  const chip = left === null ? ['No due date', 'neutral'] : left < 0 ? ['Overdue', 'bad'] : left === 0 ? ['Due today', 'warn'] : left <= 3 ? [`Due in ${left} day${left > 1 ? 's' : ''}`, 'warn'] : [`Due ${formatDate(a.dueDate)}`, 'info'];
+                  return (
+                    <li key={a.id || i}>
+                      <span className="ui-icon-sq ui-icon-sq--sm" style={sq('exams')}><i className="fa-solid fa-file-pen" aria-hidden="true" /></span>
+                      <div className="sh-list-text"><strong>{a.title}</strong><span>{a.courseName}</span></div>
+                      <span className={`sh-pill sh-pill--${chip[1]}`}>{chip[0]}</span>
+                      <Link to="/unilms/lms/assessments" className="sh-mini-btn">Open</Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {isLmsEnabled && videoCourses.length > 0 && (
+            <section className="sh-panel">
+              <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('lms')}><i className="fa-solid fa-laptop" aria-hidden="true" /></span> Continue learning</h2><Link to="/unilms/lms/learn">All courses</Link></div>
+              <div className="sh-courses">
+                {videoCourses.slice(0, 3).map((c, i) => {
+                  const prog = Math.round(Number(c.progress ?? c.progressPercent ?? c.completion ?? 0));
+                  return (
+                    <Link key={c.id || i} to="/unilms/lms/learn" className="sh-course">
+                      <strong>{c.title || c.name || 'Course'}</strong>
+                      <div className="sh-bar"><span style={{ width: `${Math.min(100, prog)}%` }} /></div>
+                      <small>{prog}% complete · Resume</small>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           )}
 
-          <div className="card">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "19px", fontWeight: "800", margin: "0" }}>
-                <i className="fa-solid fa-file-pen me-2" style={{ color: "#f59e0b" }}></i> Assessments & Lab Milestones
-              </h2>
-              <Link to="/unilms/lms/assessments" className="btn btn-outline" style={{ fontSize: "12.5px", padding: "6px 14px", borderRadius: "20px" }}>
-                View All
-              </Link>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              {assessmentsList.length > 0 ? (
-                assessmentsList.map((asm, idx) => (
-                  <div key={idx} style={{ padding: "16px", border: "1px solid var(--border)", borderRadius: "14px", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--surface)" }}>
-                    <div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-                        <span className="badge" style={{ background: "rgba(245, 158, 11, 0.12)", color: "#d97706", fontWeight: "700", fontSize: "11px", padding: "2px 8px", borderRadius: "10px" }}>
-                          <i className="fa-solid fa-clock me-1"></i> {asm.status || 'Pending Submission'}
-                        </span>
-                        <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>{asm.subjectCode || 'Course'} &bull; {asm.subjectName || ''}</span>
-                      </div>
-                      <div style={{ fontWeight: "700", fontSize: "14px", marginBottom: "2px" }}>
-                        {asm.title}
-                      </div>
-                      <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                        Due: {asm.dueDate ? formatDate(asm.dueDate) : 'End of Term'} &bull; Max Marks: {asm.maxMarks || 25.00}
-                      </div>
-                    </div>
-                    <Link to="/unilms/lms/assessments" className="btn btn-outline" style={{ fontSize: "12px", padding: "6px 14px", borderRadius: "10px" }}>
-                      Submit Work
-                    </Link>
-                  </div>
-                ))
-              ) : (
-                <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border)', borderRadius: '12px' }}>
-                  <i className="fa-regular fa-folder-open" style={{ fontSize: '26px', marginBottom: '8px', display: 'block', opacity: 0.5 }}></i>
-                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>No pending lab milestones or assessments</div>
-                  <div style={{ fontSize: '12px', marginTop: '3px' }}>Upcoming internal continuous evaluations will appear here</div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="card" style={{ marginBottom: "24px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "18px", fontWeight: "800", margin: "0" }}>
-                <i className="fa-solid fa-calendar-day me-2" style={{ color: "var(--primary)" }}></i> Today's Schedule
-              </h2>
-              <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", fontWeight: "700", padding: "3px 8px", borderRadius: "10px" }}>
-                Today • {new Date().toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}
-              </span>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              {todayClasses.length > 0 ? (
-                todayClasses.map((item, idx) => (
-                  <div key={idx} className="timeline-item">
-                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)", fontWeight: "700", marginBottom: "2px" }}>
-                      {item.time || `${item.startTime} - ${item.endTime}`} {item.period ? `• Period ${item.period}` : ''}
-                    </div>
-                    <div style={{ fontWeight: "700", fontSize: "13.5px", marginBottom: "2px" }}>
-                      {item.subjectName || item.subject || 'Class Session'}
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                      <i className="fa-solid fa-user-tie me-1"></i> {item.facultyName || item.faculty || 'Faculty'} &bull; <i className="fa-solid fa-door-open me-1"></i> {item.room || 'Classroom'}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border)', borderRadius: '12px' }}>
-                  <i className="fa-regular fa-calendar-xmark" style={{ fontSize: '26px', marginBottom: '8px', display: 'block', opacity: 0.5 }}></i>
-                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>No classes scheduled for today</div>
-                  <div style={{ fontSize: '12px', marginTop: '3px' }}>Check your full section weekly timetable grid</div>
-                </div>
-              )}
-            </div>
-
-            <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid var(--border)", textAlign: "center" }}>
-              <Link to="/unilms/lms/timetable" className="btn btn-outline" style={{ width: "100%", fontSize: "13px", borderRadius: "12px" }}>
-                View Complete Week Timetable <i className="fa-solid fa-arrow-right ms-1"></i>
-              </Link>
-            </div>
-          </div>
-
-          <div className="card" style={{ background: "linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(56, 189, 248, 0.08))", borderColor: "rgba(99, 102, 241, 0.2)" }}>
-            <div style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
-              <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "var(--primary)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "18px", flexShrink: "0" }}>
-                <i className="fa-solid fa-bullseye"></i>
-              </div>
-              <div>
-                <h4 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "15px", fontWeight: "700", marginBottom: "4px" }}>
-                  NBA OBE Attainment Matrix Live
-                </h4>
-                <p style={{ fontSize: "12.5px", color: "var(--text-muted)", lineHeight: "1.4", marginBottom: "10px" }}>
-                  Your assessment marks are aggregated into your program's outcomes (POs and PSOs).
-                </p>
-                <Link to="/unilms/lms/obe" style={{ fontSize: "12px", fontWeight: "700", color: "var(--primary)", textDecoration: "none" }}>
-                  View My Attainment Scorecard <i className="fa-solid fa-chevron-right ms-1"></i>
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('dashboard')}><i className="fa-solid fa-bolt" aria-hidden="true" /></span> Quick actions</h2></div>
+            <div className="sh-quick">
+              {quick.map(([ic, label, to, m]) => (
+                <Link key={label} to={to} className="sh-q">
+                  <span className="ui-icon-sq" style={sq(m)}><i className={`fa-solid ${ic}`} aria-hidden="true" /></span>
+                  <span>{label}</span>
                 </Link>
-              </div>
+              ))}
             </div>
-          </div>
+          </section>
         </div>
+
+        <aside className="sh-side">
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('comms')}><i className="fa-solid fa-bell" aria-hidden="true" /></span> Notifications {unread > 0 && <span className="sh-count">{unread}</span>}</h2></div>
+            {notes.length === 0 ? (
+              <div className="sh-empty"><i className="fa-regular fa-bell" aria-hidden="true" /><span>No notifications yet.</span></div>
+            ) : (
+              <>
+                {[['Today', notes.filter((n) => isToday(n.createdAt))], ['Earlier', notes.filter((n) => !isToday(n.createdAt))]].map(([label, list]) => list.length > 0 && (
+                  <div key={label}>
+                    <div className="sh-group">{label}</div>
+                    <ul className="sh-notes">
+                      {list.slice(0, label === 'Today' ? 5 : 4).map((n, i) => {
+                        const [ic, fg, bg] = NOTE_LOOK[n.type] || NOTE_LOOK.info;
+                        return (
+                          <li key={n.id || i} className={n.isRead ? '' : 'is-unread'}>
+                            <span className="ui-icon-sq ui-icon-sq--sm" style={{ '--sq-fg': fg, '--sq-bg': bg }}><i className={`fa-solid ${ic}`} aria-hidden="true" /></span>
+                            <div><strong>{n.title}</strong>{n.message && <span>{n.message}</span>}<small>{ago(n.createdAt)}</small></div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </>
+            )}
+          </section>
+
+          <section className="sh-panel">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('attendance')}><i className="fa-regular fa-calendar" aria-hidden="true" /></span> Upcoming</h2></div>
+            {upcoming.length === 0 ? (
+              <div className="sh-empty"><i className="fa-regular fa-calendar-check" aria-hidden="true" /><span>No due dates in the next 2 weeks.</span></div>
+            ) : (
+              <ul className="sh-upcoming">
+                {upcoming.map((a, i) => {
+                  const d = new Date(a.dueDate);
+                  return (
+                    <li key={a.id || i}>
+                      <div className="sh-date"><b>{String(d.getDate()).padStart(2, '0')}</b><small>{d.toLocaleDateString('en-IN', { month: 'short' })}</small></div>
+                      <div><strong>{a.title}</strong><span>{a.courseName}</span></div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+
+          <section className="sh-panel sh-career">
+            <div className="sh-panel-head"><h2><span className="ui-icon-sq ui-icon-sq--sm" style={sq('career')}><i className="fa-solid fa-briefcase" aria-hidden="true" /></span> Career corner</h2></div>
+            <div className="sh-career-links">
+              {isLmsEnabled && <Link to="/unilms/lms/career/interview"><i className="fa-solid fa-comments" aria-hidden="true" /> Interview practice</Link>}
+              <Link to="/unilms/lms/placements"><i className="fa-solid fa-building" aria-hidden="true" /> Placement drives</Link>
+              <Link to="/unilms/lms/internships/v2"><i className="fa-solid fa-user-tie" aria-hidden="true" /> My internships</Link>
+            </div>
+          </section>
+        </aside>
       </div>
-    </>
+    </div>
   );
 };
 

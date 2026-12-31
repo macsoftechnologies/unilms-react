@@ -356,7 +356,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
     }
   };
 
-  const input = { height: '36px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' };
+  const input = { height: '36px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '13px' };
   const smallBtn = { padding: '5px 10px', fontSize: '12px', borderRadius: '6px', fontWeight: 700 };
 
   return (
@@ -388,7 +388,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', padding: '14px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px' }}>
           <div style={{ fontWeight: 700, marginBottom: '6px' }}>Supervisor link for {supervisorLink.student} (valid until {String(supervisorLink.expiresAt).slice(0, 10)})</div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <code style={{ background: '#fff', padding: '6px 8px', borderRadius: '6px', wordBreak: 'break-all', flex: 1 }}>{supervisorLink.url}</code>
+            <code style={{ background: 'var(--c-surface)', padding: '6px 8px', borderRadius: '6px', wordBreak: 'break-all', flex: 1 }}>{supervisorLink.url}</code>
             <button type="button" className="btn btn-outline" style={smallBtn} onClick={() => navigator.clipboard?.writeText(supervisorLink.url).then(() => showToast('Link copied.'))}>
               Copy
             </button>
@@ -396,14 +396,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
               Close
             </button>
           </div>
-          <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '6px' }}>This link is shown only once. Share it with the supervisor yourself.</div>
+          <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '6px' }}>This link is shown only once. Share it with the supervisor yourself.</div>
         </div>
       )}
 
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #E2E8F0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: '20px 24px',
           marginBottom: '20px',
@@ -415,10 +415,10 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
             {title || (isMentorView ? 'My Internship Mentees' : 'Internship Applications & Interns')}
           </h2>
-          <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '13px' }}>
+          <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
             {isMentorView
               ? 'Students assigned to you as faculty mentor. Review their milestone submissions.'
               : 'Select applicants, assign faculty mentors, share supervisor links and certify completion.'}
@@ -431,7 +431,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         )}
       </div>
 
-      <div className="card" style={{ borderRadius: '14px', border: '1px solid #e2e8f0', background: '#fff', overflow: 'hidden' }}>
+      <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '12px 18px 0', alignItems: 'center' }}>
           <button
             type="button"
@@ -443,7 +443,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
               fontWeight: 700,
               border: needsActionOnly ? '1px solid #D97706' : '1px solid #FDE68A',
               background: needsActionOnly ? '#FEF3C7' : '#FFFBEB',
-              color: '#B45309',
+              color: 'var(--c-warning-fg)',
               cursor: 'pointer',
             }}
           >
@@ -489,7 +489,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', minWidth: '980px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Student</th>
                 <th style={{ padding: '10px 14px' }}>Internship</th>
                 <th style={{ padding: '10px 14px' }}>Status</th>
@@ -503,7 +503,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                 <TableSkeletonLoader columns={6} rows={5} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="6" style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     {isMentorView ? 'No students are assigned to you as mentor yet.' : 'No internship applications match these filters.'}
                   </td>
                 </tr>
@@ -516,14 +516,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                       <tr style={{ borderTop: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '12px 14px' }}>
                           <div style={{ fontWeight: 700 }}>{r.student_name}</div>
-                          <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                             {r.roll_no}
                             {r.program ? ` · ${r.program}` : ''}
                           </div>
                         </td>
                         <td style={{ padding: '12px 14px' }}>
                           <div style={{ fontWeight: 600 }}>{r.company}</div>
-                          <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                             {r.roleTitle} · applied {String(r.createdAt || '').slice(0, 10)}
                           </div>
                         </td>
@@ -532,7 +532,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                         </td>
                         <td style={{ padding: '12px 14px' }}>
                           {isMentorView || !['Selected', 'Accepted'].includes(r.status) ? (
-                            r.mentor_name || <span style={{ color: '#94a3b8' }}>Not assigned</span>
+                            r.mentor_name || <span style={{ color: 'var(--c-text-muted)' }}>Not assigned</span>
                           ) : (
                             <select value={r.mentorStaffId || ''} onChange={(e) => assignMentor(r, e.target.value)} style={{ ...input, width: '190px' }}>
                               <option value="">Not assigned</option>
@@ -551,12 +551,12 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                               <div style={{ fontWeight: 600 }}>
                                 {r.reviewedCount}/{r.milestones.length} reviewed
                               </div>
-                              <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                                 {r.weightedScore !== null ? `Weighted score ${r.weightedScore}/100` : `${r.subs.length} submitted`}
                               </div>
                             </>
                           ) : (
-                            <span style={{ color: '#94a3b8' }}>No milestones</span>
+                            <span style={{ color: 'var(--c-text-muted)' }}>No milestones</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -564,7 +564,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                             <button
                               type="button"
                               className="btn btn-outline"
-                              style={{ ...smallBtn, color: '#4F46E5', borderColor: '#C7D2FE' }}
+                              style={{ ...smallBtn, color: 'var(--c-brand)', borderColor: '#C7D2FE' }}
                               onClick={() => {
                                 setViewingApp(r);
                                 setVivaForm({
@@ -581,17 +581,17 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                 <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#1D4ED8' }} onClick={() => changeStatus(r, 'Selected')}>
                                   Select
                                 </button>
-                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#B91C1C' }} onClick={() => changeStatus(r, 'Rejected')}>
+                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: 'var(--c-danger-fg)' }} onClick={() => changeStatus(r, 'Rejected')}>
                                   Reject
                                 </button>
                               </>
                             )}
                             {!isMentorView && r.status === 'Selected' && (
                               <>
-                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#047857' }} onClick={() => changeStatus(r, 'Accepted')} title="Record the student's acceptance on their behalf">
+                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: 'var(--c-success-fg)' }} onClick={() => changeStatus(r, 'Accepted')} title="Record the student's acceptance on their behalf">
                                   Record acceptance
                                 </button>
-                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#B91C1C' }} onClick={() => changeStatus(r, 'Rejected')}>
+                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: 'var(--c-danger-fg)' }} onClick={() => changeStatus(r, 'Rejected')}>
                                   Reject
                                 </button>
                               </>
@@ -601,7 +601,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                 <button type="button" className="btn btn-outline" style={smallBtn} onClick={() => issueSupervisorLink(r)} title="Create a link the company supervisor uses to score milestones">
                                   Supervisor link
                                 </button>
-                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#6D28D9' }} onClick={() => changeStatus(r, 'Completed')}>
+                                <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: 'var(--c-brand)' }} onClick={() => changeStatus(r, 'Completed')}>
                                   Mark completed
                                 </button>
                               </>
@@ -616,14 +616,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                       </tr>
                       {open && (
                         <tr>
-                          <td colSpan="6" style={{ background: '#f8fafc', padding: '14px 18px' }}>
+                          <td colSpan="6" style={{ background: 'var(--c-surface-subtle)', padding: '14px 18px' }}>
                             {(r.supervisorTokens || []).length > 0 && !isMentorView && (
                               <div style={{ fontSize: '12px', marginBottom: '10px' }}>
                                 <strong>Active supervisor links:</strong>{' '}
                                 {r.supervisorTokens.map((t) => (
                                   <span key={t.id} style={{ marginRight: '12px' }}>
                                     {t.supervisorName || 'Supervisor'} (until {String(t.expiresAt).slice(0, 10)}){' '}
-                                    <button type="button" className="btn btn-link" style={{ padding: 0, fontSize: '12px', color: '#B91C1C' }} onClick={() => revokeLink(t.id)}>
+                                    <button type="button" className="btn btn-link" style={{ padding: 0, fontSize: '12px', color: 'var(--c-danger-fg)' }} onClick={() => revokeLink(t.id)}>
                                       revoke
                                     </button>
                                   </span>
@@ -634,13 +634,13 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                               const sub = r.subs.find((s) => s.milestoneId === m.id);
                               const d = sub ? reviewDraft[sub.id] || {} : {};
                               return (
-                                <div key={m.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px 12px', marginBottom: '8px' }}>
+                                <div key={m.id} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '10px 12px', marginBottom: '8px' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                                     <div>
                                       <div style={{ fontWeight: 700 }}>
-                                        {m.order}. {m.title} <span style={{ fontWeight: 500, color: '#64748b' }}>· weight {m.weight}%</span>
+                                        {m.order}. {m.title} <span style={{ fontWeight: 500, color: 'var(--c-text-muted)' }}>· weight {m.weight}%</span>
                                       </div>
-                                      <div style={{ fontSize: '11.5px', color: '#64748b' }}>{m.dueDate ? `Due ${String(m.dueDate).slice(0, 10)}` : 'No due date'}</div>
+                                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{m.dueDate ? `Due ${String(m.dueDate).slice(0, 10)}` : 'No due date'}</div>
                                     </div>
                                     <div style={{ fontSize: '12px', fontWeight: 700, color: !sub ? '#94a3b8' : sub.status === 'Reviewed' ? '#047857' : sub.status === 'Revision Requested' ? '#DC2626' : '#B45309' }}>
                                       {!sub ? 'Not submitted' : sub.status === 'Reviewed' ? `Reviewed · ${sub.score}/100${sub.mentorScore !== null && sub.mentorScore !== undefined && sub.supervisorScore !== null && sub.supervisorScore !== undefined ? ` (Combined: ${sub.mentorScore} mentor / ${sub.supervisorScore} sup)` : sub.reviewedBySupervisor ? ' (supervisor)' : ''}` : sub.status === 'Revision Requested' ? 'Revision Requested — awaiting student resubmission' : 'Submitted — awaiting review'}
@@ -654,14 +654,14 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                           <i className="fa-solid fa-paperclip me-1"></i> {sub.file.originalName}
                                         </button>
                                       )}
-                                      {(sub.mentorFeedback || sub.feedback) && <div style={{ color: '#475569', marginTop: '4px' }}>Mentor feedback: {sub.mentorFeedback || sub.feedback}</div>}
-                                      {sub.supervisorFeedback && <div style={{ color: '#4338CA', marginTop: '2px' }}>Supervisor feedback: {sub.supervisorFeedback}</div>}
+                                      {(sub.mentorFeedback || sub.feedback) && <div style={{ color: 'var(--c-text)', marginTop: '4px' }}>Mentor feedback: {sub.mentorFeedback || sub.feedback}</div>}
+                                      {sub.supervisorFeedback && <div style={{ color: 'var(--c-brand)', marginTop: '2px' }}>Supervisor feedback: {sub.supervisorFeedback}</div>}
                                       {sub.status === 'Reviewed' && !sub.reviewedBySupervisor && editingReviewSubId !== sub.id && (
                                         <div style={{ marginTop: '6px' }}>
                                           <button
                                             type="button"
                                             className="btn btn-outline"
-                                            style={{ ...smallBtn, fontSize: '11px' }}
+                                            style={{ ...smallBtn, fontSize: '12px' }}
                                             onClick={() => {
                                               setEditingReviewSubId(sub.id);
                                               setReviewDraft((p) => ({
@@ -692,10 +692,10 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                                             onChange={(e) => setReviewDraft((p) => ({ ...p, [sub.id]: { ...d, feedback: e.target.value } }))}
                                             style={{ ...input, flex: 1, minWidth: '200px' }}
                                           />
-                                          <button type="button" className="btn btn-primary" style={{ ...smallBtn, background: '#7C3AED', color: '#fff', border: 'none' }} onClick={() => submitReview(sub, 'Approved')}>
+                                          <button type="button" className="btn btn-primary" style={{ ...smallBtn, background: 'var(--c-brand)', color: '#fff', border: 'none' }} onClick={() => submitReview(sub, 'Approved')}>
                                             Save review
                                           </button>
-                                          <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: '#DC2626', borderColor: '#FECACA', background: '#FEF2F2' }} onClick={() => submitReview(sub, 'Revision Requested')}>
+                                          <button type="button" className="btn btn-outline" style={{ ...smallBtn, color: 'var(--c-danger-fg)', borderColor: '#FECACA', background: 'var(--c-danger-bg)' }} onClick={() => submitReview(sub, 'Revision Requested')}>
                                             Request revision
                                           </button>
                                         </div>
@@ -725,13 +725,13 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '520px', maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column', background: '#fff', borderRadius: '14px', padding: '20px 22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+            style={{ width: '100%', maxWidth: '520px', maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column', background: 'var(--c-surface)', borderRadius: '14px', padding: '20px 22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', flexShrink: 0 }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Student Application Details</h3>
-              <button type="button" onClick={() => setViewingApp(null)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--c-border)', paddingBottom: '10px', flexShrink: 0 }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Student Application Details</h3>
+              <button type="button" onClick={() => setViewingApp(null)} style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>&times;</button>
             </div>
-            <div style={{ display: 'grid', gap: '10px', fontSize: '13px', color: '#334155', overflowY: 'auto', minHeight: 0, paddingRight: '4px' }}>
+            <div style={{ display: 'grid', gap: '10px', fontSize: '13px', color: 'var(--c-text)', overflowY: 'auto', minHeight: 0, paddingRight: '4px' }}>
               <div><strong>Student:</strong> {viewingApp.student_name} ({viewingApp.roll_no || viewingApp.student?.rollNumber || 'N/A'})</div>
               <div><strong>Program / Batch:</strong> {viewingApp.student?.program?.name || '—'}{viewingApp.student?.cohort?.name ? ` • ${viewingApp.student.cohort.name}` : ''}{viewingApp.student?.section?.name ? ` (${viewingApp.student.section.name})` : ''}</div>
               <div><strong>Contact:</strong> {viewingApp.student?.email || '—'}{viewingApp.student?.phone ? ` • ${viewingApp.student.phone}` : ''}</div>
@@ -757,30 +757,30 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                 </div>
               )}
               {(viewingApp.status === 'Accepted' || viewingApp.status === 'Completed') && (
-                <form onSubmit={handleSaveFinalViva} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px', display: 'grid', gap: '8px' }}>
-                  <div style={{ fontWeight: 700, fontSize: '12px', color: '#475569' }}>Viva, Report Grade &amp; Credits</div>
+                <form onSubmit={handleSaveFinalViva} style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '10px 12px', display: 'grid', gap: '8px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--c-text)' }}>Viva, Report Grade &amp; Credits</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Report (/100)</label>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)', marginBottom: '3px' }}>Report (/100)</label>
                       <input type="number" min="0" max="100" placeholder="Report /100" value={vivaForm.reportScore} onChange={(e) => setVivaForm((p) => ({ ...p, reportScore: e.target.value }))} style={{ ...input, width: '100%' }} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Viva (/100)</label>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)', marginBottom: '3px' }}>Viva (/100)</label>
                       <input type="number" min="0" max="100" placeholder="Viva /100" value={vivaForm.vivaScore} onChange={(e) => setVivaForm((p) => ({ ...p, vivaScore: e.target.value }))} style={{ ...input, width: '100%' }} />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748b', marginBottom: '3px' }}>Credits</label>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)', marginBottom: '3px' }}>Credits</label>
                       <input type="number" min="0" max="20" step="0.5" placeholder="Credits" value={vivaForm.creditsEarned} onChange={(e) => setVivaForm((p) => ({ ...p, creditsEarned: e.target.value }))} style={{ ...input, width: '100%' }} />
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <button type="submit" className="btn btn-primary" style={{ ...smallBtn, background: '#4F46E5', color: '#fff', border: 'none' }}>Save Viva &amp; Credits</button>
+                    <button type="submit" className="btn btn-primary" style={{ ...smallBtn, background: 'var(--c-brand)', color: '#fff', border: 'none' }}>Save Viva &amp; Credits</button>
                   </div>
                 </form>
               )}
               <div>
                 <strong>Cover Note / Remarks:</strong>
-                <div style={{ marginTop: '4px', padding: '10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ marginTop: '4px', padding: '10px', background: 'var(--c-surface-subtle)', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
                   {viewingApp.remarks || 'No cover note provided.'}
                 </div>
               </div>
@@ -790,18 +790,18 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                   <button
                     type="button"
                     className="btn btn-outline"
-                    style={{ ...smallBtn, color: '#4F46E5', marginLeft: '6px' }}
+                    style={{ ...smallBtn, color: 'var(--c-brand)', marginLeft: '6px' }}
                     onClick={() => filesService.downloadFile(viewingApp.resumeFile.id, viewingApp.resumeFile.originalName || 'resume.pdf')}
                   >
                     <i className="fa-solid fa-file-pdf me-1"></i>
                     {viewingApp.resumeFile.originalName || 'Download Resume PDF'}
                   </button>
                 ) : (
-                  <span style={{ color: '#94a3b8' }}>No PDF uploaded</span>
+                  <span style={{ color: 'var(--c-text-muted)' }}>No PDF uploaded</span>
                 )}
               </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--c-border)', flexShrink: 0 }}>
               <button type="button" className="btn btn-outline" onClick={() => setViewingApp(null)}>Close</button>
             </div>
           </div>
@@ -813,9 +813,9 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
           onClick={() => setSelectModalRow(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
         >
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 800 }}>Select Applicant &amp; Upload Offer Letter</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700 }}>Select Applicant &amp; Upload Offer Letter</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Selecting <strong>{selectModalRow.student_name}</strong> for <strong>{selectModalRow.company}</strong>.
             </p>
             <form onSubmit={handleConfirmSelectWithOffer} style={{ display: 'grid', gap: '12px' }}>
@@ -845,8 +845,8 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                     }
                   }}
                 />
-                {offerFileName && <div style={{ fontSize: '12px', color: '#047857', marginTop: '4px' }}>Attached: {offerFileName}</div>}
-                {offerUploadError && <div style={{ fontSize: '12px', color: '#B91C1C', marginTop: '4px', fontWeight: 600 }}>{offerUploadError}</div>}
+                {offerFileName && <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px' }}>Attached: {offerFileName}</div>}
+                {offerUploadError && <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', marginTop: '4px', fontWeight: 600 }}>{offerUploadError}</div>}
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setSelectModalRow(null)}>Cancel</button>
@@ -864,9 +864,9 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
           onClick={() => setSupModalRow(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
         >
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 800 }}>Issue Industry Supervisor Link</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748b' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700 }}>Issue Industry Supervisor Link</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               For <strong>{supModalRow.student_name}</strong> ({supModalRow.company})
             </p>
             <form onSubmit={handleCreateSupervisorLink} style={{ display: 'grid', gap: '12px' }}>
@@ -916,9 +916,9 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
           onClick={() => setRejectModalRow(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
         >
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '16px', fontWeight: 800, color: '#DC2626' }}>Reject Internship Application</h3>
-            <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#64748b' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '460px', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700, color: 'var(--c-danger-fg)' }}>Reject Internship Application</h3>
+            <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Provide a clear reason for rejecting <strong>{rejectModalRow.student_name}</strong>:
             </p>
             <form onSubmit={handleConfirmReject} style={{ display: 'grid', gap: '12px' }}>
@@ -928,7 +928,7 @@ const OrgInternshipsApplications = ({ initialStatus = 'All', title }) => {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Reason for rejection (visible to student)..."
-                style={{ width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '8px 10px', fontSize: '13px' }}
+                style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '8px 10px', fontSize: '13px' }}
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setRejectModalRow(null)}>Cancel</button>

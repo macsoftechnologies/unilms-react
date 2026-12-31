@@ -6,12 +6,12 @@ import studentsService from '../../../services/students.service';
 import academicsService from '../../../services/academics.service';
 
 const AVATAR_PALETTE = [
-  { bg: 'rgba(124, 58, 237, 0.14)', color: '#6D28D9' },
+  { bg: 'rgba(124, 58, 237, 0.14)', color: 'var(--c-brand)' },
   { bg: 'rgba(37, 99, 235, 0.14)', color: '#1D4ED8' },
   { bg: 'rgba(13, 148, 136, 0.14)', color: '#0F766E' },
-  { bg: 'rgba(217, 119, 6, 0.14)', color: '#B45309' },
+  { bg: 'rgba(217, 119, 6, 0.14)', color: 'var(--c-warning-fg)' },
   { bg: 'rgba(225, 29, 72, 0.14)', color: '#BE123C' },
-  { bg: 'rgba(79, 70, 229, 0.14)', color: '#4338CA' },
+  { bg: 'rgba(79, 70, 229, 0.14)', color: 'var(--c-brand)' },
 ];
 
 const getInitials = (name) => {
@@ -61,7 +61,7 @@ const StudentAvatar = ({ name, photoUrl, size = 38 }) => {
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontWeight: '800',
+        fontWeight: '700',
         fontSize: `${Math.round(size * 0.36)}px`,
         letterSpacing: '0.02em',
         flexShrink: 0,
@@ -278,17 +278,17 @@ const OrgAcademicsStudentAnalysis = () => {
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
-            fontSize: '22px',
+            fontSize: '20px',
             boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)'
           }}>
             <i className="fa-solid fa-user-shield"></i>
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-                Student 360° Academic Radar &amp; Retention Alerts
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                Student analysis
               </h2>
-              <span style={{ background: '#DCFCE7', color: '#16A34A', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '12px' }}>
+              <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px' }}>
                 Early Warning Engine
               </span>
             </div>
@@ -316,7 +316,7 @@ const OrgAcademicsStudentAnalysis = () => {
             className="btn btn-outline-secondary"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', borderRadius: '10px', fontWeight: '700' }}
           >
-            <i className="fa-solid fa-chart-pie"></i> MIS Cockpit
+            <i className="fa-solid fa-chart-pie"></i> MIS Dashboard
           </Link>
 
           <button
@@ -325,7 +325,7 @@ const OrgAcademicsStudentAnalysis = () => {
             onClick={() => window.print()}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', borderRadius: '10px', fontWeight: '700' }}
           >
-            <i className="fa-solid fa-file-pdf"></i> Export Dossier
+            <i className="fa-solid fa-file-pdf"></i> Export PDF
           </button>
         </div>
       </div>
@@ -336,7 +336,7 @@ const OrgAcademicsStudentAnalysis = () => {
           background: 'rgba(16, 185, 129, 0.12)',
           border: '1px solid rgba(16, 185, 129, 0.3)',
           borderRadius: '12px',
-          color: '#059669',
+          color: 'var(--c-success-fg)',
           marginBottom: '20px',
           display: 'flex',
           alignItems: 'center',
@@ -364,21 +364,21 @@ const OrgAcademicsStudentAnalysis = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #E11D48',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Monitored Cohort
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#E11D48', marginTop: '2px', lineHeight: '1.2' }}>
-            {studentsList.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#E11D48', marginTop: '2px', lineHeight: '1.2' }}>
+            {studentsList.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             Avg Attendance: <strong style={{ color: '#E11D48' }}>{avgAttendance}%</strong>
           </div>
         </div>
@@ -388,21 +388,21 @@ const OrgAcademicsStudentAnalysis = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Dean's Honor Roll
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
-            {honorRollCount} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Scholars</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+            {honorRollCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Scholars</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-award me-1"></i> CGPA &ge; 8.5 &amp; Zero Backlogs
           </div>
         </div>
@@ -412,21 +412,21 @@ const OrgAcademicsStudentAnalysis = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #06B6D4',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Detention Warning
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {detentionCount} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Flagged</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+            {detentionCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Flagged</span>
           </div>
-          <div style={{ fontSize: '10px', color: '#06B6D4', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: '#06B6D4', fontWeight: '700', marginTop: '2px' }}>
             Attendance Below 75%
           </div>
         </div>
@@ -436,21 +436,21 @@ const OrgAcademicsStudentAnalysis = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Critical High Risk
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            {highRiskCount} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+            {highRiskCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
             Backlogs &ge; 2 &amp; Failing
           </div>
         </div>
@@ -474,10 +474,10 @@ const OrgAcademicsStudentAnalysis = () => {
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {[
             { id: 'All', label: 'All Students', count: studentsList.length },
-            { id: 'High', label: 'High Risk', count: highRiskCount, color: '#DC2626', bg: '#FEE2E2' },
-            { id: 'Moderate', label: 'Moderate Risk', count: moderateRiskCount, color: '#D97706', bg: '#FEF3C7' },
+            { id: 'High', label: 'High Risk', count: highRiskCount, color: 'var(--c-danger-fg)', bg: '#FEE2E2' },
+            { id: 'Moderate', label: 'Moderate Risk', count: moderateRiskCount, color: 'var(--c-warning-fg)', bg: '#FEF3C7' },
             { id: 'Detention', label: 'Attendance < 75%', count: detentionCount, color: '#9333EA', bg: '#F3E8FF' },
-            { id: 'Honor', label: 'Honor Roll', count: honorRollCount, color: '#16A34A', bg: '#DCFCE7' }
+            { id: 'Honor', label: 'Honor Roll', count: honorRollCount, color: 'var(--c-success-fg)', bg: '#DCFCE7' }
           ].map((btn) => (
             <button
               key={btn.id}
@@ -501,12 +501,12 @@ const OrgAcademicsStudentAnalysis = () => {
             >
               <span>{btn.label}</span>
               <span style={{
-                fontSize: '10px',
+                fontSize: '12px',
                 padding: '1px 6px',
                 borderRadius: '10px',
                 background: riskFilter === btn.id ? 'rgba(255,255,255,0.25)' : (btn.bg || 'rgba(0,0,0,0.06)'),
                 color: riskFilter === btn.id ? '#ffffff' : (btn.color || 'var(--text-main)'),
-                fontWeight: '800'
+                fontWeight: '700'
               }}>
                 {btn.count}
               </span>
@@ -543,7 +543,7 @@ const OrgAcademicsStudentAnalysis = () => {
       </div>
 
       {/* Student List Table */}
-      <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+      <div style={{ background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px', boxShadow: 'var(--shadow-sm)' }}>
         <div className="table-responsive">
           <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
@@ -554,7 +554,7 @@ const OrgAcademicsStudentAnalysis = () => {
                 <th style={{ padding: '12px 14px' }}>CGPA / SGPA</th>
                 <th style={{ padding: '12px 14px' }}>Backlogs</th>
                 <th style={{ padding: '12px 14px' }}>Risk Evaluation</th>
-                <th style={{ padding: '12px 14px', textAlign: 'right' }}>360&deg; Dossier</th>
+                <th style={{ padding: '12px 14px', textAlign: 'right' }}>Details</th>
               </tr>
             </thead>
             <tbody>
@@ -567,14 +567,14 @@ const OrgAcademicsStudentAnalysis = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <StudentAvatar name={st.name} photoUrl={st.avatar} size={38} />
                         <div>
-                          <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>{st.name}</div>
-                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{st.rollNo}</span>
+                          <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>{st.name}</div>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{st.rollNo}</span>
                         </div>
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>{st.department}</div>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{st.semester}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{st.semester}</span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -582,7 +582,7 @@ const OrgAcademicsStudentAnalysis = () => {
                           <div style={{ width: `${st.attendancePct}%`, height: '100%', background: st.attendancePct >= 80 ? '#10B981' : st.attendancePct >= 75 ? '#F59E0B' : '#EF4444' }} />
                         </div>
                         <span style={{
-                          fontWeight: '800',
+                          fontWeight: '700',
                           fontSize: '12.5px',
                           color: st.attendancePct >= 80 ? '#059669' : st.attendancePct >= 75 ? '#D97706' : '#DC2626'
                         }}>
@@ -590,16 +590,16 @@ const OrgAcademicsStudentAnalysis = () => {
                         </span>
                       </div>
                       {st.attendancePct < 75 && (
-                        <span style={{ fontSize: '10.5px', color: '#DC2626', fontWeight: '800' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: '700' }}>
                           <i className="fa-solid fa-triangle-exclamation me-1"></i> Detention Alert
                         </span>
                       )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ fontWeight: '800', fontSize: '13.5px', color: st.cgpa >= 8.5 ? '#059669' : st.cgpa < 6.0 ? '#DC2626' : 'var(--text-main)' }}>
+                      <span style={{ fontWeight: '700', fontSize: '13px', color: st.cgpa >= 8.5 ? '#059669' : st.cgpa < 6.0 ? '#DC2626' : 'var(--text-main)' }}>
                         {st.cgpa.toFixed(2)}
                       </span>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Midterm Avg: {st.midtermAvg}%</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Midterm Avg: {st.midtermAvg}%</div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <span style={{
@@ -607,8 +607,8 @@ const OrgAcademicsStudentAnalysis = () => {
                         color: st.backlogs === 0 ? '#16A34A' : '#DC2626',
                         padding: '2px 8px',
                         borderRadius: '8px',
-                        fontWeight: '800',
-                        fontSize: '11.5px'
+                        fontWeight: '700',
+                        fontSize: '12px'
                       }}>
                         {st.backlogs} {st.backlogs === 1 ? 'Backlog' : 'Backlogs'}
                       </span>
@@ -619,8 +619,8 @@ const OrgAcademicsStudentAnalysis = () => {
                         color: st.riskLevel === 'High' ? '#DC2626' : st.riskLevel === 'Moderate' ? '#D97706' : '#16A34A',
                         padding: '3px 10px',
                         borderRadius: '12px',
-                        fontWeight: '800',
-                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        fontSize: '12px',
                         display: 'inline-block'
                       }}>
                         {st.riskLevel} Risk
@@ -691,7 +691,7 @@ const OrgAcademicsStudentAnalysis = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 <StudentAvatar name={selectedStudent.name} photoUrl={selectedStudent.avatar} size={48} />
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: 'var(--text-main)' }}>{selectedStudent.name}</h3>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{selectedStudent.name}</h3>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <span style={{ fontWeight: '600' }}>{selectedStudent.rollNo}</span>
                     <span style={{ color: 'var(--border-color)', fontWeight: 'bold' }}>&bull;</span>
@@ -702,7 +702,7 @@ const OrgAcademicsStudentAnalysis = () => {
               <button
                 type="button"
                 onClick={() => setShowDrawer(false)}
-                style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px 8px', borderRadius: '6px' }}
+                style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px 8px', borderRadius: '6px' }}
                 aria-label="Close drawer"
               >
                 &times;
@@ -710,10 +710,10 @@ const OrgAcademicsStudentAnalysis = () => {
             </div>
 
             {/* Drawer Body (Scrollable with single clean scrollbar) */}
-            <div style={{ padding: '24px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+            <div style={{ padding: '18px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
               {/* Semester SGPA Trend */}
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '12px' }}>
+                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '12px' }}>
                   <i className="fa-solid fa-chart-line text-primary me-2"></i> Semester-by-Semester SGPA Progression
                 </h4>
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', height: '110px', background: 'var(--bg-main)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
@@ -721,9 +721,9 @@ const OrgAcademicsStudentAnalysis = () => {
                     const heightPct = (sgpa / 10) * 100;
                     return (
                       <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
-                        <span style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '4px' }}>{sgpa}</span>
-                        <div style={{ width: '100%', height: `${heightPct}%`, background: 'linear-gradient(180deg, #6366F1 0%, #4338CA 100%)', borderRadius: '4px' }} />
-                        <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px' }}>Sem {idx + 1}</span>
+                        <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>{sgpa}</span>
+                        <div style={{ width: '100%', height: `${heightPct}%`, background: 'var(--c-brand)', borderRadius: '4px' }} />
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Sem {idx + 1}</span>
                       </div>
                     );
                   })}
@@ -732,7 +732,7 @@ const OrgAcademicsStudentAnalysis = () => {
 
               {/* Subject-Wise Attendance Breakdown */}
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '12px' }}>
+                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '12px' }}>
                   <i className="fa-solid fa-clipboard-check text-success me-2"></i> Course Attendance Roster Breakdown
                 </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -740,14 +740,14 @@ const OrgAcademicsStudentAnalysis = () => {
                     <div key={idx} style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '10px 14px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                         <span style={{ fontWeight: '700', fontSize: '12.5px', color: 'var(--text-main)' }}>{subj.code}: {subj.name}</span>
-                        <span style={{ fontWeight: '800', fontSize: '12.5px', color: subj.alert ? '#DC2626' : '#059669' }}>{subj.pct}%</span>
+                        <span style={{ fontWeight: '700', fontSize: '12.5px', color: subj.alert ? '#DC2626' : '#059669' }}>{subj.pct}%</span>
                       </div>
                       <div style={{ height: '6px', background: 'rgba(0,0,0,0.06)', borderRadius: '3px', overflow: 'hidden' }}>
                         <div style={{ width: `${subj.pct}%`, height: '100%', background: subj.alert ? '#EF4444' : '#10B981', borderRadius: '3px' }} />
                       </div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
                         <span>Attended: {subj.attended}/{subj.total} Sessions</span>
-                        {subj.alert && <span style={{ color: '#DC2626', fontWeight: '700' }}>Below statutory 75%</span>}
+                        {subj.alert && <span style={{ color: 'var(--c-danger-fg)', fontWeight: '700' }}>Below statutory 75%</span>}
                       </div>
                     </div>
                   ))}
@@ -756,7 +756,7 @@ const OrgAcademicsStudentAnalysis = () => {
 
               {/* Contact & Mentor Info */}
               <div style={{ background: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px' }}>
-                <div style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '8px' }}>
                   Official Records & Contacts
                 </div>
                 <div style={{ fontSize: '12.5px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -768,7 +768,7 @@ const OrgAcademicsStudentAnalysis = () => {
 
               {/* Intervention Triggers */}
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '10px' }}>
+                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '10px' }}>
                   Executive Intervention Actions
                 </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

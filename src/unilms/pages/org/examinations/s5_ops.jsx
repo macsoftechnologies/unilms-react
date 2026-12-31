@@ -181,9 +181,9 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
   };
 
   return (
-    <div style={{ padding: '24px' }}>
-      <h2 style={{ margin: '0 0 16px', fontSize: '22px', fontWeight: 700 }}>
-        Transcripts, Grace Marks &amp; Malpractice
+    <div style={{ padding: '18px' }}>
+      <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 700 }}>
+        Transcripts and grace marks
       </h2>
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
@@ -205,7 +205,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
 
       {activeTab === 'transcripts' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleIssueTranscript} style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <form onSubmit={handleIssueTranscript} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <select className="form-select" style={{ maxWidth: '280px' }} value={tForm.studentId} onChange={(e) => setTForm({ ...tForm, studentId: e.target.value })} required>
               <option value="">-- Select Student * --</option>
               {students.map((s) => <option key={s.id} value={s.id}>{s.rollNumber} — {s.firstName} {s.lastName}</option>)}
@@ -220,7 +220,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
           </form>
 
           {selectedTranscript && (
-            <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', border: '2px solid #2563EB' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '2px solid #2563EB' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <h4 style={{ margin: 0 }}>{selectedTranscript.snapshotJson?.collegeName} — {selectedTranscript.documentNo}</h4>
@@ -235,7 +235,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
             </div>
           )}
 
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', overflowX: 'auto', maxWidth: '100%' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', overflowX: 'auto', maxWidth: '100%' }}>
             <table className="table table-sm" style={{ fontSize: '13px' }}>
               <thead>
                 <tr><th>Document #</th><th>Kind</th><th>Student</th><th>Issued</th><th>Status</th><th>Actions</th></tr>
@@ -262,13 +262,13 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
 
       {activeTab === 'grace' && (
         adjustmentsDenied ? (
-          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', padding: '20px', borderRadius: '12px', fontWeight: 600 }}>
+          <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: '#991B1B', padding: '20px', borderRadius: '12px', fontWeight: 600 }}>
             <i className="fa-solid fa-lock me-2"></i>
             Access denied: Grace Marks &amp; Moderation requires Controller of Examinations (`exam_ratify`) permission.
           </div>
         ) : (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleApplyGrace} style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <form onSubmit={handleApplyGrace} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <select
               className="form-select"
               style={{ maxWidth: '260px' }}
@@ -310,7 +310,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
             <input type="text" className="form-control" style={{ flex: 1 }} placeholder="Reason *" value={gForm.reason} onChange={(e) => setGForm({ ...gForm, reason: e.target.value })} required />
             <button type="submit" className="btn btn-primary">Apply Grace</button>
           </form>
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', overflowX: 'auto', maxWidth: '100%' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', overflowX: 'auto', maxWidth: '100%' }}>
             <table className="table table-sm" style={{ fontSize: '13px' }}>
               <thead><tr><th>Kind</th><th>Marks Added</th><th>Reason</th><th>Date</th></tr></thead>
               <tbody>
@@ -326,7 +326,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
 
       {activeTab === 'malpractice' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleReportMalpractice} style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px', maxWidth: '100%' }}>
+          <form onSubmit={handleReportMalpractice} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px', maxWidth: '100%' }}>
             <select className="form-select" style={{ width: '100%', maxWidth: '100%' }} value={mForm.studentId} onChange={(e) => setMForm({ ...mForm, studentId: e.target.value })} required>
               <option value="">-- Student * --</option>
               {students.map((s) => <option key={s.id} value={s.id}>{s.rollNumber} — {s.firstName}</option>)}
@@ -350,7 +350,7 @@ const OrgExaminationsS5Ops = ({ initialTab = 'transcripts', facultyMode = false 
             <button type="submit" className="btn btn-danger">Report Case</button>
           </form>
 
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', overflowX: 'auto', maxWidth: '100%' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', overflowX: 'auto', maxWidth: '100%' }}>
             <table className="table table-sm" style={{ fontSize: '13px' }}>
               <thead><tr><th>Student</th><th>Subject</th><th>Category</th><th>Status</th><th>Decision</th><th>Actions</th></tr></thead>
               <tbody>

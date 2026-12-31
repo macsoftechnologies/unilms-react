@@ -57,8 +57,8 @@ const SubscriptionBanner = () => {
   if (messages.length === 0) return null;
 
   const palette = {
-    danger: { bg: 'rgba(239, 68, 68, 0.08)', border: 'rgba(239, 68, 68, 0.35)', color: '#b91c1c', icon: 'fa-solid fa-triangle-exclamation' },
-    warning: { bg: 'rgba(245, 158, 11, 0.10)', border: 'rgba(245, 158, 11, 0.35)', color: '#b45309', icon: 'fa-solid fa-hourglass-half' },
+    danger: { bg: 'rgba(239, 68, 68, 0.08)', border: 'rgba(239, 68, 68, 0.35)', color: 'var(--c-danger-fg)', icon: 'fa-solid fa-triangle-exclamation' },
+    warning: { bg: 'rgba(245, 158, 11, 0.10)', border: 'rgba(245, 158, 11, 0.35)', color: 'var(--c-warning-fg)', icon: 'fa-solid fa-hourglass-half' },
     info: { bg: 'rgba(59, 130, 246, 0.08)', border: 'rgba(59, 130, 246, 0.3)', color: '#1d4ed8', icon: 'fa-solid fa-circle-info' },
   }[tone];
 
@@ -90,7 +90,7 @@ const SubscriptionBanner = () => {
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
-        style={{ background: 'transparent', border: 'none', color: palette.color, cursor: 'pointer', fontSize: '16px', padding: 0 }}
+        style={{ background: 'transparent', border: 'none', color: palette.color, cursor: 'pointer', fontSize: '14px', padding: 0 }}
       >
         <i className="fa-solid fa-xmark"></i>
       </button>

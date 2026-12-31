@@ -39,10 +39,10 @@ const PublicPortfolioPage = () => {
 
   if (error || !data) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', padding: '24px' }}>
-        <div style={{ maxWidth: '460px', width: '100%', background: '#fff', borderRadius: '16px', padding: '28px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800, color: '#0f172a' }}>Portfolio Unavailable</h2>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>{error || 'Not found.'}</p>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', padding: '18px' }}>
+        <div style={{ maxWidth: '460px', width: '100%', background: '#fff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
+          <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>Portfolio Unavailable</h2>
+          <p style={{ margin: 0, color: '#64748b', fontSize: '13.5px' }}>{error || 'Not found.'}</p>
         </div>
       </div>
     );
@@ -58,9 +58,9 @@ const PublicPortfolioPage = () => {
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '32px 16px' }}>
       <div style={{ maxWidth: '860px', margin: '0 auto', display: 'grid', gap: '20px' }}>
-        <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #4338ca)', color: '#fff', borderRadius: '18px', padding: '28px' }}>
-          <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 800 }}>{studentName}</h1>
-          <div style={{ fontSize: '14px', opacity: 0.9 }}>
+        <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #4338ca)', color: '#fff', borderRadius: '18px', padding: '20px' }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: '22px', fontWeight: 700 }}>{studentName}</h1>
+          <div style={{ fontSize: '13.5px', opacity: 0.9 }}>
             {links.headline ? `${links.headline} • ` : ''}
             {data.program || 'Academic Program'}
             {data.rollNumber ? ` • ${data.rollNumber}` : ''}
@@ -70,7 +70,7 @@ const PublicPortfolioPage = () => {
             {data.batch && data.batch !== 'Not set' ? ` • Batch ${data.batch}` : ''}
             {data.cgpa !== undefined && data.cgpa !== null && Number(data.cgpa) > 0 ? ` • CGPA ${Number(data.cgpa).toFixed(2)}` : ''}
           </div>
-          {links.bio && <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.6, opacity: 0.95 }}>{links.bio}</p>}
+          {links.bio && <p style={{ margin: '14px 0 0', fontSize: '13.5px', lineHeight: 1.6, opacity: 0.95 }}>{links.bio}</p>}
           {(links.linkedin || links.github || links.website) && (
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}>
               {links.linkedin && <a href={links.linkedin} target="_blank" rel="noreferrer" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', padding: '6px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 600, textDecoration: 'none' }}>LinkedIn</a>}
@@ -82,7 +82,7 @@ const PublicPortfolioPage = () => {
 
         {skills.length > 0 && (
           <div style={{ background: '#fff', borderRadius: '16px', padding: '22px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>Skills</h3>
+            <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>Skills</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {skills.map((s, idx) => (
                 <span key={idx} style={{ background: '#eef2ff', color: '#4338ca', padding: '5px 12px', borderRadius: '999px', fontSize: '12.5px', fontWeight: 700 }}>
@@ -94,14 +94,14 @@ const PublicPortfolioPage = () => {
         )}
 
         <div style={{ background: '#fff', borderRadius: '16px', padding: '22px', border: '1px solid #e2e8f0' }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>Projects</h3>
+          <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>Projects</h3>
           {projects.length === 0 ? (
-            <p style={{ margin: 0, color: '#64748b', fontSize: '13.5px' }}>No projects listed yet.</p>
+            <p style={{ margin: 0, color: '#64748b', fontSize: '13px' }}>No projects listed yet.</p>
           ) : (
             <div style={{ display: 'grid', gap: '12px' }}>
               {projects.map((p, idx) => (
                 <div key={idx} style={{ padding: '14px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#0f172a' }}>{p.title || 'Project'}</div>
+                  <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>{p.title || 'Project'}</div>
                   {p.tech && <div style={{ fontSize: '12px', color: '#4f46e5', fontWeight: 600, marginTop: '2px' }}>{p.tech}</div>}
                   {p.description && <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>{p.description}</p>}
                 </div>
@@ -112,8 +112,8 @@ const PublicPortfolioPage = () => {
 
         {certifications.length > 0 && (
           <div style={{ background: '#fff', borderRadius: '16px', padding: '22px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>Certifications</h3>
-            <ul style={{ margin: 0, paddingLeft: '18px', color: '#475569', fontSize: '13.5px' }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>Certifications</h3>
+            <ul style={{ margin: 0, paddingLeft: '18px', color: '#475569', fontSize: '13px' }}>
               {certifications.map((c, idx) => (
                 <li key={idx}>{String(c?.name || c?.title || c)}{c?.issuer ? ` — ${c.issuer}` : ''}</li>
               ))}

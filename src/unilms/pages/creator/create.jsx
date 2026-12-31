@@ -30,7 +30,7 @@ const CreatorCreate = () => {
   };
 
   const label = { display: 'block', fontWeight: 700, fontSize: '13px', marginBottom: '6px', color: 'var(--text-dark)' };
-  const input = { width: '100%', borderRadius: '10px', border: '1px solid var(--border-color)', padding: '10px 12px', fontSize: '14px', background: 'var(--card-bg)', color: 'var(--text-dark)' };
+  const input = { width: '100%', borderRadius: '10px', border: '1px solid var(--border-color)', padding: '10px 12px', fontSize: '13.5px', background: 'var(--card-bg)', color: 'var(--text-dark)' };
 
   return (
     <div className="container py-4" style={{ maxWidth: '760px' }}>
@@ -40,7 +40,7 @@ const CreatorCreate = () => {
       <h2 className="fw-bold mt-2 mb-1" style={{ color: 'var(--text-dark)' }}>New course</h2>
       <p className="text-muted mb-4">Start with the details. You will add modules, video lessons, articles and quizzes next.</p>
 
-      <form onSubmit={handleSubmit} style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '24px' }}>
+      <form onSubmit={handleSubmit} style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '18px' }}>
         <div className="mb-3">
           <label style={label}>Course title *</label>
           <input style={input} value={form.title} maxLength={255} onChange={(e) => setForm({ ...form, title: e.target.value })} required />

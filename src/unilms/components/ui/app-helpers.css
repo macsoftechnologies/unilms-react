@@ -1,0 +1,51 @@
+/* App-wide helpers (31/12/2026). */
+.ah-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.45); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px; animation: uiOverlayIn .15s ease-out; }
+.ah-finder, .ah-help { width: 100%; max-width: 560px; background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 16px; box-shadow: var(--c-shadow-modal); overflow: hidden; animation: uiPanelIn .18s ease-out; }
+.ah-search { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--c-border); }
+.ah-search i { color: var(--c-text-muted); }
+.ah-search input { flex: 1; border: none !important; outline: none; box-shadow: none !important; background: transparent; font-size: 15px; color: var(--c-text-strong); min-height: 32px; }
+.ah-overlay kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--c-border); background: var(--c-surface-subtle); font-size: 11px; font-family: var(--font-sans); color: var(--c-text-muted); }
+.ah-results { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+.ah-results button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: none; background: none; border-radius: 9px; text-align: left; font-size: 13px; color: var(--c-text-strong); cursor: pointer; }
+.ah-results button i { color: var(--c-text-muted); font-size: 12px; width: 16px; }
+.ah-results button.is-sel { background: var(--c-brand-tint); color: var(--c-brand); }
+.ah-results button.is-sel i { color: var(--c-brand); }
+.ah-group { padding: 6px 10px 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c-text-muted); }
+.ah-none { padding: 18px 12px; font-size: 13px; color: var(--c-text-muted); text-align: center; }
+.ah-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--c-border); background: var(--c-surface-subtle); font-size: 11.5px; color: var(--c-text-muted); }
+.ah-foot kbd { margin-right: 3px; }
+.ah-help { max-width: 420px; padding: 16px 18px; }
+.ah-help-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ah-help-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--c-text-strong); display: flex; gap: 8px; align-items: center; }
+.ah-help dl { margin: 0 0 12px; display: grid; gap: 8px; }
+.ah-help dl div { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.ah-help dt { font-weight: 600; } .ah-help dd { margin: 0; color: var(--c-text-muted); }
+.ah-x { width: 28px; height: 28px; border: none; border-radius: 8px; background: transparent; color: var(--c-text-muted); cursor: pointer; }
+.ah-x:hover { background: var(--c-surface-subtle); }
+.ah-link { border: none; background: none; padding: 0; color: var(--c-brand); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ah-link:hover { text-decoration: underline; }
+.ah-welcome { position: fixed; right: 20px; bottom: 20px; z-index: 900; width: 330px; max-width: calc(100vw - 32px); background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 24px 50px -18px rgba(15,23,42,.4); animation: uiPanelIn .3s ease-out; }
+.ah-welcome-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ah-welcome-head strong { flex: 1; font-size: 14px; color: var(--c-text-strong); }
+.ah-welcome ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.ah-welcome li { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--c-text); line-height: 1.45; }
+.ah-welcome li i { color: var(--c-brand); width: 16px; text-align: center; margin-top: 2px; }
+.ah-welcome-actions { display: flex; align-items: center; gap: 14px; }
+
+/* Unsaved-changes dialog */
+.fg-backdrop { position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fgFade .15s ease; }
+.fg-dialog { width: 100%; max-width: 380px; background: var(--c-surface, #fff); color: var(--c-text, #1E293B); border: 1px solid var(--c-border, #E2E8F0); border-radius: 16px; padding: 22px 22px 18px; box-shadow: 0 24px 60px -20px rgba(15,23,42,.45); text-align: center; animation: fgPop .2s var(--ease, ease); }
+.fg-icon { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FEF3C7; color: #B45309; font-size: 20px; }
+.fg-dialog h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--c-text-strong, #0F172A); }
+.fg-dialog p { font-size: 13px; color: var(--c-text-muted, #64748B); margin: 0 0 16px; }
+.fg-actions { display: flex; gap: 8px; justify-content: center; }
+.fg-actions .btn { min-width: 120px; }
+/* Signed-in tick */
+.fg-tick { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 100000; pointer-events: none; display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 10px; border-radius: 999px; background: #0F172A; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px -10px rgba(15,23,42,.5); animation: fgToast 2.2s var(--ease, ease) both; }
+.fg-tick-mark { width: 24px; height: 24px; border-radius: 50%; background: #10B981; display: inline-flex; align-items: center; justify-content: center; }
+.fg-tick-mark svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: fgDraw .45s .15s ease forwards; }
+@keyframes fgFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fgPop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fgDraw { to { stroke-dashoffset: 0; } }
+@keyframes fgToast { 0% { opacity: 0; transform: translate(-50%, 12px); } 12%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .fg-tick, .fg-dialog, .fg-backdrop, .fg-tick-mark svg path { animation: none !important; stroke-dashoffset: 0; } }

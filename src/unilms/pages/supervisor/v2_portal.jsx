@@ -38,22 +38,22 @@ export default function SupervisorV2Portal() {
 
   if (invalidMsg) {
     return (
-      <div style={{ maxWidth: '520px', margin: '80px auto', padding: '28px', background: '#fff', borderRadius: '14px', border: '1px solid #FECACA', textAlign: 'center' }}>
-        <h2 style={{ color: '#DC2626', marginTop: 0 }}>Link No Longer Valid</h2>
-        <p style={{ color: '#4B5563' }}>{invalidMsg}</p>
+      <div style={{ maxWidth: '520px', margin: '80px auto', padding: '20px', background: 'var(--c-surface)', borderRadius: '14px', border: '1px solid #FECACA', textAlign: 'center' }}>
+        <h2 style={{ color: 'var(--c-danger-fg)', marginTop: 0 }}>Link No Longer Valid</h2>
+        <p style={{ color: 'var(--c-text)' }}>{invalidMsg}</p>
       </div>
     );
   }
   if (loadError && !data) {
     return (
-      <div style={{ maxWidth: '520px', margin: '80px auto', padding: '28px', background: '#fff', borderRadius: '14px', border: '1px solid #FDE68A', textAlign: 'center' }}>
-        <h2 style={{ color: '#B45309', marginTop: 0 }}>Can't open the portal right now</h2>
-        <p style={{ color: '#4B5563' }}>{loadError}</p>
-        <button type="button" onClick={() => { setLoadError(''); load(); }} style={{ background: '#4F46E5', color: '#fff', border: 0, borderRadius: '8px', padding: '9px 18px', fontWeight: 600, cursor: 'pointer' }}>Try again</button>
+      <div style={{ maxWidth: '520px', margin: '80px auto', padding: '20px', background: 'var(--c-surface)', borderRadius: '14px', border: '1px solid #FDE68A', textAlign: 'center' }}>
+        <h2 style={{ color: 'var(--c-warning-fg)', marginTop: 0 }}>Can't open the portal right now</h2>
+        <p style={{ color: 'var(--c-text)' }}>{loadError}</p>
+        <button type="button" onClick={() => { setLoadError(''); load(); }} style={{ background: 'var(--c-brand)', color: '#fff', border: 0, borderRadius: '8px', padding: '9px 18px', fontWeight: 600, cursor: 'pointer' }}>Try again</button>
       </div>
     );
   }
-  if (!data) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading supervisor portal...</div>;
+  if (!data) return <div style={{ padding: '28px', textAlign: 'center' }}>Loading supervisor portal...</div>;
 
   const { application: app, milestones } = data;
   const readOnly = Boolean(app.supervisorFinalSignedAt);
@@ -75,12 +75,12 @@ export default function SupervisorV2Portal() {
       )}
 
       {milestones.map((m) => (
-        <div key={m.id} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', marginBottom: '14px' }}>
-          <h4 style={{ margin: '0 0 10px' }}>{m.order}. {m.title} {m.isMidpointGate && <span style={{ fontSize: '11px', background: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: '6px' }}>Midpoint Gate</span>}</h4>
+        <div key={m.id} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', marginBottom: '14px' }}>
+          <h4 style={{ margin: '0 0 10px' }}>{m.order}. {m.title} {m.isMidpointGate && <span style={{ fontSize: '12px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '2px 8px', borderRadius: '6px' }}>Midpoint Gate</span>}</h4>
           {(m.tasks || []).map((t) => {
             const sub = t.submission;
             return (
-              <div key={t.id} style={{ padding: '12px', background: '#F9FAFB', borderRadius: '10px', marginBottom: '10px' }}>
+              <div key={t.id} style={{ padding: '12px', background: 'var(--c-surface-subtle)', borderRadius: '10px', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <strong>{t.title}</strong>
                   {(() => {
@@ -88,7 +88,7 @@ export default function SupervisorV2Portal() {
                     const SUP_LABELS = { PENDING: 'Pending sign-off', SIGNED_OFF: 'Signed off', CHANGES_REQUESTED: 'Changes requested' };
                     const stLabel = STATUS_LABELS[sub?.status || 'NOT_STARTED'] || sub?.status || 'Not started';
                     const supLabel = SUP_LABELS[sub?.supervisorStatus || 'PENDING'] || sub?.supervisorStatus || 'Pending sign-off';
-                    return <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>{stLabel} · {supLabel}</span>;
+                    return <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text)' }}>{stLabel} · {supLabel}</span>;
                   })()}
                 </div>
                 {sub && (
@@ -171,8 +171,8 @@ export default function SupervisorV2Portal() {
                       </div>
                     )}
                     {(sub.comments || []).length > 0 && (
-                      <div style={{ marginTop: '8px', padding: '8px 10px', background: '#F8FAFC', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Task Discussion</div>
+                      <div style={{ marginTop: '8px', padding: '8px 10px', background: 'var(--c-surface-subtle)', borderRadius: '6px', border: '1px solid var(--c-border)' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '4px' }}>Task Discussion</div>
                         {(sub.comments || []).map((c, idx) => (
                           <div key={c.id || idx} style={{ fontSize: '12px', marginBottom: '4px' }}>
                             <strong>{c.authorName || c.authorRole || 'Participant'}:</strong> {c.message}
@@ -209,16 +209,16 @@ export default function SupervisorV2Portal() {
       ))}
 
       {(app.midSelfReview || app.finalReportNote || app.finalReportFileId) && (
-        <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', marginBottom: '14px' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', marginBottom: '14px' }}>
           <h4 style={{ margin: '0 0 10px 0' }}>Student Self-Review &amp; Final Report</h4>
           {app.midSelfReview && (
-            <div style={{ marginBottom: '10px', padding: '10px', background: '#F8FAFC', borderRadius: '8px', fontSize: '13px' }}>
+            <div style={{ marginBottom: '10px', padding: '10px', background: 'var(--c-surface-subtle)', borderRadius: '8px', fontSize: '13px' }}>
               <div style={{ fontWeight: 700, marginBottom: '4px' }}>Midpoint Self-Review</div>
               <div style={{ whiteSpace: 'pre-wrap' }}>{app.midSelfReview}</div>
             </div>
           )}
           {(app.finalReportNote || app.finalReportFileId) && (
-            <div style={{ padding: '10px', background: '#F8FAFC', borderRadius: '8px', fontSize: '13px' }}>
+            <div style={{ padding: '10px', background: 'var(--c-surface-subtle)', borderRadius: '8px', fontSize: '13px' }}>
               <div style={{ fontWeight: 700, marginBottom: '4px' }}>Final Report</div>
               {app.finalReportNote && <div style={{ whiteSpace: 'pre-wrap', marginBottom: '6px' }}>{app.finalReportNote}</div>}
               {app.finalReportFileId && (
@@ -251,7 +251,7 @@ export default function SupervisorV2Portal() {
               load();
             } catch (err) { setBanner({ type: 'error', text: err.message }); }
           }}
-          style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', marginBottom: '14px', display: 'grid', gap: '8px' }}
+          style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', marginBottom: '14px', display: 'grid', gap: '8px' }}
         >
           <h4 style={{ margin: 0 }}>Add Company Task (for this student only)</h4>
           <select value={companyTask.milestoneId} onChange={(e) => setCompanyTask({ ...companyTask, milestoneId: e.target.value })} className="form-control">
@@ -266,14 +266,14 @@ export default function SupervisorV2Portal() {
       {!readOnly && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           {app.supervisorMidAt ? (
-            <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}>
-              <h4 style={{ margin: 0 }}>Midpoint Review <span style={{ fontSize: '12px', color: '#059669', fontWeight: 700 }}>(Submitted)</span></h4>
-              <div style={{ fontSize: '13.5px' }}><strong>Rating:</strong> {app.supervisorMidRating ?? '—'} / 5</div>
-              <div style={{ fontSize: '13.5px', color: '#334155', background: '#F8FAFC', padding: '10px', borderRadius: '8px' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}>
+              <h4 style={{ margin: 0 }}>Midpoint Review <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: 700 }}>(Submitted)</span></h4>
+              <div style={{ fontSize: '13px' }}><strong>Rating:</strong> {app.supervisorMidRating ?? '—'} / 5</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text)', background: 'var(--c-surface-subtle)', padding: '10px', borderRadius: '8px' }}>
                 {app.supervisorMidReview || 'No review comments recorded.'}
               </div>
               {app.midGateStatus && (
-                <div style={{ fontSize: '12px', color: '#64748B' }}>Mentor gate status: <strong>{app.midGateStatus}</strong></div>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Mentor gate status: <strong>{app.midGateStatus}</strong></div>
               )}
             </div>
           ) : (
@@ -286,7 +286,7 @@ export default function SupervisorV2Portal() {
                   load();
                 } catch (err) { setBanner({ type: 'error', text: err.message }); }
               }}
-              style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}
+              style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}
             >
               <h4 style={{ margin: 0 }}>Midpoint Review</h4>
               <select value={midReview.rating} onChange={(e) => setMidReview({ ...midReview, rating: Number(e.target.value) })} className="form-control">
@@ -306,23 +306,23 @@ export default function SupervisorV2Portal() {
                 load();
               } catch (err) { setBanner({ type: 'error', text: err.message }); }
             }}
-            style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}
+            style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}
           >
             <h4 style={{ margin: 0 }}>Final Supervisor Sign-off</h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text)' }}>
                 Attendance (1-5)
                 <input type="number" min="1" max="5" value={finalSignoff.attendance} onChange={(e) => setFinalSignoff({ ...finalSignoff, attendance: Number(e.target.value) })} className="form-control" />
               </label>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text)' }}>
                 Technical (1-5)
                 <input type="number" min="1" max="5" value={finalSignoff.technical} onChange={(e) => setFinalSignoff({ ...finalSignoff, technical: Number(e.target.value) })} className="form-control" />
               </label>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text)' }}>
                 Teamwork (1-5)
                 <input type="number" min="1" max="5" value={finalSignoff.teamwork} onChange={(e) => setFinalSignoff({ ...finalSignoff, teamwork: Number(e.target.value) })} className="form-control" />
               </label>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text)' }}>
                 Communication (1-5)
                 <input type="number" min="1" max="5" value={finalSignoff.communication} onChange={(e) => setFinalSignoff({ ...finalSignoff, communication: Number(e.target.value) })} className="form-control" />
               </label>
@@ -335,7 +335,7 @@ export default function SupervisorV2Portal() {
 
       {changesModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '420px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '420px' }}>
             <h5 style={{ marginTop: 0 }}>Feedback for Changes</h5>
             <textarea
               rows={3}

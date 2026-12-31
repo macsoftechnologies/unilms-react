@@ -203,11 +203,11 @@ const OrgAdmissionsOffers = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Accepted':
-        return { bg: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' };
+        return { bg: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)' };
       case 'Pending':
-        return { bg: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)' };
+        return { bg: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)' };
       default:
-        return { bg: 'rgba(239, 68, 68, 0.12)', color: '#DC2626', border: '1px solid rgba(239, 68, 68, 0.25)' };
+        return { bg: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)' };
     }
   };
 
@@ -216,7 +216,7 @@ const OrgAdmissionsOffers = () => {
       <ConfirmDialog />
       {/* Toast Notification */}
       {toastMsg && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: '600', animation: 'modalFadeIn 0.2s ease' }}>
           <i className={`fa-solid ${toastMsg.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
           <span>{toastMsg.msg || toastMsg}</span>
         </div>
@@ -252,18 +252,18 @@ const OrgAdmissionsOffers = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-envelope-open-text"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Manage Admission Offers &amp; Letters
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Offers
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Generate provisional admission offers, track due dates &amp; monitor acceptance
+                Send offers and track acceptance.
               </p>
             </div>
           </div>
@@ -343,20 +343,20 @@ const OrgAdmissionsOffers = () => {
                   return (
                     <tr key={offer.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: '#7C3AED', fontSize: '13.5px' }}>{offer.adm_number}</strong>
+                        <strong style={{ color: 'var(--c-brand)', fontSize: '13px' }}>{offer.adm_number}</strong>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{offer.full_name}</strong>
+                        <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{offer.full_name}</strong>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13.5px' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px' }}>
                         {offer.program_name}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '600', color: '#1F2937' }}>
                         {offer.fee_amount != null
                           ? `₹${Number(offer.fee_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
-                          : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
+                          : <span style={{ color: 'var(--c-text-muted)', fontWeight: '500' }}>Not Set</span>}
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#DC2626', fontWeight: '500' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-danger-fg)', fontWeight: '500' }}>
                         {offer.due_date ? (/^\d{4}-\d{2}-\d{2}/.test(offer.due_date) ? offer.due_date.slice(0, 10).split('-').reverse().join('/') : offer.due_date) : 'N/A'}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
@@ -373,16 +373,16 @@ const OrgAdmissionsOffers = () => {
                               padding: '5px 10px',
                               fontSize: '12px',
                               borderRadius: '6px',
-                              border: '1px solid #E5E7EB',
+                              border: '1px solid var(--c-border)',
                               textDecoration: 'none',
-                              color: '#374151',
+                              color: 'var(--c-text)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px'
                             }}
                             title="View / Print PDF"
                           >
-                            <i className="fa-solid fa-file-pdf text-danger" style={{ color: '#EF4444' }}></i>
+                            <i className="fa-solid fa-file-pdf text-danger" style={{ color: 'var(--c-danger-fg)' }}></i>
                             <span>PDF</span>
                           </Link>
 
@@ -416,7 +416,7 @@ const OrgAdmissionsOffers = () => {
                             style={{
                               background: 'rgba(239, 68, 68, 0.1)',
                               border: '1px solid rgba(239, 68, 68, 0.25)',
-                              color: '#EF4444',
+                              color: 'var(--c-danger-fg)',
                               width: '30px',
                               height: '30px',
                               borderRadius: '6px',
@@ -470,7 +470,7 @@ const OrgAdmissionsOffers = () => {
             maxWidth: '560px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -479,7 +479,7 @@ const OrgAdmissionsOffers = () => {
             <div
               className="drawer-header"
               style={{
-                background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
                 padding: '22px 28px',
                 display: 'flex',
@@ -491,7 +491,7 @@ const OrgAdmissionsOffers = () => {
                 zIndex: 10
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '19px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-envelope-open-text"></i> Generate New Offer
               </h3>
               <button
@@ -509,7 +509,7 @@ const OrgAdmissionsOffers = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   transition: 'background 0.2s'
                 }}
                 title="Close"
@@ -519,10 +519,10 @@ const OrgAdmissionsOffers = () => {
             </div>
 
             {/* Drawer Body */}
-            <div className="drawer-body" style={{ flexGrow: 1, padding: '28px', background: '#FFFFFF', overflowY: 'auto' }}>
+            <div className="drawer-body" style={{ flexGrow: 1, padding: '20px', background: 'var(--c-surface)', overflowY: 'auto' }}>
               
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Select Verified Application *
                 </label>
                 <select
@@ -534,9 +534,9 @@ const OrgAdmissionsOffers = () => {
                     width: '100%',
                     height: '42px',
                     borderRadius: '10px',
-                    border: '1.5px solid #E5E7EB',
+                    border: '1.5px solid var(--c-border)',
                     padding: '0 14px',
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     color: '#1F2937',
                     boxSizing: 'border-box'
                   }}
@@ -548,7 +548,7 @@ const OrgAdmissionsOffers = () => {
                     </option>
                   ))}
                 </select>
-                <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                   Only applications that have passed document verification are listed.
                 </small>
               </div>
@@ -559,7 +559,7 @@ const OrgAdmissionsOffers = () => {
                 if (progCohorts.length === 0) return null;
                 return (
                   <div className="form-group" style={{ marginBottom: '18px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                       Target Batch (Cohort)
                     </label>
                     <select
@@ -570,9 +570,9 @@ const OrgAdmissionsOffers = () => {
                         width: '100%',
                         height: '42px',
                         borderRadius: '10px',
-                        border: '1.5px solid #E5E7EB',
+                        border: '1.5px solid var(--c-border)',
                         padding: '0 14px',
-                        fontSize: '14px',
+                        fontSize: '13.5px',
                         color: '#1F2937',
                         boxSizing: 'border-box'
                       }}
@@ -584,7 +584,7 @@ const OrgAdmissionsOffers = () => {
                         </option>
                       ))}
                     </select>
-                    <small style={{ color: '#6B7280', fontSize: '11.5px', marginTop: '4px', display: 'block' }}>
+                    <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                       The offer fee is matched from the selected batch and the applicant&apos;s entry semester when issued.
                     </small>
                   </div>
@@ -592,7 +592,7 @@ const OrgAdmissionsOffers = () => {
               })()}
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Admission Fee Amount (First-Year Fee Structure)
                 </label>
                 {(() => {
@@ -603,26 +603,26 @@ const OrgAdmissionsOffers = () => {
                     const recurringHeads = heads.filter(h => !isOneTime(h.name));
                     const oneTimeHeads = heads.filter(h => isOneTime(h.name));
                     return (
-                      <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #D1FAE5', background: '#ECFDF5', color: '#065F46' }}>
-                        <div style={{ fontWeight: '700', fontSize: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #D1FAE5', background: 'var(--c-success-bg)', color: '#065F46' }}>
+                        <div style={{ fontWeight: '700', fontSize: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span>Total: ₹{Number(feeAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#059669' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-success-fg)' }}>
                             {chosen?.currentAcademicYearName ? `Year: ${chosen.currentAcademicYearName}` : 'From Fees Module'}
                           </span>
                         </div>
                         {heads.length > 0 && (
                           <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #A7F3D0', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                             {recurringHeads.map((h, i) => (
-                              <div key={`r-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: '#047857' }}>
+                              <div key={`r-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--c-success-fg)' }}>
                                 <span>{h.name}</span>
                                 <strong>₹{Number(h.amount || 0).toLocaleString('en-IN')}</strong>
                               </div>
                             ))}
                             {oneTimeHeads.length > 0 && (
                               <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dotted #A7F3D0' }}>
-                                <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#065F46', marginBottom: '2px' }}>One-Time Joining Heads</div>
+                                <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#065F46', marginBottom: '2px' }}>One-Time Joining Heads</div>
                                 {oneTimeHeads.map((h, i) => (
-                                  <div key={`o-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: '#047857' }}>
+                                  <div key={`o-${i}`} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--c-success-fg)' }}>
                                     <span>{h.name}</span>
                                     <strong>₹{Number(h.amount || 0).toLocaleString('en-IN')}</strong>
                                   </div>
@@ -635,7 +635,7 @@ const OrgAdmissionsOffers = () => {
                     );
                   }
                   return (
-                    <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #FECACA', background: '#FEF2F2', color: '#B91C1C', fontSize: '12.5px', fontWeight: '600' }}>
+                    <div style={{ padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #FECACA', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '600' }}>
                       <i className="fa-solid fa-triangle-exclamation me-2"></i>
                       {chosen?.feeStructureIssue || 'No active Fee Structure configured for this program and current academic year in Fees.'}
                     </div>
@@ -644,7 +644,7 @@ const OrgAdmissionsOffers = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Payment Due Date *
                 </label>
                 <IndianDateInput
@@ -656,19 +656,19 @@ const OrgAdmissionsOffers = () => {
                     width: '100%',
                     height: '42px',
                     borderRadius: '10px',
-                    border: '1.5px solid #E5E7EB',
+                    border: '1.5px solid var(--c-border)',
                     padding: '0 14px',
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     color: '#1F2937',
                     boxSizing: 'border-box'
                   }}
                 />
               </div>
 
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '16px' }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                  <i className="fa-solid fa-circle-info" style={{ color: '#7C3AED', marginTop: '2px' }}></i>
-                  <p style={{ margin: 0, fontSize: '12.5px', color: '#4B5563', lineHeight: '1.5' }}>
+                  <i className="fa-solid fa-circle-info" style={{ color: 'var(--c-brand)', marginTop: '2px' }}></i>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--c-text)', lineHeight: '1.5' }}>
                     Generating this offer produces a provisional admission letter with official institution seals and allocates temporary seat reservation until the due date.
                   </p>
                 </div>
@@ -681,8 +681,8 @@ const OrgAdmissionsOffers = () => {
               className="drawer-footer"
               style={{
                 padding: '18px 28px',
-                background: '#F9FAFB',
-                borderTop: '1px solid #E5E7EB',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px'
@@ -695,10 +695,10 @@ const OrgAdmissionsOffers = () => {
                 style={{
                   padding: '10px 22px',
                   borderRadius: '10px',
-                  border: '1.5px solid #E5E7EB',
-                  background: '#FFFFFF',
-                  color: '#374151',
-                  fontSize: '14px',
+                  border: '1.5px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer'
                 }}
@@ -712,9 +712,9 @@ const OrgAdmissionsOffers = () => {
                   padding: '10px 24px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#FFFFFF',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer',
                   boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'

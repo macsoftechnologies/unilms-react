@@ -103,11 +103,11 @@ export default function OrgStoresIndex() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Stores, Purchase &amp; Fixed Assets</h2>
-          <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>Indents, POs, GRNs, non-negative stock ledger, payable vouchers, asset tags &amp; SLM/WDV depreciation.</p>
+          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Stores</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>Purchases, stock and assets.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {[
@@ -133,14 +133,14 @@ export default function OrgStoresIndex() {
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px' }}>
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by number, tag, or description..." className="form-control" style={{ maxWidth: '300px' }} />
           <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="btn btn-outline-secondary btn-sm">Prev</button>
-          <span style={{ fontSize: '12.5px', color: '#6B7280' }}>Page {page}</span>
+          <span style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>Page {page}</span>
           <button type="button" onClick={() => setPage((p) => p + 1)} className="btn btn-outline-secondary btn-sm">Next</button>
         </div>
       )}
 
       {tab === 'stock' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '16px', alignItems: 'start' }}>
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h4 style={{ margin: 0 }}>Stock Balances</h4>
               <label style={{ fontSize: '12.5px', display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -149,7 +149,7 @@ export default function OrgStoresIndex() {
               </label>
             </div>
             <table style={{ width: '100%', fontSize: '13px', borderCollapse: 'collapse' }}>
-              <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '8px', textAlign: 'left' }}>Store</th><th style={{ padding: '8px', textAlign: 'left' }}>Item</th><th style={{ padding: '8px', textAlign: 'right' }}>Balance</th><th style={{ padding: '8px', textAlign: 'right' }}>Reorder</th><th style={{ padding: '8px' }}></th></tr></thead>
+              <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '8px', textAlign: 'left' }}>Store</th><th style={{ padding: '8px', textAlign: 'left' }}>Item</th><th style={{ padding: '8px', textAlign: 'right' }}>Balance</th><th style={{ padding: '8px', textAlign: 'right' }}>Reorder</th><th style={{ padding: '8px' }}></th></tr></thead>
               <tbody>
                 {stock.map((s) => (
                   <tr key={`${s.storeId}-${s.itemId}`} style={{ borderBottom: '1px solid #F3F4F6', background: s.isLowStock ? '#FEF2F2' : 'transparent' }}>
@@ -177,7 +177,7 @@ export default function OrgStoresIndex() {
                 showMsg(err.response?.data?.message || err.message || 'Issue failed.', 'error');
               }
             }}
-            style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '10px' }}
+            style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '10px' }}
           >
             <h4 style={{ margin: 0 }}>Issue Stock</h4>
             <select required value={newIssue.storeId} onChange={(e) => setNewIssue({ ...newIssue, storeId: e.target.value })} className="form-control">
@@ -196,7 +196,7 @@ export default function OrgStoresIndex() {
 
       {tab === 'procurement' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', alignItems: 'start' }}>
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Indents</h4>
             <form
               onSubmit={async (e) => {
@@ -220,7 +220,7 @@ export default function OrgStoresIndex() {
             </form>
             {indents.map((ind) => (
               <div key={ind.id} style={{ padding: '8px', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                <div><strong>{ind.number}</strong> • {ind.status}<div style={{ fontSize: '11px', color: '#6B7280' }}>{(ind.lines || []).map((l) => `${l.item?.name} × ${l.qty}`).join(', ')}</div></div>
+                <div><strong>{ind.number}</strong> • {ind.status}<div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{(ind.lines || []).map((l) => `${l.item?.name} × ${l.qty}`).join(', ')}</div></div>
                 {ind.status === 'SUBMITTED' && (
                   <div style={{ display: 'flex', gap: '4px' }}>
                     <button type="button" className="btn btn-outline-success btn-sm" onClick={() => api.post(`/stores/indents/${ind.id}/approve`).then(() => { showMsg('Approved.'); loadTab(); }).catch((e) => showMsg(e.response?.data?.message || 'Denied.', 'error'))}>Approve</button>
@@ -231,7 +231,7 @@ export default function OrgStoresIndex() {
             ))}
           </div>
 
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Purchase Orders</h4>
             <form
               onSubmit={async (e) => {
@@ -261,7 +261,7 @@ export default function OrgStoresIndex() {
             </form>
             {pos.map((po) => (
               <div key={po.id} style={{ padding: '8px', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
-                <div><strong>{po.number}</strong> • {po.vendor?.name} • <strong>{po.status}</strong><div style={{ fontSize: '11px', color: '#6B7280' }}>₹{Number(po.totalAmount).toLocaleString()}</div></div>
+                <div><strong>{po.number}</strong> • {po.vendor?.name} • <strong>{po.status}</strong><div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>₹{Number(po.totalAmount).toLocaleString()}</div></div>
                 {po.status === 'DRAFT' && (
                   <div style={{ display: 'flex', gap: '4px' }}>
                     <button type="button" className="btn btn-outline-success btn-sm" onClick={() => api.post(`/stores/purchase-orders/${po.id}/approve`).then(() => { showMsg('PO approved.'); loadTab(); }).catch((e) => showMsg(e.response?.data?.message || 'Failed.', 'error'))}>Approve PO</button>
@@ -288,7 +288,7 @@ export default function OrgStoresIndex() {
                 showMsg(err.response?.data?.message || err.message || 'GRN failed.', 'error');
               }
             }}
-            style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '10px' }}
+            style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '10px' }}
           >
             <h4 style={{ margin: 0 }}>Receive Against Approved PO</h4>
             <select required value={grnDraft.poId} onChange={(e) => selectPoForGrn(e.target.value)} className="form-control">
@@ -311,16 +311,16 @@ export default function OrgStoresIndex() {
             <button type="submit" className="btn btn-primary">Post GRN</button>
           </form>
 
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Goods Receipts</h4>
             {grns.map((g) => (
               <div key={g.id} style={{ padding: '10px', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
                 <div>
                   <strong>{g.number}</strong> • PO {g.po?.number} ({g.po?.vendor?.name})
-                  <div style={{ fontSize: '11px', color: '#6B7280' }}>Store: {g.store?.name} • Invoice: {g.invoiceNo || '-'}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Store: {g.store?.name} • Invoice: {g.invoiceNo || '-'}</div>
                 </div>
                 {g.payableVoucherId ? (
-                  <span style={{ color: '#059669', fontWeight: 700, fontSize: '12px' }}>Payable Posted</span>
+                  <span style={{ color: 'var(--c-success-fg)', fontWeight: 700, fontSize: '12px' }}>Payable Posted</span>
                 ) : (
                   <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setPayableModal({ grnId: g.id, number: g.number, headId: accountHeads[0]?.id || '' })}>
                     Create Payable Voucher
@@ -334,10 +334,10 @@ export default function OrgStoresIndex() {
 
       {tab === 'assets' && (
         <div style={{ display: 'grid', gap: '16px' }}>
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h4 style={{ marginTop: 0 }}>Fixed Asset Register</h4>
             <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
-              <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '8px', textAlign: 'left' }}>Tag</th><th style={{ padding: '8px', textAlign: 'left' }}>Description</th><th style={{ padding: '8px', textAlign: 'left' }}>Location</th><th style={{ padding: '8px', textAlign: 'right' }}>Cost</th><th style={{ padding: '8px', textAlign: 'left' }}>Method</th><th style={{ padding: '8px' }}>Actions</th></tr></thead>
+              <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '8px', textAlign: 'left' }}>Tag</th><th style={{ padding: '8px', textAlign: 'left' }}>Description</th><th style={{ padding: '8px', textAlign: 'left' }}>Location</th><th style={{ padding: '8px', textAlign: 'right' }}>Cost</th><th style={{ padding: '8px', textAlign: 'left' }}>Method</th><th style={{ padding: '8px' }}>Actions</th></tr></thead>
               <tbody>
                 {assets.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
@@ -357,7 +357,7 @@ export default function OrgStoresIndex() {
             </table>
           </div>
 
-          <div style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h4 style={{ margin: 0 }}>Depreciation Report (FY {depReport.financialYear})</h4>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -387,7 +387,7 @@ export default function OrgStoresIndex() {
               </div>
             </div>
             <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
-              <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '8px', textAlign: 'left' }}>Tag</th><th style={{ padding: '8px', textAlign: 'left' }}>Purchase Date</th><th style={{ padding: '8px', textAlign: 'left' }}>Method</th><th style={{ padding: '8px', textAlign: 'right' }}>Cost</th><th style={{ padding: '8px', textAlign: 'right' }}>Opening</th><th style={{ padding: '8px', textAlign: 'right' }}>Depreciation</th><th style={{ padding: '8px', textAlign: 'right' }}>Closing</th></tr></thead>
+              <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '8px', textAlign: 'left' }}>Tag</th><th style={{ padding: '8px', textAlign: 'left' }}>Purchase Date</th><th style={{ padding: '8px', textAlign: 'left' }}>Method</th><th style={{ padding: '8px', textAlign: 'right' }}>Cost</th><th style={{ padding: '8px', textAlign: 'right' }}>Opening</th><th style={{ padding: '8px', textAlign: 'right' }}>Depreciation</th><th style={{ padding: '8px', textAlign: 'right' }}>Closing</th></tr></thead>
               <tbody>
                 {(depReport.rows || []).map((r) => (
                   <tr key={r.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
@@ -409,7 +409,7 @@ export default function OrgStoresIndex() {
       {tab === 'setup' && (
         <>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/categories', newCat); setNewCat({ name: '', type: 'CONSUMABLE', defaultDepreciationMethod: 'SLM', defaultDepreciationRatePct: 15, defaultUsefulLifeYears: 5 }); loadMaster(); showMsg('Category added.'); }} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/categories', newCat); setNewCat({ name: '', type: 'CONSUMABLE', defaultDepreciationMethod: 'SLM', defaultDepreciationRatePct: 15, defaultUsefulLifeYears: 5 }); loadMaster(); showMsg('Category added.'); }} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}>
             <h4 style={{ margin: 0 }}>Item Categories</h4>
             <input required placeholder="Category Name" value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} className="form-control" />
             <select value={newCat.type} onChange={(e) => setNewCat({ ...newCat, type: e.target.value })} className="form-control"><option value="CONSUMABLE">Consumable</option><option value="ASSET">Fixed Asset</option></select>
@@ -423,7 +423,7 @@ export default function OrgStoresIndex() {
             <button type="submit" className="btn btn-primary">Add Category</button>
           </form>
 
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/items', newItem); setNewItem({ code: '', name: '', categoryId: '', unit: 'Nos', reorderLevel: 5 }); loadMaster(); showMsg('Item added.'); }} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/items', newItem); setNewItem({ code: '', name: '', categoryId: '', unit: 'Nos', reorderLevel: 5 }); loadMaster(); showMsg('Item added.'); }} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}>
             <h4 style={{ margin: 0 }}>Items</h4>
             <select required value={newItem.categoryId} onChange={(e) => setNewItem({ ...newItem, categoryId: e.target.value })} className="form-control">
               <option value="">Select Category</option>
@@ -438,7 +438,7 @@ export default function OrgStoresIndex() {
             <button type="submit" className="btn btn-primary">Add Item</button>
           </form>
 
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/vendors', newVendor); setNewVendor({ name: '', gstin: '', phone: '' }); loadMaster(); showMsg('Vendor added.'); }} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/vendors', newVendor); setNewVendor({ name: '', gstin: '', phone: '' }); loadMaster(); showMsg('Vendor added.'); }} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}>
             <h4 style={{ margin: 0 }}>Vendors</h4>
             <input required placeholder="Vendor Name" value={newVendor.name} onChange={(e) => setNewVendor({ ...newVendor, name: e.target.value })} className="form-control" />
             <input placeholder="GSTIN" value={newVendor.gstin} onChange={(e) => setNewVendor({ ...newVendor, gstin: e.target.value })} className="form-control" />
@@ -446,7 +446,7 @@ export default function OrgStoresIndex() {
             <button type="submit" className="btn btn-primary">Add Vendor</button>
           </form>
 
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/locations', newStore); setNewStore({ name: '', location: '' }); loadMaster(); showMsg('Store added.'); }} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gap: '8px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post('/stores/locations', newStore); setNewStore({ name: '', location: '' }); loadMaster(); showMsg('Store added.'); }} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gap: '8px' }}>
             <h4 style={{ margin: 0 }}>Stores / Warehouses</h4>
             <input required placeholder="Store Name" value={newStore.name} onChange={(e) => setNewStore({ ...newStore, name: e.target.value })} className="form-control" />
             <input placeholder="Location" value={newStore.location} onChange={(e) => setNewStore({ ...newStore, location: e.target.value })} className="form-control" />
@@ -454,33 +454,33 @@ export default function OrgStoresIndex() {
           </form>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginTop: '16px' }}>
-          <div style={{ background: '#fff', padding: '14px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h5 style={{ margin: '0 0 8px' }}>Saved Categories ({categories.length})</h5>
-            {categories.length === 0 ? <div style={{ fontSize: '12px', color: '#6B7280' }}>No categories yet.</div> : (
+            {categories.length === 0 ? <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>No categories yet.</div> : (
               <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12.5px' }}>
                 {categories.map((c) => <li key={c.id}><strong>{c.name}</strong> ({c.type})</li>)}
               </ul>
             )}
           </div>
-          <div style={{ background: '#fff', padding: '14px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h5 style={{ margin: '0 0 8px' }}>Saved Items ({items.length})</h5>
-            {items.length === 0 ? <div style={{ fontSize: '12px', color: '#6B7280' }}>No items yet.</div> : (
+            {items.length === 0 ? <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>No items yet.</div> : (
               <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12.5px' }}>
                 {items.map((it) => <li key={it.id}><strong>{it.code}</strong> — {it.name} ({it.unit})</li>)}
               </ul>
             )}
           </div>
-          <div style={{ background: '#fff', padding: '14px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h5 style={{ margin: '0 0 8px' }}>Saved Vendors ({vendors.length})</h5>
-            {vendors.length === 0 ? <div style={{ fontSize: '12px', color: '#6B7280' }}>No vendors yet.</div> : (
+            {vendors.length === 0 ? <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>No vendors yet.</div> : (
               <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12.5px' }}>
                 {vendors.map((v) => <li key={v.id}><strong>{v.name}</strong>{v.phone ? ` · ${v.phone}` : ''}</li>)}
               </ul>
             )}
           </div>
-          <div style={{ background: '#fff', padding: '14px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <h5 style={{ margin: '0 0 8px' }}>Saved Stores ({stores.length})</h5>
-            {stores.length === 0 ? <div style={{ fontSize: '12px', color: '#6B7280' }}>No stores yet.</div> : (
+            {stores.length === 0 ? <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>No stores yet.</div> : (
               <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12.5px' }}>
                 {stores.map((st) => <li key={st.id}><strong>{st.name}</strong>{st.location ? ` · ${st.location}` : ''}</li>)}
               </ul>
@@ -492,10 +492,10 @@ export default function OrgStoresIndex() {
 
       {ledgerModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '520px', maxHeight: '80vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '520px', maxHeight: '80vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}><h4 style={{ margin: 0 }}>{ledgerModal.title}</h4><button type="button" onClick={() => setLedgerModal(null)} className="btn btn-sm btn-outline-secondary">Close</button></div>
             <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
-              <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '6px' }}>Date</th><th style={{ padding: '6px' }}>Ref</th><th style={{ padding: '6px', textAlign: 'right' }}>In</th><th style={{ padding: '6px', textAlign: 'right' }}>Out</th><th style={{ padding: '6px', textAlign: 'right' }}>Bal</th></tr></thead>
+              <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '6px' }}>Date</th><th style={{ padding: '6px' }}>Ref</th><th style={{ padding: '6px', textAlign: 'right' }}>In</th><th style={{ padding: '6px', textAlign: 'right' }}>Out</th><th style={{ padding: '6px', textAlign: 'right' }}>Bal</th></tr></thead>
               <tbody>{ledgerModal.rows.map((r) => <tr key={r.id}><td style={{ padding: '6px' }}>{r.displayDate}</td><td style={{ padding: '6px' }}>{r.refType}</td><td style={{ padding: '6px', textAlign: 'right' }}>{r.qtyIn}</td><td style={{ padding: '6px', textAlign: 'right' }}>{r.qtyOut}</td><td style={{ padding: '6px', textAlign: 'right', fontWeight: 700 }}>{r.balanceQty}</td></tr>)}</tbody>
             </table>
           </div>
@@ -504,7 +504,7 @@ export default function OrgStoresIndex() {
 
       {transferModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post(`/stores/assets/${transferModal.id}/transfer`, { toLocation: transferModal.toLocation }); setTransferModal(null); showMsg('Asset transferred.'); loadTab(); }} style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post(`/stores/assets/${transferModal.id}/transfer`, { toLocation: transferModal.toLocation }); setTransferModal(null); showMsg('Asset transferred.'); loadTab(); }} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}>
             <h4 style={{ margin: 0 }}>Transfer {transferModal.tag}</h4>
             <input required placeholder="New Location" value={transferModal.toLocation} onChange={(e) => setTransferModal({ ...transferModal, toLocation: e.target.value })} className="form-control" />
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}><button type="button" onClick={() => setTransferModal(null)} className="btn btn-outline-secondary">Cancel</button><button type="submit" className="btn btn-primary">Save Transfer</button></div>
@@ -514,7 +514,7 @@ export default function OrgStoresIndex() {
 
       {maintModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <form onSubmit={async (e) => { e.preventDefault(); await api.post(`/stores/assets/${maintModal.id}/maintenance`, { cost: Number(maintModal.cost), description: maintModal.description }); setMaintModal(null); showMsg('Maintenance recorded.'); loadTab(); }} style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}>
+          <form onSubmit={async (e) => { e.preventDefault(); await api.post(`/stores/assets/${maintModal.id}/maintenance`, { cost: Number(maintModal.cost), description: maintModal.description }); setMaintModal(null); showMsg('Maintenance recorded.'); loadTab(); }} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}>
             <h4 style={{ margin: 0 }}>Log Repair: {maintModal.tag}</h4>
             <input type="number" min="0" placeholder="Cost (₹)" value={maintModal.cost} onChange={(e) => setMaintModal({ ...maintModal, cost: e.target.value })} className="form-control" />
             <input required placeholder="Repair Description" value={maintModal.description} onChange={(e) => setMaintModal({ ...maintModal, description: e.target.value })} className="form-control" />
@@ -537,7 +537,7 @@ export default function OrgStoresIndex() {
                 showMsg(err.response?.data?.message || 'Failed.', 'error');
               }
             }}
-            style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}
+            style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '380px', display: 'grid', gap: '10px' }}
           >
             <h4 style={{ margin: 0 }}>Create Payable Voucher ({payableModal.number})</h4>
             <select required value={payableModal.headId} onChange={(e) => setPayableModal({ ...payableModal, headId: e.target.value })} className="form-control">
@@ -562,7 +562,7 @@ export default function OrgStoresIndex() {
               showMsg('Asset marked disposed.');
               loadTab();
             }}
-            style={{ background: '#fff', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}
+            style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', width: '360px', display: 'grid', gap: '10px' }}
           >
             <h4 style={{ margin: 0 }}>Dispose Asset: {disposeModal.tag}</h4>
             <input type="number" min="0" placeholder="Disposal / Scrap Value (₹)" value={disposeModal.disposalValue} onChange={(e) => setDisposeModal({ ...disposeModal, disposalValue: e.target.value })} className="form-control" />

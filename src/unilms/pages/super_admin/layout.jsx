@@ -9,7 +9,7 @@ const THEMES = [
   { id: 'emerald', name: 'Emerald Green', color: '#059669' },
   { id: 'amber', name: 'Sunset Amber', color: '#D97706' },
   { id: 'rose', name: 'Crimson Rose', color: '#E11D48' },
-  { id: 'teal', name: 'Deep Teal', color: '#0D9488' },
+  { id: 'teal', name: 'Ocean Cyan', color: '#0891B2' },
 ];
 
 const SuperAdminLayout = () => {
@@ -117,12 +117,12 @@ const SuperAdminLayout = () => {
                     font-weight: 800;
                     color: #ffffff;
                     letter-spacing: -0.3px;
-                    font-family: 'Outfit', sans-serif;
+                    font-family: var(--font-sans, 'Inter', sans-serif);
                 }
                 .superadmin-subtitle {
-                    font-size: 8px;
-                    font-weight: 700;
-                    letter-spacing: 0.9px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    letter-spacing: 0.04em;
                     color: #93C5FD;
                     text-transform: uppercase;
                 }
@@ -148,8 +148,8 @@ const SuperAdminLayout = () => {
                 }
                 .superadmin-layout .sidebar .nav-item.active {
                     background: #FFFFFF !important;
-                    color: #1E3A8A !important;
-                    font-weight: 700 !important;
+                    color: #0F172A !important;
+                    font-weight: 600 !important;
                     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.1) !important;
                     transform: none !important;
                 }
@@ -295,7 +295,7 @@ const SuperAdminLayout = () => {
                             }}
                         />
 
-                        <aside className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
+                        <aside data-role="sa" className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
                             <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 14px' }}>
                                 <div className="superadmin-brand">
                                     <div className="superadmin-brand-icon">
@@ -362,10 +362,7 @@ const SuperAdminLayout = () => {
                                     <i className="fa-solid fa-clapperboard"></i>
                                     <span>Course Reviews &amp; Licences</span>
                                 </Link>
-                                <Link to="/unilms/superadmin/interview_bank" className={`nav-item ${location.pathname.includes('interview_bank') ? 'active' : ''}`}>
-                                    <i className="fa-solid fa-comments"></i>
-                                    <span>Interview Question Bank</span>
-                                </Link>
+                                {/* Interview questions are now written by content creators (Creator Studio → Interview Questions). */}
 
                                 <Link to="/unilms/superadmin/activity_logs" className={`nav-item ${location.pathname.includes('logs') ? 'active' : ''}`}>
                                     <i className="fa-solid fa-clipboard-list"></i>
@@ -391,13 +388,13 @@ const SuperAdminLayout = () => {
                                             aria-label="Toggle navigation menu"
                                             style={{
                                                 background: 'var(--bg-card, #ffffff)',
-                                                border: '1px solid var(--border-color, #e2e8f0)',
+                                                border: '1px solid var(--border-color, var(--c-border))',
                                                 borderRadius: '10px',
                                                 width: '34px',
                                                 height: '34px',
                                                 cursor: 'pointer',
                                                 color: 'var(--text-main, #1e293b)',
-                                                fontSize: '15px',
+                                                fontSize: '14px',
                                                 flexShrink: 0
                                             }}
                                         >
@@ -415,7 +412,7 @@ const SuperAdminLayout = () => {
                                                 className="paletteBtn" 
                                                 style={{ 
                                                     background: 'var(--bg-card, #ffffff)', 
-                                                    border: '2px solid var(--border-color, #cbd5e1)', 
+                                                    border: '2px solid var(--border-color, var(--c-border))', 
                                                     borderRadius: '50%', 
                                                     width: '36px', 
                                                     height: '36px', 
@@ -426,7 +423,7 @@ const SuperAdminLayout = () => {
                                                     color: 'var(--text-main)', 
                                                     transition: 'all 0.2s ease', 
                                                     boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.1))', 
-                                                    fontSize: '16px', 
+                                                    fontSize: '14px', 
                                                     padding: 0 
                                                 }} 
                                                 title="Theme & Color Customizer"
@@ -441,7 +438,7 @@ const SuperAdminLayout = () => {
                                                     top: '44px', 
                                                     zIndex: 9999, 
                                                     background: 'var(--bg-card, #ffffff)', 
-                                                    border: '1px solid var(--border-color, #e2e8f0)', 
+                                                    border: '1px solid var(--border-color, var(--c-border))', 
                                                     borderRadius: '14px', 
                                                     padding: '12px 14px', 
                                                     boxShadow: '0 12px 28px rgba(0,0,0,0.18)', 
@@ -450,7 +447,7 @@ const SuperAdminLayout = () => {
                                                     boxSizing: 'border-box', 
                                                     animation: 'fadeIn 0.2s ease' 
                                                 }}>
-                                                    <div style={{ fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)', marginBottom: '8px', letterSpacing: '0.4px' }}>
+                                                    <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748b)', marginBottom: '8px', letterSpacing: '0.4px' }}>
                                                         Theme Accent Color
                                                     </div>
                                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', marginBottom: '12px' }}>
@@ -481,18 +478,18 @@ const SuperAdminLayout = () => {
                                                             );
                                                         })}
                                                     </div>
-                                                    <div style={{ borderTop: '1px solid var(--border-color, #e2e8f0)', paddingTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                                        <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-main, #1e293b)' }}>Dark Theme</span>
+                                                    <div style={{ borderTop: '1px solid var(--border-color, var(--c-border))', paddingTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main, #1e293b)' }}>Dark Theme</span>
                                                         <button 
                                                             type="button" 
                                                             id="theme-toggle-btn" 
                                                             onClick={toggleTheme} 
                                                             style={{ 
                                                                 background: isDarkMode ? 'rgba(37, 99, 235, 0.15)' : 'var(--bg-main, #f1f5f9)', 
-                                                                border: '1px solid var(--border-color, #cbd5e1)', 
+                                                                border: '1px solid var(--border-color, var(--c-border))', 
                                                                 borderRadius: '16px', 
                                                                 padding: '3px 8px', 
-                                                                fontSize: '10.5px', 
+                                                                fontSize: '12px', 
                                                                 fontWeight: '600', 
                                                                 cursor: 'pointer', 
                                                                 display: 'flex', 
@@ -535,12 +532,12 @@ const SuperAdminLayout = () => {
                                                         height: '34px',
                                                         minWidth: '34px',
                                                         borderRadius: '50%',
-                                                        background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+                                                        background: 'var(--c-brand)',
                                                         color: '#FFFFFF',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
-                                                        fontWeight: '800',
+                                                        fontWeight: '700',
                                                         fontSize: '13px',
                                                         boxShadow: '0 2px 6px rgba(79, 70, 229, 0.35)',
                                                         textTransform: 'uppercase'
@@ -550,10 +547,10 @@ const SuperAdminLayout = () => {
                                                 </div>
                                                 <div className="user-info" style={{ textAlign: 'left', lineHeight: '1.2' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                        <span className="user-name" style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>{user?.name || 'Chief Administrator'}</span>
-                                                        <i className={`fa-solid fa-chevron-down`} style={{ fontSize: '10px', color: 'var(--text-muted)', transition: 'transform 0.2s ease', transform: showUserDropdown ? 'rotate(180deg)' : 'none' }}></i>
+                                                        <span className="user-name" style={{ fontWeight: '600', fontSize: '13px', color: 'var(--c-text-strong)' }}>{user?.name || 'Super Admin'}</span>
+                                                        <i className={`fa-solid fa-chevron-down`} style={{ fontSize: '12px', color: 'var(--text-muted)', transition: 'transform 0.2s ease', transform: showUserDropdown ? 'rotate(180deg)' : 'none' }}></i>
                                                     </div>
-                                                    <span className="user-role" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{user?.email || 'Global Superuser'}</span>
+                                                    <span className="user-role" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{user?.email || 'Global Superuser'}</span>
                                                 </div>
                                             </div>
 
@@ -582,13 +579,13 @@ const SuperAdminLayout = () => {
                                                                 height: '40px',
                                                                 minWidth: '40px',
                                                                 borderRadius: '50%',
-                                                                background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+                                                                background: 'var(--c-brand)',
                                                                 color: '#FFFFFF',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
                                                                 justifyContent: 'center',
-                                                                fontWeight: '800',
-                                                                fontSize: '15px',
+                                                                fontWeight: '700',
+                                                                fontSize: '14px',
                                                                 boxShadow: '0 2px 8px rgba(79, 70, 229, 0.35)',
                                                                 textTransform: 'uppercase'
                                                             }}
@@ -596,8 +593,8 @@ const SuperAdminLayout = () => {
                                                             {(user?.name || user?.email || 'SA').slice(0, 2)}
                                                         </div>
                                                         <div>
-                                                            <div style={{ fontWeight: '800', fontSize: '13.5px', color: 'var(--text-main)' }}>{user?.name || 'Root Administrator'}</div>
-                                                            <div style={{ fontSize: '11px', color: '#059669', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '600' }}>
+                                                            <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>{user?.name || 'Root Administrator'}</div>
+                                                            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '600' }}>
                                                                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
                                                                 {user?.email || 'Active Superuser'}
                                                             </div>
@@ -620,7 +617,7 @@ const SuperAdminLayout = () => {
                                                                 borderRadius: '8px',
                                                                 background: 'none',
                                                                 border: 'none',
-                                                                color: '#DC2626',
+                                                                color: 'var(--c-danger-fg)',
                                                                 fontSize: '12px',
                                                                 fontWeight: '700',
                                                                 cursor: 'pointer',

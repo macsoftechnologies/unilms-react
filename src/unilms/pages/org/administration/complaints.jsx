@@ -118,14 +118,14 @@ const OrgAdministrationComplaints = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Open':
-        return { bg: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.25)' };
+        return { bg: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)' };
       case 'In Progress':
-        return { bg: 'rgba(245, 158, 11, 0.1)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)' };
+        return { bg: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)' };
       case 'Resolved':
-        return { bg: 'rgba(16, 185, 129, 0.1)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' };
+        return { bg: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)' };
       case 'Closed':
       default:
-        return { bg: 'rgba(100, 116, 139, 0.1)', color: '#64748B', border: '1px solid rgba(100, 116, 139, 0.25)' };
+        return { bg: 'rgba(100, 116, 139, 0.1)', color: 'var(--c-text-muted)', border: '1px solid rgba(100, 116, 139, 0.25)' };
     }
   };
 
@@ -156,23 +156,23 @@ const OrgAdministrationComplaints = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
               }}
             >
               <i className="fa-solid fa-shield-halved"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Complaints &amp; Grievances Redressal Desk
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Complaints
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Monitor incoming complaints, status tracking, resolution reports &amp; student escalations
+                Track and resolve complaints.
               </p>
             </div>
           </div>
@@ -196,7 +196,7 @@ const OrgAdministrationComplaints = () => {
                 whiteSpace: 'nowrap'
               }}
             >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
               <span>Admin Hub</span>
             </Link>
           </div>
@@ -205,7 +205,7 @@ const OrgAdministrationComplaints = () => {
         {/* Filter and Search Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '360px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
             <input
               type="text"
               placeholder="Search complaint subject, applicant..."
@@ -262,15 +262,15 @@ const OrgAdministrationComplaints = () => {
                   return (
                     <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', maxWidth: '300px' }}>
-                        <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px', display: 'block' }}>{c.subject}</strong>
-                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Priority: {c.priority}</span>
+                        <strong style={{ color: 'var(--text-primary)', fontSize: '13px', display: 'block' }}>{c.subject}</strong>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Priority: {c.priority}</span>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px' }}>
                         <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{c.user_name}</div>
                         <small style={{ color: 'var(--text-muted)' }}>{c.email}</small>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '11.5px' }}>
+                        <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                           {c.role}
                         </span>
                       </td>
@@ -278,7 +278,7 @@ const OrgAdministrationComplaints = () => {
                         {c.created_at}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ background: badge.bg, color: badge.color, border: badge.border, padding: '3px 9px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: badge.bg, color: badge.color, border: badge.border, padding: '3px 9px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           {c.status}
                         </span>
                       </td>
@@ -325,21 +325,21 @@ const OrgAdministrationComplaints = () => {
           <div
             className="drawer-content"
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '500px', background: '#fff', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
+            style={{ width: '100%', maxWidth: '500px', background: 'var(--c-surface)', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
           >
             <form onSubmit={handleUpdateStatus} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div className="drawer-header" style={{ background: 'linear-gradient(135deg, #6366F1, #4F46E5)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>
+              <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                   Complaint Details &bull; #{selectedComplaint.id}
                 </h3>
-                <button type="button" className="btn-close" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
+                <button type="button" className="btn-close" onClick={() => setIsDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
               <div className="drawer-body" style={{ padding: '22px', flex: 1, overflowY: 'auto' }}>
                 <div className="form-group" style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Subject</label>
-                  <p style={{ fontWeight: '700', fontSize: '14px', margin: '4px 0', color: 'var(--text-primary)' }}>{selectedComplaint.subject}</p>
+                  <p style={{ fontWeight: '700', fontSize: '13.5px', margin: '4px 0', color: 'var(--text-primary)' }}>{selectedComplaint.subject}</p>
                 </div>
                 <div className="form-group" style={{ marginBottom: '14px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Applicant</label>
@@ -384,7 +384,7 @@ const OrgAdministrationComplaints = () => {
                     type="file"
                     accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
                     onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
-                    style={{ width: '100%', padding: '7px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12.5px', background: '#f8fafc' }}
+                    style={{ width: '100%', padding: '7px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12.5px', background: 'var(--c-surface-subtle)' }}
                   />
                 </div>
               </div>
@@ -392,7 +392,7 @@ const OrgAdministrationComplaints = () => {
                 <button type="button" className="btn btn-outline" onClick={() => setIsDrawerOpen(false)} disabled={savingUpdate} style={{ borderRadius: '8px', padding: '8px 16px' }}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={savingUpdate} style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" disabled={savingUpdate} style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
                   {savingUpdate ? 'Updating...' : 'Update Status'}
                 </button>
               </div>

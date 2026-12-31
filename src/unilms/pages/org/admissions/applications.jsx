@@ -336,13 +336,13 @@ const OrgAdmissionsApplications = () => {
       case 'Submitted':
         return { bg: 'rgba(59, 130, 246, 0.12)', color: '#2563EB', border: '1px solid rgba(59, 130, 246, 0.25)' };
       case 'Under Review':
-        return { bg: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)' };
+        return { bg: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)' };
       case 'Approved':
-        return { bg: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' };
+        return { bg: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)' };
       case 'Documents Pending':
-        return { bg: 'rgba(239, 68, 68, 0.12)', color: '#DC2626', border: '1px solid rgba(239, 68, 68, 0.25)' };
+        return { bg: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)' };
       default:
-        return { bg: 'rgba(107, 114, 128, 0.12)', color: '#4B5563', border: '1px solid rgba(107, 114, 128, 0.25)' };
+        return { bg: 'rgba(107, 114, 128, 0.12)', color: 'var(--c-text)', border: '1px solid rgba(107, 114, 128, 0.25)' };
     }
   };
 
@@ -352,7 +352,7 @@ const OrgAdmissionsApplications = () => {
       <ConfirmDialog />
 
       {toastMsg && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 100000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', fontWeight: '700', fontSize: '13.5px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 100000, background: '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', fontWeight: '700', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <i className="fa-solid fa-circle-check"></i> {toastMsg}
         </div>
       )}
@@ -386,18 +386,18 @@ const OrgAdmissionsApplications = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-file-lines"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Manage Applications &amp; Candidate Screening
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Applications
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Review, verify &amp; process prospective candidate admission applications
+                Review and process applications.
               </p>
             </div>
           </div>
@@ -502,17 +502,17 @@ const OrgAdmissionsApplications = () => {
                   return (
                     <tr key={app.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: '#7C3AED', fontSize: '13.5px' }}>{app.adm_number}</strong>
+                        <strong style={{ color: 'var(--c-brand)', fontSize: '13px' }}>{app.adm_number}</strong>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: 'var(--text-primary)', fontSize: '14px', display: 'block' }}>{app.full_name}</strong>
+                        <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px', display: 'block' }}>{app.full_name}</strong>
                         <small style={{ color: 'var(--text-muted)' }}>{app.phone}</small>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13.5px' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px' }}>
                         {app.program_name}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ background: '#EDE9FE', color: '#6D28D9', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                        <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                           {app.admission_category}
                         </span>
                       </td>
@@ -531,7 +531,7 @@ const OrgAdmissionsApplications = () => {
                             className="btn-icon text-primary"
                             title="View Application"
                             onClick={() => handleOpenAppDetails(app)}
-                            style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: '#7C3AED', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: 'var(--c-brand)', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-eye"></i>
                           </button>
@@ -539,7 +539,7 @@ const OrgAdmissionsApplications = () => {
                             to={`/unilms/org/admissions/documents?search=${encodeURIComponent(app.application_number || app.full_name)}`}
                             className="btn-icon text-success"
                             title="Document Scrutiny & Approval"
-                            style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#059669', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                            style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: 'var(--c-success-fg)', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
                           >
                             <i className="fa-solid fa-folder-open"></i>
                           </Link>
@@ -586,13 +586,13 @@ const OrgAdmissionsApplications = () => {
             maxWidth: '540px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           <div
             className="drawer-header"
             style={{
-              background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+              background: 'var(--c-brand)',
               color: '#fff',
               padding: '22px 28px',
               display: 'flex',
@@ -604,7 +604,7 @@ const OrgAdmissionsApplications = () => {
               zIndex: 10
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '18px', color: '#fff', fontWeight: '700' }}>
+            <h3 style={{ margin: 0, fontSize: '15px', color: '#fff', fontWeight: '700' }}>
               <i className="fa-solid fa-user-plus me-2" style={{ marginRight: '8px' }}></i> New Manual Application
             </h3>
             <button
@@ -622,7 +622,7 @@ const OrgAdmissionsApplications = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '14px'
+                fontSize: '13.5px'
               }}
               title="Close"
             >
@@ -631,9 +631,9 @@ const OrgAdmissionsApplications = () => {
           </div>
 
           <form onSubmit={handleManualSubmit} style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 76px)' }}>
-            <div className="drawer-body" style={{ flexGrow: 1, padding: '24px 28px', overflowY: 'auto', background: '#FFFFFF' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px', padding: '12px 14px', borderRadius: '12px', border: '1.5px dashed #CBD5E1', background: '#F8FAFC' }}>
-                <div style={{ width: '56px', height: '56px', borderRadius: '12px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, border: '1px solid #DDD6FE' }}>
+            <div className="drawer-body" style={{ flexGrow: 1, padding: '16px 20px', overflowY: 'auto', background: 'var(--c-surface)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px', padding: '12px 14px', borderRadius: '12px', border: '1.5px dashed var(--c-border)', background: 'var(--c-surface-subtle)' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '12px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0, border: '1px solid #DDD6FE' }}>
                   {formData.photo_url ? (
                     <img src={formData.photo_url} alt="Student" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
@@ -641,11 +641,11 @@ const OrgAdmissionsApplications = () => {
                   )}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontWeight: '600', fontSize: '13px', display: 'block', color: '#374151', marginBottom: '4px' }}>
+                  <label style={{ fontWeight: '600', fontSize: '13px', display: 'block', color: 'var(--c-text)', marginBottom: '4px' }}>
                     Student Photo (Optional)
                   </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', background: '#FFFFFF', border: '1.5px solid #D1D5DB', fontSize: '12px', fontWeight: '600', color: '#374151', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', background: 'var(--c-surface)', border: '1.5px solid #D1D5DB', fontSize: '12px', fontWeight: '600', color: 'var(--c-text)', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
                       <i className={`fa-solid ${uploadingPhoto ? 'fa-spinner fa-spin' : 'fa-camera'}`}></i>
                       {uploadingPhoto ? 'Uploading...' : (formData.photo_url ? 'Change Photo' : 'Upload Photo')}
                       <input
@@ -673,7 +673,7 @@ const OrgAdmissionsApplications = () => {
                       <button
                         type="button"
                         onClick={() => setFormData((prev) => ({ ...prev, photo_url: '' }))}
-                        style={{ background: 'transparent', border: 'none', color: '#EF4444', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                        style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                       >
                         Remove
                       </button>
@@ -683,7 +683,7 @@ const OrgAdmissionsApplications = () => {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Applicant Full Name *</label>
+                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Applicant Full Name *</label>
                 <input
                   type="text"
                   required
@@ -691,13 +691,13 @@ const OrgAdmissionsApplications = () => {
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                   placeholder="e.g. Rahul Sharma"
                   className="form-control"
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                 <div>
-                  <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Phone Number *</label>
+                  <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Phone Number *</label>
                   <input
                     type="tel"
                     required
@@ -707,24 +707,24 @@ const OrgAdmissionsApplications = () => {
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="9876543210"
                     className="form-control"
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Email Address</label>
+                  <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Email Address</label>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="rahul@example.com"
                     className="form-control"
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Applied Degree Program *</label>
+                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Applied Degree Program *</label>
                 <select
                   required
                   value={formData.program_id}
@@ -733,7 +733,7 @@ const OrgAdmissionsApplications = () => {
                     setFormData({ ...formData, program_id: e.target.value, program_name: p?.name || '' });
                   }}
                   className="form-control"
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                 >
                   {programsList.length > 0 ? (
                     programsList.map(p => (
@@ -746,12 +746,12 @@ const OrgAdmissionsApplications = () => {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Regulation</label>
+                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Regulation</label>
                 <select
                   value={formData.regulation_id || ''}
                   onChange={(e) => setFormData({ ...formData, regulation_id: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                 >
                   <option value="">-- Select Regulation (e.g. R24 / R26) --</option>
                   {regulationsList.map(r => (
@@ -761,12 +761,12 @@ const OrgAdmissionsApplications = () => {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Category</label>
+                <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Admission Category</label>
                 <select
                   value={formData.admission_category}
                   onChange={(e) => setFormData({ ...formData, admission_category: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                 >
                   <option value="General">General Merit</option>
                   <option value="Management Quota">Management Quota</option>
@@ -775,18 +775,18 @@ const OrgAdmissionsApplications = () => {
                 </select>
               </div>
 
-              <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E5E7EB' }}>
-                <h4 style={{ margin: '0 0 12px', fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+              <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--c-border)' }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>
                   Academic Background (Optional)
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Prior Qualification</label>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Prior Qualification</label>
                     <select
                       value={formData.qualification}
                       onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                     >
                       <option value="Higher Secondary (10+2)">Higher Secondary (10+2)</option>
                       <option value="CBSE Class XII">CBSE Class XII</option>
@@ -798,20 +798,20 @@ const OrgAdmissionsApplications = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Board / University</label>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Board / University</label>
                     <input
                       type="text"
                       value={formData.board}
                       onChange={(e) => setFormData({ ...formData, board: e.target.value })}
                       placeholder="e.g. CBSE / State Board"
                       className="form-control"
-                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Passing Year</label>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Passing Year</label>
                     <input
                       type="number"
                       min="1990"
@@ -819,11 +819,11 @@ const OrgAdmissionsApplications = () => {
                       value={formData.passing_year}
                       onChange={(e) => setFormData({ ...formData, passing_year: e.target.value })}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                   <div>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Marks %</label>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Marks %</label>
                     <input
                       type="number"
                       step="0.01"
@@ -833,13 +833,13 @@ const OrgAdmissionsApplications = () => {
                       onChange={(e) => setFormData({ ...formData, marks: e.target.value })}
                       placeholder="e.g. 85.5"
                       className="form-control"
-                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                     />
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '12px' }}>
                   <div>
-                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Type</label>
+                    <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Admission Type</label>
                     <select
                       value={formData.admission_type || 'REGULAR'}
                       onChange={(e) => {
@@ -851,7 +851,7 @@ const OrgAdmissionsApplications = () => {
                         });
                       }}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                     >
                       <option value="REGULAR">Regular (Semester 1)</option>
                       <option value="LATERAL_ENTRY">Lateral Entry</option>
@@ -859,7 +859,7 @@ const OrgAdmissionsApplications = () => {
                   </div>
                   {formData.admission_type === 'LATERAL_ENTRY' && (
                     <div>
-                      <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Entry Semester</label>
+                      <label style={{ fontWeight: '600', fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Entry Semester</label>
                       <input
                         type="number"
                         min="2"
@@ -867,14 +867,14 @@ const OrgAdmissionsApplications = () => {
                         value={formData.entry_semester || 3}
                         onChange={(e) => setFormData({ ...formData, entry_semester: Number(e.target.value || 3) })}
                         className="form-control"
-                        style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid #E5E7EB', boxSizing: 'border-box' }}
+                        style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '10px', border: '1.5px solid var(--c-border)', boxSizing: 'border-box' }}
                       />
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="form-check mt-3 p-3 rounded" style={{ background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+              <div className="form-check mt-3 p-3 rounded" style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)' }}>
                 <input
                   id="appDpdpConsent"
                   type="checkbox"
@@ -883,17 +883,17 @@ const OrgAdmissionsApplications = () => {
                   onChange={(e) => setFormData({ ...formData, consent_accepted: e.target.checked })}
                   required
                 />
-                <label htmlFor="appDpdpConsent" className="form-check-label" style={{ fontSize: '12.5px', color: '#334155', fontWeight: '600' }}>
+                <label htmlFor="appDpdpConsent" className="form-check-label" style={{ fontSize: '12.5px', color: 'var(--c-text)', fontWeight: '600' }}>
                   Applicant (or Guardian if under 18) consents to the institution&apos;s Privacy Notice for admission &amp; academic processing (DPDP). *
                 </label>
               </div>
             </div>
 
-            <div className="drawer-footer" style={{ padding: '16px 28px', borderTop: '1px solid #E5E7EB', display: 'flex', gap: '10px', justifyContent: 'flex-end', background: '#F9FAFB' }}>
-              <button type="button" className="btn btn-outline" onClick={() => setIsManualModalOpen(false)} style={{ padding: '10px 18px', borderRadius: '8px', border: '1.5px solid #E5E7EB', background: '#fff', color: '#374151', cursor: 'pointer', fontWeight: '600' }}>
+            <div className="drawer-footer" style={{ padding: '16px 28px', borderTop: '1px solid var(--c-border)', display: 'flex', gap: '10px', justifyContent: 'flex-end', background: 'var(--c-surface-subtle)' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setIsManualModalOpen(false)} style={{ padding: '10px 18px', borderRadius: '8px', border: '1.5px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', cursor: 'pointer', fontWeight: '600' }}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary" style={{ padding: '10px 22px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#fff', cursor: 'pointer', fontWeight: '600' }}>
+              <button type="submit" className="btn btn-primary" style={{ padding: '10px 22px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#fff', cursor: 'pointer', fontWeight: '600' }}>
                 Submit Application
               </button>
             </div>
@@ -916,7 +916,7 @@ const OrgAdmissionsApplications = () => {
             maxWidth: '560px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           {selectedApp && (
@@ -926,7 +926,7 @@ const OrgAdmissionsApplications = () => {
               <div
                 className="drawer-header"
                 style={{
-                  background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   padding: '20px 28px',
                   display: 'flex',
@@ -938,7 +938,7 @@ const OrgAdmissionsApplications = () => {
                   zIndex: 10
                 }}
               >
-                <h3 style={{ margin: 0, fontSize: '18px', color: '#fff', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', color: '#fff', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fa-solid fa-id-card"></i> Application Profile
                 </h3>
                 <button
@@ -956,7 +956,7 @@ const OrgAdmissionsApplications = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     transition: 'background 0.2s'
                   }}
                   title="Close"
@@ -967,57 +967,57 @@ const OrgAdmissionsApplications = () => {
               </div>
 
               {/* Scrollable Drawer Body */}
-              <div className="drawer-body" style={{ flexGrow: 1, padding: '24px 28px', overflowY: 'auto', background: '#FFFFFF' }}>
+              <div className="drawer-body" style={{ flexGrow: 1, padding: '16px 20px', overflowY: 'auto', background: 'var(--c-surface)' }}>
                 <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#EDE9FE', color: '#7C3AED', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', marginBottom: '10px', overflow: 'hidden', border: '2px solid #DDD6FE' }}>
+                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', marginBottom: '10px', overflow: 'hidden', border: '2px solid #DDD6FE' }}>
                     {selectedApp.photo_url ? (
                       <img src={selectedApp.photo_url} alt={selectedApp.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       <i className="fa-solid fa-user"></i>
                     )}
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#1F2937' }}>{selectedApp.full_name}</h3>
-                  <span style={{ marginTop: '6px', display: 'inline-block', background: '#EDE9FE', color: '#6D28D9', padding: '4px 14px', borderRadius: '14px', fontSize: '12px', fontWeight: '700' }}>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1F2937' }}>{selectedApp.full_name}</h3>
+                  <span style={{ marginTop: '6px', display: 'inline-block', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 14px', borderRadius: '14px', fontSize: '12px', fontWeight: '700' }}>
                     {selectedApp.status}
                   </span>
                 </div>
 
-                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px', marginBottom: '18px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13.5px' }}>
+                <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px', marginBottom: '18px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13px' }}>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Application No:</span>
-                      <strong style={{ color: '#7C3AED', fontSize: '14px' }}>{selectedApp.adm_number}</strong>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Application No:</span>
+                      <strong style={{ color: 'var(--c-brand)', fontSize: '13.5px' }}>{selectedApp.adm_number}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Category:</span>
-                      <strong style={{ color: '#1F2937', fontSize: '14px' }}>{selectedApp.admission_category}</strong>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Category:</span>
+                      <strong style={{ color: '#1F2937', fontSize: '13.5px' }}>{selectedApp.admission_category}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Email:</span>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Email:</span>
                       <span style={{ fontWeight: '600', color: selectedApp.email ? '#1F2937' : '#94A3B8' }}>{selectedApp.email || 'Not Provided'}</span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Phone:</span>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Phone:</span>
                       <span style={{ fontWeight: '600', color: '#1F2937' }}>{selectedApp.phone}</span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Program:</span>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Program:</span>
                       <strong style={{ color: '#1F2937' }}>{selectedApp.program_name}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Regulation:</span>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Regulation:</span>
                       <strong style={{ color: selectedApp.regulation_code ? '#7C3AED' : '#94A3B8' }}>{selectedApp.regulation_code || 'Not Assigned'}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Submission Date:</span>
+                      <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Submission Date:</span>
                       <span style={{ color: '#1F2937' }}>{selectedApp.created_at}</span>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
+                <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>
                       Academic Background
                     </h4>
                     {!isEditingAcademic ? (
@@ -1046,10 +1046,10 @@ const OrgAdmissionsApplications = () => {
                         style={{
                           background: 'rgba(99, 102, 241, 0.1)',
                           border: '1px solid rgba(99, 102, 241, 0.25)',
-                          color: '#4F46E5',
+                          color: 'var(--c-brand)',
                           borderRadius: '6px',
                           padding: '4px 10px',
-                          fontSize: '11.5px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           cursor: 'pointer',
                           display: 'flex',
@@ -1065,8 +1065,8 @@ const OrgAdmissionsApplications = () => {
                   {isEditingAcademic ? (
                     <form onSubmit={handleSaveAcademic}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
-                        <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: '10px', border: '1px dashed #CBD5E1', background: '#FFFFFF' }}>
-                          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                        <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: '10px', border: '1px dashed var(--c-border)', background: 'var(--c-surface)' }}>
+                          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                             {academicForm.photo_url ? (
                               <img src={academicForm.photo_url} alt="Student" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             ) : (
@@ -1074,9 +1074,9 @@ const OrgAdmissionsApplications = () => {
                             )}
                           </div>
                           <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>Student Photo</div>
+                            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>Student Photo</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '6px', background: '#F8FAFC', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: '600', color: '#374151', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
+                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '6px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12px', fontWeight: '600', color: 'var(--c-text)', cursor: uploadingPhoto ? 'wait' : 'pointer' }}>
                                 <i className={`fa-solid ${uploadingPhoto ? 'fa-spinner fa-spin' : 'fa-camera'}`}></i>
                                 {uploadingPhoto ? 'Uploading...' : (academicForm.photo_url ? 'Change Photo' : 'Upload Photo')}
                                 <input
@@ -1104,7 +1104,7 @@ const OrgAdmissionsApplications = () => {
                                 <button
                                   type="button"
                                   onClick={() => setAcademicForm((prev) => ({ ...prev, photo_url: '' }))}
-                                  style={{ background: 'transparent', border: 'none', color: '#EF4444', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                                  style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                                 >
                                   Remove
                                 </button>
@@ -1113,21 +1113,21 @@ const OrgAdmissionsApplications = () => {
                           </div>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Full Name *</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Full Name *</label>
                           <input
                             type="text"
                             required
                             value={academicForm.full_name}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, full_name: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Category</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Category</label>
                           <select
                             value={academicForm.admission_category}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, admission_category: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)' }}
                           >
                             <option value="General">General</option>
                             <option value="General Merit">General Merit</option>
@@ -1140,32 +1140,32 @@ const OrgAdmissionsApplications = () => {
                           </select>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Email</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Email</label>
                           <input
                             type="email"
                             value={academicForm.email}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, email: e.target.value }))}
                             placeholder="student@example.com"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Phone *</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Phone *</label>
                           <input
                             type="tel"
                             required
                             value={academicForm.phone}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, phone: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Program *</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Program *</label>
                           <select
                             required
                             value={academicForm.program_id}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, program_id: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)' }}
                           >
                             {programsList.map(p => (
                               <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
@@ -1173,11 +1173,11 @@ const OrgAdmissionsApplications = () => {
                           </select>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Regulation</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Regulation</label>
                           <select
                             value={academicForm.regulation_id}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, regulation_id: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)' }}
                           >
                             <option value="">-- Select Regulation (e.g. R24 / R26) --</option>
                             {regulationsList.map(r => (
@@ -1186,11 +1186,11 @@ const OrgAdmissionsApplications = () => {
                           </select>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Prior Qualification</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Prior Qualification</label>
                           <select
                             value={academicForm.qualification}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, qualification: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)' }}
                           >
                             <option value="">-- Select Qualification --</option>
                             <option value="Higher Secondary (10+2)">Higher Secondary (10+2)</option>
@@ -1203,17 +1203,17 @@ const OrgAdmissionsApplications = () => {
                           </select>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Board / University</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Board / University</label>
                           <input
                             type="text"
                             value={academicForm.board}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, board: e.target.value }))}
                             placeholder="e.g. CBSE / State Board / Autonomous"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Passing Year</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Passing Year</label>
                           <input
                             type="number"
                             min="1990"
@@ -1221,11 +1221,11 @@ const OrgAdmissionsApplications = () => {
                             value={academicForm.passing_year}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, passing_year: e.target.value }))}
                             placeholder="e.g. 2026"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Marks / Percentage %</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Marks / Percentage %</label>
                           <input
                             type="number"
                             step="0.01"
@@ -1234,23 +1234,23 @@ const OrgAdmissionsApplications = () => {
                             value={academicForm.marks}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, marks: e.target.value }))}
                             placeholder="e.g. 88.5"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Date of Birth</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Date of Birth</label>
                           <IndianDateInput
                             value={academicForm.dob || ''}
                             onChange={(val) => setAcademicForm(prev => ({ ...prev, dob: val }))}
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Gender</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Gender</label>
                           <select
                             value={academicForm.gender || ''}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, gender: e.target.value }))}
-                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff' }}
+                            style={{ width: '100%', height: '36px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)' }}
                           >
                             <option value="">-- Select Gender --</option>
                             <option value="Male">Male</option>
@@ -1259,23 +1259,23 @@ const OrgAdmissionsApplications = () => {
                           </select>
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Parent / Guardian Name</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Parent / Guardian Name</label>
                           <input
                             type="text"
                             value={academicForm.parent_name || ''}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, parent_name: e.target.value }))}
                             placeholder="Parent full name"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                         <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: '700', color: '#64748B', display: 'block', marginBottom: '4px' }}>Parent Phone</label>
+                          <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', display: 'block', marginBottom: '4px' }}>Parent Phone</label>
                           <input
                             type="tel"
                             value={academicForm.parent_phone || ''}
                             onChange={(e) => setAcademicForm(prev => ({ ...prev, parent_phone: e.target.value }))}
                             placeholder="10-digit phone"
-                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', background: '#fff', boxSizing: 'border-box' }}
+                            style={{ width: '100%', height: '36px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', background: 'var(--c-surface)', boxSizing: 'border-box' }}
                           />
                         </div>
                       </div>
@@ -1283,41 +1283,41 @@ const OrgAdmissionsApplications = () => {
                         <button
                           type="button"
                           onClick={() => setIsEditingAcademic(false)}
-                          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#fff', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+                          style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingAcademic}
-                          style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#4F46E5', color: '#fff', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                          style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: 'var(--c-brand)', color: '#fff', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                         >
                           {savingAcademic ? 'Saving...' : 'Save Academic Details'}
                         </button>
                       </div>
                     </form>
                   ) : (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13.5px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13px' }}>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Prior Qualification:</span>
+                        <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Prior Qualification:</span>
                         <span style={{ fontWeight: '600', color: selectedApp.qualification ? '#1F2937' : '#94A3B8' }}>
                           {selectedApp.qualification || '— Not Provided'}
                         </span>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Board / University:</span>
+                        <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Board / University:</span>
                         <span style={{ fontWeight: '600', color: selectedApp.board ? '#1F2937' : '#94A3B8' }}>
                           {selectedApp.board || '— Not Provided'}
                         </span>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Passing Year:</span>
+                        <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Passing Year:</span>
                         <span style={{ fontWeight: '600', color: selectedApp.passing_year ? '#1F2937' : '#94A3B8' }}>
                           {selectedApp.passing_year || '— Not Provided'}
                         </span>
                       </div>
                       <div>
-                        <span style={{ color: '#64748B', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Marks %:</span>
+                        <span style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginBottom: '2px' }}>Marks %:</span>
                         <span style={{ fontWeight: '600', color: selectedApp.marks ? '#059669' : '#94A3B8' }}>
                           {selectedApp.marks || '— Not Provided'}
                         </span>
@@ -1326,16 +1326,16 @@ const OrgAdmissionsApplications = () => {
                   )}
                 </div>
 
-                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px', marginTop: '16px' }}>
+                <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px', marginTop: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: '#64748B', fontWeight: '700', letterSpacing: '0.5px' }}>
+                    <h4 style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', color: 'var(--c-text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>
                       Document Scrutiny &amp; Verification
                     </h4>
                     <span style={{ fontSize: '12px', fontWeight: '700', color: selectedApp.status === 'Approved' ? '#059669' : '#D97706' }}>
                       {selectedApp.status === 'Approved' ? 'Verified' : 'Pending Scrutiny'}
                     </span>
                   </div>
-                  <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: '#64748B', lineHeight: '1.4' }}>
+                  <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--c-text-muted)', lineHeight: '1.4' }}>
                     Certificate uploads are optional. Physical document checks and official admission approvals are processed via the Document Desk.
                   </p>
                   <Link
@@ -1343,7 +1343,7 @@ const OrgAdmissionsApplications = () => {
                     style={{
                       fontSize: '12.5px',
                       fontWeight: '700',
-                      color: '#4F46E5',
+                      color: 'var(--c-brand)',
                       textDecoration: 'none',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -1360,11 +1360,11 @@ const OrgAdmissionsApplications = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 28px',
-                  borderTop: '1px solid #E5E7EB',
+                  borderTop: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#F9FAFB'
+                  background: 'var(--c-surface-subtle)'
                 }}
               >
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1374,7 +1374,7 @@ const OrgAdmissionsApplications = () => {
                         padding: '8px 14px',
                         borderRadius: '8px',
                         background: 'rgba(16, 185, 129, 0.12)',
-                        color: '#059669',
+                        color: 'var(--c-success-fg)',
                         fontWeight: '700',
                         fontSize: '13px',
                         display: 'inline-flex',
@@ -1414,9 +1414,9 @@ const OrgAdmissionsApplications = () => {
                       style={{
                         padding: '8px 14px',
                         borderRadius: '8px',
-                        border: '1px solid #CBD5E1',
-                        background: '#fff',
-                        color: '#475569',
+                        border: '1px solid var(--c-border)',
+                        background: 'var(--c-surface)',
+                        color: 'var(--c-text)',
                         cursor: 'pointer',
                         fontWeight: '600',
                         fontSize: '13px'
@@ -1433,9 +1433,9 @@ const OrgAdmissionsApplications = () => {
                   style={{
                     padding: '8px 20px',
                     borderRadius: '8px',
-                    border: '1.5px solid #E5E7EB',
-                    background: '#fff',
-                    color: '#374151',
+                    border: '1.5px solid var(--c-border)',
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
                     cursor: 'pointer',
                     fontWeight: '600',
                     fontSize: '13px'

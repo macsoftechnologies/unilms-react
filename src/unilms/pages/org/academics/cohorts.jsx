@@ -346,18 +346,18 @@ const OrgAcademicsCohorts = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
               <i className="fa-solid fa-users"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Cohorts &amp; Class Sections
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Batches
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Define student batch intake years and manage classroom section divisions (Sec A, Sec B, Sec C)
+                Batches by intake year and their sections.
               </p>
             </div>
           </div>
@@ -442,7 +442,7 @@ const OrgAcademicsCohorts = () => {
                       <strong
                         style={{
                           color: 'var(--text-primary)',
-                          fontSize: '14px',
+                          fontSize: '13.5px',
                           display: 'block',
                           marginBottom: '6px',
                         }}
@@ -451,7 +451,7 @@ const OrgAcademicsCohorts = () => {
                       </strong>
 
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <span style={{ fontSize: '11.5px', fontWeight: '600', color: 'var(--text-secondary)' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)' }}>
                           Classes:
                         </span>
                         {c.sections && c.sections.length > 0 ? (
@@ -460,10 +460,10 @@ const OrgAcademicsCohorts = () => {
                               key={sec.id}
                               style={{
                                 background: 'rgba(16, 185, 129, 0.1)',
-                                color: '#059669',
+                                color: 'var(--c-success-fg)',
                                 border: '1px solid rgba(16, 185, 129, 0.2)',
                                 fontWeight: '700',
-                                fontSize: '11.5px',
+                                fontSize: '12px',
                                 padding: '3px 8px',
                                 borderRadius: '6px',
                                 display: 'inline-flex',
@@ -471,12 +471,12 @@ const OrgAcademicsCohorts = () => {
                                 gap: '4px',
                               }}
                             >
-                              <i className="fa-solid fa-door-open" style={{ fontSize: '10px' }}></i> {sec.name} (
+                              <i className="fa-solid fa-door-open" style={{ fontSize: '12px' }}></i> {sec.name} (
                               {sec.maxStudents ?? sec.max_students ?? 60} cap)
                             </span>
                           ))
                         ) : (
-                          <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+                          <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
                             No classes created yet
                           </span>
                         )}
@@ -504,7 +504,7 @@ const OrgAcademicsCohorts = () => {
                         className="badge badge-primary"
                         style={{
                           background: 'rgba(124, 58, 237, 0.1)',
-                          color: '#7C3AED',
+                          color: 'var(--c-brand)',
                           border: '1px solid rgba(124, 58, 237, 0.2)',
                           fontWeight: '700',
                           fontSize: '12px',
@@ -535,7 +535,7 @@ const OrgAcademicsCohorts = () => {
                             borderRadius: '6px',
                             border: '1px solid rgba(124, 58, 237, 0.3)',
                             background: 'rgba(124, 58, 237, 0.08)',
-                            color: '#7C3AED',
+                            color: 'var(--c-brand)',
                             cursor: 'pointer',
                           }}
                         >
@@ -549,9 +549,9 @@ const OrgAcademicsCohorts = () => {
                             padding: '6px 10px',
                             borderRadius: '6px',
                             border: '1px solid #C7D2FE',
-                            background: '#EEF2FF',
-                            color: '#4F46E5',
-                            fontSize: '11.5px',
+                            background: 'var(--c-brand-tint)',
+                            color: 'var(--c-brand)',
+                            fontSize: '12px',
                             fontWeight: '700',
                             textDecoration: 'none',
                             display: 'inline-flex',
@@ -590,7 +590,7 @@ const OrgAcademicsCohorts = () => {
                             borderRadius: '6px',
                             border: '1px solid var(--border-color)',
                             background: 'none',
-                            color: '#DC2626',
+                            color: 'var(--c-danger-fg)',
                             cursor: 'pointer',
                           }}
                         >
@@ -641,9 +641,9 @@ const OrgAcademicsCohorts = () => {
             style={{
               width: 'min(540px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -656,24 +656,24 @@ const OrgAcademicsCohorts = () => {
                 className="drawer-header"
                 style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
-                  color: '#1e293b',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text-strong)',
                   flexShrink: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                     <i className="fa-solid fa-users"></i>
                   </div>
                   <div>
-                    <h3 id="modal_title" style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 id="modal_title" style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {editingCohortId ? 'Edit Cohort (Batch)' : 'Add Cohort (Batch)'}
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Link degree program with admission year and term
                     </p>
                   </div>
@@ -688,8 +688,8 @@ const OrgAcademicsCohorts = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    fontSize: '16px',
-                    color: '#64748b',
+                    fontSize: '14px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -700,10 +700,10 @@ const OrgAcademicsCohorts = () => {
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Degree Program <span style={{ color: '#ef4444' }}>*</span>
+                    Degree Program <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="program_id"
@@ -727,7 +727,7 @@ const OrgAcademicsCohorts = () => {
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Academic Year <span style={{ color: '#ef4444' }}>*</span>
+                    Academic Year <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="academic_year_id"
@@ -781,7 +781,7 @@ const OrgAcademicsCohorts = () => {
                       alignItems: 'flex-start',
                     }}
                   >
-                    <i className="fa-solid fa-triangle-exclamation" style={{ color: '#ef4444', marginTop: '2px', fontSize: '15px' }}></i>
+                    <i className="fa-solid fa-triangle-exclamation" style={{ color: 'var(--c-danger-fg)', marginTop: '2px', fontSize: '15px' }}></i>
                     <div style={{ fontSize: '12px', color: '#991b1b', lineHeight: '1.5' }}>
                       <strong style={{ display: 'block', marginBottom: '2px' }}>Batch Already Exists:</strong>
                       A cohort for <strong>{selectedProgramObj?.name}</strong> in <strong>{selectedAyObj?.name}</strong> is already registered as <em>"{duplicateCohort.name}"</em>.
@@ -794,7 +794,7 @@ const OrgAcademicsCohorts = () => {
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Cohort Batch Name <span style={{ color: '#ef4444' }}>*</span>
+                    Cohort Batch Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -807,14 +807,14 @@ const OrgAcademicsCohorts = () => {
                     onChange={(e) => setCohortName(e.target.value)}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '5px' }}>
-                    <span style={{ fontSize: '11.5px', color: '#64748b' }}>
+                    <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Suggested: <strong>{suggestedCohortName}</strong>
                     </span>
                     {!cohortName && (
                       <button
                         type="button"
                         onClick={() => setCohortName(suggestedCohortName)}
-                        style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer', padding: 0 }}
+                        style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '12px', fontWeight: '700', cursor: 'pointer', padding: 0 }}
                       >
                         Auto-fill
                       </button>
@@ -827,7 +827,7 @@ const OrgAcademicsCohorts = () => {
                     <label style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>
                       Current Semester
                     </label>
-                    <span style={{ fontSize: '11.5px', color: '#0284c7', fontWeight: '700' }}>
+                    <span style={{ fontSize: '12px', color: '#0284c7', fontWeight: '700' }}>
                       {progDurationYears} Years ({totalSemesters} Semesters)
                     </span>
                   </div>
@@ -844,8 +844,8 @@ const OrgAcademicsCohorts = () => {
                     ))}
                   </select>
                   {editingCohortId && ((cohorts.find(c => c.id === editingCohortId)?._count?.studentProfiles ?? cohorts.find(c => c.id === editingCohortId)?.studentCount ?? 0) > 0) && (
-                    <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#4F46E5', fontWeight: '600' }}>
-                      Use <Link to={`/unilms/org/students/bulk_promote?cohortId=${editingCohortId}`} style={{ color: '#4F46E5', textDecoration: 'underline' }}>Academics &rarr; Semester Promotion</Link> to move a batch with students.
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>
+                      Use <Link to={`/unilms/org/students/bulk_promote?cohortId=${editingCohortId}`} style={{ color: 'var(--c-brand)', textDecoration: 'underline' }}>Academics &rarr; Semester Promotion</Link> to move a batch with students.
                     </div>
                   )}
                 </div>
@@ -855,8 +855,8 @@ const OrgAcademicsCohorts = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
-                  background: '#f8fafc',
+                  borderTop: '1px solid var(--c-border)',
+                  background: 'var(--c-surface-subtle)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',
@@ -915,9 +915,9 @@ const OrgAcademicsCohorts = () => {
             style={{
               width: 'min(500px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -930,24 +930,24 @@ const OrgAcademicsCohorts = () => {
                 className="drawer-header"
                 style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
-                  color: '#1e293b',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text-strong)',
                   flexShrink: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.12)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.12)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                     <i className="fa-solid fa-door-open"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       Add Class Section
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Create student group section under this batch
                     </p>
                   </div>
@@ -962,8 +962,8 @@ const OrgAcademicsCohorts = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    fontSize: '16px',
-                    color: '#64748b',
+                    fontSize: '14px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -974,10 +974,10 @@ const OrgAcademicsCohorts = () => {
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Section Name <span style={{ color: '#ef4444' }}>*</span>
+                    Section Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1012,8 +1012,8 @@ const OrgAcademicsCohorts = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
-                  background: '#f8fafc',
+                  borderTop: '1px solid var(--c-border)',
+                  background: 'var(--c-surface-subtle)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',
@@ -1044,9 +1044,9 @@ const OrgAcademicsCohorts = () => {
       )}
       {cloneOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: 800 }}>Create batch from previous batch</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748B' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '15px', fontWeight: 700 }}>Create batch from previous batch</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               The new batch gets the same sections. Subjects are shared automatically when it uses the same regulation.
               First-term allocations and timetable are copied as a starting point; change teachers where needed.
             </p>
@@ -1081,7 +1081,7 @@ const OrgAcademicsCohorts = () => {
             </div>
 
             {clonePreview && (
-              <div style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '13px' }}>
+              <div style={{ marginTop: '14px', padding: '12px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '13px' }}>
                 <div style={{ fontWeight: 700, marginBottom: '6px' }}>What will be created</div>
                 <div>Batch <strong>{clonePreview.newBatch}</strong> ({clonePreview.academicYear}, {clonePreview.term})</div>
                 <div>Sections: {clonePreview.sections.join(', ') || '—'}</div>
@@ -1089,13 +1089,13 @@ const OrgAcademicsCohorts = () => {
                 <div>Timetable slots (draft): {clonePreview.timetableSlots}</div>
                 <div>Fee structures: {clonePreview.feeStructures}</div>
                 {clonePreview.clashes > 0 && (
-                  <div style={{ marginTop: '6px', color: '#B45309' }}>
+                  <div style={{ marginTop: '6px', color: 'var(--c-warning-fg)' }}>
                     {clonePreview.clashes} clash(es) with batches already running — fix them in the draft before publishing:
                     <ul style={{ margin: '4px 0 0 18px' }}>{clonePreview.clashList.slice(0, 8).map((c, i) => <li key={i}>{c}</li>)}</ul>
                   </div>
                 )}
                 {clonePreview.warnings?.length > 0 && (
-                  <ul style={{ margin: '6px 0 0 18px', color: '#475569' }}>{clonePreview.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                  <ul style={{ margin: '6px 0 0 18px', color: 'var(--c-text)' }}>{clonePreview.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
                 )}
               </div>
             )}

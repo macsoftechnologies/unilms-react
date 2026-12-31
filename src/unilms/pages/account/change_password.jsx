@@ -59,26 +59,26 @@ const ChangePassword = () => {
   };
 
   const input = {
-    width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1',
-    fontSize: '14px', boxSizing: 'border-box', marginTop: '6px',
+    width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)',
+    fontSize: '13.5px', boxSizing: 'border-box', marginTop: '6px',
   };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F4F7FE', padding: '20px', fontFamily: "'Inter', sans-serif" }}>
-      <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '420px', background: '#fff', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(15,23,42,0.08)' }}>
-        <h2 style={{ margin: '0 0 6px', fontSize: '20px', color: '#0F172A' }}>Change your password</h2>
-        <p style={{ margin: '0 0 20px', fontSize: '13px', color: '#64748B' }}>
+      <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '420px', background: 'var(--c-surface)', borderRadius: '16px', padding: '20px', boxShadow: '0 10px 30px rgba(15,23,42,0.08)' }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: '18px', color: 'var(--c-text-strong)' }}>Change your password</h2>
+        <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
           {mustChange
             ? 'Your password was set by your administrator. Choose your own password to continue.'
             : 'Choose a new password for your account.'}
         </p>
 
-        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+        <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-text)' }}>
           Current password
           <input type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} style={input} required />
         </label>
         <div style={{ height: '14px' }} />
-        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+        <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-text)' }}>
           New password
           <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} style={input} required />
         </label>
@@ -88,31 +88,31 @@ const ChangePassword = () => {
           ))}
         </ul>
         <div style={{ height: '14px' }} />
-        <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+        <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-text)' }}>
           Confirm new password
           <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={input} required />
         </label>
         {confirm && newPassword !== confirm && (
-          <div style={{ marginTop: '6px', fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>
+          <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: 600 }}>
             Passwords do not match.
           </div>
         )}
 
         {error && (
-          <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '8px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>{error}</div>
+          <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '8px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '13px' }}>{error}</div>
         )}
 
-        <button type="submit" disabled={!valid || saving} style={{ marginTop: '20px', width: '100%', padding: '11px', borderRadius: '8px', border: 'none', background: valid ? '#4F46E5' : '#A5B4FC', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: valid ? 'pointer' : 'not-allowed' }}>
+        <button type="submit" disabled={!valid || saving} style={{ marginTop: '20px', width: '100%', padding: '11px', borderRadius: '8px', border: 'none', background: valid ? '#4F46E5' : '#A5B4FC', color: '#fff', fontWeight: 700, fontSize: '13.5px', cursor: valid ? 'pointer' : 'not-allowed' }}>
           {saving ? 'Saving…' : 'Save new password'}
         </button>
 {/* Opened from the profile menu (not forced): offer a way back instead of signing out. */}
         {!mustChange && (
-          <button type="button" onClick={() => navigate(-1)} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
+          <button type="button" onClick={() => navigate(-1)} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '13px', cursor: 'pointer' }}>
             Cancel
           </button>
         )}
         {mustChange && (
-                  <button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }} style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '13px', cursor: 'pointer' }}>
           Sign out
         </button>
         )}

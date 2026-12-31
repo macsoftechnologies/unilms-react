@@ -90,9 +90,9 @@ const OrgSystemsS5Ops = () => {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
-      <h2 style={{ margin: '0 0 16px', fontSize: '22px', fontWeight: 700 }}>
-        ID Cards, Hostel Transfers, Vehicle Docs, Library Rules &amp; Jobs
+    <div style={{ padding: '18px' }}>
+      <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 700 }}>
+        More tools
       </h2>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
@@ -123,10 +123,10 @@ const OrgSystemsS5Ops = () => {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
             {(idCardsData.cards || []).slice(0, 24).map((c) => (
-              <div key={c.id} style={{ border: '1px solid #D1D5DB', borderRadius: '10px', padding: '12px', background: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div key={c.id} style={{ border: '1px solid #D1D5DB', borderRadius: '10px', padding: '12px', background: 'var(--c-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ fontSize: '12px' }}>
                   <div style={{ fontWeight: 700, color: '#1E3A8A' }}>{idCardsData.tenant?.name}</div>
-                  <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.name}</div>
+                  <div style={{ fontWeight: 700, fontSize: '13.5px' }}>{c.name}</div>
                   <div>{c.code} &bull; {c.subtitle}</div>
                   <div>Blood: {c.bloodGroup} &bull; {c.phone}</div>
                 </div>
@@ -138,7 +138,7 @@ const OrgSystemsS5Ops = () => {
       )}
 
       {activeTab === 'hostel' && (
-        <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <table className="table table-sm" style={{ fontSize: '13px' }}>
             <thead><tr><th>Student</th><th>From Room</th><th>To Room</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
@@ -166,7 +166,7 @@ const OrgSystemsS5Ops = () => {
 
       {activeTab === 'transport' && (
         <div style={{ display: 'grid', gap: '16px' }}>
-          <form onSubmit={handleAddVehicleDoc} style={{ background: '#fff', padding: '16px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <form onSubmit={handleAddVehicleDoc} style={{ background: 'var(--c-surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <select className="form-select" style={{ maxWidth: '180px' }} value={docForm.docType} onChange={(e) => setDocForm({ ...docForm, docType: e.target.value })}>
               <option value="INSURANCE">Insurance</option>
               <option value="FITNESS">Fitness</option>
@@ -179,7 +179,7 @@ const OrgSystemsS5Ops = () => {
             <IndianDateInput style={{ maxWidth: '170px' }} value={docForm.expiresOn} onChange={(val) => setDocForm({ ...docForm, expiresOn: val })} required />
             <button type="submit" className="btn btn-primary">Add Document</button>
           </form>
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
             <table className="table table-sm" style={{ fontSize: '13px' }}>
               <thead><tr><th>Type</th><th>Number</th><th>Expires On</th><th>Status</th></tr></thead>
               <tbody>
@@ -196,7 +196,7 @@ const OrgSystemsS5Ops = () => {
       )}
 
       {activeTab === 'library' && libSettings && (
-        <form onSubmit={handleSaveLib} style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+        <form onSubmit={handleSaveLib} style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
           <div><label className="form-label small">Fine / Day (₹)</label><input type="number" className="form-control" value={libSettings.finePerDay} onChange={(e) => setLibSettings({ ...libSettings, finePerDay: e.target.value })} /></div>
           <div><label className="form-label small">Grace Days</label><input type="number" className="form-control" value={libSettings.graceDays} onChange={(e) => setLibSettings({ ...libSettings, graceDays: e.target.value })} /></div>
           <div><label className="form-label small">Student Max Books</label><input type="number" className="form-control" value={libSettings.studentMaxBooks} onChange={(e) => setLibSettings({ ...libSettings, studentMaxBooks: e.target.value })} /></div>
@@ -208,12 +208,13 @@ const OrgSystemsS5Ops = () => {
       )}
 
       {activeTab === 'jobs' && (
-        <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleTriggerJob('LATE_FEES')}>Run Late Fees</button>
             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleTriggerJob('VEHICLE_DOCUMENTS')}>Run Vehicle Docs Check</button>
             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleTriggerJob('FEE_AND_LIBRARY_REMINDERS')}>Run Reminders</button>
             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleTriggerJob('ATTENDANCE_SHORTAGE')}>Run Attendance Shortage</button>
+            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleTriggerJob('SMS_ABSENT_ALERTS')}>Run Absent SMS</button>
           </div>
           <table className="table table-sm" style={{ fontSize: '13px' }}>
             <thead><tr><th>Job</th><th>Date</th><th>Status</th><th>Summary</th></tr></thead>

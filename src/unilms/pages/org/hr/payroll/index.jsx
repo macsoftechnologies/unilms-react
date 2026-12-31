@@ -263,18 +263,18 @@ const OrgHrPayrollIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
             }}
           >
             <i className="fa-solid fa-money-check-dollar"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Payroll Management &amp; Disbursement
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Payroll
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Overview of monthly salary operations, net payouts &amp; tax compliance
+              Monthly salary runs and payouts.
             </p>
           </div>
         </div>
@@ -300,8 +300,8 @@ const OrgHrPayrollIndex = () => {
       </div>
 
       {/* Generate Payslip Card */}
-      <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '24px', border: '1px solid var(--border-color)' }}>
-        <h3 style={{ marginTop: '0', marginBottom: '16px', fontSize: '16px', fontWeight: '700' }}>Generate Institutional Payroll Run</h3>
+      <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: '16px', border: '1px solid var(--border-color)' }}>
+        <h3 style={{ marginTop: '0', marginBottom: '16px', fontSize: '14px', fontWeight: '700' }}>Generate Institutional Payroll Run</h3>
         <form onSubmit={handleGeneratePayslip} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', alignItems: 'end' }}>
           <div style={{ gridColumn: 'span 2' }}>
             <label className="form-label" style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-muted)' }}>Staff Member (Optional Scope)</label>
@@ -388,9 +388,9 @@ const OrgHrPayrollIndex = () => {
       </div>
 
       {/* Table Card */}
-      <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
+      <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
-          <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700' }}>Organization Payroll History</h3>
+          <h3 style={{ margin: '0', fontSize: '14px', fontWeight: '700' }}>Organization Payroll History</h3>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             <select
               value={statusFilter}
@@ -431,7 +431,7 @@ const OrgHrPayrollIndex = () => {
                 <TableSkeletonLoader columns={7} rows={pageSize || 5} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ padding: '22px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     No payslips found in institutional database.
                   </td>
                 </tr>
@@ -439,7 +439,7 @@ const OrgHrPayrollIndex = () => {
                 paginatedItems.map((p) => (
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px', fontWeight: '600' }}>
-                      {p.full_name} <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>({p.employee_code})</span>
+                      {p.full_name} <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({p.employee_code})</span>
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--text-muted)' }}>{p.dept_name}</td>
                     <td style={{ padding: '12px 14px', fontWeight: 'bold' }}>{p.month} {p.year}</td>
@@ -447,7 +447,7 @@ const OrgHrPayrollIndex = () => {
                     <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 'bold', color: '#DB2777' }}>₹{Number(p.net_salary).toLocaleString('en-IN')}</td>
                     <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                       {p.status === 'Paid' ? (
-                        <span style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+                        <span style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
                           Paid {p.payment_date ? `on ${formatDate(p.payment_date)}` : ''}
                         </span>
                       ) : p.status === 'Approved' ? (
@@ -477,7 +477,7 @@ const OrgHrPayrollIndex = () => {
                             type="button" 
                             onClick={() => handleMarkPaid(p.run_id)} 
                             className="btn btn-outline" 
-                            style={{ padding: '4px 10px', fontSize: '12px', color: '#10B981', borderColor: '#10B981', borderRadius: '6px', cursor: 'pointer' }}
+                            style={{ padding: '4px 10px', fontSize: '12px', color: 'var(--c-success-fg)', borderColor: '#10B981', borderRadius: '6px', cursor: 'pointer' }}
                           >
                             Disburse
                           </button>

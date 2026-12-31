@@ -288,13 +288,13 @@ const FacultySubjects = () => {
         }}
       >
         <div style={{ flex: '1 1 auto', minWidth: '280px' }}>
-          <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', color: '#a5b4fc', marginBottom: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', width: 'auto', height: 'auto', minWidth: 'auto', boxShadow: 'none' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.8px', color: '#a5b4fc', marginBottom: '4px', display: 'inline-flex', alignItems: 'center', gap: '6px', width: 'auto', height: 'auto', minWidth: 'auto', boxShadow: 'none' }}>
             <i className="fa-solid fa-graduation-cap"></i> Academic Instruction &amp; Curriculum Portal
           </div>
-          <h1 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 4px', color: '#ffffff', letterSpacing: '-0.2px', lineHeight: 1.3 }}>
+          <h1 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 4px', color: '#ffffff', letterSpacing: '-0.2px', lineHeight: 1.3 }}>
             {activePersona === 'hod' && 'Department Curriculum & Faculty Allocation Matrix'}
             {activePersona === 'class_teacher' && (batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `Class Teacher Batch Curriculum — ${batchSubjects[0].cohort_name}` : 'Class Teacher Batch Curriculum')}
-            {activePersona === 'faculty' && 'My Allocated Teaching Courses & Coursework Workbench'}
+            {activePersona === 'faculty' && 'My subjects'}
           </h1>
           <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.4 }}>
             {activePersona === 'hod' && 'Department Faculty Matrix • Cross-faculty syllabus completion audit and AICTE teaching workloads'}
@@ -332,23 +332,23 @@ const FacultySubjects = () => {
           {/* KPI Metrics */}
           <div className="faculty-kpi-grid">
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
                 <i className="fa-solid fa-book-bookmark"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">ALLOCATED COURSES</div>
                 <div className="faculty-metric-value">{facultySubjects.length} Subjects</div>
-                <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>Active Teaching Load</div>
+                <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>Active Teaching Load</div>
               </div>
             </div>
 
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-clock"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">WEEKLY TEACHING CREDITS</div>
-                <div className="faculty-metric-value" style={{ color: '#059669' }}>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>
                   {facultySubjects.reduce((acc, s) => acc + (Number(s.credits) || 0), 0).toFixed(1)} Credits
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>Complies with AICTE Norms</div>
@@ -371,7 +371,7 @@ const FacultySubjects = () => {
             </div>
 
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-award"></i>
               </div>
               <div className="faculty-metric-info">
@@ -390,7 +390,7 @@ const FacultySubjects = () => {
           <div
             style={{
               background: 'var(--card-bg, #fff)',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '12px',
               padding: '10px 14px',
               marginBottom: '16px',
@@ -416,7 +416,7 @@ const FacultySubjects = () => {
                     height: '32px',
                     fontSize: '12px',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-color, #cbd5e1)',
+                    border: '1px solid var(--border-color, var(--c-border))',
                     background: 'var(--bg-main, #ffffff)',
                     color: 'var(--text-main, #1e293b)',
                     outline: 'none'
@@ -433,7 +433,7 @@ const FacultySubjects = () => {
                   height: '32px',
                   fontSize: '12px',
                   borderRadius: '8px',
-                  border: '1px solid var(--border-color, #cbd5e1)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   background: 'var(--bg-main, #ffffff)',
                   color: 'var(--text-main, #1e293b)',
                   padding: '0 10px',
@@ -452,9 +452,9 @@ const FacultySubjects = () => {
                 onClick={handleManualRefresh}
                 className="btn btn-outline"
                 title="Refresh Table Data"
-                style={{ height: '32px', padding: '0 12px', borderRadius: '8px', fontSize: '12px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                style={{ height: '32px', padding: '0 12px', borderRadius: '8px', fontSize: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               >
-                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: '#4F46E5' }}></i>
+                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: 'var(--c-brand)' }}></i>
                 <span>Refresh</span>
               </button>
             </div>
@@ -467,17 +467,17 @@ const FacultySubjects = () => {
                   padding: '6px 12px',
                   borderRadius: '7px',
                   fontWeight: '700',
-                  fontSize: '11.5px',
+                  fontSize: '12px',
                   textDecoration: 'none',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#334155',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px'
                 }}
               >
-                <i className="fa-solid fa-clipboard-user" style={{ color: '#059669' }}></i> Take Attendance
+                <i className="fa-solid fa-clipboard-user" style={{ color: 'var(--c-success-fg)' }}></i> Take Attendance
               </Link>
               <Link
                 to="/unilms/faculty/marks"
@@ -486,11 +486,11 @@ const FacultySubjects = () => {
                   padding: '6px 12px',
                   borderRadius: '7px',
                   fontWeight: '700',
-                  fontSize: '11.5px',
+                  fontSize: '12px',
                   textDecoration: 'none',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  color: '#334155',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px'
@@ -502,12 +502,12 @@ const FacultySubjects = () => {
                 to="/unilms/faculty/assignments"
                 className="btn btn-primary"
                 style={{
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   padding: '6px 12px',
                   borderRadius: '7px',
                   fontWeight: '700',
-                  fontSize: '11.5px',
+                  fontSize: '12px',
                   textDecoration: 'none',
                   color: '#ffffff',
                   display: 'inline-flex',
@@ -522,16 +522,16 @@ const FacultySubjects = () => {
           </div>
 
           {/* Faculty Subjects Table */}
-          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
             <table className="data-table" style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', margin: 0 }}>
               <thead>
-                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Code</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Subject Title &amp; Alias</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Target Cohort / Batch</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Type</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Faculty Instruction Tools</th>
+                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Code</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Subject Title &amp; Alias</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Target Cohort / Batch</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Type</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Faculty Instruction Tools</th>
                 </tr>
               </thead>
               <tbody>
@@ -541,9 +541,9 @@ const FacultySubjects = () => {
                   facultyPagination.paginatedItems.map(sub => {
                     const isLab = sub.type.toLowerCase().includes('lab');
                     return (
-                      <tr key={sub.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                      <tr key={sub.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                         <td style={{ padding: '9px 12px' }}>
-                          <span style={{ background: 'rgba(124, 58, 237, 0.08)', color: '#7C3AED', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
+                          <span style={{ background: 'rgba(124, 58, 237, 0.08)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
                             {sub.code}
                           </span>
                         </td>
@@ -553,7 +553,7 @@ const FacultySubjects = () => {
                           </div>
                           {sub.short_name && (
                             <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)', marginTop: '2px' }}>
-                              Alias: <span style={{ fontWeight: '600', color: '#4F46E5' }}>{sub.short_name}</span>
+                              Alias: <span style={{ fontWeight: '600', color: 'var(--c-brand)' }}>{sub.short_name}</span>
                             </div>
                           )}
                         </td>
@@ -561,7 +561,7 @@ const FacultySubjects = () => {
                           <div style={{ fontWeight: '600', color: 'var(--text-primary, #1e293b)', fontSize: '13px' }}>
                             {sub.cohort_name}
                           </div>
-                          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary, #64748b)' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>
                             {sub.enrolled_count} Enrolled Students
                           </div>
                         </td>
@@ -572,7 +572,7 @@ const FacultySubjects = () => {
                               color: isLab ? '#059669' : '#2563EB',
                               border: isLab ? '1px solid rgba(16, 185, 129, 0.2)' : '1px solid rgba(59, 130, 246, 0.2)',
                               fontWeight: '700',
-                              fontSize: '11.5px',
+                              fontSize: '12px',
                               padding: '4px 10px',
                               borderRadius: '12px',
                               display: 'inline-block'
@@ -592,7 +592,7 @@ const FacultySubjects = () => {
                               to={`/unilms/faculty/attendance?subject=${sub.code}`}
                               className="btn btn-outline"
                               title="Take Attendance"
-                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '10.5px', fontWeight: '600', color: '#059669', background: '#fff', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '12px', fontWeight: '600', color: 'var(--c-success-fg)', background: 'var(--c-surface)', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
                               <i className="fa-solid fa-clipboard-user"></i> Attendance
                             </Link>
@@ -600,7 +600,7 @@ const FacultySubjects = () => {
                               to={`/unilms/faculty/marks?subject=${sub.code}`}
                               className="btn btn-outline"
                               title="Enter Marks"
-                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '10.5px', fontWeight: '600', color: '#2563EB', background: '#fff', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '12px', fontWeight: '600', color: '#2563EB', background: 'var(--c-surface)', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
                               <i className="fa-solid fa-file-pen"></i> Marks
                             </Link>
@@ -608,7 +608,7 @@ const FacultySubjects = () => {
                               to={`/unilms/faculty/assignments?subject=${sub.code}`}
                               className="btn btn-outline"
                               title="Coursework & Assignments"
-                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '10.5px', fontWeight: '600', color: '#7C3AED', background: '#fff', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '12px', fontWeight: '600', color: 'var(--c-brand)', background: 'var(--c-surface)', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
                               <i className="fa-solid fa-list-check"></i> Tasks
                             </Link>
@@ -616,7 +616,7 @@ const FacultySubjects = () => {
                               to={`/unilms/faculty/materials?subject=${sub.code}`}
                               className="btn btn-outline"
                               title="Study Notes & PDFs"
-                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '10.5px', fontWeight: '600', color: '#D97706', background: '#fff', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '12px', fontWeight: '600', color: 'var(--c-warning-fg)', background: 'var(--c-surface)', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
                               <i className="fa-solid fa-book-open-reader"></i> Notes
                             </Link>
@@ -624,7 +624,7 @@ const FacultySubjects = () => {
                               to="/unilms/faculty/po_setup"
                               className="btn btn-outline"
                               title="CO-PO Mapping"
-                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '10.5px', fontWeight: '600', color: '#0891B2', background: '#fff', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', borderRadius: '5px', fontSize: '12px', fontWeight: '600', color: '#0891B2', background: 'var(--c-surface)', border: '1px solid #d1d5db', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                             >
                               <i className="fa-solid fa-award"></i> CO-PO
                             </Link>
@@ -665,7 +665,7 @@ const FacultySubjects = () => {
         <>
           <div className="faculty-kpi-grid">
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-users-line"></i>
               </div>
               <div className="faculty-metric-info">
@@ -680,12 +680,12 @@ const FacultySubjects = () => {
             </div>
 
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
                 <i className="fa-solid fa-chart-pie"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">CUMULATIVE ATTENDANCE</div>
-                <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>
                   {batchSubjects.length > 0 ? 'Active' : '—'}
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
@@ -695,7 +695,7 @@ const FacultySubjects = () => {
             </div>
 
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)' }}>
                 <i className="fa-solid fa-triangle-exclamation"></i>
               </div>
               <div className="faculty-metric-info">
@@ -710,20 +710,20 @@ const FacultySubjects = () => {
             </div>
 
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-envelope-open-text"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">PENDING LEAVES &amp; OD</div>
-                <div className="faculty-metric-value" style={{ color: '#64748B' }}>0 Requests</div>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-text-muted)' }}>0 Requests</div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>No Pending Leave/OD Requests</div>
               </div>
             </div>
           </div>
 
           <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-book-open" style={{ color: '#059669' }}></i> {batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `${batchSubjects[0].cohort_name} Semester Curriculum & Teaching Faculty` : 'Batch Semester Curriculum & Teaching Faculty'}
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-book-open" style={{ color: 'var(--c-success-fg)' }}></i> {batchSubjects.length > 0 && batchSubjects[0]?.cohort_name ? `${batchSubjects[0].cohort_name} Semester Curriculum & Teaching Faculty` : 'Batch Semester Curriculum & Teaching Faculty'}
             </h3>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
@@ -731,9 +731,9 @@ const FacultySubjects = () => {
                 onClick={handleManualRefresh}
                 className="btn btn-outline"
                 title="Refresh Table Data"
-                style={{ padding: '8px 14px', borderRadius: '8px', fontSize: '12px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                style={{ padding: '8px 14px', borderRadius: '8px', fontSize: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               >
-                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: '#059669' }}></i>
+                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: 'var(--c-success-fg)' }}></i>
                 <span>Refresh</span>
               </button>
               <Link
@@ -750,7 +750,7 @@ const FacultySubjects = () => {
           <div
             style={{
               background: 'var(--card-bg, #fff)',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '12px',
               padding: '10px 14px',
               marginBottom: '16px',
@@ -776,7 +776,7 @@ const FacultySubjects = () => {
                     height: '32px',
                     fontSize: '12px',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-color, #cbd5e1)',
+                    border: '1px solid var(--border-color, var(--c-border))',
                     background: 'var(--bg-main, #ffffff)',
                     color: 'var(--text-main, #1e293b)',
                     outline: 'none'
@@ -793,7 +793,7 @@ const FacultySubjects = () => {
                   height: '32px',
                   fontSize: '12px',
                   borderRadius: '8px',
-                  border: '1px solid var(--border-color, #cbd5e1)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   background: 'var(--bg-main, #ffffff)',
                   color: 'var(--text-main, #1e293b)',
                   padding: '0 10px',
@@ -809,16 +809,16 @@ const FacultySubjects = () => {
           </div>
 
           {/* Batch Curriculum Data Table matching Screenshot */}
-          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
             <table className="data-table" style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', margin: 0 }}>
               <thead>
-                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Code</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Title</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Assigned Faculty Member</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Type</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Batch Attendance</th>
+                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Code</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Title</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Assigned Faculty Member</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Type</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Batch Attendance</th>
                 </tr>
               </thead>
               <tbody>
@@ -832,9 +832,9 @@ const FacultySubjects = () => {
                   </tr>
                 ) : (
                   batchPagination.paginatedItems.map(bSub => (
-                    <tr key={bSub.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <tr key={bSub.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                       <td style={{ padding: '9px 12px' }}>
-                        <span style={{ background: 'rgba(5, 150, 105, 0.08)', color: '#059669', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
+                        <span style={{ background: 'rgba(5, 150, 105, 0.08)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
                           {bSub.code}
                         </span>
                       </td>
@@ -842,13 +842,13 @@ const FacultySubjects = () => {
                         {bSub.name}
                       </td>
                       <td style={{ padding: '9px 12px' }}>
-                        <div style={{ fontWeight: '700', color: '#1f2937', fontSize: '13.5px' }}>
+                        <div style={{ fontWeight: '700', color: '#1f2937', fontSize: '13px' }}>
                           {bSub.faculty_name}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-secondary, #64748b)' }}>{bSub.employee_code}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>{bSub.employee_code}</div>
                       </td>
                       <td style={{ padding: '9px 12px' }}>
-                        <span style={{ background: bSub.subject_type.toLowerCase() === 'lab' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(124, 58, 237, 0.1)', color: bSub.subject_type.toLowerCase() === 'lab' ? '#059669' : '#7C3AED', fontWeight: '700', fontSize: '11.5px', padding: '4px 10px', borderRadius: '12px' }}>
+                        <span style={{ background: bSub.subject_type.toLowerCase() === 'lab' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(124, 58, 237, 0.1)', color: bSub.subject_type.toLowerCase() === 'lab' ? '#059669' : '#7C3AED', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>
                           {bSub.subject_type}
                         </span>
                       </td>
@@ -857,11 +857,11 @@ const FacultySubjects = () => {
                       </td>
                       <td style={{ padding: '9px 12px', textAlign: 'right' }}>
                         {bSub.attendance_avg && bSub.attendance_avg !== '—' ? (
-                          <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>
+                          <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>
                             {bSub.attendance_avg} Batch Att.
                           </span>
                         ) : (
-                          <span style={{ background: '#f1f5f9', color: '#64748b', fontWeight: '600', fontSize: '11px', padding: '3px 8px', borderRadius: '8px' }}>
+                          <span style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', fontWeight: '600', fontSize: '12px', padding: '3px 8px', borderRadius: '8px' }}>
                             No Sessions Yet
                           </span>
                         )}
@@ -907,7 +907,7 @@ const FacultySubjects = () => {
             <div className="faculty-metric-card" style={{ borderLeft: '3.5px solid #10B981' }}>
               <div className="faculty-metric-info" style={{ width: '100%' }}>
                 <div className="faculty-metric-label">SYLLABUS PROGRESS</div>
-                <div className="faculty-metric-value" style={{ color: '#10B981' }}>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>
                   {(() => {
                     const tracked = hodSubjects.filter((s) => s.syllabus_progress !== null && s.syllabus_progress !== undefined);
                     return tracked.length > 0
@@ -947,8 +947,8 @@ const FacultySubjects = () => {
           </div>
 
           <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-network-wired" style={{ color: '#7C3AED' }}></i> Department Courses &amp; Faculty Workload Matrix
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-network-wired" style={{ color: 'var(--c-brand)' }}></i> Department Courses &amp; Faculty Workload Matrix
             </h3>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
               <button
@@ -956,15 +956,15 @@ const FacultySubjects = () => {
                 onClick={handleManualRefresh}
                 className="btn btn-outline"
                 title="Refresh Table Data"
-                style={{ padding: '8px 14px', borderRadius: '8px', fontSize: '12px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                style={{ padding: '8px 14px', borderRadius: '8px', fontSize: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               >
-                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: '#7C3AED' }}></i>
+                <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`} style={{ color: 'var(--c-brand)' }}></i>
                 <span>Refresh</span>
               </button>
-              <Link to="/unilms/faculty/timetable" className="btn btn-outline" style={{ padding: '9px 15px', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', textDecoration: 'none', border: '1px solid #cbd5e1', background: '#fff', color: '#334155' }}>
+              <Link to="/unilms/faculty/timetable" className="btn btn-outline" style={{ padding: '9px 15px', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', textDecoration: 'none', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)' }}>
                 <i className="fa-solid fa-calendar-days me-1"></i> Department Timetable
               </Link>
-              <Link to="/unilms/faculty/co_po_matrix" className="btn btn-primary" style={{ background: '#7C3AED', border: 'none', padding: '9px 15px', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', textDecoration: 'none', color: '#fff' }}>
+              <Link to="/unilms/faculty/co_po_matrix" className="btn btn-primary" style={{ background: 'var(--c-brand)', border: 'none', padding: '9px 15px', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', textDecoration: 'none', color: '#fff' }}>
                 <i className="fa-solid fa-table-cells me-1"></i> CO-PO Matrix
               </Link>
             </div>
@@ -974,7 +974,7 @@ const FacultySubjects = () => {
           <div
             style={{
               background: 'var(--card-bg, #fff)',
-              border: '1px solid var(--border-color, #e2e8f0)',
+              border: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '12px',
               padding: '10px 14px',
               marginBottom: '16px',
@@ -1000,7 +1000,7 @@ const FacultySubjects = () => {
                     height: '32px',
                     fontSize: '12px',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-color, #cbd5e1)',
+                    border: '1px solid var(--border-color, var(--c-border))',
                     background: 'var(--bg-main, #ffffff)',
                     color: 'var(--text-main, #1e293b)',
                     outline: 'none'
@@ -1017,7 +1017,7 @@ const FacultySubjects = () => {
                   height: '32px',
                   fontSize: '12px',
                   borderRadius: '8px',
-                  border: '1px solid var(--border-color, #cbd5e1)',
+                  border: '1px solid var(--border-color, var(--c-border))',
                   background: 'var(--bg-main, #ffffff)',
                   color: 'var(--text-main, #1e293b)',
                   padding: '0 10px',
@@ -1033,16 +1033,16 @@ const FacultySubjects = () => {
             </div>
           </div>
 
-          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <div className="table-responsive" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
             <table className="data-table" style={{ width: '100%', minWidth: '680px', borderCollapse: 'collapse', margin: 0 }}>
               <thead>
-                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Code</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Title</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Allocated Faculty</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Semester / Batch</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
-                  <th style={{ padding: '9px 12px', fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Syllabus Progress</th>
+                <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Code</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Course Title</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Allocated Faculty</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Semester / Batch</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'left', color: 'var(--text-secondary, #64748b)' }}>Credits</th>
+                  <th style={{ padding: '9px 12px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right', color: 'var(--text-secondary, #64748b)' }}>Syllabus Progress</th>
                 </tr>
               </thead>
               <tbody>
@@ -1056,9 +1056,9 @@ const FacultySubjects = () => {
                   </tr>
                 ) : (
                   hodPagination.paginatedItems.map(hSub => (
-                    <tr key={hSub.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <tr key={hSub.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                       <td style={{ padding: '9px 12px' }}>
-                        <span style={{ background: 'rgba(124, 58, 237, 0.08)', color: '#7C3AED', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
+                        <span style={{ background: 'rgba(124, 58, 237, 0.08)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '13px', padding: '5px 11px', borderRadius: '6px', fontFamily: 'monospace' }}>
                           {hSub.code}
                         </span>
                       </td>
@@ -1066,10 +1066,10 @@ const FacultySubjects = () => {
                         {hSub.name}
                       </td>
                       <td style={{ padding: '9px 12px' }}>
-                        <div style={{ fontWeight: '700', color: '#1f2937', fontSize: '13.5px' }}>
+                        <div style={{ fontWeight: '700', color: '#1f2937', fontSize: '13px' }}>
                           {hSub.faculty_name}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-secondary, #64748b)' }}>{hSub.employee_code}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>{hSub.employee_code}</div>
                       </td>
                       <td style={{ padding: '14px 18px', fontSize: '13px', color: 'var(--text-primary, #1e293b)', fontWeight: '600' }}>
                         {hSub.semester_name}
@@ -1082,7 +1082,7 @@ const FacultySubjects = () => {
                           <div style={{ width: '80px', height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
                             <div style={{ width: `${hSub.syllabus_progress ?? 0}%`, height: '100%', background: '#10b981' }}></div>
                           </div>
-                          <span style={{ fontWeight: '700', fontSize: '12px', color: '#059669' }}>{hSub.syllabus_progress === null ? 'No plan' : `${hSub.syllabus_progress}%`}</span>
+                          <span style={{ fontWeight: '700', fontSize: '12px', color: 'var(--c-success-fg)' }}>{hSub.syllabus_progress === null ? 'No plan' : `${hSub.syllabus_progress}%`}</span>
                         </div>
                       </td>
                     </tr>

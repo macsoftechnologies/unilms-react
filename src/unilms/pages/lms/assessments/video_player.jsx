@@ -84,16 +84,16 @@ const LmsAssessmentsVideoPlayer = () => {
   };
 
   if (loading) {
-    return <div style={{ padding: '48px', textAlign: 'center', color: '#64748b' }}>Loading lesson...</div>;
+    return <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading lesson...</div>;
   }
 
   if (!lesson || error) {
     return (
-      <div style={{ maxWidth: '720px', margin: '48px auto', padding: '32px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '16px', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
+      <div style={{ maxWidth: '720px', margin: '48px auto', padding: '22px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '16px', textAlign: 'center' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-text-strong)', marginBottom: '8px' }}>
           {error || 'No video lesson selected'}
         </h2>
-        <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '20px' }}>
+        <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', marginBottom: '20px' }}>
           Open a video lesson from your enrolled courses in Learn to track watch progress.
         </p>
         <Link to="/unilms/lms/learn" className="btn btn-primary" style={{ textDecoration: 'none' }}>
@@ -128,20 +128,20 @@ const LmsAssessmentsVideoPlayer = () => {
             <Link
               to="/unilms/lms/learn"
               onClick={handleBack}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', fontSize: '13px', borderRadius: '8px', textDecoration: 'none', background: '#F1F5F9', color: '#334155', fontWeight: '700' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', fontSize: '13px', borderRadius: '8px', textDecoration: 'none', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontWeight: '700' }}
             >
               <i className="fa-solid fa-arrow-left"></i> Back
             </Link>
             {progressInfo && (
-              <span style={{ background: '#ecfdf5', color: '#047857', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px' }}>
+              <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px' }}>
                 Course Progress: {progressInfo.courseProgressPct ?? 0}% {progressInfo.completed ? '• Lesson Completed' : ''}
               </span>
             )}
           </div>
-          <h1 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main, #0F172A)', margin: '4px 0' }}>
+          <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main, #0F172A)', margin: '4px 0' }}>
             {lesson.title}
           </h1>
-          <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
+          <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: 0 }}>
             {course?.title || ''} &bull;{' '}
             {lesson.durationSec
               ? `${Math.floor(lesson.durationSec / 60)}:${String(lesson.durationSec % 60).padStart(2, '0')}`
@@ -150,8 +150,8 @@ const LmsAssessmentsVideoPlayer = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: hasQuiz ? '1.2fr 0.8fr' : '1fr', gap: '24px', alignItems: 'start' }}>
-        <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: '18px', border: '1px solid #E2E8F0', background: '#000' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: hasQuiz ? '1.2fr 0.8fr' : '1fr', gap: '16px', alignItems: 'start' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: '18px', border: '1px solid var(--c-border)', background: '#000' }}>
           {lesson.videoUrl && videoProviderOf(lesson) === 'youtube' ? (
             <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
@@ -170,27 +170,27 @@ const LmsAssessmentsVideoPlayer = () => {
               />
             </div>
           ) : (
-            <div style={{ padding: '32px', color: '#0F172A', background: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14.5px' }}>
+            <div style={{ padding: '22px', color: 'var(--c-text-strong)', background: 'var(--c-surface)', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '13.5px' }}>
               {lesson.textContent || (hasQuiz ? 'Answer the quiz to complete this lesson.' : '')}
             </div>
           )}
           {lesson.videoUrl && (trackerError || !trackedProvider) && (
-            <div style={{ padding: '10px 16px', background: '#FEF3C7', color: '#92400E', fontSize: '12.5px' }}>
+            <div style={{ padding: '10px 16px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', fontSize: '12.5px' }}>
               {trackerError || 'Watch time is tracked only for YouTube and Vimeo videos.'}
             </div>
           )}
           {lesson.videoUrl && lesson.textContent && (
-            <div style={{ padding: '18px 22px', color: '#0F172A', background: '#fff', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '14px' }}>{lesson.textContent}</div>
+            <div style={{ padding: '18px 22px', color: 'var(--c-text-strong)', background: 'var(--c-surface)', whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '13.5px' }}>{lesson.textContent}</div>
           )}
         </div>
 
         {hasQuiz && (
-          <div className="card" style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '18px', padding: '24px' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', marginBottom: '16px' }}>
+          <div className="card" style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '18px', padding: '18px' }}>
+            <h2 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '16px' }}>
               Lesson Quiz ({quizQuestions.length} Questions)
             </h2>
             {quizSubmitted ? (
-              <div style={{ padding: '16px', background: '#ecfdf5', borderRadius: '12px', color: '#065f46', fontWeight: 700 }}>
+              <div style={{ padding: '16px', background: 'var(--c-success-bg)', borderRadius: '12px', color: '#065f46', fontWeight: 700 }}>
                 Quiz score: {quizScore} / {quizQuestions.reduce((t, q) => t + Number(q.marks || 1), 0)}
               </div>
             ) : (
@@ -198,15 +198,15 @@ const LmsAssessmentsVideoPlayer = () => {
                 {quizQuestions.map((q, idx) => {
                   const qKey = q.id ?? idx;
                   return (
-                    <div key={qKey} style={{ marginBottom: '18px', padding: '14px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <p style={{ margin: '0 0 10px', fontSize: '13px', fontWeight: '600', color: '#0F172A' }}>
+                    <div key={qKey} style={{ marginBottom: '18px', padding: '14px', borderRadius: '12px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)' }}>
+                      <p style={{ margin: '0 0 10px', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)' }}>
                         {idx + 1}. {q.questionText || q.question}
                       </p>
                       {(q.options || []).map((opt, oIdx) => (
                         <div
                           key={oIdx}
                           onClick={() => setSelectedAnswers((prev) => ({ ...prev, [qKey]: oIdx }))}
-                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '8px', background: selectedAnswers[qKey] === oIdx ? '#C7D2FE' : '#fff', border: '1px solid #CBD5E1', cursor: 'pointer', marginBottom: '6px', fontSize: '12.5px' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '8px', background: selectedAnswers[qKey] === oIdx ? '#C7D2FE' : '#fff', border: '1px solid var(--c-border)', cursor: 'pointer', marginBottom: '6px', fontSize: '12.5px' }}
                         >
                           <input type="radio" checked={selectedAnswers[qKey] === oIdx} readOnly />
                           <span>{opt}</span>

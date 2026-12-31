@@ -58,7 +58,7 @@ const LmsCareerIndex = () => {
           borderRadius: '20px',
           background: 'linear-gradient(120deg, #1e3a8a 0%, #3b82f6 55%, #6366f1 100%)',
           color: '#fff',
-          padding: '28px 32px',
+          padding: '18px 22px',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
           alignItems: 'center',
@@ -83,10 +83,10 @@ const LmsCareerIndex = () => {
           >
             <i className="fa-solid fa-sparkles"></i> Career &amp; Employability Suite
           </span>
-          <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(26px, 3vw, 34px)', fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.02em', color: '#fff' }}>
+          <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(26px, 3vw, 34px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.02em', color: '#fff' }}>
             Build Your Career Step by Step
           </h1>
-          <p style={{ margin: '0 0 18px', fontSize: '14.5px', color: 'rgba(255,255,255,0.9)', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'rgba(255,255,255,0.9)', lineHeight: 1.5 }}>
             Learn. Prepare. Showcase. Get Hired.
           </p>
           <a
@@ -95,12 +95,12 @@ const LmsCareerIndex = () => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               color: '#1e3a8a',
               padding: '10px 18px',
               borderRadius: '999px',
-              fontWeight: 800,
-              fontSize: '13.5px',
+              fontWeight: 700,
+              fontSize: '13px',
               textDecoration: 'none',
               boxShadow: '0 4px 12px rgba(15, 23, 42, 0.12)',
             }}
@@ -119,8 +119,8 @@ const LmsCareerIndex = () => {
 
       {/* 4 Real KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
-        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '999px', border: '4px solid #10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '15px', color: '#065f46', flexShrink: 0 }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '999px', border: '4px solid #10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', color: '#065f46', flexShrink: 0 }}>
             {atsScore}
           </div>
           <div>
@@ -129,34 +129,34 @@ const LmsCareerIndex = () => {
           </div>
         </div>
 
-        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#EDE9FE', color: '#533afd', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', flexShrink: 0 }}>
             <i className="fa-solid fa-briefcase"></i>
           </div>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{drivesCount}</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{drivesCount}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748d)', marginTop: '2px' }}>Drives Applied</div>
           </div>
         </div>
 
-        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#E0F2FE', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'var(--c-info-bg)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', flexShrink: 0 }}>
             <i className="fa-solid fa-globe"></i>
           </div>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{projectsCount}</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{projectsCount}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748d)', marginTop: '2px' }}>
               Portfolio Projects · {isPublic ? 'Public' : 'Private'}
             </div>
           </div>
         </div>
 
-        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#EEF2FF', color: '#4338CA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,55,112,0.05)' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', flexShrink: 0 }}>
             <i className="fa-solid fa-comments"></i>
           </div>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{sessionsCount}</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-main, #0d253d)', lineHeight: 1.1 }}>{sessionsCount}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748d)', marginTop: '2px' }}>
               Interview Sessions{avgInterviewPct != null ? ` · Avg ${avgInterviewPct}%` : ''}
             </div>
@@ -183,16 +183,16 @@ const LmsCareerIndex = () => {
             }
           }
         `}</style>
-        <h2 style={{ margin: '0 0 12px', fontSize: '19px', fontWeight: 800, color: 'var(--text-main, #0d253d)' }}>
+        <h2 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, color: 'var(--text-main, #0d253d)' }}>
           Your Career Toolkit
         </h2>
         <div className="hub-toolkit-grid">
           {showResume && (
-            <Link to="/unilms/lms/career/resume" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #DBEAFE 0%, #93C5FD 100%)', color: '#0f172a', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(59,130,246,0.14)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px' }}>
+            <Link to="/unilms/lms/career/resume" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #DBEAFE 0%, #93C5FD 100%)', color: 'var(--c-text-strong)', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(59,130,246,0.14)' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-file-lines"></i>
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 800 }}>Resume Builder</div>
+              <div style={{ fontSize: '14px', fontWeight: 700 }}>Resume Builder</div>
               <div style={{ fontSize: '12.5px', color: '#1e3a8a', lineHeight: 1.45 }}>Create an ATS-friendly resume with verified academic CGPA &amp; PDF export.</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <span style={{ width: '28px', height: '28px', borderRadius: '999px', background: '#1e293b', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>→</span>
@@ -201,11 +201,11 @@ const LmsCareerIndex = () => {
           )}
 
           {showPortfolio && (
-            <Link to="/unilms/lms/career/portfolio" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #CCFBF1 0%, #6EE7B7 100%)', color: '#0f172a', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(16,185,129,0.14)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#059669', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px' }}>
+            <Link to="/unilms/lms/career/portfolio" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #CCFBF1 0%, #6EE7B7 100%)', color: 'var(--c-text-strong)', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(16,185,129,0.14)' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#059669', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-globe"></i>
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 800 }}>Digital Portfolio</div>
+              <div style={{ fontSize: '14px', fontWeight: 700 }}>Digital Portfolio</div>
               <div style={{ fontSize: '12.5px', color: '#065f46', lineHeight: 1.45 }}>Showcase your projects &amp; skills with a shareable public link.</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <span style={{ width: '28px', height: '28px', borderRadius: '999px', background: '#1e293b', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>→</span>
@@ -214,11 +214,11 @@ const LmsCareerIndex = () => {
           )}
 
           {showInterview && (
-            <Link to="/unilms/lms/career/interview" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #FFEDD5 0%, #FDBA74 100%)', color: '#0f172a', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(249,115,22,0.14)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#EA580C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px' }}>
+            <Link to="/unilms/lms/career/interview" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #FFEDD5 0%, #FDBA74 100%)', color: 'var(--c-text-strong)', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(249,115,22,0.14)' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#EA580C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-comments"></i>
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 800 }}>Interview Prep</div>
+              <div style={{ fontSize: '14px', fontWeight: 700 }}>Interview Prep</div>
               <div style={{ fontSize: '12.5px', color: '#7c2d12', lineHeight: 1.45 }}>Practice role-based MCQs &amp; HR questions matched to your skills.</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <span style={{ width: '28px', height: '28px', borderRadius: '999px', background: '#1e293b', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>→</span>
@@ -227,14 +227,14 @@ const LmsCareerIndex = () => {
           )}
 
           {showMasterclasses && (
-            <Link to="/unilms/lms/learn" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'linear-gradient(135deg, #4F46E5 0%, #6366F1 100%)', color: '#fff', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(83,58,253,0.22)' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px' }}>
+            <Link to="/unilms/lms/learn" style={{ textDecoration: 'none', borderRadius: '18px', padding: '20px', background: 'var(--c-brand)', color: '#fff', display: 'grid', gap: '10px', boxShadow: '0 4px 14px rgba(83,58,253,0.22)' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className="fa-solid fa-play"></i>
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 800 }}>Masterclasses</div>
+              <div style={{ fontSize: '14px', fontWeight: 700 }}>Masterclasses</div>
               <div style={{ fontSize: '12.5px', color: 'rgba(255,255,255,0.9)', lineHeight: 1.45 }}>Learn from curated courses and track your lesson progress.</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <span style={{ width: '28px', height: '28px', borderRadius: '999px', background: '#fff', color: '#4F46E5', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 800 }}>→</span>
+                <span style={{ width: '28px', height: '28px', borderRadius: '999px', background: 'var(--c-surface)', color: 'var(--c-brand)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700 }}>→</span>
               </div>
             </Link>
           )}

@@ -37,7 +37,7 @@ const TableSkeletonLoader = ({
       key={`skeleton-row-${rIdx}`} 
       className="skeleton-row"
       style={{ 
-        borderBottom: '1px solid var(--border-color, #e2e8f0)',
+        borderBottom: '1px solid var(--border-color, var(--c-border))',
         transition: 'background 0.15s ease'
       }}
     >

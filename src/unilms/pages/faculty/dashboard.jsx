@@ -1,3 +1,4 @@
+import '../lms/student-home.css';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
@@ -112,7 +113,7 @@ const OrgFacultyDashboard = () => {
               a.syllabusProgressPct !== null && a.syllabusProgressPct !== undefined
                 ? `${a.syllabusProgressPct}% syllabus · ${a.sessionsTaken || 0} sessions`
                 : `${a.sessionsTaken || 0} sessions · no lesson plan`,
-            color: '#059669',
+            color: 'var(--c-success-fg)',
           }))
         );
       }
@@ -327,7 +328,7 @@ const OrgFacultyDashboard = () => {
           gap: 4px;
         }
         .persona-switcher-label {
-          font-size: 10.5px;
+          font-size: 12px;
           font-weight: 700;
           text-transform: uppercase;
           color: #e0e7ff;
@@ -363,7 +364,7 @@ const OrgFacultyDashboard = () => {
           color: #ffffff;
         }
         .persona-pill.active {
-          background: #ffffff;
+          background: var(--c-surface);
           color: #312e81;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
@@ -387,7 +388,7 @@ const OrgFacultyDashboard = () => {
         }
         .faculty-metric-card {
           background: var(--card-bg, #ffffff);
-          border: 1px solid var(--border-color, #e2e8f0);
+          border: 1px solid var(--border-color, var(--c-border));
           border-radius: 12px;
           padding: 12px 14px;
           display: flex;
@@ -401,7 +402,7 @@ const OrgFacultyDashboard = () => {
         }
         .faculty-metric-card:hover {
           transform: translateY(-2px);
-          border-color: #cbd5e1;
+          border-color: var(--c-border);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
         }
         .faculty-metric-icon {
@@ -427,10 +428,10 @@ const OrgFacultyDashboard = () => {
           overflow: hidden;
         }
         .faculty-metric-label {
-          font-size: 10px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.4px;
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: none;
+          letter-spacing: 0;
           color: var(--text-secondary, #64748b);
           margin-bottom: 2px;
           white-space: nowrap;
@@ -441,7 +442,7 @@ const OrgFacultyDashboard = () => {
           font-size: 16px;
           font-weight: 800;
           line-height: 1.2;
-          font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: var(--font-sans);
           letter-spacing: -0.2px;
           color: var(--text-primary, #1e293b);
           white-space: nowrap;
@@ -449,7 +450,7 @@ const OrgFacultyDashboard = () => {
           text-overflow: ellipsis;
         }
         .faculty-metric-sub {
-          font-size: 10.5px;
+          font-size: 12px;
           font-weight: 600;
           margin-top: 2px;
           display: flex;
@@ -471,14 +472,14 @@ const OrgFacultyDashboard = () => {
           }
         }
         .subject-card {
-          border: 1px solid var(--border-color, #e2e8f0);
+          border: 1px solid var(--border-color, var(--c-border));
           border-radius: 14px;
           padding: 18px;
           background: var(--card-bg, #ffffff);
           transition: all 0.2s;
         }
         .subject-card:hover {
-          border-color: #cbd5e1;
+          border-color: var(--c-border);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
         }
         .subject-header-row {
@@ -495,7 +496,7 @@ const OrgFacultyDashboard = () => {
           flex-wrap: wrap;
         }
         .tag-pill {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
           padding: 3px 9px;
           border-radius: 12px;
@@ -506,13 +507,13 @@ const OrgFacultyDashboard = () => {
         .schedule-item {
           padding: 14px 16px;
           border-radius: 12px;
-          border: 1px solid var(--border-color, #e2e8f0);
+          border: 1px solid var(--border-color, var(--c-border));
           background: var(--card-bg, #ffffff);
           margin-bottom: 10px;
           transition: all 0.2s;
         }
         .schedule-item:hover {
-          border-color: #cbd5e1;
+          border-color: var(--c-border);
           box-shadow: 0 3px 8px rgba(0,0,0,0.03);
         }
         .quick-links-grid {
@@ -534,7 +535,7 @@ const OrgFacultyDashboard = () => {
             margin-bottom: 4px !important;
           }
           .persona-banner-details {
-            font-size: 11.5px !important;
+            font-size: 12px !important;
             gap: 6px !important;
           }
           .persona-switcher-wrapper {
@@ -543,7 +544,7 @@ const OrgFacultyDashboard = () => {
           }
           .persona-switcher-label {
             text-align: left !important;
-            font-size: 10px !important;
+            font-size: 12px !important;
             margin-bottom: 4px !important;
           }
           .persona-pill-group {
@@ -557,7 +558,7 @@ const OrgFacultyDashboard = () => {
             flex: 1 !important;
             justify-content: center !important;
             padding: 6px 4px !important;
-            font-size: 11px !important;
+            font-size: 12px !important;
             text-align: center !important;
             gap: 4px !important;
             white-space: nowrap !important;
@@ -592,43 +593,18 @@ const OrgFacultyDashboard = () => {
       {/* ======================================================== */}
       {/* TOP HERO & CONTEXTUAL ROLE / PERSONA SWITCHER            */}
       {/* ======================================================== */}
-      <div className="persona-banner">
-        <div>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: '#a5b4fc', marginBottom: '3px' }}>
-            <i className="fa-solid fa-id-card-clip me-1"></i> Academic Leadership &amp; Instruction
-          </div>
-          <h1 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px', letterSpacing: '-0.3px', color: '#ffffff' }}>
-            {privileges.name || facultyName}
-          </h1>
-          <div className="persona-banner-details" style={{ fontSize: '12px', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span><i className="fa-solid fa-graduation-cap me-1"></i> {privileges.designation || 'Faculty Member'}</span>
-            <span>&bull;</span>
-            <span><i className="fa-solid fa-building me-1"></i> {privileges.department || 'Department not set'}</span>
-            <span>&bull;</span>
-            <span><i className="fa-solid fa-hashtag me-1"></i> ID: {privileges.employeeCode || 'FAC001'}</span>
+      <header className="sh-greet ui-rise" style={{ marginBottom: 16 }}>
+        <div className="sh-avatar" aria-hidden="true">{String(privileges.name || facultyName || 'T').trim().charAt(0).toUpperCase()}</div>
+        <div className="sh-greet-text">
+          <h1>{(() => { const h = Number(new Date().toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' })); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()}, {String(privileges.name || facultyName || '').split(' ')[0]}</h1>
+          <div className="sh-meta">
+            <span className="sh-chip"><i className="fa-solid fa-graduation-cap" aria-hidden="true" /> {privileges.designation || 'Faculty'}</span>
+            {privileges.department && <span className="sh-chip"><i className="fa-solid fa-building" aria-hidden="true" /> {privileges.department}</span>}
+            {privileges.employeeCode && <span className="sh-chip"><i className="fa-solid fa-id-card" aria-hidden="true" /> {privileges.employeeCode}</span>}
+            <span className="sh-chip sh-chip--good"><i className={`fa-solid ${activePersona === 'hod' ? 'fa-landmark' : activePersona === 'class_teacher' ? 'fa-users-rectangle' : 'fa-chalkboard-user'}`} aria-hidden="true" /> {activePersona === 'hod' ? 'Head of department view' : activePersona === 'class_teacher' ? 'Class teacher view' : 'Teacher view'}</span>
           </div>
         </div>
-
-        {/* Active Context Status Indicator (Consolidated with Header Switcher) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <span style={{
-            background: 'rgba(255, 255, 255, 0.12)',
-            border: '1px solid rgba(255, 255, 255, 0.22)',
-            padding: '6px 14px',
-            borderRadius: '20px',
-            fontSize: '12px',
-            fontWeight: '700',
-            color: '#ffffff',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '7px',
-            backdropFilter: 'blur(8px)'
-          }}>
-            <i className={`fa-solid ${activePersona === 'hod' ? 'fa-landmark' : activePersona === 'class_teacher' ? 'fa-users-rectangle' : 'fa-chalkboard-user'}`}></i>
-            {activePersona === 'hod' ? 'HOD Department Desk' : activePersona === 'class_teacher' ? 'Class Teacher Monitor' : 'Faculty Workbench'}
-          </span>
-        </div>
-      </div>
+      </header>
 
       {/* ======================================================== */}
       {/* PERSONA 1: COURSE FACULTY WORKBENCH                      */}
@@ -639,28 +615,28 @@ const OrgFacultyDashboard = () => {
           <div className="faculty-kpi-grid">
             {/* Card 1: ALLOCATED COURSES */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
                 <i className="fa-solid fa-book-bookmark"></i>
               </div>
               <div className="faculty-metric-info">
-                <div className="faculty-metric-label">ALLOCATED COURSES</div>
+                <div className="faculty-metric-label">My subjects</div>
                 <div className="faculty-metric-value">{stats.totalAllocations} Subjects</div>
-                <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
-                  <span>Active Teaching Load</span>
+                <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>
+                  <span>Teaching this semester</span>
                 </div>
               </div>
             </div>
 
             {/* Card 2: CONDUCTED SESSIONS */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-clock"></i>
               </div>
               <div className="faculty-metric-info">
-                <div className="faculty-metric-label">CONDUCTED SESSIONS</div>
-                <div className="faculty-metric-value" style={{ color: '#059669' }}>{stats.totalSessions} Lectures</div>
+                <div className="faculty-metric-label">Classes taken</div>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{stats.totalSessions} Lectures</div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
-                  <span>Complies with AICTE Norms</span>
+                  <span>Attendance marked</span>
                 </div>
               </div>
             </div>
@@ -671,29 +647,29 @@ const OrgFacultyDashboard = () => {
                 <i className="fa-solid fa-users"></i>
               </div>
               <div className="faculty-metric-info">
-                <div className="faculty-metric-label">TARGET COHORTS</div>
+                <div className="faculty-metric-label">Sections</div>
                 <div className="faculty-metric-value" style={{ color: '#2563EB' }}>
-                  {stats.totalAllocations > 0 ? `${stats.totalAllocations} Teaching Sections` : '0 Cohorts'}
+                  {stats.totalAllocations > 0 ? `${stats.totalAllocations} Sections` : 'None yet'}
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
-                  <span>{stats.totalAllocations > 0 ? 'Active Assigned Cohorts' : 'No Allocated Sections'}</span>
+                  <span>{stats.totalAllocations > 0 ? 'Assigned to you' : 'No sections assigned'}</span>
                 </div>
               </div>
             </div>
 
             {/* Card 4: SYLLABUS DELIVERY */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-award"></i>
               </div>
               <div className="faculty-metric-info">
-                <div className="faculty-metric-label">SYLLABUS DELIVERY</div>
-                <div className="faculty-metric-value" style={{ color: '#D97706' }}>{stats.syllabusDeliveryPct}% Met</div>
+                <div className="faculty-metric-label">Syllabus covered</div>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>{stats.syllabusDeliveryPct}%</div>
                 <div className="faculty-metric-sub" style={{ color: stats.syllabusDeliveryPct > 0 ? '#059669' : 'var(--text-muted, #64748b)' }}>
                   {stats.syllabusDeliveryPct > 0 ? (
-                    <><i className="fa-solid fa-circle-check"></i> <span>NBA Target On Track</span></>
+                    <><i className="fa-solid fa-circle-check"></i> <span>On track</span></>
                   ) : (
-                    <span>Awaiting Session Data</span>
+                    <span>Starts after first class</span>
                   )}
                 </div>
               </div>
@@ -705,17 +681,17 @@ const OrgFacultyDashboard = () => {
             {/* Left Column */}
             <div>
               {/* Teaching Allocations Card */}
-              <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '14px' }}>
+              <div className="card" style={{ borderRadius: '16px', marginBottom: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '14px' }}>
                   <div>
-                    <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
-                      <i className="fa-solid fa-book-open" style={{ color: '#4f46e5' }}></i> My Teaching Allocations &amp; Active Pedagogies
+                    <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-text-strong)' }}>
+                      <i className="fa-solid fa-book-open" style={{ color: 'var(--c-brand)' }}></i> My subjects
                     </h2>
                     <div style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', marginTop: '3px' }}>
-                      Manage syllabus, modular lesson plans, and NBA course outcome rubrics
+                      Take attendance or add tasks for each subject.
                     </div>
                   </div>
-                  <Link to="/unilms/faculty/subjects" className="btn btn-primary" style={{ fontSize: '12px', padding: '7px 16px', borderRadius: '10px', background: '#4F46E5', color: '#fff', textDecoration: 'none', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <Link to="/unilms/faculty/subjects" className="btn btn-primary" style={{ fontSize: '12px', padding: '7px 16px', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', textDecoration: 'none', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     All Subjects <i className="fa-solid fa-arrow-right"></i>
                   </Link>
                 </div>
@@ -726,21 +702,21 @@ const OrgFacultyDashboard = () => {
                       <div key={alloc.id} className="subject-card" style={{ background: '#faf5ff', borderColor: '#e9d5ff' }}>
                         <div className="subject-header-row">
                           <div>
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#6b21a8', background: '#ede9fe', padding: '3px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#6b21a8', background: 'var(--c-brand-tint)', padding: '3px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                               {alloc.subject?.code || 'COURSE'} &bull; {alloc.subject?.credits || 3.0} CREDITS
                             </span>
-                            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1f2937', margin: '8px 0 3px' }}>
+                            <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#1f2937', margin: '8px 0 3px' }}>
                               {alloc.subject?.name || alloc.subject?.title || 'Academic Course'}
                             </h3>
                             <div style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
-                              {alloc.cohortName || alloc.semester_name || 'Active Cohort'} &bull; OBE Framework Active
+                              {alloc.cohortName || alloc.semester_name || 'Active Cohort'}
                             </div>
                           </div>
                           <div className="subject-action-btns">
-                            <Link to="/unilms/faculty/attendance" className="btn btn-outline" style={{ fontSize: '11.5px', padding: '5px 12px', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', textDecoration: 'none', fontWeight: '600' }} title="Mark Attendance">
+                            <Link to="/unilms/faculty/attendance" className="btn btn-outline" style={{ fontSize: '12px', padding: '5px 12px', borderRadius: '8px', border: '1px solid #d1d5db', background: 'var(--c-surface)', color: 'var(--c-text)', textDecoration: 'none', fontWeight: '600' }} title="Mark Attendance">
                               <i className="fa-solid fa-clipboard-user me-1 text-primary"></i> Attendance
                             </Link>
-                            <Link to="/unilms/faculty/assignments" className="btn btn-outline" style={{ fontSize: '11.5px', padding: '5px 12px', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', textDecoration: 'none', fontWeight: '600' }} title="Assessments">
+                            <Link to="/unilms/faculty/assignments" className="btn btn-outline" style={{ fontSize: '12px', padding: '5px 12px', borderRadius: '8px', border: '1px solid #d1d5db', background: 'var(--c-surface)', color: 'var(--c-text)', textDecoration: 'none', fontWeight: '600' }} title="Assessments">
                               <i className="fa-solid fa-file-pen me-1 text-warning"></i> Tasks
                             </Link>
                           </div>
@@ -757,29 +733,29 @@ const OrgFacultyDashboard = () => {
               </div>
 
               {/* Continuous Evaluation Card */}
-              <div className="card" style={{ borderRadius: '16px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
-                  <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
-                    <i className="fa-solid fa-list-check" style={{ color: '#f59e0b' }}></i> Continuous Evaluation &amp; Rubric Grading
+              <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-text-strong)' }}>
+                    <i className="fa-solid fa-list-check" style={{ color: '#f59e0b' }}></i> Marks and grading
                   </h2>
-                  <Link to="/unilms/faculty/marks" style={{ fontSize: '12.5px', color: '#4F46E5', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    Evaluation Desk <i className="fa-solid fa-arrow-right"></i>
+                  <Link to="/unilms/faculty/marks" style={{ fontSize: '12.5px', color: 'var(--c-brand)', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    Enter marks <i className="fa-solid fa-arrow-right"></i>
                   </Link>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ textAlign: 'center', padding: '24px 16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '28px', color: '#6366f1', marginBottom: '8px' }}>
+                  <div style={{ textAlign: 'center', padding: '24px 16px', background: 'var(--c-surface-subtle)', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
+                    <div style={{ fontSize: '22px', color: 'var(--c-brand)', marginBottom: '8px' }}>
                       <i className="fa-solid fa-graduation-cap"></i>
                     </div>
-                    <div style={{ fontWeight: '700', fontSize: '14px', color: '#1e293b', marginBottom: '4px' }}>
-                      Course Continuous Evaluation Desk
+                    <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--c-text-strong)', marginBottom: '4px' }}>
+                      Enter and review marks
                     </div>
                     <div style={{ fontSize: '12.5px', color: 'var(--text-muted, #64748b)', maxWidth: '420px', margin: '0 auto 12px' }}>
-                      Record subject-wise assignment rubric scores, mid-term evaluations, and track Course Outcome (CO) attainment across enrolled cohorts.
+                      Record test and assignment marks; outcome attainment updates automatically.
                     </div>
-                    <Link to="/unilms/faculty/marks" className="btn btn-sm" style={{ background: '#4F46E5', color: '#fff', padding: '6px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <i className="fa-solid fa-pen-to-square"></i> Open Marks Evaluation Desk
+                    <Link to="/unilms/faculty/marks" className="btn btn-sm" style={{ background: 'var(--c-brand)', color: '#fff', padding: '6px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <i className="fa-solid fa-pen-to-square"></i> Open marks entry
                     </Link>
                   </div>
                 </div>
@@ -789,12 +765,12 @@ const OrgFacultyDashboard = () => {
             {/* Right Column */}
             <div>
               {/* Today's Schedule Card */}
-              <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
-                  <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
+              <div className="card" style={{ borderRadius: '16px', marginBottom: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-text-strong)' }}>
                     <i className="fa-solid fa-clock" style={{ color: '#0ea5e9' }}></i> Today's Schedule ({new Date().toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })})
                   </h2>
-                  <Link to="/unilms/faculty/timetable" style={{ fontSize: '12.5px', color: '#4F46E5', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Link to="/unilms/faculty/timetable" style={{ fontSize: '12.5px', color: 'var(--c-brand)', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     Weekly Timetable <i className="fa-solid fa-arrow-right"></i>
                   </Link>
                 </div>
@@ -802,17 +778,17 @@ const OrgFacultyDashboard = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {todaySchedule.length > 0 ? (
                     todaySchedule.map((slot, idx) => (
-                      <div key={slot.id || idx} className="schedule-item" style={{ background: '#f8fafc' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', color: '#4f46e5' }}>
+                      <div key={slot.id || idx} className="schedule-item" style={{ background: 'var(--c-surface-subtle)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)' }}>
                           <span>Period {slot.periodNumber || (idx + 1)} ({slot.time || '10:00 AM - 11:00 AM'})</span>
-                          <span style={{ color: '#64748b', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> {slot.room || 'Classroom'}</span>
+                          <span style={{ color: 'var(--c-text-muted)', fontWeight: '600' }}><i className="fa-solid fa-location-dot me-1"></i> {slot.room || 'Classroom'}</span>
                         </div>
-                        <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#1f2937', marginTop: '4px' }}>
+                        <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1f2937', marginTop: '4px' }}>
                           {slot.subject_code ? `${slot.subject_code} - ${slot.subject_name}` : (slot.subject_name || 'Academic Course')}
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--c-border)' }}>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{slot.cohort_name || 'Active Cohort'}</span>
-                          <Link to="/unilms/faculty/attendance" className="btn btn-primary" style={{ fontSize: '11px', padding: '5px 12px', borderRadius: '8px', background: '#4F46E5', color: '#ffffff', textDecoration: 'none', fontWeight: '600' }}>
+                          <Link to="/unilms/faculty/attendance" className="btn btn-primary" style={{ fontSize: '12px', padding: '5px 12px', borderRadius: '8px', background: 'var(--c-brand)', color: '#ffffff', textDecoration: 'none', fontWeight: '600' }}>
                             <i className="fa-solid fa-clipboard-user me-1"></i> Mark Attendance
                           </Link>
                         </div>
@@ -828,21 +804,21 @@ const OrgFacultyDashboard = () => {
               </div>
 
               {/* Quick Links Card */}
-              <div className="card" style={{ borderRadius: '16px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px', color: '#1e293b' }}>
-                  <i className="fa-solid fa-bolt me-1" style={{ color: '#f59e0b' }}></i> Teaching Suite Quick Links
+              <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '12px', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-bolt me-1" style={{ color: '#f59e0b' }}></i> Quick actions
                 </h2>
                 <div className="quick-links-grid">
-                  <Link to="/unilms/faculty/attendance" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
-                    <i className="fa-solid fa-clipboard-user me-2" style={{ color: '#10b981', fontSize: '15px' }}></i> Mark Attendance
+                  <Link to="/unilms/faculty/attendance" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
+                    <i className="fa-solid fa-clipboard-user me-2" style={{ color: 'var(--c-success-fg)', fontSize: '15px' }}></i> Mark Attendance
                   </Link>
-                  <Link to="/unilms/faculty/assignments" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
-                    <i className="fa-solid fa-plus-circle me-2" style={{ color: '#4F46E5', fontSize: '15px' }}></i> New Assignment
+                  <Link to="/unilms/faculty/assignments" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
+                    <i className="fa-solid fa-plus-circle me-2" style={{ color: 'var(--c-brand)', fontSize: '15px' }}></i> New Assignment
                   </Link>
-                  <Link to="/unilms/faculty/materials" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
-                    <i className="fa-solid fa-file-pdf me-2" style={{ color: '#ef4444', fontSize: '15px' }}></i> Upload Lecture PDF
+                  <Link to="/unilms/faculty/materials" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
+                    <i className="fa-solid fa-file-pdf me-2" style={{ color: 'var(--c-danger-fg)', fontSize: '15px' }}></i> Upload Lecture PDF
                   </Link>
-                  <Link to="/unilms/faculty/co_po_matrix" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
+                  <Link to="/unilms/faculty/co_po_matrix" className="btn btn-outline" style={{ fontSize: '12px', padding: '12px', justifyContent: 'flex-start', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center' }}>
                     <i className="fa-solid fa-chart-line me-2" style={{ color: '#8b5cf6', fontSize: '15px' }}></i> CO-PO Mapping
                   </Link>
                 </div>
@@ -861,17 +837,17 @@ const OrgFacultyDashboard = () => {
           <div className="faculty-kpi-grid">
             {/* Card 1: CLASS TEACHER SECTION */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-users"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">CLASS TEACHER SECTION</div>
-                <div className="faculty-metric-value" style={{ fontSize: '15px' }}>
+                <div className="faculty-metric-value" style={{ fontSize: '14px' }}>
                   {privileges?.assignedSections && privileges.assignedSections.length > 0
                     ? privileges.assignedSections[0]
                     : 'BTECH-CSE (2026 - 2030 Batch) • Section A'}
                 </div>
-                <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+                <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                   <span>{cohortTotalStudents} Enrolled Students</span>
                 </div>
               </div>
@@ -879,12 +855,12 @@ const OrgFacultyDashboard = () => {
 
             {/* Card 2: CUMULATIVE ATTENDANCE */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
                 <i className="fa-solid fa-chart-pie"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">CUMULATIVE ATTENDANCE</div>
-                <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>Active</div>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>Active</div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
                   <span>Batch Schedule Live</span>
                 </div>
@@ -893,7 +869,7 @@ const OrgFacultyDashboard = () => {
 
             {/* Card 3: DEFAULTERS WATCHLIST */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)' }}>
                 <i className="fa-solid fa-triangle-exclamation"></i>
               </div>
               <div className="faculty-metric-info">
@@ -909,12 +885,12 @@ const OrgFacultyDashboard = () => {
 
             {/* Card 4: PENDING LEAVES & OD */}
             <div className="faculty-metric-card">
-              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+              <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-envelope-open-text"></i>
               </div>
               <div className="faculty-metric-info">
                 <div className="faculty-metric-label">PENDING LEAVES &amp; OD</div>
-                <div className="faculty-metric-value" style={{ color: '#D97706' }}>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>
                   {leaveRequests.filter(l => l.status === 'pending').length} Requests
                 </div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
@@ -927,15 +903,15 @@ const OrgFacultyDashboard = () => {
           <div className="workbench-grid">
             {/* Left: Defaulters */}
             <div>
-              <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
+              <div className="card" style={{ borderRadius: '16px', marginBottom: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '12px' }}>
                   <div>
-                    <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <i className="fa-solid fa-triangle-exclamation"></i> Cumulative Attendance Defaulters (&lt; {attendanceThreshold}%)
                     </h2>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Aggregate attendance across {facultyAllocations.length || 0} allocated subject(s)</div>
                   </div>
-                  <Link to="/unilms/faculty/class_teacher_monitor" className="btn btn-outline" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', border: '1px solid #d1d5db', background: '#fff', textDecoration: 'none', color: '#374151', fontWeight: '600' }}>
+                  <Link to="/unilms/faculty/class_teacher_monitor" className="btn btn-outline" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', border: '1px solid #d1d5db', background: 'var(--c-surface)', textDecoration: 'none', color: 'var(--c-text)', fontWeight: '600' }}>
                     Detailed Cohort Monitor <i className="fa-solid fa-arrow-right ms-1"></i>
                   </Link>
                 </div>
@@ -943,7 +919,7 @@ const OrgFacultyDashboard = () => {
                 <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                   <table style={{ width: '100%', minWidth: '480px', borderCollapse: 'collapse', fontSize: '13px' }}>
                     <thead>
-                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                      <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                         <th style={{ padding: '10px 12px', fontWeight: '700' }}>Roll No</th>
                         <th style={{ padding: '10px 12px', fontWeight: '700' }}>Student Name</th>
                         <th style={{ padding: '10px 12px', fontWeight: '700' }}>Attendance</th>
@@ -955,7 +931,7 @@ const OrgFacultyDashboard = () => {
                         <TableSkeletonLoader columns={4} rows={defaulterSize || 3} />
                       ) : paginatedDefaulters.length === 0 ? (
                         <tr>
-                          <td colSpan={4} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                          <td colSpan={4} style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                             No attendance defaulters found.
                           </td>
                         </tr>
@@ -965,7 +941,7 @@ const OrgFacultyDashboard = () => {
                             <td style={{ padding: '12px', fontFamily: 'monospace', fontWeight: '700' }}>{st.roll}</td>
                             <td style={{ padding: '12px', fontWeight: '600' }}>{st.name}</td>
                             <td style={{ padding: '12px' }}>
-                              <span style={{ background: '#fee2e2', color: '#b91c1c', padding: '3px 8px', borderRadius: '12px', fontWeight: '700', fontSize: '12px' }}>{st.attendance}%</span>
+                              <span style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: '12px', fontWeight: '700', fontSize: '12px' }}>{st.attendance}%</span>
                             </td>
                             <td style={{ padding: '12px', textAlign: 'right' }}>
                               <button
@@ -993,7 +969,7 @@ const OrgFacultyDashboard = () => {
                                   border: `1px solid ${sentAlerts[st.id] ? '#86EFAC' : !st.hasParent ? '#CBD5E1' : '#fca5a5'}`,
                                   padding: '4px 10px',
                                   borderRadius: '6px',
-                                  fontSize: '11.5px',
+                                  fontSize: '12px',
                                   fontWeight: '600',
                                   cursor: !st.hasParent || sentAlerts[st.id] ? 'not-allowed' : 'pointer',
                                 }}
@@ -1021,19 +997,19 @@ const OrgFacultyDashboard = () => {
 
             {/* Right: Leave requests & notes */}
             <div>
-              <div className="card" style={{ borderRadius: '16px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '17px', fontWeight: '800', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#1e293b' }}>
+              <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: '14px', fontWeight: '700', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-text-strong)' }}>
                     <i className="fa-solid fa-envelope-open-text" style={{ color: '#f59e0b' }}></i> Leave / OD Approvals
                   </h2>
-                  <Link to="/unilms/faculty/leaves" style={{ fontSize: '12px', fontWeight: 700, color: '#4f46e5', textDecoration: 'none' }}>
+                  <Link to="/unilms/faculty/leaves" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-brand)', textDecoration: 'none' }}>
                     View All ({leaveRequests.filter((r) => r.status === 'approved').length} Approved)
                   </Link>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {leaveRequests.filter((r) => r.status === 'pending' || r.status === 'approved').length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '24px 16px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', color: '#64748b', fontSize: '13px' }}>
+                    <div style={{ textAlign: 'center', padding: '24px 16px', background: 'var(--c-surface-subtle)', borderRadius: '10px', border: '1px solid var(--c-border)', color: 'var(--c-text-muted)', fontSize: '13px' }}>
                       <i className="fa-solid fa-circle-check text-success me-1"></i> No pending or approved leave requests from class cohort.
                     </div>
                   ) : (
@@ -1041,18 +1017,18 @@ const OrgFacultyDashboard = () => {
                       .filter((r) => r.status === 'pending' || r.status === 'approved')
                       .slice(0, 6)
                       .map(req => (
-                      <div key={req.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: req.status === 'approved' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#f8fafc' }}>
+                      <div key={req.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: req.status === 'approved' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#f8fafc' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: '700', fontSize: '13.5px', color: '#1e293b' }}>{req.name} ({req.roll})</span>
-                          <span style={{ fontSize: '11px', fontWeight: '700', background: '#e0e7ff', color: '#4338ca', padding: '2px 8px', borderRadius: '10px' }}>{req.type}</span>
+                          <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--c-text-strong)' }}>{req.name} ({req.roll})</span>
+                          <span style={{ fontSize: '12px', fontWeight: '700', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '2px 8px', borderRadius: '10px' }}>{req.type}</span>
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}><i className="fa-solid fa-calendar me-1"></i> {req.dates}</div>
-                        <div style={{ fontSize: '12px', color: '#334155', marginTop: '4px' }}>{req.reason}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}><i className="fa-solid fa-calendar me-1"></i> {req.dates}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '4px' }}>{req.reason}</div>
                         {req.attachmentFileId && (
                           <button
                             type="button"
                             onClick={() => filesService.downloadFile(req.attachmentFileId, req.attachmentName || 'leave-document.pdf')}
-                            style={{ marginTop: '6px', background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '3px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                            style={{ marginTop: '6px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: 'none', borderRadius: '6px', padding: '3px 8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                           >
                             <i className="fa-solid fa-file-pdf me-1"></i>
                             {req.attachmentName || 'View PDF'}
@@ -1060,11 +1036,11 @@ const OrgFacultyDashboard = () => {
                         )}
 
                         {req.status === 'pending' ? (
-                          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--c-border)', flexWrap: 'wrap' }}>
                             <button type="button" onClick={() => handleLeaveAction(req.id, 'approved')} style={{ flex: 1, padding: '5px', background: '#059669', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
                               <i className="fa-solid fa-check me-1"></i> Approve
                             </button>
-                            <button type="button" onClick={() => handleLeaveAction(req.id, 'declined')} style={{ flex: 1, padding: '5px', background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
+                            <button type="button" onClick={() => handleLeaveAction(req.id, 'declined')} style={{ flex: 1, padding: '5px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>
                               <i className="fa-solid fa-xmark me-1"></i> Decline
                             </button>
                           </div>
@@ -1120,7 +1096,7 @@ const OrgFacultyDashboard = () => {
               <div className="faculty-metric-info" style={{ width: '100%' }}>
                 <div className="faculty-metric-label">ACTIVE COURSES</div>
                 <div className="faculty-metric-value" style={{ color: '#0284C7' }}>{stats.totalAllocations} Subjects</div>
-                <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+                <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                   <i className="fa-solid fa-check"></i>
                   <span>{stats.totalAllocations > 0 ? 'Allocated' : 'No Allocated Subjects'}</span>
                 </div>
@@ -1131,7 +1107,7 @@ const OrgFacultyDashboard = () => {
             <div className="faculty-metric-card" style={{ borderLeft: '3.5px solid #F59E0B' }}>
               <div className="faculty-metric-info" style={{ width: '100%' }}>
                 <div className="faculty-metric-label">LAB OCCUPANCY</div>
-                <div className="faculty-metric-value" style={{ color: '#D97706' }}>—</div>
+                <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>—</div>
                 <div className="faculty-metric-sub" style={{ color: 'var(--text-muted, #64748b)' }}>
                   <span>Practical / Lab Batches</span>
                 </div>
@@ -1141,12 +1117,12 @@ const OrgFacultyDashboard = () => {
 
           <div className="workbench-grid">
             <div>
-              <div className="card" style={{ borderRadius: '16px', marginBottom: '24px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' }}>
-                  <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-network-wired" style={{ color: '#4F46E5' }}></i> Department Workload &amp; Faculty Allocations
+              <div className="card" style={{ borderRadius: '16px', marginBottom: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fa-solid fa-network-wired" style={{ color: 'var(--c-brand)' }}></i> Department Workload &amp; Faculty Allocations
                   </h2>
-                  <Link to="/unilms/faculty/allocations" className="btn btn-primary" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', background: '#4F46E5', color: '#fff', textDecoration: 'none', fontWeight: '600' }}>
+                  <Link to="/unilms/faculty/allocations" className="btn btn-primary" style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', textDecoration: 'none', fontWeight: '600' }}>
                     Manage Allocations <i className="fa-solid fa-arrow-right ms-1"></i>
                   </Link>
                 </div>
@@ -1154,7 +1130,7 @@ const OrgFacultyDashboard = () => {
                 <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                   <table style={{ width: '100%', minWidth: '480px', borderCollapse: 'collapse', fontSize: '13px' }}>
                     <thead>
-                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                      <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                         <th style={{ padding: '10px 12px' }}>Faculty Member</th>
                         <th style={{ padding: '10px 12px' }}>Course Assigned</th>
                         <th style={{ padding: '10px 12px' }}>Batch</th>
@@ -1166,7 +1142,7 @@ const OrgFacultyDashboard = () => {
                         <TableSkeletonLoader columns={4} rows={workloadSize || 3} />
                       ) : paginatedWorkload.length === 0 ? (
                         <tr>
-                          <td colSpan={4} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                          <td colSpan={4} style={{ textAlign: 'center', padding: '18px', color: 'var(--text-muted)' }}>
                             No faculty workloads found.
                           </td>
                         </tr>
@@ -1197,24 +1173,24 @@ const OrgFacultyDashboard = () => {
             </div>
 
             <div>
-              <div className="card" style={{ borderRadius: '16px', background: '#ffffff', border: '1px solid var(--border-color, #e2e8f0)', padding: '22px' }}>
-                <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px', color: '#1e293b' }}>
-                  <i className="fa-solid fa-sliders me-1" style={{ color: '#4F46E5' }}></i> HOD Executive Actions
+              <div className="card" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', padding: '22px' }}>
+                <h2 style={{ fontSize: '14px', fontWeight: '700', margin: '0 0 14px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '10px', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-sliders me-1" style={{ color: 'var(--c-brand)' }}></i> HOD Executive Actions
                 </h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <Link to="/unilms/faculty/allocations" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Link to="/unilms/faculty/allocations" style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span><i className="fa-solid fa-user-tie me-2 text-primary"></i> Allocate Teaching Load</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
-                  <Link to="/unilms/faculty/subjects" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Link to="/unilms/faculty/subjects" style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span><i className="fa-solid fa-book me-2 text-primary"></i> Review Department Curricula</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
-                  <Link to="/unilms/faculty/timetable" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Link to="/unilms/faculty/timetable" style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span><i className="fa-solid fa-calendar-days me-2 text-primary"></i> Department Timetable Master</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
-                  <Link to="/unilms/faculty/po_attainment" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc', textDecoration: 'none', color: '#1e293b', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Link to="/unilms/faculty/po_attainment" style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', textDecoration: 'none', color: 'var(--c-text-strong)', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span><i className="fa-solid fa-award me-2 text-primary"></i> NBA CO-PO Attainment Report</span>
                     <i className="fa-solid fa-chevron-right text-muted"></i>
                   </Link>
@@ -1226,12 +1202,12 @@ const OrgFacultyDashboard = () => {
       )}
 
       {feedbackSummary && (
-        <div className="card mt-4" style={{ borderRadius: '16px', background: '#fff', border: '1px solid #e2e8f0', padding: '20px' }}>
+        <div className="card mt-4" style={{ borderRadius: '16px', background: 'var(--c-surface)', border: '1px solid var(--c-border)', padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
               <i className="fa-solid fa-star text-warning me-2"></i> Anonymous Student Feedback Summary
             </h4>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#4F46E5' }}>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)' }}>
               Avg Rating: {feedbackSummary.averageRating || 0} / 5 ({feedbackSummary.totalResponses || 0} responses)
             </div>
           </div>
@@ -1240,9 +1216,9 @@ const OrgFacultyDashboard = () => {
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
               {feedbackSummary.subjects.map((sub, idx) => (
-                <div key={idx} style={{ padding: '12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                <div key={idx} style={{ padding: '12px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)' }}>
                   <div style={{ fontWeight: '700', fontSize: '13px' }}>{sub.subjectName}</div>
-                  <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                     {sub.averageRating} / 5 ({sub.responses} response{sub.responses === 1 ? '' : 's'})
                   </div>
                 </div>

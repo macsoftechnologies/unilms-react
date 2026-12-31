@@ -160,14 +160,14 @@ const LmsPortalHostel = () => {
               
             </h1>
             <p style={{ margin: '4px 0 0', color: 'var(--text-muted)' }}>
-              Apply for on-campus student residences, request room category upgrades, and view allotment room keys.
+              Apply for a room and see your allotment.
             </p>
           </div>
         </div>
       </div>
 
       {toastMsg && (
-        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
+        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--c-success-fg)", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
           <i className="fa-solid fa-circle-check" style={{ fontSize: "18px" }}></i>
           <span>{toastMsg}</span>
         </div>
@@ -183,9 +183,9 @@ const LmsPortalHostel = () => {
             style={{
               padding: '16px 20px',
               borderLeft: '4px solid #06B6D4',
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
+              borderTop: '1px solid var(--border, var(--c-border))',
+              borderRight: '1px solid var(--border, var(--c-border))',
+              borderBottom: '1px solid var(--border, var(--c-border))',
               borderRadius: '14px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
@@ -198,23 +198,23 @@ const LmsPortalHostel = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(6, 182, 212, 0.12)', color: '#06B6D4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(6, 182, 212, 0.12)', color: '#06B6D4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                 <i className="fa-solid fa-hotel"></i>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Current Residential Allotment
                 </div>
-                <div style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '2px' }}>
                   {(activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name) ? `${activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name}, ` : ''}
                   {activeAlloc.room?.roomNumber ? `Room ${activeAlloc.room.roomNumber} (${activeAlloc.bedNumber || 'Bed Assigned'})` : (activeAlloc.bedNumber || 'Hostel Room Allotted')}
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                   {activeAlloc.room?.hostel?.name || activeAlloc.room?.block?.name || 'Hostel'} &bull; Resident: {studentName || 'Student'}{rollNumber && rollNumber !== '-' ? ` (${rollNumber})` : ''}
                 </div>
               </div>
             </div>
-            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontSize: '12px', padding: '6px 14px', borderRadius: '20px', fontWeight: '800' }}>
+            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontSize: '12px', padding: '6px 14px', borderRadius: '20px', fontWeight: '700' }}>
               <i className="fa-solid fa-circle-check me-1"></i> ACTIVE &amp; ALLOTTED
             </span>
           </div>
@@ -224,11 +224,11 @@ const LmsPortalHostel = () => {
       <div className="lms-portal-grid-split">
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(6, 182, 212, 0.1)", color: "var(--info)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(6, 182, 212, 0.1)", color: "var(--info)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px" }}>
               <i className="fa-solid fa-hotel"></i>
             </div>
             <div>
-              <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>Apply for Accommodation</h3>
+              <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>Apply for Accommodation</h3>
               <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Includes High-Speed WiFi &amp; Mess Dining</span>
             </div>
           </div>
@@ -275,31 +275,31 @@ const LmsPortalHostel = () => {
 
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>
-              <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: "var(--primary)" }}></i> Accommodation Dossier &amp; Keys
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>
+              <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: "var(--primary)" }}></i> Room history &amp; keys
             </h3>
-            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", padding: "3px 8px", borderRadius: "10px", fontWeight: "700" }}>
+            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", padding: "3px 8px", borderRadius: "10px", fontWeight: "700" }}>
               {totalItems} Allotments • {requests.length} Requests
             </span>
           </div>
 
           {requests.length > 0 && (
             <div style={{ marginBottom: "18px", padding: "12px", borderRadius: "10px", background: "var(--bg-canvas)", border: "1px solid var(--border)" }}>
-              <div style={{ fontSize: "12.5px", fontWeight: "800", marginBottom: "8px", color: "var(--text-main)" }}>My Hostel Requests</div>
+              <div style={{ fontSize: "12.5px", fontWeight: "700", marginBottom: "8px", color: "var(--text-main)" }}>My Hostel Requests</div>
               {requests.map((r) => (
                 <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border)", fontSize: "12.5px" }}>
                   <div>
                     <div style={{ fontWeight: "700" }}>{r.roomType || 'Hostel Room'}</div>
-                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                       From {formatDate(r.fromDate)} {r.decisionNote ? `• ${r.decisionNote}` : ''}
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: String(r.status || '').toUpperCase() === 'APPROVED' ? '#DCFCE7' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: String(r.status || '').toUpperCase() === 'APPROVED' ? '#16A34A' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#DC2626' : '#D97706' }}>
+                    <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "12px", fontWeight: "700", background: String(r.status || '').toUpperCase() === 'APPROVED' ? '#DCFCE7' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: String(r.status || '').toUpperCase() === 'APPROVED' ? '#16A34A' : String(r.status || '').toUpperCase() === 'REJECTED' ? '#DC2626' : '#D97706' }}>
                       {r.status}
                     </span>
                     {String(r.status || '').toUpperCase() === 'PENDING' && (
-                      <button type="button" onClick={() => handleCancelRequest(r)} style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}>
+                      <button type="button" onClick={() => handleCancelRequest(r)} style={{ padding: "3px 8px", fontSize: "12px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "var(--c-danger-bg)", color: "var(--c-danger-fg)", cursor: "pointer", fontWeight: "700" }}>
                         Cancel
                       </button>
                     )}
@@ -313,9 +313,9 @@ const LmsPortalHostel = () => {
             <table className="data-table" style={{ width: "100%", minWidth: "480px", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: "var(--bg-canvas)" }}>
-                  <th style={{ padding: "10px 14px", fontSize: "11.5px", color: "var(--text-muted)" }}>Applied Date</th>
-                  <th style={{ padding: "10px 14px", fontSize: "11.5px", color: "var(--text-muted)" }}>Room Category &amp; Block</th>
-                  <th style={{ padding: "10px 14px", textAlign: "center", fontSize: "11.5px", color: "var(--text-muted)" }}>Allotment Status</th>
+                  <th style={{ padding: "10px 14px", fontSize: "12px", color: "var(--text-muted)" }}>Applied Date</th>
+                  <th style={{ padding: "10px 14px", fontSize: "12px", color: "var(--text-muted)" }}>Room Category &amp; Block</th>
+                  <th style={{ padding: "10px 14px", textAlign: "center", fontSize: "12px", color: "var(--text-muted)" }}>Allotment Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -334,10 +334,10 @@ const LmsPortalHostel = () => {
                         {alloc.allocatedFrom ? new Date(alloc.allocatedFrom).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : (alloc.appliedDate || 'Today')}
                       </td>
                       <td style={{ padding: "12px 14px" }}>
-                        <div style={{ fontWeight: "800", fontSize: "13px", color: "var(--text-main)" }}>
+                        <div style={{ fontWeight: "700", fontSize: "13px", color: "var(--text-main)" }}>
                           {alloc.room?.hostel?.name || 'Block B - Aryabhata Residency'} &bull; Room {alloc.room?.roomNumber || 'B-304'}
                         </div>
-                        <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                        <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                           {alloc.bedNumber || alloc.room?.roomType || '—'}
                         </span>
                       </td>
@@ -345,7 +345,7 @@ const LmsPortalHostel = () => {
                         <span className="badge" style={{
                           background: String(alloc.status || '').toUpperCase() === "ACTIVE" || String(alloc.status || '').toUpperCase() === "ALLOTTED" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
                           color: String(alloc.status || '').toUpperCase() === "ACTIVE" || String(alloc.status || '').toUpperCase() === "ALLOTTED" ? "var(--success)" : "var(--warning)",
-                          fontSize: "11px",
+                          fontSize: "12px",
                           padding: "4px 10px",
                           borderRadius: "8px",
                           fontWeight: "700"
@@ -371,8 +371,8 @@ const LmsPortalHostel = () => {
           />
 
           <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--border)" }}>
-            <h4 style={{ fontSize: "15px", fontWeight: "800", margin: "0 0 12px", color: "var(--text-main)" }}>
-              <i className="fa-solid fa-person-walking-arrow-right me-2" style={{ color: "#D97706" }}></i>
+            <h4 style={{ fontSize: "14px", fontWeight: "700", margin: "0 0 12px", color: "var(--text-main)" }}>
+              <i className="fa-solid fa-person-walking-arrow-right me-2" style={{ color: "var(--c-warning-fg)" }}></i>
               Outing &amp; Gatepass Requests
             </h4>
             <form
@@ -400,7 +400,7 @@ const LmsPortalHostel = () => {
               style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", marginBottom: "14px", alignItems: "end" }}
             >
               <div>
-                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Purpose / Destination *</label>
+                <label style={{ fontSize: "12px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Purpose / Destination *</label>
                 <input
                   type="text"
                   required
@@ -411,7 +411,7 @@ const LmsPortalHostel = () => {
                 />
               </div>
               <div>
-                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Out Date &amp; Time</label>
+                <label style={{ fontSize: "12px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Out Date &amp; Time</label>
                 <div className="outing-datetime" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                   <div style={{ flex: "1 1 135px", minWidth: "135px" }}>
                     <IndianDateInput
@@ -430,7 +430,7 @@ const LmsPortalHostel = () => {
                 </div>
               </div>
               <div>
-                <label style={{ fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Expected Return</label>
+                <label style={{ fontSize: "12px", fontWeight: "700", display: "block", marginBottom: "4px" }}>Expected Return</label>
                 <div className="outing-datetime" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                   <div style={{ flex: "1 1 135px", minWidth: "135px" }}>
                     <IndianDateInput
@@ -460,7 +460,7 @@ const LmsPortalHostel = () => {
                   <div key={o.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderRadius: "8px", background: "var(--bg-canvas)", border: "1px solid var(--border)", fontSize: "12.5px" }}>
                     <div>
                       <strong>{o.purpose}</strong>
-                      <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                      <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                         Out: {o.outTime ? new Date(o.outTime).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
                         {o.expectedReturnTime ? ` • Return: ${new Date(o.expectedReturnTime).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}
                       </div>

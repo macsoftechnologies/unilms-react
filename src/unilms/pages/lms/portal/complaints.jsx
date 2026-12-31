@@ -107,7 +107,7 @@ const LmsPortalComplaints = () => {
               
             </h1>
             <p style={{ margin: '4px 0 0', color: 'var(--text-muted)' }}>
-              Direct communication channel with department heads, facility managers, and the Internal Complaints Committee (ICC).
+              Raise a complaint and track its status.
             </p>
           </div>
         </div>
@@ -127,21 +127,21 @@ const LmsPortalComplaints = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid var(--primary, #4F46E5)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
             Total Complaints
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
             {complaints.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Logged</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
             <i className="fa-solid fa-ticket me-1"></i> Active Audit Ledger
           </div>
         </div>
@@ -151,21 +151,21 @@ const LmsPortalComplaints = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
             Resolved
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: '#10B981', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '2px', lineHeight: '1.2' }}>
             {resolvedCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Under SLA</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> Redressed by Dean / Warden
           </div>
         </div>
@@ -175,21 +175,21 @@ const LmsPortalComplaints = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid #06B6D4',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
             In Progress
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
             {inProgressCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Active</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#0891B2', fontWeight: '700', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: '#0891B2', fontWeight: '700', marginTop: '4px' }}>
             <i className="fa-solid fa-spinner fa-spin me-1"></i> Assigned to Investigation
           </div>
         </div>
@@ -199,28 +199,28 @@ const LmsPortalComplaints = () => {
           style={{
             padding: '12px 16px',
             borderLeft: '4px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '12px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
             Pending
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
             {pendingCount} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Queued</span>
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '4px' }}>
             <i className="fa-solid fa-clock me-1"></i> Awaiting SLA Allocation
           </div>
         </div>
       </div>
 
       {toastMsg && (
-        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
+        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--c-success-fg)", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
           <i className="fa-solid fa-circle-check" style={{ fontSize: "18px" }}></i>
           <span>{toastMsg}</span>
         </div>
@@ -229,11 +229,11 @@ const LmsPortalComplaints = () => {
       <div className="lms-portal-grid-split">
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", color: "var(--danger)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", color: "var(--danger)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px" }}>
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-              <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>Lodge New Grievance</h3>
+              <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>Lodge New Grievance</h3>
               <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Confidential Redressal Ticket</span>
             </div>
           </div>
@@ -292,7 +292,7 @@ const LmsPortalComplaints = () => {
               <span>All submissions are confidential. You will receive SLA resolution audit logs here.</span>
             </div>
 
-            <button type="submit" className="btn btn-danger" style={{ width: "100%", padding: "11px", borderRadius: "10px", fontWeight: "700", fontSize: "13.5px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", background: "#EF4444", color: "#fff", border: "none" }}>
+            <button type="submit" className="btn btn-danger" style={{ width: "100%", padding: "11px", borderRadius: "10px", fontWeight: "700", fontSize: "13px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", background: "#EF4444", color: "#fff", border: "none" }}>
               <i className="fa-solid fa-paper-plane"></i> Submit Formal Grievance
             </button>
           </form>
@@ -300,10 +300,10 @@ const LmsPortalComplaints = () => {
 
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>
               <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: "var(--danger)" }}></i> Registered Tickets &amp; Audit Trail
             </h3>
-            <span className="badge" style={{ background: "rgba(239, 68, 68, 0.1)", color: "var(--danger)", fontSize: "11px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
+            <span className="badge" style={{ background: "rgba(239, 68, 68, 0.1)", color: "var(--danger)", fontSize: "12px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
               {totalItems} Tickets
             </span>
           </div>
@@ -312,11 +312,11 @@ const LmsPortalComplaints = () => {
             <table className="data-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: "var(--bg-canvas)" }}>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Category</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Subject</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Logged On</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Status</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)", textAlign: "right" }}>Details</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Category</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Subject</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Logged On</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Status</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)", textAlign: "right" }}>Details</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,10 +333,10 @@ const LmsPortalComplaints = () => {
                     <tr key={comp.id} style={{ borderBottom: "1px solid var(--border)" }}>
                       <td style={{ padding: "12px", fontWeight: "700", fontSize: "12px", color: "var(--text-main)" }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "10.5px", padding: "3px 8px", borderRadius: "6px", width: 'fit-content' }}>
+                          <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", padding: "3px 8px", borderRadius: "6px", width: 'fit-content' }}>
                             {comp.category}
                           </span>
-                          <span style={{ fontSize: "10.5px", fontFamily: "monospace", color: "#64748B", fontWeight: "700" }}>
+                          <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--c-text-muted)", fontWeight: "700" }}>
                             {comp.ticketCode || `TCK-${comp.id?.slice(0, 6)?.toUpperCase()}`}
                           </span>
                         </div>
@@ -351,7 +351,7 @@ const LmsPortalComplaints = () => {
                         <span className="badge" style={{
                           background: comp.status === "Resolved" ? "rgba(16, 185, 129, 0.12)" : "rgba(6, 182, 212, 0.12)",
                           color: comp.status === "Resolved" ? "var(--success)" : "#0891B2",
-                          fontSize: "11px",
+                          fontSize: "12px",
                           padding: "3px 8px",
                           borderRadius: "8px",
                           fontWeight: "700"
@@ -364,7 +364,7 @@ const LmsPortalComplaints = () => {
                           type="button"
                           onClick={() => setActiveTicket(comp)}
                           className="btn btn-sm btn-outline"
-                          style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                          style={{ fontSize: "12px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
                         >
                           <i className="fa-solid fa-eye"></i> View Details
                         </button>
@@ -409,49 +409,49 @@ const LmsPortalComplaints = () => {
           <div
             style={{
               width: 'min(520px, 100%)',
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
               overflow: 'hidden'
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#F8FAFC', padding: '18px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ background: 'var(--c-surface-subtle)', padding: '18px 24px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#EF4444', fontWeight: '800', fontSize: '11px', padding: '4px 10px', borderRadius: '8px' }}>
+                <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '8px' }}>
                   {activeTicket.category}
                 </span>
-                <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
                   Ticket #{activeTicket.id?.slice(0, 8)?.toUpperCase()}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTicket(null)}
-                style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '18px', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--c-text-muted)', fontSize: '15px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div style={{ padding: '24px' }}>
-              <h3 style={{ margin: '0 0 10px', fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>
+            <div style={{ padding: '18px' }}>
+              <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 {activeTicket.subject}
               </h3>
-              <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.6', background: '#F1F5F9', padding: '14px', borderRadius: '10px', border: '1px solid #E2E8F0', margin: '0 0 18px' }}>
+              <p style={{ fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.6', background: 'var(--c-surface-subtle)', padding: '14px', borderRadius: '10px', border: '1px solid var(--c-border)', margin: '0 0 18px' }}>
                 {activeTicket.description || 'No additional description provided.'}
               </p>
 
-              <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '16px' }}>
-                <div style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ borderTop: '1px solid var(--c-border)', paddingTop: '16px' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-user-shield text-primary"></i> Administrative Action &amp; Resolution
                 </div>
-                <div style={{ fontSize: '12.5px', color: '#334155', background: activeTicket.status === 'Resolved' ? '#ECFDF5' : '#EFF6FF', border: `1px solid ${activeTicket.status === 'Resolved' ? '#A7F3D0' : '#BFDBFE'}`, padding: '12px', borderRadius: '8px' }}>
+                <div style={{ fontSize: '12.5px', color: 'var(--c-text)', background: activeTicket.status === 'Resolved' ? '#ECFDF5' : '#EFF6FF', border: `1px solid ${activeTicket.status === 'Resolved' ? '#A7F3D0' : '#BFDBFE'}`, padding: '12px', borderRadius: '8px' }}>
                   {activeTicket.resolutionRemarks || (activeTicket.status === 'Resolved' ? 'Issue verified and resolved by campus engineering team.' : 'Ticket assigned to department administrator. Under active investigation.')}
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', fontSize: '11px', color: '#64748B' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                 <span>Status: <strong style={{ color: activeTicket.status === 'Resolved' ? '#059669' : '#0284C7' }}>{activeTicket.status}</strong></span>
                 <span>Date: {formatDate(activeTicket.createdAt || Date.now())}</span>
               </div>

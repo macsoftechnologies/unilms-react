@@ -116,7 +116,7 @@ const OrgAttendanceFacultyDashboard = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
               }}
             >
@@ -124,8 +124,8 @@ const OrgAttendanceFacultyDashboard = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Faculty Class Attendance Monitor
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Class attendance
                 </h2>
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -136,21 +136,21 @@ const OrgAttendanceFacultyDashboard = () => {
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <Link to="/unilms/org/attendance" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', fontWeight: '700', color: 'var(--text-primary)', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', whiteSpace: 'nowrap' }}>
-              <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-success-fg)' }}></i>
               <span>Attendance Hub</span>
             </Link>
           </div>
         </div>
 
         {/* Course Cards Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px', marginBottom: '20px' }}>
           {loading ? (
-            <div className="card" style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
+            <div className="card" style={{ padding: '18px', textAlign: 'center', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
               <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading allocated courses...
             </div>
           ) : courses.length === 0 ? (
-            <div className="card" style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted)', gridColumn: '1 / -1', background: 'var(--card-bg, #fff)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-              <i className="fa-solid fa-book-open me-2" style={{ fontSize: '24px', color: '#94a3b8', display: 'block', marginBottom: '8px' }}></i>
+            <div className="card" style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', gridColumn: '1 / -1', background: 'var(--card-bg, #fff)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
+              <i className="fa-solid fa-book-open me-2" style={{ fontSize: '24px', color: 'var(--c-text-muted)', display: 'block', marginBottom: '8px' }}></i>
               No course subjects allocated yet. Configure courses under <strong>Academics &rarr; Faculty Allocations</strong>.
             </div>
           ) : (
@@ -158,16 +158,16 @@ const OrgAttendanceFacultyDashboard = () => {
               <div key={course.id} className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                   <div>
-                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '800', fontSize: '12px', padding: '4px 8px', borderRadius: '6px' }}>
+                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 8px', borderRadius: '6px' }}>
                       {course.subject_code}
                     </span>
-                    <h3 style={{ margin: '8px 0 0', fontSize: '15.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                    <h3 style={{ margin: '8px 0 0', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                       {course.subject_name}
                     </h3>
                   </div>
                 </div>
                 <div style={{ marginBottom: '18px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                  <i className="fa-solid fa-users me-1" style={{ color: '#10B981' }}></i> Cohort: <strong>{course.cohort_name}</strong>
+                  <i className="fa-solid fa-users me-1" style={{ color: 'var(--c-success-fg)' }}></i> Cohort: <strong>{course.cohort_name}</strong>
                 </div>
                 <Link
                   to="/unilms/org/attendance/take"
@@ -184,7 +184,7 @@ const OrgAttendanceFacultyDashboard = () => {
         {/* Recent Sessions Table */}
         <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>Recent Sessions Conducted</h3>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Recent Sessions Conducted</h3>
           </div>
 
           <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -213,7 +213,7 @@ const OrgAttendanceFacultyDashboard = () => {
                       <td style={{ padding: '14px 18px', fontWeight: '600', color: 'var(--text-primary)' }}>
                         {s.date}
                       </td>
-                      <td style={{ padding: '14px 18px', fontWeight: '700', color: '#7C3AED' }}>
+                      <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-brand)' }}>
                         {s.subject_name}
                       </td>
                       <td style={{ padding: '14px 18px', fontSize: '13px' }}>

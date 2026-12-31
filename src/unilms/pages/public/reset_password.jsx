@@ -55,10 +55,10 @@ const ResetPasswordPage = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F3F4F6', padding: '20px' }}>
-      <div style={{ maxWidth: '420px', width: '100%', background: '#fff', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
+      <div style={{ maxWidth: '420px', width: '100%', background: 'var(--c-surface)', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
         <h3 style={{ marginTop: 0, fontWeight: 700 }}>{token ? 'Set New Password' : 'Forgot Password'}</h3>
         {doneMsg ? (
-          <div style={{ padding: '14px', background: '#ECFDF5', color: '#065F46', borderRadius: '8px', marginBottom: '16px' }}>
+          <div style={{ padding: '14px', background: 'var(--c-success-bg)', color: '#065F46', borderRadius: '8px', marginBottom: '16px' }}>
             {doneMsg}
           </div>
         ) : token ? (
@@ -71,7 +71,7 @@ const ResetPasswordPage = () => {
           </form>
         ) : (
           <form onSubmit={handleRequestReset} style={{ display: 'grid', gap: '12px' }}>
-            <p style={{ fontSize: '13px', color: '#6B7280', margin: 0 }}>Enter your registered email address and institution code to receive a single-use password reset link.</p>
+            <p style={{ fontSize: '13px', color: 'var(--c-text-muted)', margin: 0 }}>Enter your registered email address and institution code to receive a single-use password reset link.</p>
             {userType !== 'superadmin' && (
               <input type="text" className="form-control" placeholder="Institution Code (e.g. BCE)" value={tenantCode} onChange={(e) => setTenantCode(e.target.value.toUpperCase())} />
             )}

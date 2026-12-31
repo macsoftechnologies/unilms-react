@@ -217,11 +217,11 @@ const OrgMarksComponents = () => {
     <section className="view-section active">
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -256,18 +256,18 @@ const OrgMarksComponents = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
             }}
           >
             <i className="fa-solid fa-list-check"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Mark Components &amp; Assessment Criteria
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Mark components
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Define internal exams, continuous evaluations, quizzes, and map them to Course Outcomes (COs)
+              Internal tests and their outcome mapping.
             </p>
           </div>
         </div>
@@ -312,14 +312,14 @@ const OrgMarksComponents = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-clock-rotate-left" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Marks Audit Trail</span>
           </Link>
         </div>
       </div>
 
       {/* Selection Filter Card */}
-      <div className="card" style={{ padding: '20px', borderRadius: '14px', marginBottom: '24px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '14px', marginBottom: '16px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', alignItems: 'flex-end' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block', color: 'var(--text-primary)' }}>
@@ -426,11 +426,11 @@ const OrgMarksComponents = () => {
       </div>
 
       {/* Main Grid: Add Component Form & Defined Components Table */}
-      <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: '16px', alignItems: 'start' }}>
         
         {/* Left Form: Add Component */}
-        <div className="widget card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '800', color: '#7c3aed', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="widget card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <h3 style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-plus-circle"></i> Add Assessment Component
           </h3>
           <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: '1.5' }}>
@@ -457,7 +457,7 @@ const OrgMarksComponents = () => {
                     key={preset}
                     type="button"
                     onClick={() => setNewComponentName(preset)}
-                    style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '4px', border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', color: '#475569' }}
+                    style={{ fontSize: '12px', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', cursor: 'pointer', color: 'var(--c-text)' }}
                   >
                     {preset}
                   </button>
@@ -485,7 +485,7 @@ const OrgMarksComponents = () => {
             <div className="form-group" style={{ marginBottom: '22px' }}>
               <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span>Maps to Course Outcomes (COs)</span>
-                <span style={{ fontSize: '11.5px', color: '#7c3aed', fontWeight: '600' }}>{selectedCoIds.length} Selected</span>
+                <span style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>{selectedCoIds.length} Selected</span>
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', border: '1px solid var(--border-color)', padding: '12px', borderRadius: '10px', background: 'var(--bg-main, #f8fafc)', maxHeight: '200px', overflowY: 'auto' }}>
                 {availableCos.length === 0 ? (
@@ -502,7 +502,7 @@ const OrgMarksComponents = () => {
                         style={{ marginTop: '2px', accentColor: '#7c3aed' }}
                       />
                       <div>
-                        <strong style={{ color: '#7c3aed' }}>{co.code}:</strong> <span style={{ color: 'var(--text-secondary)' }}>{co.desc}</span>
+                        <strong style={{ color: 'var(--c-brand)' }}>{co.code}:</strong> <span style={{ color: 'var(--text-secondary)' }}>{co.desc}</span>
                       </div>
                     </label>
                   ))
@@ -518,7 +518,7 @@ const OrgMarksComponents = () => {
                 padding: '11px', 
                 borderRadius: '10px', 
                 fontWeight: '700', 
-                background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', 
+                background: 'var(--c-brand)', 
                 border: 'none', 
                 color: '#fff', 
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', 
@@ -537,7 +537,7 @@ const OrgMarksComponents = () => {
         {/* Right Table: Defined Components */}
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Active Evaluation Components ({currentSubjectComponents.length})
             </h3>
             <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -562,11 +562,11 @@ const OrgMarksComponents = () => {
                   paginatedItems.map(comp => (
                     <tr key={comp.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                        <div style={{ fontSize: '14px' }}>{comp.name}</div>
-                        <small style={{ color: 'var(--text-muted)', fontSize: '11.5px' }}>Subject: {currentSubjectObj?.code}</small>
+                        <div style={{ fontSize: '13.5px' }}>{comp.name}</div>
+                        <small style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Subject: {currentSubjectObj?.code}</small>
                       </td>
                       <td style={{ padding: '14px 18px' }}>
-                        <span style={{ fontWeight: '800', color: '#4f46e5', background: 'rgba(79, 70, 229, 0.08)', padding: '4px 10px', borderRadius: '6px', fontSize: '13px' }}>
+                        <span style={{ fontWeight: '700', color: 'var(--c-brand)', background: 'rgba(79, 70, 229, 0.08)', padding: '4px 10px', borderRadius: '6px', fontSize: '13px' }}>
                           {comp.max_marks} Marks
                         </span>
                       </td>
@@ -579,11 +579,11 @@ const OrgMarksComponents = () => {
                                 className="badge" 
                                 style={{ 
                                   background: 'rgba(124, 58, 237, 0.1)', 
-                                  color: '#7c3aed', 
+                                  color: 'var(--c-brand)', 
                                   fontWeight: '700', 
                                   padding: '3px 8px', 
                                   borderRadius: '5px', 
-                                  fontSize: '11px',
+                                  fontSize: '12px',
                                   border: '1px solid rgba(124, 58, 237, 0.2)' 
                                 }}
                               >
@@ -601,7 +601,7 @@ const OrgMarksComponents = () => {
                             to={`/unilms/org/marks/entry?subject_id=${comp.subject_id}&component_id=${comp.id}`} 
                             className="btn btn-outline" 
                             title="Enter Student Marks for this Component"
-                            style={{ padding: '5px 10px', borderRadius: '6px', fontSize: '12px', textDecoration: 'none', color: '#7c3aed', borderColor: 'rgba(124, 58, 237, 0.3)' }}
+                            style={{ padding: '5px 10px', borderRadius: '6px', fontSize: '12px', textDecoration: 'none', color: 'var(--c-brand)', borderColor: 'rgba(124, 58, 237, 0.3)' }}
                           >
                             <i className="fa-solid fa-file-pen me-1"></i> Marks
                           </Link>
@@ -610,7 +610,7 @@ const OrgMarksComponents = () => {
                             onClick={() => handleDeleteComponent(comp.id, comp.name)}
                             className="btn btn-outline text-danger" 
                             title="Delete Component"
-                            style={{ padding: '5px 9px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer', borderColor: 'rgba(239, 68, 68, 0.25)', color: '#dc2626' }}
+                            style={{ padding: '5px 9px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer', borderColor: 'rgba(239, 68, 68, 0.25)', color: 'var(--c-danger-fg)' }}
                           >
                             <i className="fa-solid fa-trash"></i>
                           </button>

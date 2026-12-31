@@ -143,14 +143,14 @@ const LmsPortalTransport = () => {
               
             </h1>
             <p style={{ margin: '4px 0 0', color: 'var(--text-muted)' }}>
-              Subscribe to university shuttle bus routes, register designated pickup halts, and track active commute passes.
+              Choose a bus route and see your pass.
             </p>
           </div>
         </div>
       </div>
 
       {toastMsg && (
-        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
+        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--c-success-fg)", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
           <i className="fa-solid fa-circle-check" style={{ fontSize: "18px" }}></i>
           <span>{toastMsg}</span>
         </div>
@@ -166,9 +166,9 @@ const LmsPortalTransport = () => {
             style={{
               padding: '16px 20px',
               borderLeft: '4px solid #0284C7',
-              borderTop: '1px solid var(--border, #E2E8F0)',
-              borderRight: '1px solid var(--border, #E2E8F0)',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
+              borderTop: '1px solid var(--border, var(--c-border))',
+              borderRight: '1px solid var(--border, var(--c-border))',
+              borderBottom: '1px solid var(--border, var(--c-border))',
               borderRadius: '14px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
@@ -181,22 +181,22 @@ const LmsPortalTransport = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                 <i className="fa-solid fa-bus"></i>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Active Route &amp; Transit Status
                 </div>
-                <div style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '2px' }}>
                   {activePass.route ? `${activePass.route.routeNumber || ''} - ${activePass.route.routeName || 'Campus Shuttle'}` : 'Active Commute Pass'}
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                   Pass ID: <strong>{activePass.id}</strong> &bull; Halt: <strong>{activePass.stop?.stopName || 'Designated Halt'}</strong>
                 </div>
               </div>
             </div>
-            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontSize: '12px', padding: '6px 14px', borderRadius: '20px', fontWeight: '800' }}>
+            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontSize: '12px', padding: '6px 14px', borderRadius: '20px', fontWeight: '700' }}>
               <i className="fa-solid fa-circle-check me-1"></i> VERIFIED &amp; ACTIVE PASS
             </span>
           </div>
@@ -206,11 +206,11 @@ const LmsPortalTransport = () => {
       <div className="lms-portal-grid-split">
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(100, 116, 139, 0.12)", color: "#64748B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(100, 116, 139, 0.12)", color: "var(--c-text-muted)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px" }}>
               <i className="fa-solid fa-ticket"></i>
             </div>
             <div>
-              <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>Apply for Transit Pass</h3>
+              <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>Apply for Transit Pass</h3>
               <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Includes Morning Pickup &amp; Evening Drop</span>
             </div>
           </div>
@@ -258,7 +258,7 @@ const LmsPortalTransport = () => {
                 const st = routeStops.find((s) => s.id === selectedStopId);
                 const fare = Number(st?.annualFee ?? st?.fee ?? selectedRouteObj?.annualFee ?? 0);
                 return fare > 0 ? (
-                  <div style={{ marginTop: '6px', fontSize: '12.5px', fontWeight: 700, color: '#059669' }}>
+                  <div style={{ marginTop: '6px', fontSize: '12.5px', fontWeight: 700, color: 'var(--c-success-fg)' }}>
                     Yearly Bus Fare: ₹{fare.toLocaleString('en-IN')} / year
                   </div>
                 ) : null;
@@ -266,7 +266,7 @@ const LmsPortalTransport = () => {
             </div>
 
             <div style={{ background: "var(--bg-canvas)", border: "1px solid var(--border)", borderRadius: "12px", padding: "12px 14px", marginBottom: "18px", fontSize: "12px", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "10px" }}>
-              <i className="fa-solid fa-location-dot" style={{ color: "#4F46E5", fontSize: "16px" }}></i>
+              <i className="fa-solid fa-location-dot" style={{ color: "var(--c-brand)", fontSize: "16px" }}></i>
               <span>All campus fleet buses are GPS-monitored with live route telemetry on the student app.</span>
             </div>
 
@@ -278,29 +278,29 @@ const LmsPortalTransport = () => {
 
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>
               <i className="fa-solid fa-id-card-clip me-2" style={{ color: "var(--primary)" }}></i> Registered Bus Passes &amp; QR
             </h3>
-            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
+            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
               {totalItems} Subscriptions • {requests.length} Requests
             </span>
           </div>
 
           {requests.length > 0 && (
             <div style={{ marginBottom: "16px", padding: "12px", borderRadius: "10px", background: "var(--bg-canvas)", border: "1px solid var(--border)" }}>
-              <div style={{ fontSize: "12.5px", fontWeight: "800", marginBottom: "8px" }}>My Transport Requests</div>
+              <div style={{ fontSize: "12.5px", fontWeight: "700", marginBottom: "8px" }}>My Transport Requests</div>
               {requests.map((r) => (
                 <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border)", fontSize: "12.5px" }}>
                   <div>
                     <div style={{ fontWeight: "700" }}>Route {r.route?.routeNumber}: {r.route?.routeName}</div>
-                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>{r.reason || ''} {r.decisionNote ? `• ${r.decisionNote}` : ''}</div>
+                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{r.reason || ''} {r.decisionNote ? `• ${r.decisionNote}` : ''}</div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     {(() => {
                       const st = String(r.status || 'PENDING').toUpperCase();
                       return (
                         <>
-                          <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "11px", fontWeight: "700", background: st === 'APPROVED' ? '#DCFCE7' : st === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: st === 'APPROVED' ? '#16A34A' : st === 'REJECTED' ? '#DC2626' : '#D97706' }}>
+                          <span className="badge" style={{ padding: "3px 8px", borderRadius: "8px", fontSize: "12px", fontWeight: "700", background: st === 'APPROVED' ? '#DCFCE7' : st === 'REJECTED' ? '#FEE2E2' : '#FEF3C7', color: st === 'APPROVED' ? '#16A34A' : st === 'REJECTED' ? '#DC2626' : '#D97706' }}>
                             {r.status}
                           </span>
                           {st === 'PENDING' && (
@@ -315,7 +315,7 @@ const LmsPortalTransport = () => {
                                   notify(err?.response?.data?.message || err.message, 'error');
                                 }
                               }}
-                              style={{ padding: "3px 8px", fontSize: "11px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "#FEF2F2", color: "#DC2626", cursor: "pointer", fontWeight: "700" }}
+                              style={{ padding: "3px 8px", fontSize: "12px", borderRadius: "6px", border: "1px solid #FCA5A5", background: "var(--c-danger-bg)", color: "var(--c-danger-fg)", cursor: "pointer", fontWeight: "700" }}
                             >
                               Cancel
                             </button>
@@ -333,10 +333,10 @@ const LmsPortalTransport = () => {
             <table className="data-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: "var(--bg-canvas)" }}>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Route &amp; Pass ID</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Designated Halt</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Status</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)", textAlign: "right" }}>Pass</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Route &amp; Pass ID</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Designated Halt</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Status</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)", textAlign: "right" }}>Pass</th>
                 </tr>
               </thead>
               <tbody>
@@ -355,7 +355,7 @@ const LmsPortalTransport = () => {
                         <div style={{ fontWeight: "700", fontSize: "12.5px", color: "var(--text-main)" }}>
                           {sub.route?.routeNumber ? `${sub.route.routeNumber}: ${sub.route.routeName}` : (sub.route || 'Express Route')}
                         </div>
-                        <span style={{ fontSize: "11px", fontFamily: "monospace", color: "#4F46E5", fontWeight: "700" }}>
+                        <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--c-brand)", fontWeight: "700" }}>
                           {sub.passNumber || sub.passId || 'PASS-TC-2026-053'}
                         </span>
                       </td>
@@ -366,7 +366,7 @@ const LmsPortalTransport = () => {
                         <span className="badge" style={{
                           background: sub.status === "Approved" || sub.status === "Active" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
                           color: sub.status === "Approved" || sub.status === "Active" ? "var(--success)" : "var(--warning)",
-                          fontSize: "11px",
+                          fontSize: "12px",
                           padding: "3px 8px",
                           borderRadius: "8px",
                           fontWeight: "700"
@@ -379,7 +379,7 @@ const LmsPortalTransport = () => {
                           type="button"
                           onClick={() => setActivePass(sub)}
                           className="btn btn-sm btn-outline"
-                          style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                          style={{ fontSize: "12px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
                         >
                           <i className="fa-solid fa-qrcode"></i> View Digital Boarding Pass
                         </button>
@@ -424,7 +424,7 @@ const LmsPortalTransport = () => {
           <div
             style={{
               width: 'min(440px, 100%)',
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
               overflow: 'hidden'
@@ -435,43 +435,43 @@ const LmsPortalTransport = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <i className="fa-solid fa-bus" style={{ fontSize: '20px' }}></i>
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: '800' }}>CAMPUS TRANSIT PASS</div>
-                  <div style={{ fontSize: '11px', opacity: 0.9 }}>AY {activePass?.academicYear || getCurrentAcademicYear()} &bull; Student Pass</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: '700' }}>CAMPUS TRANSIT PASS</div>
+                  <div style={{ fontSize: '12px', opacity: 0.9 }}>AY {activePass?.academicYear || getCurrentAcademicYear()} &bull; Student Pass</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePass(null)}
-                style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div style={{ padding: '24px' }}>
+            <div style={{ padding: '18px' }}>
               <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>{studentName}</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{studentName}</div>
                 <div style={{ fontSize: '12px', color: '#0284C7', fontWeight: '700' }}>Roll No: {rollNumber} &bull; {programName}</div>
-                <div style={{ fontSize: '13px', fontFamily: 'monospace', fontWeight: '800', marginTop: '6px', color: '#1E293B' }}>
+                <div style={{ fontSize: '13px', fontFamily: 'monospace', fontWeight: '700', marginTop: '6px', color: 'var(--c-text-strong)' }}>
                   {activePass.passNumber || activePass.passId || 'PASS-TC-2026-053'}
                 </div>
               </div>
 
-              <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '12px', marginBottom: '18px' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', padding: '14px', borderRadius: '10px', border: '1px solid var(--c-border)', fontSize: '12px', marginBottom: '18px' }}>
                 <div style={{ marginBottom: '6px' }}>
-                  <span style={{ color: '#64748B' }}>Route:</span>{' '}
+                  <span style={{ color: 'var(--c-text-muted)' }}>Route:</span>{' '}
                   <strong>{activePass.route?.routeName || 'Tech Corridor Express'}</strong>
                 </div>
                 <div>
-                  <span style={{ color: '#64748B' }}>Designated Halt:</span>{' '}
+                  <span style={{ color: 'var(--c-text-muted)' }}>Designated Halt:</span>{' '}
                   <strong>{activePass.stop?.stopName || activePass.halt || 'Marathahalli Bridge'}</strong>
                 </div>
               </div>
 
               {/* QR Verification Visual */}
-              <div style={{ textAlign: 'center', padding: '16px', background: '#F1F5F9', borderRadius: '12px', border: '1px dashed #CBD5E1' }}>
-                <i className="fa-solid fa-qrcode" style={{ fontSize: '72px', color: '#0F172A' }}></i>
-                <div style={{ fontSize: '10.5px', color: '#64748B', marginTop: '8px' }}>
+              <div style={{ textAlign: 'center', padding: '16px', background: 'var(--c-surface-subtle)', borderRadius: '12px', border: '1px dashed var(--c-border)' }}>
+                <i className="fa-solid fa-qrcode" style={{ fontSize: '72px', color: 'var(--c-text-strong)' }}></i>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '8px' }}>
                   Scan at bus turnstile or show to fleet conductor
                 </div>
               </div>

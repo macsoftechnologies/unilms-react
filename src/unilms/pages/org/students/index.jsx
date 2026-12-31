@@ -456,16 +456,16 @@ const OrgStudentsIndex = () => {
 
       {credentialsModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '24px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>{credentialsModal.title}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '18px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700, color: 'var(--c-text-strong)' }}>{credentialsModal.title}</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text)' }}>
               Copy this one-time password now — it will not be shown again. The student must change it on first login.
             </p>
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', fontSize: '13.5px', display: 'grid', gap: '6px', marginBottom: '16px' }}>
+            <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', display: 'grid', gap: '6px', marginBottom: '16px' }}>
               <div><strong>Student:</strong> {credentialsModal.name}</div>
               <div><strong>Roll Number:</strong> <code>{credentialsModal.rollNumber}</code></div>
               {credentialsModal.email && <div><strong>Email:</strong> <code>{credentialsModal.email}</code></div>}
-              <div><strong>One-Time Password:</strong> <code style={{ fontSize: '15px', fontWeight: 800, color: '#4f46e5' }}>{credentialsModal.temporaryPassword}</code></div>
+              <div><strong>One-Time Password:</strong> <code style={{ fontSize: '14px', fontWeight: 700, color: 'var(--c-brand)' }}>{credentialsModal.temporaryPassword}</code></div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button
@@ -486,11 +486,11 @@ const OrgStudentsIndex = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -525,18 +525,18 @@ const OrgStudentsIndex = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
               }}
             >
               <i className="fa-solid fa-user-graduate"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Student Directory &amp; Central Academic Registry
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Students
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Master roster of active students, academic standing &amp; 360° performance
+                All students, their class and status
               </p>
             </div>
           </div>
@@ -556,7 +556,7 @@ const OrgStudentsIndex = () => {
                 textDecoration: 'none',
                 border: 'none',
                 color: '#fff',
-                background: '#7C3AED'
+                background: 'var(--c-brand)'
               }}
             >
               <i className="fa-solid fa-user-plus"></i>
@@ -576,10 +576,10 @@ const OrgStudentsIndex = () => {
                 textDecoration: 'none',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-primary)',
-                background: '#fff'
+                background: 'var(--c-surface)'
               }}
             >
-              <i className="fa-solid fa-people-roof" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-people-roof" style={{ color: 'var(--c-brand)' }}></i>
               <span>Parent &amp; Guardian Accounts</span>
             </Link>
             <Link
@@ -649,7 +649,7 @@ const OrgStudentsIndex = () => {
         {/* Data Table */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ overflowX: 'auto' }}>
-            <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+            <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ background: 'var(--table-header-bg, #F8FAFC)', borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '12px 18px', textAlign: 'left', fontWeight: '700', color: 'var(--text-muted)' }}>Roll No</th>
@@ -667,19 +667,19 @@ const OrgStudentsIndex = () => {
                 ) : paginatedStudents.length > 0 ? (
                   paginatedStudents.map(st => (
                     <tr key={st.id} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s ease' }}>
-                      <td style={{ padding: '14px 18px', fontWeight: '800', fontFamily: 'monospace', color: '#2563EB' }}>
+                      <td style={{ padding: '14px 18px', fontWeight: '700', fontFamily: 'monospace', color: '#2563EB' }}>
                         {st.roll_number}
                       </td>
                       <td style={{ padding: '14px 18px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'linear-gradient(135deg, #3B82F6, #1D4ED8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '12px' }}>
+                          <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: 'linear-gradient(135deg, #3B82F6, #1D4ED8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '12px' }}>
                             {st.first_name?.[0]}{st.last_name?.[0]}
                           </div>
                           <div>
                             <Link to={`/unilms/org/students/profile?id=${st.id}`} style={{ fontWeight: '700', color: 'var(--text-primary)', textDecoration: 'none' }}>
                               {st.first_name} {st.last_name}
                             </Link>
-                            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{st.gender} &bull; DOB: {formatDateDisplay(st.dob)}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{st.gender} &bull; DOB: {formatDateDisplay(st.dob)}</div>
                           </div>
                         </div>
                       </td>
@@ -690,34 +690,34 @@ const OrgStudentsIndex = () => {
                             <span style={{
                               padding: '1px 6px',
                               borderRadius: '4px',
-                              fontSize: '10px',
+                              fontSize: '12px',
                               fontWeight: '700',
                               background: 'rgba(124, 58, 237, 0.1)',
-                              color: '#7C3AED',
+                              color: 'var(--c-brand)',
                               border: '1px solid rgba(124, 58, 237, 0.2)'
                             }}>
                               {/^\d{2}[A-Z]+T\d+$/i.test(st.roll_number || '') ? 'Transfer' : 'Lateral'}
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                           {st.cohort_name}{st.section_name ? ` • ${st.section_name}` : ''} • {termShort(st.current_semester, st.term_type)}
                         </div>
                       </td>
                       <td style={{ padding: '14px 18px' }}>
                         <div>{st.email}</div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{st.phone}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{st.phone}</div>
                       </td>
                       <td style={{ padding: '14px 18px' }}>
                         <div>{st.parent_name}</div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{st.parent_phone}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{st.parent_phone}</div>
                       </td>
                       <td style={{ padding: '14px 18px' }}>
                         <span style={{
                           display: 'inline-block',
                           padding: '3px 10px',
                           borderRadius: '12px',
-                          fontSize: '11.5px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: st.status === 'Active' ? 'rgba(16, 185, 129, 0.12)' : st.status === 'Promoted' ? 'rgba(59, 130, 246, 0.12)' : 'rgba(239, 68, 68, 0.12)',
                           color: st.status === 'Active' ? '#059669' : st.status === 'Promoted' ? '#2563EB' : '#DC2626'
@@ -739,7 +739,7 @@ const OrgStudentsIndex = () => {
                             to={`/unilms/org/students/parents?studentId=${st.id}`}
                             className="btn-icon"
                             title="Link Parent / Guardian"
-                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
                           >
                             <i className="fa-solid fa-user-shield" style={{ fontSize: '12px' }}></i>
                           </Link>
@@ -748,7 +748,7 @@ const OrgStudentsIndex = () => {
                             onClick={() => openEditDrawer(st)}
                             className="btn-icon"
                             title="Quick Edit"
-                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(124, 58, 237, 0.1)', border: 'none', color: '#7C3AED', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(124, 58, 237, 0.1)', border: 'none', color: 'var(--c-brand)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-pen" style={{ fontSize: '12px' }}></i>
                           </button>
@@ -757,7 +757,7 @@ const OrgStudentsIndex = () => {
                             onClick={() => handleResetPassword(st)}
                             className="btn-icon"
                             title="Reset Password"
-                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.12)', border: 'none', color: '#D97706', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.12)', border: 'none', color: 'var(--c-warning-fg)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-key" style={{ fontSize: '12px' }}></i>
                           </button>
@@ -766,7 +766,7 @@ const OrgStudentsIndex = () => {
                             onClick={() => handleDelete(st.id, st.first_name)}
                             className="btn-icon"
                             title="Delete Student"
-                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.1)', border: 'none', color: '#EF4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.1)', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-trash" style={{ fontSize: '12px' }}></i>
                           </button>
@@ -776,7 +776,7 @@ const OrgStudentsIndex = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    <td colSpan="7" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                       <i className="fa-solid fa-user-graduate" style={{ fontSize: '36px', opacity: 0.3, marginBottom: '12px', display: 'block' }}></i>
                       No enrolled students found. Click <strong>Add Student</strong> or <strong>Full Form</strong> to register students.
                     </td>
@@ -825,7 +825,7 @@ const OrgStudentsIndex = () => {
             maxWidth: '620px',
             width: '100%',
             height: '100vh',
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             display: 'flex',
             flexDirection: 'column',
             transform: isDrawerOpen ? 'translateX(0)' : 'translateX(100%)',
@@ -841,7 +841,7 @@ const OrgStudentsIndex = () => {
             <div 
               className="drawer-header" 
               style={{ 
-                background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', 
+                background: 'var(--c-brand)', 
                 color: '#fff', 
                 padding: '20px 24px', 
                 display: 'flex', 
@@ -851,7 +851,7 @@ const OrgStudentsIndex = () => {
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '9px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '9px' }}>
                   <i className="fa-solid fa-arrows-split-up-and-left"></i>
                   {editStudentId ? 'Edit Student Record' : 'Lateral Entry & Transfer Onboarding'}
                 </h3>
@@ -872,7 +872,7 @@ const OrgStudentsIndex = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '15px', 
+                  fontSize: '14px', 
                   cursor: 'pointer',
                   transition: 'background 0.2s'
                 }}
@@ -882,10 +882,10 @@ const OrgStudentsIndex = () => {
             </div>
 
             {/* Drawer Body */}
-            <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: '1' }}>
+            <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: '1' }}>
               {/* Section 1: Academic & Admission Track */}
               <div style={{ marginBottom: '22px' }}>
-                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-id-card"></i> 1. Intake Track &amp; Academic Placement
                 </h4>
                 
@@ -977,7 +977,7 @@ const OrgStudentsIndex = () => {
                       value={formData.current_semester || 3}
                       onChange={(e) => setFormData({ ...formData, current_semester: parseInt(e.target.value, 10) })}
                       className="form-control"
-                      style={{ borderRadius: '8px', fontWeight: '700', color: '#7C3AED' }}
+                      style={{ borderRadius: '8px', fontWeight: '700', color: 'var(--c-brand)' }}
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => (
                         <option key={sem} value={sem}>Semester {sem} {sem === 3 ? '(Lateral Standard)' : ''}</option>
@@ -1002,7 +1002,7 @@ const OrgStudentsIndex = () => {
 
               {/* Section 2: Previous Institution & Transfer Record */}
               <div style={{ marginBottom: '22px' }}>
-                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-graduation-cap"></i> 2. Previous Qualification &amp; Transfer Record
                 </h4>
 
@@ -1059,7 +1059,7 @@ const OrgStudentsIndex = () => {
 
               {/* Section 2: Biographical */}
               <div style={{ marginBottom: '22px' }}>
-                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-user"></i> 2. Student Biographical Data
                 </h4>
                 
@@ -1117,7 +1117,7 @@ const OrgStudentsIndex = () => {
 
               {/* Section 3: Contact & Parents */}
               <div style={{ marginBottom: '16px' }}>
-                <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <i className="fa-solid fa-address-book"></i> 3. Contact & Guardian Details
                 </h4>
 
@@ -1182,7 +1182,7 @@ const OrgStudentsIndex = () => {
                 justifyContent: 'space-between', 
                 alignItems: 'center', 
                 borderTop: '1px solid var(--border-color)',
-                background: '#f8fafc',
+                background: 'var(--c-surface-subtle)',
                 flexShrink: 0
               }}
             >
@@ -1198,7 +1198,7 @@ const OrgStudentsIndex = () => {
                 type="submit" 
                 className="btn btn-primary" 
                 style={{ 
-                  background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', 
+                  background: 'var(--c-brand)', 
                   border: 'none', 
                   padding: '10px 24px', 
                   borderRadius: '8px', 

@@ -86,7 +86,7 @@ const SuperAdminPayments = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -110,14 +110,14 @@ const SuperAdminPayments = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(6, 182, 212, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-credit-card"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Payment History
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
@@ -139,21 +139,21 @@ const SuperAdminPayments = () => {
 
                 {/* Dynamic Stats Cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '22px' }}>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Total Revenue Collected</div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                             ₹{totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                     </div>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Transactions Count</div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>
                             {payments.length}
                         </div>
                     </div>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Average Transaction</div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#0284C7', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: '#0284C7', marginTop: '4px' }}>
                             ₹{avgTransaction.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                     </div>
@@ -179,9 +179,9 @@ const SuperAdminPayments = () => {
                                 width: '100%',
                                 padding: '10px 14px 10px 38px',
                                 borderRadius: '10px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 background: 'var(--bg-card, #ffffff)',
-                                fontSize: '13.5px',
+                                fontSize: '13px',
                                 color: 'var(--text-main, #1e293b)',
                                 outline: 'none'
                             }}
@@ -190,10 +190,10 @@ const SuperAdminPayments = () => {
                 </div>
 
                 {/* Modern Card Wrapped Table Container */}
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Invoice ID</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Organization</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Amount</th>
@@ -220,7 +220,7 @@ const SuperAdminPayments = () => {
                                         <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--text-main, #1e293b)' }}>
                                             {payment.org_name}
                                         </td>
-                                        <td style={{ padding: '14px 20px', fontWeight: '800', color: 'var(--text-main, #1e293b)', fontSize: '14px' }}>
+                                        <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--text-main, #1e293b)', fontSize: '13.5px' }}>
                                             ₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </td>
                                         <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>

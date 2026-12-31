@@ -109,14 +109,14 @@ const FacultyLessonPlans = () => {
     }
   };
 
-  const th = { padding: '9px 10px', fontSize: '12px', textAlign: 'left', borderBottom: '1px solid var(--border-color, #e2e8f0)', background: 'var(--bg-subtle, #f8fafc)' };
+  const th = { padding: '9px 10px', fontSize: '12px', textAlign: 'left', borderBottom: '1px solid var(--border-color, var(--c-border))', background: 'var(--bg-subtle, #f8fafc)' };
   const td = { padding: '9px 10px', fontSize: '13px', borderBottom: '1px solid var(--border-color, #f1f5f9)', verticalAlign: 'top' };
 
   return (
     <section className="view-section active">
       <div className="card" style={{ padding: '18px 20px', borderRadius: '14px', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}><i className="fa-solid fa-list-ol me-2" style={{ color: 'var(--primary)' }}></i>Lesson Plans</h1>
+          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}><i className="fa-solid fa-list-ol me-2" style={{ color: 'var(--primary)' }}></i>Lesson Plans</h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
             Plan the topics of each subject{tmEnabled ? ' and how you will teach them. The planned method is pre-selected when you mark attendance for that topic.' : '.'}
           </p>
@@ -178,7 +178,7 @@ const FacultyLessonPlans = () => {
                   </select>
                 </td>
                 <td style={td}>{STATUS_LABEL[p.status] || p.status}</td>
-                <td style={{ ...td, textAlign: 'right' }}><button type="button" className="btn btn-outline" style={{ padding: '3px 10px', color: '#B91C1C' }} onClick={() => remove(p)}>Delete</button></td>
+                <td style={{ ...td, textAlign: 'right' }}><button type="button" className="btn btn-outline" style={{ padding: '3px 10px', color: 'var(--c-danger-fg)' }} onClick={() => remove(p)}>Delete</button></td>
               </tr>
             ))}
           </tbody>

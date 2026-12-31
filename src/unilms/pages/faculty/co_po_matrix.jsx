@@ -184,11 +184,11 @@ const FacultyCoPoMatrix = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -217,19 +217,19 @@ const FacultyCoPoMatrix = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
               <i className="fa-solid fa-table-cells"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
                 CO-PO Mapping Matrix
               </h2>
               <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
@@ -252,11 +252,11 @@ const FacultyCoPoMatrix = () => {
                 borderRadius: '10px',
                 textDecoration: 'none',
                 color: 'var(--text-primary)',
-                background: '#fff',
+                background: 'var(--c-surface)',
                 border: '1px solid var(--border-color)'
               }}
             >
-              <i className="fa-solid fa-award text-primary" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-award text-primary" style={{ color: 'var(--c-brand)' }}></i>
               <span>POs &amp; PSOs Setup</span>
             </Link>
             <Link
@@ -288,7 +288,7 @@ const FacultyCoPoMatrix = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Selected Course */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-book-open"></i>
             </div>
             <div className="faculty-metric-info">
@@ -302,7 +302,7 @@ const FacultyCoPoMatrix = () => {
 
           {/* Card 2: Course Outcomes */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-bullseye"></i>
             </div>
             <div className="faculty-metric-info">
@@ -335,7 +335,7 @@ const FacultyCoPoMatrix = () => {
 
           {/* Card 4: Review Status */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-shield-check"></i>
             </div>
             <div className="faculty-metric-info">
@@ -381,13 +381,13 @@ const FacultyCoPoMatrix = () => {
                 </select>
               </div>
               <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                <i className="fa-solid fa-book" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Course Subject:
+                <i className="fa-solid fa-book" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Course Subject:
               </label>
               <select
                 value={selectedSubjectId}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
                 className="form-control"
-                style={{ fontSize: '13.5px', fontWeight: '600', padding: '8px 12px', borderRadius: '8px', flex: 1 }}
+                style={{ fontSize: '13px', fontWeight: '600', padding: '8px 12px', borderRadius: '8px', flex: 1 }}
               >
                 {filteredSubjects.length === 0 ? (
                   <option value="">No course subjects available for this filter</option>
@@ -410,12 +410,12 @@ const FacultyCoPoMatrix = () => {
                     setShowCoModal(true);
                   }}
                   className="btn btn-outline"
-                  style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', border: '1px solid #7C3AED', color: '#7C3AED', background: '#fff', cursor: 'pointer' }}
+                  style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', border: '1px solid #7C3AED', color: 'var(--c-brand)', background: 'var(--c-surface)', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-plus me-1"></i> Add CO
                 </button>
               )}
-              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '8px 16px', borderRadius: '20px', fontWeight: '700', fontSize: '12.5px' }}>
+              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '8px 16px', borderRadius: '20px', fontWeight: '700', fontSize: '12.5px' }}>
                 <i className="fa-solid fa-check-circle me-1"></i> {approvalStatus}
               </span>
             </div>
@@ -425,7 +425,7 @@ const FacultyCoPoMatrix = () => {
         {/* Matrix Grid */}
         {subjects.length === 0 ? (
           <div className="card" style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--card-bg, #fff)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-            <i className="fa-solid fa-folder-open me-2" style={{ fontSize: '28px', color: '#94a3b8', display: 'block', marginBottom: '8px' }}></i>
+            <i className="fa-solid fa-folder-open me-2" style={{ fontSize: '28px', color: 'var(--c-text-muted)', display: 'block', marginBottom: '8px' }}></i>
             No course subjects found. Create subjects in <strong>Academics &rarr; Subjects</strong> to configure CO-PO mapping.
           </div>
         ) : (
@@ -440,7 +440,7 @@ const FacultyCoPoMatrix = () => {
                   <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
                     <th style={{ width: '220px', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Course Outcome (CO)</th>
                     {posList.map(po => (
-                      <th key={po} style={{ textAlign: 'center', padding: '14px 10px', fontSize: '12px', fontWeight: '700', color: '#7C3AED' }}>
+                      <th key={po} style={{ textAlign: 'center', padding: '14px 10px', fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)' }}>
                         {po}
                       </th>
                     ))}
@@ -450,7 +450,7 @@ const FacultyCoPoMatrix = () => {
                   {cosList.map(co => (
                     <tr key={co.code} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 20px' }}>
-                        <span style={{ fontWeight: '800', color: '#7C3AED', background: 'rgba(124, 58, 237, 0.08)', padding: '4px 8px', borderRadius: '6px', marginRight: '8px' }}>
+                        <span style={{ fontWeight: '700', color: 'var(--c-brand)', background: 'rgba(124, 58, 237, 0.08)', padding: '4px 8px', borderRadius: '6px', marginRight: '8px' }}>
                           {co.code}
                         </span>
                         <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{co.title}</span>
@@ -473,7 +473,7 @@ const FacultyCoPoMatrix = () => {
                                   fontSize: '13px',
                                   margin: '0 auto',
                                   borderRadius: '6px',
-                                  border: '1px solid var(--border-color, #cbd5e1)',
+                                  border: '1px solid var(--border-color, var(--c-border))',
                                   color: val === '3' ? '#7C3AED' : val === '2' ? '#2563EB' : val === '1' ? '#D97706' : '#64748B',
                                   background: val ? 'rgba(124, 58, 237, 0.08)' : '#fff',
                                   cursor: 'pointer'
@@ -493,11 +493,11 @@ const FacultyCoPoMatrix = () => {
                                   width: '44px',
                                   height: '32px',
                                   borderRadius: '6px',
-                                  fontWeight: '800',
+                                  fontWeight: '700',
                                   fontSize: '13px',
                                   color: val === '3' ? '#7C3AED' : val === '2' ? '#2563EB' : val === '1' ? '#D97706' : '#94A3B8',
                                   background: val ? 'rgba(124, 58, 237, 0.08)' : '#f8fafc',
-                                  border: '1px solid var(--border-color, #e2e8f0)',
+                                  border: '1px solid var(--border-color, var(--c-border))',
                                 }}
                               >
                                 {val || '—'}
@@ -519,7 +519,7 @@ const FacultyCoPoMatrix = () => {
                   onClick={() => setIsEditing(true)}
                   className="btn btn-primary"
                   style={{
-                    background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                    background: 'var(--c-brand)',
                     border: 'none',
                     padding: '10px 22px',
                     borderRadius: '10px',
@@ -552,7 +552,7 @@ const FacultyCoPoMatrix = () => {
                     type="submit"
                     className="btn btn-primary"
                     style={{
-                      background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                      background: 'var(--c-brand)',
                       border: 'none',
                       padding: '10px 22px',
                       borderRadius: '10px',
@@ -575,10 +575,10 @@ const FacultyCoPoMatrix = () => {
 
       {showCoModal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '460px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '14px', padding: '22px', width: '100%', maxWidth: '460px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Add Course Outcome (CO)</h3>
-              <button type="button" onClick={() => setShowCoModal(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>×</button>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Add Course Outcome (CO)</h3>
+              <button type="button" onClick={() => setShowCoModal(false)} style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>×</button>
             </div>
             <form
               onSubmit={async (e) => {

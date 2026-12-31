@@ -354,13 +354,13 @@ const FacultyMarks = () => {
             boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
           <button
             onClick={() => setToastMsg(null)}
-            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}
+            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}
           >
             <i className="fa-solid fa-xmark"></i>
           </button>
@@ -390,23 +390,23 @@ const FacultyMarks = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)',
             }}
           >
             <i className="fa-solid fa-award"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Continuous Evaluation &amp; Marks Entry
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Enter marks
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Enter CIE marks, internal assessments, and lab evaluations synchronized with NBA attainment.
+              Enter internal and lab marks.
             </p>
           </div>
         </div>
@@ -417,7 +417,7 @@ const FacultyMarks = () => {
             onClick={() => setIsCreateModalOpen(true)}
             className="btn btn-primary"
             style={{
-              background: '#7C3AED',
+              background: 'var(--c-brand)',
               color: '#fff',
               border: 'none',
               padding: '10px 18px',
@@ -437,7 +437,7 @@ const FacultyMarks = () => {
             to="/unilms/faculty/dashboard"
             className="btn btn-outline"
             style={{
-              background: '#fff',
+              background: 'var(--c-surface)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
@@ -460,13 +460,13 @@ const FacultyMarks = () => {
       <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', marginBottom: '22px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
           <div>
-            <label style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748b', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>
               Subject &amp; Section *
             </label>
             <select
               value={selectedAllocId}
               onChange={(e) => setSelectedAllocId(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
             >
               {allocations.length === 0 && <option value="">No subject allocated</option>}
               {allocations.map((a) => (
@@ -478,13 +478,13 @@ const FacultyMarks = () => {
           </div>
 
           <div>
-            <label style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#64748b', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>
               Continuous Assessment Test *
             </label>
             <select
               value={selectedAssessmentId}
               onChange={(e) => setSelectedAssessmentId(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
             >
               {assessments.length > 0 ? (
                 assessments.map((a) => (
@@ -504,17 +504,17 @@ const FacultyMarks = () => {
       <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
               Student Marks Roster {activeAssessment ? `— ${activeAssessment.name}` : ''}
             </h3>
-            <span style={{ fontSize: '12.5px', color: '#64748b' }}>
+            <span style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Maximum Marks: <strong>{maxMarks}</strong>
             </span>
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             {activeAssessment && isLocked && (
-              <span style={{ background: '#FEF3C7', color: '#92400E', padding: '6px 12px', borderRadius: '999px', fontSize: '12px', fontWeight: 700 }}>
+              <span style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '6px 12px', borderRadius: '999px', fontSize: '12px', fontWeight: 700 }}>
                 <i className="fa-solid fa-lock me-1"></i> Locked
               </span>
             )}
@@ -542,7 +542,7 @@ const FacultyMarks = () => {
                 onClick={() => setIsEditing(true)}
                 className="btn btn-primary"
                 style={{
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   border: 'none',
                   padding: '9px 18px',
@@ -574,7 +574,7 @@ const FacultyMarks = () => {
                   onClick={handleSaveDraft}
                   className="btn btn-primary"
                   style={{
-                    background: '#7C3AED',
+                    background: 'var(--c-brand)',
                     color: '#fff',
                     border: 'none',
                     padding: '9px 18px',
@@ -594,7 +594,7 @@ const FacultyMarks = () => {
         <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '550px' }}>
             <thead>
-              <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '2px solid #e2e8f0' }}>
+              <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '2px solid var(--c-border)' }}>
                 <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700' }}>Roll Number</th>
                 <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700' }}>Student Name</th>
                 <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', width: '160px' }}>Score (Max: {maxMarks})</th>
@@ -606,7 +606,7 @@ const FacultyMarks = () => {
                 <TableSkeletonLoader columns={4} rows={pageSize || 5} />
               ) : paginatedStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="4" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                  <td colSpan="4" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No students in this section.
                   </td>
                 </tr>
@@ -617,14 +617,14 @@ const FacultyMarks = () => {
 
                   return (
                     <tr key={st.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 16px', fontWeight: '700', color: '#1e293b' }}>{st.roll_number}</td>
+                      <td style={{ padding: '12px 16px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{st.roll_number}</td>
                       <td style={{ padding: '12px 16px', fontWeight: '600' }}>{st.name}</td>
                       <td style={{ padding: '12px 16px' }}>
                         {isEditing ? (
                           activeQuestionParts.length > 0 ? (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                               {activeQuestionParts.map((part) => (
-                                <label key={part.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                <label key={part.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>
                                   <span>{part.label} ({part.coCode}, /{part.maxMarks}):</span>
                                   <input
                                     type="number"
@@ -633,11 +633,11 @@ const FacultyMarks = () => {
                                     max={part.maxMarks || maxMarks}
                                     value={studentQuestionScores[st.id]?.[part.label] ?? ''}
                                     onChange={(e) => handleQuestionScoreChange(st.id, part.label, part.maxMarks, e.target.value)}
-                                    style={{ width: '64px', padding: '4px 6px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: '700' }}
+                                    style={{ width: '64px', padding: '4px 6px', borderRadius: '6px', border: '1px solid var(--c-border)', fontSize: '12px', fontWeight: '700' }}
                                   />
                                 </label>
                               ))}
-                              <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED' }}>
+                              <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--c-brand)' }}>
                                 = {score !== '' ? score : 0} / {maxMarks}
                               </span>
                             </div>
@@ -654,14 +654,14 @@ const FacultyMarks = () => {
                                 width: '100px',
                                 padding: '6px 10px',
                                 borderRadius: '6px',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid var(--c-border)',
                                 fontSize: '13px',
                                 fontWeight: '700',
                               }}
                             />
                           )
                         ) : (
-                          <span style={{ fontWeight: '800', fontSize: '13.5px', color: '#1e293b' }}>
+                          <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--c-text-strong)' }}>
                             {score !== '' ? `${score} / ${maxMarks}` : '—'}
                           </span>
                         )}
@@ -681,7 +681,7 @@ const FacultyMarks = () => {
                             {pct}% ({Number(pct) >= 40 ? 'Pass' : 'Remedial'})
                           </span>
                         ) : (
-                          <span style={{ color: '#94a3b8', fontSize: '12px' }}>Pending</span>
+                          <span style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>Pending</span>
                         )}
                       </td>
                     </tr>
@@ -704,10 +704,10 @@ const FacultyMarks = () => {
       {/* Create Assessment Modal */}
       {isCreateModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '480px', width: '100%', padding: '24px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '480px', width: '100%', padding: '18px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800' }}>Create Continuous Assessment</h3>
-              <button onClick={() => setIsCreateModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Create Continuous Assessment</h3>
+              <button onClick={() => setIsCreateModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>
                 &times;
               </button>
             </div>
@@ -719,7 +719,7 @@ const FacultyMarks = () => {
                   required
                   value={newAssessForm.name}
                   onChange={(e) => setNewAssessForm({ ...newAssessForm, name: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                 />
               </div>
 
@@ -728,7 +728,7 @@ const FacultyMarks = () => {
                 <select
                   value={newAssessForm.examType}
                   onChange={(e) => setNewAssessForm({ ...newAssessForm, examType: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                 >
                   <option value="Internal Assessment">Internal Assessment (CIA)</option>
                   <option value="Mid-Term Exam">Mid-Term Exam</option>
@@ -746,7 +746,7 @@ const FacultyMarks = () => {
                     min="1"
                     placeholder={rules?.internalAssessment?.maxMarks ? `College default: ${rules.internalAssessment.maxMarks}` : ''}
                     onChange={(e) => setNewAssessForm({ ...newAssessForm, maxMarks: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                   />
                 </div>
                 {weightageCounts && (
@@ -759,7 +759,7 @@ const FacultyMarks = () => {
                     max="100"
                     placeholder={rules?.internalAssessment?.weightage !== undefined ? `College default: ${rules.internalAssessment.weightage}` : ''}
                     onChange={(e) => setNewAssessForm({ ...newAssessForm, weightage: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                   />
                 </div>
                 )}
@@ -821,7 +821,7 @@ const FacultyMarks = () => {
                           ],
                         });
                       }}
-                      style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#F8FAFC', cursor: 'pointer' }}
+                      style={{ fontSize: '12px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', cursor: 'pointer' }}
                     >
                       + Add Question Part
                     </button>
@@ -837,7 +837,7 @@ const FacultyMarks = () => {
                           next[pIdx] = { ...next[pIdx], label: e.target.value };
                           setNewAssessForm({ ...newAssessForm, questionParts: next });
                         }}
-                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--c-border)', fontSize: '12px' }}
                       />
                       <select
                         value={part.coCode}
@@ -846,7 +846,7 @@ const FacultyMarks = () => {
                           next[pIdx] = { ...next[pIdx], coCode: e.target.value };
                           setNewAssessForm({ ...newAssessForm, questionParts: next });
                         }}
-                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--c-border)', fontSize: '12px' }}
                       >
                         {subjectCos.map((co) => (
                           <option key={co.id || co.code} value={co.code}>{co.code}</option>
@@ -861,7 +861,7 @@ const FacultyMarks = () => {
                           next[pIdx] = { ...next[pIdx], maxMarks: e.target.value };
                           setNewAssessForm({ ...newAssessForm, questionParts: next });
                         }}
-                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                        style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--c-border)', fontSize: '12px' }}
                       />
                       <button
                         type="button"
@@ -869,7 +869,7 @@ const FacultyMarks = () => {
                           const next = newAssessForm.questionParts.filter((_, idx) => idx !== pIdx);
                           setNewAssessForm({ ...newAssessForm, questionParts: next });
                         }}
-                        style={{ background: 'none', border: 'none', color: '#DC2626', fontWeight: '800', cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', fontWeight: '700', cursor: 'pointer' }}
                       >
                         &times;
                       </button>
@@ -882,7 +882,7 @@ const FacultyMarks = () => {
                 <button type="button" onClick={() => setIsCreateModalOpen(false)} className="btn btn-outline" style={{ padding: '8px 14px', borderRadius: '8px' }}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ padding: '8px 16px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" style={{ padding: '8px 16px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: '700' }}>
                   Save Assessment
                 </button>
               </div>

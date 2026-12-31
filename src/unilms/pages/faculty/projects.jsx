@@ -5,7 +5,7 @@ import { notify } from '../../utils/notify';
 
 // Teaching methods Phase 3: projects a teacher guides, reviews on a panel, or was asked to guide.
 const errMsg = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
-const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #E2E8F0)', borderRadius: '14px', padding: '16px 18px', marginBottom: '14px' };
+const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '16px 18px', marginBottom: '14px' };
 
 const ReviewEntry = ({ project, onSaved }) => {
   const markable = project.stages.filter((s) => (project.myRole === 'GUIDE' ? true : s.isFinal));
@@ -84,27 +84,27 @@ const FacultyProjects = () => {
   ];
 
   return (
-    <div className="page-container" style={{ padding: '24px' }}>
-      <h2 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 4px' }}><i className="fa-solid fa-diagram-project me-2" style={{ color: '#7C3AED' }}></i>My Projects</h2>
+    <div className="page-container" style={{ padding: '18px' }}>
+      <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px' }}><i className="fa-solid fa-diagram-project me-2" style={{ color: 'var(--c-brand)' }}></i>My Projects</h2>
       <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>Approve project ideas, see the team&apos;s documents, and enter review marks.</p>
       {list === null ? <div>Loading…</div> : list.length === 0 ? <div style={card} data-testid="no-projects">You do not guide or review any project yet.</div> : groups.map(([role, title]) => {
         const items = list.filter((p) => p.myRole === role);
         if (!items.length) return null;
         return (
           <div key={role}>
-            <h3 style={{ fontSize: '15px', fontWeight: 800, margin: '18px 0 10px' }}>{title} ({items.length})</h3>
+            <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '18px 0 10px' }}>{title} ({items.length})</h3>
             {items.map((p) => (
               <div key={p.id} style={card} data-project={p.title}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                   <div>
-                    <div style={{ fontSize: '11.5px', color: '#7C3AED', fontWeight: 700 }}>{p.cycleName} · {PROJECT_TYPE_LABELS[p.cycleType] || p.cycleType}{p.cycleStatus === 'CLOSED' ? ' · closed' : ''}</div>
-                    <div style={{ fontWeight: 800, fontSize: '15px' }}>{p.title}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: 700 }}>{p.cycleName} · {PROJECT_TYPE_LABELS[p.cycleType] || p.cycleType}{p.cycleStatus === 'CLOSED' ? ' · closed' : ''}</div>
+                    <div style={{ fontWeight: 700, fontSize: '14px' }}>{p.title}</div>
                     <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{p.members.map((m) => `${m.name}${m.isLeader ? ' (leader)' : ''}`).join(', ')}</div>
                   </div>
                   <StatusBadge status={p.status} />
                 </div>
                 {p.abstract && <div style={{ fontSize: '13px', marginTop: '8px', whiteSpace: 'pre-wrap' }}>{p.abstract}</div>}
-                {p.guideComment && role !== 'REQUESTED' && <div style={{ fontSize: '12.5px', marginTop: '6px', color: '#475569' }}><strong>Your comment:</strong> {p.guideComment}</div>}
+                {p.guideComment && role !== 'REQUESTED' && <div style={{ fontSize: '12.5px', marginTop: '6px', color: 'var(--c-text)' }}><strong>Your comment:</strong> {p.guideComment}</div>}
 
                 {role === 'REQUESTED' && (
                   <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>

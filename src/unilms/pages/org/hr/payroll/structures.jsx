@@ -283,11 +283,11 @@ const OrgHrPayrollStructures = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -322,18 +322,18 @@ const OrgHrPayrollStructures = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
               }}
             >
               <i className="fa-solid fa-network-wired"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Salary Structures &amp; Pay Bands
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Salary structures
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage salary packages, pay grades mapped to designations &amp; allowance formulas
+                Pay packages by designation.
               </p>
             </div>
           </div>
@@ -360,72 +360,72 @@ const OrgHrPayrollStructures = () => {
         </div>
 
         {/* Statistical KPI Cards (stacal data) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
           
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Defined Structures
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>
                 {totalBands} Bands
               </div>
-              <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px', fontWeight: '600' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px', fontWeight: '600' }}>
                 {activeCount} Active / 100% Operational
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-network-wired"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Average Basic Pay
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>
                 ₹{avgBasic.toLocaleString('en-IN')}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 Across all academic ranks
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-indian-rupee-sign"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Avg Gross Monthly Pay
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                 ₹{avgNet.toLocaleString('en-IN')}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 Before PF, ESI and TDS
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-wallet"></i>
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Highest Grade Band
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
                 ₹{structures.length ? Math.max(...structures.map(s => s.total_earnings)).toLocaleString('en-IN') : 0}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
                 Prof Level 14 Senior CTC
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-arrow-trend-up"></i>
             </div>
           </div>
@@ -433,13 +433,13 @@ const OrgHrPayrollStructures = () => {
         </div>
 
         {/* Filter and Table Card */}
-        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, #e2e8f0)' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', background: '#fff' }}>
+        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, var(--c-border))' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', background: 'var(--c-surface)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#1E293B' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--c-text-strong)' }}>
                 Configured Salary Structures
               </h3>
-              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
+              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
                 {filteredStructures.length} Listed
               </span>
             </div>
@@ -450,7 +450,7 @@ const OrgHrPayrollStructures = () => {
                   value={selectedDesignation}
                   onChange={(e) => setSelectedDesignation(e.target.value)}
                   className="form-control"
-                  style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                 >
                   <option value="All">All Designations</option>
                   {designationsList.map(d => (
@@ -466,7 +466,7 @@ const OrgHrPayrollStructures = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="form-control" 
                   placeholder="Search structure or rank..." 
-                  style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }} 
+                  style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }} 
                 />
               </div>
             </div>
@@ -489,28 +489,28 @@ const OrgHrPayrollStructures = () => {
                   <TableSkeletonLoader columns={7} rows={5} />
                 ) : pagination.paginatedItems.length > 0 ? (
                   pagination.paginatedItems.map((s) => (
-                    <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                       <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--text-main, #1e293b)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontSize: '13px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontSize: '13px' }}>
                             <i className="fa-solid fa-network-wired"></i>
                           </span>
                           <span>{s.name}</span>
                         </div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '600', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontWeight: '600', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                           {s.designation_name || 'All Designations'}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px', fontWeight: '600' }}>
                         ₹{Number(s.basic_salary).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
-                      <td style={{ padding: '14px 20px', color: '#10B981', fontWeight: '700' }}>
+                      <td style={{ padding: '14px 20px', color: 'var(--c-success-fg)', fontWeight: '700' }}>
                         ₹{Number(s.total_earnings).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                        <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                           {s.status}
                         </span>
                       </td>
@@ -520,7 +520,7 @@ const OrgHrPayrollStructures = () => {
                             type="button" 
                             className="btn btn-outline" 
                             onClick={() => openEditModal(s)}
-                            style={{ padding: '6px 12px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '6px', cursor: 'pointer', border: '1px solid #cbd5e1' }}
+                            style={{ padding: '6px 12px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '6px', cursor: 'pointer', border: '1px solid var(--c-border)' }}
                             title="Edit Structure"
                           >
                             <i className="fa-solid fa-pen-to-square"></i> Edit
@@ -529,7 +529,7 @@ const OrgHrPayrollStructures = () => {
                             type="button" 
                             className="btn btn-outline text-danger" 
                             onClick={() => handleDelete(s.id, s.name)}
-                            style={{ padding: '6px 12px', fontSize: '12px', color: '#DC2626', borderColor: 'rgba(220, 38, 38, 0.2)', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '6px', cursor: 'pointer' }}
+                            style={{ padding: '6px 12px', fontSize: '12px', color: 'var(--c-danger-fg)', borderColor: 'rgba(220, 38, 38, 0.2)', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '6px', cursor: 'pointer' }}
                             title="Delete Structure"
                           >
                             <i className="fa-solid fa-trash"></i> Delete
@@ -542,14 +542,14 @@ const OrgHrPayrollStructures = () => {
                   <tr>
                     <td colSpan="7" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
                       <div style={{ maxWidth: '340px', margin: '0 auto' }}>
-                        <div style={{ width: '56px', height: '56px', background: 'rgba(79, 70, 229, 0.08)', color: '#4F46E5', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', margin: '0 auto 16px' }}>
+                        <div style={{ width: '56px', height: '56px', background: 'rgba(79, 70, 229, 0.08)', color: 'var(--c-brand)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', margin: '0 auto 16px' }}>
                           <i className="fa-solid fa-network-wired"></i>
                         </div>
-                        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '6px' }}>No Salary Structures Found</h4>
-                        <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '18px' }}>
+                        <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '6px' }}>No Salary Structures Found</h4>
+                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px' }}>
                           No matching salary packages or pay grades found for the selected criteria.
                         </p>
-                        <button type="button" className="btn btn-primary" onClick={openAddModal} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: '600' }}>
+                        <button type="button" className="btn btn-primary" onClick={openAddModal} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600' }}>
                           <i className="fa-solid fa-plus"></i> New Salary Structure
                         </button>
                       </div>
@@ -589,7 +589,7 @@ const OrgHrPayrollStructures = () => {
               transform: 'none',
               maxWidth: '560px', 
               width: '100%', 
-              background: '#fff', 
+              background: 'var(--c-surface)', 
               borderRadius: '16px', 
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', 
               overflowY: 'auto',
@@ -605,11 +605,11 @@ const OrgHrPayrollStructures = () => {
                   justifyContent: 'space-between', 
                   alignItems: 'center', 
                   padding: '20px 24px', 
-                  background: 'linear-gradient(135deg, #4F46E5 0%, #3730A3 100%)', 
+                  background: 'var(--c-brand)', 
                   color: '#fff' 
                 }}
               >
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <i className="fa-solid fa-network-wired"></i>
                   {editingStructure ? 'Edit Salary Structure' : 'Add Salary Structure'}
                 </h3>
@@ -617,16 +617,16 @@ const OrgHrPayrollStructures = () => {
                   type="button" 
                   className="btn-close" 
                   onClick={() => setIsModalOpen(false)} 
-                  style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'rgba(255,255,255,0.85)', lineHeight: 1 }}
+                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'rgba(255,255,255,0.85)', lineHeight: 1 }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', maxHeight: '75vh', overflowY: 'auto' }}>
+              <div className="drawer-body" style={{ padding: '18px', maxHeight: '75vh', overflowY: 'auto' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                    Structure Title / Grade <span style={{ color: '#DC2626' }}>*</span>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>
+                    Structure Title / Grade <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input 
                     type="text" 
@@ -636,12 +636,12 @@ const OrgHrPayrollStructures = () => {
                     placeholder="e.g. Associate Professor Level-12 Band" 
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                    style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                   />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>
                     Applicable Designation
                   </label>
                   <select 
@@ -649,7 +649,7 @@ const OrgHrPayrollStructures = () => {
                     className="form-control"
                     value={formData.designation_id}
                     onChange={(e) => setFormData({ ...formData, designation_id: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                    style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                   >
                     <option value="">Any / General Designation</option>
                     {designationsList.map(d => (
@@ -660,8 +660,8 @@ const OrgHrPayrollStructures = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
-                      Base / Basic Pay (₹) <span style={{ color: '#DC2626' }}>*</span>
+                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>
+                      Base / Basic Pay (₹) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <input 
                       type="number" 
@@ -671,11 +671,11 @@ const OrgHrPayrollStructures = () => {
                       required 
                       value={formData.basic_salary}
                       onChange={(e) => handleBasicChange(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                      style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                     />
                   </div>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>
                       Total Earnings (Gross ₹)
                     </label>
                     <input 
@@ -687,19 +687,19 @@ const OrgHrPayrollStructures = () => {
                       readOnly={componentsInUse}
                       title={componentsInUse ? 'Worked out from the pay components below' : undefined}
                       onChange={(e) => handleEarningsDeductionsChange('total_earnings', e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                      style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                     />
                   </div>
                 </div>
 
                 {payComponents.length > 0 && (
-                  <div style={{ marginBottom: '16px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '8px' }}>
+                  <div style={{ marginBottom: '16px', padding: '12px', background: 'var(--c-surface-subtle)', borderRadius: '10px', border: '1px solid var(--c-border)' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '8px' }}>
                       <i className="fa-solid fa-calculator me-1"></i> Pay Components Breakdown (Optional — auto-calculates totals)
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                       {earningComponents.map((c) => (
-                        <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#fff', padding: '6px 10px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+                        <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'var(--c-surface)', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--c-border)' }}>
                           <span style={{ fontSize: '12px', fontWeight: 600, color: String(c.type || '').toUpperCase() === 'DEDUCTION' ? '#DC2626' : '#059669' }}>
                             {c.name} ({String(c.type || '').toUpperCase() === 'DEDUCTION' ? '−' : '+'})
                           </span>
@@ -710,7 +710,7 @@ const OrgHrPayrollStructures = () => {
                             placeholder="0"
                             value={componentAmounts[c.id] ?? ''}
                             onChange={(e) => handleComponentAmountChange(c, e.target.value)}
-                            style={{ width: '90px', padding: '4px 6px', fontSize: '12px', borderRadius: '4px', border: '1px solid #CBD5E1', textAlign: 'right' }}
+                            style={{ width: '90px', padding: '4px 6px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--c-border)', textAlign: 'right' }}
                           />
                         </div>
                       ))}
@@ -719,12 +719,12 @@ const OrgHrPayrollStructures = () => {
                 )}
 
                 {/* S1: deductions are not taken from the structure; PF, ESI and TDS are worked out when payroll is run. */}
-                <div style={{ marginBottom: '16px', padding: '10px 12px', background: '#EEF2FF', borderRadius: '8px', fontSize: '12.5px', color: '#3730A3' }}>
+                <div style={{ marginBottom: '16px', padding: '10px 12px', background: 'var(--c-brand-tint)', borderRadius: '8px', fontSize: '12.5px', color: '#3730A3' }}>
                   <i className="fa-solid fa-circle-info me-1"></i> PF, ESI and TDS are calculated when payroll is run. Gross pay above is the monthly amount before those deductions.
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '10px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1e293b' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>
                     Status
                   </label>
                   <select 
@@ -732,7 +732,7 @@ const OrgHrPayrollStructures = () => {
                     className="form-control"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                    style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -745,25 +745,25 @@ const OrgHrPayrollStructures = () => {
                 className="drawer-footer" 
                 style={{ 
                   padding: '16px 24px', 
-                  borderTop: '1px solid var(--border-color, #e2e8f0)', 
+                  borderTop: '1px solid var(--border-color, var(--c-border))', 
                   display: 'flex', 
                   justifyContent: 'flex-end', 
                   gap: '12px',
-                  background: '#f8fafc'
+                  background: 'var(--c-surface-subtle)'
                 }}
               >
                 <button 
                   type="button" 
                   className="btn btn-outline" 
                   onClick={() => setIsModalOpen(false)}
-                  style={{ padding: '10px 18px', fontWeight: '600', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
+                  style={{ padding: '10px 18px', fontWeight: '600', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit" 
                   className="btn btn-primary"
-                  style={{ padding: '10px 22px', fontWeight: '700', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
+                  style={{ padding: '10px 22px', fontWeight: '700', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
                 >
                   <i className="fa-solid fa-check"></i> {editingStructure ? 'Update Structure' : 'Save Structure'}
                 </button>

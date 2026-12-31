@@ -978,13 +978,13 @@ const MENTOR_CSS = `
 .ivm-row-meta { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 .ivm-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ivm-supervisor { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border, #e2e8f0); }
-.ivm-count { margin-left: 6px; background: #f59e0b; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; }
+.ivm-count { margin-left: 6px; background: #f59e0b; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; }
 .ivp-subtab.active .ivm-count { background: rgba(255, 255, 255, .25); }
 .ivm-section-head { padding: 12px 16px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--border, #e2e8f0); }
 .ivm-queue-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--border, #e2e8f0); background: none; cursor: pointer; color: inherit; }
 .ivm-queue-row:last-child { border-bottom: 0; }
 .ivm-queue-row:hover { background: var(--bg-canvas, #f8fafc); }
-.ivm-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+.ivm-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .ivm-linkbox { background: var(--bg-canvas, #f1f5f9); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; word-break: break-all; }
 .ivm-rubric { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .ivm-ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }

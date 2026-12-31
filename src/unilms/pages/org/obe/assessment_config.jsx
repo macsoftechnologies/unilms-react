@@ -110,22 +110,22 @@ const OrgObeAssessmentConfig = () => {
 
   return (
     <section className="view-section active">
-      <div className="header-banner" style={{ marginBottom: '24px' }}>
+      <div className="header-banner" style={{ marginBottom: '16px' }}>
         <div>
-          <h1 className="header-title" style={{ fontSize: '22px', fontWeight: '800', margin: 0 }}>
-            OBE Assessment Configuration
+          <h1 className="header-title" style={{ fontSize: '20px', fontWeight: '700', margin: 0 }}>
+            Assessment setup
           </h1>
-          <p className="header-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '13.5px', marginTop: '4px' }}>
-            Configure examination sessions, evaluation metrics, and calculation logics.
+          <p className="header-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '4px' }}>
+            How assessments count towards outcomes.
           </p>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 2fr', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 2fr', gap: '16px' }}>
         {/* Left Column: Create & Active Sessions */}
         <div>
-          <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', marginBottom: '24px', background: 'var(--card-bg, #fff)' }}>
-            <h2 style={{ marginTop: '0', fontSize: '16px', fontWeight: '800', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', marginBottom: '16px', background: 'var(--card-bg, #fff)' }}>
+            <h2 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-plus-circle" style={{ color: '#0D9488' }}></i>
               <span>Create Exam Session</span>
             </h2>
@@ -160,7 +160,7 @@ const OrgObeAssessmentConfig = () => {
           </div>
 
           <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)' }}>
-            <h2 style={{ marginTop: '0', fontSize: '16px', fontWeight: '800', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-list-check" style={{ color: '#3B82F6' }}></i>
               <span>Active Sessions</span>
             </h2>
@@ -182,11 +182,11 @@ const OrgObeAssessmentConfig = () => {
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>{s.session_name}</div>
-                    <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{s.type}</span>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)' }}>{s.session_name}</div>
+                    <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{s.type}</span>
                   </div>
                   {selectedSession === s.id && (
-                    <span className="badge" style={{ background: '#0D9488', color: '#fff', fontSize: '11px' }}>Selected</span>
+                    <span className="badge" style={{ background: '#0D9488', color: '#fff', fontSize: '12px' }}>Selected</span>
                   )}
                 </div>
               ))}
@@ -195,12 +195,12 @@ const OrgObeAssessmentConfig = () => {
         </div>
 
         {/* Right Column: Assessment Logic & Configured Table */}
-        <div className="card" style={{ padding: '24px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)' }}>
-          <h2 style={{ marginTop: '0', fontSize: '17px', fontWeight: '800', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-sliders" style={{ color: '#7C3AED' }}></i>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)' }}>
+          <h2 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-sliders" style={{ color: 'var(--c-brand)' }}></i>
             <span>Configure Assessment Logic</span>
           </h2>
-          <form onSubmit={handleAddConfig} style={{ marginBottom: '24px' }}>
+          <form onSubmit={handleAddConfig} style={{ marginBottom: '16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
               <div className="form-group">
                 <label style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>Exam Session</label>
@@ -282,7 +282,7 @@ const OrgObeAssessmentConfig = () => {
 
           <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
                 Configured Exams for Session: <span style={{ color: '#0D9488' }}>{sessions.find(s => s.id === selectedSession)?.session_name || 'All'}</span>
               </h3>
               <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
@@ -294,9 +294,9 @@ const OrgObeAssessmentConfig = () => {
               <table className="data-table" style={{ width: '100%', margin: 0 }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-main, #f8fafc)' }}>
-                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Exam Name</th>
-                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Max / Pass</th>
-                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: '#64748B' }}>Calculation Logic</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Exam Name</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Max / Pass</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text-muted)' }}>Calculation Logic</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,8 +314,8 @@ const OrgObeAssessmentConfig = () => {
                         <td style={{ padding: '12px 16px', fontWeight: '700', color: 'var(--text-primary)' }}>
                           {c.short_name}
                         </td>
-                        <td style={{ padding: '12px 16px', fontSize: '13.5px' }}>
-                          <span style={{ fontWeight: '800', color: '#059669' }}>{c.max_marks}</span> / <span style={{ color: 'var(--text-secondary)' }}>{c.passing_marks}</span>
+                        <td style={{ padding: '12px 16px', fontSize: '13px' }}>
+                          <span style={{ fontWeight: '700', color: 'var(--c-success-fg)' }}>{c.max_marks}</span> / <span style={{ color: 'var(--text-secondary)' }}>{c.passing_marks}</span>
                         </td>
                         <td style={{ padding: '12px 16px' }}>
                           <span
@@ -326,7 +326,7 @@ const OrgObeAssessmentConfig = () => {
                               fontWeight: '700',
                               padding: '4px 10px',
                               borderRadius: '6px',
-                              fontSize: '11.5px'
+                              fontSize: '12px'
                             }}
                           >
                             {c.average_logic} {c.average_logic !== 'Standard' ? `(N = ${c.n_value})` : ''}

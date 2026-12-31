@@ -186,7 +186,7 @@ const SuperAdminCreators = () => {
                         border: `1px solid ${flashMessage.type === 'error' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(16, 185, 129, 0.35)'}`,
                         color: flashMessage.type === 'error' ? '#ef4444' : '#10b981',
                         fontWeight: '600',
-                        fontSize: '14px',
+                        fontSize: '13.5px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -199,7 +199,7 @@ const SuperAdminCreators = () => {
                         <button
                             type="button"
                             onClick={() => setFlashMessage(null)}
-                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '18px', cursor: 'pointer', padding: '0 4px' }}
+                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '15px', cursor: 'pointer', padding: '0 4px' }}
                         >
                             &times;
                         </button>
@@ -210,7 +210,7 @@ const SuperAdminCreators = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -234,18 +234,18 @@ const SuperAdminCreators = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(236, 72, 153, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-pen-nib"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Content Creators
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Manage pedagogical creators and authoring scopes across institutions.
+                                Content creators and what they can author.
                             </p>
                         </div>
                     </div>
@@ -256,18 +256,18 @@ const SuperAdminCreators = () => {
                     </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '16px', marginBottom: '24px' }}>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '16px', marginBottom: '16px' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Total Content Creators</div>
-                        <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>{creators.length}</div>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>{creators.length}</div>
                     </div>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Active Creators</div>
-                        <div style={{ fontSize: '24px', fontWeight: '700', color: '#16A34A', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                             {creators.filter(c => c.status === 'active').length}
                         </div>
                     </div>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Creator Studio URL</div>
                         <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main, #1e293b)', marginTop: '8px' }}>
                             <a href="#/creator/login" style={{ color: 'var(--primary, #2563EB)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -277,10 +277,10 @@ const SuperAdminCreators = () => {
                     </div>
                 </div>
 
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Creator</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Assigned Institution</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Courses Authored</th>
@@ -294,14 +294,14 @@ const SuperAdminCreators = () => {
                                 <TableSkeletonLoader columns={6} rows={pageSize || 5} />
                             ) : paginatedCreators.length > 0 ? (
                                 paginatedCreators.map(creator => (
-                                    <tr key={creator.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                                    <tr key={creator.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                         <td style={{ padding: '16px 20px' }}>
                                             <div style={{ fontWeight: '700', color: 'var(--text-main, #1e293b)' }}>{creator.name}</div>
                                             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{creator.email}</div>
                                         </td>
                                         <td style={{ padding: '16px 20px' }}>
                                             {(!creator.tenant && (!creator.orgName || creator.orgName === 'Global')) ? (
-                                                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '600', padding: '4px 10px', borderRadius: '6px' }}>
+                                                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', fontWeight: '600', padding: '4px 10px', borderRadius: '6px' }}>
                                                     <i className="fa-solid fa-globe" style={{ marginRight: '4px' }}></i> Global (All Orgs)
                                                 </span>
                                             ) : (
@@ -387,7 +387,7 @@ const SuperAdminCreators = () => {
                             width: 'min(540px, 100vw)',
                             height: '100vh',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -398,7 +398,7 @@ const SuperAdminCreators = () => {
                             {/* Drawer Fixed Header */}
                             <div style={{
                                 padding: '18px 24px',
-                                borderBottom: '1px solid var(--border-color, #e2e8f0)',
+                                borderBottom: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -415,12 +415,12 @@ const SuperAdminCreators = () => {
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        fontSize: '18px'
+                                        fontSize: '15px'
                                     }}>
                                         <i className="fa-solid fa-chalkboard-user"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', letterSpacing: '-0.3px' }}>
+                                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', letterSpacing: '-0.3px' }}>
                                             {modalMode === 'add' ? 'Add Content Creator' : 'Edit Content Creator'}
                                         </h3>
                                         <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
@@ -437,7 +437,7 @@ const SuperAdminCreators = () => {
                                         width: '32px',
                                         height: '32px',
                                         borderRadius: '8px',
-                                        fontSize: '16px',
+                                        fontSize: '14px',
                                         color: 'var(--text-muted, #64748b)',
                                         cursor: 'pointer',
                                         display: 'flex',
@@ -468,7 +468,7 @@ const SuperAdminCreators = () => {
                                         required
                                         value={form.name}
                                         onChange={e => setForm({ ...form, name: e.target.value })}
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', boxSizing: 'border-box' }}
                                     />
                                 </div>
 
@@ -482,7 +482,7 @@ const SuperAdminCreators = () => {
                                         required
                                         value={form.email}
                                         onChange={e => setForm({ ...form, email: e.target.value })}
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', boxSizing: 'border-box' }}
                                     />
                                 </div>
 
@@ -490,7 +490,7 @@ const SuperAdminCreators = () => {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '700', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-muted)' }}>Password {modalMode === 'add' ? '*' : ''}</label>
                                         {modalMode === 'edit' && (
-                                            <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Leave blank to keep existing password</span>
+                                            <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Leave blank to keep existing password</span>
                                         )}
                                     </div>
                                     <input
@@ -501,7 +501,7 @@ const SuperAdminCreators = () => {
                                         required={modalMode === 'add'}
                                         value={form.password}
                                         onChange={e => setForm({ ...form, password: e.target.value })}
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', boxSizing: 'border-box' }}
                                     />
                                 </div>
 
@@ -520,7 +520,7 @@ const SuperAdminCreators = () => {
                                                 setForm({ ...form, orgName: t ? t.name : val, tenantId: val });
                                             }
                                         }}
-                                        style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '13.5px', background: 'var(--bg-card)', color: 'var(--text-main)', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13px', background: 'var(--bg-card)', color: 'var(--text-main)', boxSizing: 'border-box' }}
                                     >
                                         <option value="Global">🌐 Global (Master Courses for All Organizations)</option>
                                         {tenants.map(t => (
@@ -536,7 +536,7 @@ const SuperAdminCreators = () => {
                                         className="form-control"
                                         value={form.status}
                                         onChange={e => setForm({ ...form, status: e.target.value })}
-                                        style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color, #cbd5e1)', borderRadius: '8px', fontSize: '13.5px', background: 'var(--bg-card)', color: 'var(--text-main)', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', fontSize: '13px', background: 'var(--bg-card)', color: 'var(--text-main)', boxSizing: 'border-box' }}
                                     >
                                         <option value="active">Active (Can log in & publish)</option>
                                         <option value="inactive">Inactive / Suspended</option>
@@ -547,7 +547,7 @@ const SuperAdminCreators = () => {
                             {/* Drawer Fixed Footer */}
                             <div style={{
                                 padding: '16px 24px',
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                borderTop: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'flex-end',
                                 gap: '10px',
@@ -591,7 +591,7 @@ const SuperAdminCreators = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -599,24 +599,24 @@ const SuperAdminCreators = () => {
                         }}
                     >
                         <form onSubmit={handleConfirmDelete} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-triangle-exclamation"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Delete Content Creator</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Delete Content Creator</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Irreversible deletion confirmation</p>
                                     </div>
                                 </div>
-                                <button type="button" className="btn-close" onClick={() => setShowDeleteModal(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px' }}>
+                                <button type="button" className="btn-close" onClick={() => setShowDeleteModal(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px' }}>
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
 
-                            <div className="modal-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div className="modal-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', padding: '16px' }}>
-                                    <p style={{ margin: '0 0 10px', fontSize: '15px', lineHeight: '1.5', fontWeight: '600' }}>
+                                    <p style={{ margin: '0 0 10px', fontSize: '14px', lineHeight: '1.5', fontWeight: '600' }}>
                                         Are you sure you want to delete creator <span style={{ color: 'var(--danger, #ef4444)' }}>"{creatorToDelete?.name}"</span>?
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
@@ -628,7 +628,7 @@ const SuperAdminCreators = () => {
                                 </p>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button type="button" className="btn btn-outline" onClick={() => setShowDeleteModal(false)}>Cancel</button>
                                 <button type="submit" className="btn btn-primary" style={{ backgroundColor: 'var(--danger, #ef4444)', borderColor: 'var(--danger, #ef4444)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                     <i className="fa-solid fa-trash-can"></i> Delete Creator

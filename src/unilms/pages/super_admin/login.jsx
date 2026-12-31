@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AuthShell from '../../components/ui/AuthShell';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -62,125 +63,28 @@ const SuperAdminLogin = () => {
     };
 
     return (
-        <div 
-            className="superadmin-auth-wrapper" 
-            style={{
-                backgroundColor: isDarkMode ? '#0B0E14' : '#f4f7fe',
-                color: isDarkMode ? '#F8FAFC' : '#1e293b',
-                minHeight: '100vh',
-                width: '100vw',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
-                fontFamily: "'Inter', sans-serif",
-                transition: 'background-color 0.25s ease'
-            }}
-        >
-            {/* Back to Gateway */}
-            <Link 
-                to="/" 
-                style={{ 
-                    position: 'absolute', 
-                    top: '24px', 
-                    left: '24px', 
-                    width: '42px', 
-                    height: '42px', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center', 
-                    background: isDarkMode ? '#151A24' : '#ffffff', 
-                    border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #e2e8f0', 
-                    borderRadius: '50%', 
-                    color: isDarkMode ? '#60A5FA' : '#1E3A8A', 
-                    textDecoration: 'none', 
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
-                    zIndex: 9999 
-                }}
-                title="Back to Landing Gateway"
-            >
-                <i className="fa-solid fa-arrow-left"></i>
-            </Link>
+    <AuthShell
+      role="superadmin"
+      tenantName={'UniLMS Platform'}
+      title={'Platform control'}
+      subtitle="Colleges, plans, payments and content creators."
+      points={[
+        { icon: 'fa-building-columns', text: 'Manage colleges and plans' },
+        { icon: 'fa-credit-card', text: 'Track payments and renewals' },
+        { icon: 'fa-pen-ruler', text: 'Oversee content creators' },
+      ]}
+      isDarkMode={isDarkMode}
+      onToggleTheme={toggleTheme}
+      error={error}
+      photo="staff.jpg"
+      hideRoleLinks
+    >
+          <div style={{ marginBottom: '18px', textAlign: 'left' }}>
+            <div className="auth-eyebrow"><i className="fa-solid fa-layer-group" aria-hidden="true"></i> Super Admin</div>
+            <h2 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 4px', letterSpacing: '-0.02em', color: isDarkMode ? '#F1F5F9' : '#0F172A' }}>Sign in</h2>
+            <div style={{ fontSize: '13px', color: isDarkMode ? '#94A3B8' : '#6B7280' }}>Sign in with your platform email.</div>
+          </div>
 
-            {/* Dark / Light Mode Toggle Button */}
-            <button 
-                type="button" 
-                onClick={toggleTheme}
-                style={{
-                    position: 'absolute',
-                    top: '16px',
-                    right: '16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '8px 16px',
-                    borderRadius: '24px',
-                    border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid #cbd5e1',
-                    background: isDarkMode ? '#151A24' : '#ffffff',
-                    color: isDarkMode ? '#F8FAFC' : '#1e293b',
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                    zIndex: 9999,
-                    transition: 'all 0.2s ease'
-                }}
-            >
-                <i className={isDarkMode ? "fa-solid fa-sun" : "fa-solid fa-moon"} style={{ color: isDarkMode ? "#FBBF24" : "#1E3A8A" }}></i>
-                <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
-            </button>
-
-            {/* Login Card */}
-            <div 
-                className="login-card"
-                style={{
-                    background: isDarkMode ? '#151A24' : '#ffffff',
-                    color: isDarkMode ? '#F8FAFC' : '#1e293b',
-                    padding: 'clamp(24px, 5vw, 44px) clamp(16px, 4vw, 36px)',
-                    maxWidth: 'min(460px, calc(100vw - 32px))',
-                    borderRadius: '20px',
-                    boxShadow: isDarkMode 
-                        ? '0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1)' 
-                        : '0 12px 35px rgba(30, 58, 138, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05)',
-                    width: '100%',
-                    maxWidth: '460px',
-                    boxSizing: 'border-box',
-                    transition: 'all 0.25s ease'
-                }}
-            >
-                {/* Logo & Header */}
-                <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-                    <div style={{
-                        width: '56px',
-                        height: '56px',
-                        margin: '0 auto 16px',
-                        borderRadius: '16px',
-                        background: isDarkMode ? 'rgba(37, 99, 235, 0.18)' : 'rgba(30, 58, 138, 0.08)',
-                        color: isDarkMode ? '#60A5FA' : '#1E3A8A',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '26px'
-                    }}>
-                        <i className="fa-solid fa-layer-group"></i>
-                    </div>
-                    <h2 style={{ 
-                        margin: '0 0 8px 0', 
-                        fontWeight: '800', 
-                        fontSize: '24px', 
-                        color: isDarkMode ? '#FFFFFF' : '#0F172A',
-                        letterSpacing: '-0.3px'
-                    }}>
-                        Super Admin Login
-                    </h2>
-                    <p style={{ 
-                        margin: 0, 
-                        fontSize: '13.5px', 
-                        color: isDarkMode ? '#94A3B8' : '#64748B' 
-                    }}>
-                        Root Platform & Multi-Tenant Management Portal
-                    </p>
-                </div>
 
                 {error && (
                     <div style={{
@@ -190,7 +94,7 @@ const SuperAdminLogin = () => {
                         padding: '10px 14px',
                         marginBottom: '16px',
                         fontSize: '13px',
-                        color: '#ef4444',
+                        color: 'var(--c-danger-fg)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -263,7 +167,7 @@ const SuperAdminLogin = () => {
                             }}>
                                 Password
                             </label>
-                            <Link to="/unilms/forgot-password?type=superadmin" style={{ fontSize: '12px', color: isDarkMode ? '#60A5FA' : '#1E3A8A', textDecoration: 'none', fontWeight: '600' }}>
+                            <Link to="/unilms/forgot-password?type=superadmin" style={{ fontSize: '12px', color: isDarkMode ? '#A5B4FC' : 'var(--c-brand)', textDecoration: 'none', fontWeight: '600' }}>
                                 Forgot?
                             </Link>
                         </div>
@@ -340,8 +244,7 @@ const SuperAdminLogin = () => {
                         <span>Sign In</span>
                     </button>
                 </form>
-            </div>
-        </div>
+    </AuthShell>
     );
 };
 

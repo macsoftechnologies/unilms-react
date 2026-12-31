@@ -187,11 +187,11 @@ const FacultyAttainment = ({ isAdminView = false }) => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               &times;
             </button>
           </div>
@@ -220,20 +220,20 @@ const FacultyAttainment = ({ isAdminView = false }) => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
               <i className="fa-solid fa-chart-line"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
-                CO-PO Attainment Analysis Report
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
+                My attainment
               </h2>
               <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
                 Course Outcome attainment levels based on examination results &bull; NBA Criteria 3 SAR Compliance
@@ -246,7 +246,7 @@ const FacultyAttainment = ({ isAdminView = false }) => {
               type="button"
               onClick={handleExport}
               className="btn btn-primary"
-              style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', color: '#fff', border: 'none', cursor: 'pointer' }}
+              style={{ padding: '10px 18px', fontSize: '13px', fontWeight: '700', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer' }}
             >
               <i className="fa-solid fa-file-export me-1"></i> Export SAR PDF
             </button>
@@ -254,7 +254,7 @@ const FacultyAttainment = ({ isAdminView = false }) => {
         </div>
 
         {/* Filter Controls Card */}
-        <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+        <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '240px' }}>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>Select Subject Course</label>
             <select
@@ -292,31 +292,31 @@ const FacultyAttainment = ({ isAdminView = false }) => {
         </div>
 
         {/* CO Attainment Table */}
-        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden', marginBottom: '24px' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Course Outcome (CO) Attainment — {reportData.academicYear || academicYear}</h3>
+        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', overflow: 'hidden', marginBottom: '16px' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--c-border)' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Course Outcome (CO) Attainment — {reportData.academicYear || academicYear}</h3>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginTop: '10px' }}>
               <button type="button" className="btn btn-outline" disabled={busy || !selectedSubjectId} onClick={handleExitSurvey} style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700 }}>
                 <i className="fa-solid fa-clipboard-question me-1"></i>
                 {reportData.exitSurvey ? `Exit survey: ${reportData.exitSurvey.responses} answers (${String(reportData.exitSurvey.status || '').toLowerCase()})` : 'Create course exit survey'}
               </button>
               {canSaveAttainment ? (
-                <button type="button" className="btn btn-primary" disabled={busy || !selectedSubjectId} onClick={handleSave} style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700, background: '#4F46E5', color: '#fff', border: 'none' }}>
+                <button type="button" className="btn btn-primary" disabled={busy || !selectedSubjectId} onClick={handleSave} style={{ padding: '7px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: 700, background: 'var(--c-brand)', color: '#fff', border: 'none' }}>
                   <i className="fa-solid fa-floppy-disk me-1"></i> {reportData.saved ? 'Save again for the year' : 'Save attainment for the year'}
                 </button>
               ) : (
-                <span style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic' }}>
                   Note: Only your Head of Department (HOD) or College Admin can save attainment for the year.
                 </span>
               )}
               {reportData.saved && (
-                <span style={{ fontSize: '12.5px', color: '#047857', fontWeight: 600 }}>
+                <span style={{ fontSize: '12.5px', color: 'var(--c-success-fg)', fontWeight: 600 }}>
                   Saved on {formatDate(reportData.saved.savedAt)}{reportData.saved.savedBy ? ` by ${reportData.saved.savedBy}` : ''} — accreditation uses the saved values
                 </span>
               )}
             </div>
             {reportData.method && (
-              <div style={{ marginTop: '8px', fontSize: '12px', color: '#64748b', lineHeight: 1.5 }}>
+              <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--c-text-muted)', lineHeight: 1.5 }}>
                 <strong>How this is calculated:</strong> {reportData.method} CO target level: {coTargetLevel}.
               </div>
             )}
@@ -324,7 +324,7 @@ const FacultyAttainment = ({ isAdminView = false }) => {
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '100px' }}>CO Code</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px' }}>Outcome Statement</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '90px', textAlign: 'right' }}>Target marks (%)</th>
@@ -341,22 +341,22 @@ const FacultyAttainment = ({ isAdminView = false }) => {
                 ) : paginatedCos.length > 0 ? (
                   paginatedCos.map((c, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '14px 18px', fontWeight: '800', color: '#7C3AED' }}>{c.coCode}</td>
+                      <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-brand)' }}>{c.coCode}</td>
                       <td style={{ padding: '14px 18px' }}>{c.description}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700' }}>{c.targetPercent}%</td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>{fmtLevel(c.cieLevel)}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>{fmtLevel(c.seeLevel)}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'center', fontWeight: '700' }}>{fmtLevel(c.directLevel)}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>
-                        {c.indirectLevel === null || c.indirectLevel === undefined ? <span style={{ color: '#94a3b8' }}>Not collected</span> : `${fmtLevel(c.indirectLevel)} (${c.indirectResponses})`}
+                        {c.indirectLevel === null || c.indirectLevel === undefined ? <span style={{ color: 'var(--c-text-muted)' }}>Not collected</span> : `${fmtLevel(c.indirectLevel)} (${c.indirectResponses})`}
                       </td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>
                         {c.level === null || c.status === 'NOT_ASSESSED' ? (
-                          <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', padding: '4px 10px', borderRadius: '4px', fontWeight: '700' }}>
+                          <span className="badge" style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', padding: '4px 10px', borderRadius: '4px', fontWeight: '700' }}>
                             Not assessed
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: c.status === 'ATTAINED' ? '#DCFCE7' : '#FEF3C7', color: c.status === 'ATTAINED' ? '#166534' : '#92400E', padding: '4px 10px', borderRadius: '4px', fontWeight: '800' }}>
+                          <span className="badge" style={{ background: c.status === 'ATTAINED' ? '#DCFCE7' : '#FEF3C7', color: c.status === 'ATTAINED' ? '#166534' : '#92400E', padding: '4px 10px', borderRadius: '4px', fontWeight: '700' }}>
                             {fmtLevel(c.level)} · {c.status === 'ATTAINED' ? 'Attained' : 'Not attained'}
                           </span>
                         )}
@@ -365,7 +365,7 @@ const FacultyAttainment = ({ isAdminView = false }) => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                       No CO attainment records computed yet for this course. Define COs and enter marks first.
                     </td>
                   </tr>
@@ -384,14 +384,14 @@ const FacultyAttainment = ({ isAdminView = false }) => {
         </div>
 
         {/* PO Attainment Table */}
-        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Weighted Program Outcome (PO) Attainment Matrix</h3>
+        <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--c-border)' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Weighted Program Outcome (PO) Attainment Matrix</h3>
           </div>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '140px' }}>PO Code</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '160px', textAlign: 'right' }}>Attained Score (Max 3.0)</th>
                   <th style={{ padding: '14px 18px', fontSize: '12px', width: '160px', textAlign: 'center' }}>SAR Target Compliance</th>
@@ -403,15 +403,15 @@ const FacultyAttainment = ({ isAdminView = false }) => {
                 ) : paginatedPos.length > 0 ? (
                   paginatedPos.map((p, i) => (
                     <tr key={i} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '14px 18px', fontWeight: '800', color: '#2563EB' }}>{p.po_code}</td>
-                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '800', color: '#059669', fontSize: '15px' }}>{p.score}</td>
+                      <td style={{ padding: '14px 18px', fontWeight: '700', color: '#2563EB' }}>{p.po_code}</td>
+                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '14px' }}>{p.score}</td>
                       <td style={{ padding: '14px 18px', textAlign: 'center' }}>
                         <span className="badge" style={{
                           background: p.status === 'Target Met' ? '#D1FAE5' : '#FEF3C7',
                           color: p.status === 'Target Met' ? '#065F46' : '#92400E',
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700'
                         }}>
                           {p.status}
@@ -421,7 +421,7 @@ const FacultyAttainment = ({ isAdminView = false }) => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="3" style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                    <td colSpan="3" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                       No PO attainment data available. Complete CO-PO matrix mapping first.
                     </td>
                   </tr>

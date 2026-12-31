@@ -173,7 +173,7 @@ const OrgAdmissionsDetained = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600',
             animation: 'modalFadeIn 0.2s ease'
           }}
@@ -212,18 +212,18 @@ const OrgAdmissionsDetained = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '18px',
+                fontSize: '15px',
                 boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)'
               }}
             >
               <i className="fa-solid fa-user-slash"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #1e293b)' }}>
-                Detained Students &amp; Attendance Deficit
+              <h2 style={{ fontSize: '15px', fontWeight: '700', margin: 0, color: 'var(--text-primary, #1e293b)' }}>
+                Detained students
               </h2>
               <p style={{ margin: '3px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '12.5px' }}>
-                Track students barred from examinations due to statutory attendance deficit or disciplinary actions
+                Students barred from exams.
               </p>
             </div>
           </div>
@@ -233,13 +233,13 @@ const OrgAdmissionsDetained = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Currently Detained */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#DC2626' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)' }}>
               <i className="fa-solid fa-user-slash"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Currently Detained</div>
-              <div className="faculty-metric-value" style={{ color: '#DC2626' }}>{activeCount} Students</div>
-              <div className="faculty-metric-sub" style={{ color: '#DC2626' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-danger-fg)' }}>{activeCount} Students</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-danger-fg)' }}>
                 <i className="fa-solid fa-ban"></i>
                 <span>Barred from hall tickets</span>
               </div>
@@ -248,12 +248,12 @@ const OrgAdmissionsDetained = () => {
 
           {/* Card 2: Attendance Deficit */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Attendance Deficit (&lt;75%)</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>{attendanceShortfallCount}</div>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>{attendanceShortfallCount}</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>Condonation review hearings</span>
               </div>
@@ -276,13 +276,13 @@ const OrgAdmissionsDetained = () => {
 
           {/* Card 4: Resolved / Re-instated */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-user-check"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Resolved / Re-instated</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>{resolvedCount} Cases</div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{resolvedCount} Cases</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-circle-check"></i>
                 <span>Re-joined active classes</span>
               </div>
@@ -296,15 +296,15 @@ const OrgAdmissionsDetained = () => {
           {/* Form Card */}
           <div style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: 'clamp(16px, 2.5vw, 22px)', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-user-slash'} style={{ color: '#EF4444' }}></i>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary, #1e293b)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-user-slash'} style={{ color: 'var(--c-danger-fg)' }}></i>
                 <span>{editingId ? 'Edit Detention Record' : 'Record Student Detention'}</span>
               </h3>
               {editingId && (
                 <button
                   type="button"
                   onClick={handleReset}
-                  style={{ background: 'none', border: 'none', color: '#EF4444', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer' }}
                 >
                   Cancel Edit
                 </button>
@@ -314,7 +314,7 @@ const OrgAdmissionsDetained = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary, #334155)', marginBottom: '5px' }}>
-                  Select Student <span style={{ color: '#EF4444' }}>*</span>
+                  Select Student <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select
                   value={studentId}
@@ -322,7 +322,7 @@ const OrgAdmissionsDetained = () => {
                   className="form-control"
                   required
                   disabled={!!editingId}
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
                 >
                   <option value="">-- Choose Student --</option>
                   {studentsPool.length === 0 ? (
@@ -340,14 +340,14 @@ const OrgAdmissionsDetained = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '10px', marginBottom: '14px' }}>
                 <div className="form-group">
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary, #334155)', marginBottom: '5px' }}>
-                    Date Detained <span style={{ color: '#EF4444' }}>*</span>
+                    Date Detained <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <IndianDateInput
                     value={dateDetained}
                     onChange={(val) => setDateDetained(val)}
                     className="form-control"
                     required
-                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
                   />
                 </div>
 
@@ -359,7 +359,7 @@ const OrgAdmissionsDetained = () => {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className="form-control"
-                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
+                    style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
                   >
                     <option value="Attendance Shortfall">Attendance &lt;75%</option>
                     <option value="Academic Prerequisite Backlogs">Academic Backlogs</option>
@@ -370,7 +370,7 @@ const OrgAdmissionsDetained = () => {
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary, #334155)', marginBottom: '5px' }}>
-                  Detailed Reason / Condonation Notes <span style={{ color: '#EF4444' }}>*</span>
+                  Detailed Reason / Condonation Notes <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <textarea
                   value={reason}
@@ -379,7 +379,7 @@ const OrgAdmissionsDetained = () => {
                   rows="3"
                   required
                   placeholder="e.g. Attendance 58.4%. Medical certificate pending submission."
-                  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '8px 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)', resize: 'vertical' }}
+                  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', padding: '8px 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)', resize: 'vertical' }}
                 ></textarea>
               </div>
 
@@ -391,7 +391,7 @@ const OrgAdmissionsDetained = () => {
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="form-control"
-                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
+                  style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', padding: '0 10px', fontSize: '12.5px', boxSizing: 'border-box', background: 'var(--card-bg, #ffffff)' }}
                 >
                   <option value="active">Active (Currently Detained)</option>
                   <option value="resolved">Resolved (Re-instated / Condoned)</option>
@@ -408,7 +408,7 @@ const OrgAdmissionsDetained = () => {
                   border: 'none',
                   background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
                   color: '#FFFFFF',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   fontWeight: '700',
                   cursor: 'pointer',
                   boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
@@ -431,14 +431,14 @@ const OrgAdmissionsDetained = () => {
             {/* Filter and Search Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ position: 'relative', flex: '1', minWidth: 'min(100%, 220px)', maxWidth: '340px' }}>
-                <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
+                <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
                 <input
                   type="text"
                   placeholder="Search student, roll number, or reason..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="form-control"
-                  style={{ paddingLeft: '34px', height: '36px', borderRadius: '8px', fontSize: '12.5px', width: '100%', border: '1px solid var(--border-color, #e2e8f0)', boxSizing: 'border-box' }}
+                  style={{ paddingLeft: '34px', height: '36px', borderRadius: '8px', fontSize: '12.5px', width: '100%', border: '1px solid var(--border-color, var(--c-border))', boxSizing: 'border-box' }}
                 />
               </div>
 
@@ -487,12 +487,12 @@ const OrgAdmissionsDetained = () => {
               <table className="data-table" style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-main, #F8FAFC)', borderBottom: '1px solid var(--border-color)' }}>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Student</th>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Roll Number</th>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Date</th>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Reason &amp; Category</th>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Status</th>
-                    <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px', textAlign: 'right' }}>Actions</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Student</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Roll Number</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Date</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Reason &amp; Category</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Status</th>
+                    <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.4px', textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -502,11 +502,11 @@ const OrgAdmissionsDetained = () => {
                     paginatedList.map((d) => (
                       <tr key={d.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
-                          <strong style={{ color: 'var(--text-primary, #1E293B)', fontSize: '13.5px' }}>{d.student_name}</strong>
-                          <div style={{ color: 'var(--text-secondary, #64748B)', fontSize: '11.5px', marginTop: '2px' }}>{d.program}</div>
+                          <strong style={{ color: 'var(--text-primary, #1E293B)', fontSize: '13px' }}>{d.student_name}</strong>
+                          <div style={{ color: 'var(--text-secondary, #64748B)', fontSize: '12px', marginTop: '2px' }}>{d.program}</div>
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
-                          <span style={{ color: '#7C3AED', fontSize: '12.5px', fontWeight: '700' }}>{d.roll_number}</span>
+                          <span style={{ color: 'var(--c-brand)', fontSize: '12.5px', fontWeight: '700' }}>{d.roll_number}</span>
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle', fontSize: '12px', color: 'var(--text-secondary, #64748B)', whiteSpace: 'nowrap' }}>
                           {d.date_detained ? formatDate(d.date_detained) : '—'}
@@ -517,11 +517,11 @@ const OrgAdmissionsDetained = () => {
                         </td>
                         <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                           {d.status === 'active' ? (
-                            <span style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#DC2626', border: '1px solid rgba(239, 68, 68, 0.25)', padding: '3px 9px', borderRadius: '14px', fontSize: '11px', fontWeight: '700', whiteSpace: 'nowrap' }}>
+                            <span style={{ background: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)', padding: '3px 9px', borderRadius: '14px', fontSize: '12px', fontWeight: '700', whiteSpace: 'nowrap' }}>
                               DETAINED
                             </span>
                           ) : (
-                            <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '3px 9px', borderRadius: '14px', fontSize: '11px', fontWeight: '700', whiteSpace: 'nowrap' }}>
+                            <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '3px 9px', borderRadius: '14px', fontSize: '12px', fontWeight: '700', whiteSpace: 'nowrap' }}>
                               RESOLVED
                             </span>
                           )}
@@ -534,7 +534,7 @@ const OrgAdmissionsDetained = () => {
                                 className="btn btn-sm btn-success"
                                 style={{
                                   padding: '4px 10px',
-                                  fontSize: '11px',
+                                  fontSize: '12px',
                                   background: '#059669',
                                   color: '#fff',
                                   borderRadius: '6px',
@@ -554,9 +554,9 @@ const OrgAdmissionsDetained = () => {
                               onClick={() => handleEdit(d)}
                               style={{
                                 padding: '4px 7px',
-                                fontSize: '11px',
+                                fontSize: '12px',
                                 borderRadius: '6px',
-                                border: '1px solid var(--border-color, #E2E8F0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 background: 'var(--card-bg, #FFFFFF)',
                                 color: 'var(--text-primary, #334155)',
                                 cursor: 'pointer'
@@ -570,11 +570,11 @@ const OrgAdmissionsDetained = () => {
                               onClick={() => handleDelete(d.id)}
                               style={{
                                 padding: '4px 7px',
-                                fontSize: '11px',
+                                fontSize: '12px',
                                 borderRadius: '6px',
                                 border: '1px solid rgba(239, 68, 68, 0.2)',
                                 background: 'rgba(239, 68, 68, 0.08)',
-                                color: '#EF4444',
+                                color: 'var(--c-danger-fg)',
                                 cursor: 'pointer'
                               }}
                               title="Delete"
@@ -587,7 +587,7 @@ const OrgAdmissionsDetained = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: '#94A3B8' }}>
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: 'var(--c-text-muted)' }}>
                         <i className="fa-solid fa-user-slash" style={{ fontSize: '28px', opacity: 0.3, marginBottom: '8px', display: 'block' }}></i>
                         No detained records found matching the active filter.
                       </td>

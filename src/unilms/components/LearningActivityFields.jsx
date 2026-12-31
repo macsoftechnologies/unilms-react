@@ -5,7 +5,7 @@ import { notify } from '../utils/notify';
 
 // Teaching methods Phase 2: the extra assignment options and the group grading panel.
 const errMsg = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
-const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' };
+const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' };
 const boxStyle = { border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px', marginBottom: '20px', background: 'var(--card-bg, #fff)' };
 const pill = (on) => ({
   padding: '7px 14px',
@@ -83,11 +83,11 @@ export const ActivityOptions = ({ value, onChange, subjectId, sectionId, isQuizM
 
       {!isQuizMode && (
         <>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13.5px', marginBottom: '10px', cursor: groupLocked ? 'not-allowed' : 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13px', marginBottom: '10px', cursor: groupLocked ? 'not-allowed' : 'pointer' }}>
             <input type="checkbox" checked={Boolean(value.isGroupAssignment)} disabled={groupLocked} onChange={(e) => set({ isGroupAssignment: e.target.checked, ...(e.target.checked ? {} : { peerRatingEnabled: false }) })} data-testid="group-toggle" />
             Group work (one submission and one mark per group)
           </label>
-          {groupLocked && <div style={{ fontSize: '12px', color: '#B45309', marginBottom: '10px' }}>Students have already submitted, so group settings cannot change.</div>}
+          {groupLocked && <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', marginBottom: '10px' }}>Students have already submitted, so group settings cannot change.</div>}
           {value.isGroupAssignment && (
             <div style={{ marginLeft: '24px', marginBottom: '12px' }}>
               {!subjectId || !sectionId ? (
@@ -119,7 +119,7 @@ export const ActivityOptions = ({ value, onChange, subjectId, sectionId, isQuizM
             </div>
           )}
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13.5px', marginBottom: '10px', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13px', marginBottom: '10px', cursor: 'pointer' }}>
             <input type="checkbox" checked={rubric.length > 0} onChange={(e) => set({ rubric: e.target.checked ? [{ criterion: 'Content', max: '' }, { criterion: 'Presentation', max: '' }] : [] })} data-testid="rubric-toggle" />
             Mark with a rubric (up to 6 criteria)
           </label>
@@ -129,7 +129,7 @@ export const ActivityOptions = ({ value, onChange, subjectId, sectionId, isQuizM
                 <div key={i} style={{ display: 'flex', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
                   <input className="form-control" style={{ maxWidth: '260px', height: '38px' }} placeholder="Criterion" value={r.criterion} maxLength={80} onChange={(e) => updateRow(i, { criterion: e.target.value })} data-testid={`rubric-name-${i}`} />
                   <input className="form-control" style={{ width: '100px', height: '38px' }} type="number" min="0" step="0.5" placeholder="Marks" value={r.max} onChange={(e) => updateRow(i, { max: e.target.value })} data-testid={`rubric-max-${i}`} />
-                  <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} onClick={() => set({ rubric: rubric.filter((_, idx) => idx !== i) })} aria-label="Remove criterion">
+                  <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} onClick={() => set({ rubric: rubric.filter((_, idx) => idx !== i) })} aria-label="Remove criterion">
                     <i className="fa-solid fa-trash-can"></i>
                   </button>
                 </div>
@@ -139,7 +139,7 @@ export const ActivityOptions = ({ value, onChange, subjectId, sectionId, isQuizM
                   <i className="fa-solid fa-plus me-1"></i> Add criterion
                 </button>
               )}
-              <div style={{ fontSize: '12.5px', fontWeight: 700, marginTop: '8px', color: '#7C3AED' }}>Rubric total: {rubricTotal(rubric)} marks (this becomes Maximum Marks)</div>
+              <div style={{ fontSize: '12.5px', fontWeight: 700, marginTop: '8px', color: 'var(--c-brand)' }}>Rubric total: {rubricTotal(rubric)} marks (this becomes Maximum Marks)</div>
             </div>
           )}
         </>
@@ -193,8 +193,8 @@ export const GroupGradingPanel = ({ assessment, rows, groups, onSaved }) => {
 
   return (
     <div style={{ marginBottom: '20px' }} data-testid="group-grading">
-      <h4 style={{ fontSize: '15px', fontWeight: 800, margin: '0 0 10px' }}>
-        <i className="fa-solid fa-people-group me-2" style={{ color: '#7C3AED' }}></i>Grade by group
+      <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 10px' }}>
+        <i className="fa-solid fa-people-group me-2" style={{ color: 'var(--c-brand)' }}></i>Grade by group
       </h4>
       <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '12px' }}>
         One mark per group is copied to every member. To change one member&apos;s mark, edit it in the student list below.
@@ -216,7 +216,7 @@ export const GroupGradingPanel = ({ assessment, rows, groups, onSaved }) => {
               {members.map((m) => (
                 <span key={m.studentId} style={{ marginRight: '14px', whiteSpace: 'nowrap' }}>
                   {m.rollNumber} {m.studentName}
-                  {assessment.peerRatingEnabled && m.peerRating ? <span style={{ color: '#7C3AED', fontWeight: 700 }}> · peer {m.peerRating.average}/5 ({m.peerRating.count})</span> : null}
+                  {assessment.peerRatingEnabled && m.peerRating ? <span style={{ color: 'var(--c-brand)', fontWeight: 700 }}> · peer {m.peerRating.average}/5 ({m.peerRating.count})</span> : null}
                 </span>
               ))}
             </div>
@@ -304,8 +304,8 @@ export const PeerTeachingList = ({ studentId }) => {
   if (!data || data.hidden) return null;
   return (
     <div data-testid="peer-teaching">
-      <div style={{ fontWeight: 800, fontSize: '14px', marginBottom: '6px' }}>
-        <i className="fa-solid fa-chalkboard-user me-2" style={{ color: '#7C3AED' }}></i>Peer teaching: {data.count} class{data.count === 1 ? '' : 'es'}
+      <div style={{ fontWeight: 700, fontSize: '13.5px', marginBottom: '6px' }}>
+        <i className="fa-solid fa-chalkboard-user me-2" style={{ color: 'var(--c-brand)' }}></i>Peer teaching: {data.count} class{data.count === 1 ? '' : 'es'}
       </div>
       {data.count === 0 ? (
         <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>No peer teaching recorded yet.</div>
@@ -328,24 +328,24 @@ export const GroupSubmitBanner = ({ assessment, info, rubricScores }) => {
   const rubric = Array.isArray(assessment?.rubricJson) ? assessment.rubricJson : [];
   if (!assessment?.isGroupAssignment && !rubric.length) return null;
   return (
-    <div className="card" style={{ borderRadius: '14px', border: '1px solid #DDD6FE', background: '#F5F3FF', padding: '14px 18px', marginBottom: '18px' }} data-testid="group-banner">
+    <div className="card" style={{ borderRadius: '14px', border: '1px solid #DDD6FE', background: 'var(--c-brand-tint)', padding: '14px 18px', marginBottom: '18px' }} data-testid="group-banner">
       {assessment?.isGroupAssignment && (
         info?.group ? (
           <>
-            <div style={{ fontWeight: 800, color: '#5B21B6', fontSize: '14px' }}>
+            <div style={{ fontWeight: 700, color: '#5B21B6', fontSize: '13.5px' }}>
               <i className="fa-solid fa-people-group me-2"></i>Group work: you are submitting for {info.group.name}
             </div>
             <div style={{ fontSize: '12.5px', color: '#4C1D95', marginTop: '4px' }}>
               Members: {info.group.members.map((m) => `${m.name}${m.isMe ? ' (you)' : ''}`).join(', ')}. One submission counts for everyone, and the group gets one mark.
             </div>
-            {info.submittedBy && <div style={{ fontSize: '12.5px', color: '#6D28D9', marginTop: '4px', fontWeight: 700 }}>Last submitted by {info.submittedBy}.</div>}
+            {info.submittedBy && <div style={{ fontSize: '12.5px', color: 'var(--c-brand)', marginTop: '4px', fontWeight: 700 }}>Last submitted by {info.submittedBy}.</div>}
           </>
         ) : (
-          <div style={{ fontWeight: 700, color: '#B45309', fontSize: '13px' }}>This is group work, but you are not in a group yet. Ask your teacher to add you before submitting.</div>
+          <div style={{ fontWeight: 700, color: 'var(--c-warning-fg)', fontSize: '13px' }}>This is group work, but you are not in a group yet. Ask your teacher to add you before submitting.</div>
         )
       )}
       {rubric.length > 0 && (
-        <div style={{ marginTop: assessment?.isGroupAssignment ? '10px' : 0, fontSize: '12.5px', color: '#334155' }}>
+        <div style={{ marginTop: assessment?.isGroupAssignment ? '10px' : 0, fontSize: '12.5px', color: 'var(--c-text)' }}>
           <strong>Marked with a rubric:</strong>{' '}
           {rubric.map((c) => {
             const got = Array.isArray(rubricScores) ? rubricScores.find((r) => r.criterion === c.criterion) : null;

@@ -141,7 +141,7 @@ const OrgSystemsAccessGroupForm = () => {
     <>
       <section className="view-section active" style={{ paddingBottom: '90px' }}>
         {/* Header with Back button */}
-        <div className="view-header" style={{ marginBottom: '24px' }}>
+        <div className="view-header" style={{ marginBottom: '16px' }}>
           <div>
             <Link 
               to="/unilms/org/systems/access_groups" 
@@ -149,37 +149,37 @@ const OrgSystemsAccessGroupForm = () => {
             >
               <i className="fa-solid fa-arrow-left"></i> Back to Access Groups
             </Link>
-            <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: 'var(--text-primary)' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)' }}>
               {editId ? `Edit Access Group: ${name || 'Role'}` : 'Create Access Group Settings'}
             </h2>
           </div>
         </div>
 
         {(loadError || saveError) && (
-          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', color: '#B91C1C', fontSize: '13px' }}>
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '13px' }}>
             {saveError || loadError}
           </div>
         )}
         {editingGroup?.isSystem && (
-          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#F8FAFC', color: '#475569', fontSize: '13px', border: '1px solid #E2E8F0' }}>
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontSize: '13px', border: '1px solid var(--c-border)' }}>
             This is a standard group: its name stays the same, but you can change its permissions.
           </div>
         )}
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 1fr) 2.2fr', gap: '28px', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 1fr) 2.2fr', gap: '18px', alignItems: 'start' }}>
             {/* Left Column: Group Settings */}
             <div style={{ position: 'sticky', top: '90px' }}>
-              <div className="card" style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '24px', boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', marginBottom: '16px' }}>
+              <div className="card" style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px', boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', marginBottom: '16px' }}>
                   <i className="fa-solid fa-shield-halved"></i>
                 </div>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Group Definition
                 </h3>
                 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontWeight: '600', fontSize: '13px', color: '#64748B', marginBottom: '6px', display: 'block' }}>
-                    Group Name <span style={{ color: '#ef4444' }}>*</span>
+                  <label style={{ fontWeight: '600', fontSize: '13px', color: 'var(--c-text-muted)', marginBottom: '6px', display: 'block' }}>
+                    Group Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input 
                     type="text" 
@@ -190,12 +190,12 @@ const OrgSystemsAccessGroupForm = () => {
                     disabled={Boolean(editingGroup?.isSystem)}
                     title={editingGroup?.isSystem ? 'Standard groups keep their names' : undefined}
                     placeholder="e.g. Examination Cell, Accounts Desk" 
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid #E2E8F0', fontSize: '14px', outline: 'none' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid var(--c-border)', fontSize: '13.5px', outline: 'none' }}
                   />
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontWeight: '600', fontSize: '13px', color: '#64748B', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontWeight: '600', fontSize: '13px', color: 'var(--c-text-muted)', marginBottom: '6px', display: 'block' }}>
                     Description
                   </label>
                   <textarea 
@@ -204,18 +204,18 @@ const OrgSystemsAccessGroupForm = () => {
                     onChange={(e) => setDescription(e.target.value)} 
                     className="form-control" 
                     placeholder="Briefly describe what members of this group are permitted to do."
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1.5px solid #E2E8F0', fontSize: '13px', outline: 'none', resize: 'vertical' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1.5px solid var(--c-border)', fontSize: '13px', outline: 'none', resize: 'vertical' }}
                   ></textarea>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '20px' }}>
-                  <label style={{ fontWeight: '600', fontSize: '13px', color: '#64748B', marginBottom: '6px', display: 'block' }}>
-                    <i className="fa-solid fa-clone" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Clone Permissions From
+                  <label style={{ fontWeight: '600', fontSize: '13px', color: 'var(--c-text-muted)', marginBottom: '6px', display: 'block' }}>
+                    <i className="fa-solid fa-clone" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Clone Permissions From
                   </label>
                   <select 
                     onChange={handleClone} 
                     className="form-control"
-                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid #E2E8F0', fontSize: '13px', outline: 'none', backgroundColor: '#fff', cursor: 'pointer' }}
+                    style={{ width: '100%', height: '42px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid var(--c-border)', fontSize: '13px', outline: 'none', backgroundColor: 'var(--c-surface)', cursor: 'pointer' }}
                   >
                     <option value="">-- Start from template --</option>
                     {existingGroups.filter(g => String(g.id) !== String(editId)).map(g => (
@@ -224,8 +224,8 @@ const OrgSystemsAccessGroupForm = () => {
                   </select>
                 </div>
 
-                <div style={{ padding: '14px', background: '#F8FAFC', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                  <i className="fa-solid fa-circle-info" style={{ color: '#7C3AED', marginRight: '6px' }}></i>
+                <div style={{ padding: '14px', background: 'var(--c-surface-subtle)', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                  <i className="fa-solid fa-circle-info" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i>
                   Members of this group get every ticked permission within a minute of saving. The server checks these permissions on every action, and menus show only what members may use.
                 </div>
               </div>
@@ -233,14 +233,14 @@ const OrgSystemsAccessGroupForm = () => {
 
             {/* Right Column: Permissions Matrix */}
             <div>
-              <div className="card" style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '24px', boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
+              <div className="card" style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px', boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
                 {/* Search & Actions Bar */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
-                    <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                    <h3 style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
                       Select Module Permissions
                     </h3>
-                    <span style={{ fontSize: '13px', color: '#7C3AED', fontWeight: '700' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--c-brand)', fontWeight: '700' }}>
                       {selectedPerms.size} of {allPermIds.length} Permissions Selected
                     </span>
                   </div>
@@ -273,7 +273,7 @@ const OrgSystemsAccessGroupForm = () => {
                 </div>
 
                 {/* Search bar */}
-                <div style={{ position: 'relative', marginBottom: '24px' }}>
+                <div style={{ position: 'relative', marginBottom: '16px' }}>
                   <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: '13px' }}></i>
                   <input 
                     type="text" 
@@ -281,12 +281,12 @@ const OrgSystemsAccessGroupForm = () => {
                     onChange={(e) => setSearchFilter(e.target.value)} 
                     placeholder="Search permissions (e.g. attendance, marks, fees, gate passes)..." 
                     className="form-control" 
-                    style={{ width: '100%', height: '42px', padding: '0 14px 0 38px', borderRadius: '10px', border: '1.5px solid #E2E8F0', fontSize: '13.5px', outline: 'none' }}
+                    style={{ width: '100%', height: '42px', padding: '0 14px 0 38px', borderRadius: '10px', border: '1.5px solid var(--c-border)', fontSize: '13px', outline: 'none' }}
                   />
                 </div>
 
                 {/* Modules Grid */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {permissionModules.map((mod, idx) => {
                     let filteredPerms = mod.permissions.filter(p => !searchFilter || p.label.toLowerCase().includes(searchFilter.toLowerCase()));
                     if (showOnlySelected) {
@@ -297,10 +297,10 @@ const OrgSystemsAccessGroupForm = () => {
                     const allChecked = mod.permissions.every(p => selectedPerms.has(p.id));
 
                     return (
-                      <div key={idx} style={{ background: '#F8FAFC', borderRadius: '12px', padding: '18px 20px', border: '1px solid #E2E8F0' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #E2E8F0', paddingBottom: '10px' }}>
-                          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#7C3AED', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                      <div key={idx} style={{ background: 'var(--c-surface-subtle)', borderRadius: '12px', padding: '18px 20px', border: '1px solid var(--c-border)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--c-border)', paddingBottom: '10px' }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                               <i className={`fa-solid ${mod.icon}`}></i>
                             </div>
                             <span>{mod.category}</span>
@@ -308,7 +308,7 @@ const OrgSystemsAccessGroupForm = () => {
                           <button 
                             type="button" 
                             onClick={() => toggleCategory(mod.permissions)}
-                            style={{ background: '#fff', border: '1px solid #CBD5E1', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#64748B', padding: '3px 10px', cursor: 'pointer' }}
+                            style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', padding: '3px 10px', cursor: 'pointer' }}
                           >
                             {allChecked ? 'Deselect All' : 'Select All'}
                           </button>
@@ -361,7 +361,7 @@ const OrgSystemsAccessGroupForm = () => {
               bottom: 0, 
               left: 'var(--sidebar-width, 260px)', 
               right: 0, 
-              background: '#ffffff', 
+              background: 'var(--c-surface)', 
               padding: '16px 32px', 
               boxShadow: '0 -4px 16px rgba(0,0,0,0.08)', 
               display: 'flex', 
@@ -372,7 +372,7 @@ const OrgSystemsAccessGroupForm = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ background: '#F5F3FF', color: '#7C3AED', padding: '6px 14px', borderRadius: '20px', fontWeight: '700', fontSize: '13px', border: '1px solid rgba(124, 58, 237, 0.2)' }}>
+              <div style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '6px 14px', borderRadius: '20px', fontWeight: '700', fontSize: '13px', border: '1px solid rgba(124, 58, 237, 0.2)' }}>
                 <span>{selectedPerms.size}</span> Selected
               </div>
               <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -383,7 +383,7 @@ const OrgSystemsAccessGroupForm = () => {
               <Link 
                 to="/unilms/org/systems/access_groups"
                 className="btn btn-outline"
-                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid #CBD5E1', color: '#475569', textDecoration: 'none', fontWeight: '600', fontSize: '13px' }}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--c-border)', color: 'var(--c-text)', textDecoration: 'none', fontWeight: '600', fontSize: '13px' }}
               >
                 Cancel
               </Link>
@@ -391,7 +391,7 @@ const OrgSystemsAccessGroupForm = () => {
                 type="submit" 
                 className="btn btn-primary" 
                 disabled={saving || Boolean(loadError)}
-                style={{ opacity: saving ? 0.7 : 1, background: '#7C3AED', color: '#fff', border: 'none', padding: '9px 24px', fontSize: '14px', fontWeight: '600', borderRadius: '8px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(124, 58, 237, 0.35)' }}
+                style={{ opacity: saving ? 0.7 : 1, background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '9px 24px', fontSize: '13.5px', fontWeight: '600', borderRadius: '8px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(124, 58, 237, 0.35)' }}
               >
                 <i className="fa-solid fa-check" style={{ marginRight: '8px' }}></i> 
                 {saving ? 'Saving…' : editId ? 'Save Changes' : 'Create Access Group'}

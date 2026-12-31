@@ -4,6 +4,7 @@ import academicsService from '../../../services/academics.service';
 import apiClient from '../../../services/api';
 import { settingValue } from '../../../utils/settings';
 import { notify } from '../../../utils/notify';
+import InterviewPracticeSwitch from '../../../components/InterviewPracticeSwitch';
 
 const OrgAdministrationSettings = () => {
   const [academicYears, setAcademicYears] = useState([]);
@@ -136,23 +137,23 @@ const OrgAdministrationSettings = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
             <i className="fa-solid fa-gears"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Campus Administration &amp; General Settings
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Campus settings
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Institution configuration, timezone, default academic year &amp; system parameters
+              General settings for your college.
             </p>
           </div>
         </div>
@@ -162,7 +163,7 @@ const OrgAdministrationSettings = () => {
             to="/unilms/org/administration/college_details"
             className="btn btn-primary"
             style={{
-              background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+              background: 'var(--c-brand)',
               color: '#fff',
               border: 'none',
               padding: '10px 18px',
@@ -198,7 +199,7 @@ const OrgAdministrationSettings = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
             <span>Admin Hub</span>
           </Link>
         </div>
@@ -209,7 +210,7 @@ const OrgAdministrationSettings = () => {
           className="card"
           style={{
             background: 'var(--bg-surface, #fff)',
-            padding: '28px',
+            padding: '20px',
             borderRadius: '16px',
             maxWidth: '820px',
             margin: '0 auto',
@@ -218,26 +219,26 @@ const OrgAdministrationSettings = () => {
           }}
         >
           {saveSuccess && (
-            <div style={{ background: '#DCFCE7', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ background: 'var(--c-success-bg)', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '13.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {saveSuccess}
             </div>
           )}
 
           {saveError && (
-            <div style={{ background: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FCA5A5', color: '#991B1B', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '13.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-circle-exclamation"></i>
               {saveError}
             </div>
           )}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-              <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: '#4F46E5' }}></i>
+            <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+              <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: 'var(--c-brand)' }}></i>
               <p>Loading administrative configuration...</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gap: '28px' }}>
+            <div style={{ display: 'grid', gap: '18px' }}>
               <form onSubmit={handleSaveGeneral}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                 <div className="form-group">
@@ -284,7 +285,7 @@ const OrgAdministrationSettings = () => {
                     value={formData.attendance_grace_period_mins}
                     onChange={(e) => setFormData({ ...formData, attendance_grace_period_mins: e.target.value })}
                   />
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>Permissible student late entry window before marked absent.</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Permissible student late entry window before marked absent.</div>
                 </div>
 
                 <div className="form-group" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -299,26 +300,10 @@ const OrgAdministrationSettings = () => {
                   </label>
                 </div>
 
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Institutional SMS Gateway API Key (Optional)</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="e.g. key_sms_live_9928340182"
-                    value={formData.sms_api_key}
-                    onChange={(e) => setFormData({ ...formData, sms_api_key: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '6px' }}>Campus Payment Gateway Key (Razorpay / Stripe)</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="e.g. rzp_live_9843912085"
-                    value={formData.pg_api_key}
-                    onChange={(e) => setFormData({ ...formData, pg_api_key: e.target.value })}
-                  />
+                <div className="form-group" style={{ gridColumn: '1 / -1', fontSize: '13px', background: 'var(--c-surface-subtle)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '10px 14px' }}>
+                  Online fee payment and SMS are set up on their own pages:{' '}
+                  <Link to="/unilms/org/administration/online_payments" style={{ fontWeight: 700 }}>Online Payments Setup</Link> ·{' '}
+                  <Link to="/unilms/org/administration/sms" style={{ fontWeight: 700 }}>SMS Setup</Link>
                 </div>
                 </div>
                 <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -328,7 +313,7 @@ const OrgAdministrationSettings = () => {
                     disabled={savingGeneral}
                     className="btn btn-primary"
                     style={{
-                      background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                      background: 'var(--c-brand)',
                       border: 'none',
                       padding: '10px 24px',
                       borderRadius: '8px',
@@ -346,7 +331,7 @@ const OrgAdministrationSettings = () => {
               </form>
 
               <form onSubmit={handleSaveAcademicRules} style={{ paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
-                <h4 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 14px', color: 'var(--text-primary)' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 14px', color: 'var(--text-primary)' }}>
                   Academic Rules (Attendance Threshold &amp; Default Marks)
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
@@ -386,7 +371,7 @@ const OrgAdministrationSettings = () => {
                     onChange={(e) => setAcadRules((r) => ({ ...r, condonationMinPct: Number(e.target.value) || 0 }))}
                   />
                   {Number(acadRules.condonationMinPct) >= Number(acadRules.attendanceThresholdPct) && (
-                    <div style={{ color: '#DC2626', fontSize: '12px', fontWeight: '600', marginTop: '4px' }}>
+                    <div style={{ color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600', marginTop: '4px' }}>
                       Condonation minimum must be lower than the minimum attendance threshold.
                     </div>
                   )}
@@ -491,7 +476,7 @@ const OrgAdministrationSettings = () => {
 
               <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 {rulesSavedMsg && (
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '6px 12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-success-fg)', background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', padding: '6px 12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <i className="fa-solid fa-circle-check"></i> {rulesSavedMsg}
                   </span>
                 )}
@@ -519,6 +504,7 @@ const OrgAdministrationSettings = () => {
             </div>
           )}
         </div>
+        <InterviewPracticeSwitch />
       </div>
     </>
   );

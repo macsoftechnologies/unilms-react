@@ -31,11 +31,11 @@ const PublicVerifyToken = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F3F4F6', padding: '20px' }}>
-      <div style={{ maxWidth: '480px', width: '100%', background: '#fff', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
-        <h3 style={{ marginTop: 0, fontWeight: 700, color: '#111827' }}>Document Verification</h3>
-        {loading && <div style={{ color: '#6B7280' }}>Verifying token...</div>}
+      <div style={{ maxWidth: '480px', width: '100%', background: 'var(--c-surface)', borderRadius: '16px', padding: '28px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
+        <h3 style={{ marginTop: 0, fontWeight: 700, color: 'var(--c-text-strong)' }}>Document Verification</h3>
+        {loading && <div style={{ color: 'var(--c-text-muted)' }}>Verifying token...</div>}
         {!loading && error && (
-          <div style={{ padding: '14px', background: '#FEE2E2', color: '#991B1B', borderRadius: '8px' }}>
+          <div style={{ padding: '14px', background: 'var(--c-danger-bg)', color: '#991B1B', borderRadius: '8px' }}>
             {error}
           </div>
         )}

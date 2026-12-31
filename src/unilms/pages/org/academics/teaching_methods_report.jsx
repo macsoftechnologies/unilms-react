@@ -13,7 +13,7 @@ const emptyFilters = { academicYear: '', semester: '', departmentId: '', program
 const Card = ({ label, value, sub, testid }) => (
   <div className="card" data-testid={testid} style={{ padding: '14px 16px', borderRadius: '12px', minWidth: 0 }}>
     <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted, #64748b)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{label}</div>
-    <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px' }}>{value}</div>
+    <div style={{ fontSize: '20px', fontWeight: 700, marginTop: '4px' }}>{value}</div>
     {sub && <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{sub}</div>}
   </div>
 );
@@ -110,7 +110,7 @@ const TeachingMethodsReport = () => {
     }
   };
 
-  const th = { padding: '9px 10px', fontSize: '12px', textAlign: 'left', borderBottom: '1px solid var(--border-color, #e2e8f0)', whiteSpace: 'nowrap', background: 'var(--bg-subtle, #f8fafc)' };
+  const th = { padding: '9px 10px', fontSize: '12px', textAlign: 'left', borderBottom: '1px solid var(--border-color, var(--c-border))', whiteSpace: 'nowrap', background: 'var(--bg-subtle, #f8fafc)' };
   const td = { padding: '8px 10px', fontSize: '12.5px', borderBottom: '1px solid var(--border-color, #f1f5f9)', verticalAlign: 'top' };
   const s = report?.summary;
   const totalPages = Math.max(1, Math.ceil((sessions.total || 0) / (sessions.limit || 25)));
@@ -119,7 +119,7 @@ const TeachingMethodsReport = () => {
     <section className="view-section active">
       <div className="card" style={{ padding: '18px 20px', borderRadius: '14px', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}><i className="fa-solid fa-chart-column me-2" style={{ color: 'var(--primary)' }}></i>Teaching Methods Report</h1>
+          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}><i className="fa-solid fa-chart-column me-2" style={{ color: 'var(--primary)' }}></i>Teaching Methods Report</h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
             {scopeDept ? `Department: ${scopeDept.departmentName}` : 'Whole college'} · classes recorded before teaching methods were added show as "Not recorded" and are left out of the percentages.
           </p>
@@ -167,7 +167,7 @@ const TeachingMethodsReport = () => {
         </div>
       </form>
 
-      {error && <div className="card" role="alert" style={{ padding: '14px', borderRadius: '12px', color: '#B91C1C', marginBottom: '14px' }}>{error}</div>}
+      {error && <div className="card" role="alert" style={{ padding: '14px', borderRadius: '12px', color: 'var(--c-danger-fg)', marginBottom: '14px' }}>{error}</div>}
 
       {s && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '14px' }}>
@@ -181,7 +181,7 @@ const TeachingMethodsReport = () => {
       {report && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px', marginBottom: '14px' }} className="tm-report-grid">
           <div className="card" style={{ padding: '14px 16px', borderRadius: '12px', minWidth: 0 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 800 }}>Classes by method</h3>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700 }}>Classes by method</h3>
             {methodsWithClasses.length === 0 && <p style={{ fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>No classes with a teaching method in this period.</p>}
             <div data-testid="tm-by-method">
               {methodsWithClasses.map((m) => (
@@ -194,10 +194,10 @@ const TeachingMethodsReport = () => {
                 </div>
               ))}
             </div>
-            {methodsWithClasses.length > 0 && <p style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', margin: '8px 0 0' }}><span style={{ color: '#0F766E', fontWeight: 700 }}>■</span> student-centric · <span style={{ color: '#94A3B8', fontWeight: 700 }}>■</span> lecture. A class with two methods counts under both.</p>}
+            {methodsWithClasses.length > 0 && <p style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', margin: '8px 0 0' }}><span style={{ color: '#0F766E', fontWeight: 700 }}>■</span> student-centric · <span style={{ color: 'var(--c-text-muted)', fontWeight: 700 }}>■</span> lecture. A class with two methods counts under both.</p>}
           </div>
           <div className="card" style={{ padding: '14px 16px', borderRadius: '12px', minWidth: 0, overflowX: 'auto' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 800 }}>Planned vs actual (student-centric)</h3>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700 }}>Planned vs actual (student-centric)</h3>
             {(report.plannedVsActual || []).length === 0 ? <p style={{ fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>No planned methods in lesson plans yet.</p> : (
               <table style={{ width: '100%', borderCollapse: 'collapse' }} data-testid="tm-pva">
                 <thead><tr><th style={th}>Subject</th><th style={th}>Method</th><th style={{ ...th, textAlign: 'right' }}>Planned</th><th style={{ ...th, textAlign: 'right' }}>Actual</th></tr></thead>
@@ -212,7 +212,7 @@ const TeachingMethodsReport = () => {
 
       {report && (
         <div className="card" style={{ padding: '14px 16px', borderRadius: '12px', marginBottom: '14px', overflowX: 'auto' }}>
-          <h3 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 800 }}>By teacher and subject</h3>
+          <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700 }}>By teacher and subject</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse' }} data-testid="tm-by-teacher">
             <thead><tr>
               <th style={{ ...th, cursor: 'pointer' }} onClick={() => sortBy('staffName')}>Teacher{arrow('staffName')}</th>
@@ -238,7 +238,7 @@ const TeachingMethodsReport = () => {
 
       <div className="card" style={{ padding: '14px 16px', borderRadius: '12px', overflowX: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
-          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>Classes ({sessions.total.toLocaleString('en-IN')})</h3>
+          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Classes ({sessions.total.toLocaleString('en-IN')})</h3>
           {focusSessionId && <button type="button" className="btn btn-outline" style={{ padding: '4px 10px' }} onClick={clearFocus}>Showing one class · show all</button>}
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }} data-testid="tm-sessions">
@@ -251,7 +251,7 @@ const TeachingMethodsReport = () => {
                 <td style={{ ...td, whiteSpace: 'nowrap' }}>{r.date}</td><td style={td}>{r.periodNumber}</td>
                 <td style={td}>{r.subjectCode}</td><td style={td}>{r.section}</td><td style={td}>{r.teacher}</td><td style={td}>{r.topicTaught}</td>
                 <td style={td}>{r.methods.length ? r.methods.map((m) => m.name).join(', ') : <span style={{ color: 'var(--text-muted, #64748b)' }}>Not recorded</span>}
-                  {r.peerTeachers.length > 0 && <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)' }}>Peer teachers: {r.peerTeachers.map((p) => p.name).join(', ')}</div>}</td>
+                  {r.peerTeachers.length > 0 && <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Peer teachers: {r.peerTeachers.map((p) => p.name).join(', ')}</div>}</td>
                 <td style={{ ...td, maxWidth: '260px' }}>{r.activityNote}</td>
                 <td style={td}>{r.evidenceFiles.map((f) => (
                   <button key={f.id} type="button" className="btn btn-link" style={{ padding: 0, display: 'block', fontSize: '12.5px' }} onClick={() => filesService.downloadFile(f.id, f.originalName).catch((err) => notify(errMsg(err, 'Could not open the file.'), 'error'))}>

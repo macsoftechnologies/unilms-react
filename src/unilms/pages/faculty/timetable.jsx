@@ -147,13 +147,13 @@ const FacultyTimetable = () => {
               boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
             <button
               onClick={() => setToastMsg(null)}
-              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}
+              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}
             >
               <i className="fa-solid fa-xmark"></i>
             </button>
@@ -164,7 +164,7 @@ const FacultyTimetable = () => {
         <div
           style={{
             background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '16px',
             padding: '22px 26px',
             marginBottom: '22px',
@@ -191,7 +191,7 @@ const FacultyTimetable = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
               }}
             >
@@ -199,14 +199,14 @@ const FacultyTimetable = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #1e293b)', letterSpacing: '-0.3px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary, #1e293b)', letterSpacing: '-0.3px' }}>
                   {activePersona === 'hod'
                     ? 'Department Timetable & Bell Schedule'
                     : 'Faculty Timetable & Bell Schedule'}
                 </h2>
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '6px',
@@ -242,16 +242,16 @@ const FacultyTimetable = () => {
                   alignItems: 'center',
                   gap: '6px',
                   textDecoration: 'none',
-                  color: '#4F46E5',
+                  color: 'var(--c-brand)',
                   borderColor: '#c7d2fe',
-                  background: '#f5f3ff',
+                  background: 'var(--c-brand-tint)',
                 }}
               >
                 <i className="fa-solid fa-sliders"></i> Timetable Builder
               </Link>
             )}
 
-            <div style={{ display: 'inline-flex', background: 'var(--bg-main, #f1f5f9)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color, #cbd5e1)', gap: '4px' }}>
+            <div style={{ display: 'inline-flex', background: 'var(--bg-main, #f1f5f9)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color, var(--c-border))', gap: '4px' }}>
               <button
                 type="button"
                 onClick={() => setActiveTab('schedule')}
@@ -296,28 +296,28 @@ const FacultyTimetable = () => {
         {/* KPI Metric Cards */}
         <div className="faculty-kpi-grid">
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-calendar-week"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Weekly Slots</div>
               <div className="faculty-metric-value">{scheduleSlots.length} Periods</div>
-              <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>
                 <span>Across 6 Working Days</span>
               </div>
             </div>
           </div>
 
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-clock"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Teaching Workload</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>
                 {`${scheduleSlots.length} Periods / Wk`}
               </div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-check"></i>
                 <span>Complies with AICTE Norms</span>
               </div>
@@ -344,13 +344,13 @@ const FacultyTimetable = () => {
           </div>
 
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-circle-check"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Collision Audit</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>100% Conflict-Free</div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>100% Conflict-Free</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-shield-halved"></i>
                 <span>Faculty &amp; Labs Audited</span>
               </div>
@@ -359,19 +359,19 @@ const FacultyTimetable = () => {
         </div>
 
         {invigilationDuties.length > 0 && (
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', padding: '16px 20px', marginBottom: '20px' }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-clipboard-check" style={{ color: '#4F46E5' }}></i>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '16px 20px', marginBottom: '20px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-clipboard-check" style={{ color: 'var(--c-brand)' }}></i>
               Assigned Exam Invigilation Duties ({invigilationDuties.length})
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
               {invigilationDuties.map((d) => (
-                <div key={d.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#F8FAFC', fontSize: '12.5px' }}>
-                  <div style={{ fontWeight: 700, color: '#0F172A' }}>{d.examName}</div>
-                  <div style={{ color: '#475569', marginTop: '3px' }}>
+                <div key={d.id} style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', fontSize: '12.5px' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--c-text-strong)' }}>{d.examName}</div>
+                  <div style={{ color: 'var(--c-text)', marginTop: '3px' }}>
                     Hall: <strong>{d.hallRoom}</strong> · Session: <strong>{d.sessionSlot || 'FN'}</strong> ({d.sessions || 1} session)
                   </div>
-                  <div style={{ color: '#64748B', fontSize: '11.5px', marginTop: '2px' }}>
+                  <div style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '2px' }}>
                     Date: {d.examDate ? formatDate(d.examDate) : '—'} · Role: {d.role || 'Invigilator'}
                   </div>
                 </div>
@@ -381,9 +381,9 @@ const FacultyTimetable = () => {
         )}
 
         {activeTab === 'schedule' && (
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '24px' }}>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '16px' }}>
             {/* View Mode & Filter Controls Bar */}
-            <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--border-color, #e2e8f0)', background: 'var(--bg-main, #fafafa)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--border-color, var(--c-border))', background: 'var(--bg-main, #fafafa)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 {/* View Mode Toggle: Grid Calendar vs List */}
                 <div style={{ display: 'inline-flex', background: '#e2e8f0', padding: '3px', borderRadius: '8px', gap: '3px' }}>
@@ -430,18 +430,18 @@ const FacultyTimetable = () => {
                 {/* Cohort Selector (Especially useful for HOD cross-cohort view) */}
                 {availableCohorts.length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Cohort:</span>
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)' }}>Cohort:</span>
                     <select
                       value={selectedCohort}
                       onChange={(e) => setSelectedCohort(e.target.value)}
                       style={{
                         padding: '5px 10px',
                         borderRadius: '6px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--c-border)',
                         fontSize: '12px',
                         fontWeight: '600',
-                        color: '#1e293b',
-                        background: '#ffffff',
+                        color: 'var(--c-text-strong)',
+                        background: 'var(--c-surface)',
                         outline: 'none',
                         maxWidth: '280px',
                       }}
@@ -468,7 +468,7 @@ const FacultyTimetable = () => {
                       style={{
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        fontSize: '11.5px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         border: 'none',
                         cursor: 'pointer',
@@ -483,22 +483,22 @@ const FacultyTimetable = () => {
                 </div>
               )}
 
-              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '11.5px', padding: '4px 10px', borderRadius: '6px' }}>
+              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                 {cohortFilteredSlots.length} Active Slots
               </span>
             </div>
 
             {/* View 1: Calendar Grid Matrix View (Standard & Recommended for HOD) */}
             {viewMode === 'grid' && periods.length === 0 ? (
-              <div style={{ padding: '30px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
+              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)', fontSize: '13px' }}>
                 The college has not set up timetable periods yet. Ask the academic office to configure them under Academics → Timetable.
               </div>
             ) : viewMode === 'grid' ? (
               <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto', padding: '16px' }}>
-                <table style={{ width: '100%', minWidth: '980px', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', minWidth: '980px', borderCollapse: 'separate', borderSpacing: 0, border: '1px solid var(--c-border)', borderRadius: '10px', overflow: 'hidden' }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc' }}>
-                      <th style={{ width: '110px', minWidth: '110px', padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '11.5px', borderRight: '1px solid #e2e8f0', borderBottom: '2px solid #e2e8f0', color: '#1e293b' }}>
+                    <tr style={{ background: 'var(--c-surface-subtle)' }}>
+                      <th style={{ width: '110px', minWidth: '110px', padding: '12px 10px', textAlign: 'center', fontWeight: '700', fontSize: '12px', borderRight: '1px solid var(--c-border)', borderBottom: '2px solid var(--c-border)', color: 'var(--c-text-strong)' }}>
                         DAY
                       </th>
                       {periods.map((p) => (
@@ -509,16 +509,16 @@ const FacultyTimetable = () => {
                             minWidth: p.isBreak ? '120px' : '170px',
                             padding: '10px 6px',
                             textAlign: 'center',
-                            borderRight: '1px solid #e2e8f0',
-                            borderBottom: '2px solid #e2e8f0',
+                            borderRight: '1px solid var(--c-border)',
+                            borderBottom: '2px solid var(--c-border)',
                             background: p.isBreak ? '#fef3c7' : '#f8fafc',
                             verticalAlign: 'top',
                           }}
                         >
-                          <div style={{ fontWeight: '800', fontSize: '11.5px', color: p.isBreak ? '#b45309' : '#1e293b' }}>
+                          <div style={{ fontWeight: '700', fontSize: '12px', color: p.isBreak ? '#b45309' : '#1e293b' }}>
                             {p.name}
                           </div>
-                          <div style={{ fontSize: '10.5px', color: p.isBreak ? '#92400e' : '#64748b', marginTop: '2px', fontWeight: '600' }}>
+                          <div style={{ fontSize: '12px', color: p.isBreak ? '#92400e' : '#64748b', marginTop: '2px', fontWeight: '600' }}>
                             {p.startTime} – {p.endTime}
                           </div>
                         </th>
@@ -531,8 +531,8 @@ const FacultyTimetable = () => {
                         (s) => (s.day || '').toLowerCase().startsWith(day.substring(0, 3).toLowerCase())
                       );
                       return (
-                        <tr key={day} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                          <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: '800', fontSize: '12.5px', color: '#1e293b', background: '#f8fafc', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', verticalAlign: 'middle' }}>
+                        <tr key={day} style={{ borderBottom: '1px solid var(--c-border)' }}>
+                          <td style={{ padding: '12px 10px', textAlign: 'center', fontWeight: '700', fontSize: '12.5px', color: 'var(--c-text-strong)', background: 'var(--c-surface-subtle)', borderRight: '1px solid var(--c-border)', borderBottom: '1px solid var(--c-border)', verticalAlign: 'middle' }}>
                             {day}
                           </td>
                           {periods.map((period) => {
@@ -542,18 +542,18 @@ const FacultyTimetable = () => {
                                 <td
                                   key={period.id || period.name}
                                   style={{
-                                    background: '#fffbeb',
+                                    background: 'var(--c-warning-bg)',
                                     textAlign: 'center',
-                                    borderRight: '1px solid #e2e8f0',
-                                    borderBottom: '1px solid #e2e8f0',
-                                    color: '#d97706',
+                                    borderRight: '1px solid var(--c-border)',
+                                    borderBottom: '1px solid var(--c-border)',
+                                    color: 'var(--c-warning-fg)',
                                     verticalAlign: 'middle',
                                     padding: '8px 4px',
                                   }}
                                 >
                                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
                                     <i className={isLunch ? 'fa-solid fa-utensils' : 'fa-solid fa-mug-hot'} style={{ fontSize: '13px' }}></i>
-                                    <span style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: '800' }}>
+                                    <span style={{ fontSize: '12px', textTransform: 'uppercase', fontWeight: '700' }}>
                                       {isLunch ? 'Lunch' : 'Interval'}
                                     </span>
                                   </div>
@@ -575,8 +575,8 @@ const FacultyTimetable = () => {
                                 key={period.id || period.name}
                                 style={{
                                   padding: '6px',
-                                  borderRight: '1px solid #e2e8f0',
-                                  borderBottom: '1px solid #e2e8f0',
+                                  borderRight: '1px solid var(--c-border)',
+                                  borderBottom: '1px solid var(--c-border)',
                                   verticalAlign: 'top',
                                   height: '84px',
                                   background: matchingSlot ? '#faf5ff' : '#ffffff',
@@ -590,7 +590,7 @@ const FacultyTimetable = () => {
                                       justifyContent: 'space-between',
                                       height: '100%',
                                       minHeight: '72px',
-                                      background: '#ffffff',
+                                      background: 'var(--c-surface)',
                                       border: '1.5px solid #c084fc',
                                       borderRadius: '8px',
                                       padding: '6px 8px',
@@ -598,17 +598,17 @@ const FacultyTimetable = () => {
                                     }}
                                   >
                                     <div>
-                                      <div style={{ fontWeight: '800', fontSize: '11.5px', color: '#6D28D9', lineHeight: '1.25' }}>
+                                      <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--c-brand)', lineHeight: '1.25' }}>
                                         {matchingSlot.subject_code} - {matchingSlot.subject_name}
                                       </div>
                                       {matchingSlot.staff_name && (
-                                        <div style={{ fontSize: '10.5px', color: '#64748b', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                          <i className="fa-solid fa-user-tie" style={{ color: '#8b5cf6', fontSize: '10px' }}></i>
+                                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                          <i className="fa-solid fa-user-tie" style={{ color: '#8b5cf6', fontSize: '12px' }}></i>
                                           <span>{matchingSlot.staff_name}</span>
                                         </div>
                                       )}
                                       {selectedCohort === 'All' && matchingSlot.cohort_name && (
-                                        <div style={{ fontSize: '9.5px', color: '#94a3b8', marginTop: '1px' }}>
+                                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '1px' }}>
                                           {matchingSlot.cohort_name}
                                         </div>
                                       )}
@@ -627,8 +627,8 @@ const FacultyTimetable = () => {
                                             border: '1px solid #bbf7d0',
                                             padding: '1px 6px',
                                             borderRadius: '4px',
-                                            fontSize: '9.5px',
-                                            color: '#15803d',
+                                            fontSize: '12px',
+                                            color: 'var(--c-success-fg)',
                                             fontWeight: '700',
                                             whiteSpace: 'nowrap',
                                             display: 'inline-flex',
@@ -636,18 +636,18 @@ const FacultyTimetable = () => {
                                             gap: '3px',
                                           }}
                                         >
-                                          <i className="fa-solid fa-flask" style={{ fontSize: '9px' }}></i>
+                                          <i className="fa-solid fa-flask" style={{ fontSize: '12px' }}></i>
                                           {matchingSlot.room}
                                         </span>
                                       ) : (
-                                        <span style={{ fontSize: '9.5px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                        <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic' }}>
                                           Theory
                                         </span>
                                       )}
                                       <Link
                                         to="/unilms/faculty/attendance"
                                         title="Take Attendance"
-                                        style={{ color: '#7c3aed', fontSize: '10px' }}
+                                        style={{ color: 'var(--c-brand)', fontSize: '12px' }}
                                       >
                                         <i className="fa-solid fa-clipboard-user"></i>
                                       </Link>
@@ -710,9 +710,9 @@ const FacultyTimetable = () => {
                               className="badge"
                               style={{
                                 background: 'rgba(99, 102, 241, 0.1)',
-                                color: '#4F46E5',
+                                color: 'var(--c-brand)',
                                 fontSize: '12px',
-                                fontWeight: '800',
+                                fontWeight: '700',
                                 textTransform: 'uppercase',
                                 padding: '4px 10px',
                                 borderRadius: '6px',
@@ -725,17 +725,17 @@ const FacultyTimetable = () => {
                             <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
                               {slot.period_name || `Period ${slot.periodNumber}`}
                             </div>
-                            <small style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
+                            <small style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
                               <i className="fa-regular fa-clock me-1"></i> {slot.time}
                             </small>
                           </td>
                           <td style={{ padding: '14px 18px' }}>
-                            <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
-                              <span style={{ color: '#7C3AED', marginRight: '6px' }}>{slot.subject_code}</span>
+                            <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
+                              <span style={{ color: 'var(--c-brand)', marginRight: '6px' }}>{slot.subject_code}</span>
                               {slot.subject_name}
                             </div>
                             {slot.staff_name && (
-                              <div style={{ fontSize: '11.5px', color: '#64748B' }}>
+                              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                                 Faculty: {slot.staff_name}
                               </div>
                             )}
@@ -760,16 +760,16 @@ const FacultyTimetable = () => {
                                   border: '1px solid #bbf7d0',
                                   padding: '3px 8px',
                                   borderRadius: '6px',
-                                  fontSize: '11px',
+                                  fontSize: '12px',
                                   fontWeight: '700',
-                                  color: '#15803d',
+                                  color: 'var(--c-success-fg)',
                                 }}
                               >
-                                <i className="fa-solid fa-flask" style={{ color: '#16a34a' }}></i>
+                                <i className="fa-solid fa-flask" style={{ color: 'var(--c-success-fg)' }}></i>
                                 {slot.room}
                               </span>
                             ) : (
-                              <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+                              <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic' }}>
                                 Theory (Classroom)
                               </span>
                             )}
@@ -782,7 +782,7 @@ const FacultyTimetable = () => {
                                 padding: '6px 14px',
                                 fontSize: '12px',
                                 borderRadius: '8px',
-                                background: '#7C3AED',
+                                background: 'var(--c-brand)',
                                 border: 'none',
                                 color: '#fff',
                                 textDecoration: 'none',

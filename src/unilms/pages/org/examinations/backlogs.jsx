@@ -218,11 +218,11 @@ const OrgExaminationsBacklogs = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '18px' }}>&times;</button>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '15px' }}>&times;</button>
           </div>
         )}
 
@@ -254,7 +254,7 @@ const OrgExaminationsBacklogs = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
               }}
             >
@@ -262,10 +262,10 @@ const OrgExaminationsBacklogs = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Backlogs Tracking &amp; Remediation
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Backlogs
                 </h2>
-                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                   EXAMS REGISTRY
                 </span>
               </div>
@@ -279,7 +279,7 @@ const OrgExaminationsBacklogs = () => {
             <button
               onClick={() => setIsDrawerOpen(true)}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', padding: '9px 18px', borderRadius: '8px', fontWeight: '700', background: '#7C3AED', borderColor: '#7C3AED' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', padding: '9px 18px', borderRadius: '8px', fontWeight: '700', background: 'var(--c-brand)', borderColor: '#7C3AED' }}
             >
               <i className="fa-solid fa-plus"></i> Record Backlog Case
             </button>
@@ -290,40 +290,40 @@ const OrgExaminationsBacklogs = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '20px' }}>
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Backlogs</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{totalCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Total Backlogs</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{totalCount}</div>
             </div>
-            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
               <i className="fa-solid fa-list-check"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Pending Retests</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#DC2626', marginTop: '2px' }}>{pendingCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Pending Retests</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '2px' }}>{pendingCount}</div>
             </div>
-            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(220, 38, 38, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Cleared Courses</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#059669', marginTop: '2px' }}>{clearedCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Cleared Courses</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '2px' }}>{clearedCount}</div>
             </div>
-            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
               <i className="fa-solid fa-circle-check"></i>
             </div>
           </div>
 
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Clearance Rate</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: '#2563EB', marginTop: '2px' }}>{clearanceRate}%</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Clearance Rate</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: '#2563EB', marginTop: '2px' }}>{clearanceRate}%</div>
             </div>
-            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
               <i className="fa-solid fa-chart-line"></i>
             </div>
           </div>
@@ -360,7 +360,7 @@ const OrgExaminationsBacklogs = () => {
         {/* Backlogs Table */}
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px 20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
               Backlog Registry ({totalItems} Records)
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -371,7 +371,7 @@ const OrgExaminationsBacklogs = () => {
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', borderRadius: '8px' }}>
             <table className="table" style={{ width: '100%', minWidth: '780px', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ background: 'rgba(0,0,0,0.02)', borderBottom: '2px solid var(--border-color)', fontSize: '11.5px', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+                <tr style={{ background: 'rgba(0,0,0,0.02)', borderBottom: '2px solid var(--border-color)', fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Candidate Details</th>
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Department &amp; Program</th>
                   <th style={{ padding: '12px 14px', textAlign: 'left' }}>Subject &amp; Code</th>
@@ -385,7 +385,7 @@ const OrgExaminationsBacklogs = () => {
               <tbody>
                 {paginatedItems.length === 0 && (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                       No backlog records found matching the active filters.
                     </td>
                   </tr>
@@ -393,19 +393,19 @@ const OrgExaminationsBacklogs = () => {
                 {paginatedItems.map((bkl) => (
                   <tr key={bkl.id} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '13px' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '800', color: 'var(--text-primary)' }}>{bkl.studentName}</div>
-                      <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontSize: '10.5px' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{bkl.studentName}</div>
+                      <span className="badge" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontSize: '12px' }}>
                         {bkl.rollNumber}
                       </span>
                     </td>
 
                     <td style={{ padding: '12px 14px' }}>
                       <div style={{ fontWeight: '700', fontSize: '12.5px' }}>{bkl.programCode}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{bkl.departmentName}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{bkl.departmentName}</div>
                     </td>
 
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '800', color: '#7C3AED' }}>{bkl.subjectCode}</div>
+                      <div style={{ fontWeight: '700', color: 'var(--c-brand)' }}>{bkl.subjectCode}</div>
                       <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{bkl.subjectName}</div>
                     </td>
 
@@ -430,7 +430,7 @@ const OrgExaminationsBacklogs = () => {
                           background: bkl.status === 'Cleared' ? '#D1FAE5' : '#FEE2E2',
                           color: bkl.status === 'Cleared' ? '#059669' : '#DC2626',
                           fontWeight: '700',
-                          fontSize: '11px'
+                          fontSize: '12px'
                         }}
                       >
                         {bkl.status === 'Cleared' ? '✓ Cleared' : '⚠ Pending'}
@@ -443,7 +443,7 @@ const OrgExaminationsBacklogs = () => {
                         className="btn btn-outline"
                         style={{
                           padding: '4px 10px',
-                          fontSize: '11.5px',
+                          fontSize: '12px',
                           borderRadius: '6px',
                           color: bkl.status === 'Cleared' ? '#D97706' : '#059669',
                           borderColor: bkl.status === 'Cleared' ? '#D97706' : '#059669'
@@ -497,17 +497,17 @@ const OrgExaminationsBacklogs = () => {
             >
               <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <i className="fa-solid fa-plus"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Record Academic Backlog</h3>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Record Academic Backlog</h3>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Register supplementary arrear attempt</div>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsDrawerOpen(false)}
-                  style={{ background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}
                 >
                   &times;
                 </button>
@@ -637,7 +637,7 @@ const OrgExaminationsBacklogs = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      style={{ padding: '8px 20px', borderRadius: '8px', fontWeight: '700', background: '#7C3AED', borderColor: '#7C3AED' }}
+                      style={{ padding: '8px 20px', borderRadius: '8px', fontWeight: '700', background: 'var(--c-brand)', borderColor: '#7C3AED' }}
                     >
                       Save Backlog Record
                     </button>

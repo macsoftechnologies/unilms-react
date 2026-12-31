@@ -169,12 +169,12 @@ const OrgStaffCertificates = () => {
     <div className="staff-certificates-view">
       {/* Banner */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-        padding: '24px',
-        marginBottom: '24px',
+        padding: '18px',
+        marginBottom: '16px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -182,14 +182,14 @@ const OrgStaffCertificates = () => {
         gap: '16px'
       }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: '#F5F3FF', color: '#7C3AED', fontSize: '12px', fontWeight: '600', marginBottom: '8px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '600', marginBottom: '8px' }}>
             <i className="fa-solid fa-certificate"></i> Faculty Credentials & Attestations
           </div>
-          <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#1e293b', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>
             Staff Certificates
           </h2>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>
-            Generate, attest, and archive institutional service certificates, experience letters, and NOCs.
+          <p style={{ margin: 0, color: 'var(--c-text-muted)', fontSize: '13.5px' }}>
+            Experience letters, service certificates and NOCs.
           </p>
         </div>
         <div>
@@ -201,8 +201,8 @@ const OrgStaffCertificates = () => {
               padding: '10px 22px',
               borderRadius: '8px',
               fontWeight: '600',
-              fontSize: '14px',
-              background: '#7C3AED',
+              fontSize: '13.5px',
+              background: 'var(--c-brand)',
               color: '#ffffff',
               border: 'none',
               cursor: 'pointer',
@@ -222,47 +222,47 @@ const OrgStaffCertificates = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
         gap: '20px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Total Issued</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#1e293b', margin: '4px 0' }}>{certificates.length}</div>
-          <span style={{ fontSize: '12px', color: '#64748b' }}>Attested documents</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Total Issued</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '4px 0' }}>{certificates.length}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Attested documents</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Experience Certificates</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#2563eb', margin: '4px 0' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Experience Certificates</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: '#2563eb', margin: '4px 0' }}>
             {certificates.filter(c => c.certificate_type.includes('Experience')).length}
           </div>
           <span style={{ fontSize: '12px', color: '#2563eb' }}>Service tenures</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>NOC Letters</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#7c3aed', margin: '4px 0' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>NOC Letters</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-brand)', margin: '4px 0' }}>
             {certificates.filter(c => c.certificate_type.includes('NOC') || c.certificate_type.includes('No Objection')).length}
           </div>
-          <span style={{ fontSize: '12px', color: '#7c3aed' }}>Higher studies / Passports</span>
+          <span style={{ fontSize: '12px', color: 'var(--c-brand)' }}>Higher studies / Passports</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Service & Relieving</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#16a34a', margin: '4px 0' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Service & Relieving</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-success-fg)', margin: '4px 0' }}>
             {certificates.filter(c => c.certificate_type.includes('Service') || c.certificate_type.includes('Relieving')).length}
           </div>
-          <span style={{ fontSize: '12px', color: '#16a34a' }}>Institutional clearance</span>
+          <span style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}>Institutional clearance</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -271,7 +271,7 @@ const OrgStaffCertificates = () => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1', minWidth: '280px' }}>
           <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
             <input 
               type="text"
               placeholder="Search by faculty name or certificate type..."
@@ -281,8 +281,8 @@ const OrgStaffCertificates = () => {
               style={{
                 paddingLeft: '36px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13.5px',
+                border: '1px solid var(--c-border)',
+                fontSize: '13px',
                 width: '100%'
               }}
             />
@@ -290,12 +290,12 @@ const OrgStaffCertificates = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Certificate Type:</span>
+          <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '500' }}>Certificate Type:</span>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             className="form-control"
-            style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
+            style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', padding: '6px 12px' }}
           >
             <option value="All">All Types</option>
             <option value="Experience Certificate">Experience Certificate</option>
@@ -308,20 +308,20 @@ const OrgStaffCertificates = () => {
 
       {/* Table matching php_source/app/Views/org/staff/certificates.php */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         overflow: 'hidden'
       }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Certificate Type</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Issue Date</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Certificate Type</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Issue Date</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -331,22 +331,22 @@ const OrgStaffCertificates = () => {
                 paginatedCertificates.map((c) => (
                   <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px' }}>{c.staff_name}</strong>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{c.staff_name}</strong>
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
                       <span style={{
                         display: 'inline-block',
                         padding: '4px 12px',
                         borderRadius: '6px',
-                        background: '#F5F3FF',
-                        color: '#7C3AED',
+                        background: 'var(--c-brand-tint)',
+                        color: 'var(--c-brand)',
                         fontSize: '12.5px',
                         fontWeight: '700'
                       }}>
                         {c.certificate_type}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {c.issue_date}
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle', textAlign: 'right' }}>
@@ -360,7 +360,7 @@ const OrgStaffCertificates = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#dc2626',
+                            color: 'var(--c-danger-fg)',
                             borderColor: '#fca5a5',
                             fontWeight: '600'
                           }}
@@ -376,7 +376,7 @@ const OrgStaffCertificates = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#ef4444',
+                            color: 'var(--c-danger-fg)',
                             borderColor: '#fca5a5'
                           }}
                         >
@@ -388,7 +388,7 @@ const OrgStaffCertificates = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" style={{ padding: '36px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="4" style={{ padding: '36px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-file-circle-xmark" style={{ fontSize: '32px', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}></i>
                     No staff certificates found.
                   </td>
@@ -424,7 +424,7 @@ const OrgStaffCertificates = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '14px',
             width: '520px',
             maxWidth: '100%',
@@ -437,24 +437,24 @@ const OrgStaffCertificates = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderBottom: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   Issue Official Certificate
                 </h3>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Select Staff *
                   </label>
                   <select
@@ -463,7 +463,7 @@ const OrgStaffCertificates = () => {
                     value={formData.staff_id}
                     onChange={(e) => setFormData({ ...formData, staff_id: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     {staffList.map((sl) => (
                       <option key={sl.id} value={sl.id}>
@@ -474,7 +474,7 @@ const OrgStaffCertificates = () => {
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Certificate Type *
                   </label>
                   <select
@@ -483,7 +483,7 @@ const OrgStaffCertificates = () => {
                     value={formData.certificate_type}
                     onChange={(e) => setFormData({ ...formData, certificate_type: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     <option value="Experience Certificate">Experience Certificate</option>
                     <option value="No Objection Certificate (NOC)">No Objection Certificate (NOC)</option>
@@ -493,7 +493,7 @@ const OrgStaffCertificates = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Issue Date *
                   </label>
                   <IndianDateInput
@@ -502,7 +502,7 @@ const OrgStaffCertificates = () => {
                     value={formData.issue_date}
                     onChange={(val) => setFormData({ ...formData, issue_date: val })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
               </div>
@@ -512,8 +512,8 @@ const OrgStaffCertificates = () => {
                 justifyContent: 'flex-end',
                 gap: '12px',
                 padding: '16px 24px',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"
@@ -523,10 +523,10 @@ const OrgStaffCertificates = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#334155',
+                    fontSize: '13px',
+                    background: 'var(--c-surface)',
+                    border: '1px solid var(--c-border)',
+                    color: 'var(--c-text)',
                     cursor: 'pointer'
                   }}
                 >
@@ -539,8 +539,8 @@ const OrgStaffCertificates = () => {
                     padding: '8px 22px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#7C3AED',
+                    fontSize: '13px',
+                    background: 'var(--c-brand)',
                     color: '#ffffff',
                     border: 'none',
                     cursor: 'pointer',
@@ -572,41 +572,41 @@ const OrgStaffCertificates = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             width: '680px',
             maxWidth: '100%',
             boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
             overflow: 'hidden'
           }}>
-            <div style={{ padding: '40px', background: '#ffffff', position: 'relative' }}>
-              <div style={{ textAlign: 'center', borderBottom: '2px solid #7C3AED', paddingBottom: '20px', marginBottom: '28px' }}>
-                <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', letterSpacing: '0.5px' }}>
+            <div style={{ padding: '28px', background: 'var(--c-surface)', position: 'relative' }}>
+              <div style={{ textAlign: 'center', borderBottom: '2px solid #7C3AED', paddingBottom: '20px', marginBottom: '18px' }}>
+                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', letterSpacing: '0.5px' }}>
                   {currentTenant?.name?.toUpperCase() || 'INSTITUTION OF TECHNOLOGY'}
                 </div>
-                <div style={{ fontSize: '13px', color: '#64748B', marginTop: '4px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                   Affiliated to State University • AICTE Approved • ISO 9001:2015 Certified
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Campus: Knowledge City, Sector 12, Academic Hub
                 </div>
               </div>
 
-              <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <div style={{ textAlign: 'center', marginBottom: '16px' }}>
                 <span style={{
                   display: 'inline-block',
                   borderBottom: '2px solid #334155',
                   paddingBottom: '4px',
-                  fontSize: '18px',
-                  fontWeight: '800',
-                  color: '#1E293B',
+                  fontSize: '15px',
+                  fontWeight: '700',
+                  color: 'var(--c-text-strong)',
                   textTransform: 'uppercase'
                 }}>
                   {previewCert.certificate_type}
                 </span>
               </div>
 
-              <div style={{ fontSize: '15px', lineHeight: '1.8', color: '#334155', marginBottom: '40px' }}>
+              <div style={{ fontSize: '14px', lineHeight: '1.8', color: 'var(--c-text)', marginBottom: '22px' }}>
                 <p>
                   This is to certify that <strong>{previewCert.staff_name}</strong> is a bona fide faculty member / employee of our organization.
                 </p>
@@ -618,23 +618,23 @@ const OrgStaffCertificates = () => {
                 </p>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '40px', paddingTop: '20px', borderTop: '1px dashed #cbd5e1' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '40px', paddingTop: '20px', borderTop: '1px dashed var(--c-border)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#64748B' }}>Document Ref: AIT/CERT/{previewCert.id}/2026</div>
-                  <div style={{ fontSize: '11px', color: '#94A3B8' }}>System Generated Verification Token</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Document Ref: AIT/CERT/{previewCert.id}/2026</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>System Generated Verification Token</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ width: '140px', borderBottom: '1px solid #334155', marginBottom: '6px' }}></div>
-                  <div style={{ fontSize: '13px', fontWeight: '700', color: '#1E293B' }}>Registrar Office</div>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>Authorized Signatory</div>
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Registrar Office</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Authorized Signatory</div>
                 </div>
               </div>
             </div>
 
             <div style={{
               padding: '16px 24px',
-              borderTop: '1px solid #e2e8f0',
-              background: '#f8fafc',
+              borderTop: '1px solid var(--c-border)',
+              background: 'var(--c-surface-subtle)',
               display: 'flex',
               justifyContent: 'flex-end',
               gap: '12px'
@@ -647,10 +647,10 @@ const OrgStaffCertificates = () => {
                   padding: '8px 18px',
                   borderRadius: '8px',
                   fontWeight: '600',
-                  fontSize: '13.5px',
-                  background: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  color: '#334155',
+                  fontSize: '13px',
+                  background: 'var(--c-surface)',
+                  border: '1px solid var(--c-border)',
+                  color: 'var(--c-text)',
                   cursor: 'pointer'
                 }}
               >
@@ -664,8 +664,8 @@ const OrgStaffCertificates = () => {
                   padding: '8px 22px',
                   borderRadius: '8px',
                   fontWeight: '600',
-                  fontSize: '13.5px',
-                  background: '#7C3AED',
+                  fontSize: '13px',
+                  background: 'var(--c-brand)',
                   color: '#ffffff',
                   border: 'none',
                   cursor: 'pointer',

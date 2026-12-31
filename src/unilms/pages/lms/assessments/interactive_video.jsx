@@ -399,7 +399,7 @@ const LmsAssessmentsInteractiveVideo = () => {
           style={{
             color: 'var(--primary, #6366F1)',
             textDecoration: 'none',
-            fontSize: '14px',
+            fontSize: '13.5px',
             marginBottom: '12px',
             display: 'inline-flex',
             alignItems: 'center',
@@ -426,39 +426,39 @@ const LmsAssessmentsInteractiveVideo = () => {
             >
               <i className="fa-solid fa-video me-1"></i> Interactive Video Pause Checkpoints
             </span>
-            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
               {assessment?.name || 'Interactive Video Assessment'}
             </h1>
             {assessment?.subject && (
-              <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
+              <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: 0 }}>
                 {assessment.subject.code}: {assessment.subject.name} &bull; Sequential playback enforced; pauses automatically at each checkpoint
               </p>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Checkpoints</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#0284C7' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Checkpoints</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: '#0284C7' }}>
                 {answeredCount} / {checkpoints.length}
               </div>
             </div>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#4F46E5' }}>{assessment?.maxMarks || 0} Pts</div>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Max Marks</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)' }}>{assessment?.maxMarks || 0} Pts</div>
             </div>
             {canSeeAnswers && (
-              <div style={{ background: '#ECFDF5', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
-                <div style={{ fontSize: '11px', color: '#059669', fontWeight: '700' }}>Score</div>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: '#047857' }}>
+              <div style={{ background: 'var(--c-success-bg)', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>Score</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                   {submission?.score ?? 0} / {assessment?.maxMarks || 0}
                 </div>
               </div>
             )}
             {isSubmittedLocked && !canSeeAnswers && (
-              <div style={{ background: '#FFFBEB', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
-                <div style={{ fontSize: '11px', color: '#B45309', fontWeight: '700' }}>Status</div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400E' }}>
+              <div style={{ background: 'var(--c-warning-bg)', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '700' }}>Status</div>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                   Awaiting Publish
                 </div>
               </div>
@@ -468,14 +468,14 @@ const LmsAssessmentsInteractiveVideo = () => {
       </div>
 
       {loading && (
-        <div className="card" style={{ borderRadius: '16px', padding: '40px', textAlign: 'center', border: '1px solid #E2E8F0' }}>
+        <div className="card" style={{ borderRadius: '16px', padding: '28px', textAlign: 'center', border: '1px solid var(--c-border)' }}>
           <i className="fa-solid fa-spinner fa-spin fa-2x" style={{ color: '#0284C7' }}></i>
-          <div style={{ marginTop: '12px', color: '#64748B', fontWeight: '600' }}>Loading interactive video...</div>
+          <div style={{ marginTop: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Loading interactive video...</div>
         </div>
       )}
 
       {!loading && errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FCA5A5', color: 'var(--c-danger-fg)', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600' }}>
           <i className="fa-solid fa-triangle-exclamation me-2"></i>
           {errorMsg}
         </div>
@@ -489,7 +489,7 @@ const LmsAssessmentsInteractiveVideo = () => {
       )}
 
       {!loading && isSubmittedLocked && !canSeeAnswers && !submitBanner && (
-        <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ background: 'var(--c-warning-bg)', border: '1px solid #FCD34D', color: 'var(--c-warning-fg)', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <i className="fa-solid fa-lock"></i>
           <span>Submission received. Scores and checkpoint answer keys will unlock once faculty publishes results.</span>
         </div>
@@ -556,7 +556,7 @@ const LmsAssessmentsInteractiveVideo = () => {
                   style={{ width: '100%', height: '100%', border: 'none' }}
                 />
               ) : (
-                <div style={{ color: '#94A3B8', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center' }}>
+                <div style={{ color: 'var(--c-text-muted)', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '18px', textAlign: 'center' }}>
                   <i className="fa-solid fa-video-slash fa-2x mb-2"></i>
                   <div>{playerError || 'Video URL could not be embedded. Contact your faculty.'}</div>
                 </div>
@@ -587,12 +587,12 @@ const LmsAssessmentsInteractiveVideo = () => {
                       borderRadius: '16px',
                       border: '2px solid #0284C7',
                       padding: '20px',
-                      background: '#F0F9FF',
+                      background: 'var(--c-info-bg)',
                       boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                      <span style={{ background: '#0284C7', color: '#fff', fontSize: '11.5px', fontWeight: '800', padding: '4px 10px', borderRadius: '6px' }}>
+                      <span style={{ background: '#0284C7', color: '#fff', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
                         <i className="fa-solid fa-pause me-1"></i> Video Paused @ {formatMMSS(activeCheckpoint.pauseAtSeconds)}
                       </span>
                       <span style={{ fontSize: '12px', fontWeight: '700', color: '#0369A1' }}>
@@ -600,7 +600,7 @@ const LmsAssessmentsInteractiveVideo = () => {
                       </span>
                     </div>
 
-                    <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: '#0F172A', marginBottom: '12px' }}>
+                    <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '12px' }}>
                       {activeCheckpoint.question}
                     </h3>
 
@@ -621,7 +621,7 @@ const LmsAssessmentsInteractiveVideo = () => {
                               cursor: 'pointer',
                               margin: 0,
                               fontWeight: checked ? '700' : '500',
-                              fontSize: '13.5px',
+                              fontSize: '13px',
                             }}
                           >
                             <input
@@ -631,7 +631,7 @@ const LmsAssessmentsInteractiveVideo = () => {
                               onChange={() => setPendingOption(oIdx)}
                             />
                             <span>
-                              <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + oIdx)}.</strong>
+                              <strong style={{ marginRight: '8px', color: 'var(--c-text-muted)' }}>{String.fromCharCode(65 + oIdx)}.</strong>
                               {opt}
                             </span>
                           </label>
@@ -663,27 +663,27 @@ const LmsAssessmentsInteractiveVideo = () => {
             </div>
 
             {playerError && (
-              <div style={{ fontSize: '12.5px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FCD34D', padding: '10px 14px', borderRadius: '10px' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', border: '1px solid #FCD34D', padding: '10px 14px', borderRadius: '10px' }}>
                 {playerError}
               </div>
             )}
 
             {assessment.description && (
-              <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '16px 20px', background: '#fff' }}>
-                <div style={{ fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: '6px' }}>
+              <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--c-border)', padding: '16px 20px', background: 'var(--c-surface)' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', marginBottom: '6px' }}>
                   Assessment Overview
                 </div>
-                <div style={{ fontSize: '13.5px', color: '#334155', lineHeight: '1.6' }}>{assessment.description}</div>
+                <div style={{ fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.6' }}>{assessment.description}</div>
               </div>
             )}
           </div>
 
-          <div className="card" style={{ borderRadius: '16px', border: '1px solid #E2E8F0', padding: '18px', background: '#fff' }}>
+          <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', background: 'var(--c-surface)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h2 style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', margin: 0 }}>
                 Video Checkpoints
               </h2>
-              <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '700' }}>
+              <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>
                 {formatMMSS(currentTimeSec)}
               </span>
             </div>
@@ -730,14 +730,14 @@ const LmsAssessmentsInteractiveVideo = () => {
                           {b.isCorrect ? `+${b.marksEarned} pts` : '0 pts'}
                         </span>
                       ) : isDone ? (
-                        <span style={{ color: '#059669' }}>
+                        <span style={{ color: 'var(--c-success-fg)' }}>
                           <i className="fa-solid fa-check-circle me-1"></i> Answered
                         </span>
                       ) : (
-                        <span style={{ color: '#64748B' }}>{isReached ? 'Ready' : 'Watch to unlock'}</span>
+                        <span style={{ color: 'var(--c-text-muted)' }}>{isReached ? 'Ready' : 'Watch to unlock'}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: '600' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--c-text-strong)', fontWeight: '600' }}>
                       {cp.question}
                     </div>
                   </div>
@@ -753,7 +753,7 @@ const LmsAssessmentsInteractiveVideo = () => {
                 className="btn btn-primary"
                 style={{
                   width: '100%',
-                  background: '#4F46E5',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   borderRadius: '10px',
                   padding: '11px 16px',
@@ -772,11 +772,11 @@ const LmsAssessmentsInteractiveVideo = () => {
                 )}
               </button>
             ) : canSeeAnswers ? (
-              <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '12px', textAlign: 'center', color: '#047857', fontWeight: '700', fontSize: '13px' }}>
+              <div style={{ background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '12px', textAlign: 'center', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '13px' }}>
                 <i className="fa-solid fa-circle-check me-1"></i> Graded: {submission?.score ?? 0} / {assessment?.maxMarks || 0} Marks
               </div>
             ) : (
-              <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: '10px', padding: '12px', textAlign: 'center', color: '#92400E', fontWeight: '700', fontSize: '12.5px' }}>
+              <div style={{ background: 'var(--c-warning-bg)', border: '1px solid #FCD34D', borderRadius: '10px', padding: '12px', textAlign: 'center', color: 'var(--c-warning-fg)', fontWeight: '700', fontSize: '12.5px' }}>
                 <i className="fa-solid fa-lock me-1"></i> Submitted &mdash; awaiting result publication
               </div>
             )}

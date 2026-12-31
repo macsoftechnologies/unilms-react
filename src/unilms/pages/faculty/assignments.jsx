@@ -862,11 +862,11 @@ const handleOpenEdit = (a) => {
 
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.3s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -897,12 +897,12 @@ const handleOpenEdit = (a) => {
                     height: '46px',
                     minWidth: '46px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                    background: 'var(--c-brand)',
                     color: '#fff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '22px',
+                    fontSize: '20px',
                     boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
                   }}
                 >
@@ -910,10 +910,10 @@ const handleOpenEdit = (a) => {
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                      Course Assignments &amp; CIE Assessments
+                    <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                      Assignments
                     </h2>
-                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                       CONTINUOUS EVALUATION
                     </span>
                   </div>
@@ -928,7 +928,7 @@ const handleOpenEdit = (a) => {
                   onClick={handleOpenCreate}
                   className="btn btn-primary"
                   style={{
-                    background: '#7C3AED',
+                    background: 'var(--c-brand)',
                     border: 'none',
                     padding: '10px 20px',
                     borderRadius: '10px',
@@ -951,42 +951,42 @@ const handleOpenEdit = (a) => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '22px' }}>
               <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                 <div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Active Tasks</div>
-                  <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '4px' }}>{assessments.length}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Active Tasks</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '4px' }}>{assessments.length}</div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-list-check"></i>
                 </div>
               </div>
 
               <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                 <div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Submissions Graded</div>
-                  <div style={{ fontSize: '22px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Submissions Graded</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                     {assessments.reduce((sum, a) => sum + (a.submission_count || 0), 0)}
                   </div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-circle-check"></i>
                 </div>
               </div>
 
               <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                 <div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Active Enrolled Students</div>
-                  <div style={{ fontSize: '22px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Active Enrolled Students</div>
+                  <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>
                     {students.length} Enrolled
                   </div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-graduation-cap"></i>
                 </div>
               </div>
 
               <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                 <div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>OBE Outcome Link</div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>OBE Outcome Link</div>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
                     {(() => {
                       const linked = Array.from(new Set(
                         assessments.flatMap((a) => String(a.co_link || '').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean))
@@ -995,7 +995,7 @@ const handleOpenEdit = (a) => {
                     })()}
                   </div>
                 </div>
-                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-bullseye"></i>
                 </div>
               </div>
@@ -1012,15 +1012,15 @@ const handleOpenEdit = (a) => {
                 boxShadow: '0 2px 10px rgba(0,0,0,0.02)'
               }}
             >
-              <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-filter" style={{ color: '#7C3AED' }}></i>
-                <span>4-Tier Cascading Filter Bar</span>
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-filter" style={{ color: 'var(--c-brand)' }}></i>
+                <span>Filters</span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                 {/* Tier 1: Department */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     1. DEPARTMENT
                   </label>
                   <select
@@ -1038,7 +1038,7 @@ const handleOpenEdit = (a) => {
 
                 {/* Tier 2: Degree Program */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     2. DEGREE PROGRAM
                   </label>
                   <select
@@ -1056,7 +1056,7 @@ const handleOpenEdit = (a) => {
 
                 {/* Tier 3: Cohort / Batch */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     3. ADMITTED BATCH / COHORT
                   </label>
                   <select
@@ -1074,7 +1074,7 @@ const handleOpenEdit = (a) => {
 
                 {/* Tier 4: Course Subject */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     4. COURSE SUBJECT
                   </label>
                   <select
@@ -1092,7 +1092,7 @@ const handleOpenEdit = (a) => {
 
                 {/* Modality Filter */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     MODALITY TYPE
                   </label>
                   <select
@@ -1111,11 +1111,11 @@ const handleOpenEdit = (a) => {
 
                 {/* Search Box */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '6px' }}>
                     SEARCH ASSIGNMENTS
                   </label>
                   <div style={{ position: 'relative' }}>
-                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8', fontSize: '13px' }}></i>
+                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
                     <input
                       type="text"
                       placeholder="Search title, subject..."
@@ -1134,27 +1134,27 @@ const handleOpenEdit = (a) => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>Active Filters:</span>
                     {selectedDeptId !== 'ALL' && (
-                      <span className="badge" style={{ background: '#EDE9FE', color: '#6D28D9', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         Dept: {departments.find(d => d.id === selectedDeptId)?.name}
                       </span>
                     )}
                     {selectedProgramId !== 'ALL' && (
-                      <span className="badge" style={{ background: '#DBEAFE', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: 'var(--c-info-bg)', color: '#1D4ED8', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         Program: {programs.find(p => p.id === selectedProgramId)?.name}
                       </span>
                     )}
                     {selectedCohortId !== 'ALL' && (
-                      <span className="badge" style={{ background: '#DCFCE7', color: '#15803D', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         Cohort: {cohorts.find(c => c.id === selectedCohortId)?.name}
                       </span>
                     )}
                     {selectedSubjectId !== 'ALL' && (
-                      <span className="badge" style={{ background: '#FEF3C7', color: '#B45309', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         Subject: {subjects.find(s => s.id === selectedSubjectId || s.code === selectedSubjectId)?.name}
                       </span>
                     )}
                     {selectedModalityFilter !== 'ALL' && (
-                      <span className="badge" style={{ background: '#FCE7F3', color: '#BE185D', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '600' }}>
+                      <span className="badge" style={{ background: '#FCE7F3', color: '#BE185D', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         Modality: {selectedModalityFilter.toUpperCase()}
                       </span>
                     )}
@@ -1168,7 +1168,7 @@ const handleOpenEdit = (a) => {
                       setSelectedModalityFilter('ALL');
                       setSearchQuery('');
                     }}
-                    style={{ background: 'transparent', border: 'none', color: '#DC2626', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
                     <i className="fa-solid fa-rotate-left"></i> Reset All
                   </button>
@@ -1197,7 +1197,7 @@ const handleOpenEdit = (a) => {
                     paginatedAssessments.map((a) => (
                       <tr key={a.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '14px 20px', maxWidth: '280px' }}>
-                          <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '14px' }}>
+                          <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13.5px' }}>
                             {a.title}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -1205,18 +1205,18 @@ const handleOpenEdit = (a) => {
                           </div>
                           {(a.activityType !== 'STANDARD' || a.isGroupAssignment || a.rubricJson?.length > 0) && (
                             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-                              {a.activityType !== 'STANDARD' && <span className="badge" style={{ background: '#ECFDF5', color: '#047857', fontSize: '10.5px' }}>{ACTIVITY_TYPE_LABELS[a.activityType]}</span>}
-                              {a.isGroupAssignment && <span className="badge" style={{ background: '#F5F3FF', color: '#6D28D9', fontSize: '10.5px' }}><i className="fa-solid fa-people-group me-1"></i>Group work</span>}
-                              {a.rubricJson?.length > 0 && <span className="badge" style={{ background: '#EFF6FF', color: '#1D4ED8', fontSize: '10.5px' }}>Rubric</span>}
+                              {a.activityType !== 'STANDARD' && <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px' }}>{ACTIVITY_TYPE_LABELS[a.activityType]}</span>}
+                              {a.isGroupAssignment && <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px' }}><i className="fa-solid fa-people-group me-1"></i>Group work</span>}
+                              {a.rubricJson?.length > 0 && <span className="badge" style={{ background: '#EFF6FF', color: '#1D4ED8', fontSize: '12px' }}>Rubric</span>}
                             </div>
                           )}
-                          <div style={{ fontSize: '11px', color: '#7C3AED', fontWeight: '600', marginTop: '4px' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600', marginTop: '4px' }}>
                             <i className="fa-solid fa-bullseye me-1"></i> {a.co_link || 'No CO linked'}
                           </div>
                         </td>
 
                         <td style={{ padding: '14px 16px' }}>
-                          <div style={{ fontWeight: '700', color: '#7C3AED', fontSize: '13px' }}>
+                          <div style={{ fontWeight: '700', color: 'var(--c-brand)', fontSize: '13px' }}>
                             {a.subject_code} - {a.subject_name}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -1244,7 +1244,7 @@ const handleOpenEdit = (a) => {
                             fontWeight: '700',
                             padding: '4px 10px',
                             borderRadius: '6px',
-                            fontSize: '11.5px',
+                            fontSize: '12px',
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '5px'
@@ -1264,7 +1264,7 @@ const handleOpenEdit = (a) => {
 
                         <td style={{ padding: '14px 16px', fontSize: '13px' }}>
                           <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{a.due_display}</div>
-                          <div style={{ fontSize: '11px', color: '#94a3b8' }}>{a.due_time_display}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{a.due_time_display}</div>
                         </td>
 
                         <td style={{ padding: '14px 16px' }}>
@@ -1276,7 +1276,7 @@ const handleOpenEdit = (a) => {
                               alignItems: 'center',
                               gap: '6px',
                               background: 'rgba(16, 185, 129, 0.1)',
-                              color: '#059669',
+                              color: 'var(--c-success-fg)',
                               border: '1px solid rgba(16, 185, 129, 0.25)',
                               padding: '5px 12px',
                               borderRadius: '8px',
@@ -1298,7 +1298,7 @@ const handleOpenEdit = (a) => {
                               fontWeight: '700',
                               padding: '4px 10px',
                               borderRadius: '6px',
-                              fontSize: '11.5px'
+                              fontSize: '12px'
                             }}>
                               {a.status}
                             </span>
@@ -1311,7 +1311,7 @@ const handleOpenEdit = (a) => {
                                   border: `1px solid ${a.results_published ? '#A7F3D0' : '#FDE68A'}`,
                                   background: a.results_published ? '#ECFDF5' : '#FFFBEB',
                                   color: a.results_published ? '#047857' : '#B45309',
-                                  fontSize: '11px',
+                                  fontSize: '12px',
                                   fontWeight: '700',
                                   padding: '3px 8px',
                                   borderRadius: '6px',
@@ -1332,7 +1332,7 @@ const handleOpenEdit = (a) => {
                               type="button"
                               onClick={() => handleOpenEdit(a)}
                               className="btn btn-outline"
-                              style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: '#7C3AED', borderColor: '#DDD6FE' }}
+                              style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#DDD6FE' }}
                               title="Edit Assessment"
                             >
                               <i className="fa-solid fa-pen-to-square"></i>
@@ -1341,7 +1341,7 @@ const handleOpenEdit = (a) => {
                               type="button"
                               onClick={() => handleDelete(a.id, a.title)}
                               className="btn btn-outline"
-                              style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: '#DC2626', borderColor: '#FECACA' }}
+                              style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                               title="Delete Assessment"
                             >
                               <i className="fa-solid fa-trash-can"></i>
@@ -1377,28 +1377,28 @@ const handleOpenEdit = (a) => {
           <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '30px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px' }}>
               <div>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
                   {editingAssessment ? 'Edit Course Assessment' : 'Continuous Assessment Creator Studio'}
                 </h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '4px 0 0' }}>
-                  Design multi-modal evaluations: Lab code submissions, interactive video checkpoints, or objective CBT tests.
+                  Create and grade assignments, quizzes and lab work.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
                 className="btn btn-outline"
-                style={{ background: '#fff', padding: '8px 18px', borderRadius: '8px', fontWeight: '600', border: '1px solid #cbd5e1', fontSize: '13px', cursor: 'pointer' }}
+                style={{ background: 'var(--c-surface)', padding: '8px 18px', borderRadius: '8px', fontWeight: '600', border: '1px solid var(--c-border)', fontSize: '13px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-arrow-left"></i> Back to Desk
               </button>
             </div>
 
             <form onSubmit={handleSaveAssessment}>
-              <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '22px' }}>
+              <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '22px' }}>
                 {/* Modality Selector Tabs */}
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '10px' }}>
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '10px' }}>
                     Select Evaluation Modality
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
@@ -1421,11 +1421,11 @@ const handleOpenEdit = (a) => {
                           textAlign: 'left'
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: selectedModality === m.key ? '#7C3AED' : 'var(--text-primary)', fontWeight: '700', fontSize: '14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: selectedModality === m.key ? '#7C3AED' : 'var(--text-primary)', fontWeight: '700', fontSize: '13.5px' }}>
                           <i className={`fa-solid ${m.icon}`}></i>
                           {m.label}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                           {m.sub}
                         </div>
                       </button>
@@ -1435,11 +1435,11 @@ const handleOpenEdit = (a) => {
 
                 {/* Where it is published: one of the user's own subject + section allocations */}
                 <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Subject &amp; Section *
                   </label>
                   {editingAssessment ? (
-                    <div className="form-control" style={{ height: '42px', display: 'flex', alignItems: 'center', fontSize: '13px', background: '#f8fafc' }}>
+                    <div className="form-control" style={{ height: '42px', display: 'flex', alignItems: 'center', fontSize: '13px', background: 'var(--c-surface-subtle)' }}>
                       {editingAssessment.subject_code} - {editingAssessment.subject_name} ({editingAssessment.cohort_name})
                     </div>
                   ) : (
@@ -1495,7 +1495,7 @@ const handleOpenEdit = (a) => {
 
                 {/* Title & Description */}
                 <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Assessment Title
                   </label>
                   <input
@@ -1504,13 +1504,13 @@ const handleOpenEdit = (a) => {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     className="form-control"
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13.5px' }}
                     required
                   />
                 </div>
 
                 <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Task Instructions / Problem Statement
                   </label>
                   <textarea
@@ -1519,12 +1519,12 @@ const handleOpenEdit = (a) => {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     className="form-control"
-                    style={{ width: '100%', borderRadius: '8px', padding: '10px 14px', fontSize: '14px' }}
+                    style={{ width: '100%', borderRadius: '8px', padding: '10px 14px', fontSize: '13.5px' }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Question Paper / Reference Attachment (Optional PDF)
                   </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -1553,9 +1553,9 @@ const handleOpenEdit = (a) => {
                       className="form-control"
                       style={{ maxWidth: '340px' }}
                     />
-                    {uploadingAttachment && <span style={{ fontSize: '12px', color: '#6366F1' }}>Uploading...</span>}
+                    {uploadingAttachment && <span style={{ fontSize: '12px', color: 'var(--c-brand)' }}>Uploading...</span>}
                     {attachmentMeta.name && !uploadingAttachment && (
-                      <span style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>
+                      <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: 600 }}>
                         Attached: {attachmentMeta.name}
                       </span>
                     )}
@@ -1573,8 +1573,8 @@ const handleOpenEdit = (a) => {
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                       <div>
-                        <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                          <i className={`fa-solid ${selectedModality === 'interactive_video' ? 'fa-video' : 'fa-list-check'}`} style={{ marginRight: '8px', color: '#7C3AED' }}></i>
+                        <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          <i className={`fa-solid ${selectedModality === 'interactive_video' ? 'fa-video' : 'fa-list-check'}`} style={{ marginRight: '8px', color: 'var(--c-brand)' }}></i>
                           {selectedModality === 'interactive_video' ? 'Video Source & Pause-Point MCQ Checkpoints' : 'CBT Objective Quiz Configuration'}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -1607,7 +1607,7 @@ const handleOpenEdit = (a) => {
 
                     {selectedModality === 'cbt_quiz' && (
                       <div style={{ marginBottom: '16px', maxWidth: '240px' }}>
-                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                           Duration Limit (Minutes)
                         </label>
                         <input
@@ -1618,14 +1618,14 @@ const handleOpenEdit = (a) => {
                           value={formData.time_limit_mins}
                           onChange={(e) => setFormData({ ...formData, time_limit_mins: e.target.value })}
                           className="form-control"
-                          style={{ height: '38px', borderRadius: '8px', fontSize: '13.5px' }}
+                          style={{ height: '38px', borderRadius: '8px', fontSize: '13px' }}
                         />
                       </div>
                     )}
 
                     {selectedModality === 'interactive_video' && (
                       <div style={{ marginBottom: '16px' }}>
-                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>
+                        <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                           YouTube or Vimeo Video URL *
                         </label>
                         <input
@@ -1634,7 +1634,7 @@ const handleOpenEdit = (a) => {
                           value={formData.video_url}
                           onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
                           className="form-control"
-                          style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13.5px' }}
+                          style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13px' }}
                           required
                         />
                       </div>
@@ -1652,7 +1652,7 @@ const handleOpenEdit = (a) => {
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '10px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#7C3AED' }}>
+                            <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--c-brand)' }}>
                               {selectedModality === 'interactive_video' ? `Checkpoint #${qIdx + 1}` : `Question #${qIdx + 1}`}
                             </span>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -1688,7 +1688,7 @@ const handleOpenEdit = (a) => {
                                 </div>
                               )}
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
-                                <span style={{ fontWeight: '700', color: '#475569' }}>Marks:</span>
+                                <span style={{ fontWeight: '700', color: 'var(--c-text)' }}>Marks:</span>
                                 <input
                                   type="number"
                                   min="0.5"
@@ -1707,7 +1707,7 @@ const handleOpenEdit = (a) => {
                                   type="button"
                                   onClick={() => setQuizQuestions(prev => prev.filter((_, idx) => idx !== qIdx))}
                                   className="btn btn-sm btn-outline-danger"
-                                  style={{ padding: '3px 9px', fontSize: '11.5px', borderRadius: '6px' }}
+                                  style={{ padding: '3px 9px', fontSize: '12px', borderRadius: '6px' }}
                                 >
                                   <i className="fa-solid fa-trash-can"></i>
                                 </button>
@@ -1724,7 +1724,7 @@ const handleOpenEdit = (a) => {
                               setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, question: val } : item));
                             }}
                             className="form-control"
-                            style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13.5px', marginBottom: '10px' }}
+                            style={{ width: '100%', height: '38px', borderRadius: '8px', fontSize: '13px', marginBottom: '10px' }}
                           />
 
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
@@ -1764,14 +1764,14 @@ const handleOpenEdit = (a) => {
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                               Select the radio button next to the correct answer.
                             </span>
                             {(q.options || []).length < 6 && (
                               <button
                                 type="button"
                                 onClick={() => setQuizQuestions(prev => prev.map((item, idx) => idx === qIdx ? { ...item, options: [...(item.options || []), ''] } : item))}
-                                style={{ background: 'none', border: 'none', color: '#7C3AED', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+                                style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                               >
                                 + Add Option
                               </button>
@@ -1782,7 +1782,7 @@ const handleOpenEdit = (a) => {
                     </div>
 
                     <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: '#334155', margin: 0 }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', margin: 0 }}>
                         <input
                           type="checkbox"
                           checked={Boolean(formData.results_published)}
@@ -1791,7 +1791,7 @@ const handleOpenEdit = (a) => {
                         />
                         <span>
                           Release scores &amp; official answer key immediately after each student submits
-                          <span style={{ display: 'block', fontSize: '11.5px', fontWeight: '400', color: 'var(--text-muted)' }}>
+                          <span style={{ display: 'block', fontSize: '12px', fontWeight: '400', color: 'var(--text-muted)' }}>
                             Recommended: Keep unchecked so answers stay hidden until you click &ldquo;Publish Results&rdquo; after the deadline.
                           </span>
                         </span>
@@ -1813,7 +1813,7 @@ const handleOpenEdit = (a) => {
                 {/* Score, Weightage & Due Date */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px', marginBottom: '20px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                       Maximum Marks
                     </label>
                     <input
@@ -1822,17 +1822,17 @@ const handleOpenEdit = (a) => {
                       value={(activity.rubric || []).length && selectedModality !== 'cbt_quiz' && selectedModality !== 'interactive_video' ? rubricTotal(activity.rubric) : formData.max_marks}
                       onChange={(e) => setFormData({ ...formData, max_marks: e.target.value })}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13.5px' }}
                       disabled={(activity.rubric || []).length > 0 && selectedModality !== 'cbt_quiz' && selectedModality !== 'interactive_video'}
                       required={activity.activityType !== 'SELF_STUDY' && !(activity.rubric || []).length}
                     />
                     {activity.activityType === 'SELF_STUDY' && !(activity.rubric || []).length && (
-                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>Leave empty or 0 for no marks.</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Leave empty or 0 for no marks.</div>
                     )}
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                       CIE Weightage (%)
                     </label>
                     <input
@@ -1840,12 +1840,12 @@ const handleOpenEdit = (a) => {
                       value={formData.weightage}
                       onChange={(e) => setFormData({ ...formData, weightage: e.target.value })}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                      style={{ width: '100%', height: '42px', borderRadius: '8px', fontSize: '13.5px' }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                       Submission Deadline
                     </label>
                     <div style={{ display: 'flex', gap: '8px' }}>
@@ -1855,7 +1855,7 @@ const handleOpenEdit = (a) => {
                           const timePart = (formData.due_date || '').split('T')[1] || '23:59';
                           setFormData({ ...formData, due_date: dateVal ? `${dateVal}T${timePart}` : '' });
                         }}
-                        style={{ flex: 1, height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                        style={{ flex: 1, height: '42px', borderRadius: '8px', fontSize: '13.5px' }}
                         required
                       />
                       <input
@@ -1866,17 +1866,17 @@ const handleOpenEdit = (a) => {
                           setFormData({ ...formData, due_date: `${datePart}T${e.target.value || '23:59'}` });
                         }}
                         className="form-control"
-                        style={{ width: '130px', height: '42px', borderRadius: '8px', fontSize: '14px' }}
+                        style={{ width: '130px', height: '42px', borderRadius: '8px', fontSize: '13.5px' }}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '8px' }}>
                       OBE Outcome Mapping (Optional)
                     </label>
                     {subjectCos.length > 0 ? (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '42px', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', background: '#fff', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '42px', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', alignItems: 'center' }}>
                         {subjectCos.map((co) => {
                           const selectedCodes = String(formData.co_link || '')
                             .split(',')
@@ -1925,7 +1925,7 @@ const handleOpenEdit = (a) => {
                 </div>
 
                 <div style={{ marginTop: '16px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', fontSize: '14px', color: '#334155' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', fontSize: '13.5px', color: 'var(--c-text)' }}>
                     <input
                       type="checkbox"
                       checked={formData.is_published}
@@ -1943,14 +1943,14 @@ const handleOpenEdit = (a) => {
                   type="button"
                   onClick={() => setViewMode('list')}
                   className="btn btn-outline"
-                  style={{ padding: '10px 24px', borderRadius: '8px', fontWeight: '600', background: '#fff', border: '1px solid #cbd5e1', cursor: 'pointer' }}
+                  style={{ padding: '10px 24px', borderRadius: '8px', fontWeight: '600', background: 'var(--c-surface)', border: '1px solid var(--c-border)', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ padding: '10px 28px', borderRadius: '8px', background: '#7C3AED', border: 'none', color: '#fff', fontWeight: '700', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', cursor: 'pointer' }}
+                  style={{ padding: '10px 28px', borderRadius: '8px', background: 'var(--c-brand)', border: 'none', color: '#fff', fontWeight: '700', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-cloud-arrow-up me-2"></i>
                   {editingAssessment ? 'Update Assessment' : 'Save & Deploy Assessment'}
@@ -1963,11 +1963,11 @@ const handleOpenEdit = (a) => {
         {/* Submissions & Marks Grading Drawer Modal */}
         {activeSubmissionsModal && (
           <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.5)', zIndex: 1050, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}>
-            <div style={{ width: '100%', maxWidth: '880px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '16px', background: 'var(--card-bg, #fff)', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)' }}>
+            <div style={{ width: '100%', maxWidth: '880px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '16px', background: 'var(--card-bg, #fff)', padding: '18px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-primary)' }}>
-                    <i className="fa-solid fa-user-check" style={{ color: '#059669', marginRight: '8px' }}></i>
+                  <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                    <i className="fa-solid fa-user-check" style={{ color: 'var(--c-success-fg)', marginRight: '8px' }}></i>
                     Student Submissions &amp; Grade Ledger
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -1998,7 +1998,7 @@ const handleOpenEdit = (a) => {
                   )}
                   <button
                     onClick={() => setActiveSubmissionsModal(null)}
-                    style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--text-muted)', cursor: 'pointer' }}
                   >
                     &times;
                   </button>
@@ -2027,7 +2027,7 @@ const handleOpenEdit = (a) => {
                   <tbody>
                     {submissionRows.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                        <td colSpan={5} style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                           {savingGrades ? 'Loading section submissions...' : 'No students enrolled in this assignment section.'}
                         </td>
                       </tr>
@@ -2036,13 +2036,13 @@ const handleOpenEdit = (a) => {
                         const grade = studentGrades[r.studentId] || { score: '', remarks: '' };
                         return (
                           <tr key={r.studentId} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                            <td style={{ padding: '12px 16px', fontWeight: '700', color: '#7C3AED' }}>
+                            <td style={{ padding: '12px 16px', fontWeight: '700', color: 'var(--c-brand)' }}>
                               {r.rollNumber || 'N/A'}
                             </td>
                             <td style={{ padding: '12px 16px', fontWeight: '600', color: 'var(--text-primary)' }}>
                               <div>{r.studentName}</div>
-                              {r.groupName && <div style={{ fontSize: '11px', color: '#6D28D9', fontWeight: 700 }}>{r.groupName}{r.submittedBy ? ` · submitted by ${r.submittedBy}` : ''}{r.peerRating ? ` · peer ${r.peerRating.average}/5` : ''}</div>}
-                              <div style={{ fontSize: '11px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'In progress' ? '#0284C7' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
+                              {r.groupName && <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: 700 }}>{r.groupName}{r.submittedBy ? ` · submitted by ${r.submittedBy}` : ''}{r.peerRating ? ` · peer ${r.peerRating.average}/5` : ''}</div>}
+                              <div style={{ fontSize: '12px', fontWeight: '700', color: r.displayStatus === 'Not submitted' ? '#64748B' : r.displayStatus === 'In progress' ? '#0284C7' : r.displayStatus === 'Late' ? '#D97706' : '#059669' }}>
                                 {r.displayStatus}
                               </div>
                             </td>
@@ -2060,18 +2060,18 @@ const handleOpenEdit = (a) => {
                                 <i className="fa-solid fa-download me-1"></i> {r.file.originalName}
                               </button>
                             ) : r.answersJson ? (
-                              <span style={{ color: '#059669', fontWeight: '700' }}>
+                              <span style={{ color: 'var(--c-success-fg)', fontWeight: '700' }}>
                                 <i className="fa-solid fa-check-double me-1"></i>
                                 {r.answersJson.totalCount
                                   ? `Auto-graded: ${r.answersJson.correctCount}/${r.answersJson.totalCount} correct`
                                   : 'MCQ Answers Submitted'}
                               </span>
                             ) : r.text ? (
-                              <span style={{ color: '#334155' }} title={r.text}>
+                              <span style={{ color: 'var(--c-text)' }} title={r.text}>
                                 {r.text.length > 60 ? `${r.text.slice(0, 60)}...` : r.text}
                               </span>
                             ) : (
-                              <span style={{ color: '#94A3B8' }}>Not submitted</span>
+                              <span style={{ color: 'var(--c-text-muted)' }}>Not submitted</span>
                             )}
                           </td>
                           <td style={{ padding: '12px 16px' }}>
@@ -2084,7 +2084,7 @@ const handleOpenEdit = (a) => {
                                 disabled={!r.submissionId || r.status === 'IN_PROGRESS'}
                                 value={grade.score ?? ''}
                                 onChange={(e) => handleScoreChange(r.studentId, e.target.value)}
-                                style={{ width: '70px', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '13px', fontWeight: '700' }}
+                                style={{ width: '70px', height: '34px', borderRadius: '6px', border: '1px solid var(--c-border)', padding: '0 8px', fontSize: '13px', fontWeight: '700' }}
                               />
                               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>/ {activeSubmissionsModal.max_marks}</span>
                             </div>
@@ -2096,7 +2096,7 @@ const handleOpenEdit = (a) => {
                               placeholder="Feedback / remarks..."
                               value={grade.remarks || ''}
                               onChange={(e) => handleRemarksChange(r.studentId, e.target.value)}
-                              style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12.5px' }}
+                              style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '12.5px' }}
                             />
                           </td>
                         </tr>

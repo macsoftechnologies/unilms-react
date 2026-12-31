@@ -47,12 +47,12 @@ const LmsPortalDiary = () => {
       <div className="lms-page-header" style={{ marginBottom: "20px" }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: '20px', fontWeight: '800' }}>
+            <h1 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>
               <i className="fa-solid fa-bullhorn me-2" style={{ color: "var(--primary, #7C3AED)" }}></i> 
               Campus Notices &amp; Academic Circulars
             </h1>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Official announcements, holiday schedules, examination guidelines, and administrative orders published by university leadership.
+              Notices and announcements from your college.
             </p>
           </div>
           
@@ -82,50 +82,50 @@ const LmsPortalDiary = () => {
         ))}
       </div>
 
-      <div className="card" style={{ marginBottom: "24px", background: '#fff', borderRadius: '14px', padding: '20px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+      <div className="card" style={{ marginBottom: "24px", background: 'var(--c-surface)', borderRadius: '14px', padding: '20px', border: '1px solid var(--border-color, var(--c-border))' }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-          <h2 style={{ fontSize: "16px", fontWeight: "800", margin: "0", color: "var(--text-primary, #1e293b)" }}>
-            <i className="fa-solid fa-newspaper me-2" style={{ color: "#7C3AED" }}></i> Active University Circulars
+          <h2 style={{ fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-primary, #1e293b)" }}>
+            <i className="fa-solid fa-newspaper me-2" style={{ color: "var(--c-brand)" }}></i> Active University Circulars
           </h2>
-          <span className="badge" style={{ background: "rgba(124, 58, 237, 0.1)", color: "#7C3AED", fontSize: "11.5px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
+          <span className="badge" style={{ background: "rgba(124, 58, 237, 0.1)", color: "var(--c-brand)", fontSize: "12px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
             {filteredNotices.length} Published Notices
           </span>
         </div>
 
         {loading ? (
-          <div style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
             <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading university notices...
           </div>
         ) : filteredNotices.length === 0 ? (
-          <div style={{ padding: '40px 20px', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
             <i className="fa-solid fa-bullhorn" style={{ fontSize: '32px', color: '#cbd5e1', marginBottom: '10px' }}></i>
             <p style={{ margin: 0, fontWeight: '600' }}>No circulars found for category "{activeCategory}".</p>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             {filteredNotices.map((n) => (
-              <div key={n.id} style={{ border: "1px solid var(--border-color, #e2e8f0)", borderRadius: "12px", padding: "18px", background: "#f8fafc", transition: "all 0.2s ease" }}>
+              <div key={n.id} style={{ border: "1px solid var(--border-color, var(--c-border))", borderRadius: "12px", padding: "18px", background: "var(--c-surface-subtle)", transition: "all 0.2s ease" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", marginBottom: "8px", flexWrap: 'wrap' }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                      <span style={{ background: "rgba(124, 58, 237, 0.1)", color: "#7C3AED", fontSize: "10.5px", padding: "2px 8px", borderRadius: "6px", fontWeight: "700" }}>
+                      <span style={{ background: "rgba(124, 58, 237, 0.1)", color: "var(--c-brand)", fontSize: "12px", padding: "2px 8px", borderRadius: "6px", fontWeight: "700" }}>
                         <i className="fa-solid fa-users me-1"></i> {n.category || 'All Students'}
                       </span>
-                      <span style={{ fontSize: "11.5px", color: "var(--text-secondary, #64748b)", fontWeight: "600" }}>
+                      <span style={{ fontSize: "12px", color: "var(--text-secondary, #64748b)", fontWeight: "600" }}>
                         <i className="fa-regular fa-calendar me-1"></i> {n.date || 'Recent'}
                       </span>
                     </div>
-                    <h3 style={{ fontSize: "15px", fontWeight: "800", color: "var(--text-primary, #1e293b)", margin: "0" }}>
+                    <h3 style={{ fontSize: "14px", fontWeight: "700", color: "var(--text-primary, #1e293b)", margin: "0" }}>
                       {n.title}
                     </h3>
                   </div>
                   <span style={{ 
                     background: n.tag === 'Mandatory' ? 'rgba(239, 68, 68, 0.12)' : n.tag === 'Placements' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(124, 58, 237, 0.12)', 
                     color: n.tag === 'Mandatory' ? '#ef4444' : n.tag === 'Placements' ? '#10b981' : '#7C3AED', 
-                    fontSize: "11px", 
+                    fontSize: "12px", 
                     padding: "3px 9px", 
                     borderRadius: "8px", 
-                    fontWeight: "800" 
+                    fontWeight: "700" 
                   }}>
                     {n.tag || 'Official'}
                   </span>

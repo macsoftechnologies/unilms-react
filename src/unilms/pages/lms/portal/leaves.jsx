@@ -100,18 +100,18 @@ const LmsPortalLeaves = () => {
   };
 
   const statusBadge = (status) => {
-    if (status === 'Approved') return { bg: '#ecfdf5', color: '#059669' };
-    if (status === 'Rejected') return { bg: '#fef2f2', color: '#dc2626' };
-    if (status === 'Cancelled') return { bg: '#f1f5f9', color: '#64748b' };
-    return { bg: '#fffbeb', color: '#d97706' };
+    if (status === 'Approved') return { bg: '#ecfdf5', color: 'var(--c-success-fg)' };
+    if (status === 'Rejected') return { bg: '#fef2f2', color: 'var(--c-danger-fg)' };
+    if (status === 'Cancelled') return { bg: '#f1f5f9', color: 'var(--c-text-muted)' };
+    return { bg: '#fffbeb', color: 'var(--c-warning-fg)' };
   };
 
   return (
     <>
       <ConfirmDialog />
       <div className="lms-page-header" style={{ marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>Leave Applications</h2>
-        <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '13.5px' }}>
+        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--c-text-strong)' }}>Leave Applications</h2>
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
           Submit leave requests to your Class Teacher. Approved leave automatically marks your attendance as On Leave.
         </p>
       </div>
@@ -123,20 +123,20 @@ const LmsPortalLeaves = () => {
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '20px', alignItems: 'start' }}>
-        <div className="lms-card" style={{ background: '#fff', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 700 }}>Apply for Leave</h3>
+        <div className="lms-card" style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '20px', border: '1px solid var(--c-border)' }}>
+          <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>Apply for Leave</h3>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>From Date</label>
-              <IndianDateInput value={fromDate} onChange={(val) => setFromDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+              <IndianDateInput value={fromDate} onChange={(val) => setFromDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--c-border)' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>To Date</label>
-              <IndianDateInput value={toDate} onChange={(val) => setToDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+              <IndianDateInput value={toDate} onChange={(val) => setToDate(val)} required className="form-control" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--c-border)' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Sessions</label>
-              <select value={sessions} onChange={(e) => setSessions(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <select value={sessions} onChange={(e) => setSessions(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
                 <option value="FULL">Full Day</option>
                 <option value="FIRST_HALF">First Half</option>
                 <option value="SECOND_HALF">Second Half</option>
@@ -144,7 +144,7 @@ const LmsPortalLeaves = () => {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Reason</label>
-              <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Medical, family emergency, or on-duty reason..." required style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+              <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Medical, family emergency, or on-duty reason..." required style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--c-border)' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>Supporting Document (PDF, optional)</label>
@@ -152,33 +152,33 @@ const LmsPortalLeaves = () => {
                 type="file"
                 accept=".pdf,application/pdf"
                 onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
-                style={{ width: '100%', padding: '6px 8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '12.5px', background: '#f8fafc' }}
+                style={{ width: '100%', padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '12.5px', background: 'var(--c-surface-subtle)' }}
               />
               {attachmentFile && (
-                <div style={{ fontSize: '11.5px', color: '#4f46e5', marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-brand)', marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span><i className="fa-solid fa-file-pdf me-1"></i>{attachmentFile.name}</span>
-                  <button type="button" onClick={() => setAttachmentFile(null)} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '11.5px', fontWeight: 600 }}>Remove</button>
+                  <button type="button" onClick={() => setAttachmentFile(null)} style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}>Remove</button>
                 </div>
               )}
             </div>
-            <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: '10px 16px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
+            <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: '10px 16px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
               {submitting ? 'Submitting...' : 'Submit Leave Request'}
             </button>
           </form>
         </div>
 
-        <div className="lms-card" style={{ background: 'var(--surface, #fff)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border, #e2e8f0)' }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 700 }}>My Leave History</h3>
+        <div className="lms-card" style={{ background: 'var(--surface, #fff)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border, var(--c-border))' }}>
+          <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>My Leave History</h3>
           {loading ? (
             <TableSkeletonLoader rows={4} columns={5} standalone />
           ) : leaves.length === 0 ? (
-            <p style={{ color: '#64748b', fontSize: '13.5px' }}>No leave requests submitted yet.</p>
+            <p style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>No leave requests submitted yet.</p>
           ) : (
             <>
               <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', minWidth: '540px', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#64748b' }}>
+                  <tr style={{ borderBottom: '1px solid var(--c-border)', textAlign: 'left', color: 'var(--c-text-muted)' }}>
                     <th style={{ padding: '8px' }}>Dates</th>
                     <th style={{ padding: '8px' }}>Session</th>
                     <th style={{ padding: '8px' }}>Reason</th>
@@ -201,20 +201,20 @@ const LmsPortalLeaves = () => {
                             <button
                               type="button"
                               onClick={() => filesService.downloadFile(l.attachmentFileId, l.attachmentFile?.originalName || 'leave-document.pdf')}
-                              style={{ marginTop: '4px', background: '#eef2ff', color: '#4f46e5', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                              style={{ marginTop: '4px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', border: 'none', borderRadius: '6px', padding: '2px 8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-file-pdf me-1"></i>
                               {l.attachmentFile?.originalName || 'View PDF'}
                             </button>
                           )}
                           {l.decisionNote && (
-                            <div style={{ fontSize: '11.5px', color: '#dc2626', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', marginTop: '2px' }}>
                               Note: {l.decisionNote}
                             </div>
                           )}
                         </td>
                         <td style={{ padding: '10px 8px' }}>
-                          <span style={{ padding: '3px 9px', borderRadius: '999px', fontSize: '11.5px', fontWeight: 600, background: badge.bg, color: badge.color }}>
+                          <span style={{ padding: '3px 9px', borderRadius: '999px', fontSize: '12px', fontWeight: 600, background: badge.bg, color: badge.color }}>
                             {l.status}
                           </span>
                         </td>
@@ -223,7 +223,7 @@ const LmsPortalLeaves = () => {
                             <button
                               type="button"
                               onClick={() => handleCancel(l)}
-                              style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #fca5a5', background: '#fef2f2', color: '#dc2626', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}
+                              style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #fca5a5', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}
                             >
                               Cancel
                             </button>

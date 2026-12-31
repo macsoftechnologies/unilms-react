@@ -75,7 +75,7 @@ const OrgFrontOfficeIndex = () => {
         <div
           style={{
             background: 'var(--card-bg, #fff)',
-            border: '1px solid var(--border-color, #e2e8f0)',
+            border: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '16px',
             padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
             marginBottom: '20px',
@@ -99,7 +99,7 @@ const OrgFrontOfficeIndex = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
@@ -107,17 +107,17 @@ const OrgFrontOfficeIndex = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Front Office &amp; Reception Hub
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Front office
                 </h2>
                 {isSyncing && (
-                  <span style={{ fontSize: '11px', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ fontSize: '12px', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
                   </span>
                 )}
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Campus gate passes, visitor logs, telephony communications, postal dispatch &amp; enquiries &bull; Realtime DB &bull; Synced at {lastSyncTime}
+                Campus gate passes, visitor logs, telephony communications, postal dispatch &amp; enquiries &bull; Updated {lastSyncTime}
               </p>
             </div>
           </div>
@@ -134,7 +134,7 @@ const OrgFrontOfficeIndex = () => {
             <Link 
               to="/unilms/org/front_office/enquiries" 
               className="btn btn-outline" 
-              style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #334155)', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
+              style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #334155)', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
             >
               <i className="fa-solid fa-user-plus" style={{ color: '#0284C7' }}></i>
               <span>Enquiries</span>
@@ -142,7 +142,7 @@ const OrgFrontOfficeIndex = () => {
             <Link 
               to="/unilms/org/front_office/call_logs" 
               className="btn btn-outline" 
-              style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #334155)', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
+              style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #334155)', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
             >
               <i className="fa-solid fa-phone" style={{ color: '#0284C7' }}></i>
               <span>Call Logs</span>
@@ -164,21 +164,21 @@ const OrgFrontOfficeIndex = () => {
             style={{
               padding: '12px 16px',
               borderLeft: '4px solid #E11D48',
-              borderTop: '1px solid var(--border-color, #E2E8F0)',
-              borderRight: '1px solid var(--border-color, #E2E8F0)',
-              borderBottom: '1px solid var(--border-color, #E2E8F0)',
+              borderTop: '1px solid var(--border-color, var(--c-border))',
+              borderRight: '1px solid var(--border-color, var(--c-border))',
+              borderBottom: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '10px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
             }}
           >
-            <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
               Today's Visitors
             </div>
-            <div id="stat_today_visitors" style={{ fontSize: '18px', fontWeight: '800', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
+            <div id="stat_today_visitors" style={{ fontSize: '15px', fontWeight: '700', color: '#E11D48', marginTop: '3px', lineHeight: '1.2' }}>
               {todayVisitors} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Logged</span>
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '3px' }}>
               <i className="fa-solid fa-building-user me-1"></i> {currentlyInside} currently on campus
             </div>
           </div>
@@ -188,21 +188,21 @@ const OrgFrontOfficeIndex = () => {
             style={{
               padding: '12px 16px',
               borderLeft: '4px solid #10B981',
-              borderTop: '1px solid var(--border-color, #E2E8F0)',
-              borderRight: '1px solid var(--border-color, #E2E8F0)',
-              borderBottom: '1px solid var(--border-color, #E2E8F0)',
+              borderTop: '1px solid var(--border-color, var(--c-border))',
+              borderRight: '1px solid var(--border-color, var(--c-border))',
+              borderBottom: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '10px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
             }}
           >
-            <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
               Admissions Enquiries
             </div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '3px', lineHeight: '1.2' }}>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '3px', lineHeight: '1.2' }}>
               {activeEnquiries} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Inquiries</span>
             </div>
-            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '700', marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700', marginTop: '3px' }}>
               <i className="fa-solid fa-user-plus me-1"></i> {stats?.convertedEnquiries ?? 0} converted to leads
             </div>
           </div>
@@ -212,21 +212,21 @@ const OrgFrontOfficeIndex = () => {
             style={{
               padding: '12px 16px',
               borderLeft: '4px solid #06B6D4',
-              borderTop: '1px solid var(--border-color, #E2E8F0)',
-              borderRight: '1px solid var(--border-color, #E2E8F0)',
-              borderBottom: '1px solid var(--border-color, #E2E8F0)',
+              borderTop: '1px solid var(--border-color, var(--c-border))',
+              borderRight: '1px solid var(--border-color, var(--c-border))',
+              borderBottom: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '10px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
             }}
           >
-            <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
               Phone Communications
             </div>
-            <div id="stat_today_calls" style={{ fontSize: '18px', fontWeight: '800', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
+            <div id="stat_today_calls" style={{ fontSize: '15px', fontWeight: '700', color: '#06B6D4', marginTop: '3px', lineHeight: '1.2' }}>
               {todayCalls} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Calls</span>
             </div>
-            <div style={{ fontSize: '11px', color: '#06B6D4', fontWeight: '700', marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: '#06B6D4', fontWeight: '700', marginTop: '3px' }}>
               {stats?.incomingCalls ?? 0} In / {stats?.outgoingCalls ?? 0} Out
             </div>
           </div>
@@ -236,21 +236,21 @@ const OrgFrontOfficeIndex = () => {
             style={{
               padding: '12px 16px',
               borderLeft: '4px solid #F59E0B',
-              borderTop: '1px solid var(--border-color, #E2E8F0)',
-              borderRight: '1px solid var(--border-color, #E2E8F0)',
-              borderBottom: '1px solid var(--border-color, #E2E8F0)',
+              borderTop: '1px solid var(--border-color, var(--c-border))',
+              borderRight: '1px solid var(--border-color, var(--c-border))',
+              borderBottom: '1px solid var(--border-color, var(--c-border))',
               borderRadius: '10px',
               background: 'var(--surface, #FFFFFF)',
               boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
             }}
           >
-            <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
               Postal &amp; Courier Logs
             </div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#F59E0B', marginTop: '3px', lineHeight: '1.2' }}>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: '#F59E0B', marginTop: '3px', lineHeight: '1.2' }}>
               {todayPostal} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Items</span>
             </div>
-            <div style={{ fontSize: '11px', color: '#F59E0B', fontWeight: '700', marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: '#F59E0B', fontWeight: '700', marginTop: '3px' }}>
               {stats?.inwardPostal ?? 0} Inward / {stats?.outwardPostal ?? 0} Outward
             </div>
           </div>
@@ -260,9 +260,9 @@ const OrgFrontOfficeIndex = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '20px' }}>
           
           {/* Recent Visitors */}
-          <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', background: 'var(--card-bg, #ffffff)' }}>
+          <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #ffffff)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '700', margin: '0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-person-walking" style={{ color: '#0ea5e9' }}></i> Recent Gatepasses
               </h3>
               <Link to="/unilms/org/front_office/visitors" style={{ fontSize: '12px', color: '#0ea5e9', textDecoration: 'none', fontWeight: '600' }}>
@@ -273,7 +273,7 @@ const OrgFrontOfficeIndex = () => {
             <div className="table-container" style={{ overflowX: 'auto' }}>
               <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)', textAlign: 'left', background: '#f8fafc' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-color, var(--c-border))', textAlign: 'left', background: 'var(--c-surface-subtle)' }}>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Visitor</th>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Purpose</th>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Person to Meet</th>
@@ -288,15 +288,15 @@ const OrgFrontOfficeIndex = () => {
                       <tr key={v.id} style={{ borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
                         <td style={{ padding: '10px 12px' }}>
                           <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{v.visitorName || v.visitor_name}</strong>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted, #94a3b8)' }}>{v.phone} ({v.passNumber || v.pass_number})</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted, #94a3b8)' }}>{v.phone} ({v.passNumber || v.pass_number})</div>
                         </td>
                         <td style={{ padding: '10px 12px', fontSize: '13px', color: 'var(--text-secondary)' }}>{v.purpose}</td>
                         <td style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-muted)' }}>{v.personToMeet || v.person_to_meet}</td>
                         <td style={{ padding: '10px 12px' }}>
                           {v.status === 'inside' ? (
-                            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>Inside</span>
+                            <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>Inside</span>
                           ) : (
-                            <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.12)', color: '#64748b', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>Out</span>
+                            <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.12)', color: 'var(--c-text-muted)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>Out</span>
                           )}
                         </td>
                       </tr>
@@ -319,9 +319,9 @@ const OrgFrontOfficeIndex = () => {
           </div>
 
           {/* Recent Phone Communications */}
-          <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)', background: 'var(--card-bg, #ffffff)' }}>
+          <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #ffffff)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '700', margin: '0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-phone" style={{ color: '#0ea5e9' }}></i> Recent Phone Calls
               </h3>
               <Link to="/unilms/org/front_office/call_logs" style={{ fontSize: '12px', color: '#0ea5e9', textDecoration: 'none', fontWeight: '600' }}>
@@ -332,7 +332,7 @@ const OrgFrontOfficeIndex = () => {
             <div className="table-container" style={{ overflowX: 'auto' }}>
               <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)', textAlign: 'left', background: '#f8fafc' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-color, var(--c-border))', textAlign: 'left', background: 'var(--c-surface-subtle)' }}>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Caller</th>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Type</th>
                     <th style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>Purpose</th>
@@ -347,15 +347,15 @@ const OrgFrontOfficeIndex = () => {
                       <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
                         <td style={{ padding: '10px 12px' }}>
                           <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{c.callerName || c.caller_name}</strong>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted, #94a3b8)' }}>{c.phone || c.phone_number}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted, #94a3b8)' }}>{c.phone || c.phone_number}</div>
                         </td>
                         <td style={{ padding: '10px 12px' }}>
-                          <span className="badge" style={{ background: (c.callType || c.call_type) === 'INCOMING' || (c.callType || c.call_type) === 'Incoming' ? 'rgba(14, 165, 233, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: (c.callType || c.call_type) === 'INCOMING' || (c.callType || c.call_type) === 'Incoming' ? '#0284c7' : '#d97706', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                          <span className="badge" style={{ background: (c.callType || c.call_type) === 'INCOMING' || (c.callType || c.call_type) === 'Incoming' ? 'rgba(14, 165, 233, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: (c.callType || c.call_type) === 'INCOMING' || (c.callType || c.call_type) === 'Incoming' ? '#0284c7' : '#d97706', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>
                             {c.callType || c.call_type}
                           </span>
                         </td>
                         <td style={{ padding: '10px 12px', fontSize: '13px', color: 'var(--text-secondary)' }}>{c.purpose}</td>
-                        <td style={{ padding: '10px 12px', fontSize: '12px', color: '#64748b', fontWeight: '600' }}>
+                        <td style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
                           {c.duration || '—'}
                         </td>
                       </tr>

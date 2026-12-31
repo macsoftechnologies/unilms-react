@@ -317,24 +317,24 @@ const OrgPlacementsDrives = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(225, 29, 72, 0.3)'
             }}
           >
             <i className="fa-solid fa-bullhorn"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
               Campus Recruitment Drives
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Schedule and manage on-campus and virtual hiring drives, eligibility filters &amp; shortlists
+              Placement drives and shortlists.
             </p>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, padding: '8px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#F8FAFC', cursor: 'pointer' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={oneOfferRule}
@@ -397,60 +397,60 @@ const OrgPlacementsDrives = () => {
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#EEF2FF', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-calendar-check"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Total Drives</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalDrives} Scheduled</div>
-            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600' }}>Academic Season {getCurrentAcademicYear()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Total Drives</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalDrives} Scheduled</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Academic Season {getCurrentAcademicYear()}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-bolt"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Active & Upcoming</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{activeDrives + upcomingDrives} In Pipeline</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>{activeDrives} Active • {upcomingDrives} Upcoming</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Active & Upcoming</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{activeDrives + upcomingDrives} In Pipeline</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600' }}>{activeDrives} Active • {upcomingDrives} Upcoming</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#E0E7FF', color: '#3730A3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: '#3730A3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Candidate Applications</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalApplicants} Applied</div>
-            <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>Across All Branches</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Candidate Applications</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalApplicants} Applied</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>Across All Branches</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-award"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Selections & Placed</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{totalSelected} Selected</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>Offers Released via TPO</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Selections & Placed</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{totalSelected} Selected</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Offers Released via TPO</div>
           </div>
         </div>
       </div>
 
       {/* Main Drives Table */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Scheduled Recruitment Drives
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Placement drives
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Showing {filteredDrives.length} of {drives.length} total drives
             </p>
           </div>
@@ -465,12 +465,12 @@ const OrgPlacementsDrives = () => {
                 style={{
                   padding: '7px 12px 7px 32px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--c-border)',
                   fontSize: '13px',
                   width: '240px'
                 }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
 
             <select
@@ -479,9 +479,9 @@ const OrgPlacementsDrives = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Statuses</option>
@@ -495,15 +495,15 @@ const OrgPlacementsDrives = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Drive Title & Role</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Hiring Company</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Package / CTC</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Drive Date & Deadline</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Eligibility</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Applicants</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Drive Title & Role</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Hiring Company</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Package / CTC</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Drive Date & Deadline</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Eligibility</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Applicants</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Status</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -513,30 +513,30 @@ const OrgPlacementsDrives = () => {
                 paginatedDrives.map(d => (
                   <tr key={d.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px', display: 'block' }}>{d.title}</strong>
-                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px', display: 'block' }}>{d.title}</strong>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                         <i className="fa-solid fa-user-tag me-1"></i> {d.job_role}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '600', color: '#4F46E5', fontSize: '13px' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--c-brand)', fontSize: '13px' }}>
                       {d.company_name}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span style={{ fontWeight: '700', color: '#059669', fontSize: '13px' }}>
+                      <span style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13px' }}>
                         {d.ctc_details || 'As per norms'}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#1E293B' }}>{d.drive_date ? formatDate(d.drive_date) : '—'}</div>
-                      <div style={{ fontSize: '11px', color: '#DC2626' }}>
+                      <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text-strong)' }}>{d.drive_date ? formatDate(d.drive_date) : '—'}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)' }}>
                         Deadline: {d.deadline_date ? formatDate(d.deadline_date) : '—'}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontSize: '12px', color: '#334155' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text)' }}>
                         Min CGPA: <strong>{d.required_cgpa}</strong>
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         Max Backlogs: <strong>{d.max_backlogs}</strong>
                       </div>
                     </td>
@@ -545,7 +545,7 @@ const OrgPlacementsDrives = () => {
                         to={`/unilms/org/placements/drives/${d.id}/applications`}
                         style={{
                           background: 'rgba(79, 70, 229, 0.1)',
-                          color: '#4F46E5',
+                          color: 'var(--c-brand)',
                           textDecoration: 'none',
                           fontWeight: '700',
                           padding: '6px 12px',
@@ -561,17 +561,17 @@ const OrgPlacementsDrives = () => {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {d.status === 'Active' && (
-                        <span style={{ background: '#D1FAE5', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-bolt me-1"></i> Active
                         </span>
                       )}
                       {d.status === 'Upcoming' && (
-                        <span style={{ background: '#FEF3C7', color: '#92400E', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-clock me-1"></i> Upcoming
                         </span>
                       )}
                       {d.status === 'Completed' && (
-                        <span style={{ background: '#F1F5F9', color: '#475569', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-check me-1"></i> Completed
                         </span>
                       )}
@@ -582,11 +582,11 @@ const OrgPlacementsDrives = () => {
                           to={`/unilms/org/placements/drives/${d.id}/applications`}
                           className="btn-icon"
                           style={{
-                            background: '#EEF2FF',
+                            background: 'var(--c-brand-tint)',
                             border: '1px solid #C7D2FE',
                             borderRadius: '6px',
                             padding: '5px 8px',
-                            color: '#4F46E5'
+                            color: 'var(--c-brand)'
                           }}
                           title="View Registered Applicants"
                         >
@@ -597,12 +597,12 @@ const OrgPlacementsDrives = () => {
                           onClick={() => handleOpenEditModal(d)}
                           className="btn-icon"
                           style={{
-                            background: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
+                            background: 'var(--c-surface-subtle)',
+                            border: '1px solid var(--c-border)',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#475569'
+                            color: 'var(--c-text)'
                           }}
                           title="Edit Drive"
                         >
@@ -613,12 +613,12 @@ const OrgPlacementsDrives = () => {
                           onClick={() => handleDelete(d.id)}
                           className="btn-icon"
                           style={{
-                            background: '#FEE2E2',
+                            background: 'var(--c-danger-bg)',
                             border: '1px solid #FECACA',
                             borderRadius: '6px',
                             padding: '5px 8px',
                             cursor: 'pointer',
-                            color: '#DC2626'
+                            color: 'var(--c-danger-fg)'
                           }}
                           title="Delete Drive"
                         >
@@ -630,7 +630,7 @@ const OrgPlacementsDrives = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No recruitment drives found matching criteria.
                   </td>
                 </tr>
@@ -665,7 +665,7 @@ const OrgPlacementsDrives = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             maxWidth: '650px',
             width: '100%',
@@ -674,36 +674,36 @@ const OrgPlacementsDrives = () => {
           }}>
             <div style={{
               padding: '18px 24px',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--c-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-                  <i className="fa-solid fa-bullhorn me-2" style={{ color: '#4F46E5' }}></i>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                  <i className="fa-solid fa-bullhorn me-2" style={{ color: 'var(--c-brand)' }}></i>
                   {editingDrive ? 'Edit Recruitment Drive' : 'Schedule Recruitment Drive'}
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Configure hiring partner, package specifications, dates, and eligibility rules.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div style={{ padding: '24px', maxHeight: '72vh', overflowY: 'auto' }}>
+              <div style={{ padding: '18px', maxHeight: '72vh', overflowY: 'auto' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Drive Title / Headline *
                     </label>
                     <input
@@ -717,7 +717,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Hiring Partner / Company *
                     </label>
                     <select
@@ -734,7 +734,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Designation / Job Role *
                     </label>
                     <input
@@ -748,7 +748,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       CTC / Package Offered
                     </label>
                     <input
@@ -761,7 +761,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Location / Venue
                     </label>
                     <input
@@ -774,7 +774,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Drive Date *
                     </label>
                     <IndianDateInput
@@ -786,7 +786,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Application Deadline *
                     </label>
                     <IndianDateInput
@@ -798,7 +798,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Min Required CGPA
                     </label>
                     <input
@@ -811,7 +811,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Max Standing Backlogs
                     </label>
                     <input
@@ -823,7 +823,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Eligible Programmes (Blank = All)
                     </label>
                     <select
@@ -843,7 +843,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Eligible Batches (Blank = All)
                     </label>
                     <select
@@ -863,7 +863,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Drive Status
                     </label>
                     <select
@@ -878,7 +878,7 @@ const OrgPlacementsDrives = () => {
                   </div>
 
                   <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Drive Description & Selection Rounds
                     </label>
                     <textarea
@@ -894,11 +894,11 @@ const OrgPlacementsDrives = () => {
 
               <div style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',
-                background: '#F8FAFC'
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"

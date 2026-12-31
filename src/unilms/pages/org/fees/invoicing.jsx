@@ -356,18 +356,18 @@ const OrgFeesInvoicing = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)', animation: 'fadeIn 0.2s' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>&times;</button>
           </div>
         )}
 
         {/* Help Note linking Billing to Collections */}
-        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
           <i className="fa-solid fa-circle-info me-2"></i>
-          Create fee demands (what students owe). Record money in <Link to="/unilms/org/fees/collections" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Collections</Link>.
+          Create fee demands (what students owe). Record money in <Link to="/unilms/org/fees/collections" style={{ color: 'var(--c-brand)', textDecoration: 'underline' }}>Collections</Link>.
         </div>
 
         {/* Top Header Card */}
@@ -398,7 +398,7 @@ const OrgFeesInvoicing = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
@@ -406,15 +406,12 @@ const OrgFeesInvoicing = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  Billing &amp; Invoicing Desk
+                <h2 style={{ fontSize: 'var(--fs-title)', fontWeight: '700', margin: 0, color: 'var(--c-text-strong)' }}>
+                  Billing &amp; invoices
                 </h2>
-                <span className="badge" style={{ background: 'rgba(5, 150, 105, 0.1)', color: '#059669', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
-                  ERP DESK 2
-                </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Generate semester fee demands across cohorts or issue individual invoices with structured installment plans
+              <p style={{ margin: '4px 0 0 0', fontSize: '13.5px', color: 'var(--c-text-muted)' }}>
+                Generate semester fee invoices across batches or individual students
               </p>
             </div>
           </div>
@@ -432,7 +429,7 @@ const OrgFeesInvoicing = () => {
         {/* Dual Mode Switcher Banner: Bulk vs Individual */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>Choose Invoicing Mode</div>
+            <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>Choose Invoicing Mode</div>
             <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               {assignMode === 'BULK'
                 ? 'Issue batch demands to all students enrolled in a degree program / batch simultaneously'
@@ -488,7 +485,7 @@ const OrgFeesInvoicing = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <i className="fa-solid fa-calendar-week" style={{ color: '#2563EB', fontSize: '18px' }}></i>
               <div>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   Installment &amp; Tranche Payment Schedule
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -552,16 +549,16 @@ const OrgFeesInvoicing = () => {
           {/* Tranche Breakdown Preview */}
           <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '10px', padding: '12px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', border: '1px solid var(--border-color)' }}>
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 1 (Admission / Start)</div>
-              <div style={{ fontSize: '13px', fontWeight: '800', color: '#2563EB', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 1 (Admission / Start)</div>
+              <div style={{ fontSize: '13px', fontWeight: '700', color: '#2563EB', marginTop: '2px' }}>
                 {installmentPlan === 'FULL' ? '100% of Total' : installmentPlan === '2_TRANCHES' ? '50% of Total' : '40% of Total'}
               </div>
             </div>
 
             {installmentPlan !== 'FULL' && (
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 2 (Mid-Term)</div>
-                <div style={{ fontSize: '13px', fontWeight: '800', color: '#059669', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 2 (Mid-Term)</div>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '2px' }}>
                   {installmentPlan === '2_TRANCHES' ? '50% of Total' : '30% of Total'}
                 </div>
               </div>
@@ -569,8 +566,8 @@ const OrgFeesInvoicing = () => {
 
             {installmentPlan === '3_TRANCHES' && (
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 3 (Pre-Exam)</div>
-                <div style={{ fontSize: '13px', fontWeight: '800', color: '#D97706', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Tranche 3 (Pre-Exam)</div>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '2px' }}>
                   30% Balance
                 </div>
               </div>
@@ -580,10 +577,10 @@ const OrgFeesInvoicing = () => {
 
         {/* BULK DEMAND GENERATION FORM */}
         {assignMode === 'BULK' && (
-          <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '24px', marginBottom: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px', marginBottom: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
-              <i className="fa-solid fa-layer-group" style={{ color: '#059669', fontSize: '18px' }}></i>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <i className="fa-solid fa-layer-group" style={{ color: 'var(--c-success-fg)', fontSize: '18px' }}></i>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Batch Demand Generator (Whole Program / Cohort)
               </h3>
             </div>
@@ -663,7 +660,7 @@ const OrgFeesInvoicing = () => {
                     })()}
                   </select>
                   {bulkProgramId && !bulkMatchedStructure && !loading && (
-                    <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12px', fontWeight: '600' }}>
+                    <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600' }}>
                       <i className="fa-solid fa-triangle-exclamation me-1"></i>
                       No fee set for Semester {bulkSemester} in Fee Matrix
                     </div>
@@ -680,7 +677,7 @@ const OrgFeesInvoicing = () => {
                     onChange={(e) => setBulkAmount(e.target.value)}
                     className="form-control"
                     required
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '800', color: '#059669', fontSize: '14.5px' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13.5px' }}
                   />
                 </div>
 
@@ -747,7 +744,7 @@ const OrgFeesInvoicing = () => {
                   type="submit"
                   disabled={submitting}
                   className="btn btn-primary"
-                  style={{ background: '#059669', borderColor: '#059669', padding: '10px 24px', fontWeight: '700', borderRadius: '8px', fontSize: '13.5px' }}
+                  style={{ background: '#059669', borderColor: '#059669', padding: '10px 24px', fontWeight: '700', borderRadius: '8px', fontSize: '13px' }}
                 >
                   <i className={`fa-solid ${submitting ? 'fa-spinner fa-spin' : 'fa-bolt'} me-1`}></i>
                   {submitting ? 'Generating Invoices...' : 'Generate Batch Demands'}
@@ -759,10 +756,10 @@ const OrgFeesInvoicing = () => {
 
         {/* INDIVIDUAL STUDENT FORM */}
         {assignMode === 'INDIVIDUAL' && (
-          <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '24px', marginBottom: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px', marginBottom: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-color)' }}>
-              <i className="fa-solid fa-user-tag" style={{ color: '#7C3AED', fontSize: '18px' }}></i>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: 'var(--text-primary)' }}>
+              <i className="fa-solid fa-user-tag" style={{ color: 'var(--c-brand)', fontSize: '18px' }}></i>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Individual Student Invoice &amp; Adjustment
               </h3>
             </div>
@@ -817,7 +814,7 @@ const OrgFeesInvoicing = () => {
                     onChange={(e) => setCustomAmount(e.target.value)}
                     className="form-control"
                     required
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '800', color: '#7C3AED', fontSize: '14.5px' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', fontWeight: '700', color: 'var(--c-brand)', fontSize: '13.5px' }}
                   />
                 </div>
 
@@ -884,7 +881,7 @@ const OrgFeesInvoicing = () => {
                   type="submit"
                   disabled={submitting}
                   className="btn btn-primary"
-                  style={{ background: '#7C3AED', borderColor: '#7C3AED', padding: '10px 24px', fontWeight: '700', borderRadius: '8px', fontSize: '13.5px' }}
+                  style={{ background: 'var(--c-brand)', borderColor: '#7C3AED', padding: '10px 24px', fontWeight: '700', borderRadius: '8px', fontSize: '13px' }}
                 >
                   <i className={`fa-solid ${submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} me-1`}></i>
                   {submitting ? 'Issuing Invoice...' : 'Issue Student Invoice'}
@@ -898,7 +895,7 @@ const OrgFeesInvoicing = () => {
         <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Active Fee Invoices ({totalItems})</h3>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Active Fee Invoices ({totalItems})</h3>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Generated invoices with installment tranche plans</div>
             </div>
             <Link to="/unilms/org/fees/collections" className="btn btn-outline" style={{ fontSize: '12px', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
@@ -966,7 +963,7 @@ const OrgFeesInvoicing = () => {
                       <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
                         {inv.student?.firstName} {inv.student?.lastName || ''}
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                         {inv.student?.rollNumber || '—'}
                       </div>
                     </td>
@@ -974,17 +971,17 @@ const OrgFeesInvoicing = () => {
                       <div style={{ fontSize: '12.5px', fontWeight: '600' }}>
                         {inv.student?.program?.code || 'DEGREE'} &bull; {inv.semester || 'Sem 1'}
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={inv.title}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={inv.title}>
                         {inv.title || 'Term Tuition Fee'}
                       </div>
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700' }}>
                       ₹{Number(inv.totalAmount).toLocaleString()}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                       ₹{Number(inv.paidAmount).toLocaleString()}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '800', color: Number(inv.balanceAmount) > 0 ? '#DC2626' : '#059669' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: Number(inv.balanceAmount) > 0 ? '#DC2626' : '#059669' }}>
                       ₹{Number(inv.balanceAmount).toLocaleString()}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-secondary)' }}>
@@ -997,7 +994,7 @@ const OrgFeesInvoicing = () => {
                           background: inv.status === 'PAID' ? '#D1FAE5' : inv.status === 'PARTIAL' ? '#FEF3C7' : '#FEE2E2',
                           color: inv.status === 'PAID' ? '#059669' : inv.status === 'PARTIAL' ? '#D97706' : '#DC2626',
                           fontWeight: '700',
-                          fontSize: '11px'
+                          fontSize: '12px'
                         }}
                       >
                         {inv.status}

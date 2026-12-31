@@ -241,7 +241,7 @@ const SuperAdminPlans = () => {
                         border: `1px solid ${flashMessage.type === 'error' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(16, 185, 129, 0.35)'}`,
                         color: flashMessage.type === 'error' ? '#ef4444' : '#10b981',
                         fontWeight: '600',
-                        fontSize: '14px',
+                        fontSize: '13.5px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -254,7 +254,7 @@ const SuperAdminPlans = () => {
                         <button
                             type="button"
                             onClick={() => setFlashMessage(null)}
-                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '18px', cursor: 'pointer', padding: '0 4px' }}
+                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '15px', cursor: 'pointer', padding: '0 4px' }}
                         >
                             &times;
                         </button>
@@ -265,7 +265,7 @@ const SuperAdminPlans = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -289,18 +289,18 @@ const SuperAdminPlans = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-tags"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Subscription Plans
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Manage tier pricing, billing durations, and module packages for organizations.
+                                Plans, prices and included modules.
                             </p>
                         </div>
                     </div>
@@ -330,14 +330,14 @@ const SuperAdminPlans = () => {
                         padding: '60px 20px',
                         background: 'var(--bg-card, #fff)',
                         borderRadius: '16px',
-                        border: '1px dashed var(--border-color, #e2e8f0)',
+                        border: '1px dashed var(--border-color, var(--c-border))',
                         margin: '20px 0'
                     }}>
-                        <div style={{ fontSize: '40px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                        <div style={{ fontSize: '26px', color: 'var(--text-muted)', marginBottom: '12px' }}>
                             <i className="fa-solid fa-tags"></i>
                         </div>
-                        <h3 style={{ margin: '0 0 8px', fontSize: '18px' }}>No Subscription Plans Found</h3>
-                        <p style={{ margin: '0 0 20px', color: 'var(--text-muted)', fontSize: '14px' }}>Create a custom plan or restore the standard unilms packages.</p>
+                        <h3 style={{ margin: '0 0 8px', fontSize: '15px' }}>No Subscription Plans Found</h3>
+                        <p style={{ margin: '0 0 20px', color: 'var(--text-muted)', fontSize: '13.5px' }}>Create a custom plan or restore the standard unilms packages.</p>
                         <button className="btn btn-primary" onClick={handleOpenCreate}>
                             <i className="fa-solid fa-plus"></i> Create Plan
                         </button>
@@ -371,7 +371,7 @@ const SuperAdminPlans = () => {
                                             transform: 'translateX(-50%)',
                                             background: 'linear-gradient(135deg, var(--primary, #2563EB), #1d4ed8)',
                                             color: '#ffffff',
-                                            fontSize: '11px',
+                                            fontSize: '12px',
                                             fontWeight: '700',
                                             textTransform: 'uppercase',
                                             letterSpacing: '0.8px',
@@ -380,12 +380,12 @@ const SuperAdminPlans = () => {
                                             boxShadow: '0 4px 10px rgba(37, 99, 235, 0.35)',
                                             whiteSpace: 'nowrap'
                                         }}>
-                                            <i className="fa-solid fa-star" style={{ marginRight: '4px', fontSize: '10px' }}></i> Popular
+                                            <i className="fa-solid fa-star" style={{ marginRight: '4px', fontSize: '12px' }}></i> Popular
                                         </div>
                                     )}
 
                                     <div>
-                                        <h3 style={{ fontSize: '22px', fontWeight: '800', marginTop: isProfessional ? '8px' : '0' }}>{plan.name}</h3>
+                                        <h3 style={{ fontSize: '20px', fontWeight: '700', marginTop: isProfessional ? '8px' : '0' }}>{plan.name}</h3>
                                         <div className="plan-price">
                                             ₹{Number(plan.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             <span> / {duration}mo</span>
@@ -400,7 +400,7 @@ const SuperAdminPlans = () => {
                                         </ul>
                                     </div>
 
-                                    <div className="action-buttons" style={{ justifyContent: 'center', marginTop: '24px', display: 'flex', gap: '10px' }}>
+                                    <div className="action-buttons" style={{ justifyContent: 'center', marginTop: '16px', display: 'flex', gap: '10px' }}>
                                         <button 
                                             type="button"
                                             className="btn btn-outline btn-edit-plan" 
@@ -454,7 +454,7 @@ const SuperAdminPlans = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -462,13 +462,13 @@ const SuperAdminPlans = () => {
                         }}
                     >
                         <form onSubmit={handleCreateSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary, #2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary, #2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-plus"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Create New Plan</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Create New Plan</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Define subscription tier pricing & features</p>
                                     </div>
                                 </div>
@@ -476,7 +476,7 @@ const SuperAdminPlans = () => {
                                     type="button" 
                                     className="btn-close btn-cancel-modal" 
                                     onClick={() => setShowCreateModal(false)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
+                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
                                 >
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
@@ -534,7 +534,7 @@ const SuperAdminPlans = () => {
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>Features</label>
-                                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Comma separated</span>
+                                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Comma separated</span>
                                     </div>
                                     <textarea 
                                         name="features" 
@@ -549,7 +549,7 @@ const SuperAdminPlans = () => {
                                 </div>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button 
                                     type="button" 
                                     className="btn btn-outline btn-cancel-modal" 
@@ -599,7 +599,7 @@ const SuperAdminPlans = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -608,13 +608,13 @@ const SuperAdminPlans = () => {
                     >
                         <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
                             <input type="hidden" name="plan_id" value={editForm.id || ''} />
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary, #2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: 'var(--primary, #2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-pen-to-square"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Edit Plan</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Edit Plan</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Update subscription tier pricing & features</p>
                                     </div>
                                 </div>
@@ -622,7 +622,7 @@ const SuperAdminPlans = () => {
                                     type="button" 
                                     className="btn-close btn-cancel-modal" 
                                     onClick={() => setShowEditModal(false)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
+                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
                                 >
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
@@ -680,7 +680,7 @@ const SuperAdminPlans = () => {
                                 <div className="form-group" style={{ margin: 0 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                         <label style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>Features</label>
-                                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Comma separated</span>
+                                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Comma separated</span>
                                     </div>
                                     <textarea 
                                         name="features" 
@@ -695,7 +695,7 @@ const SuperAdminPlans = () => {
                                 </div>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button 
                                     type="button" 
                                     className="btn btn-outline btn-cancel-modal" 
@@ -745,7 +745,7 @@ const SuperAdminPlans = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -753,13 +753,13 @@ const SuperAdminPlans = () => {
                         }}
                     >
                         <form onSubmit={handleDeleteSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-triangle-exclamation"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Delete Plan</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Delete Plan</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Irreversible plan removal</p>
                                     </div>
                                 </div>
@@ -767,15 +767,15 @@ const SuperAdminPlans = () => {
                                     type="button" 
                                     className="btn-close btn-cancel-modal" 
                                     onClick={() => setShowDeleteModal(false)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
+                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
                                 >
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
 
-                            <div className="modal-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div className="modal-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', padding: '16px' }}>
-                                    <p style={{ margin: '0 0 10px', fontSize: '15px', lineHeight: '1.5', fontWeight: '600' }}>
+                                    <p style={{ margin: '0 0 10px', fontSize: '14px', lineHeight: '1.5', fontWeight: '600' }}>
                                         Are you sure you want to delete the plan <span style={{ color: 'var(--danger, #ef4444)' }}>"{deletePlan?.name}"</span>?
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
@@ -787,7 +787,7 @@ const SuperAdminPlans = () => {
                                 </p>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button 
                                     type="button" 
                                     className="btn btn-outline btn-cancel-modal" 

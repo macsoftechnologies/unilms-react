@@ -7,7 +7,7 @@ const OrgAdministrationIndex = () => {
       title: 'College Details',
       desc: 'Institutional identity, accreditation, principal & governance profile.',
       icon: 'fa-building',
-      color: '#7C3AED',
+      color: 'var(--c-brand)',
       bg: '#F5F3FF',
       link: '/unilms/org/administration/college_details'
     },
@@ -23,7 +23,7 @@ const OrgAdministrationIndex = () => {
       title: 'Locations',
       desc: 'Campuses, administrative blocks, wings, and facility locations.',
       icon: 'fa-map-location-dot',
-      color: '#059669',
+      color: 'var(--c-success-fg)',
       bg: '#ECFDF5',
       link: '/unilms/org/administration/locations'
     },
@@ -31,7 +31,7 @@ const OrgAdministrationIndex = () => {
       title: 'Agents / Counselors',
       desc: 'Manage admission agents, outreach partners, and referral incentives.',
       icon: 'fa-users-viewfinder',
-      color: '#D97706',
+      color: 'var(--c-warning-fg)',
       bg: '#FEF3C7',
       link: '/unilms/org/administration/agents'
     },
@@ -47,7 +47,7 @@ const OrgAdministrationIndex = () => {
       title: 'Bank Details',
       desc: 'Manage institutional fee collection accounts, IFSC and payment gateways.',
       icon: 'fa-building-columns',
-      color: '#4F46E5',
+      color: 'var(--c-brand)',
       bg: '#EEF2FF',
       link: '/unilms/org/administration/bank_details'
     }
@@ -83,18 +83,18 @@ const OrgAdministrationIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(51, 65, 85, 0.3)'
             }}
           >
             <i className="fa-solid fa-sitemap"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Administration &amp; Campus Setup
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Administration
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage organization-level settings, campus infrastructure, academic calendar, and governance
+              College settings and campus setup.
             </p>
           </div>
         </div>
@@ -105,7 +105,7 @@ const OrgAdministrationIndex = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-building" style={{ color: '#475569' }}></i>
+            <i className="fa-solid fa-building" style={{ color: 'var(--c-text)' }}></i>
             <span>College Profile</span>
           </Link>
           <Link
@@ -160,13 +160,13 @@ const OrgAdministrationIndex = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '28px',
+                  fontSize: '22px',
                   marginBottom: '16px'
                 }}
               >
                 <i className={`fa-solid ${sec.icon}`}></i>
               </div>
-              <h2 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+              <h2 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 {sec.title}
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0, lineHeight: '1.5' }}>

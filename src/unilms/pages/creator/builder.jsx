@@ -153,7 +153,7 @@ const CreatorBuilder = () => {
   const setQ = (qi, patch) => setLessonForm((f) => ({ ...f, quiz: f.quiz.map((q, i) => (i === qi ? { ...q, ...patch } : q)) }));
 
   const card = { background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '18px' };
-  const input = { width: '100%', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '8px 10px', fontSize: '13.5px', background: 'var(--card-bg)', color: 'var(--text-dark)' };
+  const input = { width: '100%', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '8px 10px', fontSize: '13px', background: 'var(--card-bg)', color: 'var(--text-dark)' };
   const label = { display: 'block', fontWeight: 700, fontSize: '12.5px', marginBottom: '4px', color: 'var(--text-dark)' };
 
   if (!courseId) {
@@ -319,7 +319,7 @@ const CreatorBuilder = () => {
                   {m.lessons.map((l, li) => (
                     <div key={l.id} className="d-flex justify-content-between align-items-center gap-2 py-1" style={{ borderTop: li ? '1px dashed var(--border-color)' : 'none' }}>
                       <div className="small">
-                        <i className={`fa-solid ${l.contentType === 'VIDEO' ? 'fa-circle-play' : l.contentType === 'QUIZ' ? 'fa-list-check' : 'fa-file-lines'} me-2`} style={{ color: '#6366F1' }}></i>
+                        <i className={`fa-solid ${l.contentType === 'VIDEO' ? 'fa-circle-play' : l.contentType === 'QUIZ' ? 'fa-list-check' : 'fa-file-lines'} me-2`} style={{ color: 'var(--c-brand)' }}></i>
                         {l.title} <span className="text-muted">· {fmtDuration(l.durationSec)}{l.videoProvider ? ` · ${l.videoProvider}` : ''}</span>
                       </div>
                       {editable && (

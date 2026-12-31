@@ -27,16 +27,16 @@ const TeachingMethodsTile = ({ mode = 'teacher', persona }) => {
   if (!mine && !showDept) return null;
 
   return (
-    <div data-testid="tm-tile" className="card" style={{ padding: '12px 16px', borderRadius: '12px', margin: '0 0 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', borderLeft: '4px solid #0F766E' }}>
-      <div style={{ fontSize: '13px' }}>
-        <div style={{ fontWeight: 800, marginBottom: '2px' }}><i className="fa-solid fa-people-group me-1" style={{ color: '#0F766E' }}></i> Teaching methods · {data.period?.label}</div>
+    <div data-testid="tm-tile" className="card" style={{ padding: '12px 16px', borderRadius: 'var(--r-card, 12px)', margin: '0 0 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', background: 'var(--c-surface)', border: '1px solid var(--c-border)', boxShadow: 'var(--c-shadow-card)' }}>
+      <div style={{ fontSize: 'var(--fs-table, 13.5px)', color: 'var(--c-text)', minWidth: 0 }}>
+        <div style={{ fontWeight: 600, marginBottom: '2px', color: 'var(--c-text-strong)' }}><i className="fa-solid fa-people-group me-1" style={{ color: 'var(--c-brand)' }}></i> Teaching methods · {data.period?.label}</div>
         {showDept ? (
           <div>{data.department.departmentName}: {line(data.department)}{mine ? <span style={{ color: 'var(--text-muted, #64748b)' }}> · Your classes: {line(mine)}</span> : null}</div>
         ) : (
           <div>This semester: {line(mine)}</div>
         )}
       </div>
-      {(mode === 'college' || showDept) && <Link to={REPORT} className="btn btn-outline" style={{ padding: '4px 12px', fontSize: '12.5px' }}>Teaching Methods Report</Link>}
+      {(mode === 'college' || showDept) && <Link to={REPORT} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: 'var(--fs-label, 12.5px)' }}>Teaching methods report</Link>}
     </div>
   );
 };

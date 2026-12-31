@@ -239,7 +239,7 @@ const SuperAdminOrganizations = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -258,23 +258,23 @@ const SuperAdminOrganizations = () => {
                                 height: '46px',
                                 minWidth: '46px',
                                 borderRadius: '12px',
-                                background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
+                                background: 'var(--c-brand)',
                                 color: '#ffffff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-building"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Organizations
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
-                                Manage tenant institutions, assigned license tiers, active module packages, and lifecycle statuses.
+                                Colleges, their plans and status.
                             </p>
                         </div>
                     </div>
@@ -329,9 +329,9 @@ const SuperAdminOrganizations = () => {
                                 width: '100%',
                                 padding: '10px 14px 10px 38px',
                                 borderRadius: '10px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 background: 'var(--bg-card, #ffffff)',
-                                fontSize: '13.5px',
+                                fontSize: '13px',
                                 color: 'var(--text-main, #1e293b)',
                                 outline: 'none'
                             }}
@@ -385,10 +385,10 @@ const SuperAdminOrganizations = () => {
                 </div>
 
                 {/* Modern Card Wrapped Table Container */}
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Name</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Plan</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Modules Enabled</th>
@@ -419,10 +419,10 @@ const SuperAdminOrganizations = () => {
                                 paginatedOrgs.map(org => (
                                     <tr key={org.id} style={{ borderBottom: '1px solid var(--border-color, #f1f5f9)' }}>
                                         <td style={{ padding: '14px 20px' }}>
-                                            <div style={{ fontWeight: '600', color: 'var(--text-main, #1e293b)', fontSize: '14px' }}>
+                                            <div style={{ fontWeight: '600', color: 'var(--text-main, #1e293b)', fontSize: '13.5px' }}>
                                                 {org.name}
                                             </div>
-                                            <span style={{ display: 'inline-block', background: 'rgba(124,58,237,0.1)', color: 'var(--primary, #7c3aed)', fontWeight: '700', padding: '2px 7px', borderRadius: '4px', fontSize: '11px', marginTop: '3px', fontFamily: 'monospace' }}>
+                                            <span style={{ display: 'inline-block', background: 'rgba(124,58,237,0.1)', color: 'var(--primary, #7c3aed)', fontWeight: '700', padding: '2px 7px', borderRadius: '4px', fontSize: '12px', marginTop: '3px', fontFamily: 'monospace' }}>
                                                 CODE: {org.code}
                                             </span>
                                         </td>
@@ -440,10 +440,10 @@ const SuperAdminOrganizations = () => {
                                         </td>
                                         <td style={{ padding: '14px 20px' }}>
                                             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                                <span className={`badge ${org.cms_enabled ? 'badge-success' : ''}`} style={!org.cms_enabled ? { background: '#e2e8f0', color: '#64748b' } : {}}>
+                                                <span className={`badge ${org.cms_enabled ? 'badge-success' : ''}`} style={!org.cms_enabled ? { background: '#e2e8f0', color: 'var(--c-text-muted)' } : {}}>
                                                     CMS: {org.cms_enabled ? 'On' : 'Off'}
                                                 </span>
-                                                <span className={`badge ${org.lms_enabled ? 'badge-primary' : ''}`} style={!org.lms_enabled ? { background: '#e2e8f0', color: '#64748b' } : {}}>
+                                                <span className={`badge ${org.lms_enabled ? 'badge-primary' : ''}`} style={!org.lms_enabled ? { background: '#e2e8f0', color: 'var(--c-text-muted)' } : {}}>
                                                     LMS: {org.lms_enabled ? 'On' : 'Off'}
                                                 </span>
                                             </div>
@@ -457,7 +457,7 @@ const SuperAdminOrganizations = () => {
                                             ) : org.status === 'active' && org.access_blocked ? (
                                                 <span className="badge badge-danger" title="Grace period over – access blocked until renewal">Expired</span>
                                             ) : org.status === 'active' && org.in_grace ? (
-                                                <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#b45309' }} title="Subscription ended – still accessible during grace period">Grace Period</span>
+                                                <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--c-warning-fg)' }} title="Subscription ended – still accessible during grace period">Grace Period</span>
                                             ) : (
                                                 <span className={`badge ${org.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
                                                     {org.status === 'active' ? 'Active' : org.status === 'expired' ? 'Expired' : 'Suspended'}
@@ -546,7 +546,7 @@ const SuperAdminOrganizations = () => {
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             overflow: 'hidden'
                         }}
                     >
@@ -554,7 +554,7 @@ const SuperAdminOrganizations = () => {
                             {/* Drawer Fixed Header */}
                             <div style={{
                                 padding: '18px 24px',
-                                borderBottom: '1px solid var(--border-color, #e2e8f0)',
+                                borderBottom: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -567,16 +567,16 @@ const SuperAdminOrganizations = () => {
                                         height: '40px',
                                         borderRadius: '12px',
                                         background: 'rgba(16, 185, 129, 0.12)',
-                                        color: '#10b981',
+                                        color: 'var(--c-success-fg)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        fontSize: '18px'
+                                        fontSize: '15px'
                                     }}>
                                         <i className="fa-solid fa-arrows-rotate"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', letterSpacing: '-0.3px', color: 'var(--text-main, #1e293b)' }}>
+                                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', letterSpacing: '-0.3px', color: 'var(--text-main, #1e293b)' }}>
                                             Record Payment / Renew
                                         </h3>
                                         <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
@@ -593,7 +593,7 @@ const SuperAdminOrganizations = () => {
                                         width: '32px',
                                         height: '32px',
                                         borderRadius: '8px',
-                                        fontSize: '16px',
+                                        fontSize: '14px',
                                         color: 'var(--text-muted, #64748b)',
                                         cursor: 'pointer',
                                         display: 'flex',
@@ -617,7 +617,7 @@ const SuperAdminOrganizations = () => {
                                 {selectedOrg && (
                                     <div style={{ background: 'rgba(99, 102, 241, 0.06)', padding: '14px 18px', borderRadius: '12px', border: '1px solid rgba(99, 102, 241, 0.15)' }}>
                                         <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Target Organization</div>
-                                        <div style={{ fontWeight: '800', fontSize: '15px', color: 'var(--text-main, #1e293b)', marginTop: '2px' }}>{selectedOrg.name} ({selectedOrg.code})</div>
+                                        <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main, #1e293b)', marginTop: '2px' }}>{selectedOrg.name} ({selectedOrg.code})</div>
                                     </div>
                                 )}
 
@@ -640,12 +640,12 @@ const SuperAdminOrganizations = () => {
                                                     position: 'relative'
                                                 }}
                                             >
-                                                <div style={{ fontWeight: '700', fontSize: '13.5px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
-                                                <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--primary, #6366f1)' }}>
-                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
+                                                <div style={{ fontWeight: '700', fontSize: '13px', marginBottom: '4px', color: 'var(--text-main, #1e293b)' }}>{p.name}</div>
+                                                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #6366f1)' }}>
+                                                    ₹{Number(p.price || 0).toLocaleString('en-IN')} <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted, #64748b)' }}>/{p.durationMonths || 1}mo</span>
                                                 </div>
                                                 {selectedPlanId === p.id && (
-                                                    <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '14px' }}>
+                                                    <div style={{ position: 'absolute', top: '10px', right: '10px', color: 'var(--primary, #6366f1)', fontSize: '13.5px' }}>
                                                         <i className="fa-solid fa-circle-check"></i>
                                                     </div>
                                                 )}
@@ -668,7 +668,7 @@ const SuperAdminOrganizations = () => {
                                         value={renewAmount}
                                         onChange={(e) => setRenewAmount(e.target.value)}
                                         placeholder="e.g. 4999"
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '14px' }}
+                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13.5px' }}
                                     />
                                 </div>
                                 <div style={{ marginTop: '12px' }}>
@@ -680,11 +680,11 @@ const SuperAdminOrganizations = () => {
                                             value={paymentMethod}
                                             onChange={(e) => setPaymentMethod(e.target.value)}
                                             className="form-control"
-                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #cbd5e1)', fontSize: '13.5px', background: 'var(--bg-card, #fff)' }}
+                                            style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontSize: '13px', background: 'var(--bg-card, #fff)' }}
                                         >
                                             {PAYMENT_METHODS.map(m => <option key={m} value={m}>{m}</option>)}
                                         </select>
-                                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
+                                        <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '5px' }}>
                                             Payments are recorded by hand — no payment gateway is connected yet.
                                         </div>
                                     </div>
@@ -696,7 +696,7 @@ const SuperAdminOrganizations = () => {
                             {/* Drawer Fixed Footer */}
                             <div style={{
                                 padding: '16px 24px',
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                borderTop: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'flex-end',
                                 gap: '10px',
@@ -743,7 +743,7 @@ const SuperAdminOrganizations = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -751,13 +751,13 @@ const SuperAdminOrganizations = () => {
                         }}
                     >
                         <form onSubmit={handleConfirmDelete} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-triangle-exclamation"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>{deleteMode === 'purge' ? 'Delete Permanently' : 'Move to Trash'}</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>{deleteMode === 'purge' ? 'Delete Permanently' : 'Move to Trash'}</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{deleteMode === 'purge' ? 'Irreversible – all data will be erased' : 'Access is blocked; data is kept and restorable'}</p>
                                     </div>
                                 </div>
@@ -765,15 +765,15 @@ const SuperAdminOrganizations = () => {
                                     type="button" 
                                     className="btn-close" 
                                     onClick={() => setShowDeleteModal(false)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
+                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
                                 >
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
 
-                            <div className="modal-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div className="modal-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', padding: '16px' }}>
-                                    <p style={{ margin: '0 0 10px', fontSize: '15px', lineHeight: '1.5', fontWeight: '600' }}>
+                                    <p style={{ margin: '0 0 10px', fontSize: '14px', lineHeight: '1.5', fontWeight: '600' }}>
                                         {deleteMode === 'purge' ? 'Permanently delete' : 'Move'} <span style={{ color: 'var(--danger, #ef4444)' }}>"{orgToDelete?.name}"</span>{deleteMode === 'purge' ? ' and ALL of its data?' : ' to Trash?'}
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
@@ -797,12 +797,12 @@ const SuperAdminOrganizations = () => {
                                         onChange={(e) => setConfirmCodeInput(e.target.value)}
                                         placeholder={orgToDelete?.code || ''}
                                         className="form-control"
-                                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color, #e2e8f0)', fontFamily: 'monospace', textTransform: 'uppercase' }}
+                                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color, var(--c-border))', fontFamily: 'monospace', textTransform: 'uppercase' }}
                                     />
                                 </div>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button 
                                     type="button" 
                                     className="btn btn-outline" 

@@ -398,13 +398,13 @@ const FacultyAttendance = () => {
               boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
             <button
               onClick={() => setToastMsg(null)}
-              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}
+              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}
             >
               <i className="fa-solid fa-xmark"></i>
             </button>
@@ -434,23 +434,23 @@ const FacultyAttendance = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)',
               }}
             >
               <i className="fa-solid fa-clipboard-user"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
                 Attendance Tracker
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Create classroom sessions, take real-time roll call, and track batch attendance metrics.
+                Take attendance for your classes.
               </p>
             </div>
           </div>
@@ -464,7 +464,7 @@ const FacultyAttendance = () => {
               }}
               className="btn btn-outline"
               style={{
-                background: '#fff',
+                background: 'var(--c-surface)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -477,14 +477,14 @@ const FacultyAttendance = () => {
                 color: 'var(--text-primary)',
               }}
             >
-              <i className="fa-solid fa-chart-pie" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-chart-pie" style={{ color: 'var(--c-brand)' }}></i>
               <span>View Reports</span>
             </button>
             <Link
               to="/unilms/faculty/dashboard"
               className="btn btn-outline"
               style={{
-                background: '#fff',
+                background: 'var(--c-surface)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -506,13 +506,13 @@ const FacultyAttendance = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Total Sessions */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-calendar-days"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Total Sessions</div>
               <div className="faculty-metric-value">{sessions.length} Recorded</div>
-              <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>
                 <span>Academic Semester Ledger</span>
               </div>
             </div>
@@ -520,13 +520,13 @@ const FacultyAttendance = () => {
 
           {/* Card 2: Batch Attendance */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-chart-line"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Batch Attendance</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>{avgTurnout}% Avg</div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{avgTurnout}% Avg</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-arrow-trend-up"></i>
                 <span>Classroom Turnout</span>
               </div>
@@ -549,12 +549,12 @@ const FacultyAttendance = () => {
 
           {/* Card 4: Enrolled Students */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-users"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Enrolled Roster</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>
                 {(() => {
                   const selected = allocations.find((a) => a.id === allocationId);
                   if (selected) {
@@ -564,7 +564,7 @@ const FacultyAttendance = () => {
                   return `${total} Students`;
                 })()}
               </div>
-              <div className="faculty-metric-sub" style={{ color: '#D97706' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-id-card"></i>
                 <span>{allocations.find((a) => a.id === allocationId)?.section?.name || 'In your allocated sections'}</span>
               </div>
@@ -576,8 +576,8 @@ const FacultyAttendance = () => {
           {/* Create New Session Card */}
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
-              <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-calendar-plus" style={{ color: '#7C3AED' }}></i> Create New Session
+              <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-calendar-plus" style={{ color: 'var(--c-brand)' }}></i> Create New Session
               </h2>
               <form onSubmit={handleCreateSession}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
@@ -661,7 +661,7 @@ const FacultyAttendance = () => {
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ width: '100%', padding: '12px 14px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', border: 'none', color: '#fff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', fontSize: '13.5px', whiteSpace: 'normal', lineHeight: '1.3', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  style={{ width: '100%', padding: '12px 14px', fontWeight: '700', borderRadius: '10px', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)', fontSize: '13px', whiteSpace: 'normal', lineHeight: '1.3', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                 >
                   <i className="fa-solid fa-clipboard-user"></i>
                   <span>Create Session &amp; Take Attendance</span>
@@ -674,10 +674,10 @@ const FacultyAttendance = () => {
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-clock-rotate-left" style={{ color: '#7C3AED' }}></i> Recent Class Sessions
+                <h2 style={{ margin: 0, fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--c-brand)' }}></i> Recent Class Sessions
                 </h2>
-                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
+                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
                   {sessions.length} Recorded
                 </span>
               </div>
@@ -707,13 +707,13 @@ const FacultyAttendance = () => {
                         <tr key={s.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                           <td style={{ padding: '14px 16px', fontWeight: '600' }}>{formatDate(s.date)}</td>
                           <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '600', color: '#4F46E5', background: 'rgba(99, 102, 241, 0.1)', padding: '3px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-brand)', background: 'rgba(99, 102, 241, 0.1)', padding: '3px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
                               {s.cohort_name}
                             </span>
                           </td>
                           <td style={{ padding: '14px 16px' }}>
                             <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
-                              <span style={{ color: '#7C3AED', marginRight: '6px' }}>{s.subject_code}</span>
+                              <span style={{ color: 'var(--c-brand)', marginRight: '6px' }}>{s.subject_code}</span>
                               {s.subject_name}
                             </div>
                             <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -722,10 +722,10 @@ const FacultyAttendance = () => {
                             </div>
                           </td>
                           <td style={{ padding: '14px 16px' }}>
-                            <div style={{ fontWeight: '700', color: '#059669', fontSize: '12.5px' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '12.5px' }}>
                               {s.present}/{s.total} Present
                             </div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                               {s.total > 0 ? ((s.present / s.total) * 100).toFixed(1) : 0}% Turnout
                             </div>
                           </td>
@@ -735,7 +735,7 @@ const FacultyAttendance = () => {
                                 type="button"
                                 onClick={() => { setRollSearch(''); handleOpenRollCall(s); }}
                                 className="btn btn-primary"
-                                style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', background: '#7C3AED', border: 'none', color: '#fff', cursor: 'pointer' }}
+                                style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '6px', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer' }}
                               >
                                 <i className="fa-solid fa-pen me-1"></i> Edit Roll
                               </button>
@@ -743,7 +743,7 @@ const FacultyAttendance = () => {
                                 type="button"
                                 onClick={() => handleDeleteSession(s)}
                                 title="Delete Class Session"
-                                style={{ padding: '6px 10px', fontSize: '12px', borderRadius: '6px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', cursor: 'pointer' }}
+                                style={{ padding: '6px 10px', fontSize: '12px', borderRadius: '6px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', cursor: 'pointer' }}
                               >
                                 <i className="fa-solid fa-trash"></i>
                               </button>
@@ -773,7 +773,7 @@ const FacultyAttendance = () => {
             <div className="card" style={{ width: '100%', maxWidth: 'min(780px, calc(100vw - 20px))', maxHeight: '90vh', overflowY: 'auto', borderRadius: '16px', background: 'var(--card-bg, #fff)', padding: '18px 14px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)', boxSizing: 'border-box' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '14px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800' }}>
+                  <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
                     <i className="fa-solid fa-clipboard-user text-primary me-2"></i> Mark Attendance: {activeSessionForRoll.subject_code}
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -782,7 +782,7 @@ const FacultyAttendance = () => {
                 </div>
                 <button
                   onClick={() => setActiveSessionForRoll(null)}
-                  style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--text-muted)', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
@@ -845,7 +845,7 @@ const FacultyAttendance = () => {
                     <tbody>
                       {currentStudents.length === 0 ? (
                         <tr>
-                          <td colSpan="3" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                          <td colSpan="3" style={{ textAlign: 'center', padding: '18px', color: 'var(--c-text-muted)' }}>
                             No students in this section.
                           </td>
                         </tr>
@@ -916,7 +916,7 @@ const FacultyAttendance = () => {
                       type="button"
                       onClick={() => setCorrectMode(true)}
                       className="btn btn-primary"
-                      style={{ padding: '8px 18px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px' }}
+                      style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px' }}
                     >
                       <i className="fa-solid fa-pen me-1"></i> Correct Attendance
                     </button>
@@ -926,7 +926,7 @@ const FacultyAttendance = () => {
                       type="submit"
                       disabled={saving}
                       className="btn btn-primary"
-                      style={{ padding: '8px 18px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: saving ? 'not-allowed' : 'pointer' }}
+                      style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: saving ? 'not-allowed' : 'pointer' }}
                     >
                       {saving ? 'Saving…' : 'Save Corrections'}
                     </button>
@@ -936,7 +936,7 @@ const FacultyAttendance = () => {
                       type="submit"
                       disabled={saving}
                       className="btn btn-primary"
-                      style={{ padding: '8px 18px', borderRadius: '8px', background: '#7C3AED', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: saving ? 'not-allowed' : 'pointer' }}
+                      style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: saving ? 'not-allowed' : 'pointer' }}
                     >
                       {saving ? 'Saving…' : 'Save Attendance'}
                     </button>
@@ -952,15 +952,15 @@ const FacultyAttendance = () => {
             <div className="card" style={{ width: '100%', maxWidth: '1100px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '16px', background: 'var(--card-bg, #fff)', padding: '20px 22px', boxShadow: '0 20px 45px rgba(0,0,0,0.2)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800' }}>Session Attendance Report (Students &times; Sessions)</h3>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Session Attendance Report (Students &times; Sessions)</h3>
                   <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Matrix view across conducted periods with attendance percentage &amp; Excel/CSV export.</p>
                 </div>
-                <button type="button" onClick={() => setShowReportModal(false)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
+                <button type="button" onClick={() => setShowReportModal(false)} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end', marginBottom: '16px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end', marginBottom: '16px', padding: '12px', background: 'var(--c-surface-subtle)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                 <div style={{ flex: '1 1 240px' }}>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', marginBottom: '4px' }}>Subject &amp; Section</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>Subject &amp; Section</label>
                   <select
                     className="form-control"
                     value={reportAllocId}
@@ -973,11 +973,11 @@ const FacultyAttendance = () => {
                   </select>
                 </div>
                 <div style={{ width: '150px' }}>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', marginBottom: '4px' }}>From</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>From</label>
                   <IndianDateInput value={reportFrom} onChange={setReportFrom} placeholder="DD/MM/YYYY" />
                 </div>
                 <div style={{ width: '150px' }}>
-                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', marginBottom: '4px' }}>To</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '4px' }}>To</label>
                   <IndianDateInput value={reportTo} onChange={setReportTo} placeholder="DD/MM/YYYY" />
                 </div>
                 <button type="button" onClick={() => loadAttendanceReport()} className="btn btn-primary btn-sm" style={{ height: '36px' }}>
@@ -1024,13 +1024,13 @@ const FacultyAttendance = () => {
                 <div style={{ overflowX: 'auto', border: '1px solid var(--border-color)', borderRadius: '10px' }}>
                   <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
                     <thead>
-                      <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
-                        <th style={{ padding: '10px 12px', textAlign: 'left', position: 'sticky', left: 0, background: '#F8FAFC' }}>Roll No</th>
+                      <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)' }}>
+                        <th style={{ padding: '10px 12px', textAlign: 'left', position: 'sticky', left: 0, background: 'var(--c-surface-subtle)' }}>Roll No</th>
                         <th style={{ padding: '10px 12px', textAlign: 'left' }}>Student</th>
                         {(reportData.sessions || []).map((s) => (
                           <th key={s.id} style={{ padding: '8px 10px', textAlign: 'center', whiteSpace: 'nowrap' }} title={s.topic || ''}>
                             <div>{s.dateLabel}</div>
-                            <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>P{s.periodNumber}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>P{s.periodNumber}</div>
                           </th>
                         ))}
                         <th style={{ padding: '10px 12px', textAlign: 'center' }}>Attended</th>
@@ -1039,11 +1039,11 @@ const FacultyAttendance = () => {
                     </thead>
                     <tbody>
                       {(reportData.students || []).length === 0 ? (
-                        <tr><td colSpan={(reportData.sessions?.length || 0) + 4} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>No students found in this section.</td></tr>
+                        <tr><td colSpan={(reportData.sessions?.length || 0) + 4} style={{ padding: '18px', textAlign: 'center', color: 'var(--text-muted)' }}>No students found in this section.</td></tr>
                       ) : (
                         (reportData.students || []).map((r) => (
                           <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                            <td style={{ padding: '8px 12px', fontWeight: '700', position: 'sticky', left: 0, background: '#fff' }}>{r.rollNumber}</td>
+                            <td style={{ padding: '8px 12px', fontWeight: '700', position: 'sticky', left: 0, background: 'var(--c-surface)' }}>{r.rollNumber}</td>
                             <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>{r.name}</td>
                             {(reportData.sessions || []).map((s) => {
                               const st = r.statuses[s.id] || '';
@@ -1054,7 +1054,7 @@ const FacultyAttendance = () => {
                               );
                             })}
                             <td style={{ padding: '8px 12px', textAlign: 'center' }}>{r.presentCount}/{r.totalCount}</td>
-                            <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: '800', color: (r.percentage ?? 100) < 75 ? '#DC2626' : '#059669' }}>
+                            <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: '700', color: (r.percentage ?? 100) < 75 ? '#DC2626' : '#059669' }}>
                               {r.percentage !== null ? `${r.percentage}%` : '—'}
                             </td>
                           </tr>

@@ -148,12 +148,12 @@ const LmsPortalGradeCard = () => {
       <div className="lms-page-header" style={{ marginBottom: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h1 style={{ fontSize: '18px', fontWeight: '800', margin: '0 0 3px', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h1 style={{ fontSize: '15px', fontWeight: '700', margin: '0 0 3px', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-award" style={{ color: 'var(--warning, #F59E0B)', fontSize: '16px' }}></i>{' '}
               Academic Grade Card &amp; Transcripts
             </h1>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
-              Official record of Continuous Internal Assessments (CIA) and published University End-Semester examinations.
+              Your internal and semester exam results.
             </p>
           </div>
           <button
@@ -163,7 +163,7 @@ const LmsPortalGradeCard = () => {
               borderColor: 'var(--primary, #4F46E5)',
               color: 'var(--primary, #4F46E5)',
               fontWeight: '700',
-              fontSize: '11px',
+              fontSize: '12px',
               padding: '5px 12px',
               borderRadius: '8px',
               display: 'inline-flex',
@@ -192,24 +192,24 @@ const LmsPortalGradeCard = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--primary, #4F46E5)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Latest term SGPA
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
             {endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'Pending' : metrics.sgpa}{' '}
             {endSemesterResults.length > 0 && metrics.sgpa !== 'Pending' && (
-              <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 10</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ 10</span>
             )}
           </div>
-          <div style={{ fontSize: '10px', color: endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'var(--text-muted, #64748B)' : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB') ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'var(--text-muted, #64748B)' : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB') ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className={`fa-solid ${endSemesterResults.length === 0 || metrics.sgpa === 'Pending' ? 'fa-clock' : endSemesterResults.some((r) => r.status === 'Fail' || r.status === 'Absent' || r.grade === 'F' || r.grade === 'AB') ? 'fa-triangle-exclamation' : 'fa-arrow-trend-up'} me-1`}></i>
             {endSemesterResults.length === 0
               ? 'Results not yet published'
@@ -230,21 +230,21 @@ const LmsPortalGradeCard = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Overall Score
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
             {metrics.overallScore}
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             Aggregate Marks Percentage
           </div>
         </div>
@@ -254,21 +254,21 @@ const LmsPortalGradeCard = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #06B6D4',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Subjects Cleared
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {metrics.clearedSubjects} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ {metrics.totalSubjects}</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+            {metrics.clearedSubjects} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>/ {metrics.totalSubjects}</span>
           </div>
-          <div style={{ fontSize: '10px', color: Number(metrics.standingArrears) > 0 ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: Number(metrics.standingArrears) > 0 ? '#DC2626' : 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className={`fa-solid ${Number(metrics.standingArrears) > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'} me-1`}></i> {metrics.standingArrears} Standing Arrears
           </div>
         </div>
@@ -278,61 +278,61 @@ const LmsPortalGradeCard = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border, #E2E8F0)',
-            borderRight: '1px solid var(--border, #E2E8F0)',
-            borderBottom: '1px solid var(--border, #E2E8F0)',
+            borderTop: '1px solid var(--border, var(--c-border))',
+            borderRight: '1px solid var(--border, var(--c-border))',
+            borderBottom: '1px solid var(--border, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Earned Credits
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            {metrics.earnedCredits} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Credits</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+            {metrics.earnedCredits} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Credits</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             Curriculum Total
           </div>
         </div>
       </div>
 
       {/* University End-Semester Results Table Card */}
-      <div className="card" style={{ padding: '16px 18px', borderRadius: '12px', marginBottom: '18px', border: '1px solid var(--border, #E2E8F0)', background: 'var(--surface, #FFFFFF)' }}>
+      <div className="card" style={{ padding: '16px 18px', borderRadius: '12px', marginBottom: '18px', border: '1px solid var(--border, var(--c-border))', background: 'var(--surface, #FFFFFF)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '15px', fontWeight: '800', margin: '0', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h2 style={{ fontFamily: "var(--font-sans)", fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-building-columns" style={{ color: 'var(--primary, #4F46E5)', fontSize: '14px' }}></i>{' '}
             University End-Semester Examination Results
           </h2>
-          <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontSize: '10.5px', padding: '3px 8px', borderRadius: '8px', fontWeight: '700' }}>
+          <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontSize: '12px', padding: '3px 8px', borderRadius: '8px', fontWeight: '700' }}>
             Controller of Examinations (COE)
           </span>
         </div>
 
-        <div style={{ overflowX: 'auto', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px' }}>
+        <div style={{ overflowX: 'auto', border: '1px solid var(--border, var(--c-border))', borderRadius: '8px' }}>
           {(semesterGpas.length > 0 || cgpa !== null) && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 4px 10px', fontSize: '11.5px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 4px 10px', fontSize: '12px' }}>
               {semesterGpas.map((sg) => (
-                <span key={sg.semester} style={{ padding: '3px 9px', borderRadius: '999px', background: '#EEF2FF', color: '#3730A3', fontWeight: 700 }}>
+                <span key={sg.semester} style={{ padding: '3px 9px', borderRadius: '999px', background: 'var(--c-brand-tint)', color: '#3730A3', fontWeight: 700 }}>
                   Sem {sg.semester || '—'}: SGPA {Number(sg.sgpa).toFixed(2)} · {sg.earnedCredits}/{sg.credits} credits
                 </span>
               ))}
               {cgpa !== null && (
-                <span style={{ padding: '3px 9px', borderRadius: '999px', background: '#DCFCE7', color: '#166534', fontWeight: 800 }}>CGPA {cgpa.toFixed(2)}</span>
+                <span style={{ padding: '3px 9px', borderRadius: '999px', background: 'var(--c-success-bg)', color: '#166534', fontWeight: 700 }}>CGPA {cgpa.toFixed(2)}</span>
               )}
             </div>
           )}
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
             <thead>
               <tr style={{ background: 'var(--bg-canvas, #F8FAFC)' }}>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Subject Name</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Code</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Exam Cycle</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Exam Date</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Marks (100)</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Grade</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Status</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Subject Name</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Code</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Exam Cycle</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Exam Date</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Marks (100)</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Grade</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -340,31 +340,31 @@ const LmsPortalGradeCard = () => {
                 <TableSkeletonLoader columns={7} rows={endSize || 5} />
               ) : paginatedEndResults.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                     No end-semester examination results found.
                   </td>
                 </tr>
               ) : (
                 paginatedEndResults.map((m) => (
-                  <tr key={m.id} style={{ borderBottom: '1px solid var(--border, #E2E8F0)' }}>
+                  <tr key={m.id} style={{ borderBottom: '1px solid var(--border, var(--c-border))' }}>
                     <td style={{ padding: '10px 12px' }}>
                       <strong style={{ color: 'var(--text-main, #0F172A)', fontSize: '12px' }}>{m.name}</strong>
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '11.5px', fontWeight: '700', color: 'var(--primary, #4F46E5)' }}>
+                    <td style={{ padding: '10px 12px', fontSize: '12px', fontWeight: '700', color: 'var(--primary, #4F46E5)' }}>
                       {m.code}
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '11.5px', color: 'var(--text-muted, #64748B)' }}>
+                    <td style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
                       {m.cycle}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center', fontSize: '11.5px' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'center', fontSize: '12px' }}>
                       {m.date}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '800', fontSize: '12.5px', color: 'var(--text-main, #0F172A)' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', fontSize: '12.5px', color: 'var(--text-main, #0F172A)' }}>
                       {m.marks}
-                      {m.detail && <div style={{ fontSize: '10px', fontWeight: '500', color: 'var(--text-muted, #64748B)' }}>{m.detail}</div>}
-                      {m.failReason && <div style={{ fontSize: '10px', fontWeight: '600', color: '#B91C1C' }}>{m.failReason}</div>}
+                      {m.detail && <div style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted, #64748B)' }}>{m.detail}</div>}
+                      {m.failReason && <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-danger-fg)' }}>{m.failReason}</div>}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', fontSize: '11.5px', color: 'var(--primary, #4F46E5)' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', fontSize: '12px', color: 'var(--primary, #4F46E5)' }}>
                       {m.grade}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center' }}>
@@ -375,8 +375,8 @@ const LmsPortalGradeCard = () => {
                           color: m.status === 'Withheld' ? '#B45309' : (m.status === 'Fail' || m.status === 'Absent' || m.status === 'Cancelled') ? '#B91C1C' : 'var(--success, #10B981)',
                           padding: '2px 8px',
                           borderRadius: '6px',
-                          fontWeight: '800',
-                          fontSize: '10px',
+                          fontWeight: '700',
+                          fontSize: '12px',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px'
@@ -404,26 +404,26 @@ const LmsPortalGradeCard = () => {
       </div>
 
       {/* CIA Breakdown Table Card */}
-      <div className="card" style={{ padding: '16px 18px', borderRadius: '12px', border: '1px solid var(--border, #E2E8F0)', background: 'var(--surface, #FFFFFF)' }}>
+      <div className="card" style={{ padding: '16px 18px', borderRadius: '12px', border: '1px solid var(--border, var(--c-border))', background: 'var(--surface, #FFFFFF)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '15px', fontWeight: '800', margin: '0', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h2 style={{ fontFamily: "var(--font-sans)", fontSize: '14px', fontWeight: '700', margin: '0', color: 'var(--text-main, #0F172A)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-pen-ruler" style={{ color: '#06B6D4', fontSize: '14px' }}></i>{' '}
             Continuous Internal Assessments (CIA Breakdown)
           </h2>
-          <span className="badge" style={{ background: 'rgba(6, 182, 212, 0.1)', color: '#0891B2', fontSize: '10.5px', padding: '3px 8px', borderRadius: '8px', fontWeight: '700' }}>
+          <span className="badge" style={{ background: 'rgba(6, 182, 212, 0.1)', color: '#0891B2', fontSize: '12px', padding: '3px 8px', borderRadius: '8px', fontWeight: '700' }}>
             Internal Weightage 40%
           </span>
         </div>
 
-        <div style={{ overflowX: 'auto', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px' }}>
+        <div style={{ overflowX: 'auto', border: '1px solid var(--border, var(--c-border))', borderRadius: '8px' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
             <thead>
               <tr style={{ background: 'var(--bg-canvas, #F8FAFC)' }}>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Subject Name</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Assessment Component</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Max Marks</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Marks Scored</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Score %</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Subject Name</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Assessment Component</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Max Marks</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Marks Scored</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>Score %</th>
               </tr>
             </thead>
             <tbody>
@@ -431,24 +431,24 @@ const LmsPortalGradeCard = () => {
                 <TableSkeletonLoader columns={5} rows={ciaSize || 5} />
               ) : paginatedCia.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                     No internal assessments found.
                   </td>
                 </tr>
               ) : (
                 paginatedCia.map((im) => (
-                  <tr key={im.id} style={{ borderBottom: '1px solid var(--border, #E2E8F0)' }}>
+                  <tr key={im.id} style={{ borderBottom: '1px solid var(--border, var(--c-border))' }}>
                     <td style={{ padding: '10px 12px' }}>
                       <strong style={{ color: 'var(--text-main, #0F172A)', fontSize: '12px' }}>{im.subject}</strong>{' '}
-                      <span style={{ color: 'var(--text-muted, #64748B)', fontSize: '11px' }}>({im.code})</span>
+                      <span style={{ color: 'var(--text-muted, #64748B)', fontSize: '12px' }}>({im.code})</span>
                     </td>
-                    <td style={{ padding: '10px 12px', fontWeight: '600', color: 'var(--text-main, #0F172A)', fontSize: '11.5px' }}>
+                    <td style={{ padding: '10px 12px', fontWeight: '600', color: 'var(--text-main, #0F172A)', fontSize: '12px' }}>
                       {im.component}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center', color: 'var(--text-muted, #64748B)', fontSize: '11.5px' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'center', color: 'var(--text-muted, #64748B)', fontSize: '12px' }}>
                       {im.maxMarks}
                     </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '800', color: 'var(--primary, #4F46E5)', fontSize: '12px' }}>
+                    <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: '700', color: 'var(--primary, #4F46E5)', fontSize: '12px' }}>
                       {im.marksScored}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center' }}>
@@ -460,7 +460,7 @@ const LmsPortalGradeCard = () => {
                           padding: '2px 7px',
                           borderRadius: '6px',
                           fontWeight: '700',
-                          fontSize: '10px'
+                          fontSize: '12px'
                         }}
                       >
                         {im.scorePct}

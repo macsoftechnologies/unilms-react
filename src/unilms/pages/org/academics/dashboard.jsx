@@ -108,14 +108,14 @@ const OrgAcademicsDashboard = () => {
     <>
       <section className="view-section active">
         {promoReminders.length > 0 && (
-          <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {promoReminders.map((r) => (
               <div key={r.cohortId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '13px', color: '#312E81', fontWeight: '600' }}>
                 <span>
-                  <i className="fa-solid fa-graduation-cap me-2" style={{ color: '#4F46E5' }}></i>
+                  <i className="fa-solid fa-graduation-cap me-2" style={{ color: 'var(--c-brand)' }}></i>
                   {r.name}: Semester {r.semester} results published &mdash; ready to promote
                 </span>
-                <Link to={`/unilms/org/students/bulk_promote?cohortId=${r.cohortId}`} style={{ color: '#4F46E5', fontWeight: '800', textDecoration: 'underline' }}>
+                <Link to={`/unilms/org/students/bulk_promote?cohortId=${r.cohortId}`} style={{ color: 'var(--c-brand)', fontWeight: '700', textDecoration: 'underline' }}>
                   Open Semester Promotion &rarr;
                 </Link>
               </div>
@@ -150,17 +150,17 @@ const OrgAcademicsDashboard = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '15px',
+                fontSize: '14px',
               }}
             >
               <i className="fa-solid fa-building-columns"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px' }}>
-                Academics Command Center
+              <h2 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.2px' }}>
+                Academics
               </h2>
-              <p style={{ margin: '1px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '11.5px' }}>
-                Multi-Disciplinary Governance (Pharmacy, Degree, PG, Engineering)
+              <p style={{ margin: '1px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '12px' }}>
+                Departments, programs and subjects at a glance.
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ const OrgAcademicsDashboard = () => {
                 padding: '6px 12px',
                 borderRadius: '7px',
                 fontWeight: '700',
-                fontSize: '11.5px',
+                fontSize: '12px',
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -195,7 +195,7 @@ const OrgAcademicsDashboard = () => {
                 padding: '6px 12px',
                 borderRadius: '7px',
                 fontWeight: '600',
-                fontSize: '11.5px',
+                fontSize: '12px',
                 textDecoration: 'none',
                 color: 'var(--text-primary)',
                 border: '1px solid var(--border-color)',
@@ -216,7 +216,7 @@ const OrgAcademicsDashboard = () => {
                 padding: '6px 12px',
                 borderRadius: '7px',
                 fontWeight: '600',
-                fontSize: '11.5px',
+                fontSize: '12px',
                 textDecoration: 'none',
                 color: 'var(--text-primary)',
                 border: '1px solid var(--border-color)',
@@ -251,22 +251,22 @@ const OrgAcademicsDashboard = () => {
               style={{
                 padding: '8px 12px',
                 borderLeft: '3.5px solid var(--primary, #4F46E5)',
-                borderTop: '1px solid var(--border-color, #E2E8F0)',
-                borderRight: '1px solid var(--border-color, #E2E8F0)',
-                borderBottom: '1px solid var(--border-color, #E2E8F0)',
+                borderTop: '1px solid var(--border-color, var(--c-border))',
+                borderRight: '1px solid var(--border-color, var(--c-border))',
+                borderBottom: '1px solid var(--border-color, var(--c-border))',
                 borderRadius: '8px',
                 background: 'var(--surface, #FFFFFF)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                 height: '100%',
               }}
             >
-              <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
                 Departments
               </div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
-                {stats.totalDepts} <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Active</span>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #4F46E5)', marginTop: '2px', lineHeight: '1.2' }}>
+                {stats.totalDepts} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Active</span>
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
                 Pharmacy, Engineering &amp; Sciences
               </div>
             </div>
@@ -282,22 +282,22 @@ const OrgAcademicsDashboard = () => {
               style={{
                 padding: '8px 12px',
                 borderLeft: '3.5px solid var(--success, #10B981)',
-                borderTop: '1px solid var(--border-color, #E2E8F0)',
-                borderRight: '1px solid var(--border-color, #E2E8F0)',
-                borderBottom: '1px solid var(--border-color, #E2E8F0)',
+                borderTop: '1px solid var(--border-color, var(--c-border))',
+                borderRight: '1px solid var(--border-color, var(--c-border))',
+                borderBottom: '1px solid var(--border-color, var(--c-border))',
                 borderRadius: '8px',
                 background: 'var(--surface, #FFFFFF)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                 height: '100%',
               }}
             >
-              <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
                 Degree Programs
               </div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
                 {stats.totalPrograms} Programs
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
                 <i className="fa-solid fa-graduation-cap me-1"></i> UG, PG &amp; Professional
               </div>
             </div>
@@ -313,22 +313,22 @@ const OrgAcademicsDashboard = () => {
               style={{
                 padding: '8px 12px',
                 borderLeft: '3.5px solid #06B6D4',
-                borderTop: '1px solid var(--border-color, #E2E8F0)',
-                borderRight: '1px solid var(--border-color, #E2E8F0)',
-                borderBottom: '1px solid var(--border-color, #E2E8F0)',
+                borderTop: '1px solid var(--border-color, var(--c-border))',
+                borderRight: '1px solid var(--border-color, var(--c-border))',
+                borderBottom: '1px solid var(--border-color, var(--c-border))',
                 borderRadius: '8px',
                 background: 'var(--surface, #FFFFFF)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                 height: '100%',
               }}
             >
-              <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
                 Active Batches
               </div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-                {stats.totalCohorts} <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Batches</span>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+                {stats.totalCohorts} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Batches</span>
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
                 Academic Terms Configured
               </div>
             </div>
@@ -344,22 +344,22 @@ const OrgAcademicsDashboard = () => {
               style={{
                 padding: '8px 12px',
                 borderLeft: '3.5px solid var(--warning, #F59E0B)',
-                borderTop: '1px solid var(--border-color, #E2E8F0)',
-                borderRight: '1px solid var(--border-color, #E2E8F0)',
-                borderBottom: '1px solid var(--border-color, #E2E8F0)',
+                borderTop: '1px solid var(--border-color, var(--c-border))',
+                borderRight: '1px solid var(--border-color, var(--c-border))',
+                borderBottom: '1px solid var(--border-color, var(--c-border))',
                 borderRadius: '8px',
                 background: 'var(--surface, #FFFFFF)',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                 height: '100%',
               }}
             >
-              <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
                 Curriculum Courses
               </div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
                 {stats.totalSubjects} Courses
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
                 Syllabi &amp; Credits Mapped
               </div>
             </div>
@@ -379,25 +379,25 @@ const OrgAcademicsDashboard = () => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '8px',
-            fontSize: '11.5px',
+            fontSize: '12px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', color: 'var(--text-primary)' }}>
             <i className="fa-solid fa-diagram-project" style={{ color: '#0284C7' }}></i>
             <span>Setup Flow:</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '12px' }}>
             <Link to="/unilms/org/academics/departments" style={{ textDecoration: 'none', color: '#2563EB', fontWeight: '600' }}>1. Departments</Link>
-            <span style={{ color: '#94a3b8' }}>&rarr;</span>
-            <Link to="/unilms/org/academics/programs" style={{ textDecoration: 'none', color: '#7C3AED', fontWeight: '600' }}>2. Programs</Link>
-            <span style={{ color: '#94a3b8' }}>&rarr;</span>
-            <Link to="/unilms/org/academics/regulations" style={{ textDecoration: 'none', color: '#059669', fontWeight: '600' }}>3. Regulations</Link>
-            <span style={{ color: '#94a3b8' }}>&rarr;</span>
+            <span style={{ color: 'var(--c-text-muted)' }}>&rarr;</span>
+            <Link to="/unilms/org/academics/programs" style={{ textDecoration: 'none', color: 'var(--c-brand)', fontWeight: '600' }}>2. Programs</Link>
+            <span style={{ color: 'var(--c-text-muted)' }}>&rarr;</span>
+            <Link to="/unilms/org/academics/regulations" style={{ textDecoration: 'none', color: 'var(--c-success-fg)', fontWeight: '600' }}>3. Regulations</Link>
+            <span style={{ color: 'var(--c-text-muted)' }}>&rarr;</span>
             <Link to="/unilms/org/academics/academic_years" style={{ textDecoration: 'none', color: '#0891B2', fontWeight: '600' }}>4. Academic Years</Link>
-            <span style={{ color: '#94a3b8' }}>&rarr;</span>
-            <Link to="/unilms/org/academics/sections" style={{ textDecoration: 'none', color: '#D97706', fontWeight: '600' }}>5. Class Sections</Link>
-            <span style={{ color: '#94a3b8' }}>&rarr;</span>
-            <Link to="/unilms/org/academics/subjects" style={{ textDecoration: 'none', color: '#4F46E5', fontWeight: '600' }}>6. Subjects &amp; Allocations</Link>
+            <span style={{ color: 'var(--c-text-muted)' }}>&rarr;</span>
+            <Link to="/unilms/org/academics/sections" style={{ textDecoration: 'none', color: 'var(--c-warning-fg)', fontWeight: '600' }}>5. Class Sections</Link>
+            <span style={{ color: 'var(--c-text-muted)' }}>&rarr;</span>
+            <Link to="/unilms/org/academics/subjects" style={{ textDecoration: 'none', color: 'var(--c-brand)', fontWeight: '600' }}>6. Subjects &amp; Allocations</Link>
           </div>
         </div>
 
@@ -412,7 +412,7 @@ const OrgAcademicsDashboard = () => {
                 marginBottom: '10px',
               }}
             >
-              <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
+              <h2 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                 <i className="fa-solid fa-sitemap me-2" style={{ color: 'var(--primary)' }}></i>
                 Academic Hierarchy Overview
               </h2>
@@ -463,12 +463,12 @@ const OrgAcademicsDashboard = () => {
                 ) : (
                   <tr>
                     <td colSpan="5" style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
-                      <div style={{ marginBottom: '8px', fontSize: '26px', color: '#94A3B8' }}><i className="fa-solid fa-building-columns"></i></div>
-                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)', marginBottom: '4px' }}>Clean Academic Canvas</div>
-                      <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+                      <div style={{ marginBottom: '8px', fontSize: '22px', color: 'var(--c-text-muted)' }}><i className="fa-solid fa-building-columns"></i></div>
+                      <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)', marginBottom: '4px' }}>Clean Academic Canvas</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
                         No departments or degree programs configured in the database yet.
                       </div>
-                      <Link to="/unilms/org/academics/departments" className="btn btn-primary" style={{ padding: '6px 16px', fontSize: '11.5px', borderRadius: '6px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Link to="/unilms/org/academics/departments" className="btn btn-primary" style={{ padding: '6px 16px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <i className="fa-solid fa-plus"></i> Add First Department
                       </Link>
                     </td>

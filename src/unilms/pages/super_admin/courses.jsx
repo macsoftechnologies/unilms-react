@@ -87,7 +87,7 @@ const SuperAdminCourses = () => {
 
   const platformCourses = useMemo(() => courses.filter((c) => c.creator), [courses]);
   const activeLicTenantIds = new Set(licences.filter((l) => l.status === 'Active').map((l) => l.tenantId));
-  const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', padding: '16px 18px' };
+  const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '16px 18px' };
   const tabBtn = (id, text) => (
     <button
       type="button"
@@ -102,8 +102,8 @@ const SuperAdminCourses = () => {
     <div style={{ padding: '4px 0 24px' }}>
       <div style={{ ...card, marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>Course Reviews &amp; Licences</h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748b' }}>Approve creator courses, then license them to colleges with the LMS module.</p>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Course Reviews &amp; Licences</h2>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>Approve creator courses, then license them to colleges with the LMS module.</p>
         </div>
         <div style={{ display: 'flex', gap: '4px', background: 'var(--bg-main, #f1f5f9)', padding: '4px', borderRadius: '10px' }}>
           {tabBtn('queue', `Waiting for review (${queue.length})`)}
@@ -111,8 +111,8 @@ const SuperAdminCourses = () => {
         </div>
       </div>
 
-      {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px 14px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600, fontSize: '13px' }}>{error}</div>}
-      {msg && <div style={{ background: '#ECFDF5', color: '#047857', padding: '10px 14px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600, fontSize: '13px' }}>{msg}</div>}
+      {error && <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '10px 14px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600, fontSize: '13px' }}>{error}</div>}
+      {msg && <div style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '10px 14px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600, fontSize: '13px' }}>{msg}</div>}
 
       {loading ? (
         <div style={card}>Loading…</div>
@@ -124,8 +124,8 @@ const SuperAdminCourses = () => {
             {queue.map((c) => (
               <div key={c.id} style={{ ...card, display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontWeight: 800 }}>{c.title}</div>
-                  <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+                  <div style={{ fontWeight: 700 }}>{c.title}</div>
+                  <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                     by {c.creator?.name} ({c.creator?.email}) · {c.category} · {c.level} · {c.modules.length} modules ·{' '}
                     {c.modules.reduce((t, m) => t + m._count.lessons, 0)} lessons · submitted {String(c.submittedAt || '').slice(0, 10)}
                   </div>
@@ -137,7 +137,7 @@ const SuperAdminCourses = () => {
                   <button type="button" className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '12.5px', borderRadius: '8px', background: '#059669', border: 'none' }} onClick={() => review(c, 'approve')}>
                     Approve &amp; publish
                   </button>
-                  <button type="button" className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '12.5px', borderRadius: '8px', color: '#B91C1C' }} onClick={() => review(c, 'changes')}>
+                  <button type="button" className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '12.5px', borderRadius: '8px', color: 'var(--c-danger-fg)' }} onClick={() => review(c, 'changes')}>
                     Send back
                   </button>
                 </div>
@@ -149,7 +149,7 @@ const SuperAdminCourses = () => {
         <div style={{ ...card, padding: 0, overflowX: 'auto' }}>
           <table style={{ width: '100%', minWidth: '820px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', color: '#64748b', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', textAlign: 'left' }}>
                 <th style={{ padding: '10px 14px' }}>Course</th>
                 <th style={{ padding: '10px 14px' }}>Creator</th>
                 <th style={{ padding: '10px 14px' }}>Status</th>
@@ -161,7 +161,7 @@ const SuperAdminCourses = () => {
             <tbody>
               {platformCourses.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="6" style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     No creator courses yet.
                   </td>
                 </tr>
@@ -172,13 +172,13 @@ const SuperAdminCourses = () => {
                     <tr key={c.id} style={{ borderTop: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: 700 }}>{c.title}</div>
-                        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                           {c.category} · {c.modules} modules · {c.lessons} lessons
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px' }}>{c.creator?.name}</td>
                       <td style={{ padding: '12px 14px' }}>
-                        <span style={{ background: st.bg, color: st.fg, padding: '3px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>{c.status}</span>
+                        <span style={{ background: st.bg, color: st.fg, padding: '3px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>{c.status}</span>
                       </td>
                       <td style={{ padding: '12px 14px' }}>{c.activeLicences}</td>
                       <td style={{ padding: '12px 14px' }}>
@@ -196,7 +196,7 @@ const SuperAdminCourses = () => {
                             <button
                               type="button"
                               className="btn btn-outline"
-                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', color: '#B91C1C' }}
+                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)' }}
                               onClick={async () => {
                                 const note = await promptDialog({
                                   title: 'Reopen Course',
@@ -223,9 +223,9 @@ const SuperAdminCourses = () => {
       {licFor && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }} onClick={() => setLicFor(null)}>
           <div style={{ ...card, width: '560px', maxWidth: '100%', maxHeight: '85vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
-            <h4 style={{ fontWeight: 800, fontSize: '17px' }}>Licences — {licFor.title}</h4>
+            <h4 style={{ fontWeight: 700, fontSize: '14px' }}>Licences — {licFor.title}</h4>
             <div style={{ display: 'flex', gap: '8px', margin: '12px 0' }}>
-              <select value={pickCollege} onChange={(e) => setPickCollege(e.target.value)} style={{ flex: 1, height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 8px' }}>
+              <select value={pickCollege} onChange={(e) => setPickCollege(e.target.value)} style={{ flex: 1, height: '38px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 8px' }}>
                 <option value="">Choose a college…</option>
                 {colleges
                   .filter((t) => !activeLicTenantIds.has(t.id))
@@ -235,13 +235,13 @@ const SuperAdminCourses = () => {
                     </option>
                   ))}
               </select>
-              <button type="button" className="btn btn-primary" disabled={!pickCollege} onClick={grant} style={{ borderRadius: '8px', background: '#7C3AED', border: 'none' }}>
+              <button type="button" className="btn btn-primary" disabled={!pickCollege} onClick={grant} style={{ borderRadius: '8px', background: 'var(--c-brand)', border: 'none' }}>
                 Grant licence
               </button>
             </div>
-            <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>Students see a licensed course only when their college has the LMS module in its plan.</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginBottom: '10px' }}>Students see a licensed course only when their college has the LMS module in its plan.</div>
             {licences.length === 0 ? (
-              <div style={{ fontSize: '13px', color: '#64748b' }}>Not licensed to any college yet.</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Not licensed to any college yet.</div>
             ) : (
               licences.map((l) => (
                 <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: '1px solid #f1f5f9', fontSize: '13px' }}>
@@ -249,7 +249,7 @@ const SuperAdminCourses = () => {
                     <strong>{l.tenant?.name}</strong> ({l.tenant?.code}) · {l.status} · since {String(l.createdAt).slice(0, 10)}
                   </div>
                   {l.status === 'Active' && (
-                    <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '12px', color: '#B91C1C', borderRadius: '6px' }} onClick={() => revoke(l)}>
+                    <button type="button" className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '12px', color: 'var(--c-danger-fg)', borderRadius: '6px' }} onClick={() => revoke(l)}>
                       Revoke
                     </button>
                   )}

@@ -161,7 +161,7 @@ const OrgHrAppraisalsIndex = () => {
   return (
     <section className="view-section active">
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
           {errorMsg}
         </div>
       )}
@@ -173,13 +173,13 @@ const OrgHrAppraisalsIndex = () => {
 
       <div className="card" style={{ padding: '20px 24px', borderRadius: 16, border: '1px solid var(--border-color)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Staff Performance Appraisals</h2>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Appraisals</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
-            Cycle-based reviews (Draft → Submitted → Reviewed → Closed)
+            Staff review cycles.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button type="button" className="btn btn-primary" onClick={openCreateModal} style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: 8, fontWeight: 700 }}>
+          <button type="button" className="btn btn-primary" onClick={openCreateModal} style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '9px 16px', borderRadius: 8, fontWeight: 700 }}>
             <i className="fa-solid fa-plus me-1"></i> New Appraisal
           </button>
           <Link to="/unilms/org/staff/directory" className="btn btn-outline" style={{ padding: '9px 16px', borderRadius: 8, fontWeight: 700, textDecoration: 'none' }}>
@@ -202,7 +202,7 @@ const OrgHrAppraisalsIndex = () => {
       <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', overflowX: 'auto' }}>
         <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
               <th style={{ padding: 12, fontSize: 12 }}>Staff Member</th>
               <th style={{ padding: 12, fontSize: 12 }}>Cycle</th>
               <th style={{ padding: 12, fontSize: 12 }}>Self / Reviewer</th>
@@ -219,24 +219,24 @@ const OrgHrAppraisalsIndex = () => {
                 <tr key={a.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: 12 }}>
                     <div style={{ fontWeight: 700 }}>{`${a.staff?.firstName || ''} ${a.staff?.lastName || ''}`.trim()}</div>
-                    <div style={{ fontSize: 11, color: '#64748B' }}>{a.staff?.employeeCode} • {a.staff?.designation}</div>
+                    <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{a.staff?.employeeCode} • {a.staff?.designation}</div>
                   </td>
                   <td style={{ padding: 12, fontWeight: 600 }}>{a.cycle}</td>
                   <td style={{ padding: 12 }}>{a.selfScore ?? '—'} / {a.reviewerScore ?? '—'}</td>
                   <td style={{ padding: 12 }}>{a.finalRating || '—'}</td>
                   <td style={{ padding: 12 }}>
-                    <span style={{ padding: '3px 9px', borderRadius: 6, fontSize: 11, fontWeight: 700, background: a.status === 'Closed' ? '#E2E8F0' : '#EEF2FF', color: a.status === 'Closed' ? '#334155' : '#4338CA' }}>
+                    <span style={{ padding: '3px 9px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: a.status === 'Closed' ? '#E2E8F0' : '#EEF2FF', color: a.status === 'Closed' ? '#334155' : '#4338CA' }}>
                       {a.status}
                     </span>
                   </td>
                   <td style={{ padding: 12, textAlign: 'right', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                     {a.status !== 'Closed' && (
                       <>
-                        <button type="button" className="btn btn-outline" onClick={() => openEditModal(a)} style={{ padding: '4px 10px', fontSize: 11, borderRadius: 6 }}>
+                        <button type="button" className="btn btn-outline" onClick={() => openEditModal(a)} style={{ padding: '4px 10px', fontSize: 12, borderRadius: 6 }}>
                           Edit
                         </button>
                         {NEXT_STATUS[a.status] && (
-                          <button type="button" className="btn btn-primary" onClick={() => handleAdvanceStatus(a)} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
+                          <button type="button" className="btn btn-primary" onClick={() => handleAdvanceStatus(a)} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 12, borderRadius: 6, fontWeight: 700 }}>
                             Move to {NEXT_STATUS[a.status]}
                           </button>
                         )}
@@ -246,7 +246,7 @@ const OrgHrAppraisalsIndex = () => {
                 </tr>
               ))
             ) : (
-              <tr><td colSpan="6" style={{ textAlign: 'center', padding: 32, color: '#64748B' }}>No staff appraisals recorded yet.</td></tr>
+              <tr><td colSpan="6" style={{ textAlign: 'center', padding: 32, color: 'var(--c-text-muted)' }}>No staff appraisals recorded yet.</td></tr>
             )}
           </tbody>
         </table>
@@ -255,8 +255,8 @@ const OrgHrAppraisalsIndex = () => {
 
       {isModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <form noValidate onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>{editingItem ? 'Edit Appraisal' : 'New Staff Appraisal'}</h3>
+          <form noValidate onSubmit={handleSubmit} style={{ background: 'var(--c-surface)', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>{editingItem ? 'Edit Appraisal' : 'New Staff Appraisal'}</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Staff Member *</label>
               <select disabled={Boolean(editingItem)} required value={formData.staffId} onChange={(e) => setFormData({ ...formData, staffId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
@@ -292,7 +292,7 @@ const OrgHrAppraisalsIndex = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Cancel</button>
-              <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save</button>
+              <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save</button>
             </div>
           </form>
         </div>

@@ -288,22 +288,22 @@ const LmsAttendanceIndex = () => {
     <>
       <div className="att-header-banner" style={{
         background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.18) 50%, rgba(236, 72, 153, 0.1) 100%), var(--surface, #ffffff)',
-        border: '1px solid var(--border, #E2E8F0)',
+        border: '1px solid var(--border, var(--c-border))',
         borderRadius: '20px',
-        padding: '24px 28px',
+        padding: '16px 20px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '20px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
         <div>
           <span className="badge" style={{
             background: 'rgba(99, 102, 241, 0.15)',
             color: 'var(--primary, #4F46E5)',
-            fontSize: '11px',
-            fontWeight: '800',
+            fontSize: '12px',
+            fontWeight: '700',
             textTransform: 'uppercase',
             padding: '4px 10px',
             borderRadius: '20px',
@@ -312,16 +312,16 @@ const LmsAttendanceIndex = () => {
           }}>
             <i className="fa-solid fa-graduation-cap me-1"></i> Biometric &amp; Faculty Classroom Logs
           </span>
-          <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--text-main, #0F172A)' }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: '22px', fontWeight: '700', fontFamily: "var(--font-sans)", color: 'var(--text-main, #0F172A)' }}>
             Attendance Monitor &amp; Eligibility
           </h1>
-          <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px' }}>
-            Calculated dynamically against timetable schedule, gazetted public holidays, and faculty signatures.
+          <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px' }}>
+            Your attendance by subject.
           </p>
         </div>
 
         {/* Month Selector Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--surface, #FFFFFF)', padding: '6px 10px', borderRadius: '12px', border: '1px solid var(--border, #E2E8F0)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--surface, #FFFFFF)', padding: '6px 10px', borderRadius: '12px', border: '1px solid var(--border, var(--c-border))' }}>
           <button
             type="button"
             onClick={handlePrevMonth}
@@ -331,7 +331,7 @@ const LmsAttendanceIndex = () => {
           >
             <i className="fa-solid fa-chevron-left"></i>
           </button>
-          <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: '800', fontSize: '14px', minWidth: '150px', textAlign: 'center', color: 'var(--text-main, #0F172A)' }}>
+          <span style={{ fontFamily: "var(--font-sans)", fontWeight: '700', fontSize: '13.5px', minWidth: '150px', textAlign: 'center', color: 'var(--text-main, #0F172A)' }}>
             {monthName}
           </span>
           <button
@@ -347,7 +347,7 @@ const LmsAttendanceIndex = () => {
             type="button"
             onClick={handleCurrentMonth}
             className="btn btn-sm"
-            style={{ borderRadius: '8px', padding: '6px 10px', fontSize: '11.5px', fontWeight: '700', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', border: 'none' }}
+            style={{ borderRadius: '8px', padding: '6px 10px', fontSize: '12px', fontWeight: '700', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', border: 'none' }}
           >
             Today
           </button>
@@ -355,12 +355,12 @@ const LmsAttendanceIndex = () => {
       </div>
 
       {/* KPI Overview Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: '4px solid var(--primary, #4F46E5)' }}>
-          <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, var(--c-border))', borderLeft: '4px solid var(--primary, #4F46E5)' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             Semester Attendance
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: overall.total > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
+          <div style={{ fontSize: '22px', fontWeight: '700', fontFamily: "var(--font-sans)", color: overall.total > 0 ? 'var(--primary, #4F46E5)' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
             {overall.total > 0 ? `${overall.percentage}%` : '—'} <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>{overall.total > 0 ? 'Overall' : 'No Data'}</span>
           </div>
           <div style={{ fontSize: '12px', color: overall.total > 0 ? (overall.percentage >= thresholdPct ? '#10B981' : '#EF4444') : 'var(--text-muted, #64748B)', fontWeight: '700' }}>
@@ -378,11 +378,11 @@ const LmsAttendanceIndex = () => {
             ? Math.max(1, Math.ceil((thresholdPct * overall.total - 100 * (overall.present + overall.late)) / denom))
             : 0;
           return (
-            <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: `4px solid ${isShortage ? '#EF4444' : '#10B981'}` }}>
-              <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+            <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, var(--c-border))', borderLeft: `4px solid ${isShortage ? '#EF4444' : '#10B981'}` }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
                 Buffer Analysis
               </div>
-              <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: isShortage ? '#DC2626' : '#10B981', margin: '4px 0' }}>
+              <div style={{ fontSize: '22px', fontWeight: '700', fontFamily: "var(--font-sans)", color: isShortage ? '#DC2626' : '#10B981', margin: '4px 0' }}>
                 {isShortage ? `Need +${needed} Classes` : `+${overall.safeBunkCount} Sessions`}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
@@ -396,11 +396,11 @@ const LmsAttendanceIndex = () => {
           );
         })()}
 
-        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: '4px solid #0EA5E9' }}>
-          <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, var(--c-border))', borderLeft: '4px solid #0EA5E9' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             {monthName.toUpperCase()} MONTHLY
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: monthStats.total > 0 ? '#0EA5E9' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
+          <div style={{ fontSize: '22px', fontWeight: '700', fontFamily: "var(--font-sans)", color: monthStats.total > 0 ? '#0EA5E9' : 'var(--text-muted, #64748B)', margin: '4px 0' }}>
             {monthStats.total > 0 && monthStats.percentage !== null ? `${monthStats.percentage}%` : '—'}{' '}
             <span style={{ fontSize: '13px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
               {monthStats.total > 0 ? 'Rate' : 'No Classes'}
@@ -411,8 +411,8 @@ const LmsAttendanceIndex = () => {
           </div>
         </div>
 
-        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, #E2E8F0)', borderLeft: '4px solid #F59E0B' }}>
-          <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--border, var(--c-border))', borderLeft: '4px solid #F59E0B' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)' }}>
             CIE Eligibility
           </div>
           {(() => {
@@ -423,7 +423,7 @@ const LmsAttendanceIndex = () => {
             const reason = elig?.reason || (overall.total === 0 ? 'No Sessions Conducted Yet' : 'Eligibility pending from server');
             return (
               <>
-                <div style={{ fontSize: '24px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color, margin: '4px 0' }}>
+                <div style={{ fontSize: '20px', fontWeight: '700', fontFamily: "var(--font-sans)", color, margin: '4px 0' }}>
                   {label}
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>
@@ -436,10 +436,10 @@ const LmsAttendanceIndex = () => {
       </div>
 
       {/* Monthly Attendance Calendar Grid */}
-      <div className="card" style={{ borderRadius: '20px', padding: '24px', border: '1px solid var(--border, #E2E8F0)', marginBottom: '24px' }}>
+      <div className="card" style={{ borderRadius: '20px', padding: '18px', border: '1px solid var(--border, var(--c-border))', marginBottom: '16px' }}>
         <div style={{ marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h2 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--text-main, #0F172A)' }}>
+            <h2 style={{ margin: '0 0 4px', fontSize: '15px', fontWeight: '700', fontFamily: "var(--font-sans)", color: 'var(--text-main, #0F172A)' }}>
               {monthName} Attendance Grid
             </h2>
             <small style={{ color: 'var(--text-muted, #64748B)' }}>
@@ -447,7 +447,7 @@ const LmsAttendanceIndex = () => {
             </small>
           </div>
           <div style={{ display: 'flex', gap: '12px', fontSize: '12px', fontWeight: '700' }}>
-            <span style={{ color: '#4F46E5', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ color: 'var(--c-brand)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
               <i className="fa-solid fa-calendar-week"></i>
               Timetable: 6-Day Instructional Week (Mon–Sat)
             </span>
@@ -458,13 +458,13 @@ const LmsAttendanceIndex = () => {
         <div className="lms-attendance-calendar-scroll">
           <div style={{ minWidth: '540px' }}>
             {/* Weekday Row (Mon through Sun) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', marginBottom: '8px', textAlign: 'center', fontWeight: '800', fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', marginBottom: '8px', textAlign: 'center', fontWeight: '700', fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
               <div>Mon</div>
               <div>Tue</div>
               <div>Wed</div>
               <div>Thu</div>
               <div>Fri</div>
-              <div style={{ color: '#0F172A' }}>Sat</div>
+              <div style={{ color: 'var(--c-text-strong)' }}>Sat</div>
               <div style={{ color: '#EC4899' }}>Sun (Off)</div>
             </div>
 
@@ -502,11 +502,11 @@ const LmsAttendanceIndex = () => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: '800', fontSize: '13px', color: 'var(--text-main, #0F172A)' }}>
+                    <span style={{ fontFamily: "var(--font-sans)", fontWeight: '700', fontSize: '13px', color: 'var(--text-main, #0F172A)' }}>
                       {d.day}
                     </span>
                     {d.isToday && (
-                      <span style={{ fontSize: '8.5px', fontWeight: '800', background: '#4F46E5', color: '#FFFFFF', padding: '1px 5px', borderRadius: '4px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', background: 'var(--c-brand)', color: '#FFFFFF', padding: '1px 5px', borderRadius: '4px' }}>
                         Today
                       </span>
                     )}
@@ -514,43 +514,43 @@ const LmsAttendanceIndex = () => {
 
                   <div>
                     {d.status === 'present' && (
-                      <span style={{ fontSize: '10px', fontWeight: '700', color: '#059669', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         <i className="fa-solid fa-circle-check"></i> Present ({d.count})
                       </span>
                     )}
                     {d.status === 'partial' && (
-                      <span style={{ fontSize: '10px', fontWeight: '700', color: '#D97706', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         <i className="fa-solid fa-circle-exclamation"></i> Late/Part ({d.count})
                       </span>
                     )}
                     {d.status === 'absent' && (
-                      <span style={{ fontSize: '10px', fontWeight: '700', color: '#DC2626', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         <i className="fa-solid fa-circle-xmark"></i> Absent ({d.count})
                       </span>
                     )}
                     {d.status === 'on_leave' && (
-                      <span style={{ fontSize: '9.5px', fontWeight: '800', color: '#7C3AED', display: 'flex', alignItems: 'center', gap: '3px', lineHeight: 1.2 }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '3px', lineHeight: 1.2 }}>
                         <i className="fa-solid fa-calendar-check"></i> On Leave
                       </span>
                     )}
                     {d.status === 'holiday' && (
-                      <span style={{ fontSize: '9px', fontWeight: '800', color: '#0284C7', display: 'flex', alignItems: 'center', gap: '3px', lineHeight: 1.2 }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#0284C7', display: 'flex', alignItems: 'center', gap: '3px', lineHeight: 1.2 }}>
                         <i className="fa-solid fa-umbrella-beach"></i> {d.title}
                       </span>
                     )}
                     {d.status === 'weekend' && (
-                      <span style={{ fontSize: '9.5px', color: '#94A3B8', fontWeight: '600' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
                         {d.dayOfWeek === 0 ? 'Sunday Off' : 'Off-Day'}
                       </span>
                     )}
                     {d.status === 'pre_enrollment' && (
-                      <span style={{ fontSize: '9.5px', color: '#94A3B8' }}>Pre-Term</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Pre-Term</span>
                     )}
                     {d.status === 'no_session' && (
-                      <span style={{ fontSize: '9.5px', color: '#94A3B8' }}>No Class</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>No Class</span>
                     )}
                     {d.status === 'upcoming' && (
-                      <span style={{ fontSize: '10px', color: '#94A3B8' }}>Upcoming</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Upcoming</span>
                     )}
                   </div>
                 </div>
@@ -568,7 +568,7 @@ const LmsAttendanceIndex = () => {
           gap: '20px',
           padding: '14px',
           background: 'var(--bg-canvas, #F8FAFC)',
-          border: '1px solid var(--border, #E2E8F0)',
+          border: '1px solid var(--border, var(--c-border))',
           borderRadius: '12px',
           fontSize: '12px',
           fontWeight: '700',
@@ -608,7 +608,7 @@ const LmsAttendanceIndex = () => {
               maxWidth: '560px',
               width: '100%',
               boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
-              border: '1px solid var(--border, #E2E8F0)',
+              border: '1px solid var(--border, var(--c-border))',
               overflow: 'hidden'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -616,7 +616,7 @@ const LmsAttendanceIndex = () => {
             {/* Modal Header */}
             <div style={{
               padding: '20px 24px',
-              borderBottom: '1px solid var(--border, #E2E8F0)',
+              borderBottom: '1px solid var(--border, var(--c-border))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -634,8 +634,8 @@ const LmsAttendanceIndex = () => {
                     selectedDay.status === 'absent' ? '#DC2626' :
                     selectedDay.status === 'holiday' ? '#0284C7' :
                     selectedDay.status === 'weekend' ? '#64748B' : '#6366F1',
-                  fontWeight: '800',
-                  fontSize: '11px',
+                  fontWeight: '700',
+                  fontSize: '12px',
                   padding: '3px 8px',
                   borderRadius: '6px',
                   marginBottom: '4px',
@@ -649,7 +649,7 @@ const LmsAttendanceIndex = () => {
                    selectedDay.status === 'absent' ? 'Absent (No Classes Attended)' :
                    selectedDay.status === 'upcoming' ? 'Scheduled Class Day' : 'Working Day (No Session Held)'}
                 </span>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--text-main, #0F172A)' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', fontFamily: "var(--font-sans)", color: 'var(--text-main, #0F172A)' }}>
                   {selectedDay.dayName}, {selectedDay.dateStr}
                 </h3>
               </div>
@@ -659,7 +659,7 @@ const LmsAttendanceIndex = () => {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  fontSize: '18px',
+                  fontSize: '15px',
                   color: 'var(--text-muted, #64748B)',
                   cursor: 'pointer',
                   padding: '4px 8px',
@@ -671,28 +671,28 @@ const LmsAttendanceIndex = () => {
             </div>
 
             {/* Modal Body */}
-            <div style={{ padding: '24px', maxHeight: '60vh', overflowY: 'auto' }}>
+            <div style={{ padding: '18px', maxHeight: '60vh', overflowY: 'auto' }}>
               {selectedDay.status === 'holiday' ? (
                 <div style={{ textAlign: 'center', padding: '24px 12px' }}>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#E0F2FE', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--c-info-bg)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '20px' }}>
                     <i className="fa-solid fa-umbrella-beach"></i>
                   </div>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     {selectedDay.title}
                   </h4>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px', lineHeight: 1.5 }}>
                     This day is a declared public or institutional holiday. No instructional sessions were scheduled or conducted, and attendance calculations are not impacted.
                   </p>
                 </div>
               ) : selectedDay.status === 'weekend' ? (
                 <div style={{ textAlign: 'center', padding: '24px 12px' }}>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#F1F5F9', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '20px' }}>
                     <i className="fa-solid fa-calendar-minus"></i>
                   </div>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     {selectedDay.dayOfWeek === 0 ? 'Sunday Weekly Off' : 'Non-Instructional Day'}
                   </h4>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px', lineHeight: 1.5 }}>
                     {selectedDay.dayOfWeek === 0
                       ? 'Sunday is the standard weekly non-instructional off-day across the campus.'
                       : `According to the cohort's active class timetable, no lectures or laboratories are scheduled for ${selectedDay.dayName}s.`}
@@ -700,19 +700,19 @@ const LmsAttendanceIndex = () => {
                 </div>
               ) : selectedDay.status === 'pre_enrollment' ? (
                 <div style={{ textAlign: 'center', padding: '24px 12px' }}>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#F1F5F9', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '20px' }}>
                     <i className="fa-solid fa-clock-rotate-left"></i>
                   </div>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     Pre-Enrollment Date
                   </h4>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px', lineHeight: 1.5 }}>
                     This date precedes the official program enrollment start date ({student.enrolledAt ? student.enrolledAt.split('T')[0] : 'Academic Start'}). Attendance tracking commenced upon program onboarding.
                   </p>
                 </div>
               ) : selectedDay.records && selectedDay.records.length > 0 ? (
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)', marginBottom: '12px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted, #64748B)', marginBottom: '12px' }}>
                     Recorded Classroom Periods ({selectedDay.records.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -722,7 +722,7 @@ const LmsAttendanceIndex = () => {
                         style={{
                           padding: '12px 14px',
                           borderRadius: '12px',
-                          border: '1px solid var(--border, #E2E8F0)',
+                          border: '1px solid var(--border, var(--c-border))',
                           background: 'var(--bg-canvas, #F8FAFC)',
                           display: 'flex',
                           alignItems: 'center',
@@ -732,14 +732,14 @@ const LmsAttendanceIndex = () => {
                       >
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
-                            <span style={{ fontWeight: '800', fontSize: '13px', color: 'var(--primary, #4F46E5)' }}>
+                            <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--primary, #4F46E5)' }}>
                               {r.courseCode || 'CS111'}
                             </span>
                             <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                               {r.courseName}
                             </span>
                           </div>
-                          <div style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
                             <i className="fa-solid fa-user-tie me-1"></i> {r.markedBy || 'Course Faculty'} &bull; {r.topic || 'Classroom Session'}
                           </div>
                         </div>
@@ -748,8 +748,8 @@ const LmsAttendanceIndex = () => {
                           color: r.status === 'PRESENT' ? '#16A34A' : r.status === 'LATE' ? '#D97706' : '#DC2626',
                           padding: '4px 10px',
                           borderRadius: '8px',
-                          fontWeight: '800',
-                          fontSize: '11px',
+                          fontWeight: '700',
+                          fontSize: '12px',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px'
@@ -763,25 +763,25 @@ const LmsAttendanceIndex = () => {
                 </div>
               ) : selectedDay.status === 'upcoming' ? (
                 <div style={{ textAlign: 'center', padding: '24px 12px' }}>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#EDE9FE', color: '#6366F1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '20px' }}>
                     <i className="fa-solid fa-calendar-plus"></i>
                   </div>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     Upcoming Instructional Day
                   </h4>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px', lineHeight: 1.5 }}>
                     Lectures and practical sessions are scheduled according to the active timetable. Faculty will record attendance at the start of each period.
                   </p>
                 </div>
               ) : (
                 <div style={{ textAlign: 'center', padding: '24px 12px' }}>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#F1F5F9', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '24px' }}>
+                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '20px' }}>
                     <i className="fa-solid fa-clipboard-question"></i>
                   </div>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '800', color: 'var(--text-main, #0F172A)' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>
                     No Roll-Call Sessions Recorded
                   </h4>
-                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13.5px', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontSize: '13px', lineHeight: 1.5 }}>
                     This day was a scheduled working day on the timetable, but no faculty submitted roll-call logs for your cohort on this date.
                   </p>
                 </div>
@@ -791,7 +791,7 @@ const LmsAttendanceIndex = () => {
             {/* Modal Footer */}
             <div style={{
               padding: '14px 24px',
-              borderTop: '1px solid var(--border, #E2E8F0)',
+              borderTop: '1px solid var(--border, var(--c-border))',
               background: 'var(--bg-canvas, #F8FAFC)',
               display: 'flex',
               justifyContent: 'flex-end'
@@ -810,9 +810,9 @@ const LmsAttendanceIndex = () => {
       )}
 
       {/* Subject-Wise Distribution */}
-      <div className="card" style={{ borderRadius: '20px', padding: '24px', border: '1px solid var(--border, #E2E8F0)' }}>
+      <div className="card" style={{ borderRadius: '20px', padding: '18px', border: '1px solid var(--border, var(--c-border))' }}>
         <div style={{ marginBottom: '20px' }}>
-          <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--text-main, #0F172A)' }}>
+          <h2 style={{ margin: '0', fontSize: '15px', fontWeight: '700', fontFamily: "var(--font-sans)", color: 'var(--text-main, #0F172A)' }}>
             Subject-wise Attendance Distribution
           </h2>
           <small style={{ color: 'var(--text-muted, #64748B)' }}>Continuous assessment tracking against academic thresholds.</small>
@@ -821,16 +821,16 @@ const LmsAttendanceIndex = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
           {subjects.length > 0 ? (
             subjects.map((s, idx) => (
-              <div key={idx} style={{ background: 'var(--bg-canvas, #F8FAFC)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '16px', padding: '18px' }}>
+              <div key={idx} style={{ background: 'var(--bg-canvas, #F8FAFC)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '18px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontWeight: '700', fontSize: '11px', padding: '3px 8px', borderRadius: '6px' }}>
+                  <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary, #4F46E5)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                     {s.code}
                   </span>
-                  <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: '800', color: '#10B981', fontSize: '16px' }}>
+                  <span style={{ fontFamily: "var(--font-sans)", fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '14px' }}>
                     {s.percentage}%
                   </span>
                 </div>
-                <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '14.5px', fontWeight: '800', margin: '0 0 4px', color: 'var(--text-main, #0F172A)' }}>
+                <h3 style={{ fontFamily: "var(--font-sans)", fontSize: '13.5px', fontWeight: '700', margin: '0 0 4px', color: 'var(--text-main, #0F172A)' }}>
                   {s.name}
                 </h3>
                 <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
@@ -839,20 +839,20 @@ const LmsAttendanceIndex = () => {
                 <div style={{ width: '100%', height: '6px', background: 'var(--border, #E2E8F0)', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }}>
                   <div style={{ width: `${s.percentage}%`, height: '100%', background: '#10B981', borderRadius: '6px' }}></div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-muted, #64748B)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-muted, #64748B)' }}>
                   <span>{s.attended} / {s.total} Sessions</span>
                   {s.belowCutoff ? (
-                    <span style={{ color: '#DC2626', fontWeight: '700' }}>Below {thresholdPct}% cutoff</span>
+                    <span style={{ color: 'var(--c-danger-fg)', fontWeight: '700' }}>Below {thresholdPct}% cutoff</span>
                   ) : (
-                    <span style={{ color: '#059669', fontWeight: '700' }}>Safe buffer: +{s.safeBunk} classes</span>
+                    <span style={{ color: 'var(--c-success-fg)', fontWeight: '700' }}>Safe buffer: +{s.safeBunk} classes</span>
                   )}
                 </div>
               </div>
             ))
           ) : (
             <div style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--text-muted, #64748B)', gridColumn: '1 / -1' }}>
-              <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '32px', marginBottom: '8px', color: '#94A3B8' }}></i>
-              <p style={{ margin: 0, fontWeight: '600', fontSize: '14px' }}>No roll-call attendance sessions recorded yet for this semester.</p>
+              <i className="fa-solid fa-calendar-xmark" style={{ fontSize: '32px', marginBottom: '8px', color: 'var(--c-text-muted)' }}></i>
+              <p style={{ margin: 0, fontWeight: '600', fontSize: '13.5px' }}>No roll-call attendance sessions recorded yet for this semester.</p>
             </div>
           )}
         </div>
@@ -860,15 +860,15 @@ const LmsAttendanceIndex = () => {
 
       {/* Real Classroom Roll-Call Logs from PostgreSQL */}
       {records.length > 0 && (
-        <div className="card" style={{ marginTop: '20px', borderRadius: '20px', padding: '24px', border: '1px solid var(--border, #E2E8F0)' }}>
+        <div className="card" style={{ marginTop: '20px', borderRadius: '20px', padding: '18px', border: '1px solid var(--border, var(--c-border))' }}>
           <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '800', fontFamily: "'Outfit', sans-serif", color: 'var(--text-main, #0F172A)' }}>
+              <h2 style={{ margin: '0', fontSize: '15px', fontWeight: '700', fontFamily: "var(--font-sans)", color: 'var(--text-main, #0F172A)' }}>
                 Official Attendance Audit Trail
               </h2>
               <small style={{ color: 'var(--text-muted, #64748B)' }}>Real-time verified classroom session logs signed by faculty.</small>
             </div>
-            <span className="badge" style={{ background: '#DCFCE7', color: '#16A34A', fontWeight: '700', padding: '4px 10px', borderRadius: '12px' }}>
+            <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontWeight: '700', padding: '4px 10px', borderRadius: '12px' }}>
               {records.length} Recorded Sessions
             </span>
           </div>
@@ -876,7 +876,7 @@ const LmsAttendanceIndex = () => {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12.5px' }}>
               <thead>
-                <tr style={{ borderBottom: '1.5px solid var(--border, #E2E8F0)', color: 'var(--text-muted, #64748B)', fontWeight: '700' }}>
+                <tr style={{ borderBottom: '1.5px solid var(--border, var(--c-border))', color: 'var(--text-muted, #64748B)', fontWeight: '700' }}>
                   <th style={{ padding: '10px 12px' }}>Date</th>
                   <th style={{ padding: '10px 12px' }}>Course</th>
                   <th style={{ padding: '10px 12px' }}>Curriculum Topic</th>
@@ -886,7 +886,7 @@ const LmsAttendanceIndex = () => {
               </thead>
               <tbody>
                 {records.map((r, idx) => (
-                  <tr key={r.id || idx} style={{ borderBottom: '1px solid var(--border, #E2E8F0)' }}>
+                  <tr key={r.id || idx} style={{ borderBottom: '1px solid var(--border, var(--c-border))' }}>
                     <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--text-main, #0F172A)' }}>{formatDate(r.date)}</td>
                     <td style={{ padding: '10px 12px' }}>
                       <span style={{ fontWeight: '700', color: 'var(--primary, #4F46E5)' }}>{r.courseCode || 'CS111'}</span> - {r.courseName}
@@ -900,7 +900,7 @@ const LmsAttendanceIndex = () => {
                         padding: '3px 8px',
                         borderRadius: '6px',
                         fontWeight: '700',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px'

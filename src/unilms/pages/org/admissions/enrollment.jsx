@@ -301,7 +301,7 @@ const OrgAdmissionsEnrollment = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600',
             animation: 'modalFadeIn 0.2s ease'
           }}
@@ -341,18 +341,18 @@ const OrgAdmissionsEnrollment = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-user-plus"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Final Student Enrollment &amp; Matriculation
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Enrollment
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Applications with accepted offers &amp; cleared dues ready for section assignment &amp; roll numbers
+                Admit students and assign sections and roll numbers.
               </p>
             </div>
           </div>
@@ -407,13 +407,13 @@ const OrgAdmissionsEnrollment = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Ready for Enrollment */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-user-clock"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Ready for Enrollment</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>{pendingCount}</div>
-              <div className="faculty-metric-sub" style={{ color: '#D97706' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>{pendingCount}</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-warning-fg)' }}>
                 <i className="fa-solid fa-hourglass-half"></i>
                 <span>Dues cleared &amp; verified</span>
               </div>
@@ -422,13 +422,13 @@ const OrgAdmissionsEnrollment = () => {
 
           {/* Card 2: Enrolled Students */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-user-graduate"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Enrolled Students</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>{enrolledCount}</div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>{enrolledCount}</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-circle-check"></i>
                 <span>Active LMS profiles</span>
               </div>
@@ -451,12 +451,12 @@ const OrgAdmissionsEnrollment = () => {
 
           {/* Card 4: Remaining Seats */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-chair"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Remaining Seats</div>
-              <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>{Math.max(0, totalIntakeQuota - enrolledCount)}</div>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>{Math.max(0, totalIntakeQuota - enrolledCount)}</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>{totalIntakeQuota > 0 ? 'Open for admissions' : 'Awaiting program intake setup'}</span>
               </div>
@@ -509,13 +509,13 @@ const OrgAdmissionsEnrollment = () => {
                 pagination.paginatedItems.map((cand) => (
                   <tr key={cand.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#7C3AED', fontSize: '13.5px' }}>{cand.adm_number}</strong>
+                      <strong style={{ color: 'var(--c-brand)', fontSize: '13px' }}>{cand.adm_number}</strong>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{cand.full_name}</strong>
-                      <div style={{ color: '#64748B', fontSize: '12px', marginTop: '2px' }}>{cand.email}</div>
+                      <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{cand.full_name}</strong>
+                      <div style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '2px' }}>{cand.email}</div>
                     </td>
-                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13.5px' }}>
+                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px' }}>
                       {cand.program_name}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
@@ -523,7 +523,7 @@ const OrgAdmissionsEnrollment = () => {
                         <span style={{ color: cand.is_paid ? '#059669' : '#D97706', fontSize: '12.5px', fontWeight: '600' }}>
                           <i className={`fa-solid ${cand.is_paid ? 'fa-circle-check' : 'fa-clock'} me-1`}></i> {cand.offer_status}
                         </span>
-                        <small style={{ color: cand.is_paid ? '#059669' : '#B91C1C', fontSize: '11.5px', fontWeight: '600' }}>
+                        <small style={{ color: cand.is_paid ? '#059669' : '#B91C1C', fontSize: '12px', fontWeight: '600' }}>
                           {cand.fee_status} ({cand.receipt_no})
                         </small>
                       </div>
@@ -531,24 +531,24 @@ const OrgAdmissionsEnrollment = () => {
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       {cand.is_enrolled ? (
                         <div>
-                          <strong style={{ color: '#1E293B', fontSize: '13.5px' }}>{cand.roll_number || '—'}</strong>
-                          <div style={{ color: '#6B7280', fontSize: '12px' }}>
+                          <strong style={{ color: 'var(--c-text-strong)', fontSize: '13px' }}>{cand.roll_number || '—'}</strong>
+                          <div style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>
                             {cand.batch} &middot; Semester {cand.semester} &middot; {cand.section}
                           </div>
                         </div>
                       ) : cand.can_enroll ? (
-                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
                           Ready to Enroll
                         </span>
                       ) : (
-                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
                           {!cand.has_program ? 'Missing Program' : 'Awaiting Payment'}
                         </span>
                       )}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                       {cand.is_enrolled ? (
-                        <span style={{ color: '#10B981', fontWeight: '600', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <span style={{ color: 'var(--c-success-fg)', fontWeight: '600', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                           <i className="fa-solid fa-id-card"></i> Enrolled
                         </span>
                       ) : cand.can_enroll ? (
@@ -562,7 +562,7 @@ const OrgAdmissionsEnrollment = () => {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '6px',
-                            background: '#7C3AED',
+                            background: 'var(--c-brand)',
                             border: 'none',
                             borderRadius: '8px',
                             color: '#FFFFFF',
@@ -582,8 +582,8 @@ const OrgAdmissionsEnrollment = () => {
                             fontWeight: '600',
                             borderRadius: '8px',
                             border: '1px solid #F59E0B',
-                            background: '#FFFBEB',
-                            color: '#B45309',
+                            background: 'var(--c-warning-bg)',
+                            color: 'var(--c-warning-fg)',
                             textDecoration: 'none',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -626,7 +626,7 @@ const OrgAdmissionsEnrollment = () => {
             maxWidth: '560px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           {selectedCandidate && (
@@ -636,7 +636,7 @@ const OrgAdmissionsEnrollment = () => {
               <div
                 className="drawer-header"
                 style={{
-                  background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                  background: 'var(--c-brand)',
                   color: '#FFFFFF',
                   padding: '22px 28px',
                   display: 'flex',
@@ -649,7 +649,7 @@ const OrgAdmissionsEnrollment = () => {
                 }}
               >
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fa-solid fa-user-check"></i> Final Student Matriculation
                   </h3>
                   <div style={{ fontSize: '12.5px', color: 'rgba(255,255,255,0.85)', marginTop: '2px' }}>
@@ -671,7 +671,7 @@ const OrgAdmissionsEnrollment = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     transition: 'background 0.2s'
                   }}
                   title="Close"
@@ -681,22 +681,22 @@ const OrgAdmissionsEnrollment = () => {
               </div>
 
               {/* Drawer Body */}
-              <div className="drawer-body" style={{ flexGrow: 1, padding: '26px 28px', background: '#FFFFFF', overflowY: 'auto' }}>
+              <div className="drawer-body" style={{ flexGrow: 1, padding: '26px 28px', background: 'var(--c-surface)', overflowY: 'auto' }}>
                 
                 {/* Candidate Overview Card */}
-                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>{selectedCandidate.program_name}</div>
-                  <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '4px' }}>
-                    Fee Clearance: <strong style={{ color: '#059669' }}>{selectedCandidate.fee_status}</strong>
+                <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{selectedCandidate.program_name}</div>
+                  <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
+                    Fee Clearance: <strong style={{ color: 'var(--c-success-fg)' }}>{selectedCandidate.fee_status}</strong>
                   </div>
-                  <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                     Receipt Reference: {selectedCandidate.receipt_no}
                   </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Assigned Student Roll Number / ID <span style={{ color: '#EF4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                    Assigned Student Roll Number / ID <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -711,9 +711,9 @@ const OrgAdmissionsEnrollment = () => {
                       borderRadius: '10px',
                       border: `1.5px solid ${rollCheck.status === 'error' ? '#EF4444' : rollCheck.status === 'ok' ? '#10B981' : '#E5E7EB'}`,
                       padding: '0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       fontWeight: '700',
-                      color: '#7C3AED',
+                      color: 'var(--c-brand)',
                       boxSizing: 'border-box'
                     }}
                   />
@@ -722,7 +722,7 @@ const OrgAdmissionsEnrollment = () => {
                       {rollCheck.message}
                     </small>
                   ) : (
-                    <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                    <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                       Enter the college/university roll number (3–30 letters, digits, - or /). Required for enrollment.
                     </small>
                   )}
@@ -730,8 +730,8 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px' }}>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                      Academic Cohort (Batch) <span style={{ color: '#EF4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                      Academic Cohort (Batch) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <select
                       value={cohortId}
@@ -742,9 +742,9 @@ const OrgAdmissionsEnrollment = () => {
                         width: '100%',
                         height: '42px',
                         borderRadius: '10px',
-                        border: '1.5px solid #E5E7EB',
+                        border: '1.5px solid var(--c-border)',
                         padding: '0 12px',
-                        fontSize: '13.5px',
+                        fontSize: '13px',
                         color: '#1F2937',
                         boxSizing: 'border-box'
                       }}
@@ -774,14 +774,14 @@ const OrgAdmissionsEnrollment = () => {
                       const entrySem = Number(selectedCandidate.entry_semester || 3);
                       if (isLat && cSem !== entrySem) {
                         return (
-                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '12px', fontWeight: '600' }}>
+                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '600' }}>
                             {selCohort.name} is in Semester {cSem}; this lateral-entry student joins Semester {entrySem}. Pick a batch in Semester {entrySem}.
                           </div>
                         );
                       }
                       if (!isLat && cSem > 1) {
                         return (
-                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '12px', fontWeight: '600' }}>
+                          <div style={{ marginTop: '6px', padding: '8px 10px', borderRadius: '8px', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', color: 'var(--c-warning-fg)', fontSize: '12px', fontWeight: '600' }}>
                             This batch is in Semester {cSem} &mdash; the student will join Semester {cSem}.
                           </div>
                         );
@@ -791,8 +791,8 @@ const OrgAdmissionsEnrollment = () => {
                   </div>
 
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                      Class Section / Division <span style={{ color: '#EF4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                      Class Section / Division <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <select
                       value={sectionId}
@@ -803,9 +803,9 @@ const OrgAdmissionsEnrollment = () => {
                         width: '100%',
                         height: '42px',
                         borderRadius: '10px',
-                        border: '1.5px solid #E5E7EB',
+                        border: '1.5px solid var(--c-border)',
                         padding: '0 12px',
-                        fontSize: '13.5px',
+                        fontSize: '13px',
                         color: '#1F2937',
                         boxSizing: 'border-box'
                       }}
@@ -827,15 +827,15 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px' }}>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                      Gender <span style={{ color: '#EF4444' }}>*</span>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                      Gender <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                     </label>
                     <select
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
                       required
                       className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px', boxSizing: 'border-box' }}
                     >
                       <option value="">-- Select Gender --</option>
                       <option value="Male">Male</option>
@@ -844,21 +844,21 @@ const OrgAdmissionsEnrollment = () => {
                     </select>
                   </div>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                       Date of Birth
                     </label>
                     <IndianDateInput
                       value={dob}
                       onChange={(val) => setDob(val)}
                       className="form-control"
-                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: '42px', borderRadius: '10px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px', boxSizing: 'border-box' }}
                     />
                   </div>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Student Portal Email Address <span style={{ color: '#EF4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                    Student Portal Email Address <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="email"
@@ -871,9 +871,9 @@ const OrgAdmissionsEnrollment = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       boxSizing: 'border-box'
                     }}
@@ -882,20 +882,20 @@ const OrgAdmissionsEnrollment = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '18px' }}>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent / Guardian Name</label>
-                    <input type="text" value={parentName} onChange={(e) => setParentName(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>Parent / Guardian Name</label>
+                    <input type="text" value={parentName} onChange={(e) => setParentName(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent Phone</label>
-                    <input type="text" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>Parent Phone</label>
+                    <input type="text" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} placeholder="Optional" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                   <div className="form-group">
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>Parent Portal Email</label>
-                    <input type="email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} placeholder="Creates parent login" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>Parent Portal Email</label>
+                    <input type="email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} placeholder="Creates parent login" className="form-control" style={{ width: '100%', height: '38px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 10px', fontSize: '13px', boxSizing: 'border-box' }} />
                   </div>
                 </div>
 
-                <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '12px', padding: '14px', marginBottom: '18px' }}>
+                <div style={{ background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', borderRadius: '12px', padding: '14px', marginBottom: '18px' }}>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#312E81', marginBottom: '6px', textTransform: 'uppercase' }}>
                     Student Portal Password *
                   </label>
@@ -910,11 +910,11 @@ const OrgAdmissionsEnrollment = () => {
                       padding: '9px 12px',
                       borderRadius: '8px',
                       border: '1.5px solid #A5B4FC',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       fontWeight: '700',
                       fontFamily: 'monospace',
                       color: '#1E1B4B',
-                      background: '#FFFFFF',
+                      background: 'var(--c-surface)',
                       boxSizing: 'border-box',
                       marginBottom: '10px'
                     }}
@@ -939,8 +939,8 @@ const OrgAdmissionsEnrollment = () => {
                 className="drawer-footer"
                 style={{
                   padding: '18px 28px',
-                  background: '#F9FAFB',
-                  borderTop: '1px solid #E5E7EB',
+                  background: 'var(--c-surface-subtle)',
+                  borderTop: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '12px'
@@ -953,10 +953,10 @@ const OrgAdmissionsEnrollment = () => {
                   style={{
                     padding: '10px 22px',
                     borderRadius: '10px',
-                    border: '1.5px solid #E5E7EB',
-                    background: '#FFFFFF',
-                    color: '#374151',
-                    fontSize: '14px',
+                    border: '1.5px solid var(--c-border)',
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
+                    fontSize: '13.5px',
                     fontWeight: '600',
                     cursor: 'pointer'
                   }}
@@ -973,7 +973,7 @@ const OrgAdmissionsEnrollment = () => {
                     border: 'none',
                     background: (!rollNumber.trim() || rollCheck.status === 'error' || rollCheck.status === 'checking') ? '#C4B5FD' : '#7C3AED',
                     color: '#FFFFFF',
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     fontWeight: '600',
                     cursor: (!rollNumber.trim() || rollCheck.status === 'error' || rollCheck.status === 'checking') ? 'not-allowed' : 'pointer',
                     boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'
@@ -1002,39 +1002,39 @@ const OrgAdmissionsEnrollment = () => {
             padding: '20px'
           }}
         >
-          <div style={{ background: '#FFFFFF', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '20px', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                 <i className="fa-solid fa-key"></i>
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1E293B' }}>Student Enrolled &amp; Portal Account Created</h3>
-                <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: '#64748B' }}>Copy this temporary password now. It will not be shown again.</p>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Student Enrolled &amp; Portal Account Created</h3>
+                <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>Copy this temporary password now. It will not be shown again.</p>
               </div>
             </div>
 
-            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '13.5px', display: 'grid', gap: '10px' }}>
+            <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '13px', display: 'grid', gap: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Student:</span>
-                <strong style={{ color: '#1E293B' }}>{issuedCredentials.name}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Student:</span>
+                <strong style={{ color: 'var(--c-text-strong)' }}>{issuedCredentials.name}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Roll Number:</span>
-                <strong style={{ color: '#7C3AED' }}>{issuedCredentials.rollNumber}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Roll Number:</span>
+                <strong style={{ color: 'var(--c-brand)' }}>{issuedCredentials.rollNumber}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Login Email:</span>
-                <strong style={{ color: '#1E293B' }}>{issuedCredentials.email}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Login Email:</span>
+                <strong style={{ color: 'var(--c-text-strong)' }}>{issuedCredentials.email}</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px dashed #CBD5E1' }}>
-                <span style={{ color: '#64748B' }}>Portal Password:</span>
-                <code style={{ background: '#EDE9FE', color: '#5B21B6', padding: '4px 10px', borderRadius: '6px', fontWeight: '800', fontSize: '14px', letterSpacing: '0.5px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px dashed var(--c-border)' }}>
+                <span style={{ color: 'var(--c-text-muted)' }}>Portal Password:</span>
+                <code style={{ background: 'var(--c-brand-tint)', color: '#5B21B6', padding: '4px 10px', borderRadius: '6px', fontWeight: '700', fontSize: '13.5px', letterSpacing: '0.5px' }}>
                   {issuedCredentials.temporaryPassword}
                 </code>
               </div>
             </div>
 
-            <div style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#065F46', marginBottom: '18px' }}>
+            <div style={{ background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#065F46', marginBottom: '18px' }}>
               <i className="fa-solid fa-circle-check me-1"></i>
               The student can log in directly using this password without a forced reset.
             </div>
@@ -1046,14 +1046,14 @@ const OrgAdmissionsEnrollment = () => {
                   navigator.clipboard?.writeText(`Roll No: ${issuedCredentials.rollNumber}\nEmail: ${issuedCredentials.email}\nTemporary Password: ${issuedCredentials.temporaryPassword}`);
                   showToast('Credentials copied to clipboard!');
                 }}
-                style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#334155', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
+                style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
               >
                 <i className="fa-regular fa-copy me-1"></i> Copy
               </button>
               <button
                 type="button"
                 onClick={() => setIssuedCredentials(null)}
-                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer', fontSize: '13px' }}
+                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer', fontSize: '13px' }}
               >
                 Done
               </button>

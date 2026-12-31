@@ -213,7 +213,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
           style={{
             color: 'var(--primary, #6366F1)',
             textDecoration: 'none',
-            fontSize: '14px',
+            fontSize: '13.5px',
             marginBottom: '12px',
             display: 'inline-flex',
             alignItems: 'center',
@@ -229,7 +229,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
             <span
               style={{
                 background: 'rgba(99, 102, 241, 0.12)',
-                color: '#4F46E5',
+                color: 'var(--c-brand)',
                 fontSize: '12px',
                 fontWeight: '700',
                 padding: '4px 10px',
@@ -240,20 +240,20 @@ const LmsAssessmentsAssignmentQuiz = () => {
             >
               <i className="fa-solid fa-stopwatch me-1"></i> CBT Online Quiz Assessment
             </span>
-            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
               {assessment?.name || 'Online MCQ Quiz'}
             </h1>
             {assessment?.subject && (
-              <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
+              <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: 0 }}>
                 {assessment.subject.code}: {assessment.subject.name}
               </p>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#4F46E5' }}>{assessment?.maxMarks || 0} Pts</div>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Max Marks</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)' }}>{assessment?.maxMarks || 0} Pts</div>
             </div>
             {remainingSeconds !== null && !isSubmittedLocked && (
               <div
@@ -265,24 +265,24 @@ const LmsAssessmentsAssignmentQuiz = () => {
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Time Remaining</div>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: remainingSeconds <= 60 ? '#DC2626' : '#0F172A' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Time Remaining</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: remainingSeconds <= 60 ? '#DC2626' : '#0F172A' }}>
                   {formatTimer(remainingSeconds)}
                 </div>
               </div>
             )}
             {canSeeAnswers && (
-              <div style={{ background: '#ECFDF5', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
-                <div style={{ fontSize: '11px', color: '#059669', fontWeight: '700' }}>Your Score</div>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: '#047857' }}>
+              <div style={{ background: 'var(--c-success-bg)', padding: '10px 16px', borderRadius: '12px', border: '1px solid #A7F3D0', textAlign: 'center' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>Your Score</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                   {submission?.score ?? 0} / {assessment?.maxMarks || 0}
                 </div>
               </div>
             )}
             {isSubmittedLocked && !canSeeAnswers && (
-              <div style={{ background: '#FFFBEB', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
-                <div style={{ fontSize: '11px', color: '#B45309', fontWeight: '700' }}>Status</div>
-                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400E' }}>
+              <div style={{ background: 'var(--c-warning-bg)', padding: '10px 16px', borderRadius: '12px', border: '1px solid #FCD34D', textAlign: 'center' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '700' }}>Status</div>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
                   Awaiting Publish
                 </div>
               </div>
@@ -292,14 +292,14 @@ const LmsAssessmentsAssignmentQuiz = () => {
       </div>
 
       {loading && (
-        <div className="card" style={{ borderRadius: '16px', padding: '40px', textAlign: 'center', border: '1px solid #E2E8F0' }}>
-          <i className="fa-solid fa-spinner fa-spin fa-2x" style={{ color: '#4F46E5' }}></i>
-          <div style={{ marginTop: '12px', color: '#64748B', fontWeight: '600' }}>Loading assessment questions...</div>
+        <div className="card" style={{ borderRadius: '16px', padding: '28px', textAlign: 'center', border: '1px solid var(--c-border)' }}>
+          <i className="fa-solid fa-spinner fa-spin fa-2x" style={{ color: 'var(--c-brand)' }}></i>
+          <div style={{ marginTop: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Loading assessment questions...</div>
         </div>
       )}
 
       {!loading && errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FCA5A5', color: 'var(--c-danger-fg)', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600' }}>
           <i className="fa-solid fa-triangle-exclamation me-2"></i>
           {errorMsg}
         </div>
@@ -313,7 +313,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
       )}
 
       {!loading && isSubmittedLocked && !canSeeAnswers && !submitBanner && (
-        <div style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ background: 'var(--c-warning-bg)', border: '1px solid #FCD34D', color: 'var(--c-warning-fg)', padding: '14px 18px', borderRadius: '12px', marginBottom: '20px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <i className="fa-solid fa-lock"></i>
           <span>Your submission is locked. Scores and official answer keys will appear once your faculty publishes results.</span>
         </div>
@@ -322,17 +322,17 @@ const LmsAssessmentsAssignmentQuiz = () => {
       {!loading && assessment && (
         <>
           {assessment.description && (
-            <div className="card" style={{ borderRadius: '14px', border: '1px solid #E2E8F0', padding: '16px 20px', marginBottom: '20px', background: '#F8FAFC' }}>
-              <div style={{ fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', marginBottom: '6px' }}>
+            <div className="card" style={{ borderRadius: '14px', border: '1px solid var(--c-border)', padding: '16px 20px', marginBottom: '20px', background: 'var(--c-surface-subtle)' }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', marginBottom: '6px' }}>
                 Instructions
               </div>
-              <div style={{ fontSize: '13.5px', color: '#334155', lineHeight: '1.6' }}>{assessment.description}</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.6' }}>{assessment.description}</div>
             </div>
           )}
 
           {questions.length === 0 ? (
-            <div className="card" style={{ borderRadius: '16px', padding: '32px', textAlign: 'center', border: '1px solid #E2E8F0' }}>
-              <p style={{ color: '#64748B', margin: 0 }}>No MCQ questions have been configured for this assessment yet.</p>
+            <div className="card" style={{ borderRadius: '16px', padding: '22px', textAlign: 'center', border: '1px solid var(--c-border)' }}>
+              <p style={{ color: 'var(--c-text-muted)', margin: 0 }}>No MCQ questions have been configured for this assessment yet.</p>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -349,16 +349,16 @@ const LmsAssessmentsAssignmentQuiz = () => {
                     className="card"
                     style={{
                       borderRadius: '14px',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid var(--c-border)',
                       padding: '20px',
-                      background: '#fff',
+                      background: 'var(--c-surface)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '800', color: '#4F46E5', background: 'rgba(99, 102, 241, 0.1)', padding: '4px 10px', borderRadius: '6px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)', background: 'rgba(99, 102, 241, 0.1)', padding: '4px 10px', borderRadius: '6px' }}>
                         Question {idx + 1} of {questions.length}
                       </span>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)' }}>
                         {q.marks || 1} {Number(q.marks || 1) === 1 ? 'Mark' : 'Marks'}
                         {assessment?.maxMarks && questions.reduce((s, item) => s + Number(item.marks || 1), 0) !== Number(assessment.maxMarks)
                           ? ` (scaled to ${assessment.maxMarks} Pts total)`
@@ -366,7 +366,7 @@ const LmsAssessmentsAssignmentQuiz = () => {
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '15px', fontWeight: '700', color: '#0F172A', marginBottom: '14px', lineHeight: '1.5' }}>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '14px', lineHeight: '1.5' }}>
                       {q.question}
                     </div>
 
@@ -399,9 +399,9 @@ const LmsAssessmentsAssignmentQuiz = () => {
                               background: bg,
                               cursor: isSubmittedLocked ? 'default' : 'pointer',
                               margin: 0,
-                              fontSize: '14px',
+                              fontSize: '13.5px',
                               fontWeight: isPicked ? '700' : '500',
-                              color: '#1E293B',
+                              color: 'var(--c-text-strong)',
                             }}
                           >
                             <input
@@ -413,16 +413,16 @@ const LmsAssessmentsAssignmentQuiz = () => {
                               style={{ cursor: isSubmittedLocked ? 'default' : 'pointer' }}
                             />
                             <span style={{ flex: 1 }}>
-                              <strong style={{ marginRight: '8px', color: '#64748B' }}>{String.fromCharCode(65 + optIdx)}.</strong>
+                              <strong style={{ marginRight: '8px', color: 'var(--c-text-muted)' }}>{String.fromCharCode(65 + optIdx)}.</strong>
                               {opt}
                             </span>
                             {isCorrectOpt && (
-                              <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                                 <i className="fa-solid fa-check me-1"></i> Correct
                               </span>
                             )}
                             {isWrongPick && (
-                              <span style={{ fontSize: '12px', fontWeight: '700', color: '#DC2626' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
                                 <i className="fa-solid fa-xmark me-1"></i> Incorrect
                               </span>
                             )}
@@ -439,10 +439,10 @@ const LmsAssessmentsAssignmentQuiz = () => {
           {!isSubmittedLocked && questions.length > 0 && (
             <div
               style={{
-                marginTop: '24px',
+                marginTop: '16px',
                 padding: '16px 20px',
-                background: '#fff',
-                border: '1px solid #E2E8F0',
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
                 borderRadius: '14px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -451,8 +451,8 @@ const LmsAssessmentsAssignmentQuiz = () => {
                 flexWrap: 'wrap',
               }}
             >
-              <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#475569' }}>
-                Answered: <span style={{ color: '#4F46E5' }}>{answeredCount}</span> / {questions.length} questions
+              <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text)' }}>
+                Answered: <span style={{ color: 'var(--c-brand)' }}>{answeredCount}</span> / {questions.length} questions
               </div>
               <button
                 type="button"
@@ -460,12 +460,12 @@ const LmsAssessmentsAssignmentQuiz = () => {
                 onClick={() => handleSubmit({ auto: false })}
                 className="btn btn-primary"
                 style={{
-                  background: '#4F46E5',
+                  background: 'var(--c-brand)',
                   border: 'none',
                   borderRadius: '10px',
                   padding: '10px 22px',
                   fontWeight: '700',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   color: '#fff',
                 }}
               >

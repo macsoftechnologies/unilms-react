@@ -79,7 +79,7 @@ const SuperAdminActivityLogs = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -103,14 +103,14 @@ const SuperAdminActivityLogs = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(100, 116, 139, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-clipboard-list"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Activity Logs
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
@@ -146,15 +146,15 @@ const SuperAdminActivityLogs = () => {
 
                 {/* Dynamic Stats Cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '22px' }}>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Total Audit Entries</div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary, #2563EB)', marginTop: '4px' }}>
                             {logs.length}
                         </div>
                     </div>
-                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <div className="stat-card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, var(--c-border))' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted, #64748b)', textTransform: 'uppercase' }}>Filtered Results</div>
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                             {filteredLogs.length}
                         </div>
                     </div>
@@ -180,9 +180,9 @@ const SuperAdminActivityLogs = () => {
                                 width: '100%',
                                 padding: '10px 14px 10px 38px',
                                 borderRadius: '10px',
-                                border: '1px solid var(--border-color, #e2e8f0)',
+                                border: '1px solid var(--border-color, var(--c-border))',
                                 background: 'var(--bg-card, #ffffff)',
-                                fontSize: '13.5px',
+                                fontSize: '13px',
                                 color: 'var(--text-main, #1e293b)',
                                 outline: 'none'
                             }}
@@ -191,10 +191,10 @@ const SuperAdminActivityLogs = () => {
                 </div>
 
                 {/* Modern Card Wrapped Table Container */}
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Date & Time</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Admin</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Action & Details</th>
@@ -216,11 +216,11 @@ const SuperAdminActivityLogs = () => {
                                         <td style={{ padding: '14px 20px', whiteSpace: 'nowrap', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
                                             <i className="fa-regular fa-clock me-1"></i> {log.created_at}
                                         </td>
-                                        <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--text-main, #1e293b)', fontSize: '13.5px' }}>
+                                        <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--text-main, #1e293b)', fontSize: '13px' }}>
                                             {log.admin_email}
                                         </td>
                                         <td style={{ padding: '14px 20px' }}>
-                                            <div style={{ fontWeight: '700', color: 'var(--text-main, #1e293b)', fontSize: '13.5px' }}>
+                                            <div style={{ fontWeight: '700', color: 'var(--text-main, #1e293b)', fontSize: '13px' }}>
                                                 {log.action}
                                             </div>
                                             <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', marginTop: '3px' }}>

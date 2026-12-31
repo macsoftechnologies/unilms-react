@@ -688,11 +688,11 @@ const OrgHrEmployeesIndex = () => {
             justifyContent: 'space-between',
             boxShadow: toastMsg.type === 'error' ? '0 4px 12px rgba(239, 68, 68, 0.25)' : '0 4px 12px rgba(16, 185, 129, 0.25)'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className={`fa-solid ${toastMsg.type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}`}></i>
               {toastMsg.text}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -726,18 +726,18 @@ const OrgHrEmployeesIndex = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
               }}
             >
               <i className="fa-solid fa-id-card-clip"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                HR Employee Roster &amp; Profiles
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Employees
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage teaching faculty, technical officers and administrative payroll contracts
+                Teaching and non-teaching staff.
               </p>
             </div>
           </div>
@@ -762,7 +762,7 @@ const OrgHrEmployeesIndex = () => {
                 borderRadius: '10px',
                 border: '1.5px solid #10B981',
                 background: 'rgba(16, 185, 129, 0.08)',
-                color: '#059669',
+                color: 'var(--c-success-fg)',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap'
               }}
@@ -775,7 +775,7 @@ const OrgHrEmployeesIndex = () => {
               className="btn btn-outline"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
             >
-              <i className="fa-solid fa-users" style={{ color: '#059669' }}></i>
+              <i className="fa-solid fa-users" style={{ color: 'var(--c-success-fg)' }}></i>
               <span>Staff Directory</span>
             </Link>
 {canRunPayroll && (
@@ -792,12 +792,12 @@ const OrgHrEmployeesIndex = () => {
         </div>
 
         {/* 2-Column Responsive Layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: canManageStaff ? 'minmax(300px, 360px) 1fr' : '1fr', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: canManageStaff ? 'minmax(300px, 360px) 1fr' : '1fr', gap: '16px' }}>
 
           {/* Onboarding Form Card */}
           {canManageStaff && (
           <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', height: 'fit-content' }}>
-            <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
+            <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)' }}>
               Onboard New Staff Member
             </h2>
             <form onSubmit={handleOnboard}>
@@ -844,7 +844,7 @@ const OrgHrEmployeesIndex = () => {
                   }}
                 />
                 {existingStaffCode && (
-                  <div style={{ color: '#DC2626', fontSize: '11.5px', marginTop: '5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ color: 'var(--c-danger-fg)', fontSize: '12px', marginTop: '5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <i className="fa-solid fa-circle-exclamation"></i>
                     <span>Staff Code '{formData.employee_code.toUpperCase()}' already exists (assigned to {existingStaffCode.full_name}).</span>
                   </div>
@@ -868,7 +868,7 @@ const OrgHrEmployeesIndex = () => {
                   }}
                 />
                 {existingStaffEmail && (
-                  <div style={{ color: '#DC2626', fontSize: '11.5px', marginTop: '5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ color: 'var(--c-danger-fg)', fontSize: '12px', marginTop: '5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <i className="fa-solid fa-circle-exclamation"></i>
                     <span>Email '{formData.email.toLowerCase()}' already exists for {existingStaffEmail.full_name}.</span>
                   </div>
@@ -877,7 +877,7 @@ const OrgHrEmployeesIndex = () => {
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                  Phone Number <span style={{ color: '#ef4444' }}>*</span> <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>(10 digits only)</span>
+                  Phone Number <span style={{ color: 'var(--c-danger-fg)' }}>*</span> <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 'normal' }}>(10 digits only)</span>
                 </label>
                 <input
                   type="tel"
@@ -899,7 +899,7 @@ const OrgHrEmployeesIndex = () => {
                   }}
                 />
                 {formData.phone && formData.phone.length < 10 && (
-                  <div style={{ color: '#D97706', fontSize: '11px', marginTop: '4px', fontWeight: '600' }}>
+                  <div style={{ color: 'var(--c-warning-fg)', fontSize: '12px', marginTop: '4px', fontWeight: '600' }}>
                     {10 - formData.phone.length} more digit(s) required ({formData.phone.length}/10)
                   </div>
                 )}
@@ -907,7 +907,7 @@ const OrgHrEmployeesIndex = () => {
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12.5px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
-                  Department {formData.staff_type === 'Non-Teaching' ? <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 'normal' }}>(Optional for Administrative Staff)</span> : <span style={{ color: '#ef4444' }}>*</span>}
+                  Department {formData.staff_type === 'Non-Teaching' ? <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: 'normal' }}>(Optional for Administrative Staff)</span> : <span style={{ color: 'var(--c-danger-fg)' }}>*</span>}
                 </label>
                 <select
                   required={formData.staff_type === 'Teaching'}
@@ -922,7 +922,7 @@ const OrgHrEmployeesIndex = () => {
                   ))}
                 </select>
                 {formData.department_id && (
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '12px', fontWeight: '600', color: '#4F46E5', cursor: 'pointer' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '12px', fontWeight: '600', color: 'var(--c-brand)', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={Boolean(formData.is_hod)}
@@ -953,7 +953,7 @@ const OrgHrEmployeesIndex = () => {
                   value={formData.employment_type || ''}
                   onChange={(e) => setFormData({ ...formData, employment_type: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 >
                   <option value="">-- Select Employment Type --</option>
                   {(employmentTypes.length > 0 ? employmentTypes : ['Regular', 'Contract', 'Visiting', 'Probation']).map((t) => (
@@ -963,17 +963,17 @@ const OrgHrEmployeesIndex = () => {
                     <option value={formData.employment_type}>{formData.employment_type}</option>
                   )}
                 </select>
-                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>Decides which leave types and yearly quotas apply (HR → HR Settings → Leave Policies).</div>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>Decides which leave types and yearly quotas apply (HR → HR Settings → Leave Policies).</div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Joining Date
                 </label>
                 <IndianDateInput
                   value={formData.joining_date || ''}
                   onChange={(val) => setFormData({ ...formData, joining_date: val })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 />
               </div>
 
@@ -1011,10 +1011,10 @@ const OrgHrEmployeesIndex = () => {
               {/* Enterprise IT Governance Notice */}
               <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                  <i className="fa-solid fa-shield-halved" style={{ color: '#6366F1', marginTop: '2px', fontSize: '13px' }}></i>
+                  <i className="fa-solid fa-shield-halved" style={{ color: 'var(--c-brand)', marginTop: '2px', fontSize: '13px' }}></i>
                   <div>
-                    <div style={{ fontSize: '12px', fontWeight: '700', color: '#4338CA' }}>IT Access Governance Notice</div>
-                    <div style={{ fontSize: '11px', color: '#4B5563', marginTop: '2px', lineHeight: '1.4' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-brand)' }}>Login access</div>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '2px', lineHeight: '1.4' }}>
                       HR onboards the employee profile. Portal login credentials, passwords, and security Access Groups are provisioned by the Central IT Administrator in <strong>System Settings → Users &amp; Logins</strong>.
                     </div>
                   </div>
@@ -1022,8 +1022,8 @@ const OrgHrEmployeesIndex = () => {
               </div>
 
               {formError && (
-                <div style={{ background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: '#991B1B', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px', fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '16px', color: '#EF4444', flexShrink: 0 }}></i>
+                <div style={{ background: 'var(--c-danger-bg)', border: '1.5px solid #FCA5A5', color: '#991B1B', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px', fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '16px', color: 'var(--c-danger-fg)', flexShrink: 0 }}></i>
                   <span style={{ fontWeight: '600' }}>{formError}</span>
                 </div>
               )}
@@ -1071,7 +1071,7 @@ const OrgHrEmployeesIndex = () => {
           {/* Employee Directory Table Card */}
           <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
             <div style={{ marginBottom: '16px' }}>
-              <h2 style={{ margin: '0 0 12px', fontSize: '17px', fontWeight: '700', color: 'var(--text-primary)' }}>
+              <h2 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Active Institutional Staff ({totalItems})
               </h2>
               <ListFilters
@@ -1110,11 +1110,11 @@ const OrgHrEmployeesIndex = () => {
               <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                    <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>CODE</th>
-                    <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>EMPLOYEE NAME</th>
-                    <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase' }}>DEPARTMENT &amp; ROLE</th>
-                    <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>BASE SALARY</th>
-                    <th style={{ padding: '12px 16px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>ACTION</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>CODE</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>EMPLOYEE NAME</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>DEPARTMENT &amp; ROLE</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>BASE SALARY</th>
+                    <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'right' }}>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1131,7 +1131,7 @@ const OrgHrEmployeesIndex = () => {
                     paginatedEmployees.map((e) => (
                       <tr key={e.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
-                          <span style={{ fontWeight: '700', color: '#059669', background: 'rgba(5, 150, 105, 0.08)', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' }}>
+                          <span style={{ fontWeight: '700', color: 'var(--c-success-fg)', background: 'rgba(5, 150, 105, 0.08)', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' }}>
                             {e.employee_code}
                           </span>
                         </td>
@@ -1143,20 +1143,20 @@ const OrgHrEmployeesIndex = () => {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <span style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{e.designation_name}</span>
                             {e.employment_type && (
-                              <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '999px', background: '#E0F2FE', color: '#0369A1' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '700', padding: '2px 7px', borderRadius: '999px', background: 'var(--c-info-bg)', color: '#0369A1' }}>
                                 {e.employment_type}
                               </span>
                             )}
                             {e.is_hod && (
-                              <span style={{ fontSize: '10px', fontWeight: '800', padding: '2px 7px', borderRadius: '999px', background: '#EDE9FE', color: '#6D28D9' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '700', padding: '2px 7px', borderRadius: '999px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)' }}>
                                 HOD
                               </span>
                             )}
                           </div>
                           <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{e.department_name}</span>
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
-                          {e.base_salary === null ? <span style={{ color: '#94a3b8', fontWeight: 500 }}>Restricted</span> : `₹${e.base_salary.toLocaleString('en-IN')}`}
+                        <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>
+                          {e.base_salary === null ? <span style={{ color: 'var(--c-text-muted)', fontWeight: 500 }}>Restricted</span> : `₹${e.base_salary.toLocaleString('en-IN')}`}
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           {canManageStaff && <div style={{ display: 'inline-flex', gap: '6px' }}>
@@ -1164,7 +1164,7 @@ const OrgHrEmployeesIndex = () => {
                               type="button"
                               onClick={() => handleStartEdit(e)}
                               className="btn btn-outline"
-                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #4F46E5', color: '#4F46E5', cursor: 'pointer' }}
+                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #4F46E5', color: 'var(--c-brand)', cursor: 'pointer' }}
                               title="Edit Staff"
                             >
                               <i className="fa-solid fa-pen"></i>
@@ -1173,7 +1173,7 @@ const OrgHrEmployeesIndex = () => {
                               type="button"
                               onClick={() => handleRemove(e.id, e.full_name)}
                               className="btn btn-outline"
-                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #EF4444', color: '#EF4444', cursor: 'pointer' }}
+                              style={{ padding: '5px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #EF4444', color: 'var(--c-danger-fg)', cursor: 'pointer' }}
                               title="Remove Staff"
                             >
                               <i className="fa-solid fa-trash"></i>
@@ -1216,7 +1216,7 @@ const OrgHrEmployeesIndex = () => {
           >
             <div
               style={{
-                background: '#ffffff',
+                background: 'var(--c-surface)',
                 borderRadius: '16px',
                 maxWidth: '960px',
                 width: '100%',
@@ -1225,18 +1225,18 @@ const OrgHrEmployeesIndex = () => {
                 flexDirection: 'column',
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
                 overflow: 'hidden',
-                border: '1px solid #E2E8F0'
+                border: '1px solid var(--c-border)'
               }}
             >
               {/* Modal Header */}
               <div
                 style={{
                   padding: '20px 24px',
-                  borderBottom: '1px solid #E2E8F0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: '#F8FAFC'
+                  background: 'var(--c-surface-subtle)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1250,17 +1250,17 @@ const OrgHrEmployeesIndex = () => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       color: '#fff',
-                      fontSize: '20px',
+                      fontSize: '18px',
                       boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)'
                     }}
                   >
                     <i className="fa-solid fa-file-excel"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+                    <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       Institutional Bulk Staff Onboarding
                     </h3>
-                    <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: '#64748B' }}>
+                    <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                       Upload staff rosters in Excel (.xlsx) or CSV format with real-time duplicate checking.
                     </p>
                   </div>
@@ -1271,8 +1271,8 @@ const OrgHrEmployeesIndex = () => {
                   style={{
                     background: 'none',
                     border: 'none',
-                    fontSize: '20px',
-                    color: '#94A3B8',
+                    fontSize: '18px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     padding: '6px'
                   }}
@@ -1282,34 +1282,34 @@ const OrgHrEmployeesIndex = () => {
               </div>
 
               {/* Modal Body */}
-              <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 
                 {bulkReport ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <div style={{ textAlign: 'center', padding: '12px 0 8px' }}>
-                      <div style={{ width: '54px', height: '54px', borderRadius: '50%', background: '#DCFCE7', color: '#166534', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', marginBottom: '10px' }}>
+                      <div style={{ width: '54px', height: '54px', borderRadius: '50%', background: 'var(--c-success-bg)', color: '#166534', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', marginBottom: '10px' }}>
                         <i className="fa-solid fa-circle-check"></i>
                       </div>
-                      <h4 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+                      <h4 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         Bulk Staff Onboarding Completed
                       </h4>
-                      <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+                      <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
                         Employee profiles have been created in HR and identity shells queued for IT provisioning.
                       </p>
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                      <div style={{ padding: '14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#64748B' }}>Total Processed</div>
-                        <div style={{ fontSize: '22px', fontWeight: '800', color: '#0F172A', marginTop: '2px' }}>{bulkReport.total || parsedRows.length}</div>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)' }}>Total Processed</div>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '2px' }}>{bulkReport.total || parsedRows.length}</div>
                       </div>
                       <div style={{ padding: '14px', borderRadius: '10px', background: '#F0FDF4', border: '1px solid #BBF7D0', textAlign: 'center' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: '#166534' }}>Successfully Onboarded</div>
-                        <div style={{ fontSize: '22px', fontWeight: '800', color: '#15803D', marginTop: '2px' }}>{bulkReport.imported || 0}</div>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '2px' }}>{bulkReport.imported || 0}</div>
                       </div>
                       <div style={{ padding: '14px', borderRadius: '10px', background: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#FEF2F2' : '#F8FAFC', border: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '1px solid #FECACA' : '1px solid #E2E8F0', textAlign: 'center' }}>
                         <div style={{ fontSize: '12px', fontWeight: '600', color: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#991B1B' : '#64748B' }}>Skipped / Conflicts</div>
-                        <div style={{ fontSize: '22px', fontWeight: '800', color: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#B91C1C' : '#0F172A', marginTop: '2px' }}>
+                        <div style={{ fontSize: '20px', fontWeight: '700', color: (bulkReport.failed > 0 || parsedRows.some(r => !r.isValid)) ? '#B91C1C' : '#0F172A', marginTop: '2px' }}>
                           {(bulkReport.failed || 0) + (parsedRows.filter(r => !r.isValid).length)}
                         </div>
                       </div>
@@ -1318,13 +1318,13 @@ const OrgHrEmployeesIndex = () => {
                     {/* Detailed list of what was skipped and why */}
                     {((bulkReport.errors && bulkReport.errors.length > 0) || parsedRows.some(r => !r.isValid)) && (
                       <div style={{ marginTop: '8px' }}>
-                        <div style={{ fontSize: '13px', fontWeight: '700', color: '#B91C1C', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-danger-fg)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <i className="fa-solid fa-triangle-exclamation"></i>
                           <span>Audit of Skipped Rows &amp; Reasons:</span>
                         </div>
                         <div style={{ border: '1px solid #FECACA', borderRadius: '8px', overflowX: 'auto', maxHeight: '200px' }}>
                           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                            <thead style={{ background: '#FEF2F2', position: 'sticky', top: 0 }}>
+                            <thead style={{ background: 'var(--c-danger-bg)', position: 'sticky', top: 0 }}>
                               <tr>
                                 <th style={{ padding: '8px 12px', textAlign: 'left', color: '#991B1B', fontWeight: '700' }}>Row</th>
                                 <th style={{ padding: '8px 12px', textAlign: 'left', color: '#991B1B', fontWeight: '700' }}>Staff Code / Email</th>
@@ -1336,14 +1336,14 @@ const OrgHrEmployeesIndex = () => {
                                 <tr key={`sk-${i}`} style={{ borderBottom: '1px solid #FEE2E2', background: '#FFFDFD' }}>
                                   <td style={{ padding: '8px 12px', fontWeight: '700' }}>#{r.rowNumber}</td>
                                   <td style={{ padding: '8px 12px', fontWeight: '600' }}>{r.employee_code} ({r.email})</td>
-                                  <td style={{ padding: '8px 12px', color: '#B91C1C', fontWeight: '600' }}>{r.conflictReason}</td>
+                                  <td style={{ padding: '8px 12px', color: 'var(--c-danger-fg)', fontWeight: '600' }}>{r.conflictReason}</td>
                                 </tr>
                               ))}
                               {(bulkReport.errors || []).map((err, i) => (
                                 <tr key={`be-${i}`} style={{ borderBottom: '1px solid #FEE2E2', background: '#FFFDFD' }}>
                                   <td style={{ padding: '8px 12px', fontWeight: '700' }}>#{err.row || '—'}</td>
                                   <td style={{ padding: '8px 12px', fontWeight: '600' }}>{err.code || err.email || '—'}</td>
-                                  <td style={{ padding: '8px 12px', color: '#B91C1C', fontWeight: '600' }}>{err.reason}</td>
+                                  <td style={{ padding: '8px 12px', color: 'var(--c-danger-fg)', fontWeight: '600' }}>{err.reason}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1357,10 +1357,10 @@ const OrgHrEmployeesIndex = () => {
                     {/* Step 1: Download Templates */}
                 <div
                   style={{
-                    background: '#F1F5F9',
+                    background: 'var(--c-surface-subtle)',
                     borderRadius: '12px',
                     padding: '16px 20px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid var(--c-border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -1369,11 +1369,11 @@ const OrgHrEmployeesIndex = () => {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <i className="fa-solid fa-cloud-arrow-down" style={{ color: '#059669' }}></i>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <i className="fa-solid fa-cloud-arrow-down" style={{ color: 'var(--c-success-fg)' }}></i>
                       <span>Step 1: Download Pre-Formatted Template</span>
                     </div>
-                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#64748B' }}>
+                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Includes standard column headers pre-filled with all 11 institutional roles.
                     </p>
                   </div>
@@ -1387,9 +1387,9 @@ const OrgHrEmployeesIndex = () => {
                         fontSize: '12px',
                         fontWeight: '700',
                         borderRadius: '8px',
-                        background: '#fff',
+                        background: 'var(--c-surface)',
                         border: '1.5px solid #10B981',
-                        color: '#059669',
+                        color: 'var(--c-success-fg)',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -1408,9 +1408,9 @@ const OrgHrEmployeesIndex = () => {
                         fontSize: '12px',
                         fontWeight: '700',
                         borderRadius: '8px',
-                        background: '#fff',
-                        border: '1.5px solid #CBD5E1',
-                        color: '#475569',
+                        background: 'var(--c-surface)',
+                        border: '1.5px solid var(--c-border)',
+                        color: 'var(--c-text)',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -1429,9 +1429,9 @@ const OrgHrEmployeesIndex = () => {
                         fontSize: '12px',
                         fontWeight: '700',
                         borderRadius: '8px',
-                        background: '#fff',
+                        background: 'var(--c-surface)',
                         border: '1.5px solid #8B5CF6',
-                        color: '#7C3AED',
+                        color: 'var(--c-brand)',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -1446,14 +1446,14 @@ const OrgHrEmployeesIndex = () => {
 
                 {/* Step 2: Upload Area */}
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <i className="fa-solid fa-cloud-arrow-up" style={{ color: '#059669' }}></i>
+                  <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <i className="fa-solid fa-cloud-arrow-up" style={{ color: 'var(--c-success-fg)' }}></i>
                     <span>Step 2: Upload Updated Excel (.xlsx) or CSV</span>
                   </div>
                   <div
                     onClick={() => fileInputRef.current?.click()}
                     style={{
-                      border: '2px dashed #CBD5E1',
+                      border: '2px dashed var(--c-border)',
                       borderRadius: '12px',
                       padding: '24px 20px',
                       textAlign: 'center',
@@ -1473,19 +1473,19 @@ const OrgHrEmployeesIndex = () => {
                     <i className={`fa-solid ${bulkFileName ? 'fa-circle-check' : 'fa-file-excel'}`} style={{ fontSize: '32px', color: bulkFileName ? '#059669' : '#94A3B8', marginBottom: '8px' }}></i>
                     {bulkFileName ? (
                       <div>
-                        <div style={{ fontWeight: '700', color: '#059669', fontSize: '14px' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13.5px' }}>
                           {bulkFileName}
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                           Loaded {parsedRows.length} rows. Click to choose another file.
                         </div>
                       </div>
                     ) : (
                       <div>
-                        <div style={{ fontWeight: '700', color: '#334155', fontSize: '14px' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--c-text)', fontSize: '13.5px' }}>
                           Click or drag &amp; drop your Excel (.xlsx) or CSV file here
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                           Supports Microsoft Excel (.xlsx, .xls) and CSV (.csv) files
                         </div>
                       </div>
@@ -1498,19 +1498,19 @@ const OrgHrEmployeesIndex = () => {
                   <div>
                     {/* Validation Summary Badges */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
-                      <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <i className="fa-solid fa-list-check" style={{ color: '#059669' }}></i>
+                      <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <i className="fa-solid fa-list-check" style={{ color: 'var(--c-success-fg)' }}></i>
                         <span>Step 3: Verification &amp; Duplicate Audit Preview</span>
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
-                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#F1F5F9', color: '#475569', fontWeight: '700' }}>
+                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontWeight: '700' }}>
                           Total: {parsedRows.length}
                         </span>
-                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#DCFCE7', color: '#166534', fontWeight: '700' }}>
+                        <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: 'var(--c-success-bg)', color: '#166534', fontWeight: '700' }}>
                           Valid: {parsedRows.filter(r => r.isValid).length}
                         </span>
                         {parsedRows.some(r => !r.isValid) && (
-                          <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: '#FEE2E2', color: '#991B1B', fontWeight: '700' }}>
+                          <span style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '20px', background: 'var(--c-danger-bg)', color: '#991B1B', fontWeight: '700' }}>
                             Conflicts: {parsedRows.filter(r => !r.isValid).length}
                           </span>
                         )}
@@ -1518,25 +1518,25 @@ const OrgHrEmployeesIndex = () => {
                     </div>
 
                     {parsedRows.some(r => !r.isValid) && (
-                      <div style={{ padding: '10px 14px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: '12.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--c-danger-bg)', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: '12.5px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <i className="fa-solid fa-triangle-exclamation"></i>
                         <span>Some rows have existing staff codes or emails. Only the valid rows will be imported.</span>
                       </div>
                     )}
 
                     {/* Preview Table */}
-                    <div style={{ border: '1px solid #E2E8F0', borderRadius: '10px', overflowX: 'auto', maxHeight: '280px' }}>
+                    <div style={{ border: '1px solid var(--c-border)', borderRadius: '10px', overflowX: 'auto', maxHeight: '280px' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
-                        <thead style={{ background: '#F8FAFC', position: 'sticky', top: 0, zIndex: 1 }}>
+                        <thead style={{ background: 'var(--c-surface-subtle)', position: 'sticky', top: 0, zIndex: 1 }}>
                           <tr>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>#</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Status</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Code</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Name</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Email</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Department</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Designation</th>
-                            <th style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#475569', borderBottom: '1px solid #E2E8F0' }}>Salary</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>#</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Status</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Code</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Name</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Email</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Department</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Designation</th>
+                            <th style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: 'var(--c-text)', borderBottom: '1px solid var(--c-border)' }}>Salary</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1548,18 +1548,18 @@ const OrgHrEmployeesIndex = () => {
                                 background: r.isValid ? 'transparent' : '#FFF5F5'
                               }}
                             >
-                              <td style={{ padding: '10px 12px', color: '#64748B' }}>{r.rowNumber}</td>
+                              <td style={{ padding: '10px 12px', color: 'var(--c-text-muted)' }}>{r.rowNumber}</td>
                               <td style={{ padding: '10px 12px' }}>
                                 {r.isValid ? (
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#DCFCE7', color: '#15803D', fontSize: '11px', fontWeight: '700' }}>
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700' }}>
                                     <i className="fa-solid fa-circle-check"></i> Ready
                                   </span>
                                 ) : (
                                   <div>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: '#FEE2E2', color: '#B91C1C', fontSize: '11px', fontWeight: '700' }}>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '12px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: '700' }}>
                                       <i className="fa-solid fa-circle-exclamation"></i> Skipped
                                     </span>
-                                    <div style={{ fontSize: '11px', color: '#B91C1C', marginTop: '4px', fontWeight: '600', maxWidth: '240px', lineHeight: '1.3' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', marginTop: '4px', fontWeight: '600', maxWidth: '240px', lineHeight: '1.3' }}>
                                       {r.conflictReason}
                                     </div>
                                   </div>
@@ -1571,22 +1571,22 @@ const OrgHrEmployeesIndex = () => {
                               <td style={{ padding: '10px 12px', fontWeight: '600' }}>
                                 {r.first_name} {r.last_name || ''}
                               </td>
-                              <td style={{ padding: '10px 12px', color: '#64748B' }}>
+                              <td style={{ padding: '10px 12px', color: 'var(--c-text-muted)' }}>
                                 {r.email}
                               </td>
-                              <td style={{ padding: '10px 12px', color: '#475569' }}>
+                              <td style={{ padding: '10px 12px', color: 'var(--c-text)' }}>
                                 <div style={{ fontWeight: '600' }}>{r.department}</div>
                                 {r.deptWarning && (
-                                  <div style={{ fontSize: '10.5px', color: '#B45309', background: '#FEF3C7', padding: '2px 6px', borderRadius: '4px', marginTop: '3px', display: 'inline-block' }}>
+                                  <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', padding: '2px 6px', borderRadius: '4px', marginTop: '3px', display: 'inline-block' }}>
                                     <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '4px' }}></i>
                                     {r.deptWarning}
                                   </div>
                                 )}
                               </td>
-                              <td style={{ padding: '10px 12px', color: '#475569' }}>
+                              <td style={{ padding: '10px 12px', color: 'var(--c-text)' }}>
                                 {r.designation}
                               </td>
-                              <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>
+                              <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                                 ₹{Number(r.base_salary).toLocaleString('en-IN')}
                               </td>
                             </tr>
@@ -1605,11 +1605,11 @@ const OrgHrEmployeesIndex = () => {
               <div
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #E2E8F0',
+                  borderTop: '1px solid var(--c-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: '#F8FAFC'
+                  background: 'var(--c-surface-subtle)'
                 }}
               >
                 {bulkReport ? (
@@ -1654,16 +1654,16 @@ const OrgHrEmployeesIndex = () => {
                         fontSize: '13px',
                         fontWeight: '600',
                         cursor: 'pointer',
-                        background: '#fff',
-                        border: '1px solid #CBD5E1',
-                        color: '#475569'
+                        background: 'var(--c-surface)',
+                        border: '1px solid var(--c-border)',
+                        color: 'var(--c-text)'
                       }}
                     >
                       Cancel
                     </button>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                       {parsedRows.filter(r => r.isValid).length > 0 && (
-                        <span style={{ fontSize: '13px', color: '#059669', fontWeight: '600' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--c-success-fg)', fontWeight: '600' }}>
                           {parsedRows.filter(r => r.isValid).length} ready to onboard
                         </span>
                       )}
@@ -1712,22 +1712,22 @@ const OrgHrEmployeesIndex = () => {
 
         {createdCreds && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-            <div role="dialog" aria-modal="true" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
+            <div role="dialog" aria-modal="true" style={{ background: 'var(--card-bg, #ffffff)', borderRadius: '18px', maxWidth: '460px', width: '100%', padding: '26px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
                   <i className="fa-solid fa-key"></i>
                 </div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-primary, #1e293b)' }}>Staff Portal Credentials (Shown Once)</h3>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary, #1e293b)' }}>Staff Portal Credentials (Shown Once)</h3>
               </div>
-              <p style={{ margin: '0 0 14px', fontSize: '13.5px', color: 'var(--text-secondary, #64748b)', lineHeight: 1.5 }}>
+              <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--text-secondary, #64748b)', lineHeight: 1.5 }}>
                 Share these one-time login credentials with <strong>{createdCreds.name}</strong>. They will be prompted to change their password on first sign-in.
               </p>
-              <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13.5px', lineHeight: 1.7 }}>
+              <div style={{ background: 'rgba(99, 102, 241, 0.06)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13px', lineHeight: 1.7 }}>
                 <div><strong>College Code:</strong> <code>{createdCreds.collegeCode}</code></div>
                 <div><strong>Login Address:</strong> <code>{createdCreds.loginUrl}</code></div>
                 <div><strong>Employee Code:</strong> <code>{createdCreds.employeeCode}</code></div>
                 <div><strong>Email:</strong> <code>{createdCreds.email}</code></div>
-                <div><strong>One-Time Password:</strong> <code style={{ fontWeight: 800, color: '#4F46E5' }}>{createdCreds.temporaryPassword}</code></div>
+                <div><strong>One-Time Password:</strong> <code style={{ fontWeight: 700, color: 'var(--c-brand)' }}>{createdCreds.temporaryPassword}</code></div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button

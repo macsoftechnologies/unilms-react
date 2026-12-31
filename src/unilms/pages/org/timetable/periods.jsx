@@ -331,7 +331,7 @@ const OrgTimetablePeriods = () => {
       <div style={{ marginBottom: '20px' }}>
         <Link 
           to="/unilms/org/timetable" 
-          style={{ color: '#7C3AED', textDecoration: 'none', fontSize: '13.5px', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          style={{ color: 'var(--c-brand)', textDecoration: 'none', fontSize: '13px', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
           <i className="fa-solid fa-arrow-left"></i> Back to Timetable Templates
         </Link>
@@ -360,12 +360,12 @@ const OrgTimetablePeriods = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
@@ -373,8 +373,8 @@ const OrgTimetablePeriods = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Class Periods &amp; Bell Schedule Configurations
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Periods and bell times
               </h2>
             </div>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -388,7 +388,7 @@ const OrgTimetablePeriods = () => {
             type="button" 
             className="btn btn-outline" 
             onClick={handleSortChronologically}
-            style={{ padding: '9px 15px', borderRadius: '10px', fontWeight: '700', fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4F46E5', borderColor: '#c7d2fe', background: '#f5f3ff', cursor: 'pointer' }}
+            style={{ padding: '9px 15px', borderRadius: '10px', fontWeight: '700', fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--c-brand)', borderColor: '#c7d2fe', background: 'var(--c-brand-tint)', cursor: 'pointer' }}
             title="Auto-sort slots chronologically by time"
           >
             <i className="fa-solid fa-arrow-down-short-wide"></i>
@@ -398,7 +398,7 @@ const OrgTimetablePeriods = () => {
             type="button" 
             className="btn btn-primary" 
             onClick={() => setIsModalOpen(true)} 
-            style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)', color: '#fff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', whiteSpace: 'nowrap', cursor: 'pointer' }}
+            style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', whiteSpace: 'nowrap', cursor: 'pointer' }}
           >
             <i className="fa-solid fa-wand-magic-sparkles"></i>
             <span>⚡ Auto-Generate Schedule</span>
@@ -408,20 +408,20 @@ const OrgTimetablePeriods = () => {
             className="btn btn-outline" 
             style={{ background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '10px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
             <span>Timetable Hub</span>
           </Link>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px' }}>
         {/* Configured Periods Table Card */}
         <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-            <h3 style={{ margin: '0', fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
+            <h3 style={{ margin: '0', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Configured Daily Periods ({periods.length} Slots)
             </h3>
-            <span style={{ fontSize: '12px', color: '#64748b' }}>
+            <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
               Use <i className="fa-solid fa-arrow-up text-primary"></i> <i className="fa-solid fa-arrow-down text-primary"></i> to shift order
             </span>
           </div>
@@ -430,7 +430,7 @@ const OrgTimetablePeriods = () => {
             <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-main, #f8fafc)', borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '12px 14px', fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', width: '60px', textAlign: 'center' }}>Shift</th>
+                  <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', width: '60px', textAlign: 'center' }}>Shift</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Period / Break Name</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Time Slot</th>
                   <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', textAlign: 'center' }}>Slot Category</th>
@@ -466,7 +466,7 @@ const OrgTimetablePeriods = () => {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              fontSize: '10px',
+                              fontSize: '12px',
                             }}
                             title="Shift Up"
                           >
@@ -487,7 +487,7 @@ const OrgTimetablePeriods = () => {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              fontSize: '10px',
+                              fontSize: '12px',
                             }}
                             title="Shift Down"
                           >
@@ -503,11 +503,11 @@ const OrgTimetablePeriods = () => {
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                         {p.is_break ? (
-                          <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#d97706', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px' }}>
+                          <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
                             <i className="fa-solid fa-mug-hot me-1"></i> {p.period_name.toLowerCase().includes('lunch') ? 'Lunch Recess' : 'Morning Break'}
                           </span>
                         ) : (
-                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '11.5px' }}>
+                          <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', fontSize: '12px' }}>
                             <i className="fa-solid fa-chalkboard-user me-1"></i> Academic Class
                           </span>
                         )}
@@ -518,7 +518,7 @@ const OrgTimetablePeriods = () => {
                             type="button" 
                             onClick={() => handleOpenEdit(p)}
                             className="btn-icon" 
-                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#4F46E5', cursor: 'pointer' }} 
+                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: 'var(--c-brand)', cursor: 'pointer' }} 
                             title="Edit Period Slot"
                           >
                             <i className="fa-solid fa-pen-to-square"></i>
@@ -527,7 +527,7 @@ const OrgTimetablePeriods = () => {
                             type="button" 
                             onClick={() => handleDelete(p.id, p.period_name)}
                             className="btn-icon text-danger" 
-                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: '#DC2626', cursor: 'pointer' }} 
+                            style={{ background: 'none', border: '1px solid var(--border-color)', padding: '6px 10px', borderRadius: '6px', color: 'var(--c-danger-fg)', cursor: 'pointer' }} 
                             title="Delete Slot"
                           >
                             <i className="fa-solid fa-trash"></i>
@@ -554,8 +554,8 @@ const OrgTimetablePeriods = () => {
         {/* Add Slot Card */}
         <div>
           <div className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '20px' }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
-              <i className="fa-solid fa-plus-circle me-1" style={{ color: '#7C3AED' }}></i> Add Custom Slot
+            <h3 style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
+              <i className="fa-solid fa-plus-circle me-1" style={{ color: 'var(--c-brand)' }}></i> Add Custom Slot
             </h3>
             <form onSubmit={handleAddPeriod}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
@@ -618,7 +618,7 @@ const OrgTimetablePeriods = () => {
               <button 
                 type="submit" 
                 className="btn btn-primary" 
-                style={{ width: '100%', background: '#7C3AED', border: 'none', padding: '10px', fontWeight: '700', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
+                style={{ width: '100%', background: 'var(--c-brand)', border: 'none', padding: '10px', fontWeight: '700', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-plus me-1"></i> Add Period Slot
               </button>
@@ -650,7 +650,7 @@ const OrgTimetablePeriods = () => {
         >
           <div 
             style={{ 
-              background: '#fff', 
+              background: 'var(--c-surface)', 
               borderRadius: '16px', 
               maxWidth: '460px', 
               width: '100%', 
@@ -658,8 +658,8 @@ const OrgTimetablePeriods = () => {
               boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
             }}
           >
-            <div style={{ background: 'linear-gradient(135deg, #4F46E5, #3730A3)', color: '#fff', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ background: 'var(--c-brand)', color: '#fff', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-pen-to-square"></i> Edit Period Slot
               </h3>
               <button 
@@ -668,7 +668,7 @@ const OrgTimetablePeriods = () => {
                   setIsEditModalOpen(false);
                   setEditingPeriod(null);
                 }} 
-                style={{ color: '#fff', background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}
+                style={{ color: '#fff', background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -758,7 +758,7 @@ const OrgTimetablePeriods = () => {
                 <button 
                   type="submit" 
                   className="btn btn-primary"
-                  style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
+                  style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}
                 >
                   Save Changes
                 </button>
@@ -776,18 +776,18 @@ const OrgTimetablePeriods = () => {
         }}
       >
         <div className="drawer-content" style={{ maxWidth: '540px' }}>
-          <div className="drawer-header" style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#fff' }}>
+          <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#fff' }}>
               <i className="fa-solid fa-wand-magic-sparkles me-2"></i> Auto-Generate Timetable Schedule
             </h3>
-            <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ color: '#fff', background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>
+            <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ color: '#fff', background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
 
           <div className="drawer-body" style={{ padding: '22px' }}>
             <div style={{ background: 'rgba(124, 58, 237, 0.06)', border: '1px solid rgba(124, 58, 237, 0.2)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px', fontSize: '13px', color: 'var(--text-primary)' }}>
-              <i className="fa-solid fa-circle-info me-1" style={{ color: '#7C3AED' }}></i> Automatically generate standard 7 academic lecture periods and morning/lunch break intervals according to UGC collegiate guidelines.
+              <i className="fa-solid fa-circle-info me-1" style={{ color: 'var(--c-brand)' }}></i> Automatically generate standard 7 academic lecture periods and morning/lunch break intervals according to UGC collegiate guidelines.
             </div>
 
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
@@ -799,7 +799,7 @@ const OrgTimetablePeriods = () => {
             <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)} style={{ padding: '8px 16px', borderRadius: '8px', cursor: 'pointer' }}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" onClick={handleAutoGen} style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}>
+            <button type="button" className="btn btn-primary" onClick={handleAutoGen} style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' }}>
               Generate Timetable Now
             </button>
           </div>

@@ -63,11 +63,11 @@ const ParentHostel = () => {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>Hostel &amp; Outing Consent</h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Hostel &amp; Outing Consent</h2>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
             View your ward&apos;s hostel room allotment and approve or revoke outing gatepass consent.
           </p>
         </div>
@@ -91,20 +91,20 @@ const ParentHostel = () => {
       </div>
 
       {loading ? (
-        <div style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>Loading hostel details...</div>
+        <div style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading hostel details...</div>
       ) : (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '15px', fontWeight: 700 }}>Room Allotments</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Room Allotments</h4>
             {allocations.length === 0 ? (
-              <div style={{ color: '#64748B', fontSize: '13px' }}>No hostel room allotted for this ward.</div>
+              <div style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>No hostel room allotted for this ward.</div>
             ) : (
               <div style={{ display: 'grid', gap: '10px' }}>
                 {allocations.map((a) => (
-                  <div key={a.id} style={{ padding: '12px', border: '1px solid #E2E8F0', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div key={a.id} style={{ padding: '12px', border: '1px solid var(--c-border)', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <strong>{a.room?.hostel?.name || 'Hostel'} &bull; Room {a.room?.roomNumber || '—'}</strong>
-                      <div style={{ fontSize: '12px', color: '#64748B' }}>Bed: {a.bedNumber || '—'} &bull; {a.room?.roomType || 'Standard'}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Bed: {a.bedNumber || '—'} &bull; {a.room?.roomType || 'Standard'}</div>
                     </div>
                     <span className="badge bg-success">{a.status}</span>
                   </div>
@@ -113,10 +113,10 @@ const ParentHostel = () => {
             )}
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '15px', fontWeight: 700 }}>Outing &amp; Gatepass Requests</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Outing &amp; Gatepass Requests</h4>
             {outings.length === 0 ? (
-              <div style={{ color: '#64748B', fontSize: '13px' }}>No outing requests recorded.</div>
+              <div style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>No outing requests recorded.</div>
             ) : (
               <div className="table-responsive">
                 <table className="table table-hover" style={{ fontSize: '13px' }}>

@@ -17,14 +17,14 @@ const OrgAcademicsSetup = () => {
   return (
     <section className="view-section active">
       <div className="view-header" style={{ marginBottom: '16px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>College setup checklist</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>College setup checklist</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '4px 0 0' }}>
-          Work top to bottom. Each step links to its screen; most steps can also be filled from Excel in Systems → Data Import.
+          Work top to bottom; each step opens its screen.
         </p>
       </div>
 
-      {error && <div className="card" style={{ padding: '14px', color: '#B91C1C' }}>{error}</div>}
-      {!data && !error && <div className="card" style={{ padding: '14px', color: '#64748B' }}>Loading…</div>}
+      {error && <div className="card" style={{ padding: '14px', color: 'var(--c-danger-fg)' }}>{error}</div>}
+      {!data && !error && <div className="card" style={{ padding: '14px', color: 'var(--c-text-muted)' }}>Loading…</div>}
 
       {data && (
         <>
@@ -51,7 +51,7 @@ const OrgAcademicsSetup = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: '12px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     background: s.status === 'done' ? '#DCFCE7' : '#FEF3C7',
                     color: s.status === 'done' ? '#166534' : '#92400E',
                   }}
@@ -59,8 +59,8 @@ const OrgAcademicsSetup = () => {
                   {s.status === 'done' ? <i className="fa-solid fa-check"></i> : idx + 1}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: '14px' }}>{s.title}</div>
-                  <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>{s.detail}</div>
+                  <div style={{ fontWeight: 700, fontSize: '13.5px' }}>{s.title}</div>
+                  <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', marginTop: '2px' }}>{s.detail}</div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', whiteSpace: 'nowrap' }}>
                   {s.importType && (
@@ -68,7 +68,7 @@ const OrgAcademicsSetup = () => {
                       Import from Excel
                     </Link>
                   )}
-                  <Link to={s.link} style={{ fontSize: '12.5px', fontWeight: 700, color: '#4F46E5' }}>
+                  <Link to={s.link} style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--c-brand)' }}>
                     Open →
                   </Link>
                 </div>

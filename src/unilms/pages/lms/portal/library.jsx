@@ -31,11 +31,11 @@ const LmsPortalLibrary = () => {
   const activeCount = issues.filter((i) => !['RETURNED', 'LOST'].includes(String(i.status || '').toUpperCase())).length;
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>My Library Books</h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>My Library Books</h2>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
             View books issued to your library account, due dates, and any overdue fines.
           </p>
         </div>
@@ -44,11 +44,11 @@ const LmsPortalLibrary = () => {
         </span>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
+      <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px' }}>
         {loading ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>Loading issued books...</div>
+          <div style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading issued books...</div>
         ) : issues.length === 0 ? (
-          <div style={{ padding: '28px', textAlign: 'center', color: '#64748B' }}>
+          <div style={{ padding: '20px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
             No library books have been issued to your account yet.
           </div>
         ) : (
@@ -74,7 +74,7 @@ const LmsPortalLibrary = () => {
                       <td><code>{i.book?.accessionNo || '—'}</code></td>
                       <td>
                         <strong>{i.book?.title || 'Book'}</strong>
-                        {i.book?.author && <div style={{ fontSize: '11.5px', color: '#64748B' }}>{i.book.author}</div>}
+                        {i.book?.author && <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{i.book.author}</div>}
                       </td>
                       <td>{formatDate(i.issueDate)}</td>
                       <td style={{ color: isOverdue ? '#DC2626' : 'inherit', fontWeight: isOverdue ? 700 : 400 }}>

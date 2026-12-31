@@ -326,8 +326,8 @@ export default function OrgInternshipsV2Tpo() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ margin: 0 }}>Internship Management (v2)</h2>
-          <div style={{ color: '#64748b', fontSize: '13px' }}>Postings, Roadmaps, Offers, Supervisor Tokens, Audit & Verified Certificates</div>
+          <h2 style={{ margin: 0 }}>Internships</h2>
+          <div style={{ color: 'var(--c-text-muted)', fontSize: '13px' }}>Postings, Roadmaps, Offers, Supervisor Tokens, Audit & Verified Certificates</div>
         </div>
         {tab === 'postings' && (
           <button type="button" className="btn btn-primary" onClick={() => openPostingForm(null)}>
@@ -343,7 +343,7 @@ export default function OrgInternshipsV2Tpo() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e2e8f0', marginBottom: '16px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--c-border)', marginBottom: '16px', flexWrap: 'wrap' }}>
         {[
           { key: 'postings', label: 'Postings & Roadmaps' },
           { key: 'applications', label: 'Applications & Offers' },
@@ -366,7 +366,7 @@ export default function OrgInternshipsV2Tpo() {
       {tab === 'postings' && (
         <div className="card" style={{ padding: '16px' }}>
           {loading && <div>Loading postings...</div>}
-          {!loading && postings.length === 0 && <div style={{ color: '#64748b' }}>No internship postings yet.</div>}
+          {!loading && postings.length === 0 && <div style={{ color: 'var(--c-text-muted)' }}>No internship postings yet.</div>}
           {postings.length > 0 && (
             <div style={{ overflowX: 'auto' }}>
               <table className="table table-hover">
@@ -385,7 +385,7 @@ export default function OrgInternshipsV2Tpo() {
                     <tr key={p.id}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{p.roleTitle || p.title}</div>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>{p.companyName}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{p.companyName}</div>
                       </td>
                       <td>{p.workMode || p.mode || 'Onsite'}{p.location ? ` · ${p.location}` : ''}</td>
                       <td>{postingWeeks(p) ? `${postingWeeks(p)} wks` : '-'}</td>
@@ -506,11 +506,11 @@ export default function OrgInternshipsV2Tpo() {
                   <tr key={a.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{a.student?.name || `${a.student?.firstName || ''} ${a.student?.lastName || ''}`.trim() || '-'}</div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>{a.student?.rollNumber || a.student?.email || ''}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{a.student?.rollNumber || a.student?.email || ''}</div>
                     </td>
                     <td>
                       <div>{a.posting?.roleTitle || a.posting?.title || '-'}</div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>{a.posting?.companyName || ''}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{a.posting?.companyName || ''}</div>
                     </td>
                     <td><span className="badge bg-info text-dark">{a.status}</span></td>
                     <td>{(a.mentor || a.mentorStaff) ? `${(a.mentor || a.mentorStaff).firstName || ''} ${(a.mentor || a.mentorStaff).lastName || ''}`.trim() : '-'}</td>
@@ -593,7 +593,7 @@ export default function OrgInternshipsV2Tpo() {
                   </tr>
                 ))}
                 {!loading && applications.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>No matching applications.</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No matching applications.</td></tr>
                 )}
               </tbody>
             </table>
@@ -628,18 +628,18 @@ export default function OrgInternshipsV2Tpo() {
                   <tr key={a.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{a.student?.name || `${a.student?.firstName || ''} ${a.student?.lastName || ''}`.trim() || '—'}</div>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>{a.student?.rollNumber || '—'}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{a.student?.rollNumber || '—'}</div>
                     </td>
                     <td>{a.posting?.roleTitle || a.posting?.title || '—'} ({a.posting?.companyName || '—'})</td>
                     <td>
                       <span className="badge bg-secondary">{a.status || '—'}</span>
                       {(a.auditStatus || a.tpoAuditStatus) && (
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Audit: {auditState.replace('_', ' ')}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>Audit: {auditState.replace('_', ' ')}</div>
                       )}
                     </td>
                     <td>
                       {a.finalScore != null ? `${a.finalScore}%` : '-'}
-                      {a.finalGrade ? <div style={{ fontSize: '11px', color: '#64748b' }}>Grade: {a.finalGrade}</div> : null}
+                      {a.finalGrade ? <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Grade: {a.finalGrade}</div> : null}
                     </td>
                     <td>
                       {a.certificateNumber ? (
@@ -748,7 +748,7 @@ export default function OrgInternshipsV2Tpo() {
                   );
                 })}
                 {!loading && auditQueue.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>No items in audit queue.</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No items in audit queue.</td></tr>
                 )}
               </tbody>
             </table>
@@ -793,7 +793,7 @@ export default function OrgInternshipsV2Tpo() {
               />
             </div>
           </div>
-          <div style={{ marginTop: '10px', fontSize: '12px', color: '#64748b' }}>
+          <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
             Total Weight: {Object.values(grading.weights || {}).reduce((s, v) => s + Number(v || 0), 0)}% (must equal 100%)
           </div>
           <button
@@ -817,7 +817,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* POSTING FORM MODAL */}
       {postingModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <form onSubmit={savePosting} style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '680px', maxHeight: '90vh', overflowY: 'auto' }}>
+          <form onSubmit={savePosting} style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '680px', maxHeight: '90vh', overflowY: 'auto' }}>
             <h4>{postingModal.id ? 'Edit Posting' : 'New Internship Posting'}</h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
@@ -899,7 +899,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* ROADMAP BUILDER MODAL */}
       {roadmapModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '820px', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '820px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h4 style={{ margin: 0 }}>Roadmap Builder — {roadmapModal.posting.roleTitle || roadmapModal.posting.title}</h4>
               <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setRoadmapModal({ ...roadmapModal, milestones: [...roadmapModal.milestones, EMPTY_MILESTONE()] })}>
@@ -907,7 +907,7 @@ export default function OrgInternshipsV2Tpo() {
               </button>
             </div>
             {roadmapModal.milestones.map((m, mi) => (
-              <div key={mi} style={{ border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px', marginBottom: '12px' }}>
+              <div key={mi} style={{ border: '1px solid var(--c-border)', borderRadius: '8px', padding: '12px', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <strong>Milestone {mi + 1}</strong>
                   <button
@@ -946,7 +946,7 @@ export default function OrgInternshipsV2Tpo() {
                     }}
                   />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: '#64748B' }}>Due day</span>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text-muted)' }}>Due day</span>
                     <input
                       type="number"
                       min="1"
@@ -962,7 +962,7 @@ export default function OrgInternshipsV2Tpo() {
                     />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: '#64748B' }}>Weight %</span>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text-muted)' }}>Weight %</span>
                     <input
                       type="number"
                       min="0"
@@ -1003,7 +1003,7 @@ export default function OrgInternshipsV2Tpo() {
                     }}
                   />
                 </div>
-                <div style={{ paddingLeft: '12px', borderLeft: '2px solid #e2e8f0' }}>
+                <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--c-border)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ fontSize: '12px', fontWeight: 600 }}>Tasks</span>
                     <button
@@ -1050,7 +1050,7 @@ export default function OrgInternshipsV2Tpo() {
                         <option value="VIDEO">Video</option>
                       </select>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{ fontSize: '10px', fontWeight: 600, color: '#64748B' }}>Due day</span>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text-muted)' }}>Due day</span>
                         <input
                           type="number"
                           min="1"
@@ -1068,7 +1068,7 @@ export default function OrgInternshipsV2Tpo() {
                         />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{ fontSize: '10px', fontWeight: 600, color: '#64748B' }}>Hours</span>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text-muted)' }}>Hours</span>
                         <input
                           type="number"
                           min="1"
@@ -1112,7 +1112,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* PROGRESS TRACKER MODAL */}
       {progressModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '760px', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '760px', maxHeight: '85vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h4 style={{ margin: 0 }}>Progress Tracker — {progressModal.posting.roleTitle || progressModal.posting.title}</h4>
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setProgressModal(null)}>Close</button>
@@ -1140,7 +1140,7 @@ export default function OrgInternshipsV2Tpo() {
                   </tr>
                 ))}
                 {progressModal.rows.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', color: '#64748b' }}>No active students yet.</td></tr>
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No active students yet.</td></tr>
                 )}
               </tbody>
             </table>
@@ -1151,7 +1151,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* OFFER MODAL */}
       {offerModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '440px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '440px' }}>
             <h4>Issue Internship Offer</h4>
             <div style={{ marginBottom: '10px' }}>
               <label className="form-label">Faculty Mentor *</label>
@@ -1196,7 +1196,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* SUPERVISOR INVITE MODAL */}
       {supModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '480px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '480px' }}>
             <h4>Invite External Supervisor</h4>
             <div style={{ display: 'grid', gap: '8px', marginBottom: '12px' }}>
               <input className="form-control" placeholder="Supervisor Name *" value={supModal.name} onChange={(e) => setSupModal({ ...supModal, name: e.target.value })} />
@@ -1254,7 +1254,7 @@ export default function OrgInternshipsV2Tpo() {
       {/* REASON MODAL */}
       {reasonModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1050, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '420px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '10px', padding: '20px', width: '100%', maxWidth: '420px' }}>
             <h5>{reasonModal.title}</h5>
             <textarea
               rows={3}

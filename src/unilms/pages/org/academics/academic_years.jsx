@@ -167,18 +167,18 @@ const OrgAcademicsAcademicYears = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
               <i className="fa-solid fa-calendar"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Academic Years &amp; Calendars
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Academic years
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Define institution-wide operational academic calendars, active tenure dates &amp; active batches
+                Set academic years and their dates.
               </p>
             </div>
           </div>
@@ -307,9 +307,9 @@ const OrgAcademicsAcademicYears = () => {
             style={{
               width: 'min(540px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -322,24 +322,24 @@ const OrgAcademicsAcademicYears = () => {
                 className="drawer-header"
                 style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
-                  color: '#1e293b',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text-strong)',
                   flexShrink: 0
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                     <i className="fa-solid fa-calendar"></i>
                   </div>
                   <div>
-                    <h3 id="modal_title" style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 id="modal_title" style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {editingId ? 'Edit Academic Year' : 'Add Academic Year'}
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Configure institutional calendar dates (DD/MM/YYYY)
                     </p>
                   </div>
@@ -354,8 +354,8 @@ const OrgAcademicsAcademicYears = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    fontSize: '16px',
-                    color: '#64748b',
+                    fontSize: '14px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -366,7 +366,7 @@ const OrgAcademicsAcademicYears = () => {
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
                     Academic Year Name
@@ -435,11 +435,11 @@ const OrgAcademicsAcademicYears = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
+                  borderTop: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',
-                  background: '#ffffff',
+                  background: 'var(--c-surface)',
                   flexShrink: 0,
                   boxShadow: '0 -4px 14px rgba(0,0,0,0.03)'
                 }}

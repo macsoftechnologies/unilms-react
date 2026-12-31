@@ -106,18 +106,18 @@ const OrgMarksAuditTrail = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(71, 85, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-clock-rotate-left"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Assessment Marks Audit Trail
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Marks history
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Immutable security logs of all mark entries, grade submissions, unlock approvals &amp; administrative lock actions.
+                Who entered, changed or locked marks.
               </p>
             </div>
           </div>
@@ -200,7 +200,7 @@ const OrgMarksAuditTrail = () => {
                   <TableSkeletonLoader columns={6} rows={pageSize || 5} />
                 ) : paginatedItems.length === 0 ? (
                   <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                       No audit trail logs recorded yet.
                     </td>
                   </tr>

@@ -171,13 +171,13 @@ const OrgFacultyProfiles = () => {
             boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
           <button
             onClick={() => setToastMsg(null)}
-            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}
+            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}
           >
             <i className="fa-solid fa-xmark"></i>
           </button>
@@ -187,11 +187,11 @@ const OrgFacultyProfiles = () => {
       {/* Top Header */}
       <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-          <h1 className="h4 font-weight-bold mb-1" style={{ fontSize: '20px', fontWeight: '800' }}>
+          <h1 className="h4 font-weight-bold mb-1" style={{ fontSize: '18px', fontWeight: '700' }}>
             <i className="fa-solid fa-address-book text-primary me-2"></i> Faculty Directory &amp; Academic Profiles
           </h1>
           <p className="text-muted small mb-0" style={{ fontSize: '12.5px' }}>
-            Institutional teaching roster, designations, research specializations &amp; course workload assignments
+            Teachers, designations and workload.
           </p>
         </div>
 
@@ -199,7 +199,7 @@ const OrgFacultyProfiles = () => {
           <button
             onClick={() => loadProfiles()}
             className="btn btn-outline"
-            style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+            style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
             title="Refresh Directory"
           >
             <i className="fa-solid fa-arrows-rotate me-1"></i> Refresh
@@ -210,7 +210,7 @@ const OrgFacultyProfiles = () => {
             onClick={handleOpenAdd}
             className="btn btn-primary"
             style={{
-              background: '#4F46E5',
+              background: 'var(--c-brand)',
               border: 'none',
               padding: '7px 16px',
               fontSize: '12.5px',
@@ -232,7 +232,7 @@ const OrgFacultyProfiles = () => {
         style={{
           background: 'var(--card-bg, #ffffff)',
           borderRadius: '12px',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           overflow: 'hidden',
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         }}
@@ -240,7 +240,7 @@ const OrgFacultyProfiles = () => {
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid var(--c-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -269,7 +269,7 @@ const OrgFacultyProfiles = () => {
               ))}
             </select>
           </div>
-          <span style={{ fontSize: '13px', color: '#64748B', fontWeight: '600' }}>
+          <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
             Showing {filteredProfiles.length} active faculty profiles
           </span>
         </div>
@@ -277,7 +277,7 @@ const OrgFacultyProfiles = () => {
         <div className="table-responsive" style={{ width: '100%', maxWidth: '100%', minWidth: 0, overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', minWidth: '780px', margin: 0 }}>
             <thead>
-              <tr style={{ background: '#f8fafc' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)' }}>
                 <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Faculty Code</th>
                 <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Faculty Member</th>
                 <th style={{ padding: '12px 18px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>Department &amp; Designation</th>
@@ -299,27 +299,27 @@ const OrgFacultyProfiles = () => {
               ) : (
                 paginatedProfiles.map((p) => (
                   <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 18px', fontWeight: '700', color: '#4F46E5', fontFamily: 'monospace' }}>
+                    <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-brand)', fontFamily: 'monospace' }}>
                       {p.code}
                     </td>
-                    <td style={{ padding: '14px 18px', fontWeight: '700', color: '#1E293B' }}>
+                    <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {p.name}
-                      <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '400' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '400' }}>
                         <i className="fa-regular fa-envelope me-1"></i> {p.email}
                       </div>
                       {p.phone && (
-                        <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '400' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '400' }}>
                           <i className="fa-solid fa-phone me-1"></i> {p.phone}
                         </div>
                       )}
                     </td>
                     <td style={{ padding: '14px 18px', fontSize: '13px' }}>
-                      <div style={{ fontWeight: '600', color: '#1e293b' }}>{p.designation}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{p.department}</div>
+                      <div style={{ fontWeight: '600', color: 'var(--c-text-strong)' }}>{p.designation}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{p.department}</div>
                     </td>
-                    <td style={{ padding: '14px 18px', fontSize: '12.5px', color: '#475569' }}>
+                    <td style={{ padding: '14px 18px', fontSize: '12.5px', color: 'var(--c-text)' }}>
                       <div>{p.qualification}</div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>
                         {p.experienceYears} Years Experience
                       </div>
                     </td>
@@ -330,14 +330,14 @@ const OrgFacultyProfiles = () => {
                             <span
                               key={i}
                               className="badge"
-                              style={{ background: '#ede9fe', color: '#6d28d9', fontSize: '11px', padding: '3px 7px', borderRadius: '4px' }}
+                              style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', padding: '3px 7px', borderRadius: '4px' }}
                             >
                               {c}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span style={{ fontSize: '11.5px', color: '#94a3b8', fontStyle: 'italic' }}>None Allocated</span>
+                        <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontStyle: 'italic' }}>None Allocated</span>
                       )}
                     </td>
                     <td style={{ padding: '14px 18px' }}>
@@ -360,7 +360,7 @@ const OrgFacultyProfiles = () => {
                           type="button"
                           onClick={() => handleOpenEdit(p)}
                           className="btn btn-outline"
-                          style={{ padding: '4px 10px', fontSize: '12px', color: '#4F46E5', borderColor: '#c7d2fe' }}
+                          style={{ padding: '4px 10px', fontSize: '12px', color: 'var(--c-brand)', borderColor: '#c7d2fe' }}
                           title="Edit Profile"
                         >
                           <i className="fa-solid fa-pen-to-square"></i>
@@ -374,7 +374,7 @@ const OrgFacultyProfiles = () => {
                         >
                           <i className="fa-solid fa-trash-can"></i>
                         </button>
-                      </div> : <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>}
+                      </div> : <span style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>—</span>}
                     </td>
                   </tr>
                 ))
@@ -412,13 +412,13 @@ const OrgFacultyProfiles = () => {
         >
           <div
             style={{
-              background: '#fff',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               maxWidth: '540px',
               width: '100%',
               maxHeight: '90vh',
               overflowY: 'auto',
-              padding: '24px',
+              padding: '18px',
               boxSizing: 'border-box',
               boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
             }}
@@ -429,17 +429,17 @@ const OrgFacultyProfiles = () => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '20px',
-                borderBottom: '1px solid #e2e8f0',
+                borderBottom: '1px solid var(--c-border)',
                 paddingBottom: '12px',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 {editingProfile ? 'Edit Faculty Profile' : 'Add Faculty Profile'}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748b', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -448,28 +448,28 @@ const OrgFacultyProfiles = () => {
             <form onSubmit={handleSubmit}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
-                    Code <span style={{ color: '#ef4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
+                    Code <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                     placeholder="EMP-105"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
-                    Full Name <span style={{ color: '#ef4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
+                    Full Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                     placeholder="Dr. Rajesh Kumar"
                   />
                 </div>
@@ -477,27 +477,27 @@ const OrgFacultyProfiles = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
-                    Email Address <span style={{ color: '#ef4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
+                    Email Address <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                     placeholder="faculty@unilms.edu"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Phone Number
                   </label>
                   <input
                     type="text"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                     placeholder="+91 98450 12345"
                   />
                 </div>
@@ -505,13 +505,13 @@ const OrgFacultyProfiles = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Designation
                   </label>
                   <select
                     value={formData.designation}
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                   >
                     <option value="Professor & Head of Department">Professor &amp; HOD</option>
                     <option value="Professor">Professor</option>
@@ -521,13 +521,13 @@ const OrgFacultyProfiles = () => {
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Status
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                   >
                     <option value="Active">Active</option>
                     <option value="On Leave">On Leave</option>
@@ -537,19 +537,19 @@ const OrgFacultyProfiles = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Highest Qualification
                   </label>
                   <input
                     type="text"
                     value={formData.qualification}
                     onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                     placeholder="Ph.D. in Computer Science"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Exp (Years)
                   </label>
                   <input
@@ -557,7 +557,7 @@ const OrgFacultyProfiles = () => {
                     min="0"
                     value={formData.experienceYears}
                     onChange={(e) => setFormData({ ...formData, experienceYears: parseInt(e.target.value) || 0 })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -569,12 +569,12 @@ const OrgFacultyProfiles = () => {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#fff',
+                    border: '1px solid var(--c-border)',
+                    background: 'var(--c-surface)',
                     fontSize: '13px',
                     fontWeight: '600',
                     cursor: 'pointer',
-                    color: '#475569',
+                    color: 'var(--c-text)',
                   }}
                 >
                   Cancel
@@ -586,7 +586,7 @@ const OrgFacultyProfiles = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     border: 'none',
-                    background: '#4F46E5',
+                    background: 'var(--c-brand)',
                     color: '#fff',
                     fontSize: '13px',
                     fontWeight: '600',

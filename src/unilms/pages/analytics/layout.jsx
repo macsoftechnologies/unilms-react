@@ -10,13 +10,13 @@ const THEMES = [
   { id: 'emerald', name: 'Emerald Green', color: '#059669' },
   { id: 'amber', name: 'Sunset Amber', color: '#D97706' },
   { id: 'rose', name: 'Crimson Rose', color: '#E11D48' },
-  { id: 'teal', name: 'Deep Teal', color: '#0D9488' },
+  { id: 'teal', name: 'Ocean Cyan', color: '#0891B2' },
 ];
 
 const NAV_ITEMS = [
   {
     path: '/unilms/analytics/dashboard',
-    label: 'MIS Cockpit',
+    label: 'MIS Dashboard',
     icon: 'fa-solid fa-chart-pie',
     badge: 'Boardroom',
     badgeColor: '#7C3AED',
@@ -52,7 +52,7 @@ const EXECUTIVE_PORTALS = [
   {
     category: 'Executive Intelligence & Audit',
     links: [
-      { path: '/unilms/analytics/dashboard', label: 'Institutional MIS Cockpit', icon: 'fa-solid fa-chart-pie', badge: 'Active' },
+      { path: '/unilms/analytics/dashboard', label: 'MIS Dashboard', icon: 'fa-solid fa-chart-pie', badge: 'Active' },
       { path: '/unilms/analytics/joining_analytics', label: 'Admissions & Yield Diagnostics', icon: 'fa-solid fa-filter-circle-dollar', badge: '7-Stage' },
       { path: '/unilms/analytics/student_analysis', label: 'Student 360° & Early Risk Radar', icon: 'fa-solid fa-user-shield', badge: 'Alerts' },
       { path: '/unilms/analytics/reports', label: 'NAAC / NIRF Statutory SSR Sheets', icon: 'fa-solid fa-award', badge: 'Ledgers' },
@@ -172,7 +172,7 @@ const ExecutiveAnalyticsLayout = () => {
     if (p.includes('joining_analytics') || p.includes('funnel')) return 'Admission ➔ Joining Pipeline & Yield Diagnostics';
     if (p.includes('student_analysis') || p.includes('at_risk')) return 'Student 360° Academic Radar & Retention Alerts';
     if (p.includes('reports')) return 'Institutional MIS Central Reports & NAAC SSR Ledgers';
-    return 'Institutional MIS & Boardroom Executive Cockpit';
+    return 'MIS Dashboard';
   };
 
   return (
@@ -362,7 +362,7 @@ const ExecutiveAnalyticsLayout = () => {
               alignItems: 'center',
               justifyContent: 'center',
               color: '#ffffff',
-              fontSize: '18px',
+              fontSize: '15px',
               boxShadow: '0 4px 16px rgba(124, 58, 237, 0.45)',
               border: '1px solid rgba(255, 255, 255, 0.25)',
               flexShrink: 0
@@ -370,11 +370,11 @@ const ExecutiveAnalyticsLayout = () => {
               <i className="fa-solid fa-chart-line"></i>
             </div>
             <div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#ffffff', letterSpacing: '-0.3px', fontFamily: "'Outfit', sans-serif" }}>
-                Unilms Intelligence
+              <div style={{ fontSize: '14px', fontWeight: '700', color: '#ffffff', letterSpacing: '-0.3px', fontFamily: "var(--font-sans)" }}>
+                UniLMS
               </div>
-              <div style={{ fontSize: '9.5px', fontWeight: '800', letterSpacing: '0.8px', color: '#A78BFA', textTransform: 'uppercase' }}>
-                Executive Suite &bull; v3.2
+              <div style={{ fontSize: '12px', fontWeight: '700', letterSpacing: '0.8px', color: '#A78BFA', textTransform: 'uppercase' }}>
+                Principal &amp; management view
               </div>
             </div>
           </Link>
@@ -389,15 +389,15 @@ const ExecutiveAnalyticsLayout = () => {
             alignItems: 'center',
             gap: '10px'
           }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#F1F5F9' }}>{currentTenant?.name || 'Institution Portal'}</span>
+            <span style={{ fontSize: '12px', fontWeight: '700', color: '#F1F5F9' }}>{currentTenant?.name || 'Institution Portal'}</span>
             {currentTenant?.code && (
-              <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontSize: '9.5px', fontWeight: '800', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+              <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '1px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
                 {currentTenant.code}
               </span>
             )}
-            <div style={{ fontSize: '10px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', display: 'flex', alignItems: 'center', gap: '5px' }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 6px #10B981' }}></span>
-              Telemetry Live
+              Live
             </div>
           </div>
         </div>
@@ -436,7 +436,7 @@ const ExecutiveAnalyticsLayout = () => {
                   </option>
                 ))
               ) : (
-                <option value="" style={{ background: '#0B1120', color: '#94A3B8' }}>
+                <option value="" style={{ background: '#0B1120', color: 'var(--c-text-muted)' }}>
                   No academic years configured
                 </option>
               )}
@@ -453,7 +453,7 @@ const ExecutiveAnalyticsLayout = () => {
               alignItems: 'center',
               gap: '7px',
               padding: '7px 14px',
-              background: 'linear-gradient(135deg, #7C3AED 0%, #6366F1 100%)',
+              background: 'var(--c-brand)',
               color: '#ffffff',
               border: 'none',
               borderRadius: '9px',
@@ -465,7 +465,7 @@ const ExecutiveAnalyticsLayout = () => {
             }}
           >
             <i className="fa-solid fa-file-pdf"></i>
-            <span>Print Dossier</span>
+            <span>Print</span>
           </button>
 
           <NotificationBell scope="college" />
@@ -486,7 +486,7 @@ const ExecutiveAnalyticsLayout = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                fontSize: '14px'
+                fontSize: '13.5px'
               }}
             >
               <i className="fa-solid fa-palette" style={{ color: THEMES.find(t => t.id === activeTheme)?.color || '#A78BFA' }}></i>
@@ -494,7 +494,7 @@ const ExecutiveAnalyticsLayout = () => {
 
             {themeDropdownOpen && (
               <div className="theme-popover-menu">
-                <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                   Accent Theme
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px', marginBottom: '14px' }}>
@@ -531,7 +531,7 @@ const ExecutiveAnalyticsLayout = () => {
                         color: 'var(--text-main)',
                         padding: '4px 10px',
                         borderRadius: '8px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         cursor: 'pointer',
                         display: 'flex',
@@ -562,7 +562,7 @@ const ExecutiveAnalyticsLayout = () => {
               border: '1px solid rgba(255, 255, 255, 0.14)',
               borderRadius: '9px',
               color: '#ffffff',
-              fontSize: '11.5px',
+              fontSize: '12px',
               fontWeight: '700',
               textDecoration: 'none',
               transition: 'all 0.15s ease'
@@ -588,12 +588,12 @@ const ExecutiveAnalyticsLayout = () => {
                 height: '30px',
                 minWidth: '30px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: '800',
+                fontWeight: '700',
                 fontSize: '12px',
                 boxShadow: '0 2px 6px rgba(79, 70, 229, 0.35)',
                 textTransform: 'uppercase'
@@ -602,8 +602,8 @@ const ExecutiveAnalyticsLayout = () => {
               {displayInitials}
             </div>
             <div className="hide-on-mobile">
-              <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#ffffff', lineHeight: '1.1' }}>{displayName}</div>
-              <div style={{ fontSize: '9.5px', color: '#10B981', fontWeight: '700' }}>{displayRole}</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: '#ffffff', lineHeight: '1.1' }}>{displayName}</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700' }}>{displayRole}</div>
             </div>
           </div>
 
@@ -622,7 +622,7 @@ const ExecutiveAnalyticsLayout = () => {
               color: '#ffffff',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '16px',
+              fontSize: '14px',
               cursor: 'pointer'
             }}
           >
@@ -649,8 +649,8 @@ const ExecutiveAnalyticsLayout = () => {
                 </span>
                 <span>{item.label}</span>
                 <span style={{
-                  fontSize: '9.5px',
-                  fontWeight: '800',
+                  fontSize: '12px',
+                  fontWeight: '700',
                   padding: '2px 8px',
                   borderRadius: '6px',
                   background: isActive ? item.badgeColor : 'rgba(0,0,0,0.06)',
@@ -675,12 +675,12 @@ const ExecutiveAnalyticsLayout = () => {
             {/* Drawer Header */}
             <div style={{ padding: '20px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366F1 0%, #7C3AED 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '16px' }}>
+                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '14px' }}>
                   <i className="fa-solid fa-chart-line"></i>
                 </div>
                 <div>
-                  <div style={{ fontWeight: '800', fontSize: '15px', color: '#ffffff' }}>Unilms Executive</div>
-                  <div style={{ fontSize: '10px', color: '#A78BFA' }}>
+                  <div style={{ fontWeight: '700', fontSize: '14px', color: '#ffffff' }}>UniLMS</div>
+                  <div style={{ fontSize: '12px', color: '#A78BFA' }}>
                     {currentTenant?.name || 'Executive Intelligence Suite'}
                   </div>
                 </div>
@@ -688,7 +688,7 @@ const ExecutiveAnalyticsLayout = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '18px', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--c-text-muted)', fontSize: '15px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -696,7 +696,7 @@ const ExecutiveAnalyticsLayout = () => {
 
             {/* Mobile Nav Links */}
             <div style={{ flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '4px' }}>
                 Executive Navigation
               </div>
 
@@ -720,21 +720,21 @@ const ExecutiveAnalyticsLayout = () => {
                       transition: 'all 0.15s ease'
                     }}
                   >
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isActive ? item.badgeColor : 'rgba(255, 255, 255, 0.08)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isActive ? item.badgeColor : 'rgba(255, 255, 255, 0.08)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13.5px' }}>
                       <i className={item.icon}></i>
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: '#ffffff' }}>{item.label}</div>
-                      <div style={{ fontSize: '11px', color: '#94A3B8' }}>{item.desc}</div>
+                      <div style={{ fontWeight: '700', fontSize: '13px', color: '#ffffff' }}>{item.label}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{item.desc}</div>
                     </div>
-                    <span style={{ fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px', background: item.badgeColor, color: '#fff' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '700', padding: '2px 6px', borderRadius: '4px', background: item.badgeColor, color: '#fff' }}>
                       {item.badge}
                     </span>
                   </Link>
                 );
               })}
 
-              <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.8px', marginTop: '16px', marginBottom: '4px' }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', marginTop: '16px', marginBottom: '4px' }}>
                 Operational Switcher
               </div>
               <Link
@@ -761,7 +761,7 @@ const ExecutiveAnalyticsLayout = () => {
             {/* Mobile Footer (Session & Appearance) */}
             <div style={{ padding: '16px', borderTop: '1px solid rgba(255, 255, 255, 0.1)', background: '#070A12' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '700' }}>Theme Accent</span>
+                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700' }}>Theme Accent</span>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   {THEMES.map((t) => (
                     <button
@@ -792,7 +792,7 @@ const ExecutiveAnalyticsLayout = () => {
                     color: '#ffffff',
                     padding: '4px 10px',
                     borderRadius: '6px',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: '700',
                     cursor: 'pointer'
                   }}

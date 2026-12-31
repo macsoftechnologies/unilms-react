@@ -198,7 +198,7 @@ const OrgAdministrationCollegeDetails = () => {
   return (
     <>
       {toast && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toast.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600' }}>
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toast.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: '600' }}>
           <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
           <span>{toast.msg}</span>
         </div>
@@ -231,18 +231,18 @@ const OrgAdministrationCollegeDetails = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(51, 65, 85, 0.3)'
             }}
           >
             <i className="fa-solid fa-building"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Institutional Profile &amp; Accreditation Details
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              College details
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage official institutional information, AICTE/UGC codes, logo, and contact channels
+              Name, codes, logo and contact details.
             </p>
           </div>
         </div>
@@ -253,7 +253,7 @@ const OrgAdministrationCollegeDetails = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-sitemap" style={{ color: '#475569' }}></i>
+            <i className="fa-solid fa-sitemap" style={{ color: 'var(--c-text)' }}></i>
             <span>Admin Setup</span>
           </Link>
           <Link
@@ -269,9 +269,9 @@ const OrgAdministrationCollegeDetails = () => {
 
       {/* 1. READ-ONLY VIEW MODE */}
       {!isEditing && (
-        <div id="profileViewCard" className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', maxWidth: '900px', margin: '0 auto', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        <div id="profileViewCard" className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', maxWidth: '900px', margin: '0 auto', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           {/* Top Header Banner inside card */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '20px', borderBottom: '1px solid var(--border-color)', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '20px', borderBottom: '1px solid var(--border-color)', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               {details.logo_url ? (
                 <img 
@@ -280,22 +280,22 @@ const OrgAdministrationCollegeDetails = () => {
                   style={{ maxHeight: '56px', maxWidth: '80px', objectFit: 'contain', borderRadius: '10px', border: '1px solid var(--border-color)', padding: '4px', background: 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)' }} 
                 />
               ) : (
-                <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
                   <i className="fa-solid fa-building-columns"></i>
                 </div>
               )}
               <div>
-                <h2 style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <h2 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   {details.name}
                 </h2>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                   {details.affiliation && (
-                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
+                    <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                       {details.affiliation}
                     </span>
                   )}
                   {details.naac_grade && (
-                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
+                    <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontWeight: '700', fontSize: '12px', padding: '3px 8px', borderRadius: '6px' }}>
                       {details.naac_grade}
                     </span>
                   )}
@@ -310,7 +310,7 @@ const OrgAdministrationCollegeDetails = () => {
               type="button" 
               className="btn btn-primary" 
               onClick={handleEditClick} 
-              style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)', color: '#ffffff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', cursor: 'pointer' }}
+              style={{ background: 'var(--c-brand)', color: '#ffffff', border: 'none', padding: '10px 18px', fontWeight: '700', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', cursor: 'pointer' }}
             >
               <i className="fa-solid fa-pen-to-square"></i> Edit Profile
             </button>
@@ -319,55 +319,55 @@ const OrgAdministrationCollegeDetails = () => {
           {/* Info Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '20px', marginBottom: '20px' }}>
             <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-envelope" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Official Contact Email
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-envelope" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Official Contact Email
               </div>
-              <strong style={{ fontSize: '14px', color: details.contact_email ? 'var(--text-primary)' : 'var(--text-secondary)', wordBreak: 'break-all' }}>
+              <strong style={{ fontSize: '13.5px', color: details.contact_email ? 'var(--text-primary)' : 'var(--text-secondary)', wordBreak: 'break-all' }}>
                 {details.contact_email || 'Not Configured'}
               </strong>
             </div>
 
             <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-phone" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Official Contact Phone
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-phone" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Official Contact Phone
               </div>
-              <strong style={{ fontSize: '14px', color: details.contact_phone ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+              <strong style={{ fontSize: '13.5px', color: details.contact_phone ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {details.contact_phone || 'Not Configured'}
               </strong>
             </div>
 
             <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-award" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Approval Code / NAAC
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-award" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Approval Code / NAAC
               </div>
-              <strong style={{ fontSize: '14px', color: details.naac_grade ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+              <strong style={{ fontSize: '13.5px', color: details.naac_grade ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {details.naac_grade || 'Not Configured'}
               </strong>
             </div>
 
             <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-certificate" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Affiliated University
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-certificate" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Affiliated University
               </div>
-              <strong style={{ fontSize: '14px', color: details.affiliation ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+              <strong style={{ fontSize: '13.5px', color: details.affiliation ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {details.affiliation || 'Not Configured'}
               </strong>
             </div>
 
             <div style={{ background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-fingerprint" style={{ color: '#7C3AED', marginRight: '6px' }}></i> AISHE Code
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-fingerprint" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> AISHE Code
               </div>
-              <strong style={{ fontSize: '14px', color: details.aishe_code ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+              <strong style={{ fontSize: '13.5px', color: details.aishe_code ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {details.aishe_code || 'Not Configured'}
               </strong>
             </div>
 
             <div style={{ gridColumn: '1 / -1', background: 'var(--bg-main, #f8fafc)', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                <i className="fa-solid fa-location-dot" style={{ color: '#7C3AED', marginRight: '6px' }}></i> Campus Physical Address
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <i className="fa-solid fa-location-dot" style={{ color: 'var(--c-brand)', marginRight: '6px' }}></i> Campus Physical Address
               </div>
-              <div style={{ fontSize: '13.5px', color: details.address ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: '600', lineHeight: '1.5' }}>
+              <div style={{ fontSize: '13px', color: details.address ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: '600', lineHeight: '1.5' }}>
                 {details.address || 'Not Configured'}
               </div>
             </div>
@@ -377,10 +377,10 @@ const OrgAdministrationCollegeDetails = () => {
 
       {/* 2. EDIT FORM MODE - Matching Image 1 Exactly */}
       {isEditing && (
-        <div id="profileEditCard" className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', maxWidth: '900px', margin: '0 auto', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        <div id="profileEditCard" className="card" style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', borderRadius: '14px', maxWidth: '900px', margin: '0 auto', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px', borderBottom: '1px solid var(--border-color)', marginBottom: '20px' }}>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-pen-to-square" style={{ color: '#7C3AED' }}></i> Edit College Details
+            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-pen-to-square" style={{ color: 'var(--c-brand)' }}></i> Edit College Details
             </h3>
             <button 
               type="button" 
@@ -398,9 +398,9 @@ const OrgAdministrationCollegeDetails = () => {
               <div className="form-group" style={{ margin: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
-                    College / Institution Legal Name <span style={{ color: '#ef4444' }}>*</span>
+                    College / Institution Legal Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
-                  <span style={{ fontSize: '11px', color: '#6366f1', background: 'rgba(99, 102, 241, 0.08)', padding: '2px 8px', borderRadius: '4px', fontWeight: '600' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--c-brand)', background: 'rgba(99, 102, 241, 0.08)', padding: '2px 8px', borderRadius: '4px', fontWeight: '600' }}>
                     <i className="fa-solid fa-lock me-1"></i> Managed by Super Admin
                   </span>
                 </div>
@@ -411,7 +411,7 @@ const OrgAdministrationCollegeDetails = () => {
                   readOnly
                   className="form-control" 
                   placeholder="e.g. National Institute of Technology"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle, #f8fafc)', color: 'var(--text-secondary, #64748b)', cursor: 'not-allowed' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-subtle, #f8fafc)', color: 'var(--text-secondary, #64748b)', cursor: 'not-allowed' }}
                 />
               </div>
 
@@ -426,7 +426,7 @@ const OrgAdministrationCollegeDetails = () => {
                   onChange={(e) => setFormData({ ...formData, affiliation: e.target.value })} 
                   className="form-control" 
                   placeholder="e.g. State Autonomous Technical University"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
                 />
               </div>
 
@@ -441,7 +441,7 @@ const OrgAdministrationCollegeDetails = () => {
                   onChange={(e) => setFormData({ ...formData, naac_grade: e.target.value })} 
                   className="form-control" 
                   placeholder="e.g. A+ / 1-3512891"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #7C3AED', outline: 'none' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1.5px solid #7C3AED', outline: 'none' }}
                 />
               </div>
 
@@ -456,14 +456,14 @@ const OrgAdministrationCollegeDetails = () => {
                   onChange={(e) => setFormData({ ...formData, aishe_code: e.target.value })} 
                   className="form-control" 
                   placeholder="e.g. C-12345"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
                 />
               </div>
 
               {/* Row 2, Col 2: Official Contact Email */}
               <div className="form-group" style={{ margin: 0 }}>
                 <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                  Official Contact Email <span style={{ color: '#ef4444' }}>*</span>
+                  Official Contact Email <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input 
                   type="email" 
@@ -472,7 +472,7 @@ const OrgAdministrationCollegeDetails = () => {
                   className="form-control" 
                   required 
                   placeholder="e.g. principal@vapex.edu.in"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
                 />
               </div>
 
@@ -493,7 +493,7 @@ const OrgAdministrationCollegeDetails = () => {
                   }} 
                   className="form-control" 
                   placeholder="e.g. 9876543210 (10 digits only)"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}
                 />
               </div>
 
@@ -514,10 +514,10 @@ const OrgAdministrationCollegeDetails = () => {
                     padding: '7px 12px', 
                     borderRadius: '8px', 
                     border: '1px solid var(--border-color)',
-                    backgroundColor: '#ffffff'
+                    backgroundColor: 'var(--c-surface)'
                   }} 
                 />
-                <small style={{ display: 'block', marginTop: '4px', fontSize: '11px', color: 'var(--text-muted, #64748b)' }}>
+                <small style={{ display: 'block', marginTop: '4px', fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>
                   Accepted: PNG, JPG, JPEG, SVG &bull; Max file size: 2 MB
                 </small>
                 {formData.logo_url && (
@@ -531,7 +531,7 @@ const OrgAdministrationCollegeDetails = () => {
                     <button 
                       type="button" 
                       onClick={() => setFormData({ ...formData, logo_url: '' })}
-                      style={{ border: 'none', background: 'transparent', color: '#ef4444', fontSize: '11px', cursor: 'pointer', padding: 0 }}
+                      style={{ border: 'none', background: 'transparent', color: 'var(--c-danger-fg)', fontSize: '12px', cursor: 'pointer', padding: 0 }}
                     >
                       Remove
                     </button>
@@ -550,7 +550,7 @@ const OrgAdministrationCollegeDetails = () => {
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })} 
                   className="form-control" 
                   placeholder="Street Address, Campus City, State - PIN Code"
-                  style={{ width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', resize: 'vertical' }}
+                  style={{ width: '100%', fontSize: '13.5px', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', resize: 'vertical' }}
                 ></textarea>
               </div>
             </div>
@@ -569,11 +569,11 @@ const OrgAdministrationCollegeDetails = () => {
                 type="submit" 
                 className="btn btn-primary" 
                 style={{ 
-                  background: '#7C3AED', 
+                  background: 'var(--c-brand)', 
                   color: '#ffffff', 
                   border: 'none', 
                   padding: '11px 26px', 
-                  fontSize: '14px', 
+                  fontSize: '13.5px', 
                   fontWeight: '700', 
                   borderRadius: '10px', 
                   display: 'inline-flex', 

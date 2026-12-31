@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TableSkeletonLoader, TablePagination, useTablePagination, useConfirmDialog } from '../../components';
 import { parentService } from '../../services/parent.service';
 import { getCurrentAcademicYear, formatDate } from '../../utils/date';
+import { useOnlinePayConfig, PayNowButton, OnlinePaymentsHistory, TestModeBanner } from '../../components/OnlinePayment';
 
 const ParentFees = () => {
   const { confirm, ConfirmDialog } = useConfirmDialog();
@@ -14,6 +15,8 @@ const ParentFees = () => {
   const [lastSynced, setLastSynced] = useState(null);
   // Legacy state kept minimal; online pay removed in favor of institutional accounts-desk payment instructions
   const pollTimerRef = useRef(null);
+  const payConfig = useOnlinePayConfig(); // Version 1.1: online payment, if the college switched it on
+  const [payKey, setPayKey] = useState(0);
 
   // Load Parent's Registered Wards
   useEffect(() => {
@@ -75,6 +78,8 @@ const ParentFees = () => {
 
   const summary = feesData?.summary || {};
   const invoices = feesData?.invoices || [];
+  const dueInvoices = invoices.filter((i) => Number(i.balanceAmount) > 0 && i.status !== 'PAID').map((i) => ({ id: i.id, invoiceNumber: i.invoiceNumber, balance: Number(i.balanceAmount) }));
+  const afterPayment = () => { setPayKey((k) => k + 1); fetchFees(true); };
 
   // Extract all payments from invoices
   const allPayments = invoices.flatMap((inv) =>
@@ -113,10 +118,10 @@ const ParentFees = () => {
       <ConfirmDialog />
 
       {/* Top Header & Ward Switcher */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-            Registered Ward:
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            Child:
           </span>
           {children.length > 0 ? (
             children.map((c) => {
@@ -135,7 +140,7 @@ const ParentFees = () => {
                     padding: '8px 18px',
                     borderRadius: '20px',
                     fontWeight: '700',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -146,12 +151,12 @@ const ParentFees = () => {
                 >
                   <i className="fa-solid fa-graduation-cap"></i>
                   {st ? `${st.firstName} ${st.lastName || ''}`.trim() : c.fatherName}
-                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '11px' }}></i>}
+                  {isActive && <i className="fa-solid fa-circle-check ms-1" style={{ fontSize: '12px' }}></i>}
                 </button>
               );
             })
           ) : (
-            <span style={{ fontSize: '13px', color: '#64748B' }}>Connecting to institutional registry...</span>
+            <span style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Connecting to institutional registry...</span>
           )}
         </div>
 
@@ -162,13 +167,13 @@ const ParentFees = () => {
             onClick={() => fetchFees(false)}
             title="Refresh Data"
             style={{
-              background: '#fff',
-              border: '1px solid #E2E8F0',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
               borderRadius: '8px',
               padding: '6px 12px',
               fontSize: '12px',
               fontWeight: '700',
-              color: '#4F46E5',
+              color: 'var(--c-brand)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -185,81 +190,92 @@ const ParentFees = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: '14px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
         {/* Total Billed */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Total Tuition &amp; Fees Billed</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #4F46E5' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Total Tuition &amp; Fees Billed</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '6px' }}>
             ₹{(summary.totalBilled || 0).toLocaleString('en-IN')}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             Academic Year {getCurrentAcademicYear()}
           </div>
         </div>
 
         {/* Total Paid */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Total Amount Paid</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #10B981' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Total Amount Paid</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '6px' }}>
             ₹{(summary.totalPaid || 0).toLocaleString('en-IN')}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: '#059669', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '3px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> Receipts Generated
           </div>
         </div>
 
         {/* Outstanding Balance */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #F59E0B' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Outstanding Balance</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: (summary.totalBalance || 0) > 0 ? '#D97706' : '#059669', marginTop: '6px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #F59E0B' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Outstanding Balance</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: (summary.totalBalance || 0) > 0 ? '#D97706' : '#059669', marginTop: '6px' }}>
             ₹{(summary.totalBalance || 0).toLocaleString('en-IN')}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: (summary.totalBalance || 0) > 0 ? '#B45309' : '#059669', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: (summary.totalBalance || 0) > 0 ? '#B45309' : '#059669', marginTop: '3px' }}>
             {(summary.totalBalance || 0) > 0 ? 'Pending Institutional Dues' : '✓ Zero Balance Dues'}
           </div>
         </div>
 
         {/* Standing Status */}
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '16px 18px', borderLeft: '4px solid #06B6D4' }}>
-          <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>Financial Standing</div>
-          <div style={{ fontSize: '18px', fontWeight: '800', color: (summary.totalBalance || 0) > 0 ? '#D97706' : '#059669', marginTop: '8px' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--c-border)', padding: '16px 18px', borderLeft: '4px solid #06B6D4' }}>
+          <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Financial Standing</div>
+          <div style={{ fontSize: '15px', fontWeight: '700', color: (summary.totalBalance || 0) > 0 ? '#D97706' : '#059669', marginTop: '8px' }}>
             {(summary.totalBalance || 0) > 0 ? 'PAYMENT REQUIRED' : 'FEE CLEARED'}
           </div>
-          <div style={{ fontSize: '11px', fontWeight: '600', color: '#64748B', marginTop: '3px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-text-muted)', marginTop: '3px' }}>
             No exam gate blocks applied
           </div>
         </div>
       </div>
 
+      {/* Version 1.1: online payment for parents */}
+      {payConfig?.enabled && activeChildId && (
+        <div style={{ background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }} data-testid="online-pay-box">
+          <div style={{ fontSize: '13px', color: '#3730A3', fontWeight: 600 }}><i className="fa-solid fa-bolt me-2"></i>Pay your ward&apos;s fees online with UPI, card or net banking.</div>
+          {dueInvoices.length > 1 && (
+            <PayNowButton config={payConfig} invoices={dueInvoices} studentId={activeChildId} onDone={afterPayment} small={false} testId="pay-all" label={`Pay all dues ₹${dueInvoices.reduce((t, i) => t + i.balance, 0).toLocaleString('en-IN')}`} />
+          )}
+        </div>
+      )}
+      <TestModeBanner config={payConfig} />
+
       {/* Fee Invoices Table Card */}
-      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', marginBottom: '28px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-        <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-file-invoice-dollar" style={{ color: '#4F46E5' }}></i> Academic Fee Invoices &amp; Demand Notes ({totalInvoices})
+      <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', marginBottom: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-file-invoice-dollar" style={{ color: 'var(--c-brand)' }}></i> Academic Fee Invoices &amp; Demand Notes ({totalInvoices})
         </h3>
 
         {loading ? (
           <TableSkeletonLoader standalone rows={4} columns={7} />
         ) : paginatedInvoices.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
             <i className="fa-solid fa-receipt" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
-            <p style={{ margin: 0, fontWeight: '700', fontSize: '14px' }}>No institutional fee invoices found for this student.</p>
+            <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px' }}>No institutional fee invoices found for this student.</p>
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Invoice No</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Fee Description</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Term</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Due Date</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Billed</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Paid</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Balance</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Action</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Invoice No</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Fee Description</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Term</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Due Date</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Billed</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Paid</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Balance</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'right' }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -269,33 +285,33 @@ const ParentFees = () => {
 
                     return (
                       <tr key={inv.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#4F46E5' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>
                           {inv.invoiceNumber}
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {inv.title}
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                           {inv.semester || 'Semester 1'}
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#64748B', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)', whiteSpace: 'nowrap' }}>
                           {inv.dueDate ? formatDate(inv.dueDate) : '—'}
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           ₹{inv.totalAmount?.toLocaleString('en-IN')}
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                           ₹{inv.paidAmount?.toLocaleString('en-IN')}
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '800', color: isPaid ? '#059669' : '#D97706' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: isPaid ? '#059669' : '#D97706' }}>
                           ₹{inv.balanceAmount?.toLocaleString('en-IN')}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           <span style={{
                             padding: '4px 10px',
                             borderRadius: '20px',
-                            fontSize: '11.5px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             background: isPaid ? '#DCFCE7' : isPartial ? '#FEF3C7' : '#FEE2E2',
                             color: isPaid ? '#15803D' : isPartial ? '#B45309' : '#B91C1C'
                           }}>
@@ -304,11 +320,13 @@ const ParentFees = () => {
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                           {isPaid ? (
-                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                               <i className="fa-solid fa-check me-1"></i> Cleared
                             </span>
+                          ) : payConfig?.enabled ? (
+                            <PayNowButton config={payConfig} invoices={[{ id: inv.id, invoiceNumber: inv.invoiceNumber, balance: Number(inv.balanceAmount) }]} studentId={activeChildId} onDone={afterPayment} testId={`pay-${inv.invoiceNumber}`} />
                           ) : (
-                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>
                               <i className="fa-solid fa-building-columns me-1"></i> Pay at Accounts Office
                             </span>
                           )}
@@ -331,51 +349,53 @@ const ParentFees = () => {
         )}
       </div>
 
+      {activeChildId && <OnlinePaymentsHistory studentId={activeChildId} refreshKey={payKey} onChanged={afterPayment} />}
+
       {/* Payment History & Receipts Table Card */}
-      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-        <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <i className="fa-solid fa-receipt" style={{ color: '#10B981' }}></i> Institutional Receipts &amp; Payment Transactions ({totalPayments})
+      <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-receipt" style={{ color: 'var(--c-success-fg)' }}></i> Institutional Receipts &amp; Payment Transactions ({totalPayments})
         </h3>
 
         {paginatedPayments.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '30px 20px', color: '#64748B' }}>
-            <p style={{ margin: 0, fontWeight: '600', fontSize: '13.5px' }}>No previous transaction receipts logged for this account.</p>
+          <div style={{ textAlign: 'center', padding: '30px 20px', color: 'var(--c-text-muted)' }}>
+            <p style={{ margin: 0, fontWeight: '600', fontSize: '13px' }}>No previous transaction receipts logged for this account.</p>
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Receipt No</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Date</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Mode</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Txn Reference</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Amount</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
-                    <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Receipt</th>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Receipt No</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Date</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Mode</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Txn Reference</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Amount</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'right' }}>Receipt</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paginatedPayments.map((p) => (
                     <tr key={p.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#059669' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                         {p.receiptNumber}
                       </td>
-                      <td style={{ padding: '12px 14px', color: '#64748B', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)', whiteSpace: 'nowrap' }}>
                         {formatDate(p.paymentDate || p.createdAt)}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '700', color: '#1E293B' }}>
-                        {p.paymentMode || 'UPI'}
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+                        {String(p.paymentMode || '').toUpperCase() === 'ONLINE' ? 'Online (Razorpay)' : (p.paymentMode || 'UPI')}
                       </td>
-                      <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                      <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                         {p.transactionRef || 'N/A'}
                       </td>
-                      <td style={{ padding: '12px 14px', fontWeight: '800', color: '#1E293B' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                         ₹{Number(p.amountPaid)?.toLocaleString('en-IN')}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', background: '#DCFCE7', color: '#15803D' }}>
+                        <span style={{ padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)' }}>
                           SUCCESSFUL
                         </span>
                       </td>
@@ -388,7 +408,7 @@ const ParentFees = () => {
                             win.document.write(`<html><head><title>Fee Receipt ${p.receiptNumber}</title><style>body{font-family:sans-serif;padding:28px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:8px;border:1px solid #ddd;font-size:13px}</style></head><body><h2>Official Fee Payment Receipt</h2><table><tr><td><strong>Receipt No</strong></td><td>${p.receiptNumber}</td></tr><tr><td><strong>Date</strong></td><td>${formatDate(p.paymentDate || p.createdAt)}</td></tr><tr><td><strong>Amount Paid</strong></td><td>₹${Number(p.amountPaid || 0).toLocaleString('en-IN')}</td></tr><tr><td><strong>Payment Mode</strong></td><td>${p.paymentMode || '—'}</td></tr><tr><td><strong>Reference</strong></td><td>${p.transactionRef || '—'}</td></tr></table><script>window.print();</script></body></html>`);
                             win.document.close();
                           }}
-                          style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#fff', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', color: '#334155' }}
+                          style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', color: 'var(--c-text)' }}
                         >
                           <i className="fa-solid fa-print me-1"></i> View / Print
                         </button>
@@ -411,21 +431,21 @@ const ParentFees = () => {
       </div>
 
       {/* How to Pay Fees */}
-      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderLeft: '4px solid #4F46E5', borderRadius: '14px', padding: '18px 20px', marginTop: '20px' }}>
-        <div style={{ fontWeight: '800', fontSize: '14.5px', color: '#1E293B', marginBottom: '6px' }}>
-          <i className="fa-solid fa-building-columns me-2" style={{ color: '#4F46E5' }}></i>
+      <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderLeft: '4px solid #4F46E5', borderRadius: '14px', padding: '18px 20px', marginTop: '20px' }}>
+        <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--c-text-strong)', marginBottom: '6px' }}>
+          <i className="fa-solid fa-building-columns me-2" style={{ color: 'var(--c-brand)' }}></i>
           How to Pay Fees
         </div>
-        <p style={{ margin: '0 0 10px 0', fontSize: '13px', color: '#64748B' }}>
+        <p style={{ margin: '0 0 10px 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
           {paymentInstructions.message}
         </p>
         {Array.isArray(paymentInstructions.bankAccounts) && paymentInstructions.bankAccounts.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
             {paymentInstructions.bankAccounts.map((b) => (
-              <div key={b.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 14px', fontSize: '12.5px' }}>
-                <div style={{ fontWeight: '800', color: '#1E293B' }}>{b.accountName}</div>
-                <div style={{ color: '#475569' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
-                {b.branch && <div style={{ color: '#64748B', fontSize: '11.5px' }}>{b.branch}</div>}
+              <div key={b.id} style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '10px', padding: '10px 14px', fontSize: '12.5px' }}>
+                <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{b.accountName}</div>
+                <div style={{ color: 'var(--c-text)' }}>A/C: <strong>{b.accountNumber}</strong> {b.ifscCode ? `• IFSC: ${b.ifscCode}` : ''}</div>
+                {b.branch && <div style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>{b.branch}</div>}
               </div>
             ))}
           </div>

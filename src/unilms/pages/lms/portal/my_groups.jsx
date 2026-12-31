@@ -14,8 +14,8 @@ const LmsMyGroups = () => {
 
   return (
     <div style={{ maxWidth: '960px', margin: '0 auto', padding: '24px 16px' }}>
-      <h2 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>
-        <i className="fa-solid fa-people-group me-2" style={{ color: '#7C3AED' }}></i>My Groups
+      <h2 style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 4px' }}>
+        <i className="fa-solid fa-people-group me-2" style={{ color: 'var(--c-brand)' }}></i>My Groups
       </h2>
       <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 18px' }}>Groups your teachers put you in for group work, and the classes you taught your classmates.</p>
 
@@ -27,9 +27,9 @@ const LmsMyGroups = () => {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
             {groups.map((g) => (
-              <div key={g.groupId} style={{ border: '1px solid var(--border-color, #E2E8F0)', borderRadius: '12px', padding: '12px 14px' }} data-testid="my-group">
-                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7C3AED' }}>{g.subject ? `${g.subject.code} ${g.subject.name}` : ''}</div>
-                <div style={{ fontWeight: 800, fontSize: '15px', margin: '2px 0' }}>{g.groupName}</div>
+              <div key={g.groupId} style={{ border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '12px 14px' }} data-testid="my-group">
+                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-brand)' }}>{g.subject ? `${g.subject.code} ${g.subject.name}` : ''}</div>
+                <div style={{ fontWeight: 700, fontSize: '14px', margin: '2px 0' }}>{g.groupName}</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>{g.groupSetName}</div>
                 {g.members.map((m) => (
                   <div key={m.id} style={{ fontSize: '12.5px', fontWeight: m.isMe ? 700 : 400 }}>

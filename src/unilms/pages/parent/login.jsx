@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AuthShell from '../../components/ui/AuthShell';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
@@ -91,192 +92,30 @@ const ParentLogin = () => {
   };
 
   return (
-    <div 
-      className="parent-auth-wrapper"
-      style={{
-        backgroundColor: isDarkMode ? '#0B0E14' : '#F4F7FE',
-        color: isDarkMode ? '#F8FAFC' : '#0F172A',
-        minHeight: '100vh',
-        width: '100vw',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        padding: '30px 20px',
-        boxSizing: 'border-box',
-        overflowX: 'hidden',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        transition: 'background-color 0.25s ease'
-      }}
+    <AuthShell
+      role="parent"
+      tenantName={tenant?.name}
+      title={'Welcome, parent'}
+      subtitle="Your child's attendance, marks and fees in one place."
+      points={[
+        { icon: 'fa-calendar-check', text: 'Daily attendance updates' },
+        { icon: 'fa-award', text: 'Marks and results as they come' },
+        { icon: 'fa-indian-rupee-sign', text: 'Pay fees and download receipts' },
+      ]}
+      isDarkMode={isDarkMode}
+      onToggleTheme={toggleTheme}
+      error={error}
+      photo="parent.jpg"
     >
-      <style dangerouslySetInnerHTML={{ __html: `
-        .parent-auth-card {
-          position: relative;
-          z-index: 2;
-          width: 100%;
-          max-width: 460px;
-          border-radius: 20px;
-          padding: clamp(24px, 5vw, 44px) clamp(16px, 4vw, 36px); max-width: min(460px, calc(100vw - 32px));
-          box-sizing: border-box;
-          transition: all 0.25s ease;
-        }
-      ` }} />
-
-      {/* Back to Gateway */}
-      <Link 
-        to="/" 
-        style={{ 
-          position: 'absolute', 
-          top: '24px', 
-          left: '24px', 
-          width: '42px', 
-          height: '42px', 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          background: isDarkMode ? '#151A24' : '#ffffff', 
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #e2e8f0', 
-          borderRadius: '50%', 
-          color: isDarkMode ? '#34D399' : '#059669', 
-          textDecoration: 'none', 
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)', 
-          zIndex: 9999,
-          transition: 'all 0.2s ease'
-        }}
-        title="Back to Gateway"
-      >
-        <i className="fa-solid fa-arrow-left"></i>
-      </Link>
-
-      {/* Dark / Light Mode Toggle Button */}
-      <button 
-        type="button" 
-        onClick={toggleTheme}
-        style={{
-          position: 'absolute',
-          top: '16px',
-          right: '16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '8px 16px',
-          borderRadius: '24px',
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid #cbd5e1',
-          background: isDarkMode ? '#151A24' : '#ffffff',
-          color: isDarkMode ? '#F8FAFC' : '#1e293b',
-          fontSize: '13px',
-          fontWeight: '600',
-          cursor: 'pointer',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          zIndex: 9999,
-          transition: 'all 0.2s ease'
-        }}
-      >
-        <i className={isDarkMode ? "fa-solid fa-sun" : "fa-solid fa-moon"} style={{ color: isDarkMode ? "#FBBF24" : "#059669" }}></i>
-        <span>{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
-      </button>
-
-      {/* Ambient background glows */}
-      <div 
-        style={{
-          position: 'absolute',
-          width: '500px',
-          height: '500px',
-          borderRadius: '50%',
-          filter: 'blur(150px)',
-          opacity: isDarkMode ? 0.15 : 0.2,
-          top: '-80px',
-          right: '-80px',
-          background: 'radial-gradient(circle, #10B981, #06B6D4)',
-          pointerEvents: 'none',
-          zIndex: 0
-        }}
-      />
-      <div 
-        style={{
-          position: 'absolute',
-          width: '450px',
-          height: '450px',
-          borderRadius: '50%',
-          filter: 'blur(150px)',
-          opacity: isDarkMode ? 0.12 : 0.18,
-          bottom: '-100px',
-          left: '-80px',
-          background: 'radial-gradient(circle, #059669, #3B82F6)',
-          pointerEvents: 'none',
-          zIndex: 0
-        }}
-      />
-
-      {/* Main Login Card */}
-      <div 
-        className="parent-auth-card"
-        style={{
-          background: isDarkMode ? '#151A24' : '#ffffff',
-          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
-          boxShadow: isDarkMode 
-            ? '0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08)' 
-            : '0 12px 35px rgba(5, 150, 105, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05)'
-        }}
-      >
-        {/* Header with Icon */}
-        <div style={{ textAlign: 'center', marginBottom: '26px' }}>
-          <div style={{
-            width: '56px',
-            height: '56px',
-            margin: '0 auto 16px',
-            borderRadius: '16px',
-            background: isDarkMode ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.12)',
-            color: isDarkMode ? '#34D399' : '#059669',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '24px',
-            boxShadow: isDarkMode ? '0 4px 14px rgba(16, 185, 129, 0.25)' : '0 4px 12px rgba(16, 185, 129, 0.15)'
-          }}>
-            <i className="fa-solid fa-user-group"></i>
+          <div style={{ marginBottom: '18px', textAlign: 'left' }}>
+            <div className="auth-eyebrow"><i className="fa-solid fa-people-roof" aria-hidden="true"></i> Parent</div>
+            <h2 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 4px', letterSpacing: '-0.02em', color: isDarkMode ? '#F1F5F9' : '#0F172A' }}>Sign in</h2>
+            <div style={{ fontSize: '13px', color: isDarkMode ? '#94A3B8' : '#6B7280' }}>Use your college code and registered mobile number.</div>
           </div>
 
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '4px 12px',
-            background: isDarkMode ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.1)',
-            borderRadius: '20px',
-            color: isDarkMode ? '#34D399' : '#059669',
-            fontSize: '11.5px',
-            fontWeight: '700',
-            letterSpacing: '0.4px',
-            textTransform: 'uppercase',
-            marginBottom: '8px'
-          }}>
-            Guardians Portal
-          </div>
-
-          <h2 style={{
-            margin: '0 0 8px 0',
-            fontWeight: '800',
-            fontSize: '24px',
-            color: isDarkMode ? '#FFFFFF' : '#0F172A',
-            letterSpacing: '-0.3px',
-            fontFamily: "'Outfit', sans-serif"
-          }}>
-            Parent Portal Login
-          </h2>
-
-          <p style={{
-            margin: 0,
-            fontSize: '13.5px',
-            color: isDarkMode ? '#94A3B8' : '#64748B',
-            lineHeight: '1.5'
-          }}>
-            Real-time telemetry on student attendance, academic grades, fee dues &amp; teacher notices.
-          </p>
-        </div>
 
         {loginNotice && (
-          <div role="status" style={{ background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
+          <div role="status" style={{ background: 'var(--c-success-bg)', color: '#166534', border: '1px solid #BBF7D0', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600 }}>
             <i className="fa-solid fa-circle-check" style={{ marginRight: 6 }}></i>{loginNotice}
           </div>
         )}
@@ -288,7 +127,7 @@ const ParentLogin = () => {
             padding: '10px 14px',
             marginBottom: '16px',
             fontSize: '13px',
-            color: '#ef4444',
+            color: 'var(--c-danger-fg)',
             display: 'flex',
             alignItems: 'center',
             gap: '8px'
@@ -407,7 +246,7 @@ const ParentLogin = () => {
               }}>
                 Password
               </label>
-              <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: isDarkMode ? '#34D399' : '#059669', textDecoration: 'none', fontWeight: '600' }}>
+              <Link to="/unilms/forgot-password" style={{ fontSize: '12px', color: 'var(--c-brand)', textDecoration: 'none', fontWeight: '600' }}>
                 Forgot?
               </Link>
             </div>
@@ -465,7 +304,7 @@ const ParentLogin = () => {
             disabled={loading}
             style={{
               width: '100%',
-              background: loading ? '#64748b' : 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+              background: loading ? '#64748b' : 'var(--c-brand, #4F46E5)',
               color: '#ffffff',
               border: 'none',
               padding: '13px',
@@ -477,16 +316,15 @@ const ParentLogin = () => {
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              boxShadow: isDarkMode ? '0 4px 16px rgba(16, 185, 129, 0.4)' : '0 4px 14px rgba(5, 150, 105, 0.25)',
+              boxShadow: 'none',
               transition: 'all 0.2s ease'
             }}
           >
             <i className={loading ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-arrow-right-to-bracket"}></i>
-            <span>{loading ? 'Authenticating with Campus Server...' : 'Access Parent Portal'}</span>
+            <span>{loading ? 'Signing in…' : 'Sign in'}</span>
           </button>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 };
 

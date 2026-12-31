@@ -169,7 +169,7 @@ const OrgAccountsBanks = () => {
           fontSize: '13px',
           fontWeight: '600'
         }}>
-          <i className="fa-solid fa-circle-check" style={{ color: '#10b981' }}></i>
+          <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)' }}></i>
           {toastMsg}
         </div>
       )}
@@ -178,7 +178,7 @@ const OrgAccountsBanks = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #e2e8f0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: 'clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px)',
           marginBottom: '20px',
@@ -197,12 +197,12 @@ const OrgAccountsBanks = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
             }}
           >
@@ -210,11 +210,11 @@ const OrgAccountsBanks = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary, #0f172a)', letterSpacing: '-0.3px' }}>
                 Bank &amp; Cash Accounts
               </h2>
               {isSyncing && (
-                <span className="badge" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px', padding: '2px 8px', borderRadius: '12px' }}>
+                <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontSize: '12px', padding: '2px 8px', borderRadius: '12px' }}>
                   <i className="fa-solid fa-rotate fa-spin me-1"></i> Syncing...
                 </span>
               )}
@@ -222,7 +222,7 @@ const OrgAccountsBanks = () => {
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
               Manage institutional bank accounts and cash-in-hand ledgers
               {lastSyncTime && (
-                <span style={{ marginLeft: '10px', fontSize: '11.5px', color: '#94a3b8' }}>
+                <span style={{ marginLeft: '10px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   &bull; Last synced: {lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                 </span>
               )}
@@ -235,7 +235,7 @@ const OrgAccountsBanks = () => {
             type="button"
             onClick={() => loadBanks(false)}
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', fontSize: '13px', cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', fontSize: '13px', cursor: 'pointer' }}
           >
             <i className={`fa-solid fa-rotate ${loading ? 'fa-spin' : ''}`}></i>
             <span>Refresh</span>
@@ -243,15 +243,15 @@ const OrgAccountsBanks = () => {
           <Link
             to="/unilms/org/accounts"
             className="btn btn-outline"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, #cbd5e1)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--card-bg, #fff)', color: 'var(--text-primary, #0f172a)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-chart-pie" style={{ color: '#4F46E5' }}></i>
+            <i className="fa-solid fa-chart-pie" style={{ color: 'var(--c-brand)' }}></i>
             <span>Dashboard</span>
           </Link>
           <Link
             to="/unilms/org/accounts/transactions"
             className="btn btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', background: 'var(--c-brand)', color: '#fff', textDecoration: 'none', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)', whiteSpace: 'nowrap' }}
           >
             <i className="fa-solid fa-money-bill-transfer"></i>
             <span>Record Transaction</span>
@@ -260,57 +260,57 @@ const OrgAccountsBanks = () => {
       </div>
 
       {/* Statistical KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Bank Balance</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Bank Balance</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>
               ₹{totalBankBal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
             <div style={{ fontSize: '12px', color: '#2563EB', marginTop: '4px' }}>{banks.filter(b => (b.type || b.accountType) === 'Bank').length} Bank Accounts</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-building-columns"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Cash in Hand</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Cash in Hand</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
               ₹{totalCashBal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px' }}>{banks.filter(b => (b.type || b.accountType) === 'Cash').length} Cash Registers</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px' }}>{banks.filter(b => (b.type || b.accountType) === 'Cash').length} Cash Registers</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-wallet"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Combined Liquidity</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#4F46E5', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Combined Liquidity</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
               ₹{(totalBankBal + totalCashBal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '12px', color: '#4F46E5', marginTop: '4px' }}>Total Liquid Assets</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', marginTop: '4px' }}>Total Liquid Assets</div>
           </div>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-vault"></i>
           </div>
         </div>
       </div>
 
       {/* Main Grid: Form on Left + Table on Right */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 340px) 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(min(100%, 300px), 340px) 1fr', gap: '16px', alignItems: 'start' }}>
         {/* Form Card */}
-        <div className="card" style={{ background: '#fff', padding: '22px 24px', borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <h2 style={{ marginTop: 0, fontSize: '18px', fontWeight: '700', marginBottom: '16px', color: '#1E293B' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: '22px 24px', borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <h2 style={{ marginTop: 0, fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-text-strong)' }}>
             {editingBank ? 'Edit Account' : 'Add Account'}
           </h2>
           <form onSubmit={handleSaveBank}>
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Account Name *</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Account Name *</label>
               <input
                 type="text"
                 required
@@ -318,18 +318,18 @@ const OrgAccountsBanks = () => {
                 value={formData.account_name}
                 onChange={(e) => setFormData({ ...formData, account_name: e.target.value })}
                 className="form-control"
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               />
             </div>
 
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Type *</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Type *</label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                 className="form-control"
                 required
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               >
                 <option value="Bank">Bank Account</option>
                 <option value="Cash">Cash in Hand</option>
@@ -337,34 +337,34 @@ const OrgAccountsBanks = () => {
             </div>
 
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Account Number</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Account Number</label>
               <input
                 type="text"
                 placeholder="Bank A/C number or register code"
                 value={formData.account_no}
                 onChange={(e) => setFormData({ ...formData, account_no: e.target.value })}
                 className="form-control"
-                style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               />
             </div>
 
             {formData.type === 'Bank' && (
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>IFSC Code</label>
+                <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>IFSC Code</label>
                 <input
                   type="text"
                   placeholder="e.g. SBIN0001423"
                   value={formData.ifsc_code}
                   onChange={(e) => setFormData({ ...formData, ifsc_code: e.target.value })}
                   className="form-control"
-                  style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                 />
               </div>
             )}
 
             {!editingBank && (
               <div className="form-group" style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: '#1E293B' }}>Opening Balance (₹) *</label>
+                <label style={{ fontSize: '13px', fontWeight: '600', marginBottom: '6px', display: 'block', color: 'var(--c-text-strong)' }}>Opening Balance (₹) *</label>
                 <input
                   type="number"
                   min="0"
@@ -373,9 +373,9 @@ const OrgAccountsBanks = () => {
                   onChange={(e) => setFormData({ ...formData, opening_balance: e.target.value })}
                   className="form-control"
                   required
-                  style={{ width: '100%', padding: '10px 14px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  style={{ width: '100%', padding: '10px 14px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
                 />
-                <small style={{ color: '#64748B', fontSize: '12px', display: 'block', marginTop: '4px' }}>Initial baseline balance upon account creation.</small>
+                <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', display: 'block', marginTop: '4px' }}>Initial baseline balance upon account creation.</small>
               </div>
             )}
 
@@ -383,7 +383,7 @@ const OrgAccountsBanks = () => {
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ flex: 1, padding: '10px', fontWeight: '700', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
+                style={{ flex: 1, padding: '10px', fontWeight: '700', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)' }}
               >
                 {editingBank ? 'Update Account' : 'Save Account'}
               </button>
@@ -391,7 +391,7 @@ const OrgAccountsBanks = () => {
                 type="button"
                 onClick={handleClear}
                 className="btn btn-outline"
-                style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#fff' }}
+                style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--c-border)', cursor: 'pointer', background: 'var(--c-surface)' }}
               >
                 Clear
               </button>
@@ -400,9 +400,9 @@ const OrgAccountsBanks = () => {
         </div>
 
         {/* Table Card */}
-        <div className="card" style={{ background: '#fff', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
+        <div className="card" style={{ background: 'var(--c-surface)', padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+          <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               Accounts List
             </h2>
 
@@ -412,14 +412,14 @@ const OrgAccountsBanks = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-control"
               placeholder="Search account name or number..."
-              style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1', minWidth: '220px' }}
+              style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', minWidth: '220px' }}
             />
           </div>
 
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0 }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Account Details</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Account / IFSC</th>
@@ -434,8 +434,8 @@ const OrgAccountsBanks = () => {
                   paginatedBanks.map(b => (
                     <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ fontSize: '14px', color: '#1E293B', display: 'block' }}>{b.account_name || b.accountName}</strong>
-                        <small style={{ color: '#64748B' }}>Branch: {b.branch || 'Main Campus'}</small>
+                        <strong style={{ fontSize: '13.5px', color: 'var(--c-text-strong)', display: 'block' }}>{b.account_name || b.accountName}</strong>
+                        <small style={{ color: 'var(--c-text-muted)' }}>Branch: {b.branch || 'Main Campus'}</small>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span style={{
@@ -443,17 +443,17 @@ const OrgAccountsBanks = () => {
                           color: (b.type || b.accountType) === 'Bank' ? '#2563EB' : '#059669',
                           padding: '4px 10px',
                           borderRadius: '12px',
-                          fontSize: '11.5px',
+                          fontSize: '12px',
                           fontWeight: '700'
                         }}>
                           {b.type || b.accountType}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#334155' }}>
+                      <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--c-text)' }}>
                         <div>{b.account_no || b.accountNumber}</div>
-                        {(b.type || b.accountType) === 'Bank' && <small style={{ color: '#64748B' }}>IFSC: {b.ifsc_code || b.ifscCode}</small>}
+                        {(b.type || b.accountType) === 'Bank' && <small style={{ color: 'var(--c-text-muted)' }}>IFSC: {b.ifsc_code || b.ifscCode}</small>}
                       </td>
-                      <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: '800', fontSize: '14.5px', color: (b.current_balance || b.currentBalance) >= 0 ? '#10B981' : '#EF4444' }}>
+                      <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: '700', fontSize: '13.5px', color: (b.current_balance || b.currentBalance) >= 0 ? '#10B981' : '#EF4444' }}>
                         ₹{Number(b.current_balance || b.currentBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
@@ -462,7 +462,7 @@ const OrgAccountsBanks = () => {
                             type="button"
                             onClick={() => handleEdit(b)}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#c7d2fe', cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#c7d2fe', cursor: 'pointer' }}
                             title="Edit account"
                           >
                             <i className="fa-solid fa-pen-to-square"></i>
@@ -471,7 +471,7 @@ const OrgAccountsBanks = () => {
                             type="button"
                             onClick={() => handleDelete(b)}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: '#DC2626', borderColor: '#fecaca', cursor: 'pointer' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#fecaca', cursor: 'pointer' }}
                             title="Delete account"
                           >
                             <i className="fa-solid fa-trash"></i>
@@ -482,7 +482,7 @@ const OrgAccountsBanks = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
+                    <td colSpan="5" style={{ textAlign: 'center', padding: '28px', color: 'var(--c-text-muted)' }}>
                       No bank accounts found matching filter criteria.
                     </td>
                   </tr>
@@ -491,7 +491,7 @@ const OrgAccountsBanks = () => {
             </table>
           </div>
 
-          <div style={{ padding: '12px 20px', borderTop: '1px solid #e2e8f0' }}>
+          <div style={{ padding: '12px 20px', borderTop: '1px solid var(--c-border)' }}>
             <TablePagination
               currentPage={currentPage}
               totalItems={totalItems}

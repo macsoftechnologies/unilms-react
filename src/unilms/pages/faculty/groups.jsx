@@ -146,9 +146,9 @@ const FacultyGroups = () => {
   const studentLabel = (s) => `${s.rollNumber} ${s.firstName || ''} ${s.lastName || ''}`.trim();
 
   return (
-    <div className="page-container" style={{ padding: '24px' }}>
+    <div className="page-container" style={{ padding: '18px' }}>
       <ConfirmDialog />
-      <h2 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 4px' }}><i className="fa-solid fa-people-group me-2" style={{ color: '#7C3AED' }}></i>Student Groups</h2>
+      <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px' }}><i className="fa-solid fa-people-group me-2" style={{ color: 'var(--c-brand)' }}></i>Student Groups</h2>
       <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 18px' }}>Make groups once and use them for group assignments in this subject and section.</p>
 
       {loading ? <div>Loading…</div> : allocations.length === 0 ? (
@@ -175,7 +175,7 @@ const FacultyGroups = () => {
             <div className="card" style={{ padding: '18px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
                 <div>
-                  <strong style={{ fontSize: '15px' }}>{activeSet.name}</strong>
+                  <strong style={{ fontSize: '14px' }}>{activeSet.name}</strong>
                   <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginLeft: '10px' }}>
                     {draft.groups.length} group(s) · {students.length} students · used by {activeSet.usedByAssignments} assignment(s)
                   </span>
@@ -183,7 +183,7 @@ const FacultyGroups = () => {
                 {!locked && <button type="button" className="btn btn-sm btn-outline-danger" onClick={removeSet}>Delete set</button>}
               </div>
               {locked && (
-                <div style={{ fontSize: '12.5px', color: '#B45309', background: '#FFFBEB', padding: '8px 12px', borderRadius: '8px', marginBottom: '12px' }}>
+                <div style={{ fontSize: '12.5px', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', padding: '8px 12px', borderRadius: '8px', marginBottom: '12px' }}>
                   An assignment uses this set. You can still change groups until students submit; after that make a new set.
                 </div>
               )}
@@ -202,7 +202,7 @@ const FacultyGroups = () => {
                   <div key={g.key} style={{ border: '1px solid var(--border-color)', borderRadius: '10px', padding: '10px' }} data-group-card={g.name}>
                     <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
                       <input className="form-control" style={{ height: '32px', fontWeight: 700 }} value={g.name} maxLength={80} onChange={(e) => setDraft((d) => ({ groups: d.groups.map((x, i) => (i === gi ? { ...x, name: e.target.value } : x)) }))} />
-                      <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} title="Remove group" onClick={() => setDraft((d) => ({ groups: d.groups.filter((_, i) => i !== gi) }))}>
+                      <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} title="Remove group" onClick={() => setDraft((d) => ({ groups: d.groups.filter((_, i) => i !== gi) }))}>
                         <i className="fa-solid fa-xmark"></i>
                       </button>
                     </div>
@@ -212,7 +212,7 @@ const FacultyGroups = () => {
                       return (
                         <div key={id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', fontSize: '12.5px', padding: '3px 0' }}>
                           <span>{s ? studentLabel(s) : id}</span>
-                          <select className="group-move-select" style={{ fontSize: '11.5px', width: '118px', padding: '2px 4px', height: '28px' }} value={g.key} onChange={(e) => (e.target.value === '' ? setDraft((d) => ({ groups: d.groups.map((x) => ({ ...x, studentIds: x.studentIds.filter((y) => y !== id) })) })) : moveStudent(id, e.target.value))} aria-label="Move to group">
+                          <select className="group-move-select" style={{ fontSize: '12px', width: '118px', padding: '2px 4px', height: '28px' }} value={g.key} onChange={(e) => (e.target.value === '' ? setDraft((d) => ({ groups: d.groups.map((x) => ({ ...x, studentIds: x.studentIds.filter((y) => y !== id) })) })) : moveStudent(id, e.target.value))} aria-label="Move to group">
                             {draft.groups.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
                             <option value="">Remove</option>
                           </select>
@@ -231,7 +231,7 @@ const FacultyGroups = () => {
                       <span key={s.id} style={{ border: '1px dashed var(--border-color)', borderRadius: '8px', padding: '4px 8px', fontSize: '12.5px', display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
                         {studentLabel(s)}
                         {draft.groups.length > 0 && (
-                          <select style={{ fontSize: '11.5px' }} value="" onChange={(e) => e.target.value && moveStudent(s.id, e.target.value)} aria-label="Add to group">
+                          <select style={{ fontSize: '12px' }} value="" onChange={(e) => e.target.value && moveStudent(s.id, e.target.value)} aria-label="Add to group">
                             <option value="">Add to…</option>
                             {draft.groups.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
                           </select>

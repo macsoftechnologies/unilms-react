@@ -61,7 +61,7 @@ const OrgStudentsApaarStatus = () => {
       <div
         style={{
           background: 'var(--card-bg, #fff)',
-          border: '1px solid var(--border-color, #E2E8F0)',
+          border: '1px solid var(--border-color, var(--c-border))',
           borderRadius: '16px',
           padding: '20px 24px',
           marginBottom: '20px',
@@ -73,11 +73,11 @@ const OrgStudentsApaarStatus = () => {
         }}
       >
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            APAAR / ABC ID Status Report
+          <h2 style={{ margin: '0 0 4px', fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            APAAR / ABC ID status
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>
-            Track 12-digit APAAR / ABC ID coverage per batch for NAD &amp; DigiLocker degree sync.
+            Which students have an APAAR / ABC ID.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -95,27 +95,27 @@ const OrgStudentsApaarStatus = () => {
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: '#fff', border: '1px solid #E2E8F0' }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Total Active Students</div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>{report.totalStudents}</div>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Total Active Students</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-text-strong)', marginTop: '4px' }}>{report.totalStudents}</div>
         </div>
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: '#fff', border: '1px solid #E2E8F0' }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#059669', textTransform: 'uppercase' }}>APAAR ID Linked</div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#059669', marginTop: '4px' }}>{report.withApaar} ({coveragePct}%)</div>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-success-fg)', textTransform: 'uppercase' }}>APAAR ID Linked</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-success-fg)', marginTop: '4px' }}>{report.withApaar} ({coveragePct}%)</div>
         </div>
-        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: '#fff', border: '1px solid #E2E8F0' }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#DC2626', textTransform: 'uppercase' }}>APAAR ID Missing</div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#DC2626', marginTop: '4px' }}>{report.missingApaar}</div>
+        <div className="card" style={{ padding: '16px 20px', borderRadius: '12px', background: 'var(--c-surface)', border: '1px solid var(--c-border)' }}>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-danger-fg)', textTransform: 'uppercase' }}>APAAR ID Missing</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-danger-fg)', marginTop: '4px' }}>{report.missingApaar}</div>
         </div>
       </div>
 
       {/* Batch Breakdown */}
-      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>
-        <h3 style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 800 }}>Coverage by Batch</h3>
+      <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>
+        <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: 700 }}>Coverage by Batch</h3>
         <div className="table-responsive">
           <table className="table" style={{ width: '100%', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)' }}>
                 <th>Batch</th>
                 <th>Program</th>
                 <th>Total</th>
@@ -129,7 +129,7 @@ const OrgStudentsApaarStatus = () => {
                   <td style={{ fontWeight: 700 }}>{b.cohortName}</td>
                   <td>{b.programName}</td>
                   <td>{b.total}</td>
-                  <td style={{ color: '#059669', fontWeight: 700 }}>{b.withApaar}</td>
+                  <td style={{ color: 'var(--c-success-fg)', fontWeight: 700 }}>{b.withApaar}</td>
                   <td style={{ color: b.missingApaar > 0 ? '#DC2626' : '#059669', fontWeight: 700 }}>{b.missingApaar}</td>
                 </tr>
               ))}
@@ -139,9 +139,9 @@ const OrgStudentsApaarStatus = () => {
       </div>
 
       {/* Missing Students List */}
-      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px 20px' }}>
+      <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '18px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
-          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>
+          <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
             Students Missing APAAR / ABC ID ({totalItems})
           </h3>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -165,7 +165,7 @@ const OrgStudentsApaarStatus = () => {
         <div className="table-responsive">
           <table className="table" style={{ width: '100%', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)' }}>
                 <th>Roll No</th>
                 <th>Student Name</th>
                 <th>Program &amp; Batch</th>
@@ -178,7 +178,7 @@ const OrgStudentsApaarStatus = () => {
                 <TableSkeletonLoader columns={5} rows={5} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '28px', color: '#059669', fontWeight: 600 }}>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: '20px', color: 'var(--c-success-fg)', fontWeight: 600 }}>
                     All students in this selection have a valid 12-digit APAAR ID.
                   </td>
                 </tr>

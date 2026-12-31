@@ -54,7 +54,7 @@ const LmsInternshipsApply = () => {
     }
   };
 
-  const card = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px' };
+  const card = { background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', padding: '20px' };
 
   return (
     <div className="container-fluid p-0" style={{ maxWidth: '760px', margin: '0 auto', padding: '20px 16px' }}>
@@ -69,9 +69,9 @@ const LmsInternshipsApply = () => {
       ) : (
         <>
           <div style={{ ...card, marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}>{posting.roleTitle}</h2>
-            <div style={{ fontWeight: 600, color: '#334155' }}>{posting.companyName}</div>
-            <div style={{ fontSize: '13px', color: '#64748b', marginTop: '8px', lineHeight: 1.7 }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 4px' }}>{posting.roleTitle}</h2>
+            <div style={{ fontWeight: 600, color: 'var(--c-text)' }}>{posting.companyName}</div>
+            <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', marginTop: '8px', lineHeight: 1.7 }}>
               {posting.workMode}
               {posting.location ? ` · ${posting.location}` : ''} ·{' '}
               {Number(posting.stipendAmount) > 0 ? `₹${Number(posting.stipendAmount).toLocaleString('en-IN')}/month` : 'Unpaid'} · {posting.availableSeats} of {posting.totalSeats} seats left
@@ -93,7 +93,7 @@ const LmsInternshipsApply = () => {
           </div>
 
           {done ? (
-            <div style={{ ...card, background: '#ECFDF5', color: '#047857', fontWeight: 700 }}>Application submitted. The placement office will review it.</div>
+            <div style={{ ...card, background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontWeight: 700 }}>Application submitted. The placement office will review it.</div>
           ) : (
             <form onSubmit={handleSubmit} style={card}>
               <div style={{ marginBottom: '14px' }}>
@@ -104,7 +104,7 @@ const LmsInternshipsApply = () => {
                 <label style={{ display: 'block', fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>Why are you a good fit? (optional)</label>
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} maxLength={2000} className="form-control" style={{ width: '100%', borderRadius: '8px' }} />
               </div>
-              {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontWeight: 600, fontSize: '13px', marginBottom: '12px' }}>{error}</div>}
+              {error && <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', fontWeight: 600, fontSize: '13px', marginBottom: '12px' }}>{error}</div>}
               <button type="submit" disabled={submitting} className="btn btn-primary" style={{ borderRadius: '8px', fontWeight: 700 }}>
                 {submitting ? 'Submitting…' : 'Submit application'}
               </button>

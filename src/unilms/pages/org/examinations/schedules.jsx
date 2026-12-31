@@ -331,18 +331,18 @@ const OrgExaminationsSchedules = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
             }}
           >
             <i className="fa-regular fa-calendar-days"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Exam Schedules &amp; Master Timetable
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Exam schedules
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Schedule course examinations across dates, timing slots &amp; examination halls
+              Exam dates, times and halls.
             </p>
           </div>
         </div>
@@ -353,7 +353,7 @@ const OrgExaminationsSchedules = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none' }}
           >
-            <i className="fa-solid fa-graduation-cap" style={{ color: '#16A34A' }}></i>
+            <i className="fa-solid fa-graduation-cap" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Exam Cycles</span>
           </Link>
           <Link
@@ -388,11 +388,11 @@ const OrgExaminationsSchedules = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <i className="fa-solid fa-filter" style={{ color: '#16A34A', fontSize: '13px' }}></i>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <i className="fa-solid fa-filter" style={{ color: 'var(--c-success-fg)', fontSize: '13px' }}></i>
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Academic Timetable Filter Bar
           </span>
-          <span style={{ fontSize: '11px', color: '#64748B', marginLeft: 'auto' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginLeft: 'auto' }}>
             Showing <strong>{filteredSchedules.length}</strong> scheduled slots
           </span>
         </div>
@@ -400,14 +400,14 @@ const OrgExaminationsSchedules = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'center' }}>
           {/* Tier 1: Department */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEPARTMENT</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEPARTMENT</label>
             <select
               value={selectedDeptId}
               onChange={(e) => {
                 setSelectedDeptId(e.target.value);
                 setSelectedProgramId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Departments</option>
               {departments.map(d => (
@@ -418,11 +418,11 @@ const OrgExaminationsSchedules = () => {
 
           {/* Tier 2: Degree Program */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEGREE PROGRAM</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEGREE PROGRAM</label>
             <select
               value={selectedProgramId}
               onChange={(e) => setSelectedProgramId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Degree Programs</option>
               {availablePrograms.map(p => (
@@ -433,11 +433,11 @@ const OrgExaminationsSchedules = () => {
 
           {/* Tier 3: Semester */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>SEMESTER</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>SEMESTER</label>
             <select
               value={selectedSemester}
               onChange={(e) => setSelectedSemester(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Semesters</option>
               <option value="1">Semester 1</option>
@@ -453,11 +453,11 @@ const OrgExaminationsSchedules = () => {
 
           {/* Tier 4: Exam Cycle */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>EXAM CYCLE</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>EXAM CYCLE</label>
             <select
               value={selectedExamId}
               onChange={(e) => setSelectedExamId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Exam Cycles</option>
               {exams.map(e => (
@@ -468,9 +468,9 @@ const OrgExaminationsSchedules = () => {
 
           {/* Search Box */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>SEARCH SUBJECT / HALL</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>SEARCH SUBJECT / HALL</label>
             <div style={{ position: 'relative' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
               <input
                 type="text"
                 value={searchQuery}
@@ -488,7 +488,7 @@ const OrgExaminationsSchedules = () => {
         <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Exam Cycle</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Subject &amp; Code</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Date &amp; Session</th>
@@ -523,7 +523,7 @@ const OrgExaminationsSchedules = () => {
                             marginTop: '4px',
                             padding: '2px 6px',
                             borderRadius: '4px',
-                            fontSize: '10px',
+                            fontSize: '12px',
                             fontWeight: '700',
                             background: examType === 'REGULAR' ? '#DCFCE7' : '#FEE2E2',
                             color: examType === 'REGULAR' ? '#16A34A' : '#DC2626'
@@ -533,40 +533,40 @@ const OrgExaminationsSchedules = () => {
                         </span>
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: '700', color: '#4338CA', fontSize: '13px' }}>
+                        <div style={{ fontWeight: '700', color: 'var(--c-brand)', fontSize: '13px' }}>
                           {subName}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                           Code: <strong>{subCode}</strong>
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', fontSize: '12px' }}>
-                        <div style={{ fontWeight: '600', color: '#0F172A' }}>
-                          <i className="fa-regular fa-calendar" style={{ marginRight: '6px', color: '#16A34A' }}></i>
+                        <div style={{ fontWeight: '600', color: 'var(--c-text-strong)' }}>
+                          <i className="fa-regular fa-calendar" style={{ marginRight: '6px', color: 'var(--c-success-fg)' }}></i>
                           {sch.date ? formatDate(sch.date) : 'TBD'}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                           <i className="fa-regular fa-clock" style={{ marginRight: '6px' }}></i>
                           {sch.startTime || '10:00'} &ndash; {sch.endTime || '13:00'}
                         </div>
                       </td>
-                      <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#F1F5F9', padding: '4px 8px', borderRadius: '6px' }}>
-                          <i className="fa-solid fa-location-dot" style={{ color: '#64748B', fontSize: '11px' }}></i>
+                      <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--c-surface-subtle)', padding: '4px 8px', borderRadius: '6px' }}>
+                          <i className="fa-solid fa-location-dot" style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
                           <span style={{ fontWeight: '600' }}>{venue}</span>
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', fontSize: '12px' }}>
-                        <span style={{ fontWeight: '700', color: '#0F172A' }}>{max}</span>
-                        <span style={{ color: '#94A3B8', margin: '0 4px' }}>/</span>
-                        <span style={{ color: '#16A34A', fontWeight: '600' }}>Pass: {pass}</span>
+                        <span style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{max}</span>
+                        <span style={{ color: 'var(--c-text-muted)', margin: '0 4px' }}>/</span>
+                        <span style={{ color: 'var(--c-success-fg)', fontWeight: '600' }}>Pass: {pass}</span>
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: '6px' }}>
                           <Link
                             to={`/unilms/org/examinations/marks_entry?scheduleId=${sch.id}`}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '6px', textDecoration: 'none', background: '#EEF2FF', color: '#4F46E5', borderColor: '#C7D2FE', fontWeight: '700' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', textDecoration: 'none', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', borderColor: '#C7D2FE', fontWeight: '700' }}
                           >
                             <i className="fa-solid fa-pen"></i> Enter Marks
                           </Link>
@@ -574,7 +574,7 @@ const OrgExaminationsSchedules = () => {
                             type="button"
                             onClick={() => handleDeleteSlot(sch.id, subName)}
                             className="btn btn-outline"
-                            style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '6px', color: '#DC2626', borderColor: '#FECACA' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }}
                           >
                             <i className="fa-regular fa-trash-can"></i>
                           </button>
@@ -585,7 +585,7 @@ const OrgExaminationsSchedules = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     <i className="fa-regular fa-calendar-xmark" style={{ fontSize: '32px', color: '#CBD5E1', display: 'block', marginBottom: '8px' }}></i>
                     No exam schedule slots found for the selected criteria.
                   </td>
@@ -622,7 +622,7 @@ const OrgExaminationsSchedules = () => {
           padding: '16px'
         }}>
           <div style={{
-            background: '#fff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '560px',
@@ -635,21 +635,21 @@ const OrgExaminationsSchedules = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                   <i className="fa-solid fa-calendar-plus"></i>
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>Schedule Examination Slot</h3>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748B' }}>Bind course subject to exam cycle, date and venue</p>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Schedule Examination Slot</h3>
+                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>Bind course subject to exam cycle, date and venue</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '20px', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '18px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 &times;
               </button>
@@ -657,7 +657,7 @@ const OrgExaminationsSchedules = () => {
 
             <form onSubmit={handleCreateSlot} style={{ padding: '20px 24px' }}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Target Examination Cycle *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Target Examination Cycle *</label>
                 <select
                   value={modalExamId}
                   onChange={(e) => {
@@ -669,7 +669,7 @@ const OrgExaminationsSchedules = () => {
                     }
                   }}
                   required
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                 >
                   <option value="">-- Select Examination Cycle --</option>
                   {exams.map(e => (
@@ -680,7 +680,7 @@ const OrgExaminationsSchedules = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Filter Program</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Filter Program</label>
                   <select
                     value={modalProgramId}
                     onChange={(e) => {
@@ -689,7 +689,7 @@ const OrgExaminationsSchedules = () => {
                       const matching = subjects.filter(s => s.programId === newProg || s.program_id === newProg);
                       if (matching.length > 0) setModalSubjectId(matching[0].id);
                     }}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="">-- All / Select Program --</option>
                     {programs.map(p => (
@@ -698,12 +698,12 @@ const OrgExaminationsSchedules = () => {
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Subject Course *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Subject Course *</label>
                   <select
                     value={modalSubjectId}
                     onChange={(e) => setModalSubjectId(e.target.value)}
                     required
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                   >
                     <option value="">-- Select Subject Course --</option>
                     {displayModalSubjects.map(s => (
@@ -715,7 +715,7 @@ const OrgExaminationsSchedules = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Exam Date *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Exam Date *</label>
                   {(() => {
                     const activeEx = exams.find((x) => x.id === modalExamId);
                     const minD = activeEx?.startDate ? new Date(activeEx.startDate).toISOString().slice(0, 10) : undefined;
@@ -733,7 +733,7 @@ const OrgExaminationsSchedules = () => {
                   })()}
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Start Time</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Start Time</label>
                   <input
                     type="time"
                     required
@@ -743,7 +743,7 @@ const OrgExaminationsSchedules = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>End Time</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>End Time</label>
                   <input
                     type="time"
                     required
@@ -755,7 +755,7 @@ const OrgExaminationsSchedules = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Examination Hall / Venue *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Examination Hall / Venue *</label>
                 <input
                   type="text"
                   required
@@ -768,7 +768,7 @@ const OrgExaminationsSchedules = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Max Total Marks</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Max Total Marks</label>
                   <input
                     type="number"
                     min="1"
@@ -779,7 +779,7 @@ const OrgExaminationsSchedules = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Passing Marks Threshold</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Passing Marks Threshold</label>
                   <input
                     type="number"
                     min="1"
@@ -792,11 +792,11 @@ const OrgExaminationsSchedules = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Assign Evaluator / Examiner (Optional)</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Assign Evaluator / Examiner (Optional)</label>
                 <select
                   value={modalEvaluatorId}
                   onChange={(e) => setModalEvaluatorId(e.target.value)}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: '#fff' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', background: 'var(--c-surface)' }}
                 >
                   <option value="">-- Exam Cell / Unassigned --</option>
                   {facultyList.map(f => (

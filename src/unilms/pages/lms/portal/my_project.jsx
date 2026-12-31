@@ -5,12 +5,12 @@ import { notify } from '../../../utils/notify';
 
 // Teaching methods Phase 3: the student's project in each project cycle of their batch.
 const errMsg = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
-const card = { background: 'var(--surface, #fff)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '14px', padding: '18px', marginBottom: '16px' };
-const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' };
+const card = { background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '14px', padding: '18px', marginBottom: '16px' };
+const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '6px' };
 
 const Badge = ({ status }) => {
-  const s = PROJECT_STATUS[status] || { label: status, color: '#334155', bg: '#F1F5F9' };
-  return <span style={{ background: s.bg, color: s.color, fontSize: '11.5px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px' }}>{s.label}</span>;
+  const s = PROJECT_STATUS[status] || { label: status, color: 'var(--c-text)', bg: '#F1F5F9' };
+  return <span style={{ background: s.bg, color: s.color, fontSize: '12px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px' }}>{s.label}</span>;
 };
 
 const ProposeForm = ({ cycle, onDone }) => {
@@ -48,7 +48,7 @@ const ProposeForm = ({ cycle, onDone }) => {
           <label style={label}>Team members (you + up to {room} more)</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
             {classmates.filter((c) => c.available).map((c) => (
-              <label key={c.id} style={{ border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '4px 8px', fontSize: '12.5px', display: 'flex', gap: '5px', alignItems: 'center' }}>
+              <label key={c.id} style={{ border: '1px solid var(--border, var(--c-border))', borderRadius: '8px', padding: '4px 8px', fontSize: '12.5px', display: 'flex', gap: '5px', alignItems: 'center' }}>
                 <input type="checkbox" checked={members.includes(c.id)} disabled={!members.includes(c.id) && members.length >= room} onChange={(e) => setMembers(e.target.checked ? [...members, c.id] : members.filter((x) => x !== c.id))} data-testid={`member-${c.rollNumber}`} />
                 {c.rollNumber} {c.name}
               </label>
@@ -131,7 +131,7 @@ const LmsMyProject = () => {
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
-      <h2 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px' }}><i className="fa-solid fa-diagram-project me-2" style={{ color: '#7C3AED' }}></i>My Project</h2>
+      <h2 style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 4px' }}><i className="fa-solid fa-diagram-project me-2" style={{ color: 'var(--c-brand)' }}></i>My Project</h2>
       <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 18px' }}>Form your team, propose your project, upload your work, and see your review marks.</p>
       {data === null ? <div>Loading…</div> : data.cycles.length === 0 ? (
         <div style={card} data-testid="no-cycles">There is no project for your batch yet. Your department will announce it.</div>
@@ -142,18 +142,18 @@ const LmsMyProject = () => {
           <div key={c.id} style={card} data-cycle={c.name}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '16px' }}>{c.name}</div>
+                <div style={{ fontWeight: 700, fontSize: '14px' }}>{c.name}</div>
                 <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                   {PROJECT_TYPE_LABELS[c.type] || c.type} · up to {c.teamSizeMax} per team · reviews: {c.stages.map((s) => `${s.name}${s.reviewDate ? ` (${s.reviewDate})` : ''}`).join(', ')}
                 </div>
               </div>
-              {c.status === 'CLOSED' && <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>Closed</span>}
+              {c.status === 'CLOSED' && <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)' }}>Closed</span>}
             </div>
 
             {!p ? (c.status === 'OPEN' ? <ProposeForm cycle={c} onDone={load} /> : <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>You did not join a project in this cycle.</div>) : (
               <div data-testid="my-project">
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                  <div style={{ fontWeight: 800, fontSize: '15px' }}>{p.title}</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>{p.title}</div>
                   <Badge status={p.status} />
                 </div>
                 {p.abstract && <div style={{ fontSize: '13px', margin: '6px 0', whiteSpace: 'pre-wrap' }}>{p.abstract}</div>}
@@ -162,7 +162,7 @@ const LmsMyProject = () => {
                   <strong>Guide:</strong> {p.guide ? p.guide.name : p.guideRequest ? `asked ${p.guideRequest.name}, waiting for a reply` : c.guideMode === 'REQUEST' ? 'not chosen yet' : 'the HOD will assign one'}
                 </div>
                 {p.guideComment && (
-                  <div style={{ fontSize: '12.5px', background: p.status === 'CHANGES_REQUESTED' ? '#FEF2F2' : '#F8FAFC', border: '1px solid var(--border, #E2E8F0)', borderRadius: '8px', padding: '8px 10px', margin: '6px 0' }} data-testid="guide-comment">
+                  <div style={{ fontSize: '12.5px', background: p.status === 'CHANGES_REQUESTED' ? '#FEF2F2' : '#F8FAFC', border: '1px solid var(--border, var(--c-border))', borderRadius: '8px', padding: '8px 10px', margin: '6px 0' }} data-testid="guide-comment">
                     <strong>From your guide:</strong> {p.guideComment}
                   </div>
                 )}
@@ -184,15 +184,15 @@ const LmsMyProject = () => {
                   {p.stages.map((s) => {
                     const x = myMarks?.stages.find((y) => y.stageId === s.id);
                     return (
-                      <div key={s.id} style={{ border: '1px solid var(--border, #E2E8F0)', borderRadius: '10px', padding: '8px 12px', minWidth: '120px' }}>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: 700 }}>{s.name}</div>
-                        <div style={{ fontSize: '17px', fontWeight: 800 }}>{x?.marks ?? '-'}<span style={{ fontSize: '12px', color: 'var(--text-muted)' }}> / {s.maxMarks}</span></div>
+                      <div key={s.id} style={{ border: '1px solid var(--border, var(--c-border))', borderRadius: '10px', padding: '8px 12px', minWidth: '120px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 700 }}>{s.name}</div>
+                        <div style={{ fontSize: '14px', fontWeight: 700 }}>{x?.marks ?? '-'}<span style={{ fontSize: '12px', color: 'var(--text-muted)' }}> / {s.maxMarks}</span></div>
                       </div>
                     );
                   })}
-                  <div style={{ border: '1px solid #DDD6FE', background: '#F5F3FF', borderRadius: '10px', padding: '8px 12px', minWidth: '120px' }}>
-                    <div style={{ fontSize: '11.5px', color: '#6D28D9', fontWeight: 700 }}>Total</div>
-                    <div style={{ fontSize: '17px', fontWeight: 800 }}>{myMarks?.total ?? '-'}<span style={{ fontSize: '12px', color: 'var(--text-muted)' }}> / {p.maxTotal}</span></div>
+                  <div style={{ border: '1px solid #DDD6FE', background: 'var(--c-brand-tint)', borderRadius: '10px', padding: '8px 12px', minWidth: '120px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: 700 }}>Total</div>
+                    <div style={{ fontSize: '14px', fontWeight: 700 }}>{myMarks?.total ?? '-'}<span style={{ fontSize: '12px', color: 'var(--text-muted)' }}> / {p.maxTotal}</span></div>
                   </div>
                 </div>
 
@@ -205,7 +205,7 @@ const LmsMyProject = () => {
                         {d.fileId ? <button type="button" className="btn btn-sm btn-link p-0" onClick={() => filesService.downloadFile(d.fileId, d.fileName).catch(() => notify('Could not open the file.'))}>{d.fileName}</button> : d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">open link</a> : null}
                         {' '}<span style={{ color: 'var(--text-muted)' }}>by {d.uploadedBy}</span>
                         {d.mine && (
-                          <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} onClick={() => removeDoc(p, d)} aria-label="Remove document"><i className="fa-solid fa-xmark"></i></button>
+                          <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} onClick={() => removeDoc(p, d)} aria-label="Remove document"><i className="fa-solid fa-xmark"></i></button>
                         )}
                       </li>
                     ))}

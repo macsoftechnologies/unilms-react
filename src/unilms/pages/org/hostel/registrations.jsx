@@ -334,18 +334,18 @@ const OrgHostelRegistrations = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(217, 119, 6, 0.3)'
               }}
             >
               <i className="fa-solid fa-user-check"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Student Hostel Bed Allotments
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Room allotments
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Active residential bed registry, room assignments, joining dates, and vacate processing
+                Room allotments and vacating.
               </p>
             </div>
           </div>
@@ -355,7 +355,7 @@ const OrgHostelRegistrations = () => {
               type="button"
               onClick={() => loadData(false)}
               className="btn btn-outline"
-              style={{ padding: '8px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+              style={{ padding: '8px 14px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontWeight: '700', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               title="Refresh Data"
             >
               <i className={`fa-solid fa-rotate-right ${isPolling ? 'fa-spin' : ''}`}></i>
@@ -437,14 +437,14 @@ const OrgHostelRegistrations = () => {
 
         {/* Allocations Table Card */}
         {hostelRequests.filter(r => r.status === 'Pending').length > 0 && (
-          <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #FDE68A', padding: '20px 24px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ margin: '0 0 14px 0', fontSize: '15.5px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px', color: '#B45309' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid #FDE68A', padding: '20px 24px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <h3 style={{ margin: '0 0 14px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-inbox"></i> Pending Student Hostel Requests ({hostelRequests.filter(r => r.status === 'Pending').length})
             </h3>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ background: '#FFFBEB', borderBottom: '1px solid #FDE68A' }}>
+                  <tr style={{ background: 'var(--c-warning-bg)', borderBottom: '1px solid #FDE68A' }}>
                     <th style={{ padding: '10px 12px', fontWeight: 700 }}>Student</th>
                     <th style={{ padding: '10px 12px', fontWeight: 700 }}>Preference &amp; Move-in</th>
                     <th style={{ padding: '10px 12px', fontWeight: 700 }}>Allot Room</th>
@@ -481,18 +481,18 @@ const OrgHostelRegistrations = () => {
                       <tr key={req.id} style={{ borderBottom: '1px solid #FEF3C7' }}>
                         <td style={{ padding: '10px 12px' }}>
                           <div style={{ fontWeight: 700 }}>{req.student ? `${req.student.firstName} ${req.student.lastName || ''}`.trim() : 'Student'}</div>
-                          <div style={{ fontSize: '11.5px', color: '#64748B' }}>{req.student?.rollNumber}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{req.student?.rollNumber}</div>
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <div style={{ fontWeight: 600 }}>{req.roomType || 'Standard'}</div>
-                          <div style={{ fontSize: '11.5px', color: '#64748B' }}>From {String(req.fromDate || '').slice(0, 10)} {req.reason ? `• ${req.reason}` : ''}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>From {String(req.fromDate || '').slice(0, 10)} {req.reason ? `• ${req.reason}` : ''}</div>
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             <select
                               value={chosenRoomId}
                               onChange={(e) => setSelectedRoomByReq((prev) => ({ ...prev, [req.id]: e.target.value }))}
-                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '12.5px' }}
                             >
                               {freeRooms.length === 0 ? (
                                 <option value="">No rooms with free beds</option>
@@ -508,7 +508,7 @@ const OrgHostelRegistrations = () => {
                               value={chosenBed}
                               onChange={(e) => setSelectedBedByReq((prev) => ({ ...prev, [req.id]: e.target.value }))}
                               disabled={freeBeds.length === 0}
-                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '12.5px' }}
                             >
                               {freeBeds.length === 0 ? (
                                 <option value="">No free beds</option>
@@ -553,7 +553,7 @@ const OrgHostelRegistrations = () => {
                                   showToast(err?.response?.data?.message || err.message || 'Failed to reject request.', 'danger');
                                 }
                               }}
-                              style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                              style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                             >
                               Reject
                             </button>
@@ -568,9 +568,9 @@ const OrgHostelRegistrations = () => {
           </div>
         )}
 
-        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-id-card-clip" style={{ color: '#D97706' }}></i> Enrolled Resident Ledger ({totalItems})
+        <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-id-card-clip" style={{ color: 'var(--c-warning-fg)' }}></i> Enrolled Resident Ledger ({totalItems})
           </h3>
 
           {loading ? (
@@ -580,51 +580,51 @@ const OrgHostelRegistrations = () => {
               </tbody>
             </table>
           ) : paginatedAllocations.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
               <i className="fa-solid fa-user-xmark" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
-              <p style={{ margin: 0, fontWeight: '700', fontSize: '14px' }}>No student hostel allocations match the selected criteria.</p>
+              <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px' }}>No student hostel allocations match the selected criteria.</p>
             </div>
           ) : (
             <>
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0' }}>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Roll No</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Resident Name</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Hostel Block</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Room &amp; Bed</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>Allotted Date</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
-                      <th style={{ padding: '12px 14px', fontWeight: '800', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
+                    <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)' }}>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Roll No</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Resident Name</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Hostel Block</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Room &amp; Bed</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase' }}>Allotted Date</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
+                      <th style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {paginatedAllocations.map((item) => (
                       <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: '800', color: '#4F46E5' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>
                           {item.roll_no}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: '800', color: '#1E293B' }}>{item.student_name}</div>
-                          <div style={{ fontSize: '12px', color: '#64748B' }}>{item.phone}</div>
+                          <div style={{ fontWeight: '700', color: 'var(--c-text-strong)' }}>{item.student_name}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{item.phone}</div>
                         </td>
-                        <td style={{ padding: '12px 14px', fontWeight: '700', color: '#475569' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-text)' }}>
                           {item.hostel_name}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
-                          <span style={{ fontWeight: '800', color: '#D97706' }}>Room {item.room_no}</span>
-                          <span style={{ fontSize: '12px', color: '#64748B', display: 'block' }}>{item.bed_no}</span>
+                          <span style={{ fontWeight: '700', color: 'var(--c-warning-fg)' }}>Room {item.room_no}</span>
+                          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', display: 'block' }}>{item.bed_no}</span>
                         </td>
-                        <td style={{ padding: '12px 14px', color: '#64748B' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--c-text-muted)' }}>
                           {item.joining_date}
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           <span style={{
                             padding: '4px 10px',
                             borderRadius: '20px',
-                            fontSize: '11.5px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             background: item.status === 'ACTIVE' ? '#DCFCE7' : '#F1F5F9',
                             color: item.status === 'ACTIVE' ? '#15803D' : '#64748B'
                           }}>
@@ -636,8 +636,8 @@ const OrgHostelRegistrations = () => {
                             type="button"
                             onClick={() => handleVacateAllocation(item)}
                             style={{
-                              background: '#FEE2E2',
-                              color: '#DC2626',
+                              background: 'var(--c-danger-bg)',
+                              color: 'var(--c-danger-fg)',
                               border: 'none',
                               borderRadius: '6px',
                               padding: '5px 12px',
@@ -672,22 +672,22 @@ const OrgHostelRegistrations = () => {
         {/* Allocate Bed Modal */}
         {isModalOpen && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: '16px' }}>
-            <div style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '520px', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#1E293B' }}>
+            <div style={{ background: 'var(--c-surface)', borderRadius: '16px', width: '100%', maxWidth: '520px', padding: '18px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--c-border)', paddingBottom: '12px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   <i className="fa-solid fa-user-plus text-warning me-2"></i> Allocate Student to Hostel Bed
                 </h3>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '18px', color: '#64748B', cursor: 'pointer' }}>&times;</button>
+                <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '15px', color: 'var(--c-text-muted)', cursor: 'pointer' }}>&times;</button>
               </div>
 
               <form onSubmit={handleAllocateSubmit}>
                 <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Select Enrolled Candidate</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Select Enrolled Candidate</label>
                   <select
                     value={formData.student_id}
                     onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
                     required
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     <option value="">-- Select Student --</option>
                     {students.map(s => (
@@ -698,12 +698,12 @@ const OrgHostelRegistrations = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Hostel Block</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Hostel Block</label>
                     <select
                       value={formData.hostel_id}
                       onChange={(e) => handleHostelChange(e.target.value)}
                       required
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       {hostels.map(h => (
                         <option key={h.id} value={h.id}>{h.name} ({h.type})</option>
@@ -711,12 +711,12 @@ const OrgHostelRegistrations = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Room Number</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Room Number</label>
                     <select
                       value={formData.room_id}
                       onChange={(e) => setFormData({ ...formData, room_id: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       <option value="">-- Select Room --</option>
                       {availableRooms.map(r => (
@@ -728,35 +728,35 @@ const OrgHostelRegistrations = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Bed Space</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Bed Space</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Bed A-1 (Window)"
                       value={formData.bed_no}
                       onChange={(e) => setFormData({ ...formData, bed_no: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>Effective From</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px', textTransform: 'uppercase' }}>Effective From</label>
                     <IndianDateInput
                       value={formData.joining_date}
                       onChange={(val) => setFormData({ ...formData, joining_date: val })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px' }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                 </div>
 
                 {modalError && (
-                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '600', marginBottom: '14px' }}>
+                  <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '600', marginBottom: '14px' }}>
                     {modalError}
                   </div>
                 )}
 
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                  <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: '#475569' }}>Cancel</button>
-                  <button type="submit" style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#D97706', color: '#fff', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer' }}>Confirm Allotment</button>
+                  <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontWeight: '700', fontSize: '13px', cursor: 'pointer', color: 'var(--c-text)' }}>Cancel</button>
+                  <button type="submit" style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#D97706', color: '#fff', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>Confirm Allotment</button>
                 </div>
               </form>
             </div>

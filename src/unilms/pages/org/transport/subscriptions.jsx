@@ -319,18 +319,18 @@ const OrgTransportSubscriptions = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(13, 148, 136, 0.3)'
             }}
           >
             <i className="fa-solid fa-id-card"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Transport Subscriptions &amp; Passes
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Transport passes
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage student and staff bus passes, halt fees &amp; renewals
+              Bus passes and renewals.
             </p>
           </div>
         </div>
@@ -341,7 +341,7 @@ const OrgTransportSubscriptions = () => {
               <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
             </span>
           )}
-          <span style={{ fontSize: '11px', color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', background: 'var(--c-surface-subtle)', padding: '4px 8px', borderRadius: '6px' }}>
             Live DB &bull; {lastSyncTime}
           </span>
           <button 
@@ -386,60 +386,60 @@ const OrgTransportSubscriptions = () => {
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#CCFBF1', color: '#0F766E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#CCFBF1', color: '#0F766E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-id-card"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Active Passes</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{activePasses} Active</div>
-            <div style={{ fontSize: '11px', color: '#0D9488', fontWeight: '600' }}>Out of {totalPasses} Registered</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Active Passes</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{activePasses} Active</div>
+            <div style={{ fontSize: '12px', color: '#0D9488', fontWeight: '600' }}>Out of {totalPasses} Registered</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-indian-rupee-sign"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Fees Collected</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{totalRevenue.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>Cleared Bus Subscriptions</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Fees Collected</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{totalRevenue.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Cleared Bus Subscriptions</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-hourglass-half"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Pending Fees</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{pendingRevenue.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>Awaiting Fee Clearance</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Pending Fees</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{pendingRevenue.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600' }}>Awaiting Fee Clearance</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#E0E7FF', color: '#4338CA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-nfc-symbol"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>RFID Smart Cards</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>{subscriptions.filter(s => Boolean(s.rfid_card_no)).length} Issued</div>
-            <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>Contactless Tapping</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>RFID Smart Cards</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{subscriptions.filter(s => Boolean(s.rfid_card_no)).length} Issued</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>Contactless Tapping</div>
           </div>
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Student Transport Passes Directory
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Pass list
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Showing {paginatedSubs.length} of {totalItems} student passes
             </p>
           </div>
@@ -483,8 +483,8 @@ const OrgTransportSubscriptions = () => {
         />
 
         {transportRequests.filter(r => r.status === 'Pending').length > 0 && (
-          <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
-            <h4 style={{ margin: '0 0 12px 0', fontSize: '14.5px', fontWeight: '800', color: '#B45309' }}>
+          <div style={{ background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
+            <h4 style={{ margin: '0 0 12px 0', fontSize: '13.5px', fontWeight: '700', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-inbox me-2"></i> Pending Student Transport Requests ({transportRequests.filter(r => r.status === 'Pending').length})
             </h4>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
@@ -501,12 +501,12 @@ const OrgTransportSubscriptions = () => {
                   <tr key={req.id} style={{ borderBottom: '1px solid #FEF3C7' }}>
                     <td style={{ padding: '8px' }}>
                       <strong>{req.student ? `${req.student.firstName} ${req.student.lastName || ''}`.trim() : 'Student'}</strong>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{req.student?.rollNumber}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{req.student?.rollNumber}</div>
                     </td>
                     <td style={{ padding: '8px' }}>
                       Route {req.route?.routeNumber}: {req.route?.routeName} (₹{Number(req.stop?.stopFee ?? req.route?.annualFee ?? 0).toLocaleString('en-IN')})
                     </td>
-                    <td style={{ padding: '8px', color: '#64748B' }}>{req.reason || '—'}</td>
+                    <td style={{ padding: '8px', color: 'var(--c-text-muted)' }}>{req.reason || '—'}</td>
                     <td style={{ padding: '8px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '6px' }}>
                         <button
@@ -540,7 +540,7 @@ const OrgTransportSubscriptions = () => {
                               notify(err?.response?.data?.message || err.message || 'Failed to reject.', 'error');
                             }
                           }}
-                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                          style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #FECACA', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                         >
                           Reject
                         </button>
@@ -556,14 +556,14 @@ const OrgTransportSubscriptions = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Student Name &amp; Roll</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Assigned Route</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Boarding Halt</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Annual Fee &amp; Payment</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>RFID Smart Pass</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Pass Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Student Name &amp; Roll</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Assigned Route</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Boarding Halt</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Annual Fee &amp; Payment</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>RFID Smart Pass</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Pass Status</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -573,36 +573,36 @@ const OrgTransportSubscriptions = () => {
                 paginatedSubs.map(s => (
                   <tr key={s.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px', display: 'block' }}>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px', display: 'block' }}>
                         {s.full_name}
                       </strong>
-                      <span style={{ fontSize: '11px', color: '#64748B' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         Roll No: <strong>{s.roll_no}</strong> &bull; {s.program_name}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: '#CCFBF1', color: '#0F766E', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                      <span className="badge" style={{ background: '#CCFBF1', color: '#0F766E', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>
                         {s.route_name}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '600', color: '#1E293B', fontSize: '13px' }}>
+                      <div style={{ fontWeight: '600', color: 'var(--c-text-strong)', fontSize: '13px' }}>
                         <i className="fa-solid fa-map-pin me-1" style={{ color: '#0D9488' }}></i> {s.halt_name}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         Pickup: {s.pickup_time}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '13px' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--c-text-strong)', fontSize: '13px' }}>
                         ₹{Number(s.annual_fee).toLocaleString()}
                       </div>
                       {s.fee_status === 'Paid' ? (
-                        <span style={{ color: '#059669', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-circle-check me-1"></i> Paid in Full
                         </span>
                       ) : (
-                        <span style={{ color: '#D97706', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ color: 'var(--c-warning-fg)', fontSize: '12px', fontWeight: '700' }}>
                           <i className="fa-solid fa-clock me-1"></i> Payment Pending
                         </span>
                       )}
@@ -612,11 +612,11 @@ const OrgTransportSubscriptions = () => {
                         type="button"
                         onClick={() => setPreviewPass(s)}
                         style={{
-                          background: '#EEF2FF',
+                          background: 'var(--c-brand-tint)',
                           border: '1px solid #C7D2FE',
                           borderRadius: '6px',
-                          color: '#4338CA',
-                          fontSize: '11px',
+                          color: 'var(--c-brand)',
+                          fontSize: '12px',
                           fontWeight: '700',
                           padding: '4px 8px',
                           cursor: 'pointer'
@@ -627,11 +627,11 @@ const OrgTransportSubscriptions = () => {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {s.status === 'Active' ? (
-                        <span style={{ background: '#D1FAE5', color: '#065F46', padding: '3px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-success-bg)', color: '#065F46', padding: '3px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           ACTIVE
                         </span>
                       ) : (
-                        <span style={{ background: '#F1F5F9', color: '#64748B', padding: '3px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700' }}>
+                        <span style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', padding: '3px 8px', borderRadius: '10px', fontSize: '12px', fontWeight: '700' }}>
                           INACTIVE
                         </span>
                       )}
@@ -647,9 +647,9 @@ const OrgTransportSubscriptions = () => {
                             fontSize: '12px',
                             fontWeight: '600',
                             borderRadius: '6px',
-                            background: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            color: '#475569',
+                            background: 'var(--c-surface)',
+                            border: '1px solid var(--c-border)',
+                            color: 'var(--c-text)',
                             cursor: 'pointer'
                           }}
                           title="Preview ID Badge"
@@ -665,9 +665,9 @@ const OrgTransportSubscriptions = () => {
                             fontSize: '12px',
                             fontWeight: '600',
                             borderRadius: '6px',
-                            background: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            color: '#334155',
+                            background: 'var(--c-surface)',
+                            border: '1px solid var(--c-border)',
+                            color: 'var(--c-text)',
                             cursor: 'pointer'
                           }}
                         >
@@ -682,9 +682,9 @@ const OrgTransportSubscriptions = () => {
                             fontSize: '12px',
                             fontWeight: '600',
                             borderRadius: '6px',
-                            background: '#FEF2F2',
+                            background: 'var(--c-danger-bg)',
                             border: '1px solid #FECACA',
-                            color: '#DC2626',
+                            color: 'var(--c-danger-fg)',
                             cursor: 'pointer'
                           }}
                         >
@@ -696,7 +696,7 @@ const OrgTransportSubscriptions = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No student subscriptions found.
                   </td>
                 </tr>
@@ -732,7 +732,7 @@ const OrgTransportSubscriptions = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '20px',
             maxWidth: '420px',
             width: '100%',
@@ -749,12 +749,12 @@ const OrgTransportSubscriptions = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fa-solid fa-graduation-cap" style={{ fontSize: '18px' }}></i>
-                  <span style={{ fontWeight: '800', letterSpacing: '0.5px', fontSize: '15px' }}>{currentTenant?.name?.toUpperCase() || 'CAMPUS'} TRANSIT</span>
+                  <span style={{ fontWeight: '700', letterSpacing: '0.5px', fontSize: '14px' }}>{currentTenant?.name?.toUpperCase() || 'CAMPUS'} TRANSIT</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPreviewPass(null)}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', fontSize: '16px', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: '#ffffff', fontSize: '14px', cursor: 'pointer' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
@@ -765,47 +765,47 @@ const OrgTransportSubscriptions = () => {
                   width: '54px',
                   height: '54px',
                   borderRadius: '50%',
-                  background: '#ffffff',
+                  background: 'var(--c-surface)',
                   color: '#065f46',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '22px',
-                  fontWeight: '800'
+                  fontSize: '20px',
+                  fontWeight: '700'
                 }}>
                   <i className="fa-solid fa-user"></i>
                 </div>
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: '800' }}>{previewPass.full_name}</div>
+                  <div style={{ fontSize: '14px', fontWeight: '700' }}>{previewPass.full_name}</div>
                   <div style={{ fontSize: '12px', color: '#ccfbf1' }}>Roll: {previewPass.roll_no} &bull; {previewPass.program_name}</div>
                 </div>
               </div>
             </div>
 
             <div style={{ padding: '20px' }}>
-              <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0', marginBottom: '14px' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', padding: '14px', borderRadius: '12px', border: '1px solid var(--c-border)', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>Pass Number:</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Pass Number:</span>
                   <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F766E' }}>{previewPass.pass_number}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>Route Corridor:</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Route Corridor:</span>
                   <span style={{ fontSize: '13px', fontWeight: '600' }}>{previewPass.route_name}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>Boarding Halt:</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Boarding Halt:</span>
                   <span style={{ fontSize: '13px', fontWeight: '700', color: '#0D9488' }}>{previewPass.halt_name}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>Timings:</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Timings:</span>
                   <span style={{ fontSize: '12px', fontWeight: '600' }}>Pickup {previewPass.pickup_time} &bull; Drop {previewPass.drop_time}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>RFID Smart Tag:</span>
-                  <span style={{ fontSize: '13px', fontWeight: '700', fontFamily: 'monospace', color: '#4338CA' }}>{previewPass.rfid_card_no}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>RFID Smart Tag:</span>
+                  <span style={{ fontSize: '13px', fontWeight: '700', fontFamily: 'monospace', color: 'var(--c-brand)' }}>{previewPass.rfid_card_no}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '12px', color: '#64748B' }}>Validity:</span>
+                  <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Validity:</span>
                   <span style={{ fontSize: '12px', fontWeight: '600' }}>Until {previewPass.valid_till}</span>
                 </div>
               </div>
@@ -860,18 +860,18 @@ const OrgTransportSubscriptions = () => {
           <div className="modal-content card" style={{
             width: '460px',
             maxWidth: '90%',
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '12px',
-            padding: '24px',
+            padding: '18px',
             boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04)'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px' }}>
-              <h2 id="modalTitle" style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#1E293B' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '10px' }}>
+              <h2 id="modalTitle" style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 {editingSub ? 'Edit Student Bus Pass' : 'Issue New Transport Pass'}
               </h2>
               <button 
                 type="button" 
-                style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B', lineHeight: 1 }} 
+                style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--c-text-muted)', lineHeight: 1 }} 
                 onClick={handleCloseModal}
               >
                 &times;
@@ -879,7 +879,7 @@ const OrgTransportSubscriptions = () => {
             </div>
             <form onSubmit={handleSubmit}>
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Enrolled Student Candidate</label>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Enrolled Student Candidate</label>
                 <select 
                   className="form-control"
                   required
@@ -897,7 +897,7 @@ const OrgTransportSubscriptions = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Transit Route Corridor</label>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Transit Route Corridor</label>
                 <select 
                   className="form-control"
                   required
@@ -914,7 +914,7 @@ const OrgTransportSubscriptions = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Boarding Halt / Stop</label>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Boarding Halt / Stop</label>
                 <select 
                   className="form-control"
                   required
@@ -932,17 +932,17 @@ const OrgTransportSubscriptions = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Annual Fee (₹) <span style={{ fontWeight: '500', color: '#64748B' }}>(From Stop)</span></label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Annual Fee (₹) <span style={{ fontWeight: '500', color: 'var(--c-text-muted)' }}>(From Stop)</span></label>
                   <input 
                     type="number" 
                     className="form-control" 
                     readOnly
                     value={formData.annual_fee}
-                    style={{ background: '#F8FAFC', color: '#475569', fontWeight: '700', cursor: 'not-allowed' }}
+                    style={{ background: 'var(--c-surface-subtle)', color: 'var(--c-text)', fontWeight: '700', cursor: 'not-allowed' }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Payment Status</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Payment Status</label>
                   <select 
                     className="form-control"
                     value={formData.fee_status}
@@ -956,7 +956,7 @@ const OrgTransportSubscriptions = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>RFID Card UID</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>RFID Card UID</label>
                   <input 
                     type="text" 
                     className="form-control" 
@@ -965,7 +965,7 @@ const OrgTransportSubscriptions = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Pass Status</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Pass Status</label>
                   <select 
                     className="form-control"
                     value={formData.status}
@@ -977,7 +977,7 @@ const OrgTransportSubscriptions = () => {
                 </div>
               </div>
 
-              <div style={{ textAlign: 'right', marginTop: '24px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <div style={{ textAlign: 'right', marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button 
                   type="button" 
                   className="btn btn-outline" 
@@ -986,9 +986,9 @@ const OrgTransportSubscriptions = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     cursor: 'pointer',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#334155',
+                    background: 'var(--c-surface)',
+                    border: '1px solid var(--c-border)',
+                    color: 'var(--c-text)',
                     fontWeight: '600'
                   }}
                 >

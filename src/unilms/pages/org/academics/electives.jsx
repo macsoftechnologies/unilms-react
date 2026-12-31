@@ -415,20 +415,20 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
   ];
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ marginBottom: '20px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#111827' }}>
+        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--c-text-strong)' }}>
           {hodMode ? 'Department Elective Approvals' : 'Electives & Specialization Tracks'}
         </h2>
-        <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
           {hodMode
             ? 'Review and approve or reject student elective registrations for your department.'
             : 'Configure CBCS elective baskets, MBA specialization tracks, registration windows, approvals, and shared elective classes.'}
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', background: '#fff', padding: '12px 16px', borderRadius: '10px', border: '1px solid #E5E7EB', alignItems: 'center' }}>
-        <span style={{ fontSize: '12px', fontWeight: 700, color: '#374151' }}>Filters:</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px', background: 'var(--c-surface)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--c-border)', alignItems: 'center' }}>
+        <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--c-text)' }}>Filters:</span>
         <select className="form-select form-select-sm" style={{ maxWidth: '240px' }} value={filterProgramId} onChange={(e) => setFilterProgramId(e.target.value)}>
           <option value="">All Programs ({programs.length})</option>
           {programs.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
@@ -449,7 +449,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
       </div>
 
       {!hodMode && (
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', borderBottom: '1px solid #E5E7EB', paddingBottom: '12px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--c-border)', paddingBottom: '12px' }}>
         {tabs.map((t) => {
           const active = activeTab === t.key;
           return (
@@ -477,7 +477,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
       )}
 
       {loading && (
-        <div style={{ padding: '20px', textAlign: 'center', color: '#6B7280' }}>
+        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
           <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading electives...
         </div>
       )}
@@ -485,8 +485,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
       {/* TAB 1: ELECTIVE GROUPS */}
       {!loading && activeTab === 'groups' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleSaveGroup} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Create / Edit Elective Group</h4>
+          <form onSubmit={handleSaveGroup} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Create / Edit Elective Group</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <select className="form-select" value={groupForm.programId} onChange={(e) => setGroupForm({ ...groupForm, programId: e.target.value })} required>
                 <option value="">-- Program * --</option>
@@ -516,8 +516,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
             <button type="submit" className="btn btn-primary">{groupForm.id ? 'Update Group' : 'Save Elective Group'}</button>
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Configured Elective Groups</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Configured Elective Groups</h4>
             <div className="table-responsive">
               <table className="table table-hover" style={{ fontSize: '13px' }}>
                 <thead>
@@ -534,12 +534,12 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
                   {groups
                     .filter((g) => (!filterProgramId || g.programId === filterProgramId) && (!filterRegulationId || g.regulationId === filterRegulationId) && (!filterSemester || String(g.semester) === filterSemester))
                     .length === 0 ? (
-                    <tr><td colSpan="6" style={{ textAlign: 'center', color: '#6B7280' }}>No elective groups configured yet.</td></tr>
+                    <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No elective groups configured yet.</td></tr>
                   ) : groups
                     .filter((g) => (!filterProgramId || g.programId === filterProgramId) && (!filterRegulationId || g.regulationId === filterRegulationId) && (!filterSemester || String(g.semester) === filterSemester))
                     .map((g) => (
                     <tr key={g.id}>
-                      <td><strong>{g.code}</strong> — {g.name}{g.track && <div style={{ fontSize: '11px', color: '#4F46E5' }}>Track: {g.track.name}</div>}</td>
+                      <td><strong>{g.code}</strong> — {g.name}{g.track && <div style={{ fontSize: '12px', color: 'var(--c-brand)' }}>Track: {g.track.name}</div>}</td>
                       <td>{g.program?.code} / {g.regulation?.code} / Sem {g.semester}</td>
                       <td><span className="badge bg-info text-dark">{g.category}</span></td>
                       <td>{g.minChoose}–{g.maxChoose}</td>
@@ -558,7 +558,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
           </div>
 
           {editingGroup && (
-            <div style={{ background: '#F9FAFB', border: '2px solid #2563EB', borderRadius: '12px', padding: '20px' }}>
+            <div style={{ background: 'var(--c-surface-subtle)', border: '2px solid #2563EB', borderRadius: '12px', padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <h5 style={{ margin: 0, fontWeight: 700 }}>Assign Subjects to {editingGroup.name} (Sem {editingGroup.semester})</h5>
                 <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setEditingGroup(null)}>Close</button>
@@ -570,7 +570,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
                     const item = groupItems.find((i) => i.subjectId === s.id);
                     const checked = Boolean(item);
                     return (
-                      <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#fff', padding: '8px 12px', borderRadius: '8px', border: '1px solid #E5E7EB' }}>
+                      <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--c-surface)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)' }}>
                         <input type="checkbox" checked={checked} onChange={() => toggleSubjectInGroup(s.id)} />
                         <div style={{ flex: 1 }}>
                           <strong>{s.code}</strong> — {s.name} ({s.credits} cr)
@@ -601,8 +601,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
       {/* TAB 2: SPECIALIZATION TRACKS */}
       {!loading && activeTab === 'tracks' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <form onSubmit={handleSaveTrack} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Create / Edit Specialization Track</h4>
+          <form onSubmit={handleSaveTrack} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Create / Edit Specialization Track</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <select className="form-select" value={trackForm.programId} onChange={(e) => setTrackForm({ ...trackForm, programId: e.target.value })} required>
                 <option value="">-- Program * --</option>
@@ -621,8 +621,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
             <button type="submit" className="btn btn-primary">Save Specialization Track</button>
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Specialization Tracks</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Specialization Tracks</h4>
             <table className="table table-hover" style={{ fontSize: '13px' }}>
               <thead>
                 <tr>
@@ -637,7 +637,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
                 {tracks
                   .filter((t) => (!filterProgramId || t.programId === filterProgramId) && (!filterRegulationId || t.regulationId === filterRegulationId))
                   .length === 0 ? (
-                  <tr><td colSpan="5" style={{ textAlign: 'center', color: '#6B7280' }}>No specialization tracks created.</td></tr>
+                  <tr><td colSpan="5" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No specialization tracks created.</td></tr>
                 ) : tracks
                   .filter((t) => (!filterProgramId || t.programId === filterProgramId) && (!filterRegulationId || t.regulationId === filterRegulationId))
                   .map((t) => (
@@ -660,8 +660,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
         <div style={{ display: 'grid', gap: '20px' }}>
           {!hodMode && (
           <>
-          <form onSubmit={handleSaveWindow} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Open Subject Registration Window</h4>
+          <form onSubmit={handleSaveWindow} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Open Subject Registration Window</h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <select className="form-select" value={winForm.cohortId} onChange={(e) => setWinForm({ ...winForm, cohortId: e.target.value })} required>
                 <option value="">-- Batch / Cohort * --</option>
@@ -711,8 +711,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
             <button type="submit" className="btn btn-primary">Save &amp; Open Window</button>
           </form>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Registration Windows</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Registration Windows</h4>
             <table className="table table-sm" style={{ fontSize: '13px' }}>
               <thead>
                 <tr>
@@ -743,8 +743,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
             </table>
           </div>
 
-          <form onSubmit={handleBulkAssign} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Bulk Assign Electives (CSV / Paste)</h4>
+          <form onSubmit={handleBulkAssign} style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Bulk Assign Electives (CSV / Paste)</h4>
             <div style={{ display: 'flex', gap: '12px', marginBottom: '10px' }}>
               <select className="form-select" style={{ maxWidth: '240px' }} value={bulkForm.academicYearId} onChange={(e) => setBulkForm({ ...bulkForm, academicYearId: e.target.value })} required>
                 <option value="">-- Academic Year --</option>
@@ -764,9 +764,9 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
           </>
           )}
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Student Registrations ({registrations.length})</h4>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Student Registrations ({registrations.length})</h4>
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={exportRegistrations}>
                 <i className="fa-solid fa-file-excel me-1"></i> Export List
               </button>
@@ -811,7 +811,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
       {/* TAB 4: ELECTIVE CLASSES */}
       {!loading && activeTab === 'classes' && (
         <div style={{ display: 'grid', gap: '20px' }}>
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Academic Year</label>
               <select className="form-select" style={{ maxWidth: '240px' }} value={classFilter.academicYearId} onChange={(e) => setClassFilter({ ...classFilter, academicYearId: e.target.value })}>
@@ -828,8 +828,8 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
             </button>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '20px' }}>
-            <h4 style={{ marginTop: 0, fontSize: '16px', fontWeight: 700 }}>Elective Classes ({classes.length})</h4>
+          <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px' }}>
+            <h4 style={{ marginTop: 0, fontSize: '14px', fontWeight: 700 }}>Elective Classes ({classes.length})</h4>
             <table className="table table-hover" style={{ fontSize: '13px' }}>
               <thead>
                 <tr>
@@ -844,7 +844,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
               </thead>
               <tbody>
                 {classes.length === 0 ? (
-                  <tr><td colSpan="6" style={{ textAlign: 'center', color: '#6B7280' }}>No elective classes formed yet.</td></tr>
+                  <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--c-text-muted)' }}>No elective classes formed yet.</td></tr>
                 ) : classes.map((c) => (
                   <tr key={c.id}>
                     <td><strong>{c.name}</strong></td>
@@ -853,7 +853,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
                     <td>
                       {Array.isArray(c.allocations) && c.allocations.length > 0
                         ? c.allocations.map((a) => `${a.staff?.firstName || ''} ${a.staff?.lastName || ''}`.trim()).filter(Boolean).join(', ')
-                        : <span style={{ color: '#9CA3AF' }}>Unassigned</span>}
+                        : <span style={{ color: 'var(--c-text-muted)' }}>Unassigned</span>}
                     </td>
                     <td>{c.registrations?.length || 0}{c.capacity ? ` / ${c.capacity}` : ''}</td>
                     <td>{c.room || '—'}</td>
@@ -876,7 +876,7 @@ const OrgAcademicsElectives = ({ hodMode = false }) => {
           </div>
 
           {assignModal && (
-            <form onSubmit={handleSaveClassTeaching} style={{ background: '#F9FAFB', border: '2px solid #2563EB', borderRadius: '12px', padding: '20px' }}>
+            <form onSubmit={handleSaveClassTeaching} style={{ background: 'var(--c-surface-subtle)', border: '2px solid #2563EB', borderRadius: '12px', padding: '20px' }}>
               <h5 style={{ marginTop: 0, fontWeight: 700 }}>Assign Faculty &amp; Shared Timetable Slot: {assignModal.name}</h5>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                 <select className="form-select" value={assignForm.staffId} onChange={(e) => setAssignForm({ ...assignForm, staffId: e.target.value })} required>

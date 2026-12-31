@@ -263,15 +263,15 @@ const OrgAdmissionsLeads = () => {
       case 'New':
         return { bg: 'rgba(59, 130, 246, 0.12)', color: '#2563EB', border: '1px solid rgba(59, 130, 246, 0.25)' };
       case 'Contacted':
-        return { bg: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)' };
+        return { bg: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)' };
       case 'Interested':
-        return { bg: 'rgba(139, 92, 246, 0.12)', color: '#7C3AED', border: '1px solid rgba(139, 92, 246, 0.25)' };
+        return { bg: 'rgba(139, 92, 246, 0.12)', color: 'var(--c-brand)', border: '1px solid rgba(139, 92, 246, 0.25)' };
       case 'Converted':
-        return { bg: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' };
+        return { bg: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)' };
       case 'Not Interested':
-        return { bg: 'rgba(239, 68, 68, 0.12)', color: '#DC2626', border: '1px solid rgba(239, 68, 68, 0.25)' };
+        return { bg: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)' };
       default:
-        return { bg: 'rgba(107, 114, 128, 0.12)', color: '#4B5563', border: '1px solid rgba(107, 114, 128, 0.25)' };
+        return { bg: 'rgba(107, 114, 128, 0.12)', color: 'var(--c-text)', border: '1px solid rgba(107, 114, 128, 0.25)' };
     }
   };
 
@@ -308,18 +308,18 @@ const OrgAdmissionsLeads = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-users"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Manage Leads CRM &amp; Inquiries
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Leads
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Capture inquiries, track lead stages &amp; nurture candidate conversions
+                Admission enquiries and follow-ups.
               </p>
             </div>
           </div>
@@ -401,11 +401,11 @@ const OrgAdmissionsLeads = () => {
                   return (
                     <tr key={lead.id} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: 'var(--text-primary)', fontSize: '14px', display: 'block' }}>{lead.full_name}</strong>
+                        <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px', display: 'block' }}>{lead.full_name}</strong>
                         {lead.city && <small style={{ color: 'var(--text-muted)', fontSize: '12px' }}>📍 {lead.city}</small>}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ fontSize: '13.5px', color: 'var(--text-primary)', fontWeight: '500' }}>{lead.phone}</span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: '500' }}>{lead.phone}</span>
                         <br />
                         <small style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{lead.email || 'No email'}</small>
                       </td>
@@ -416,7 +416,7 @@ const OrgAdmissionsLeads = () => {
                           <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Undecided</span>
                         )}
                         <br />
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Source: {lead.source}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Source: {lead.source}</span>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                         <span
@@ -452,7 +452,7 @@ const OrgAdmissionsLeads = () => {
                               className="btn-icon text-success"
                               title="Convert to Application"
                               onClick={() => handleConvertToApplication(lead)}
-                              style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#059669', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                              style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: 'var(--c-success-fg)', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                             >
                               <i className="fa-solid fa-file-signature"></i>
                             </button>
@@ -466,7 +466,7 @@ const OrgAdmissionsLeads = () => {
                               style={{
                                 background: 'rgba(107, 114, 128, 0.08)',
                                 border: '1px solid rgba(107, 114, 128, 0.2)',
-                                color: '#9CA3AF',
+                                color: 'var(--c-text-muted)',
                                 width: '32px',
                                 height: '32px',
                                 borderRadius: '6px',
@@ -484,7 +484,7 @@ const OrgAdmissionsLeads = () => {
                               className="btn-icon text-primary"
                               onClick={() => handleOpenEdit(lead)}
                               title="Edit Lead"
-                              style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: '#7C3AED', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                              style={{ background: 'rgba(124, 58, 237, 0.1)', border: '1px solid rgba(124, 58, 237, 0.25)', color: 'var(--c-brand)', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                             >
                               <i className="fa-solid fa-pen"></i>
                             </button>
@@ -503,7 +503,7 @@ const OrgAdmissionsLeads = () => {
                             className="btn-icon text-danger"
                             title="Delete Lead"
                             onClick={() => setDeleteConfirmId(lead.id)}
-                            style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#EF4444', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: 'var(--c-danger-fg)', width: '32px', height: '32px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           >
                             <i className="fa-solid fa-trash"></i>
                           </button>
@@ -552,7 +552,7 @@ const OrgAdmissionsLeads = () => {
             maxWidth: '650px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -561,7 +561,7 @@ const OrgAdmissionsLeads = () => {
             <div
               className="drawer-header"
               style={{
-                background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
                 padding: '22px 28px',
                 display: 'flex',
@@ -570,7 +570,7 @@ const OrgAdmissionsLeads = () => {
                 borderTopLeftRadius: '24px'
               }}
             >
-              <h3 id="modal_title" style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#FFFFFF', letterSpacing: '-0.2px' }}>
+              <h3 id="modal_title" style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#FFFFFF', letterSpacing: '-0.2px' }}>
                 {modalMode === 'add' ? 'Add New Lead' : 'Edit Lead'}
               </h3>
               <button
@@ -588,7 +588,7 @@ const OrgAdmissionsLeads = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   transition: 'background 0.2s'
                 }}
                 title="Close"
@@ -598,12 +598,12 @@ const OrgAdmissionsLeads = () => {
             </div>
 
             {/* Body Matching Image 1 Form Layout */}
-            <div className="drawer-body" style={{ flexGrow: 1, padding: '28px', background: '#FFFFFF', overflowY: 'auto' }}>
+            <div className="drawer-body" style={{ flexGrow: 1, padding: '20px', background: 'var(--c-surface)', overflowY: 'auto' }}>
 
               {/* Row 1: Full Name | Phone Number */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Full Name
                   </label>
                   <input
@@ -618,9 +618,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -629,7 +629,7 @@ const OrgAdmissionsLeads = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Phone Number
                   </label>
                   <input
@@ -646,9 +646,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -660,7 +660,7 @@ const OrgAdmissionsLeads = () => {
               {/* Row 2: Email Address | City / Location */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Email Address
                   </label>
                   <input
@@ -674,9 +674,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -685,7 +685,7 @@ const OrgAdmissionsLeads = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     City / Location
                   </label>
                   <input
@@ -699,9 +699,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -713,7 +713,7 @@ const OrgAdmissionsLeads = () => {
               {/* Row 3: Program Interested In | Source */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Program Interested In
                   </label>
                   <select
@@ -727,7 +727,7 @@ const OrgAdmissionsLeads = () => {
                       borderRadius: '10px',
                       border: '1.5px solid #A78BFA',
                       padding: '0 36px 0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -743,7 +743,7 @@ const OrgAdmissionsLeads = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Source
                   </label>
                   <select
@@ -755,9 +755,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 36px 0 14px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -777,7 +777,7 @@ const OrgAdmissionsLeads = () => {
               {/* Row 4: Status | Assign To Officer | Next Follow-up Date */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px', marginBottom: '10px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Status
                   </label>
                   <select
@@ -790,9 +790,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 32px 0 12px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -806,7 +806,7 @@ const OrgAdmissionsLeads = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Assign To Officer
                   </label>
                   <select
@@ -818,9 +818,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 32px 0 12px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -838,7 +838,7 @@ const OrgAdmissionsLeads = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                     Next Follow-up Date
                   </label>
                   <IndianDateInput
@@ -850,9 +850,9 @@ const OrgAdmissionsLeads = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 10px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       outline: 'none',
                       boxSizing: 'border-box'
@@ -868,8 +868,8 @@ const OrgAdmissionsLeads = () => {
               className="drawer-footer"
               style={{
                 padding: '18px 28px',
-                background: '#F9FAFB',
-                borderTop: '1px solid #E5E7EB',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px'
@@ -882,10 +882,10 @@ const OrgAdmissionsLeads = () => {
                 style={{
                   padding: '10px 22px',
                   borderRadius: '10px',
-                  border: '1.5px solid #E5E7EB',
-                  background: '#FFFFFF',
-                  color: '#374151',
-                  fontSize: '14px',
+                  border: '1.5px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer',
                   transition: 'all 0.15s'
@@ -900,9 +900,9 @@ const OrgAdmissionsLeads = () => {
                   padding: '10px 24px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#FFFFFF',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer',
                   boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)',
@@ -927,23 +927,23 @@ const OrgAdmissionsLeads = () => {
             style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
           >
             <div style={{ background: 'var(--surface, #fff)', borderRadius: '14px', width: '100%', maxWidth: '480px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Stage History</h3>
-                  <div style={{ fontSize: '12.5px', color: '#64748b' }}>{historyLead.full_name} · now <strong>{historyLead.status}</strong></div>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Stage History</h3>
+                  <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>{historyLead.full_name} · now <strong>{historyLead.status}</strong></div>
                 </div>
-                <button type="button" onClick={() => setHistoryLead(null)} style={{ background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+                <button type="button" onClick={() => setHistoryLead(null)} style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--c-text-muted)' }}>&times;</button>
               </div>
               <div style={{ padding: '16px 20px', overflowY: 'auto' }}>
                 {rows.length === 0 ? (
-                  <div style={{ fontSize: '13px', color: '#64748b' }}>No stage changes recorded yet.</div>
+                  <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>No stage changes recorded yet.</div>
                 ) : (
-                  <div style={{ borderLeft: '2px solid #e2e8f0', marginLeft: '6px', paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ borderLeft: '2px solid var(--c-border)', marginLeft: '6px', paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                     {rows.map((h, i) => (
                       <div key={i} style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '-23px', top: '3px', width: '12px', height: '12px', borderRadius: '50%', background: i === 0 ? '#7C3AED' : '#cbd5e1' }}></span>
-                        <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{h.from ? `${h.from} → ${h.status}` : h.status}</div>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>{h.date ? formatDateTime(h.date) : '—'}{h.by ? ` · by ${h.by}` : ''}</div>
+                        <div style={{ fontSize: '13px', fontWeight: 700 }}>{h.from ? `${h.from} → ${h.status}` : h.status}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{h.date ? formatDateTime(h.date) : '—'}{h.by ? ` · by ${h.by}` : ''}</div>
                       </div>
                     ))}
                   </div>
@@ -970,11 +970,11 @@ const OrgAdmissionsLeads = () => {
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               maxWidth: '400px',
               width: '100%',
-              padding: '28px',
+              padding: '20px',
               textAlign: 'center',
               boxShadow: '0 20px 50px rgba(0,0,0,0.3)',
               animation: 'modalFadeIn 0.2s ease-out'
@@ -990,14 +990,14 @@ const OrgAdmissionsLeads = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#EF4444',
-                fontSize: '22px'
+                color: 'var(--c-danger-fg)',
+                fontSize: '20px'
               }}
             >
               <i className="fa-solid fa-trash"></i>
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '700', color: '#1F2937' }}>Delete Lead</h3>
-            <p style={{ margin: '0 0 20px', fontSize: '13.5px', color: '#6B7280', lineHeight: '1.5' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: '700', color: '#1F2937' }}>Delete Lead</h3>
+            <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'var(--c-text-muted)', lineHeight: '1.5' }}>
               Are you sure you want to delete this lead? This action cannot be undone.
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -1008,10 +1008,10 @@ const OrgAdmissionsLeads = () => {
                   flex: 1,
                   padding: '10px 18px',
                   borderRadius: '10px',
-                  border: '1px solid #E5E7EB',
-                  background: '#FFFFFF',
-                  color: '#374151',
-                  fontSize: '13.5px',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: '13px',
                   fontWeight: '600',
                   cursor: 'pointer'
                 }}
@@ -1028,7 +1028,7 @@ const OrgAdmissionsLeads = () => {
                   border: 'none',
                   background: '#EF4444',
                   color: '#FFFFFF',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   fontWeight: '600',
                   cursor: 'pointer'
                 }}
@@ -1041,7 +1041,7 @@ const OrgAdmissionsLeads = () => {
       )}
 
       {toastMsg && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '600' }}>
+        <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 10000, background: toastMsg.type === 'error' ? '#EF4444' : '#10B981', color: '#fff', padding: '12px 20px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', fontWeight: '600' }}>
           <i className={`fa-solid ${toastMsg.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
           <span>{toastMsg.msg || toastMsg}</span>
         </div>
@@ -1055,14 +1055,14 @@ const OrgAdmissionsLeads = () => {
           <form
             onSubmit={confirmConvertLead}
             onClick={(e) => e.stopPropagation()}
-            style={{ background: '#FFFFFF', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '24px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'grid', gap: '14px' }}
+            style={{ background: 'var(--c-surface)', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '18px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'grid', gap: '14px' }}
           >
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#111827' }}>Convert Lead to Application</h3>
-            <div style={{ fontSize: '13px', color: '#4B5563' }}>
+            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--c-text-strong)' }}>Convert Lead to Application</h3>
+            <div style={{ fontSize: '13px', color: 'var(--c-text)' }}>
               Applicant: <strong>{convertLeadModal.fullName}</strong>
             </div>
             <div>
-              <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Admission Type</label>
+              <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Admission Type</label>
               <select
                 value={convertLeadModal.admission_type}
                 onChange={(e) => {
@@ -1074,7 +1074,7 @@ const OrgAdmissionsLeads = () => {
                   }));
                 }}
                 className="form-control"
-                style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid #E5E7EB' }}
+                style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid var(--c-border)' }}
               >
                 <option value="REGULAR">Regular (Semester 1)</option>
                 <option value="LATERAL_ENTRY">Lateral Entry</option>
@@ -1082,7 +1082,7 @@ const OrgAdmissionsLeads = () => {
             </div>
             {convertLeadModal.admission_type === 'LATERAL_ENTRY' && (
               <div>
-                <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: '#374151' }}>Entry Semester</label>
+                <label style={{ fontWeight: 600, fontSize: '13px', marginBottom: '6px', display: 'block', color: 'var(--c-text)' }}>Entry Semester</label>
                 <input
                   type="number"
                   min="2"
@@ -1090,11 +1090,11 @@ const OrgAdmissionsLeads = () => {
                   value={convertLeadModal.entry_semester}
                   onChange={(e) => setConvertLeadModal((prev) => ({ ...prev, entry_semester: Number(e.target.value || 3) }))}
                   className="form-control"
-                  style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid #E5E7EB' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '10px', border: '1.5px solid var(--c-border)' }}
                 />
               </div>
             )}
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12.5px', color: '#374151', background: '#F9FAFB', padding: '10px 12px', borderRadius: '10px', border: '1px solid #E5E7EB', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12.5px', color: 'var(--c-text)', background: 'var(--c-surface-subtle)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--c-border)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={Boolean(convertLeadModal.consentAccepted)}

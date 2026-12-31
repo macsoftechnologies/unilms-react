@@ -184,7 +184,7 @@ const OrgAttendanceAdminDashboard = () => {
 
       <div className="card" style={{ padding: '20px 24px', borderRadius: 16, border: '1px solid var(--border-color)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Attendance Shortage &amp; Governance</h2>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Attendance shortage</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
             Single source: Faculty Period Attendance • Checked {totalStudentsChecked} students • Threshold: {rules.attendanceThresholdPct}% • Condonable from {rules.condonationMinPct}% • OD Cap: {rules.onDutyCapPct}%
           </p>
@@ -210,16 +210,16 @@ const OrgAttendanceAdminDashboard = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
         <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Uncondoned Shortages</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#DC2626' }}>{uncondonedCount}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Uncondoned Shortages</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-danger-fg)' }}>{uncondonedCount}</div>
         </div>
         <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Condonable ({rules.condonationMinPct}–{rules.attendanceThresholdPct}%)</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#D97706' }}>{condonableCount}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Condonable ({rules.condonationMinPct}–{rules.attendanceThresholdPct}%)</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-warning-fg)' }}>{condonableCount}</div>
         </div>
         <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Condoned</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#059669' }}>{condonedCount}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Condoned</div>
+          <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-success-fg)' }}>{condonedCount}</div>
         </div>
       </div>
 
@@ -238,7 +238,7 @@ const OrgAttendanceAdminDashboard = () => {
       <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', overflowX: 'auto' }}>
         <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
               <th style={{ padding: 12, fontSize: 12 }}>Roll No</th>
               <th style={{ padding: 12, fontSize: 12 }}>Student</th>
               <th style={{ padding: 12, fontSize: 12 }}>Subject</th>
@@ -257,33 +257,33 @@ const OrgAttendanceAdminDashboard = () => {
                   <td style={{ padding: 12, fontFamily: 'monospace', fontWeight: 700 }}>{row.rollNumber}</td>
                   <td style={{ padding: 12 }}>
                     <div style={{ fontWeight: 700 }}>{row.studentName}</div>
-                    <div style={{ fontSize: 11, color: '#64748B' }}>{row.sectionName}</div>
+                    <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{row.sectionName}</div>
                     {!row.condoned && recForStudent(row.studentId) && (
-                      <div title={recForStudent(row.studentId).reason} style={{ marginTop: 4, fontSize: 11, fontWeight: 700, color: '#6D28D9' }}>
+                      <div title={recForStudent(row.studentId).reason} style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: 'var(--c-brand)' }}>
                         <i className="fa-solid fa-hand-holding-medical me-1"></i>Recommended by {recForStudent(row.studentId).by}
                       </div>
                     )}
                   </td>
                   <td style={{ padding: 12 }}>{row.subjectCode} {row.subjectName}</td>
                   <td style={{ padding: 12 }}>{row.classesHeld} / {row.present} {row.onDutyCredited > 0 ? `(OD +${row.onDutyCredited})` : ''}</td>
-                  <td style={{ padding: 12, fontWeight: 800, color: row.condoned ? '#059669' : '#DC2626' }}>{row.percentage}%</td>
+                  <td style={{ padding: 12, fontWeight: 700, color: row.condoned ? '#059669' : '#DC2626' }}>{row.percentage}%</td>
                   <td style={{ padding: 12 }}>
                     {row.condoned ? (
-                      <span style={{ background: 'rgba(16,185,129,0.14)', color: '#059669', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condoned</span>
+                      <span style={{ background: 'rgba(16,185,129,0.14)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700 }}>Condoned</span>
                     ) : row.condonationLapsed ? (
-                      <span style={{ background: 'rgba(220,38,38,0.14)', color: '#DC2626', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condonation lapsed</span>
+                      <span style={{ background: 'rgba(220,38,38,0.14)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700 }}>Condonation lapsed</span>
                     ) : row.condonable ? (
-                      <span style={{ background: 'rgba(245,158,11,0.14)', color: '#D97706', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Condonable</span>
+                      <span style={{ background: 'rgba(245,158,11,0.14)', color: 'var(--c-warning-fg)', padding: '3px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700 }}>Condonable</span>
                     ) : (
-                      <span style={{ background: 'rgba(220,38,38,0.14)', color: '#DC2626', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Detained (&lt;{rules.condonationMinPct}%)</span>
+                      <span style={{ background: 'rgba(220,38,38,0.14)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700 }}>Detained (&lt;{rules.condonationMinPct}%)</span>
                     )}
                   </td>
                   <td style={{ padding: 12, textAlign: 'right', display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    <button type="button" className="btn btn-outline" onClick={() => openCorrectModal(row.studentId)} style={{ padding: '4px 10px', fontSize: 11, borderRadius: 6 }}>
+                    <button type="button" className="btn btn-outline" onClick={() => openCorrectModal(row.studentId)} style={{ padding: '4px 10px', fontSize: 12, borderRadius: 6 }}>
                       Correct
                     </button>
                     {row.condonable && !row.condoned && (
-                      <button type="button" className="btn btn-primary" onClick={() => { setCondoneTarget(row); setCondoneReason(recForStudent(row.studentId) ? `Recommended by ${recForStudent(row.studentId).by}: ${recForStudent(row.studentId).reason}` : ''); }} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 11, borderRadius: 6, fontWeight: 700 }}>
+                      <button type="button" className="btn btn-primary" onClick={() => { setCondoneTarget(row); setCondoneReason(recForStudent(row.studentId) ? `Recommended by ${recForStudent(row.studentId).by}: ${recForStudent(row.studentId).reason}` : ''); }} style={{ background: '#059669', color: '#fff', border: 'none', padding: '4px 10px', fontSize: 12, borderRadius: 6, fontWeight: 700 }}>
                         Condone
                       </button>
                     )}
@@ -291,7 +291,7 @@ const OrgAttendanceAdminDashboard = () => {
                 </tr>
               ))
             ) : (
-              <tr><td colSpan="7" style={{ textAlign: 'center', padding: 32, color: '#64748B' }}>No attendance shortages found for the selected filter.</td></tr>
+              <tr><td colSpan="7" style={{ textAlign: 'center', padding: 32, color: 'var(--c-text-muted)' }}>No attendance shortages found for the selected filter.</td></tr>
             )}
           </tbody>
         </table>
@@ -301,9 +301,9 @@ const OrgAttendanceAdminDashboard = () => {
       {/* Condone Modal */}
       {condoneTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <form onSubmit={handleCondoneSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 460, width: '100%', padding: 24 }}>
-            <h3 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 800 }}>Approve Attendance Condonation</h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
+          <form onSubmit={handleCondoneSubmit} style={{ background: 'var(--c-surface)', borderRadius: 14, maxWidth: 460, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: 700 }}>Approve Attendance Condonation</h3>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--c-text)' }}>
               {condoneTarget.studentName} ({condoneTarget.rollNumber}) • {condoneTarget.subjectCode} • Current: <strong>{condoneTarget.percentage}%</strong>
             </p>
             <textarea required rows={3} placeholder="Reason / medical or academic justification *" value={condoneReason} onChange={(e) => setCondoneReason(e.target.value)} style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid var(--border-color)', marginBottom: 14 }} />
@@ -318,8 +318,8 @@ const OrgAttendanceAdminDashboard = () => {
       {/* On-Duty Modal */}
       {isOdOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <form onSubmit={handleOdSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 480, width: '100%', padding: 24 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>Mark Student On-Duty (OD)</h3>
+          <form onSubmit={handleOdSubmit} style={{ background: 'var(--c-surface)', borderRadius: 14, maxWidth: 480, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>Mark Student On-Duty (OD)</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Student *</label>
               <select required value={odForm.studentId} onChange={(e) => setOdForm({ ...odForm, studentId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
@@ -359,8 +359,8 @@ const OrgAttendanceAdminDashboard = () => {
       {/* Correct Period Modal */}
       {isCorrectOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <form onSubmit={handleCorrectSubmit} style={{ background: '#fff', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>Correct Period Attendance</h3>
+          <form onSubmit={handleCorrectSubmit} style={{ background: 'var(--c-surface)', borderRadius: 14, maxWidth: 520, width: '100%', padding: 24 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: 700 }}>Correct Period Attendance</h3>
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Period Record *</label>
               <select required value={correctForm.periodId} onChange={(e) => setCorrectForm({ ...correctForm, periodId: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid var(--border-color)' }}>
@@ -387,7 +387,7 @@ const OrgAttendanceAdminDashboard = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="btn btn-outline" onClick={() => setIsCorrectOpen(false)}>Cancel</button>
-              <button type="submit" className="btn btn-primary" disabled={!correctForm.periodId} style={{ background: '#4F46E5', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save Correction</button>
+              <button type="submit" className="btn btn-primary" disabled={!correctForm.periodId} style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700 }}>Save Correction</button>
             </div>
           </form>
         </div>

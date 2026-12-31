@@ -484,7 +484,7 @@ const OrgFacultyAllocations = () => {
   }, [searchQuery, filterCohort, filterSemester, setCurrentPage]);
 
   return (
-    <div className="page-container" style={{ padding: '24px', background: '#f8fafc', minHeight: '100vh' }}>
+    <div className="page-container" style={{ padding: '18px', background: 'var(--c-surface-subtle)', minHeight: '100vh' }}>
       {/* Toast Alert */}
       {toastMsg && (
         <div
@@ -493,7 +493,7 @@ const OrgFacultyAllocations = () => {
             top: '24px',
             right: '24px',
             zIndex: 9999,
-            background: '#ECFDF5',
+            background: 'var(--c-success-bg)',
             border: '1px solid #A7F3D0',
             color: '#065F46',
             padding: '12px 18px',
@@ -503,12 +503,12 @@ const OrgFacultyAllocations = () => {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            fontSize: '13.5px',
+            fontSize: '13px',
             fontWeight: '600',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-circle-check" style={{ color: '#10B981' }}></i>
+            <i className="fa-solid fa-circle-check" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>{toastMsg}</span>
           </div>
           <button
@@ -535,25 +535,25 @@ const OrgFacultyAllocations = () => {
           <h2
             style={{
               margin: 0,
-              fontSize: '20px',
-              fontWeight: '800',
-              color: '#1e293b',
+              fontSize: '18px',
+              fontWeight: '700',
+              color: 'var(--c-text-strong)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               letterSpacing: '-0.3px',
             }}
           >
-            <i className="fa-solid fa-user-tie" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-user-tie" style={{ color: 'var(--c-brand)' }}></i>
             <span>Subject &amp; Faculty Allocations</span>
           </h2>
-          <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '13px' }}>
-            Assign teaching professors and lab instructors to subject courses and student batches.
+          <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>
+            Assign teachers to subjects and sections.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'inline-flex', background: '#F1F5F9', padding: '4px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+          <div style={{ display: 'inline-flex', background: 'var(--c-surface-subtle)', padding: '4px', borderRadius: '10px', border: '1px solid var(--c-border)' }}>
             <button
               type="button"
               onClick={() => setViewTab('matrix')}
@@ -596,16 +596,16 @@ const OrgFacultyAllocations = () => {
               borderRadius: '10px',
               fontWeight: '700',
               fontSize: '13px',
-              background: '#ffffff',
-              border: '1px solid #cbd5e1',
-              color: '#1e293b',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
+              color: 'var(--c-text-strong)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
               textDecoration: 'none',
             }}
           >
-            <i className="fa-solid fa-calendar-days" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-calendar-days" style={{ color: 'var(--c-brand)' }}></i>
             <span>Timetable &amp; Periods</span>
           </Link>
 
@@ -618,7 +618,7 @@ const OrgFacultyAllocations = () => {
               borderRadius: '10px',
               fontWeight: '700',
               fontSize: '13px',
-              background: '#7C3AED',
+              background: 'var(--c-brand)',
               border: 'none',
               color: '#ffffff',
               display: 'inline-flex',
@@ -654,8 +654,8 @@ const OrgFacultyAllocations = () => {
                   style={{
                     padding: '20px',
                     borderRadius: '14px',
-                    border: '1px solid #e2e8f0',
-                    background: '#ffffff',
+                    border: '1px solid var(--c-border)',
+                    background: 'var(--c-surface)',
                     cursor: 'pointer',
                     transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                     display: 'flex',
@@ -674,24 +674,24 @@ const OrgFacultyAllocations = () => {
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '8px' }}>
+                      <span style={{ background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '8px' }}>
                         {dept.code}
                       </span>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                         {dFac.length} Faculty
                       </span>
                     </div>
-                    <h3 style={{ margin: '0 0 4px', fontSize: '16.5px', fontWeight: '700', color: '#0F172A' }}>
+                    <h3 style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {dept.name}
                     </h3>
-                    <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                       {dProgs.length} Program(s) &bull; {dSubs.length} Subject(s)
                     </div>
                   </div>
                   <button
                     type="button"
                     className="btn btn-outline"
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: '#7C3AED', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-brand)', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
                   >
                     Select Regulation &amp; Allocate &rarr;
                   </button>
@@ -704,11 +704,11 @@ const OrgFacultyAllocations = () => {
             <button
               type="button"
               onClick={() => setSelectedDeptId(null)}
-              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: '#7C3AED', cursor: 'pointer', padding: 0, marginBottom: '14px' }}
+              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', cursor: 'pointer', padding: 0, marginBottom: '14px' }}
             >
               <i className="fa-solid fa-arrow-left"></i> Back to All Departments
             </button>
-            <h3 style={{ margin: '0 0 14px', fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               {departments.find((d) => d.id === selectedDeptId)?.name} &mdash; Select Regulation
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '18px' }}>
@@ -727,8 +727,8 @@ const OrgFacultyAllocations = () => {
                     style={{
                       padding: '20px',
                       borderRadius: '14px',
-                      border: '1px solid #e2e8f0',
-                      background: '#ffffff',
+                      border: '1px solid var(--c-border)',
+                      background: 'var(--c-surface)',
                       cursor: 'pointer',
                       transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                       display: 'flex',
@@ -746,18 +746,18 @@ const OrgFacultyAllocations = () => {
                     }}
                   >
                     <div>
-                      <span style={{ background: 'rgba(13, 148, 136, 0.12)', color: '#0F766E', fontWeight: '800', fontSize: '12px', padding: '4px 10px', borderRadius: '8px', display: 'inline-block', marginBottom: '8px' }}>
+                      <span style={{ background: 'rgba(13, 148, 136, 0.12)', color: '#0F766E', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '8px', display: 'inline-block', marginBottom: '8px' }}>
                         {reg.code}
                       </span>
-                      <h4 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>{reg.name}</h4>
-                      <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                      <h4 style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{reg.name}</h4>
+                      <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                         {regCohs.length} Batch(es) &bull; {regSubs.length} Subject(s)
                       </div>
                     </div>
                     <button
                       type="button"
                       className="btn btn-outline"
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: '#7C3AED', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-brand)', borderColor: 'rgba(124, 58, 237, 0.35)', cursor: 'pointer' }}
                     >
                       Assign Faculty for {reg.code} &rarr;
                     </button>
@@ -771,17 +771,17 @@ const OrgFacultyAllocations = () => {
             <button
               type="button"
               onClick={() => setSelectedRegId(null)}
-              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: '#7C3AED', cursor: 'pointer', padding: 0, marginBottom: '12px' }}
+              style={{ background: 'none', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '700', color: 'var(--c-brand)', cursor: 'pointer', padding: 0, marginBottom: '12px' }}
             >
               <i className="fa-solid fa-arrow-left"></i> Back to {departments.find((d) => d.id === selectedDeptId)?.code} Regulations
             </button>
 
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
+            <div style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 1px 4px rgba(0,0,0,0.03)' }}>
               {/* Batch, Section & Term Bar */}
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '12px', background: '#F8FAFC' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '12px', background: 'var(--c-surface-subtle)' }}>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', flex: 1 }}>
                   <div style={{ minWidth: '220px' }}>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Batch / Cohort</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>Batch / Cohort</label>
                     <select
                       value={activeMatrixCohort?.id || ''}
                       onChange={(e) => {
@@ -806,7 +806,7 @@ const OrgFacultyAllocations = () => {
                   </div>
 
                   <div style={{ minWidth: '160px' }}>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Section</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>Section</label>
                     <select
                       value={activeMatrixSectionId}
                       onChange={(e) => { setMatrixSectionId(e.target.value); setMatrixDrafts({}); }}
@@ -824,7 +824,7 @@ const OrgFacultyAllocations = () => {
                   </div>
 
                   <div style={{ minWidth: '150px' }}>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '4px' }}>Filter Term</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>Filter Term</label>
                     <select
                       value={matrixTermFilter}
                       onChange={(e) => setMatrixTermFilter(e.target.value)}
@@ -856,9 +856,9 @@ const OrgFacultyAllocations = () => {
               </div>
 
               <div className="table-responsive">
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase', fontWeight: '700' }}>
+                    <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)', color: 'var(--c-text)', fontSize: '12px', textTransform: 'uppercase', fontWeight: '700' }}>
                       <th style={{ padding: '12px 16px' }}>Term</th>
                       <th style={{ padding: '12px 16px' }}>Subject</th>
                       <th style={{ padding: '12px 16px' }}>Assigned Faculty</th>
@@ -869,7 +869,7 @@ const OrgFacultyAllocations = () => {
                   <tbody>
                     {matrixSubjects.length === 0 ? (
                       <tr>
-                        <td colSpan="5" style={{ padding: '36px 16px', textAlign: 'center', color: '#64748B' }}>
+                        <td colSpan="5" style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                           No subjects found for this Regulation / Term.
                         </td>
                       </tr>
@@ -887,12 +887,12 @@ const OrgFacultyAllocations = () => {
                         const isAnnual = activeMatrixCohort?.program?.termType === 'ANNUAL';
                         return (
                           <tr key={subj.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                            <td style={{ padding: '12px 16px', fontWeight: '700', color: '#475569', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '12px 16px', fontWeight: '700', color: 'var(--c-text)', whiteSpace: 'nowrap' }}>
                               {isAnnual ? `Year ${subj.semester || 1}` : `Sem ${subj.semester || 1}`}
                             </td>
                             <td style={{ padding: '12px 16px' }}>
-                              <span style={{ fontWeight: '800', color: '#7C3AED', marginRight: '8px' }}>{subj.code}</span>
-                              <span style={{ fontWeight: '600', color: '#0F172A' }}>{subj.name}</span>
+                              <span style={{ fontWeight: '700', color: 'var(--c-brand)', marginRight: '8px' }}>{subj.code}</span>
+                              <span style={{ fontWeight: '600', color: 'var(--c-text-strong)' }}>{subj.name}</span>
                             </td>
                             <td style={{ padding: '10px 16px', minWidth: '240px' }}>
                               <select
@@ -930,20 +930,20 @@ const OrgFacultyAllocations = () => {
                             </td>
                             <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                               {draft ? (
-                                <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#D97706', background: '#FEF3C7', padding: '3px 8px', borderRadius: '6px' }}>
+                                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', padding: '3px 8px', borderRadius: '6px' }}>
                                   Pending Save
                                 </span>
                               ) : existing ? (
                                 <button
                                   type="button"
                                   onClick={() => handleRemove(existing.id)}
-                                  style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#059669', padding: '3px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}
+                                  style={{ background: 'var(--c-success-bg)', border: '1px solid #A7F3D0', color: 'var(--c-success-fg)', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                                   title="Click to remove allocation"
                                 >
                                   Assigned ✓ &times;
                                 </button>
                               ) : (
-                                <span style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '600' }}>Unassigned</span>
+                                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Unassigned</span>
                               )}
                             </td>
                           </tr>
@@ -960,8 +960,8 @@ const OrgFacultyAllocations = () => {
       /* Main Table Card */
       <div
         style={{
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
+          background: 'var(--c-surface)',
+          border: '1px solid var(--c-border)',
           borderRadius: '14px',
           overflow: 'hidden',
           boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
@@ -976,7 +976,7 @@ const OrgFacultyAllocations = () => {
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
+              border: '1px solid var(--c-border)',
               fontSize: '13px',
               minWidth: '260px',
             }}
@@ -986,20 +986,20 @@ const OrgFacultyAllocations = () => {
         <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '650px' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #f1f5f9', background: '#ffffff' }}>
-                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
+              <tr style={{ borderBottom: '1px solid #f1f5f9', background: 'var(--c-surface)' }}>
+                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>
                   FACULTY
                 </th>
-                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
+                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>
                   SUBJECT
                 </th>
-                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
+                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>
                   PROGRAM &amp; SECTION
                 </th>
-                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>
+                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>
                   SEMESTER
                 </th>
-                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '800', color: '#64748b', textTransform: 'uppercase', textAlign: 'right' }}>
+                <th style={{ padding: '16px 20px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', textAlign: 'right' }}>
                   ACTIONS
                 </th>
               </tr>
@@ -1010,22 +1010,22 @@ const OrgFacultyAllocations = () => {
               ) : paginatedItems && paginatedItems.length > 0 ? (
                 paginatedItems.map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '16px 20px', fontSize: '13.5px', fontWeight: '700', color: '#1e293b' }}>
+                    <td style={{ padding: '16px 20px', fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {item.faculty_name}
                       {item.employee_code && (
-                        <span style={{ display: 'block', fontSize: '11px', color: '#94a3b8', fontWeight: '500' }}>
+                        <span style={{ display: 'block', fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '500' }}>
                           {item.employee_code}
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: '16px 20px', fontSize: '13.5px', color: '#334155', fontWeight: '500' }}>
+                    <td style={{ padding: '16px 20px', fontSize: '13px', color: 'var(--c-text)', fontWeight: '500' }}>
                       {item.subject_code ? `${item.subject_code} - ` : ''}{item.subject_name}
                     </td>
                     <td style={{ padding: '16px 20px' }}>
                       <span
                         style={{
-                          background: '#F5F3FF',
-                          color: '#7C3AED',
+                          background: 'var(--c-brand-tint)',
+                          color: 'var(--c-brand)',
                           padding: '4px 12px',
                           borderRadius: '6px',
                           fontSize: '12px',
@@ -1036,15 +1036,15 @@ const OrgFacultyAllocations = () => {
                         {item.cohort_name}
                       </span>
                     </td>
-                    <td style={{ padding: '16px 20px', fontSize: '13px', color: '#475569' }}>
+                    <td style={{ padding: '16px 20px', fontSize: '13px', color: 'var(--c-text)' }}>
                       {item.semester_name}
                     </td>
                     <td style={{ padding: '16px 20px', textAlign: 'right' }}>
                       <button
                         onClick={() => handleRemove(item.id)}
                         style={{
-                          background: '#FEE2E2',
-                          color: '#DC2626',
+                          background: 'var(--c-danger-bg)',
+                          color: 'var(--c-danger-fg)',
                           border: 'none',
                           padding: '6px 12px',
                           borderRadius: '6px',
@@ -1061,7 +1061,7 @@ const OrgFacultyAllocations = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={5} style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-folder-open" style={{ fontSize: '32px', color: '#cbd5e1', marginBottom: '12px', display: 'block' }}></i>
                     <p style={{ margin: 0, fontWeight: '600' }}>No subject allocations configured yet.</p>
                     <p style={{ margin: '4px 0 0', fontSize: '12px' }}>Click "Allocate Subject" to assign a faculty member to a course.</p>
@@ -1115,7 +1115,7 @@ const OrgFacultyAllocations = () => {
             maxWidth: '520px',
             width: '100%',
             height: '100vh',
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             display: 'flex',
             flexDirection: 'column',
             transform: isModalOpen ? 'translateX(0)' : 'translateX(100%)',
@@ -1131,7 +1131,7 @@ const OrgFacultyAllocations = () => {
             <div
               className="drawer-header"
               style={{
-                background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 padding: '20px 24px',
                 display: 'flex',
@@ -1141,7 +1141,7 @@ const OrgFacultyAllocations = () => {
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '9px' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '9px' }}>
                   <i className="fa-solid fa-user-tie"></i>
                   Allocate Course to Faculty
                 </h3>
@@ -1162,7 +1162,7 @@ const OrgFacultyAllocations = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '15px',
+                  fontSize: '14px',
                   cursor: 'pointer',
                   transition: 'background 0.2s',
                 }}
@@ -1172,16 +1172,16 @@ const OrgFacultyAllocations = () => {
             </div>
 
             {/* Drawer Body */}
-            <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '18px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Faculty Member *
                 </label>
                 <select
                   value={formData.staff_id}
                   onChange={(e) => setFormData({ ...formData, staff_id: e.target.value })}
                   required
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: '600' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', fontWeight: '600' }}
                 >
                   <option value="">-- Select Faculty --</option>
                   {availableFaculty.map((f) => (
@@ -1193,14 +1193,14 @@ const OrgFacultyAllocations = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Subject Course *
                 </label>
                 <select
                   value={formData.subject_id}
                   onChange={(e) => handleSubjectChange(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: '600' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', fontWeight: '600' }}
                 >
                   <option value="">-- Select Course Subject --</option>
                   {(() => {
@@ -1225,7 +1225,7 @@ const OrgFacultyAllocations = () => {
                     const subjReg = selSubj.regulation?.code || regulations.find((r) => r.id === selSubj.regulationId)?.code || 'another regulation';
                     const cohortReg = selCohort.regulation?.code || regulations.find((r) => r.id === selCohort.regulationId)?.code || 'its regulation';
                     return (
-                      <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '8px', background: '#FEF3C7', border: '1px solid #F59E0B', color: '#92400E', fontSize: '12px', fontWeight: '600' }}>
+                      <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '8px', background: 'var(--c-warning-bg)', border: '1px solid #F59E0B', color: 'var(--c-warning-fg)', fontSize: '12px', fontWeight: '600' }}>
                         <i className="fa-solid fa-triangle-exclamation me-1"></i>
                         Regulation mismatch: this subject belongs to <strong>{subjReg}</strong>, while batch <strong>{selCohort.name}</strong> is on <strong>{cohortReg}</strong>. Students in this batch will not see assignments or marks for this subject.
                       </div>
@@ -1237,14 +1237,14 @@ const OrgFacultyAllocations = () => {
 
               {/* Full Width Academic Degree Program */}
               <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                   Academic Degree Program <span className="text-danger">*</span>
                 </label>
                 <select
                   value={formData.cohort_id}
                   onChange={(e) => handleCohortChange(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px', fontWeight: '600' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', fontWeight: '600' }}
                 >
                   <option value="">-- Select Degree Program --</option>
                   {availableCohorts.map((c) => (
@@ -1258,14 +1258,14 @@ const OrgFacultyAllocations = () => {
               {/* Dependent Class Section & Semester Term */}
               <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Class Section *
                   </label>
                   <select
                     value={formData.section_id}
                     onChange={(e) => handleSectionChange(e.target.value)}
                     required
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', fontWeight: '600' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', fontWeight: '600' }}
                   >
                     {(() => {
                       const activeCohort = availableCohorts.find((c) => c.id === formData.cohort_id) || availableCohorts[0];
@@ -1283,14 +1283,14 @@ const OrgFacultyAllocations = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>
                     Semester Term *
                   </label>
                   <select
                     value={formData.semester_name}
                     onChange={(e) => setFormData({ ...formData, semester_name: e.target.value })}
                     required
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     {(() => {
                       const selCohort = availableCohorts.find((c) => c.id === formData.cohort_id);
@@ -1322,8 +1322,8 @@ const OrgFacultyAllocations = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc',
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)',
                 flexShrink: 0,
               }}
             >
@@ -1334,8 +1334,8 @@ const OrgFacultyAllocations = () => {
                 style={{
                   padding: '9px 18px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
                   fontWeight: '600',
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -1350,7 +1350,7 @@ const OrgFacultyAllocations = () => {
                   padding: '10px 24px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+                  background: 'var(--c-brand)',
                   color: '#ffffff',
                   fontWeight: '700',
                   fontSize: '13px',

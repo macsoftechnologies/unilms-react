@@ -126,14 +126,14 @@ const LmsPortalCertificateRequests = () => {
               
             </h1>
             <p style={{ margin: '4px 0 0', color: 'var(--text-muted)' }}>
-              Request digitally signed certificates directly from the Academic Registrar for visas, scholarships, internships, or transfer procedures.
+              Request bonafide, transfer and other certificates.
             </p>
           </div>
         </div>
       </div>
 
       {toastMsg && (
-        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
+        <div style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--c-success-fg)", padding: "14px 18px", borderRadius: "12px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontWeight: "600" }}>
           <i className="fa-solid fa-circle-check" style={{ fontSize: "18px" }}></i>
           <span>{toastMsg}</span>
         </div>
@@ -142,11 +142,11 @@ const LmsPortalCertificateRequests = () => {
       <div className="lms-portal-grid-split">
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px" }}>
               <i className="fa-solid fa-file-signature"></i>
             </div>
             <div>
-              <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>Apply for Certificate</h3>
+              <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>Apply for Certificate</h3>
               <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Standard Processing: 2-3 Working Days</span>
             </div>
           </div>
@@ -199,7 +199,7 @@ const LmsPortalCertificateRequests = () => {
               <span>All issued certificates are cryptographically verifiable and stamped by the Registrar Office.</span>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: "100%", padding: "11px", borderRadius: "10px", fontWeight: "700", fontSize: "13.5px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+            <button type="submit" className="btn btn-primary" style={{ width: "100%", padding: "11px", borderRadius: "10px", fontWeight: "700", fontSize: "13px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
               <i className="fa-solid fa-paper-plane"></i> Submit Formal Request
             </button>
           </form>
@@ -207,10 +207,10 @@ const LmsPortalCertificateRequests = () => {
 
         <div className="card" style={{ border: "1px solid var(--border)", borderRadius: "16px", minWidth: 0, width: "100%", boxSizing: "border-box" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "17px", fontWeight: "800", margin: "0", color: "var(--text-main)" }}>
+            <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", margin: "0", color: "var(--text-main)" }}>
               <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: "var(--primary)" }}></i> Request History &amp; Downloads
             </h3>
-            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
+            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", padding: "4px 10px", borderRadius: "12px", fontWeight: "700" }}>
               {totalItems} Applications
             </span>
           </div>
@@ -219,11 +219,11 @@ const LmsPortalCertificateRequests = () => {
             <table className="data-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: "var(--bg-canvas)" }}>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Certificate</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Reason</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Date</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)" }}>Status</th>
-                  <th style={{ padding: "10px 12px", fontSize: "11.5px", color: "var(--text-muted)", textAlign: "right" }}>Action</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Certificate</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Reason</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Date</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)" }}>Status</th>
+                  <th style={{ padding: "10px 12px", fontSize: "12px", color: "var(--text-muted)", textAlign: "right" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -240,7 +240,7 @@ const LmsPortalCertificateRequests = () => {
                     <tr key={req.id} style={{ borderBottom: "1px solid var(--border)" }}>
                       <td style={{ padding: "12px", fontWeight: "700", fontSize: "13px", color: "var(--text-main)" }}>
                         <div>{req.certificateType || req.certificate_type}</div>
-                        <span style={{ fontSize: "11px", fontFamily: "monospace", color: "var(--primary)", fontWeight: "700" }}>
+                        <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--primary)", fontWeight: "700" }}>
                           {req.trackingCode || `CERT-${req.id?.slice(0, 8)?.toUpperCase()}`}
                         </span>
                       </td>
@@ -254,7 +254,7 @@ const LmsPortalCertificateRequests = () => {
                         <span className="badge" style={{
                           background: req.status === "Issued" || req.status === "Approved" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
                           color: req.status === "Issued" || req.status === "Approved" ? "var(--success)" : "var(--warning)",
-                          fontSize: "11px",
+                          fontSize: "12px",
                           padding: "3px 8px",
                           borderRadius: "8px",
                           fontWeight: "700"
@@ -270,7 +270,7 @@ const LmsPortalCertificateRequests = () => {
                                 type="button"
                                 onClick={() => filesService.downloadFile(req.fileId, `${req.certificateNumber || 'certificate'}.pdf`)}
                                 className="btn btn-sm btn-primary"
-                                style={{ fontSize: "11px", padding: "4px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                                style={{ fontSize: "12px", padding: "4px 10px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
                               >
                                 <i className="fa-solid fa-file-pdf"></i> Download PDF
                               </button>
@@ -279,7 +279,7 @@ const LmsPortalCertificateRequests = () => {
                               type="button"
                               onClick={() => setPreviewCert(req)}
                               className="btn btn-sm btn-outline"
-                              style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
+                              style={{ fontSize: "12px", padding: "4px 8px", borderRadius: "6px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: "700" }}
                             >
                               <i className="fa-solid fa-eye"></i> Preview
                             </button>
@@ -289,12 +289,12 @@ const LmsPortalCertificateRequests = () => {
                             type="button"
                             onClick={() => handleCancel(req)}
                             className="btn btn-sm btn-outline"
-                            style={{ fontSize: "11px", padding: "4px 8px", borderRadius: "6px", color: "#DC2626", borderColor: "#FCA5A5", fontWeight: "700" }}
+                            style={{ fontSize: "12px", padding: "4px 8px", borderRadius: "6px", color: "var(--c-danger-fg)", borderColor: "#FCA5A5", fontWeight: "700" }}
                           >
                             Cancel
                           </button>
                         ) : (
-                          <span style={{ fontSize: "11px", color: req.status === "Rejected" ? "#DC2626" : "var(--text-muted)", fontStyle: "italic" }}>
+                          <span style={{ fontSize: "12px", color: req.status === "Rejected" ? "#DC2626" : "var(--text-muted)", fontStyle: "italic" }}>
                             {req.rejectReason || req.status}
                           </span>
                         )}
@@ -341,7 +341,7 @@ const LmsPortalCertificateRequests = () => {
               width: 'min(620px, 100%)',
               maxHeight: '90vh',
               overflowY: 'auto',
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
               padding: '36px'
@@ -349,30 +349,30 @@ const LmsPortalCertificateRequests = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Formal University Letterhead */}
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #1E1B4B', paddingBottom: '16px', marginBottom: '24px' }}>
+            <div style={{ textAlign: 'center', borderBottom: '2px solid #1E1B4B', paddingBottom: '16px', marginBottom: '16px' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <i className="fa-solid fa-graduation-cap" style={{ fontSize: '28px', color: '#4F46E5' }}></i>
-                <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '900', color: '#1E1B4B', letterSpacing: '0.5px' }}>
+                <i className="fa-solid fa-graduation-cap" style={{ fontSize: '28px', color: 'var(--c-brand)' }}></i>
+                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E1B4B', letterSpacing: '0.5px' }}>
                   {previewCert.college_name || currentTenant?.name || 'Institution'}
                 </h2>
               </div>
-              <div style={{ fontSize: '12px', color: '#64748B' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                 OFFICE OF THE ACADEMIC REGISTRAR &bull; ACCREDITED 'A++' GRADE
               </div>
-              <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                 Campus Knowledge Park, Tech Corridor &bull; Ref: UNILMS/CERT/{previewCert.id?.slice(0, 8)?.toUpperCase()}
               </div>
             </div>
 
             {/* Certificate Title */}
-            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-              <h3 style={{ textTransform: 'uppercase', letterSpacing: '1px', fontSize: '16px', color: '#0F172A', fontWeight: '800', borderBottom: '1px dashed #CBD5E1', display: 'inline-block', paddingBottom: '4px' }}>
+            <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+              <h3 style={{ textTransform: 'uppercase', letterSpacing: '1px', fontSize: '14px', color: 'var(--c-text-strong)', fontWeight: '700', borderBottom: '1px dashed var(--c-border)', display: 'inline-block', paddingBottom: '4px' }}>
                 {previewCert.certificateType || previewCert.certificate_type}
               </h3>
             </div>
 
             {/* Certificate Body Paragraph */}
-            <div style={{ fontSize: '13.5px', lineHeight: '1.8', color: '#334155', textAlign: 'justify', marginBottom: '30px' }}>
+            <div style={{ fontSize: '13px', lineHeight: '1.8', color: 'var(--c-text)', textAlign: 'justify', marginBottom: '30px' }}>
               <p>
                 This is to officially certify that <strong>{previewCert.studentName || previewCert.student_name || 'Student'}</strong>, Roll Number <strong>{previewCert.rollNumber || previewCert.roll_number || '—'}</strong>, 
                 is a bonafide student of this institution, currently enrolled in the academic degree program.
@@ -385,26 +385,26 @@ const LmsPortalCertificateRequests = () => {
             </div>
 
             {/* Signatures & Verification Stamp */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: '20px', borderTop: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: '20px', borderTop: '1px solid var(--c-border)' }}>
               <div>
-                <div style={{ fontSize: '11px', color: '#64748B' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   <i className="fa-solid fa-shield-halved text-success me-1"></i> Digitally Verified Certificate
                 </div>
-                <div style={{ fontSize: '10.5px', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                   Issued on: {formatDate(previewCert.createdAt || Date.now())}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: '16px', fontWeight: '700', color: '#1E1B4B' }}>
+                <div style={{ fontFamily: 'serif', fontStyle: 'italic', fontSize: '14px', fontWeight: '700', color: '#1E1B4B' }}>
                   {previewCert?.registrarName || 'Authorized Signatory'}
                 </div>
-                <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#475569' }}>Academic Registrar</div>
-                <div style={{ fontSize: '10px', color: '#94A3B8' }}>{currentTenant?.name || 'Academic Institution'}</div>
+                <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Academic Registrar</div>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{currentTenant?.name || 'Academic Institution'}</div>
               </div>
             </div>
 
             {/* Modal Controls */}
-            <div style={{ display: 'flex', gap: '10px', marginTop: '24px' }}>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
               <button
                 type="button"
                 onClick={() => window.print()}

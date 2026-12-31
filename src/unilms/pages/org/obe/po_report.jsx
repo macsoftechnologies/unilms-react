@@ -95,19 +95,19 @@ const OrgObePoReport = ({ hodMode = false }) => {
   return (
     <section className="view-section active">
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13, fontWeight: 600 }}>
           {errorMsg}
         </div>
       )}
 
       <div className="card" style={{ padding: '20px 24px', borderRadius: 16, border: '1px solid var(--border-color)', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Program Outcomes (PO) Attainment Report</h2>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>PO attainment</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
             PO level = average of the final CO levels (direct + exit survey), weighted by CO–PO mapping strength
           </p>
           {savedInfo && (
-            <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#047857', fontWeight: 600 }}>
+            <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--c-success-fg)', fontWeight: 600 }}>
               Saved on {formatDate(savedInfo.savedAt)} — accreditation reports use the saved values.
             </p>
           )}
@@ -140,7 +140,7 @@ const OrgObePoReport = ({ hodMode = false }) => {
       <div className="card" style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border-color)', overflowX: 'auto' }}>
         <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
               <th style={{ padding: 12, fontSize: 12 }}>PO Code</th>
               <th style={{ padding: 12, fontSize: 12 }}>Outcome</th>
               <th style={{ padding: 12, fontSize: 12 }}>Level now (0–3)</th>
@@ -159,16 +159,16 @@ const OrgObePoReport = ({ hodMode = false }) => {
                   <td style={{ padding: 12, fontFamily: 'monospace', fontWeight: 700 }}>{po.code}</td>
                   <td style={{ padding: 12 }}>
                     <div style={{ fontWeight: 700 }}>{po.title}</div>
-                    <div style={{ fontSize: 11.5, color: '#64748B' }}>{po.description}</div>
+                    <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{po.description}</div>
                   </td>
-                  <td style={{ padding: 12, fontWeight: 700, color: '#4F46E5' }}>
+                  <td style={{ padding: 12, fontWeight: 700, color: 'var(--c-brand)' }}>
                     {po.total !== null ? `${po.total} (${po.directPct}%)` : '—'}
                   </td>
-                  <td style={{ padding: 12, color: '#334155' }}>
+                  <td style={{ padding: 12, color: 'var(--c-text)' }}>
                     {po.savedLevel !== null && po.savedLevel !== undefined ? po.savedLevel : '—'}
                   </td>
                   <td style={{ padding: 12 }}>{po.target}</td>
-                  <td style={{ padding: 12, fontWeight: 800, color: po.attained ? '#059669' : '#D97706' }}>
+                  <td style={{ padding: 12, fontWeight: 700, color: po.attained ? '#059669' : '#D97706' }}>
                     {po.attained === null || po.attained === undefined ? '—' : po.attained ? 'Yes' : 'No'}
                   </td>
                   <td style={{ padding: 12 }}>{po.subjectCount}</td>
@@ -176,7 +176,7 @@ const OrgObePoReport = ({ hodMode = false }) => {
               ))
             ) : (
               <tr>
-                <td colSpan="7" style={{ textAlign: 'center', padding: 36, color: '#64748B', fontWeight: 600 }}>
+                <td colSpan="7" style={{ textAlign: 'center', padding: 36, color: 'var(--c-text-muted)', fontWeight: 600 }}>
                   No attainment data yet. Map COs to POs and enter marks first
                 </td>
               </tr>

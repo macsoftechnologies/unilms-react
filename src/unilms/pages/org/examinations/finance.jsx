@@ -174,18 +174,18 @@ const OrgExaminationsFinance = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
             }}
           >
             <i className="fa-solid fa-file-invoice-dollar"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Examination Finance &amp; Budget Ledger
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Exam finance
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Special grants, university allocation, invigilator honorarium &amp; logistics expenditure
+              Exam income and expenses.
             </p>
           </div>
         </div>
@@ -255,27 +255,27 @@ const OrgExaminationsFinance = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ color: '#059669' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-success-fg)' }}></i>
             <span>Exams Hub</span>
           </Link>
         </div>
       </div>
 
       {/* KPI Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#fff' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--c-surface)' }}>
           <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total Grants Allocated</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>₹{totalGrantsAmount.toLocaleString('en-IN')}</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>₹{totalGrantsAmount.toLocaleString('en-IN')}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{grants.length} Recognized Grant Sources</div>
         </div>
-        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#fff' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--c-surface)' }}>
           <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total Expenditures Incurred</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>₹{totalExpAmount.toLocaleString('en-IN')}</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>₹{totalExpAmount.toLocaleString('en-IN')}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{expenditures.length} Logged Disbursements</div>
         </div>
-        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#fff' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--c-surface)' }}>
           <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Net Available Budget</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: netBalance >= 0 ? '#2563EB' : '#DC2626', marginTop: '4px' }}>₹{netBalance.toLocaleString('en-IN')}</div>
+          <div style={{ fontSize: '20px', fontWeight: '700', color: netBalance >= 0 ? '#2563EB' : '#DC2626', marginTop: '4px' }}>₹{netBalance.toLocaleString('en-IN')}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Audited Ledger Balance</div>
         </div>
       </div>
@@ -283,14 +283,14 @@ const OrgExaminationsFinance = () => {
       {/* Tables */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))', gap: '20px' }}>
         {/* Grants Table */}
-        <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: '#fff' }}>
-          <h4 style={{ margin: '0 0 14px 0', fontSize: '15px', fontWeight: '700', color: '#059669' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--c-surface)' }}>
+          <h4 style={{ margin: '0 0 14px 0', fontSize: '14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-hand-holding-dollar me-2"></i> Examination Grants
           </h4>
           <div className="table-responsive">
             <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
               <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
                   <th style={{ padding: '10px 12px' }}>Grant Type</th>
                   <th style={{ padding: '10px 12px' }}>Source</th>
                   <th style={{ padding: '10px 12px', textAlign: 'right' }}>Amount</th>
@@ -304,7 +304,7 @@ const OrgExaminationsFinance = () => {
                     <tr key={g.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '10px 12px', fontWeight: '600' }}>{g.grant_type}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{g.source}</td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#059669' }}>₹{Number(g.amount).toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: 'var(--c-success-fg)' }}>₹{Number(g.amount).toLocaleString('en-IN')}</td>
                     </tr>
                   ))
                 ) : (
@@ -324,14 +324,14 @@ const OrgExaminationsFinance = () => {
         </div>
 
         {/* Expenditures Table */}
-        <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: '#fff' }}>
-          <h4 style={{ margin: '0 0 14px 0', fontSize: '15px', fontWeight: '700', color: '#DC2626' }}>
+        <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--c-surface)' }}>
+          <h4 style={{ margin: '0 0 14px 0', fontSize: '14px', fontWeight: '700', color: 'var(--c-danger-fg)' }}>
             <i className="fa-solid fa-receipt me-2"></i> Operational Expenditures
           </h4>
           <div className="table-responsive">
             <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
               <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
                   <th style={{ padding: '10px 12px' }}>Disbursement Head</th>
                   <th style={{ padding: '10px 12px' }}>Cycle</th>
                   <th style={{ padding: '10px 12px' }}>Status</th>
@@ -355,7 +355,7 @@ const OrgExaminationsFinance = () => {
                             border: 'none',
                             borderRadius: '6px',
                             padding: '3px 9px',
-                            fontSize: '11px',
+                            fontSize: '12px',
                             fontWeight: '700',
                             cursor: 'pointer',
                             background: e.status === 'Paid' ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)',
@@ -365,7 +365,7 @@ const OrgExaminationsFinance = () => {
                           {e.status}
                         </button>
                       </td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: '#DC2626' }}>₹{Number(e.amount).toLocaleString('en-IN')}</td>
+                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: '700', color: 'var(--c-danger-fg)' }}>₹{Number(e.amount).toLocaleString('en-IN')}</td>
                     </tr>
                   ))
                 ) : (
@@ -388,9 +388,9 @@ const OrgExaminationsFinance = () => {
       {/* Grant Modal */}
       {isGrantModalOpen && (
         <div className="drawer-overlay active" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 99999 }}>
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '16px', maxWidth: '480px', width: '90%', padding: '24px' }}>
+          <div className="drawer-content" style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '480px', width: '90%', padding: '18px' }}>
             <form onSubmit={handleAddGrant}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '17px', fontWeight: '700' }}>Record New Examination Grant</h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700' }}>Record New Examination Grant</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
                   <label style={{ fontSize: '12.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Grant Type *</label>
@@ -417,9 +417,9 @@ const OrgExaminationsFinance = () => {
       {/* Expenditure Modal */}
       {isExpModalOpen && (
         <div className="drawer-overlay active" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 99999 }}>
-          <div className="drawer-content" style={{ background: '#fff', borderRadius: '16px', maxWidth: '480px', width: '90%', padding: '24px' }}>
+          <div className="drawer-content" style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '480px', width: '90%', padding: '18px' }}>
             <form onSubmit={handleAddExp}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '17px', fontWeight: '700' }}>Log Operational Expenditure</h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700' }}>Log Operational Expenditure</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
                   <label style={{ fontSize: '12.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Disbursement Head *</label>

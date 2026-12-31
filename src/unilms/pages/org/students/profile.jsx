@@ -15,6 +15,7 @@ const OrgStudentsProfile = () => {
   const [attDetail, setAttDetail] = useState(null);
   const [attLoading, setAttLoading] = useState(false);
   const [activities, setActivities] = useState([]);
+  const [limitedAccess, setLimitedAccess] = useState(false);
   const [activitiesLoading, setActivitiesLoading] = useState(false);
   const [activitiesLoaded, setActivitiesLoaded] = useState(false);
   const [isReadmitOpen, setIsReadmitOpen] = useState(false);
@@ -90,6 +91,7 @@ const OrgStudentsProfile = () => {
       } catch (err) {
         console.error('Fetch student profile error:', err);
         setStudent(null);
+        setLimitedAccess((err?.statusCode || err?.response?.status) === 403);
       } finally {
         setLoading(false);
       }
@@ -159,9 +161,27 @@ const OrgStudentsProfile = () => {
   if (loading) {
     return (
       <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', marginBottom: '14px', color: '#7c3aed' }}></i>
+        <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '32px', marginBottom: '14px', color: 'var(--c-brand)' }}></i>
         <p>Loading 360-degree student record...</p>
       </div>
+    );
+  }
+
+  if (!student && limitedAccess && studentId) {
+    // Teachers can't open the full profile; show what they may see (peer teaching checks teaching access itself).
+    return (
+      <section className="view-section active">
+        <div className="card" style={{ padding: '22px', borderRadius: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+            <span className="ui-icon-sq ui-icon-sq--lg" style={{ '--sq-fg': 'var(--m-students)', '--sq-bg': 'var(--m-students-bg)' }}><i className="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Student activity</h2>
+              <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>The full profile is visible to the college office. Here is what you can see as a teacher.</div>
+            </div>
+          </div>
+          <PeerTeachingList studentId={studentId} />
+        </div>
+      </section>
     );
   }
 
@@ -169,11 +189,11 @@ const OrgStudentsProfile = () => {
     return (
       <div style={{ padding: '60px', textAlign: 'center', background: 'var(--card-bg, #fff)', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
         <i className="fa-solid fa-user-graduate" style={{ fontSize: '42px', opacity: 0.3, marginBottom: '16px', display: 'block' }}></i>
-        <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: '800' }}>No Student Record Found</h3>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '14px' }}>
+        <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: '700' }}>No Student Record Found</h3>
+        <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '13.5px' }}>
           No student found for this identifier. Enroll a student first in the Student Directory.
         </p>
-        <Link to="/unilms/org/students" className="btn btn-primary" style={{ textDecoration: 'none', padding: '10px 22px', borderRadius: '8px', background: '#7C3AED', color: '#fff', fontWeight: '700' }}>
+        <Link to="/unilms/org/students" className="btn btn-primary" style={{ textDecoration: 'none', padding: '10px 22px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', fontWeight: '700' }}>
           Go to Student Directory
         </Link>
       </div>
@@ -183,29 +203,29 @@ const OrgStudentsProfile = () => {
   return (
     <section className="view-section active">
       {/* Student Profile Banner */}
-      <div style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', padding: '26px', marginBottom: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+      <div style={{ background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '16px', padding: '26px', marginBottom: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '18px' }}>
           <div style={{ display: 'flex', gap: '22px', alignItems: 'center' }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #4f46e5)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', fontWeight: '800', boxShadow: '0 6px 16px rgba(124, 58, 237, 0.3)' }}>
+            <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'var(--c-brand)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: '700', boxShadow: '0 6px 16px rgba(124, 58, 237, 0.3)' }}>
               {student.first_name?.[0]}{student.last_name?.[0]}
             </div>
             <div>
-              <h2 style={{ margin: '0', fontSize: '24px', fontWeight: '800', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <h2 style={{ margin: '0', fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '12px' }}>
                 {student.first_name} {student.last_name}
-                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontSize: '12px', fontWeight: '700', padding: '4px 12px', borderRadius: '20px' }}>
+                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 12px', borderRadius: '20px' }}>
                   {student.status || 'Active'}
                 </span>
               </h2>
-              <div style={{ marginTop: '8px', color: 'var(--text-muted)', fontSize: '13.5px', display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-                <span><i className="fa-solid fa-id-badge me-1" style={{ color: '#7c3aed' }}></i> Roll: <strong>{student.roll_number}</strong></span>
+              <div style={{ marginTop: '8px', color: 'var(--text-muted)', fontSize: '13px', display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+                <span><i className="fa-solid fa-id-badge me-1" style={{ color: 'var(--c-brand)' }}></i> Roll: <strong>{student.roll_number}</strong></span>
                 {student.university_reg_no && (
-                  <span><i className="fa-solid fa-building-columns me-1" style={{ color: '#7c3aed' }}></i> Univ. Reg. No.: <strong>{student.university_reg_no}</strong></span>
+                  <span><i className="fa-solid fa-building-columns me-1" style={{ color: 'var(--c-brand)' }}></i> Univ. Reg. No.: <strong>{student.university_reg_no}</strong></span>
                 )}
                 {student.apaar_id && (
-                  <span><i className="fa-solid fa-fingerprint me-1" style={{ color: '#059669' }}></i> APAAR ID: <strong style={{ fontFamily: 'monospace' }}>{student.apaar_id}</strong></span>
+                  <span><i className="fa-solid fa-fingerprint me-1" style={{ color: 'var(--c-success-fg)' }}></i> APAAR ID: <strong style={{ fontFamily: 'monospace' }}>{student.apaar_id}</strong></span>
                 )}
-                <span><i className="fa-solid fa-graduation-cap me-1" style={{ color: '#7c3aed' }}></i> {student.program_name}</span>
-                <span><i className="fa-solid fa-users-rectangle me-1" style={{ color: '#7c3aed' }}></i> Cohort: <strong>{student.cohort_name}</strong></span>
+                <span><i className="fa-solid fa-graduation-cap me-1" style={{ color: 'var(--c-brand)' }}></i> {student.program_name}</span>
+                <span><i className="fa-solid fa-users-rectangle me-1" style={{ color: 'var(--c-brand)' }}></i> Cohort: <strong>{student.cohort_name}</strong></span>
               </div>
             </div>
           </div>
@@ -223,7 +243,7 @@ const OrgStudentsProfile = () => {
             <Link 
               to={`/unilms/org/students/create_edit?id=${student.id}`} 
               className="btn btn-primary"
-              style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', border: 'none', color: '#fff', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)' }}
+              style={{ background: 'var(--c-brand)', border: 'none', color: '#fff', padding: '9px 18px', borderRadius: '10px', fontWeight: '700', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)' }}
             >
               <i className="fa-solid fa-pen"></i> Edit Profile
             </Link>
@@ -238,10 +258,10 @@ const OrgStudentsProfile = () => {
         </div>
 
         {/* 360 Metric Highlights */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginTop: '24px', paddingTop: '22px', borderTop: '1px solid var(--border-color, #e2e8f0)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginTop: '16px', paddingTop: '22px', borderTop: '1px solid var(--border-color, var(--c-border))' }}>
           <div style={{ background: 'rgba(99, 102, 241, 0.05)', border: '1px solid rgba(99, 102, 241, 0.15)', borderRadius: '12px', padding: '16px 20px' }}>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Attendance Rate</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: student.attendance_pct ? '#4f46e5' : '#94a3b8', marginTop: '4px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: student.attendance_pct ? '#4f46e5' : '#94a3b8', marginTop: '4px' }}>
               {student.attendance_pct ? `${student.attendance_pct}%` : '—'}
             </div>
             <div style={{ fontSize: '12px', color: student.attendance_pct ? '#059669' : 'var(--text-muted)', marginTop: '2px', fontWeight: '600' }}>
@@ -251,14 +271,14 @@ const OrgStudentsProfile = () => {
 
           <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.15)', borderRadius: '12px', padding: '16px 20px' }}>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Cumulative GPA</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: student.cgpa ? '#059669' : '#94a3b8', marginTop: '4px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: student.cgpa ? '#059669' : '#94a3b8', marginTop: '4px' }}>
               {student.cgpa ? `${student.cgpa} / 10` : '—'}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               {student.total_credits ? `Total ${student.total_credits} Earned Credits` : 'Awaiting Grading'}
             </div>
             {student.admission_type === 'LATERAL_ENTRY' && Number(student.entry_semester) > 1 && (
-              <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '4px', fontWeight: 600 }}>
+              <div style={{ fontSize: '12px', color: 'var(--accent)', marginTop: '4px', fontWeight: 600 }}>
                 Lateral entry (Sem {student.entry_semester}): skipped Sem 1–{Number(student.entry_semester) - 1} credits
               </div>
             )}
@@ -266,7 +286,7 @@ const OrgStudentsProfile = () => {
 
           <div style={{ background: 'rgba(245, 158, 11, 0.05)', border: '1px solid rgba(245, 158, 11, 0.15)', borderRadius: '12px', padding: '16px 20px' }}>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Active Backlogs</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: (Number(student.backlogs_count) || 0) > 0 ? '#ef4444' : '#10b981', marginTop: '4px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: (Number(student.backlogs_count) || 0) > 0 ? '#ef4444' : '#10b981', marginTop: '4px' }}>
               {student.backlogs_count !== undefined ? student.backlogs_count : 0}
             </div>
             <div style={{ fontSize: '12px', color: (Number(student.backlogs_count) || 0) > 0 ? '#ef4444' : '#059669', marginTop: '2px', fontWeight: '600' }}>
@@ -276,7 +296,7 @@ const OrgStudentsProfile = () => {
 
           <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.15)', borderRadius: '12px', padding: '16px 20px' }}>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Fee Balance Due</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563eb', marginTop: '4px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563eb', marginTop: '4px' }}>
               {student.fee_balance !== undefined ? `₹${Number(student.fee_balance).toLocaleString('en-IN')}` : '₹0.00'}
             </div>
             <div style={{ fontSize: '12px', color: (Number(student.fee_balance) || 0) > 0 ? '#d97706' : '#059669', marginTop: '2px', fontWeight: '600' }}>
@@ -327,7 +347,7 @@ const OrgStudentsProfile = () => {
               background: 'none',
               cursor: 'pointer',
               fontWeight: '700',
-              fontSize: '13.5px',
+              fontSize: '13px',
               color: activeTab === tab.key ? '#7c3aed' : 'var(--text-muted)',
               borderBottom: activeTab === tab.key ? '3px solid #7c3aed' : '3px solid transparent',
               display: 'flex',
@@ -343,11 +363,11 @@ const OrgStudentsProfile = () => {
       {/* Tab 1: Overview */}
       {activeTab === 'overview' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px' }}>
-          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '18px', color: '#7c3aed' }}>
+          <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '18px', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-address-card me-2"></i> Personal Information
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Full Name:</span>
                 <span style={{ fontWeight: '700' }}>{student.first_name} {student.last_name}</span>
@@ -362,7 +382,7 @@ const OrgStudentsProfile = () => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Blood Group:</span>
-                <span style={{ fontWeight: '700', color: '#dc2626' }}>{student.blood_group || 'O+'}</span>
+                <span style={{ fontWeight: '700', color: 'var(--c-danger-fg)' }}>{student.blood_group || 'O+'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>National ID (Aadhaar):</span>
@@ -370,7 +390,7 @@ const OrgStudentsProfile = () => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Primary Email:</span>
-                <span style={{ fontWeight: '600', color: '#4f46e5' }}>{student.email}</span>
+                <span style={{ fontWeight: '600', color: 'var(--c-brand)' }}>{student.email}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Mobile Number:</span>
@@ -379,11 +399,11 @@ const OrgStudentsProfile = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '18px', color: '#7c3aed' }}>
+          <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '18px', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-location-dot me-2"></i> Residential & Family Details
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Father / Guardian:</span>
                 <span style={{ fontWeight: '700' }}>{student.parent_name || 'Ramesh Verma'}</span>
@@ -415,8 +435,8 @@ const OrgStudentsProfile = () => {
 
       {/* Tab 2: Academics */}
       {activeTab === 'academics' && (
-        <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-          <h4 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+          <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-brand)' }}>
             Enrolled Core Courses & Assessment Attainment
           </h4>
           <div className="table-responsive" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
@@ -435,19 +455,19 @@ const OrgStudentsProfile = () => {
               {Array.isArray(student.courses) && student.courses.length > 0 ? (
                 student.courses.map((c, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#6366f1' }}>{c.code}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: '700', color: 'var(--c-brand)' }}>{c.code}</td>
                     <td style={{ padding: '14px 16px', fontWeight: '600' }}>{c.title}</td>
                     <td style={{ padding: '14px 16px' }}>{c.credits}</td>
                     <td style={{ padding: '14px 16px', fontWeight: '700' }}>{c.internalMarks || '—'}</td>
-                    <td style={{ padding: '14px 16px', color: '#059669', fontWeight: '700' }}>{c.attendancePct ? `${c.attendancePct}%` : '—'}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--c-success-fg)', fontWeight: '700' }}>{c.attendancePct ? `${c.attendancePct}%` : '—'}</td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span className="badge" style={{ background: '#dcfce7', color: '#15803d', fontWeight: '800' }}>{c.grade || '—'}</span>
+                      <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', fontWeight: '700' }}>{c.grade || '—'}</span>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                     No enrolled course records found for this student.
                   </td>
                 </tr>
@@ -460,8 +480,8 @@ const OrgStudentsProfile = () => {
 
       {/* Tab 3: Fees */}
       {activeTab === 'fees' && (
-        <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-          <h4 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+          <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-brand)' }}>
             Fee Invoices & Payment Ledger
           </h4>
           <div className="table-responsive" style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
@@ -490,18 +510,18 @@ const OrgStudentsProfile = () => {
                     <td style={{ padding: '14px 16px', fontWeight: '700' }}>{inv.invoice_number || inv.invoiceNumber}</td>
                     <td style={{ padding: '14px 16px' }}>
                       <div>{inv.description || 'Tuition & Academic Fees'}</div>
-                      {inv.transactionRef && <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>Ref: {inv.transactionRef}</div>}
+                      {inv.transactionRef && <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>Ref: {inv.transactionRef}</div>}
                     </td>
                     <td style={{ padding: '14px 16px', fontWeight: '700' }}>
                       ₹{Number(inv.amount || 0).toLocaleString('en-IN')}
                       {Number(inv.paidAmount || 0) > 0 && Number(inv.balance || 0) > 0 && (
-                        <div style={{ fontSize: '11.5px', color: '#059669' }}>Paid: ₹{Number(inv.paidAmount).toLocaleString('en-IN')}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}>Paid: ₹{Number(inv.paidAmount).toLocaleString('en-IN')}</div>
                       )}
                     </td>
                     <td style={{ padding: '14px 16px' }}>{payDateStr}</td>
                     <td style={{ padding: '14px 16px' }}>{inv.payment_mode || inv.paymentMode || '—'}</td>
                     <td style={{ padding: '14px 16px' }}>
-                      <span className="badge" style={{ background: isPaid ? '#dcfce7' : isPartial ? '#fef3c7' : '#fee2e2', color: isPaid ? '#15803d' : isPartial ? '#b45309' : '#dc2626', fontWeight: '800' }}>
+                      <span className="badge" style={{ background: isPaid ? '#dcfce7' : isPartial ? '#fef3c7' : '#fee2e2', color: isPaid ? '#15803d' : isPartial ? '#b45309' : '#dc2626', fontWeight: '700' }}>
                         {inv.status || 'PENDING'}
                       </span>
                     </td>
@@ -510,7 +530,7 @@ const OrgStudentsProfile = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                     No fee invoices or transactions recorded yet.
                   </td>
                 </tr>
@@ -524,12 +544,12 @@ const OrgStudentsProfile = () => {
       {/* Tab 4: Transport & Hostel */}
       {activeTab === 'facilities' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px' }}>
-          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+          <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-bus me-2"></i> Transport Pass &amp; Route
             </h4>
             {Array.isArray(student.transportSubscriptions) && student.transportSubscriptions.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
                 {student.transportSubscriptions.map((sub, idx) => (
                   <div key={sub.id || idx} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -544,16 +564,16 @@ const OrgStudentsProfile = () => {
                 ))}
               </div>
             ) : (
-              <div style={{ color: 'var(--text-muted)', fontSize: '13.5px', padding: '16px 0' }}>No transport pass assigned to this student.</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '16px 0' }}>No transport pass assigned to this student.</div>
             )}
           </div>
 
-          <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '16px', color: '#7c3aed' }}>
+          <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-bed me-2"></i> Hostel Accommodation
             </h4>
             {Array.isArray(student.hostelAllocations) && student.hostelAllocations.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
                 {student.hostelAllocations.map((alloc, idx) => (
                   <div key={alloc.id || idx} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-main, #f8fafc)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -568,7 +588,7 @@ const OrgStudentsProfile = () => {
                 ))}
               </div>
             ) : (
-              <div style={{ color: 'var(--text-muted)', fontSize: '13.5px', padding: '16px 0' }}>No hostel room allocated to this student.</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '16px 0' }}>No hostel room allocated to this student.</div>
             )}
           </div>
         </div>
@@ -576,20 +596,20 @@ const OrgStudentsProfile = () => {
 
       {/* Tab 5: Guardian */}
       {activeTab === 'guardian' && (
-        <div className="card" style={{ padding: '24px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
+        <div className="card" style={{ padding: '18px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-            <h4 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#7c3aed' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--c-brand)' }}>
               Parent Portal Credentials & Access Status
             </h4>
             <Link
               to="/unilms/org/students/parents"
               className="btn btn-primary"
-              style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none', background: '#7c3aed', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              style={{ padding: '7px 14px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', textDecoration: 'none', background: 'var(--c-brand)', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
               <i className="fa-solid fa-user-plus"></i> Manage / Create Parent Login
             </Link>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '540px', fontSize: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '540px', fontSize: '13.5px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Registered Guardian:</span>
               <span style={{ fontWeight: '700' }}>{student.parent_name || '—'}</span>
@@ -609,7 +629,7 @@ const OrgStudentsProfile = () => {
                 {student.parentAccounts.map((pa) => (
                   <div key={pa.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0' }}>
                     <span><strong>{pa.fatherName}</strong> ({pa.relationship})</span>
-                    <span style={{ color: '#4f46e5', fontWeight: '600' }}>{pa.email} • {pa.phone}</span>
+                    <span style={{ color: 'var(--c-brand)', fontWeight: '600' }}>{pa.email} • {pa.phone}</span>
                   </div>
                 ))}
               </div>
@@ -620,10 +640,10 @@ const OrgStudentsProfile = () => {
 
       {/* TAB: ATTENDANCE (C8) */}
       {activeTab === 'attendance' && (
-        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-color)' }}>
+        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '18px', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
-            <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>
-              <i className="fa-solid fa-calendar-check me-2" style={{ color: '#7c3aed' }}></i> Attendance &amp; Condonation Summary
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
+              <i className="fa-solid fa-calendar-check me-2" style={{ color: 'var(--c-brand)' }}></i> Attendance &amp; Condonation Summary
             </h4>
             {attDetail?.eligibility && (
               <span style={{
@@ -640,22 +660,22 @@ const OrgStudentsProfile = () => {
           </div>
 
           {attLoading ? (
-            <div style={{ padding: '24px', color: 'var(--text-muted)' }}>Loading attendance details...</div>
+            <div style={{ padding: '18px', color: 'var(--text-muted)' }}>Loading attendance details...</div>
           ) : !attDetail ? (
-            <div style={{ padding: '24px', color: 'var(--text-muted)' }}>No attendance records found.</div>
+            <div style={{ padding: '18px', color: 'var(--text-muted)' }}>No attendance records found.</div>
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid var(--border-color)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Overall Attendance</div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#4F46E5', marginTop: '4px' }}>
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Overall Attendance</div>
+                  <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
                     {attDetail.overall?.total > 0 ? `${attDetail.overall.percentage}%` : '—'}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{attDetail.overall?.present || 0} / {attDetail.overall?.total || 0} sessions</div>
                 </div>
-                <div style={{ padding: '12px 14px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid var(--border-color)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Condonation Granted</div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+                <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Condonation Granted</div>
+                  <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                     {attDetail.overall?.condonedSessions || 0} sessions
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -664,11 +684,11 @@ const OrgStudentsProfile = () => {
                 </div>
               </div>
 
-              <h5 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '700' }}>Subject-wise Breakdown</h5>
+              <h5 style={{ margin: '0 0 10px', fontSize: '13.5px', fontWeight: '700' }}>Subject-wise Breakdown</h5>
               <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
+                    <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
                       <th style={{ padding: '10px 12px' }}>Subject</th>
                       <th style={{ padding: '10px 12px', textAlign: 'center' }}>Attended / Held</th>
                       <th style={{ padding: '10px 12px', textAlign: 'center' }}>Percentage</th>
@@ -692,11 +712,11 @@ const OrgStudentsProfile = () => {
                 </table>
               </div>
 
-              <h5 style={{ margin: '0 0 10px', fontSize: '14px', fontWeight: '700' }}>Date-wise Session Log</h5>
+              <h5 style={{ margin: '0 0 10px', fontSize: '13.5px', fontWeight: '700' }}>Date-wise Session Log</h5>
               <div style={{ overflowX: 'auto' }}>
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
+                    <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)', textAlign: 'left', fontSize: '12px' }}>
                       <th style={{ padding: '10px 12px' }}>Date</th>
                       <th style={{ padding: '10px 12px' }}>Period</th>
                       <th style={{ padding: '10px 12px' }}>Subject</th>
@@ -728,19 +748,19 @@ const OrgStudentsProfile = () => {
 
       {/* TAB 6: ACADEMIC HISTORY */}
       {activeTab === 'history' && (
-        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '24px', border: '1px solid var(--border-color)' }}>
-          <h4 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '800' }}>
-            <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: '#7c3aed' }}></i> Semester Academic History
+        <div className="card" style={{ background: 'var(--card-bg, #fff)', borderRadius: '16px', padding: '18px', border: '1px solid var(--border-color)' }}>
+          <h4 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: '700' }}>
+            <i className="fa-solid fa-clock-rotate-left me-2" style={{ color: 'var(--c-brand)' }}></i> Semester Academic History
           </h4>
           {student.semester_history?.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {student.semester_history.map((h) => (
-                <div key={h.id} style={{ padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div key={h.id} style={{ padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--c-surface-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '14px', color: '#0F172A' }}>
+                    <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--c-text-strong)' }}>
                       {termLabel(h.semester, student.term_type)} &middot; {h.academicYear} &middot; {h.cohortName || student.cohort_name}
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#475569', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--c-text)', marginTop: '2px' }}>
                       {h.regulationCode ? `Regulation ${h.regulationCode} · ` : ''}{h.reason || 'Recorded'} {h.doneBy ? `· By ${h.doneBy}` : ''}
                     </div>
                   </div>
@@ -755,7 +775,7 @@ const OrgStudentsProfile = () => {
                     }}>
                       {h.result}
                     </span>
-                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                       {new Date(h.recordedAt).toLocaleDateString('en-GB')}
                     </div>
                   </div>
@@ -763,20 +783,20 @@ const OrgStudentsProfile = () => {
               ))}
             </div>
           ) : (
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>No semester history recorded yet.</p>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13px' }}>No semester history recorded yet.</p>
           )}
         </div>
       )}
 
       {activeTab === 'activities' && (
-        <div className="dashboard-card" style={{ padding: '24px' }}>
-          <h4 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
+        <div className="dashboard-card" style={{ padding: '18px' }}>
+          <h4 style={{ margin: '0 0 14px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
             Co-Curricular, Extension &amp; Event Activities
           </h4>
           {activitiesLoading ? (
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>Loading activities...</p>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13px' }}>Loading activities...</p>
           ) : activities.length === 0 ? (
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13.5px' }}>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13px' }}>
               No event or extension activity participation recorded for this student yet.
             </p>
           ) : (
@@ -818,15 +838,15 @@ const OrgStudentsProfile = () => {
           onClick={() => setIsReadmitOpen(false)}
         >
           <div
-            style={{ background: '#fff', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '24px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 45px rgba(0,0,0,0.25)' }}
+            style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '18px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 45px rgba(0,0,0,0.25)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 6px', fontSize: '18px', fontWeight: '800' }}>Re-admit Detained Student</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569' }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: '700' }}>Re-admit Detained Student</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--c-text)' }}>
               <strong>{student.first_name} {student.last_name}</strong> ({student.roll_number}) &mdash; roll number will be preserved.
             </p>
             {readmitError && (
-              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '12.5px', fontWeight: '600' }}>
+              <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '12.5px', fontWeight: '600' }}>
                 {readmitError}
               </div>
             )}
@@ -843,11 +863,11 @@ const OrgStudentsProfile = () => {
                 </select>
               </div>
               {readmitBatchId && (
-                <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12.5px' }}>
+                <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', fontSize: '12.5px' }}>
                   <div style={{ fontWeight: '700', marginBottom: '6px' }}>
                     Regulation Comparison ({readmitPreview?.regulationDiff?.targetRegulationCode || 'Target'})
                   </div>
-                  <div style={{ color: '#059669', marginBottom: '4px' }}>
+                  <div style={{ color: 'var(--c-success-fg)', marginBottom: '4px' }}>
                     <strong>Exempted (already passed):</strong>{' '}
                     {readmitPreview?.regulationDiff?.exemptedSubjects?.length > 0
                       ? readmitPreview.regulationDiff.exemptedSubjects.map((s) => s.code).join(', ')

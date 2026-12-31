@@ -115,23 +115,23 @@ const OrgLmsCourses = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              LMS Digital Courses &amp; Curriculum Studio
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Courses
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Manage digital courses, curriculum modules, video lessons, and online learning materials
+              Online courses and lessons.
             </p>
           </div>
         </div>
@@ -141,7 +141,7 @@ const OrgLmsCourses = () => {
             type="button" 
             className="btn btn-primary" 
             onClick={() => setIsModalOpen(true)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)', color: '#ffffff', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', whiteSpace: 'nowrap' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', whiteSpace: 'nowrap' }}
           >
             <i className="fa-solid fa-plus"></i>
             <span>Create New Course</span>
@@ -151,7 +151,7 @@ const OrgLmsCourses = () => {
             className="btn btn-outline"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', padding: '10px 18px', borderRadius: '10px', textDecoration: 'none', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
           >
-            <i className="fa-solid fa-book-open" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-book-open" style={{ color: 'var(--c-brand)' }}></i>
             <span>Study Materials</span>
           </Link>
         </div>
@@ -171,21 +171,21 @@ const OrgLmsCourses = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #E11D48',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Total Courses
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#E11D48', marginTop: '2px', lineHeight: '1.2' }}>
-            {courses.length} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Active</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#E11D48', marginTop: '2px', lineHeight: '1.2' }}>
+            {courses.length} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Active</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600', marginTop: '2px' }}>
             Active digital syllabus
           </div>
         </div>
@@ -195,21 +195,21 @@ const OrgLmsCourses = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--success, #10B981)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Enrolled Learners
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
-            {courses.reduce((sum, c) => sum + c.enrolled_students, 0)} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main, #0F172A)', marginTop: '2px', lineHeight: '1.2' }}>
+            {courses.reduce((sum, c) => sum + c.enrolled_students, 0)} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Students</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--success, #10B981)', fontWeight: '700', marginTop: '2px' }}>
             <i className="fa-solid fa-circle-check me-1"></i> Active Enrollments
           </div>
         </div>
@@ -219,21 +219,21 @@ const OrgLmsCourses = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid #06B6D4',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Curriculum Modules
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
-            {courses.reduce((sum, c) => sum + c.modules_count, 0)} <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Modules</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: '#06B6D4', marginTop: '2px', lineHeight: '1.2' }}>
+            {courses.reduce((sum, c) => sum + c.modules_count, 0)} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Modules</span>
           </div>
-          <div style={{ fontSize: '10px', color: '#06B6D4', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: '#06B6D4', fontWeight: '700', marginTop: '2px' }}>
             Learning chapters
           </div>
         </div>
@@ -243,33 +243,33 @@ const OrgLmsCourses = () => {
           style={{
             padding: '9px 13px',
             borderLeft: '3.5px solid var(--warning, #F59E0B)',
-            borderTop: '1px solid var(--border-color, #E2E8F0)',
-            borderRight: '1px solid var(--border-color, #E2E8F0)',
-            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+            borderTop: '1px solid var(--border-color, var(--c-border))',
+            borderRight: '1px solid var(--border-color, var(--c-border))',
+            borderBottom: '1px solid var(--border-color, var(--c-border))',
             borderRadius: '10px',
             background: 'var(--surface, #FFFFFF)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
           }}
         >
-          <div style={{ fontSize: '9.5px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.2px' }}>
             Active Instructors
           </div>
-          <div style={{ fontSize: '16.5px', fontWeight: '800', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
-            4 <span style={{ fontSize: '11.5px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Professors</span>
+          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--warning, #F59E0B)', marginTop: '2px', lineHeight: '1.2' }}>
+            4 <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: '600' }}>Professors</span>
           </div>
-          <div style={{ fontSize: '10px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--warning, #F59E0B)', fontWeight: '700', marginTop: '2px' }}>
             Course coordinators
           </div>
         </div>
       </div>
 
       {/* Course Catalog Card */}
-      <div className="card" style={{ padding: '24px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
+      <div className="card" style={{ padding: '18px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
         
         {/* Filters */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Course Directory
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -337,11 +337,11 @@ const OrgLmsCourses = () => {
                 paginatedItems.map(c => (
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: '#F5F3FF', color: '#7C3AED', fontWeight: '700', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>
+                      <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontWeight: '700', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>
                         {c.code}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
                       {c.title}
                     </td>
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--text-secondary)' }}>
@@ -354,7 +354,7 @@ const OrgLmsCourses = () => {
                       {c.enrolled_students} Enrolled
                     </td>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: c.status === 'Published' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)', color: c.status === 'Published' ? '#059669' : '#d97706', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                      <span className="badge" style={{ background: c.status === 'Published' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)', color: c.status === 'Published' ? '#059669' : '#d97706', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>
                         {c.status}
                       </span>
                     </td>
@@ -384,16 +384,16 @@ const OrgLmsCourses = () => {
       >
         <div className="drawer-content" style={{ maxWidth: '540px' }}>
           <form onSubmit={handleSubmit}>
-            <div className="drawer-header" style={{ background: '#7C3AED', color: '#fff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>Create New Course</h3>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>Create New Course</h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>Publish digital course module</small>
               </div>
-              <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '20px', cursor: 'pointer' }}>
+              <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
-            <div className="drawer-body" style={{ padding: '24px' }}>
+            <div className="drawer-body" style={{ padding: '18px' }}>
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Course Title *</label>
                 <input 
@@ -446,7 +446,7 @@ const OrgLmsCourses = () => {
             </div>
             <div className="drawer-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)} style={{ padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}>Cancel</button>
-              <button type="submit" className="btn btn-primary" style={{ background: '#7C3AED', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}>Publish Course</button>
+              <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}>Publish Course</button>
             </div>
           </form>
         </div>

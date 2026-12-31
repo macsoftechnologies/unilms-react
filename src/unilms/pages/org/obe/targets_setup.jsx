@@ -125,18 +125,18 @@ const OrgObeTargetsSetup = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
             }}
           >
             <i className="fa-solid fa-bullseye"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              OBE Attainment Targets &amp; Rubric Thresholds
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Attainment targets
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Set institutional thresholds for calculating CO, PO, and PSO 3-level attainment &bull; NBA / NAAC Compliant
+              Targets for outcome attainment levels.
             </p>
           </div>
         </div>
@@ -165,26 +165,26 @@ const OrgObeTargetsSetup = () => {
         </div>
       </div>
 
-      <div className="card" style={{ background: '#fff', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+      <div className="card" style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
         {saveSuccess && (
-          <div style={{ background: '#DCFCE7', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ background: 'var(--c-success-bg)', border: '1px solid #86EFAC', color: '#166534', padding: '12px 16px', borderRadius: '10px', marginBottom: '20px', fontSize: '13.5px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-circle-check"></i>
             Global OBE attainment targets saved successfully!
           </div>
         )}
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+          <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
             <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: '#0284C7' }}></i>
             <p>Loading OBE attainment parameters...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             {/* CIE Section */}
-            <div style={{ marginBottom: '28px', paddingBottom: '24px', borderBottom: '1px solid var(--border-color)' }}>
+            <div style={{ marginBottom: '18px', paddingBottom: '24px', borderBottom: '1px solid var(--border-color)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <span style={{ background: '#E0F2FE', color: '#0284C7', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '800' }}>CIE</span>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>Continuous Internal Evaluation Targets</h3>
+                <span style={{ background: 'var(--c-info-bg)', color: '#0284C7', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>CIE</span>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>Continuous Internal Evaluation Targets</h3>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
@@ -207,7 +207,7 @@ const OrgObeTargetsSetup = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 1 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -220,7 +220,7 @@ const OrgObeTargetsSetup = () => {
                 </div>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 2 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -233,7 +233,7 @@ const OrgObeTargetsSetup = () => {
                 </div>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 3 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -248,10 +248,10 @@ const OrgObeTargetsSetup = () => {
             </div>
 
             {/* SEE Section */}
-            <div style={{ marginBottom: '28px', paddingBottom: '24px', borderBottom: '1px solid var(--border-color)' }}>
+            <div style={{ marginBottom: '18px', paddingBottom: '24px', borderBottom: '1px solid var(--border-color)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <span style={{ background: '#DCFCE7', color: '#16A34A', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '800' }}>SEE</span>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>Semester End Examination Targets</h3>
+                <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700' }}>SEE</span>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>Semester End Examination Targets</h3>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
@@ -274,7 +274,7 @@ const OrgObeTargetsSetup = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 1 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -287,7 +287,7 @@ const OrgObeTargetsSetup = () => {
                 </div>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 2 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -300,7 +300,7 @@ const OrgObeTargetsSetup = () => {
                 </div>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Level 3 Threshold (%)</label>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>% students crossing target</div>
                   <input
                     type="number"
                     min="0"
@@ -315,8 +315,8 @@ const OrgObeTargetsSetup = () => {
             </div>
 
             {/* Direct / Indirect Weights */}
-            <div style={{ marginBottom: '28px' }}>
-              <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>Overall Attainment Weightage</h3>
+            <div style={{ marginBottom: '18px' }}>
+              <h3 style={{ margin: '0 0 14px 0', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>Overall Attainment Weightage</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Direct Attainment Weight (%)</label>
@@ -339,7 +339,7 @@ const OrgObeTargetsSetup = () => {
                     value={targets.weights?.indirect_weight ?? 20}
                     onChange={(e) => setTargets({ ...targets, weights: { ...targets.weights, indirect_weight: Number(e.target.value) } })}
                   />
-                  <small style={{ color: '#64748b', fontSize: '11.5px' }}>Indirect = course exit survey. Used only when the survey has answers.</small>
+                  <small style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>Indirect = course exit survey. Used only when the survey has answers.</small>
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '14px' }}>
@@ -378,7 +378,7 @@ const OrgObeTargetsSetup = () => {
                     value={targets.levels?.co_target ?? 2}
                     onChange={(e) => setTargets({ ...targets, levels: { ...targets.levels, co_target: Number(e.target.value) } })}
                   />
-                  <small style={{ color: '#64748b', fontSize: '11.5px' }}>A CO is attained when its final level reaches this.</small>
+                  <small style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>A CO is attained when its final level reaches this.</small>
                 </div>
                 <div className="form-group">
                   <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>PO target level (0–3)</label>
@@ -394,7 +394,7 @@ const OrgObeTargetsSetup = () => {
                 </div>
               </div>
               {saveError && (
-                <div style={{ color: '#DC2626', fontSize: '13px', fontWeight: '600', marginTop: '10px' }}>
+                <div style={{ color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: '600', marginTop: '10px' }}>
                   {saveError}
                 </div>
               )}
@@ -413,7 +413,7 @@ const OrgObeTargetsSetup = () => {
                   padding: '10px 24px',
                   borderRadius: '10px',
                   fontWeight: '700',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',

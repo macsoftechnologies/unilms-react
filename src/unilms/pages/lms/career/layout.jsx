@@ -64,9 +64,9 @@ const LmsCareerLayout = () => {
   };
 
   const themesList = [
-    { id: 'purple', name: 'Purple', color: '#6366f1' },
+    { id: 'purple', name: 'Purple', color: 'var(--c-brand)' },
     { id: 'blue', name: 'Blue', color: '#2563eb' },
-    { id: 'emerald', name: 'Emerald', color: '#059669' },
+    { id: 'emerald', name: 'Emerald', color: 'var(--c-success-fg)' },
     { id: 'amber', name: 'Amber', color: '#ea580c' },
     { id: 'rose', name: 'Rose', color: '#e11d48' },
     { id: 'teal', name: 'Teal', color: '#0d9488' }
@@ -74,13 +74,13 @@ const LmsCareerLayout = () => {
 
   if (!isLmsEnabled) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', padding: '24px' }}>
-        <div style={{ maxWidth: '480px', width: '100%', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '40px 32px', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#fef2f2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '28px' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--c-surface-subtle)', padding: '18px' }}>
+        <div style={{ maxWidth: '480px', width: '100%', background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--c-border)', padding: '40px 32px', textAlign: 'center', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }}>
+          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: '22px' }}>
             <i className="fa-solid fa-lock"></i>
           </div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#1e293b', marginBottom: '8px' }}>Not included in your plan</h2>
-          <p style={{ color: '#64748b', fontSize: '14px', lineHeight: 1.6, marginBottom: '24px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)', marginBottom: '8px' }}>Not included in your plan</h2>
+          <p style={{ color: 'var(--c-text-muted)', fontSize: '13.5px', lineHeight: 1.6, marginBottom: '16px' }}>
             Next-Gen LMS Cloud is currently not included in your plan for <strong>{activeTenant?.name || 'this institution'}</strong>. Please contact your campus IT administrator to activate the LMS license.
           </p>
           <Link to="/unilms/lms/dashboard" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none' }}>
@@ -101,7 +101,7 @@ const LmsCareerLayout = () => {
         .career-sidebar {
           width: 224px;
           flex-shrink: 0;
-          background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #1e3a8a 100%);
+          background: var(--c-sidebar-bg);
           color: #fff;
           display: flex;
           flex-direction: column;
@@ -144,9 +144,12 @@ const LmsCareerLayout = () => {
           display: flex;
           flex-direction: column;
         }
+        /* Mobile menu shows exactly where the left menu hides (below 960px), so tablets keep navigation */
+        .career-mobile-only { display: none !important; }
         @media (max-width: 959px) {
+          .career-mobile-only { display: flex !important; align-items: center; gap: 8px; text-decoration: none; }
           .career-sidebar {
-            display: none;
+            display: none !important;
           }
           .career-body-wrap {
             margin-left: 0;
@@ -163,7 +166,7 @@ const LmsCareerLayout = () => {
           gap: 18px !important;
         }
         .career-topbar .ct-nav-link {
-          color: #475569 !important;
+          color: var(--c-text) !important;
           background: transparent !important;
           box-shadow: none !important;
           border-radius: 0 !important;
@@ -171,7 +174,7 @@ const LmsCareerLayout = () => {
           border-bottom: 2px solid transparent !important;
         }
         .career-topbar .ct-nav-link.active {
-          color: #533afd !important;
+          color: var(--c-brand) !important;
           background: transparent !important;
           box-shadow: none !important;
           border-bottom: 2px solid #533afd !important;
@@ -204,7 +207,7 @@ const LmsCareerLayout = () => {
           }
           .career-portal-btn {
             padding: 6px 10px !important;
-            font-size: 11.5px !important;
+            font-size: 12px !important;
           }
           .career-portal-text, .career-logout-text {
             display: none !important;
@@ -227,10 +230,10 @@ const LmsCareerLayout = () => {
         <aside className="career-sidebar d-none d-md-flex">
           <div>
             <Link to="/unilms/lms/career" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', padding: '4px 8px 20px', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '16px' }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: '#533afd', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '15px' }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '14px' }}>
                 <i className="fa-solid fa-graduation-cap"></i>
               </div>
-              <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', color: '#ffffff' }}>
+              <div style={{ fontFamily: "var(--font-sans)", fontSize: '15px', fontWeight: '700', color: '#ffffff' }}>
                 UniLMS
               </div>
             </Link>
@@ -268,11 +271,11 @@ const LmsCareerLayout = () => {
           </div>
 
           <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '14px', textAlign: 'center' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #f97316)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', marginBottom: '8px' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #f97316)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', marginBottom: '8px' }}>
               <i className="fa-solid fa-rocket"></i>
             </div>
             <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#fff' }}>Your Career</div>
-            <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.75)' }}>Our Support</div>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>Our Support</div>
           </div>
         </aside>
 
@@ -283,153 +286,30 @@ const LmsCareerLayout = () => {
         top: 0,
         zIndex: 1000,
         background: 'var(--surface, #ffffff)',
-        borderBottom: '1px solid var(--border, #e3e8ee)',
+        borderBottom: '1px solid var(--border, var(--c-border))',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <Link to="/unilms/lms/career" className="d-md-none" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+          <Link to="/unilms/lms/career" className="career-mobile-only" style={{ alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: '#533afd',
+              background: 'var(--c-brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#ffffff',
-              fontSize: '14px',
+              fontSize: '13.5px',
             }}>
               <i className="fa-solid fa-graduation-cap"></i>
             </div>
-            <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: '16px', fontWeight: '800', color: 'var(--text-main, #0d253d)' }}>
+            <div style={{ fontFamily: "var(--font-sans, 'Inter', sans-serif)", fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
               UniLMS
             </div>
           </Link>
-
-          {/* Desktop Nav Links */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }} className="d-none d-md-flex">
-            {isLmsFeatureOn(activeTenant, 'masterclasses') && (
-            <Link
-              to="/unilms/lms/learn"
-              className={`ct-nav-link ${path.includes('/learn') ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path.includes('/learn') ? '#ffffff' : '#94a3b8',
-                background: path.includes('/learn') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path.includes('/learn') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-play-circle" style={{ color: path.includes('/learn') ? '#a78bfa' : 'inherit' }}></i>
-              <span>Masterclasses</span>
-            </Link>
-            )}
-
-            {isLmsFeatureOn(activeTenant, 'resumeBuilder') && (
-            <Link
-              to="/unilms/lms/career/resume"
-              className={`ct-nav-link ${path.includes('/resume') ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path.includes('/resume') ? '#ffffff' : '#94a3b8',
-                background: path.includes('/resume') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path.includes('/resume') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-file-lines"></i>
-              <span>Resume</span>
-            </Link>
-            )}
-
-            {isLmsFeatureOn(activeTenant, 'portfolio') && (
-            <Link
-              to="/unilms/lms/career/portfolio"
-              className={`ct-nav-link ${path.includes('/portfolio') ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path.includes('/portfolio') ? '#ffffff' : '#94a3b8',
-                background: path.includes('/portfolio') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path.includes('/portfolio') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-globe"></i>
-              <span>Portfolio</span>
-            </Link>
-            )}
-
-            {isLmsFeatureOn(activeTenant, 'interviewPrep') && (
-            <Link
-              to="/unilms/lms/career/interview"
-              className={`ct-nav-link ${path.includes('/interview') ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path.includes('/interview') ? '#ffffff' : '#94a3b8',
-                background: path.includes('/interview') ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path.includes('/interview') ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-comments"></i>
-              <span>Interview Prep</span>
-            </Link>
-            )}
-
-            {isLmsFeatureOn(activeTenant, 'careerHub') && (
-            <Link
-              to="/unilms/lms/career"
-              className={`ct-nav-link ${path === '/unilms/lms/career' ? 'active' : ''}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                color: path === '/unilms/lms/career' ? '#ffffff' : '#94a3b8',
-                background: path === '/unilms/lms/career' ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2))' : 'transparent',
-                boxShadow: path === '/unilms/lms/career' ? 'inset 0 0 0 1px rgba(99, 102, 241, 0.4)' : 'none',
-                transition: 'all 0.2s'
-              }}
-            >
-              <i className="fa-solid fa-th-large"></i>
-              <span>Hub</span>
-            </Link>
-            )}
-          </div>
         </div>
 
         {/* Right side actions */}
@@ -519,7 +399,7 @@ const LmsCareerLayout = () => {
                 justifyContent: 'center',
                 background: 'transparent',
                 border: '2px solid transparent',
-                color: '#94a3b8',
+                color: 'var(--c-text-muted)',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
                 padding: 0
@@ -545,13 +425,13 @@ const LmsCareerLayout = () => {
                 }}
               >
                 <div style={{
-                  fontSize: '11px',
-                  fontWeight: '800',
+                  fontSize: '12px',
+                  fontWeight: '700',
                   textTransform: 'uppercase',
-                  color: '#94a3b8',
+                  color: 'var(--c-text-muted)',
                   marginBottom: '12px',
                   letterSpacing: '0.6px',
-                  fontFamily: "'Outfit', sans-serif"
+                  fontFamily: "var(--font-sans)"
                 }}>
                   Theme Color
                 </div>
@@ -589,13 +469,13 @@ const LmsCareerLayout = () => {
             width: '34px',
             height: '34px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+            background: 'var(--c-brand)',
             color: '#ffffff',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: '800',
-            fontSize: '14px',
+            fontWeight: '700',
+            fontSize: '13.5px',
             boxShadow: '0 3px 10px rgba(99, 102, 241, 0.4)'
           }}>
             {studentInitial}
@@ -603,13 +483,18 @@ const LmsCareerLayout = () => {
 
           <button
             type="button"
-            className="d-md-none"
+            className="career-mobile-only"
+            aria-label="Open menu"
             onClick={() => setMobileOpen(!mobileOpen)}
             style={{
+              width: '36px',
+              height: '36px',
+              justifyContent: 'center',
+              borderRadius: '8px',
               background: 'none',
               border: 'none',
-              color: '#94a3b8',
-              fontSize: '20px',
+              color: 'var(--c-text-muted)',
+              fontSize: '18px',
               cursor: 'pointer'
             }}
           >
@@ -649,7 +534,7 @@ const LmsCareerLayout = () => {
       {/* Page Body */}
       <main className="career-main-content">
         <React.Suspense fallback={
-          <div style={{ padding: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
+          <div style={{ padding: '28px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
             <div style={{ width: '28px', height: '28px', border: '2.5px solid rgba(99,102,241,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'unilmsSpin 0.75s linear infinite' }} />
           </div>
         }>
@@ -662,15 +547,15 @@ const LmsCareerLayout = () => {
       {/* Logout Confirmation Modal */}
       {showLogoutModal && (
         <div style={{ display: 'flex', position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#ffffff', borderRadius: '24px', padding: '32px 32px 28px', maxWidth: '400px', width: '90%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid #E2E8F0', animation: 'modalFadeIn 0.25s ease' }}>
-            <div style={{ width: '56px', height: '56px', margin: '0 auto 16px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '24px', padding: '32px 32px 28px', maxWidth: '400px', width: '90%', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.25)', border: '1px solid var(--c-border)', animation: 'modalFadeIn 0.25s ease' }}>
+            <div style={{ width: '56px', height: '56px', margin: '0 auto 16px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
               <i className="fa-solid fa-arrow-right-from-bracket"></i>
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '22px', fontWeight: '800', color: '#0F172A' }}>Sign Out of LMS?</h3>
-            <p style={{ margin: '0 0 24px', fontSize: '14px', color: '#64748B', lineHeight: '1.5' }}>Are you sure you want to end your student session?</p>
+            <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Sign Out of LMS?</h3>
+            <p style={{ margin: '0 0 24px', fontSize: '13.5px', color: 'var(--c-text-muted)', lineHeight: '1.5' }}>Are you sure you want to end your student session?</p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button type="button" onClick={() => setShowLogoutModal(false)} className="btn btn-outline" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: '1.5px solid #E2E8F0', background: 'transparent', color: '#374151', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
-              <button type="button" onClick={() => { setShowLogoutModal(false); logout(); navigate('/unilms/lms/login', { replace: true }); }} className="btn btn-primary" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}>Sign Out</button>
+              <button type="button" onClick={() => setShowLogoutModal(false)} className="btn btn-outline" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: '1.5px solid var(--c-border)', background: 'transparent', color: 'var(--c-text)', fontSize: '13.5px', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
+              <button type="button" onClick={() => { setShowLogoutModal(false); logout(); navigate('/unilms/lms/login', { replace: true }); }} className="btn btn-primary" style={{ flex: '1', padding: '10px 18px', borderRadius: '12px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '13.5px', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)' }}>Sign Out</button>
             </div>
           </div>
         </div>

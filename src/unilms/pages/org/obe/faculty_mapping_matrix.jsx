@@ -104,11 +104,11 @@ const OrgObeFacultyMappingMatrix = () => {
     <>
       {toastMsg && (
         <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
             <i className="fa-solid fa-circle-check"></i>
             {toastMsg}
           </div>
-          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '16px' }}>&times;</button>
+          <button onClick={() => setToastMsg(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>&times;</button>
         </div>
       )}
 
@@ -140,18 +140,18 @@ const OrgObeFacultyMappingMatrix = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
             }}
           >
             <i className="fa-solid fa-table-cells"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
               CO-PO Articulation Matrix
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Correlation mapping between Course Outcomes &amp; Program Outcomes (1=Slight, 2=Moderate, 3=Substantial) &bull; NBA Tier 1/2
+              Map course outcomes to program outcomes (1–3).
             </p>
           </div>
         </div>
@@ -169,13 +169,13 @@ const OrgObeFacultyMappingMatrix = () => {
       </div>
 
       {/* Subject Filter Card */}
-      <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: '#fff', borderRadius: '12px', border: '1px solid var(--border-color, #e2e8f0)' }}>
+      <div className="card" style={{ marginBottom: '20px', padding: '16px 20px', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border-color, var(--c-border))' }}>
         <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '8px' }}>Select Subject Course</label>
         <select
           value={selectedSubjectId}
           onChange={(e) => setSelectedSubjectId(e.target.value)}
           className="form-control"
-          style={{ maxWidth: '600px', height: '42px', fontSize: '14px' }}
+          style={{ maxWidth: '600px', height: '42px', fontSize: '13.5px' }}
         >
           <option value="">-- Choose Subject Course --</option>
           {subjects.map(s => (
@@ -185,12 +185,12 @@ const OrgObeFacultyMappingMatrix = () => {
       </div>
 
       {/* Matrix Card */}
-      <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, #e2e8f0)', background: '#fff', overflow: 'hidden' }}>
+      <div className="card" style={{ padding: 0, borderRadius: '14px', border: '1px solid var(--border-color, var(--c-border))', background: 'var(--c-surface)', overflow: 'hidden' }}>
         <form onSubmit={handleSave}>
           <div className="table-responsive" style={{ overflowX: 'auto' }}>
             <table className="data-table" style={{ width: '100%', margin: 0, textAlign: 'center' }}>
               <thead>
-                <tr style={{ background: '#f8fafc' }}>
+                <tr style={{ background: 'var(--c-surface-subtle)' }}>
                   <th style={{ padding: '14px 18px', fontSize: '12px', textAlign: 'left', minWidth: '220px' }}>Course Outcome (CO)</th>
                   {pos.map(po => (
                     <th key={po.id} style={{ padding: '14px 10px', fontSize: '12px', width: '70px' }} title={po.description}>
@@ -202,7 +202,7 @@ const OrgObeFacultyMappingMatrix = () => {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={pos.length + 2} style={{ padding: '40px', color: '#64748B' }}>Loading matrix...</td></tr>
+                  <tr><td colSpan={pos.length + 2} style={{ padding: '28px', color: 'var(--c-text-muted)' }}>Loading matrix...</td></tr>
                 ) : cos.length > 0 && pos.length > 0 ? (
                   cos.map(co => {
                     let sum = 0;
@@ -219,8 +219,8 @@ const OrgObeFacultyMappingMatrix = () => {
                     return (
                       <tr key={co.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '14px 18px', textAlign: 'left' }}>
-                          <strong style={{ color: '#7C3AED', display: 'block' }}>{co.code}</strong>
-                          <small style={{ color: '#64748B' }}>{co.description}</small>
+                          <strong style={{ color: 'var(--c-brand)', display: 'block' }}>{co.code}</strong>
+                          <small style={{ color: 'var(--c-text-muted)' }}>{co.description}</small>
                         </td>
                         {pos.map(po => {
                           const cellVal = mappings?.[co.code]?.[po.code] || '';
@@ -240,13 +240,13 @@ const OrgObeFacultyMappingMatrix = () => {
                             </td>
                           );
                         })}
-                        <td style={{ padding: '14px 18px', fontWeight: '800', color: '#059669' }}>{avg}</td>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--c-success-fg)' }}>{avg}</td>
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={Math.max(pos.length + 2, 3)} style={{ padding: '40px', color: '#64748B' }}>
+                    <td colSpan={Math.max(pos.length + 2, 3)} style={{ padding: '28px', color: 'var(--c-text-muted)' }}>
                       {cos.length === 0 ? 'No Course Outcomes defined for this subject. Create COs first.' : 'No Program Outcomes defined. Configure POs in Admin Settings.'}
                     </td>
                   </tr>
@@ -255,7 +255,7 @@ const OrgObeFacultyMappingMatrix = () => {
             </table>
           </div>
 
-          <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'flex-end', background: '#f8fafc', borderTop: '1px solid #e2e8f0' }}>
+          <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'flex-end', background: 'var(--c-surface-subtle)', borderTop: '1px solid var(--c-border)' }}>
             {cos.length > 0 && pos.length > 0 && (
               <button
                 type="submit"

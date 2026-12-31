@@ -8,18 +8,26 @@ import financeService from '../../../services/finance.service';
 import admissionsService from '../../../services/admissions.service';
 import TeachingMethodsTile from '../../../components/TeachingMethodsTile';
 
+// Short Indian money format: ₹1.2 Cr / ₹4.5 L / ₹12,500
+const inrShort = (n) => {
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 10000000) return `₹${(v / 10000000).toFixed(1)} Cr`;
+  if (Math.abs(v) >= 100000) return `₹${(v / 100000).toFixed(1)} L`;
+  return `₹${v.toLocaleString('en-IN')}`;
+};
+
 // Dynamic Institutional Department Benchmarking Data
 const DEPARTMENT_BENCHMARKS = [];
 
 // Pipeline Stages Template
 const PIPELINE_TEMPLATE = [
-  { stage: 1, id: 'leads', name: 'Inbound Leads', icon: 'fa-bullhorn', color: '#6366F1', gradient: 'linear-gradient(135deg, #4F46E5 0%, #6366F1 100%)' },
+  { stage: 1, id: 'leads', name: 'Inbound Leads', icon: 'fa-bullhorn', color: 'var(--c-brand)', gradient: 'linear-gradient(135deg, #4F46E5 0%, #6366F1 100%)' },
   { stage: 2, id: 'apps', name: 'Applications', icon: 'fa-file-signature', color: '#2563EB', gradient: 'linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%)' },
   { stage: 3, id: 'verified', name: 'Statutory Verified', icon: 'fa-user-check', color: '#0284C7', gradient: 'linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%)' },
-  { stage: 4, id: 'offers', name: 'Provisional Offers', icon: 'fa-envelope-open-text', color: '#059669', gradient: 'linear-gradient(135deg, #059669 0%, #10B981 100%)' },
-  { stage: 5, id: 'enrolled', name: 'Joined & Enrolled', icon: 'fa-graduation-cap', color: '#10B981', gradient: 'linear-gradient(135deg, #047857 0%, #10B981 100%)' },
-  { stage: 6, id: 'academics', name: 'Academic In-Course', icon: 'fa-book-open-reader', color: '#D97706', gradient: 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)' },
-  { stage: 7, id: 'placements', name: 'Placed & Alumni', icon: 'fa-briefcase', color: '#7C3AED', gradient: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)' }
+  { stage: 4, id: 'offers', name: 'Provisional Offers', icon: 'fa-envelope-open-text', color: 'var(--c-success-fg)', gradient: 'linear-gradient(135deg, #059669 0%, #10B981 100%)' },
+  { stage: 5, id: 'enrolled', name: 'Joined & Enrolled', icon: 'fa-graduation-cap', color: 'var(--c-success-fg)', gradient: 'linear-gradient(135deg, #047857 0%, #10B981 100%)' },
+  { stage: 6, id: 'academics', name: 'Academic In-Course', icon: 'fa-book-open-reader', color: 'var(--c-warning-fg)', gradient: 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)' },
+  { stage: 7, id: 'placements', name: 'Placed & Alumni', icon: 'fa-briefcase', color: 'var(--c-brand)', gradient: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)' }
 ];
 
 const OrgMisDashboard = () => {
@@ -188,8 +196,8 @@ const OrgMisDashboard = () => {
               maxCtc: '—',
               arrears: 0,
               defaulters: 0,
-              feeCollected: '₹0.00 Cr',
-              feeBilled: '₹0.00 Cr'
+              feeCollected: '₹0',
+              feeBilled: '₹0'
             };
           });
           setBenchmarks(liveRows);
@@ -225,7 +233,7 @@ const OrgMisDashboard = () => {
         return { ...t, metric: leads.toLocaleString('en-IN'), subText: 'Inbound Inquiries', conversion: leads > 0 ? `${Math.round((apps / leads) * 100)}% to App` : '0% to App', detail: `${leads} inquiries captured across marketing and walk-in channels.` };
       }
       if (t.id === 'apps') {
-        return { ...t, metric: apps.toLocaleString('en-IN'), subText: 'Submitted Form Dossiers', conversion: apps > 0 ? `${Math.round((verified / apps) * 100)}% Verified` : '0% Verified', detail: `${apps} applicant profiles received in admissions registry.` };
+        return { ...t, metric: apps.toLocaleString('en-IN'), subText: 'Applications submitted', conversion: apps > 0 ? `${Math.round((verified / apps) * 100)}% Verified` : '0% Verified', detail: `${apps} applicant profiles received in admissions registry.` };
       }
       if (t.id === 'verified') {
         return { ...t, metric: verified.toLocaleString('en-IN'), subText: 'Eligibility Pass', conversion: verified > 0 ? `${Math.round((offersExt / verified) * 100)}% Offered` : '0% Offered', detail: `${verified} candidates authenticated against statutory eligibility thresholds.` };
@@ -323,7 +331,6 @@ const OrgMisDashboard = () => {
 
   return (
     <section className="view-section active" style={{ animation: 'fadeIn 0.25s ease' }}>
-      <TeachingMethodsTile mode="college" />
 
       {/* ========================================================================= */}
       {/* 1. EXECUTIVE HEADER CONTROLS BAR                                         */}
@@ -346,12 +353,12 @@ const OrgMisDashboard = () => {
             width: '48px',
             height: '48px',
             borderRadius: '14px',
-            background: 'linear-gradient(135deg, #4338CA 0%, #6366F1 50%, #7C3AED 100%)',
+            background: 'var(--c-brand)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
-            fontSize: '22px',
+            fontSize: '20px',
             boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
             flexShrink: 0
           }}>
@@ -359,23 +366,12 @@ const OrgMisDashboard = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', margin: 0, letterSpacing: '-0.3px' }}>
-                Institutional MIS &amp; Executive Cockpit
+              <h2 style={{ fontSize: 'var(--fs-title)', fontWeight: '700', color: 'var(--c-text-strong)', margin: 0, letterSpacing: '-0.02em' }}>
+                MIS dashboard
               </h2>
-              <span style={{
-                background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%)',
-                color: '#7C3AED',
-                fontSize: '11px',
-                fontWeight: '800',
-                padding: '3px 10px',
-                borderRadius: '12px',
-                border: '1px solid rgba(124, 58, 237, 0.3)'
-              }}>
-                <i className="fa-solid fa-crown me-1" style={{ fontSize: '9px' }}></i> Executive Boardroom Suite
-              </span>
             </div>
             <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              Consolidated institutional metrics, real-time fiscal telemetry &amp; statutory accreditation intelligence
+              Key numbers for this academic year
             </p>
           </div>
         </div>
@@ -430,15 +426,17 @@ const OrgMisDashboard = () => {
               fontWeight: '700',
               borderRadius: '10px',
               padding: '8px 16px',
-              background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+              background: 'var(--c-brand)',
               border: 'none',
               boxShadow: '0 4px 12px rgba(99, 102, 241, 0.35)'
             }}
           >
-            <i className="fa-solid fa-file-pdf"></i> Download Boardroom Dossier
+            <i className="fa-solid fa-file-pdf"></i> Download report
           </button>
         </div>
       </div>
+
+      <TeachingMethodsTile mode="college" />
 
       {exportNotice && (
         <div style={{
@@ -446,7 +444,7 @@ const OrgMisDashboard = () => {
           background: 'rgba(16, 185, 129, 0.12)',
           border: '1px solid rgba(16, 185, 129, 0.3)',
           borderRadius: '12px',
-          color: '#059669',
+          color: 'var(--c-success-fg)',
           marginBottom: '20px',
           display: 'flex',
           alignItems: 'center',
@@ -468,16 +466,16 @@ const OrgMisDashboard = () => {
       <div className="faculty-kpi-grid">
         {/* Card 1: Fee Revenue & Recovery */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
             <i className="fa-solid fa-indian-rupee-sign"></i>
           </div>
           <div className="faculty-metric-info">
-            <div className="faculty-metric-label">Fee Revenue &amp; Recovery</div>
-            <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>
+            <div className="faculty-metric-label">Fees collected</div>
+            <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>
               {liveMetrics.totalBilled > 0 ? (
-                <>₹{(liveMetrics.totalCollected / 10000000).toFixed(2)} Cr <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>/ ₹{(liveMetrics.totalBilled / 10000000).toFixed(2)} Cr</span></>
+                <>{inrShort(liveMetrics.totalCollected)} <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>/ {inrShort(liveMetrics.totalBilled)}</span></>
               ) : (
-                <>₹0.00 <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>/ ₹0.00</span></>
+                <>₹0.00 <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>/ ₹0.00</span></>
               )}
             </div>
             <div className="faculty-metric-sub" style={{ color: liveMetrics.totalBilled > 0 ? '#059669' : 'var(--text-muted, #64748b)' }}>
@@ -496,10 +494,10 @@ const OrgMisDashboard = () => {
             <i className="fa-solid fa-users"></i>
           </div>
           <div className="faculty-metric-info">
-            <div className="faculty-metric-label">Sanctioned Seats Filled</div>
+            <div className="faculty-metric-label">Seats filled</div>
             <div className="faculty-metric-value" style={{ color: '#2563EB' }}>
               {liveMetrics.totalIntake > 0 ? (
-                <>{liveMetrics.seatsPct}% <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>({liveMetrics.enrolledCount} / {liveMetrics.totalIntake})</span></>
+                <>{liveMetrics.seatsPct}% <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '600' }}>({liveMetrics.enrolledCount} / {liveMetrics.totalIntake})</span></>
               ) : (
                 <>{liveMetrics.enrolledCount} Students</>
               )}
@@ -516,11 +514,11 @@ const OrgMisDashboard = () => {
 
         {/* Card 3: Campus Pass Rate */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div className="faculty-metric-info">
-            <div className="faculty-metric-label">Campus Pass Rate</div>
+            <div className="faculty-metric-label">Pass rate</div>
             <div className="faculty-metric-value" style={{ color: liveMetrics.passRate !== null ? '#D97706' : '#94A3B8' }}>
               {liveMetrics.passRate !== null ? `${liveMetrics.passRate}% Pass` : '—'}
             </div>
@@ -532,11 +530,11 @@ const OrgMisDashboard = () => {
 
         {/* Card 4: Placement Offer Rate */}
         <div className="faculty-metric-card">
-          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+          <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
             <i className="fa-solid fa-briefcase"></i>
           </div>
           <div className="faculty-metric-info">
-            <div className="faculty-metric-label">Placement Offer Rate</div>
+            <div className="faculty-metric-label">Placement rate</div>
             <div className="faculty-metric-value" style={{ color: liveMetrics.offersCount > 0 ? '#059669' : '#94A3B8' }}>
               {liveMetrics.offersCount > 0 ? `${liveMetrics.placementRate}% Placed` : '0.0% Placed'}
             </div>
@@ -558,7 +556,7 @@ const OrgMisDashboard = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))',
         gap: '20px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
 
         {/* CHART 1: Interactive Departmental Comparative Bar Chart */}
@@ -574,12 +572,12 @@ const OrgMisDashboard = () => {
           {/* Chart Header & Toggle */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-chart-column" style={{ color: '#4F46E5' }}></i>
-                Department Comparative Performance Visualizer
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-chart-column" style={{ color: 'var(--c-brand)' }}></i>
+                Departments compared
               </h3>
               <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Hover bars for detailed departmental metrics &amp; capacity utilization
+                Seats, results and fees by department
               </p>
             </div>
 
@@ -601,7 +599,7 @@ const OrgMisDashboard = () => {
                     background: chartView === v.id ? 'var(--bg-card, #ffffff)' : 'transparent',
                     color: chartView === v.id ? '#4F46E5' : 'var(--text-muted)',
                     fontWeight: chartView === v.id ? '800' : '600',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     cursor: 'pointer',
                     boxShadow: chartView === v.id ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
                     display: 'flex',
@@ -610,7 +608,7 @@ const OrgMisDashboard = () => {
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  <i className={`fa-solid ${v.icon}`} style={{ fontSize: '10px' }}></i>
+                  <i className={`fa-solid ${v.icon}`} style={{ fontSize: '12px' }}></i>
                   <span>{v.label}</span>
                 </button>
               ))}
@@ -622,8 +620,8 @@ const OrgMisDashboard = () => {
             {benchmarks.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
                 <i className="fa-solid fa-chart-column mb-2" style={{ fontSize: '32px', opacity: 0.35, display: 'block' }}></i>
-                <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main)', marginBottom: '4px' }}>No Department Telemetry Available</div>
-                <div style={{ fontSize: '12px' }}>Configure academic departments and enroll students to view comparative performance telemetry.</div>
+                <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-main)', marginBottom: '4px' }}>No department datry Available</div>
+                <div style={{ fontSize: '12px' }}>Configure academic departments and enroll students to view comparative performance datetry.</div>
               </div>
             ) : (
             <>
@@ -851,7 +849,7 @@ const OrgMisDashboard = () => {
                 borderRadius: '10px',
                 padding: '8px 12px',
                 boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
-                fontSize: '11px',
+                fontSize: '12px',
                 color: 'var(--text-main)',
                 pointerEvents: 'none',
                 display: 'flex',
@@ -859,7 +857,7 @@ const OrgMisDashboard = () => {
                 gap: '2px',
                 zIndex: 10
               }}>
-                <div style={{ fontWeight: '800', color: '#4F46E5' }}>
+                <div style={{ fontWeight: '700', color: 'var(--c-brand)' }}>
                   {benchmarks[hoveredBarIndex]?.dept}
                 </div>
                 <div>Enrolled: <strong>{benchmarks[hoveredBarIndex]?.enrolled}</strong> / {benchmarks[hoveredBarIndex]?.intake} ({benchmarks[hoveredBarIndex]?.capacityPct}%)</div>
@@ -872,7 +870,7 @@ const OrgMisDashboard = () => {
           </div>
 
           {/* Chart Legend */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', fontSize: '11.5px', fontWeight: '700', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
             {chartView === 'capacity' ? (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -891,7 +889,7 @@ const OrgMisDashboard = () => {
                   <span>Semester Pass Rate %</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ width: '10px', height: '10px', borderRadius: '2px', background: '#7C3AED' }} />
+                  <span style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--c-brand)' }} />
                   <span>Placement Offer %</span>
                 </div>
               </>
@@ -916,20 +914,20 @@ const OrgMisDashboard = () => {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
             <div>
-              <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-sack-dollar" style={{ color: '#059669' }}></i>
-                Fiscal Realization &amp; Tuition Recovery Donut
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-sack-dollar" style={{ color: 'var(--c-success-fg)' }}></i>
+                Fee collection
               </h3>
               <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                {liveMetrics.totalBilled > 0 ? `Term collection trajectory vs ₹${(liveMetrics.totalBilled / 10000000).toFixed(2)} Cr billing` : 'Awaiting institutional fee billing schedule'}
+                {liveMetrics.totalBilled > 0 ? `Collected so far against ${inrShort(liveMetrics.totalBilled)} billed` : 'No fees billed yet'}
               </p>
             </div>
-            <span style={{ background: liveMetrics.recoveryPct >= 70 ? '#DCFCE7' : '#FEF3C7', color: liveMetrics.recoveryPct >= 70 ? '#16A34A' : '#D97706', fontSize: '11px', fontWeight: '800', padding: '3px 8px', borderRadius: '6px' }}>
+            <span style={{ background: liveMetrics.recoveryPct >= 70 ? '#DCFCE7' : '#FEF3C7', color: liveMetrics.recoveryPct >= 70 ? '#16A34A' : '#D97706', fontSize: '12px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px' }}>
               {liveMetrics.recoveryPct}% {liveMetrics.recoveryPct >= 70 ? 'Healthy' : 'Tracking'}
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', flex: 1, padding: '10px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', flexWrap: 'wrap', flex: 1, padding: '10px 0' }}>
             {/* SVG Circular Donut */}
             <div style={{ position: 'relative', width: '160px', height: '160px', flexShrink: 0 }}>
               <svg viewBox="0 0 160 160" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
@@ -973,14 +971,14 @@ const OrgMisDashboard = () => {
                 justifyContent: 'center',
                 textAlign: 'center'
               }}>
-                <span style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1' }}>
+                <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main)', lineHeight: '1' }}>
                   {liveMetrics.recoveryPct}%
                 </span>
-                <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginTop: '2px' }}>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', marginTop: '2px' }}>
                   Realized
                 </span>
-                <span style={{ fontSize: '11px', color: '#059669', fontWeight: '800', marginTop: '2px' }}>
-                  {liveMetrics.totalBilled > 0 ? `₹${(liveMetrics.totalCollected / 10000000).toFixed(2)} Cr` : '₹0.00'}
+                <span style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '700', marginTop: '2px' }}>
+                  {liveMetrics.totalBilled > 0 ? inrShort(liveMetrics.totalCollected) : '₹0.00'}
                 </span>
               </div>
             </div>
@@ -992,7 +990,7 @@ const OrgMisDashboard = () => {
                   <div key={bIdx}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '700', marginBottom: '3px' }}>
                       <span style={{ color: 'var(--text-main)' }}>{dept.dept}</span>
-                      <span style={{ color: '#059669' }}>{dept.feeRecovery}% Realized</span>
+                      <span style={{ color: 'var(--c-success-fg)' }}>{dept.feeRecovery}% Realized</span>
                     </div>
                     <div style={{ height: '6px', background: 'rgba(0,0,0,0.06)', borderRadius: '3px', overflow: 'hidden' }}>
                       <div style={{ width: `${Math.min(100, Math.max(0, dept.feeRecovery))}%`, height: '100%', background: '#10B981', borderRadius: '3px' }} />
@@ -1014,12 +1012,12 @@ const OrgMisDashboard = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                fontSize: '11.5px',
+                fontSize: '12px',
                 marginTop: '4px'
               }}>
-                <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>Outstanding Term Defaulters:</span>
-                <span style={{ fontWeight: '800', color: liveMetrics.totalBilled > liveMetrics.totalCollected ? '#DC2626' : '#10B981' }}>
-                  {liveMetrics.totalBilled > liveMetrics.totalCollected ? `₹${((liveMetrics.totalBilled - liveMetrics.totalCollected) / 10000000).toFixed(2)} Cr Pending` : '0 Outstanding Dues'}
+                <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>Still to collect:</span>
+                <span style={{ fontWeight: '700', color: liveMetrics.totalBilled > liveMetrics.totalCollected ? '#DC2626' : '#10B981' }}>
+                  {liveMetrics.totalBilled > liveMetrics.totalCollected ? `${inrShort(liveMetrics.totalBilled - liveMetrics.totalCollected)} pending` : '0 Outstanding Dues'}
                 </span>
               </div>
             </div>
@@ -1027,10 +1025,10 @@ const OrgMisDashboard = () => {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '10px', marginTop: '10px', fontSize: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>
-              Fiscal Target: <strong>₹15.0 Cr by Term End</strong>
+              Billed this year: <strong>{inrShort(liveMetrics.totalBilled)}</strong>
             </span>
-            <Link to={getNavPath('reports')} style={{ fontWeight: '700', color: '#4F46E5', textDecoration: 'none', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              Audit Fee Defaulters <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
+            <Link to={getNavPath('reports')} style={{ fontWeight: '700', color: 'var(--c-brand)', textDecoration: 'none', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              View fee dues <i className="fa-solid fa-arrow-right" style={{ fontSize: '12px' }}></i>
             </Link>
           </div>
         </div>
@@ -1044,21 +1042,21 @@ const OrgMisDashboard = () => {
         border: '1px solid var(--border-color)',
         borderRadius: '18px',
         padding: '22px',
-        marginBottom: '24px',
+        marginBottom: '16px',
         boxShadow: 'var(--shadow-sm)'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-                7-Stage Institutional Life-Cycle Flowchart
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                Student journey
               </h3>
-              <span style={{ background: '#E0F2FE', color: '#0284C7', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '12px' }}>
-                End-to-End Pipeline
+              <span style={{ background: 'var(--c-info-bg)', color: '#0284C7', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px' }}>
+                7 stages
               </span>
             </div>
             <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-              Sequential institutional candidate progression from initial inbound enquiry to Day-1 induction and corporate placement
+              From first enquiry to admission and placement
             </p>
           </div>
 
@@ -1067,7 +1065,7 @@ const OrgMisDashboard = () => {
             className="btn btn-sm btn-outline-primary"
             style={{ fontSize: '12px', fontWeight: '700', borderRadius: '8px' }}
           >
-            <i className="fa-solid fa-filter me-1"></i> Full Funnel Diagnostics
+            <i className="fa-solid fa-filter me-1"></i> Admissions funnel
           </Link>
         </div>
 
@@ -1101,33 +1099,33 @@ const OrgMisDashboard = () => {
                         borderRadius: '7px',
                         background: st.gradient,
                         color: '#fff',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontWeight: '800'
+                        fontWeight: '700'
                       }}>
                         0{st.stage}
                       </span>
                       <i className={`fa-solid ${st.icon}`} style={{ color: st.color, fontSize: '13px' }}></i>
                     </div>
 
-                    <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {st.name}
                     </div>
 
-                    <div style={{ fontSize: '17px', fontWeight: '800', color: st.color, marginTop: '2px' }}>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: st.color, marginTop: '2px' }}>
                       {st.metric}
                     </div>
 
-                    <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {st.subText}
                     </div>
 
                     <div style={{
                       marginTop: '8px',
-                      fontSize: '9.5px',
-                      fontWeight: '800',
+                      fontSize: '12px',
+                      fontWeight: '700',
                       background: 'var(--bg-card, #ffffff)',
                       color: st.color,
                       padding: '2px 6px',
@@ -1156,7 +1154,7 @@ const OrgMisDashboard = () => {
           <div style={{
             marginTop: '16px',
             background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(124, 58, 237, 0.04) 100%)',
-            border: `1px solid ${activeStageDetail.color}50`,
+            border: `1px solid color-mix(in srgb, ${activeStageDetail.color} 31%, transparent)`,
             borderRadius: '12px',
             padding: '14px 18px',
             display: 'flex',
@@ -1167,11 +1165,11 @@ const OrgMisDashboard = () => {
             animation: 'fadeIn 0.2s ease'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: activeStageDetail.gradient, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: activeStageDetail.gradient, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                 <i className={`fa-solid ${activeStageDetail.icon}`}></i>
               </div>
               <div>
-                <div style={{ fontWeight: '800', fontSize: '14px', color: 'var(--text-main)' }}>
+                <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-main)' }}>
                   Stage 0{activeStageDetail.stage}: {activeStageDetail.name} &bull; <span style={{ color: activeStageDetail.color }}>{activeStageDetail.metric}</span>
                 </div>
                 <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
@@ -1191,7 +1189,7 @@ const OrgMisDashboard = () => {
               <button
                 type="button"
                 onClick={() => setActiveStageDetail(null)}
-                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '14px', padding: '4px' }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '13.5px', padding: '4px' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -1208,17 +1206,17 @@ const OrgMisDashboard = () => {
         border: '1px solid var(--border-color)',
         borderRadius: '18px',
         padding: '22px',
-        marginBottom: '24px',
+        marginBottom: '16px',
         boxShadow: 'var(--shadow-sm)'
       }}>
         {/* Table Toolbar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-              Cross-Department Performance Benchmarking Matrix
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+              Department scorecard
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-              Holistic departmental comparison across admissions capacity, student attendance, pass rates, and placements
+              Seats, attendance, results, fees and placements per department
             </p>
           </div>
 
@@ -1311,7 +1309,7 @@ const OrgMisDashboard = () => {
                 <TableSkeletonLoader columns={7} rows={pageSize || 5} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ padding: '22px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     No departments match your filter criteria.
                   </td>
                 </tr>
@@ -1334,9 +1332,9 @@ const OrgMisDashboard = () => {
                           height: '26px',
                           borderRadius: '6px',
                           background: 'rgba(99, 102, 241, 0.12)',
-                          color: '#4F46E5',
-                          fontSize: '11px',
-                          fontWeight: '800',
+                          color: 'var(--c-brand)',
+                          fontSize: '12px',
+                          fontWeight: '700',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center'
@@ -1345,7 +1343,7 @@ const OrgMisDashboard = () => {
                         </span>
                         <div>
                           <div>{dept.dept}</div>
-                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '500' }}>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>
                             {dept.category} &bull; HOD: {dept.hod}
                           </span>
                         </div>
@@ -1381,17 +1379,17 @@ const OrgMisDashboard = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span>{dept.passRate}%</span>
                         {dept.arrears > 0 && (
-                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>({dept.arrears} arr)</span>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({dept.arrears} arr)</span>
                         )}
                       </div>
                     </td>
                     <td style={{ padding: '12px 14px', fontWeight: '700', color: dept.feeRecovery >= 85 ? '#059669' : '#D97706' }}>
                       <div>{dept.feeRecovery}%</div>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '500' }}>{dept.feeCollected}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>{dept.feeCollected}</span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontWeight: '800', color: '#7C3AED' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '700', color: 'var(--c-brand)' }}>
                       <div>{dept.placedPct}%</div>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '500' }}>Avg {dept.avgCtc}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>Avg {dept.avgCtc}</span>
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                       <span style={{
@@ -1399,8 +1397,8 @@ const OrgMisDashboard = () => {
                         color: dept.rating === 'Outstanding' ? '#16A34A' : dept.rating === 'Critical Alert' ? '#DC2626' : dept.rating === 'Needs Focus' ? '#D97706' : '#0284C7',
                         padding: '4px 10px',
                         borderRadius: '12px',
-                        fontWeight: '800',
-                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        fontSize: '12px',
                         display: 'inline-block'
                       }}>
                         {dept.rating}
@@ -1425,14 +1423,14 @@ const OrgMisDashboard = () => {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#4F46E5', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>
+                <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700' }}>
                   {selectedDeptDetail.shortName}
                 </span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: '800', color: 'var(--text-main)' }}>
-                    {selectedDeptDetail.dept} &mdash; Executive Dossier
+                  <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '700', color: 'var(--text-main)' }}>
+                    {selectedDeptDetail.dept} &mdash; Details
                   </h4>
-                  <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                     Head of Department: <strong>{selectedDeptDetail.hod}</strong> &bull; Core Faculty: <strong>{selectedDeptDetail.facultyCount} Members</strong>
                   </span>
                 </div>
@@ -1441,7 +1439,7 @@ const OrgMisDashboard = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDeptDetail(null)}
-                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '16px' }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '14px' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -1449,26 +1447,26 @@ const OrgMisDashboard = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
               <div style={{ background: 'var(--bg-card, #ffffff)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>Intake Capacity</div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Intake Capacity</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>
                   {selectedDeptDetail.enrolled} / {selectedDeptDetail.intake} ({selectedDeptDetail.capacityPct}%)
                 </div>
               </div>
               <div style={{ background: 'var(--bg-card, #ffffff)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>Fee Billed vs Collected</div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: '#059669' }}>
-                  {selectedDeptDetail.feeCollected} <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>/ {selectedDeptDetail.feeBilled}</span>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Fee Billed vs Collected</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
+                  {selectedDeptDetail.feeCollected} <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>/ {selectedDeptDetail.feeBilled}</span>
                 </div>
               </div>
               <div style={{ background: 'var(--bg-card, #ffffff)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>Placement Metrics</div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: '#7C3AED' }}>
-                  {selectedDeptDetail.placedPct}% <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>(Avg {selectedDeptDetail.avgCtc})</span>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Placement Metrics</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)' }}>
+                  {selectedDeptDetail.placedPct}% <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>(Avg {selectedDeptDetail.avgCtc})</span>
                 </div>
               </div>
               <div style={{ background: 'var(--bg-card, #ffffff)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>Backlogs &amp; Defaulters</div>
-                <div style={{ fontSize: '15px', fontWeight: '800', color: selectedDeptDetail.arrears > 15 ? '#DC2626' : '#D97706' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Backlogs &amp; Defaulters</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: selectedDeptDetail.arrears > 15 ? '#DC2626' : '#D97706' }}>
                   {selectedDeptDetail.arrears} Arrears &bull; {selectedDeptDetail.defaulters} Defaulters
                 </div>
               </div>
@@ -1504,15 +1502,15 @@ const OrgMisDashboard = () => {
         }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-award" style={{ color: '#4F46E5', fontSize: '16px' }}></i> NAAC SSR Accreditation
+              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-award" style={{ color: 'var(--c-brand)', fontSize: '16px' }}></i> NAAC SSR Accreditation
               </h4>
-              <span style={{ background: liveMetrics.enrolledCount > 0 ? '#DCFCE7' : '#F1F5F9', color: liveMetrics.enrolledCount > 0 ? '#16A34A' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
+              <span style={{ background: liveMetrics.enrolledCount > 0 ? '#DCFCE7' : '#F1F5F9', color: liveMetrics.enrolledCount > 0 ? '#16A34A' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
                 {liveMetrics.enrolledCount > 0 ? 'Framework Active' : 'Not Started'}
               </span>
             </div>
             <div style={{ height: '7px', background: 'rgba(0,0,0,0.06)', borderRadius: '4px', overflow: 'hidden', marginBottom: '10px' }}>
-              <div style={{ width: liveMetrics.enrolledCount > 0 ? `${Math.min(100, Math.round((liveMetrics.enrolledCount / (liveMetrics.totalIntake || 1)) * 100))}%` : '0%', height: '100%', background: 'linear-gradient(90deg, #4338CA 0%, #6366F1 100%)', borderRadius: '4px' }} />
+              <div style={{ width: liveMetrics.enrolledCount > 0 ? `${Math.min(100, Math.round((liveMetrics.enrolledCount / (liveMetrics.totalIntake || 1)) * 100))}%` : '0%', height: '100%', background: 'var(--c-brand)', borderRadius: '4px' }} />
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
               {liveMetrics.enrolledCount > 0
@@ -1520,9 +1518,9 @@ const OrgMisDashboard = () => {
                 : 'Awaiting student enrollment and departmental metrics to compile SSR quantitative metrics.'}
             </p>
           </div>
-          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
+          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>Cycle-2 Assessment</span>
-            <Link to={getNavPath('reports')} style={{ fontWeight: '700', color: '#4F46E5', textDecoration: 'none' }}>
+            <Link to={getNavPath('reports')} style={{ fontWeight: '700', color: 'var(--c-brand)', textDecoration: 'none' }}>
               Audit Sheets &rarr;
             </Link>
           </div>
@@ -1541,10 +1539,10 @@ const OrgMisDashboard = () => {
         }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-book-bookmark" style={{ color: '#10B981', fontSize: '16px' }}></i> NBA Outcome Attainment
+              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <i className="fa-solid fa-book-bookmark" style={{ color: 'var(--c-success-fg)', fontSize: '16px' }}></i> NBA Outcome Attainment
               </h4>
-              <span style={{ background: benchmarks.length > 0 ? '#EDE9FE' : '#F1F5F9', color: benchmarks.length > 0 ? '#7C3AED' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
+              <span style={{ background: benchmarks.length > 0 ? '#EDE9FE' : '#F1F5F9', color: benchmarks.length > 0 ? '#7C3AED' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
                 {benchmarks.length > 0 ? 'OBE Active' : 'Pending'}
               </span>
             </div>
@@ -1557,7 +1555,7 @@ const OrgMisDashboard = () => {
                 : 'Awaiting academic curriculum and OBE course outcome mappings.'}
             </p>
           </div>
-          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
+          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>OBE Matrix</span>
             <span style={{ fontWeight: '700', color: benchmarks.length > 0 ? '#059669' : '#64748B' }}>
               {benchmarks.length > 0 ? 'Framework Active' : 'Awaiting Mapping'}
@@ -1578,10 +1576,10 @@ const OrgMisDashboard = () => {
         }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-users" style={{ color: '#F59E0B', fontSize: '16px' }}></i> AICTE Faculty Ratio
               </h4>
-              <span style={{ background: liveMetrics.enrolledCount > 0 ? '#DCFCE7' : '#F1F5F9', color: liveMetrics.enrolledCount > 0 ? '#16A34A' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
+              <span style={{ background: liveMetrics.enrolledCount > 0 ? '#DCFCE7' : '#F1F5F9', color: liveMetrics.enrolledCount > 0 ? '#16A34A' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
                 {liveMetrics.enrolledCount > 0 ? 'Tracked via ERP' : 'Awaiting Data'}
               </span>
             </div>
@@ -1594,7 +1592,7 @@ const OrgMisDashboard = () => {
                 : 'Configure teaching faculty and cohorts to compute real-time Student-to-Faculty (SFR) ratios.'}
             </p>
           </div>
-          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
+          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>SFR Audit</span>
             <span style={{ fontWeight: '700', color: liveMetrics.enrolledCount > 0 ? '#16A34A' : '#64748B' }}>
               {liveMetrics.enrolledCount > 0 ? 'Verified' : 'Pending Census'}
@@ -1615,11 +1613,11 @@ const OrgMisDashboard = () => {
         }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-ranking-star" style={{ color: '#06B6D4', fontSize: '16px' }}></i> NIRF Ranking Target
               </h4>
-              <span style={{ background: liveMetrics.passRate !== null ? '#CFFAFE' : '#F1F5F9', color: liveMetrics.passRate !== null ? '#0891B2' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '800', fontSize: '11px' }}>
-                {liveMetrics.passRate !== null ? 'Telemetry Live' : 'Awaiting Data'}
+              <span style={{ background: liveMetrics.passRate !== null ? '#CFFAFE' : '#F1F5F9', color: liveMetrics.passRate !== null ? '#0891B2' : '#64748B', padding: '3px 8px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
+                {liveMetrics.passRate !== null ? 'Live' : 'Awaiting Data'}
               </span>
             </div>
             <div style={{ height: '7px', background: 'rgba(0,0,0,0.06)', borderRadius: '4px', overflow: 'hidden', marginBottom: '10px' }}>
@@ -1628,13 +1626,13 @@ const OrgMisDashboard = () => {
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
               {liveMetrics.enrolledCount > 0
                 ? `${liveMetrics.enrolledCount} enrolled students tracked across ${benchmarks.length} department(s).`
-                : 'Institutional telemetry for NIRF parameters activates automatically as academic sessions proceed.'}
+                : 'NIRF numbers appear here as the academic year progresses.'}
             </p>
           </div>
-          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
-            <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>NIRF Dossier</span>
+          <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+            <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>NIRF report</span>
             <span style={{ fontWeight: '700', color: liveMetrics.passRate !== null ? '#0284C7' : '#64748B' }}>
-              {liveMetrics.passRate !== null ? 'Telemetry Active' : 'Awaiting Data'}
+              {liveMetrics.passRate !== null ? 'Active' : 'Awaiting Data'}
             </span>
           </div>
         </div>

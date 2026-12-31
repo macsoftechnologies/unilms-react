@@ -93,13 +93,13 @@ const OrgQuizzesForm = () => {
         </Link>
       </div>
 
-      <div className="card" style={{ background: '#fff', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-        <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '800' }}>
+      <div className="card" style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '18px', fontWeight: '700' }}>
           {quizId ? 'Edit Quiz Settings' : 'Create New Quiz & Assessment'}
         </h2>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+          <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
             <i className="fa-solid fa-circle-notch fa-spin fa-2x mb-3" style={{ color: '#2563EB' }}></i>
             <p>Loading curriculum metadata...</p>
           </div>
@@ -173,7 +173,7 @@ const OrgQuizzesForm = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px', marginBottom: '18px' }}>
               <div className="form-group">
                 <label style={{ fontSize: '13px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Time Limit (Minutes)</label>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>The exam is submitted automatically when time runs out.</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>The exam is submitted automatically when time runs out.</div>
                 <input
                   type="number"
                   min="1"
@@ -208,7 +208,7 @@ const OrgQuizzesForm = () => {
                 type="submit"
                 disabled={submitting}
                 className="btn btn-primary"
-                style={{ background: '#2563EB', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: '10px', fontWeight: '700', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                style={{ background: '#2563EB', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: '10px', fontWeight: '700', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
               >
                 {submitting ? (
                   <>

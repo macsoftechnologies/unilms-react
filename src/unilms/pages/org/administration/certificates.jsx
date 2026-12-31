@@ -169,23 +169,23 @@ const OrgAdministrationCertificates = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)'
               }}
             >
               <i className="fa-solid fa-certificate"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Certificate Masters &amp; Templates
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Certificates
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Bonafide, study, transfer, character &amp; course completion certificate issuance templates
+                Certificate types and templates.
               </p>
             </div>
           </div>
@@ -195,7 +195,7 @@ const OrgAdministrationCertificates = () => {
               className="btn btn-primary"
               onClick={handleOpenAdd}
               style={{
-                background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 border: 'none',
                 padding: '10px 18px',
@@ -231,7 +231,7 @@ const OrgAdministrationCertificates = () => {
                 whiteSpace: 'nowrap'
               }}
             >
-              <i className="fa-solid fa-arrow-left" style={{ color: '#4F46E5' }}></i>
+              <i className="fa-solid fa-arrow-left" style={{ color: 'var(--c-brand)' }}></i>
               <span>Admin Hub</span>
             </Link>
           </div>
@@ -279,11 +279,11 @@ const OrgAdministrationCertificates = () => {
                 paginatedItems.map((c) => (
                   <tr key={c.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{c.certificate_name}</strong>
-                      <div style={{ fontSize: '12px', color: '#64748B' }}>{c.student_name} ({c.roll_number})</div>
+                      <strong style={{ color: 'var(--text-primary)', fontSize: '13px' }}>{c.certificate_name}</strong>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{c.student_name} ({c.roll_number})</div>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <span style={{ background: 'rgba(99, 102, 241, 0.08)', color: '#4F46E5', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
+                      <span style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>
                         {c.code}
                       </span>
                     </td>
@@ -294,7 +294,7 @@ const OrgAdministrationCertificates = () => {
                       <span style={{
                         padding: '3px 9px',
                         borderRadius: '999px',
-                        fontSize: '11.5px',
+                        fontSize: '12px',
                         fontWeight: '700',
                         background: c.status === 'Approved' ? '#DCFCE7' : c.status === 'Rejected' ? '#FEE2E2' : '#FEF3C7',
                         color: c.status === 'Approved' ? '#16A34A' : c.status === 'Rejected' ? '#DC2626' : '#D97706',
@@ -310,7 +310,7 @@ const OrgAdministrationCertificates = () => {
                               to={`/unilms/org/certificates/generate?studentId=${encodeURIComponent(c.student_id)}&type=${encodeURIComponent(c.certificate_name)}`}
                               className="btn btn-outline btn-sm"
                               title="Open the certificate designer for this student (to print a custom layout)"
-                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', color: '#4F46E5', borderColor: '#C7D2FE', fontWeight: 700, textDecoration: 'none' }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', color: 'var(--c-brand)', borderColor: '#C7D2FE', fontWeight: 700, textDecoration: 'none' }}
                             >
                               <i className="fa-solid fa-wand-magic-sparkles me-1"></i> Generate
                             </Link>
@@ -337,7 +337,7 @@ const OrgAdministrationCertificates = () => {
                                   setAutoIssuingId(null);
                                 }
                               }}
-                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#7C3AED', borderColor: '#DDD6FE', fontWeight: 700 }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: 'var(--c-brand)', borderColor: '#DDD6FE', fontWeight: 700 }}
                             >
                               <i className="fa-solid fa-file-circle-check me-1"></i> {autoIssuingId === c.id ? 'Sending...' : 'Generate & Send'}
                             </button>
@@ -348,7 +348,7 @@ const OrgAdministrationCertificates = () => {
                                 setUploadModalCert(c);
                                 setSelectedCertFile(null);
                               }}
-                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#16A34A', borderColor: '#BBF7D0', fontWeight: 700 }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: 'var(--c-success-fg)', borderColor: '#BBF7D0', fontWeight: 700 }}
                             >
                               <i className="fa-solid fa-upload me-1"></i> Upload &amp; Send
                             </button>
@@ -372,7 +372,7 @@ const OrgAdministrationCertificates = () => {
                                   notify(err?.response?.data?.message || err.message || 'Failed to reject request.', 'error');
                                 }
                               }}
-                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#DC2626', borderColor: '#FECACA', fontWeight: 700 }}
+                              style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: 'var(--c-danger-fg)', borderColor: '#FECACA', fontWeight: 700 }}
                             >
                               Reject
                             </button>
@@ -384,13 +384,13 @@ const OrgAdministrationCertificates = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '460px', background: '#fff', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
+            style={{ width: '100%', maxWidth: '460px', background: 'var(--c-surface)', borderRadius: '14px', padding: '22px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Upload &amp; Send Certificate PDF</h3>
-              <button type="button" onClick={() => setUploadModalCert(null)} disabled={uploadingCert} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>Upload &amp; Send Certificate PDF</h3>
+              <button type="button" onClick={() => setUploadModalCert(null)} disabled={uploadingCert} style={{ background: 'none', border: 'none', fontSize: '15px', cursor: 'pointer' }}>&times;</button>
             </div>
-            <p style={{ fontSize: '13px', color: '#475569', margin: '0 0 14px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--c-text)', margin: '0 0 14px' }}>
               Student: <strong>{uploadModalCert.student_name}</strong> ({uploadModalCert.roll_number})<br />
               Certificate: <strong>{uploadModalCert.certificate_name}</strong>
               {uploadModalCert.reason ? <><br />Purpose: {uploadModalCert.reason}</> : null}
@@ -435,7 +435,7 @@ const OrgAdministrationCertificates = () => {
                   accept=".pdf,application/pdf"
                   required
                   onChange={(e) => setSelectedCertFile(e.target.files?.[0] || null)}
-                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: '13px' }}
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface-subtle)', fontSize: '13px' }}
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
@@ -455,7 +455,7 @@ const OrgAdministrationCertificates = () => {
                             type="button"
                             className="btn btn-outline btn-sm"
                             onClick={() => filesService.downloadFile(c.fileId, `${c.code || 'certificate'}.pdf`)}
-                            style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: '#4F46E5' }}
+                            style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', cursor: 'pointer', color: 'var(--c-brand)' }}
                           >
                             <i className="fa-solid fa-file-pdf me-1"></i> PDF
                           </button>
@@ -494,14 +494,14 @@ const OrgAdministrationCertificates = () => {
           <div
             className="drawer-content"
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '520px', background: '#fff', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
+            style={{ width: '100%', maxWidth: '520px', background: 'var(--c-surface)', height: '100%', display: 'flex', flexDirection: 'column', boxShadow: '-4px 0 24px rgba(0,0,0,0.15)' }}
           >
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div className="drawer-header" style={{ background: 'linear-gradient(135deg, #6366F1, #4F46E5)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700' }}>
+              <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#fff', padding: '18px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>
                   {editingCert ? 'Edit Certificate Template' : 'Add Certificate Template'}
                 </h3>
-                <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>
+                <button type="button" className="btn-close" onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '15px', cursor: 'pointer' }}>
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
@@ -534,7 +534,7 @@ const OrgAdministrationCertificates = () => {
                 <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)} style={{ borderRadius: '8px', padding: '8px 16px' }}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#4F46E5', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
+                <button type="submit" className="btn btn-primary" style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 20px', fontWeight: '700' }}>
                   Save Certificate
                 </button>
               </div>

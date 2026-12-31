@@ -120,41 +120,41 @@ const LmsAssessmentsEssayEditor = () => {
 
   return (
     <div style={{ maxWidth: '960px', margin: '0 auto', padding: '24px 16px' }}>
-      <div style={{ marginBottom: '24px' }}>
+      <div style={{ marginBottom: '16px' }}>
         <Link 
           to="/unilms/lms/assignments" 
           onClick={handleBack} 
-          style={{ color: 'var(--primary, #6366F1)', textDecoration: 'none', fontSize: '14px', marginBottom: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '700' }}
+          style={{ color: 'var(--primary, #6366F1)', textDecoration: 'none', fontSize: '13.5px', marginBottom: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '700' }}
         >
           <i className="fa-solid fa-arrow-left"></i> Back to Assessments
         </Link>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
           <div>
-            <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', display: 'inline-block', marginBottom: '8px' }}>
+            <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px', display: 'inline-block', marginBottom: '8px' }}>
               <i className="fa-solid fa-pen-nib me-1"></i> Technical Essay Assessment
             </span>
-            <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main, #0F172A)', margin: '0 0 6px' }}>
               {assessment.title}
             </h1>
-            <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13.5px', margin: 0 }}>
+            <p style={{ color: 'var(--text-muted, #64748B)', fontSize: '13px', margin: 0 }}>
               {assessment.courseName} &bull; Review the prompt instructions and submit your analytical response.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Max Marks</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--primary, #6366F1)' }}>{assessment.maxMarks} Pts</div>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Max Marks</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--primary, #6366F1)' }}>{assessment.maxMarks} Pts</div>
             </div>
-            <div style={{ background: '#fff', padding: '10px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Word Range</div>
-              <div style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>{assessment.minWordCount} - {assessment.maxWordCount}</div>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Word Range</div>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{assessment.minWordCount} - {assessment.maxWordCount}</div>
             </div>
           </div>
         </div>
       </div>
 
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: '600' }} data-testid="essay-error">
+        <div style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }} data-testid="essay-error">
           <i className="fa-solid fa-triangle-exclamation me-2"></i>{errorMsg}
         </div>
       )}
@@ -167,35 +167,35 @@ const LmsAssessmentsEssayEditor = () => {
       )}
 
       {/* Prompt Card */}
-      <div className="card" style={{ borderRadius: '16px', border: '1px solid #E2E8F0', padding: '22px', marginBottom: '24px', background: '#fff' }}>
+      <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--c-border)', padding: '22px', marginBottom: '16px', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
+          <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
             <i className="fa-solid fa-feather-pointed"></i>
           </div>
-          <h2 style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+          <h2 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', margin: 0 }}>
             Essay Topic & Problem Statement
           </h2>
         </div>
-        <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 20px', fontSize: '13.5px', color: '#334155', lineHeight: '1.65' }}>
+        <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '16px 20px', fontSize: '13px', color: 'var(--c-text)', lineHeight: '1.65' }}>
           {assessment.description}
         </div>
       </div>
 
       {/* Submitted View or Editor */}
       {!isEditing && assessment.submission ? (
-        <div className="card" style={{ borderRadius: '16px', border: '1px solid #E2E8F0', padding: '28px', background: '#fff', marginBottom: '24px' }}>
+        <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--c-border)', padding: '20px', background: 'var(--c-surface)', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', fontSize: '12.5px', fontWeight: '700', padding: '6px 12px', borderRadius: '20px' }}>
+              <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', fontSize: '12.5px', fontWeight: '700', padding: '6px 12px', borderRadius: '20px' }}>
                 <i className="fa-solid fa-circle-check me-1"></i> Essay Evaluated
               </span>
-              <span style={{ fontSize: '12.5px', color: '#64748B' }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                 Submitted on {formatDate(assessment.submission.submittedAt)} &bull; <strong>{assessment.submission.essayWordCount} words</strong>
               </span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ background: '#F8FAFC', padding: '6px 16px', borderRadius: '12px', border: '1px solid #E2E8F0', fontWeight: '800', fontSize: '15px', color: '#059669' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', padding: '6px 16px', borderRadius: '12px', border: '1px solid var(--c-border)', fontWeight: '700', fontSize: '14px', color: 'var(--c-success-fg)' }}>
                 {assessment.submission.score !== null && assessment.submission.score !== undefined
                   ? `Score: ${assessment.submission.score} / ${assessment.maxMarks}`
                   : 'Not graded yet'}
@@ -203,14 +203,14 @@ const LmsAssessmentsEssayEditor = () => {
               <button 
                 type="button" 
                 onClick={() => setIsEditing(true)} 
-                style={{ background: 'none', border: '1px solid #E2E8F0', padding: '6px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: '#4F46E5' }}
+                style={{ background: 'none', border: '1px solid var(--c-border)', padding: '6px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', color: 'var(--c-brand)' }}
               >
                 <i className="fa-solid fa-pen-to-square me-1"></i> Revise Draft
               </button>
             </div>
           </div>
 
-          <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '20px', fontSize: '14px', lineHeight: '1.7', color: '#334155', whiteSpace: 'pre-wrap', maxHeight: '400px', overflowY: 'auto' }}>
+          <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '20px', fontSize: '13.5px', lineHeight: '1.7', color: 'var(--c-text)', whiteSpace: 'pre-wrap', maxHeight: '400px', overflowY: 'auto' }}>
             {essayText}
           </div>
 
@@ -219,7 +219,7 @@ const LmsAssessmentsEssayEditor = () => {
               <div style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--primary, #6366F1)', marginBottom: '4px' }}>
                 <i className="fa-solid fa-comment-dots me-1"></i> Faculty Evaluation Feedback:
               </div>
-              <div style={{ fontSize: '13.5px', color: '#334155' }}>
+              <div style={{ fontSize: '13px', color: 'var(--c-text)' }}>
                 {assessment.submission.facultyFeedback}
               </div>
             </div>
@@ -227,9 +227,9 @@ const LmsAssessmentsEssayEditor = () => {
         </div>
       ) : (
         <form onSubmit={handleSave}>
-          <div className="card" style={{ borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', background: '#fff', marginBottom: '24px' }}>
+          <div className="card" style={{ borderRadius: '16px', border: '1px solid var(--c-border)', padding: '18px', background: 'var(--c-surface)', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <label style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+              <label style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', margin: 0 }}>
                 Your Essay Response
               </label>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: '700', padding: '6px 14px', borderRadius: '20px', background: isWithinLimits ? '#ECFDF5' : '#FEF2F2', border: `1px solid ${isWithinLimits ? '#10B981' : '#EF4444'}`, color: isWithinLimits ? '#059669' : '#DC2626' }}>
@@ -242,13 +242,13 @@ const LmsAssessmentsEssayEditor = () => {
               value={essayText} 
               onChange={(e) => setEssayText(e.target.value)} 
               rows="12" 
-              style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #CBD5E1', fontSize: '14px', lineHeight: '1.65', fontFamily: 'inherit', resize: 'vertical' }}
+              style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid var(--c-border)', fontSize: '13.5px', lineHeight: '1.65', fontFamily: 'inherit', resize: 'vertical' }}
               placeholder="Write your in-depth analytical response here..."
             />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
               {assessment.submission && (
-                <button type="button" onClick={() => setIsEditing(false)} style={{ padding: '10px 18px', borderRadius: '10px', border: '1px solid #CBD5E1', background: '#fff', fontWeight: '700', cursor: 'pointer', color: '#64748B' }}>
+                <button type="button" onClick={() => setIsEditing(false)} style={{ padding: '10px 18px', borderRadius: '10px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', fontWeight: '700', cursor: 'pointer', color: 'var(--c-text-muted)' }}>
                   Cancel
                 </button>
               )}

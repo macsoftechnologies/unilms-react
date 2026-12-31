@@ -235,23 +235,23 @@ const OrgStaffDuties = () => {
               height: '46px',
               minWidth: '46px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
             }}
           >
             <i className="fa-solid fa-briefcase"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Staff Duty Rosters &amp; Assignments
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Duty roster
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Campus supervisory rotations, institutional committee duties &amp; faculty allocations
+              Duties and committee assignments.
             </p>
           </div>
         </div>
@@ -266,7 +266,7 @@ const OrgStaffDuties = () => {
               borderRadius: '10px',
               fontWeight: '700',
               fontSize: '13px',
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+              background: 'var(--c-brand)',
               color: '#ffffff',
               border: 'none',
               cursor: 'pointer',
@@ -298,7 +298,7 @@ const OrgStaffDuties = () => {
               whiteSpace: 'nowrap'
             }}
           >
-            <i className="fa-solid fa-list-check" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-list-check" style={{ color: 'var(--c-brand)' }}></i>
             <span>Checklists</span>
           </Link>
         </div>
@@ -309,41 +309,41 @@ const OrgStaffDuties = () => {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
         gap: '20px',
-        marginBottom: '24px'
+        marginBottom: '16px'
       }}>
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Total Duties Assigned</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#1e293b', margin: '4px 0' }}>{totalDuties}</div>
-          <span style={{ fontSize: '12px', color: '#64748b' }}>Institutional workload</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Total Duties Assigned</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-text-strong)', margin: '4px 0' }}>{totalDuties}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Institutional workload</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Completed</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#16a34a', margin: '4px 0' }}>{completedCount}</div>
-          <span style={{ fontSize: '12px', color: '#16a34a' }}>Successfully delivered</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Completed</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-success-fg)', margin: '4px 0' }}>{completedCount}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}>Successfully delivered</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>In Progress</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#ea580c', margin: '4px 0' }}>{inProgressCount}</div>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>In Progress</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: '#ea580c', margin: '4px 0' }}>{inProgressCount}</div>
           <span style={{ fontSize: '12px', color: '#ea580c' }}>Active committees</span>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Pending Initial Action</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#64748b', margin: '4px 0' }}>{pendingCount}</div>
-          <span style={{ fontSize: '12px', color: '#64748b' }}>Awaiting start</span>
+        <div style={{ background: 'var(--c-surface)', padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Pending Initial Action</div>
+          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--c-text-muted)', margin: '4px 0' }}>{pendingCount}</div>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Awaiting start</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '12px',
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -352,7 +352,7 @@ const OrgStaffDuties = () => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1', minWidth: '280px' }}>
           <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
             <input 
               type="text"
               placeholder="Search by duty name, assigned staff..."
@@ -362,8 +362,8 @@ const OrgStaffDuties = () => {
               style={{
                 paddingLeft: '36px',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13.5px',
+                border: '1px solid var(--c-border)',
+                fontSize: '13px',
                 width: '100%'
               }}
             />
@@ -371,12 +371,12 @@ const OrgStaffDuties = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>Status:</span>
+          <span style={{ fontSize: '13px', color: 'var(--c-text-muted)', fontWeight: '500' }}>Status:</span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="form-control"
-            style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', padding: '6px 12px' }}
+            style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px', padding: '6px 12px' }}
           >
             <option value="All">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -388,22 +388,22 @@ const OrgStaffDuties = () => {
 
       {/* Table matching php_source/app/Views/org/staff/duties.php */}
       <div style={{
-        background: '#ffffff',
+        background: 'var(--c-surface)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--c-border)',
         overflow: 'hidden'
       }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Task Description</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assigned By</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Due Date</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)' }}>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Staff Name</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Task Description</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assigned By</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Due Date</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -413,20 +413,20 @@ const OrgStaffDuties = () => {
                 paginatedDuties.map((d) => (
                   <tr key={d.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: '#1E293B', fontSize: '14px' }}>{d.staff_name}</strong>
+                      <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{d.staff_name}</strong>
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: '600', color: '#1E293B', fontSize: '13.5px' }}>{d.task_name}</div>
+                      <div style={{ fontWeight: '600', color: 'var(--c-text-strong)', fontSize: '13px' }}>{d.task_name}</div>
                       {d.remarks && (
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '3px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px' }}>
                           {d.remarks}
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: '#475569' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {d.assigner_name || d.assigned_by || 'Admin Office'}
                     </td>
-                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13.5px', color: '#334155', fontWeight: '600' }}>
+                    <td style={{ padding: '14px 18px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)', fontWeight: '600' }}>
                       {d.due_date}
                     </td>
                     <td style={{ padding: '14px 18px', verticalAlign: 'middle' }}>
@@ -461,8 +461,8 @@ const OrgStaffDuties = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#334155',
-                            borderColor: '#cbd5e1'
+                            color: 'var(--c-text)',
+                            borderColor: 'var(--c-border)'
                           }}
                         >
                           <i className="fa-solid fa-pen-to-square me-1"></i> Edit
@@ -476,7 +476,7 @@ const OrgStaffDuties = () => {
                             fontSize: '12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
-                            color: '#ef4444',
+                            color: 'var(--c-danger-fg)',
                             borderColor: '#fca5a5'
                           }}
                         >
@@ -488,7 +488,7 @@ const OrgStaffDuties = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ padding: '36px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan="6" style={{ padding: '36px', textAlign: 'center', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-list-check" style={{ fontSize: '32px', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}></i>
                     No academic duties found matching criteria.
                   </td>
@@ -524,7 +524,7 @@ const OrgStaffDuties = () => {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '14px',
             width: '540px',
             maxWidth: '100%',
@@ -537,24 +537,24 @@ const OrgStaffDuties = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderBottom: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1e293b' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {editingDuty ? 'Edit Duty' : 'Assign Academic Duty'}
                 </h3>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
+                  style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: 'var(--c-text-muted)' }}
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '18px' }}>
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Select Staff *
                   </label>
                   <select
@@ -563,7 +563,7 @@ const OrgStaffDuties = () => {
                     value={formData.staff_id}
                     onChange={(e) => setFormData({ ...formData, staff_id: e.target.value })}
                     className="form-control"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   >
                     {staffList.map((sl) => (
                       <option key={sl.id} value={sl.id}>
@@ -574,7 +574,7 @@ const OrgStaffDuties = () => {
                 </div>
 
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Task Name *
                   </label>
                   <input 
@@ -585,13 +585,13 @@ const OrgStaffDuties = () => {
                     onChange={(e) => setFormData({ ...formData, task_name: e.target.value })}
                     className="form-control"
                     placeholder="e.g. NAAC Criterion-3 Lead / Exam Coordinator"
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Due Date *
                     </label>
                     <IndianDateInput
@@ -600,11 +600,11 @@ const OrgStaffDuties = () => {
                       value={formData.due_date}
                       onChange={(val) => setFormData({ ...formData, due_date: val })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     />
                   </div>
                   <div className="form-group">
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                       Status
                     </label>
                     <select
@@ -612,7 +612,7 @@ const OrgStaffDuties = () => {
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                       className="form-control"
-                      style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                      style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                     >
                       <option value="Pending">Pending</option>
                       <option value="In Progress">In Progress</option>
@@ -622,7 +622,7 @@ const OrgStaffDuties = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#334155', marginBottom: '6px', display: 'block' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px', display: 'block' }}>
                     Remarks / Scope
                   </label>
                   <textarea 
@@ -632,7 +632,7 @@ const OrgStaffDuties = () => {
                     onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
                     className="form-control"
                     placeholder="Key deliverables, meeting schedule, committee members..."
-                    style={{ borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13.5px' }}
+                    style={{ borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                   ></textarea>
                 </div>
               </div>
@@ -642,8 +642,8 @@ const OrgStaffDuties = () => {
                 justifyContent: 'flex-end',
                 gap: '12px',
                 padding: '16px 24px',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc'
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)'
               }}>
                 <button
                   type="button"
@@ -653,10 +653,10 @@ const OrgStaffDuties = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#334155',
+                    fontSize: '13px',
+                    background: 'var(--c-surface)',
+                    border: '1px solid var(--c-border)',
+                    color: 'var(--c-text)',
                     cursor: 'pointer'
                   }}
                 >
@@ -669,8 +669,8 @@ const OrgStaffDuties = () => {
                     padding: '8px 22px',
                     borderRadius: '8px',
                     fontWeight: '600',
-                    fontSize: '13.5px',
-                    background: '#7C3AED',
+                    fontSize: '13px',
+                    background: 'var(--c-brand)',
                     color: '#ffffff',
                     border: 'none',
                     cursor: 'pointer',

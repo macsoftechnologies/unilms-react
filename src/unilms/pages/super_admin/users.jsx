@@ -189,7 +189,7 @@ const SuperAdminUsers = () => {
                         border: `1px solid ${flashMessage.type === 'error' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(16, 185, 129, 0.35)'}`,
                         color: flashMessage.type === 'error' ? '#ef4444' : '#10b981',
                         fontWeight: '600',
-                        fontSize: '14px',
+                        fontSize: '13.5px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -202,7 +202,7 @@ const SuperAdminUsers = () => {
                         <button
                             type="button"
                             onClick={() => setFlashMessage(null)}
-                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '18px', cursor: 'pointer', padding: '0 4px' }}
+                            style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '15px', cursor: 'pointer', padding: '0 4px' }}
                         >
                             &times;
                         </button>
@@ -213,7 +213,7 @@ const SuperAdminUsers = () => {
                 <div
                     style={{
                         background: 'var(--bg-card, #ffffff)',
-                        border: '1px solid var(--border-color, #e2e8f0)',
+                        border: '1px solid var(--border-color, var(--c-border))',
                         borderRadius: '16px',
                         padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)',
                         marginBottom: '22px',
@@ -232,19 +232,19 @@ const SuperAdminUsers = () => {
                                 height: '46px',
                                 minWidth: '46px',
                                 borderRadius: '12px',
-                                background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+                                background: 'var(--c-brand)',
                                 color: '#ffffff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '20px',
+                                fontSize: '18px',
                                 boxShadow: '0 4px 14px rgba(139, 92, 246, 0.3)'
                             }}
                         >
                             <i className="fa-solid fa-user-shield"></i>
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                 Super Admins
                             </h2>
                             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted, #64748b)' }}>
@@ -263,10 +263,10 @@ const SuperAdminUsers = () => {
                     </div>
                 </div>
 
-                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, #e2e8f0)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="table-container" style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-color, var(--c-border))', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
                     <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                            <tr style={{ background: 'rgba(0, 0, 0, 0.02)', borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Email</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Role</th>
                                 <th style={{ textAlign: 'left', padding: '14px 20px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted, #64748b)' }}>Created At</th>
@@ -278,11 +278,11 @@ const SuperAdminUsers = () => {
                                 <TableSkeletonLoader columns={4} rows={pageSize || 5} />
                             ) : paginatedAdmins.length > 0 ? (
                                 paginatedAdmins.map(admin => (
-                                    <tr key={admin.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                                    <tr key={admin.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                                         <td style={{ padding: '16px 20px' }}>
-                                            <span style={{ fontWeight: 600, color: 'var(--text-main, #1e293b)', fontSize: '14px' }}>{admin.email}</span>
+                                            <span style={{ fontWeight: 600, color: 'var(--text-main, #1e293b)', fontSize: '13.5px' }}>{admin.email}</span>
                                             {admin.isYou && (
-                                                <span style={{ display: 'inline-block', padding: '2px 8px', marginLeft: '8px', background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', borderRadius: '4px', fontSize: '11px', fontWeight: '700', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                                                <span style={{ display: 'inline-block', padding: '2px 8px', marginLeft: '8px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)', borderRadius: '4px', fontSize: '12px', fontWeight: '700', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
                                                     You
                                                 </span>
                                             )}
@@ -369,7 +369,7 @@ const SuperAdminUsers = () => {
                             width: 'min(540px, 100vw)',
                             height: '100vh',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -380,7 +380,7 @@ const SuperAdminUsers = () => {
                             {/* Drawer Fixed Header */}
                             <div style={{
                                 padding: '18px 24px',
-                                borderBottom: '1px solid var(--border-color, #e2e8f0)',
+                                borderBottom: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -397,12 +397,12 @@ const SuperAdminUsers = () => {
                                         display: 'flex', 
                                         alignItems: 'center', 
                                         justifyContent: 'center', 
-                                        fontSize: '18px' 
+                                        fontSize: '15px' 
                                     }}>
                                         <i className="fa-solid fa-user-shield"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
+                                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-main, #1e293b)', letterSpacing: '-0.3px' }}>
                                             {modalMode === 'add' ? 'Add Super Admin' : 'Edit Super Admin'}
                                         </h3>
                                         <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-muted, #64748b)' }}>
@@ -419,7 +419,7 @@ const SuperAdminUsers = () => {
                                         background: 'rgba(0, 0, 0, 0.05)', 
                                         border: 'none', 
                                         color: 'var(--text-muted, #64748b)', 
-                                        fontSize: '16px', 
+                                        fontSize: '14px', 
                                         cursor: 'pointer', 
                                         width: '32px',
                                         height: '32px',
@@ -503,7 +503,7 @@ const SuperAdminUsers = () => {
                                         Password {modalMode === 'add' ? '*' : ''}
                                     </label>
                                     {modalMode === 'edit' && (
-                                        <span style={{ color: 'var(--text-muted, #64748b)', fontSize: '11px', fontWeight: '500' }}>
+                                        <span style={{ color: 'var(--text-muted, #64748b)', fontSize: '12px', fontWeight: '500' }}>
                                             (Leave blank to keep existing password)
                                         </span>
                                     )}
@@ -526,7 +526,7 @@ const SuperAdminUsers = () => {
                             {/* Drawer Fixed Footer */}
                             <div style={{
                                 padding: '16px 24px',
-                                borderTop: '1px solid var(--border-color, #e2e8f0)',
+                                borderTop: '1px solid var(--border-color, var(--c-border))',
                                 display: 'flex',
                                 justifyContent: 'flex-end',
                                 gap: '10px',
@@ -538,14 +538,14 @@ const SuperAdminUsers = () => {
                                     type="button" 
                                     className="btn btn-outline" 
                                     onClick={() => setShowModal(false)}
-                                    style={{ minWidth: '85px', padding: '9px 18px', borderRadius: '8px', fontSize: '13.5px', fontWeight: '600' }}
+                                    style={{ minWidth: '85px', padding: '9px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}
                                 >
                                     Cancel
                                 </button>
                                 <button 
                                     type="submit" 
                                     className="btn btn-primary"
-                                    style={{ minWidth: '120px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '9px 20px', borderRadius: '8px', fontSize: '13.5px', fontWeight: '700' }}
+                                    style={{ minWidth: '120px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '9px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '700' }}
                                 >
                                     <i className="fa-solid fa-check"></i> {modalMode === 'add' ? 'Save Admin' : 'Save Changes'}
                                 </button>
@@ -583,7 +583,7 @@ const SuperAdminUsers = () => {
                             background: 'var(--bg-card, #ffffff)',
                             color: 'var(--text-main, #1e293b)',
                             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-                            borderLeft: '1px solid var(--border-color, #e2e8f0)',
+                            borderLeft: '1px solid var(--border-color, var(--c-border))',
                             display: 'flex',
                             flexDirection: 'column',
                             animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -591,13 +591,13 @@ const SuperAdminUsers = () => {
                         }}
                     >
                         <form onSubmit={handleConfirmDelete} style={{ display: 'flex', flexDirection: 'column', height: '100%', margin: 0 }}>
-                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+                            <div className="modal-header" style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', color: 'var(--danger, #ef4444)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
                                         <i className="fa-solid fa-triangle-exclamation"></i>
                                     </div>
                                     <div>
-                                        <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700' }}>Delete Administrator</h3>
+                                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700' }}>Delete Administrator</h3>
                                         <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>Irreversible privilege revocation</p>
                                     </div>
                                 </div>
@@ -605,15 +605,15 @@ const SuperAdminUsers = () => {
                                     type="button" 
                                     className="btn-close" 
                                     onClick={() => setShowDeleteModal(false)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
+                                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #64748b)', fontSize: '18px', cursor: 'pointer', padding: '4px 8px', borderRadius: '6px' }}
                                 >
                                     <i className="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
 
-                            <div className="modal-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div className="modal-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', padding: '16px' }}>
-                                    <p style={{ margin: '0 0 10px', fontSize: '15px', lineHeight: '1.5', fontWeight: '600' }}>
+                                    <p style={{ margin: '0 0 10px', fontSize: '14px', lineHeight: '1.5', fontWeight: '600' }}>
                                         Are you sure you want to delete administrator <span style={{ color: 'var(--danger, #ef4444)' }}>"{adminToDelete?.email}"</span>?
                                     </p>
                                     <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748b)', lineHeight: '1.5' }}>
@@ -625,7 +625,7 @@ const SuperAdminUsers = () => {
                                 </p>
                             </div>
 
-                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
+                            <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--surface, #ffffff)', flexShrink: 0, boxShadow: '0 -4px 14px rgba(0,0,0,0.03)' }}>
                                 <button 
                                     type="button" 
                                     className="btn btn-outline" 

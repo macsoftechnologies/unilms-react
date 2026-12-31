@@ -220,18 +220,18 @@ const OrgTransportLogbook = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(13, 148, 136, 0.3)'
             }}
           >
             <i className="fa-solid fa-gas-pump"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Transport Fuel &amp; Trip Logbook
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Trip log
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Log fuel expenses, mileage, odometer tracking &amp; servicing
+              Fuel, mileage and servicing.
             </p>
           </div>
         </div>
@@ -242,7 +242,7 @@ const OrgTransportLogbook = () => {
               <i className="fa-solid fa-arrows-rotate fa-spin"></i> Syncing...
             </span>
           )}
-          <span style={{ fontSize: '11px', color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px' }}>
+          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', background: 'var(--c-surface-subtle)', padding: '4px 8px', borderRadius: '6px' }}>
             Live DB &bull; {lastSyncTime}
           </span>
           <button 
@@ -287,60 +287,60 @@ const OrgTransportLogbook = () => {
       </div>
 
       {/* KPI Statistical Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#CCFBF1', color: '#0F766E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#CCFBF1', color: '#0F766E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-gas-pump"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Fuel Expenditure</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{fuelExpense.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#0D9488', fontWeight: '600' }}>Diesel &amp; Fleet Power</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Fuel Expenditure</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{fuelExpense.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: '#0D9488', fontWeight: '600' }}>Diesel &amp; Fleet Power</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-wrench"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Maintenance</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{maintenanceExpense.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#D97706', fontWeight: '600' }}>Repairs, Tyres &amp; Spares</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Maintenance</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{maintenanceExpense.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', fontWeight: '600' }}>Repairs, Tyres &amp; Spares</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#E0E7FF', color: '#4338CA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-receipt"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Tolls &amp; Permits</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{tollAndPermits.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#4F46E5', fontWeight: '600' }}>FASTag &amp; RTO Permits</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Tolls &amp; Permits</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{tollAndPermits.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>FASTag &amp; RTO Permits</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ width: '50px', height: '50px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-file-invoice-dollar"></i>
           </div>
           <div>
-            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>Total Expenses</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B' }}>₹{totalExpense.toLocaleString()}</div>
-            <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>Cumulative Fleet Cost</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', textTransform: 'uppercase' }}>Total Expenses</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)' }}>₹{totalExpense.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600' }}>Cumulative Fleet Cost</div>
           </div>
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#ffffff' }}>
+      <div className="card" style={{ padding: '20px', borderRadius: '12px', border: '1px solid var(--c-border)', background: 'var(--c-surface)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#1E293B' }}>
-              Fleet Operations &amp; Expense Log
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
+              Trips and expenses
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748B' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--c-text-muted)' }}>
               Showing {filteredLogs.length} of {logs.length} logged entries
             </p>
           </div>
@@ -355,12 +355,12 @@ const OrgTransportLogbook = () => {
                 style={{
                   padding: '7px 12px 7px 32px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--c-border)',
                   fontSize: '13px',
                   width: '240px'
                 }}
               />
-              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: '#94A3B8', fontSize: '12px' }}></i>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--c-text-muted)', fontSize: '12px' }}></i>
             </div>
 
             <select
@@ -369,9 +369,9 @@ const OrgTransportLogbook = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Expense Heads</option>
@@ -387,9 +387,9 @@ const OrgTransportLogbook = () => {
               style={{
                 padding: '7px 12px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--c-border)',
                 fontSize: '13px',
-                background: '#ffffff'
+                background: 'var(--c-surface)'
               }}
             >
               <option value="All">All Fleet Vehicles</option>
@@ -403,14 +403,14 @@ const OrgTransportLogbook = () => {
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', textAlign: 'left' }}>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Date</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Vehicle</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Category / Head</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Amount</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Odometer Reading</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569' }}>Description / Vendor</th>
-                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: '#475569', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--c-border)', textAlign: 'left' }}>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Date</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Vehicle</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Category / Head</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Amount</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Odometer Reading</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)' }}>Description / Vendor</th>
+                <th style={{ padding: '12px 14px', fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -419,14 +419,14 @@ const OrgTransportLogbook = () => {
               ) : paginatedLogs.length > 0 ? (
                 paginatedLogs.map(l => (
                   <tr key={l.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: '#334155' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)' }}>
                       {formatDate(l.expense_date)}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <strong style={{ color: '#0F766E', fontSize: '13px' }}>
                         {l.vehicle_no}
                       </strong>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
                         {l.vehicle_type} &bull; {l.driver_name}
                       </div>
                     </td>
@@ -436,19 +436,19 @@ const OrgTransportLogbook = () => {
                         color: l.expense_head === 'Fuel' ? '#0F766E' : l.expense_head === 'Maintenance / Repair' ? '#D97706' : '#4338CA',
                         padding: '4px 8px',
                         borderRadius: '4px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         fontWeight: '700'
                       }}>
                         {l.expense_head}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '14px', fontWeight: '700', color: '#059669' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13.5px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                       ₹{Number(l.amount).toLocaleString()}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '13px', color: '#475569' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--c-text)' }}>
                       {l.odometer_km ? `${l.odometer_km.toLocaleString()} km` : '—'}
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12.5px', color: '#64748B' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                       {l.description || 'Routine log entry'}
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -462,9 +462,9 @@ const OrgTransportLogbook = () => {
                             fontSize: '12px',
                             fontWeight: '600',
                             borderRadius: '6px',
-                            background: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            color: '#334155',
+                            background: 'var(--c-surface)',
+                            border: '1px solid var(--c-border)',
+                            color: 'var(--c-text)',
                             cursor: 'pointer'
                           }}
                         >
@@ -479,9 +479,9 @@ const OrgTransportLogbook = () => {
                             fontSize: '12px',
                             fontWeight: '600',
                             borderRadius: '6px',
-                            background: '#FEF2F2',
+                            background: 'var(--c-danger-bg)',
                             border: '1px solid #FECACA',
-                            color: '#DC2626',
+                            color: 'var(--c-danger-fg)',
                             cursor: 'pointer'
                           }}
                         >
@@ -493,7 +493,7 @@ const OrgTransportLogbook = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: '#94A3B8' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'var(--c-text-muted)' }}>
                     No logbook entries found.
                   </td>
                 </tr>
@@ -529,18 +529,18 @@ const OrgTransportLogbook = () => {
           <div className="modal-content card" style={{
             width: '460px',
             maxWidth: '90%',
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             borderRadius: '12px',
-            padding: '24px',
+            padding: '18px',
             boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04)'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '10px' }}>
-              <h2 id="modalTitle" style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#1E293B' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color, var(--c-border))', paddingBottom: '10px' }}>
+              <h2 id="modalTitle" style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                 {editingLog ? 'Edit Logbook Entry' : 'Add Vehicle Log Entry'}
               </h2>
               <button 
                 type="button" 
-                style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#64748B', lineHeight: 1 }} 
+                style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--c-text-muted)', lineHeight: 1 }} 
                 onClick={handleCloseModal}
               >
                 &times;
@@ -549,7 +549,7 @@ const OrgTransportLogbook = () => {
             <form onSubmit={handleSubmit}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Expense Date</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Expense Date</label>
                   <IndianDateInput 
                     className="form-control" 
                     required 
@@ -558,7 +558,7 @@ const OrgTransportLogbook = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Category / Head</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Category / Head</label>
                   <select 
                     className="form-control"
                     value={formData.expense_head}
@@ -574,7 +574,7 @@ const OrgTransportLogbook = () => {
               </div>
 
               <div style={{ marginBottom: '14px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Fleet Vehicle</label>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Fleet Vehicle</label>
                 <select 
                   className="form-control"
                   required
@@ -592,7 +592,7 @@ const OrgTransportLogbook = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Amount (₹) {formData.expense_head === 'Trip' ? '(Optional)' : ''}</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Amount (₹) {formData.expense_head === 'Trip' ? '(Optional)' : ''}</label>
                   <input 
                     type="number" 
                     step="0.01"
@@ -605,7 +605,7 @@ const OrgTransportLogbook = () => {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Odometer (km)</label>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Odometer (km)</label>
                   <input 
                     type="number" 
                     className="form-control" 
@@ -616,7 +616,7 @@ const OrgTransportLogbook = () => {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '4px', display: 'block' }}>Description / Vendor Details</label>
+                <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '4px', display: 'block' }}>Description / Vendor Details</label>
                 <textarea 
                   className="form-control" 
                   rows="2"
@@ -626,7 +626,7 @@ const OrgTransportLogbook = () => {
                 />
               </div>
 
-              <div style={{ textAlign: 'right', marginTop: '24px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <div style={{ textAlign: 'right', marginTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button 
                   type="button" 
                   className="btn btn-outline" 
@@ -635,9 +635,9 @@ const OrgTransportLogbook = () => {
                     padding: '8px 18px',
                     borderRadius: '8px',
                     cursor: 'pointer',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#334155',
+                    background: 'var(--c-surface)',
+                    border: '1px solid var(--c-border)',
+                    color: 'var(--c-text)',
                     fontWeight: '600'
                   }}
                 >

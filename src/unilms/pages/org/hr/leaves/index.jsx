@@ -194,11 +194,11 @@ const OrgHrLeavesIndex = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -232,18 +232,18 @@ const OrgHrLeavesIndex = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
               }}
             >
               <i className="fa-solid fa-person-walking-arrow-right"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Staff Leave Management &amp; Approvals
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Staff leaves
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Track employee leave quotas, apply for leave requests, and manage approvals across departments
+                Leave balances and approvals.
               </p>
             </div>
           </div>
@@ -269,65 +269,65 @@ const OrgHrLeavesIndex = () => {
         </div>
 
         {/* Statistical KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
 
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Total Requests
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#1E293B', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>
                 {leaves.length} Filed
               </div>
-              <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                 Current Semester Count
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-calendar-days"></i>
             </div>
           </div>
 
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Pending Review
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '4px' }}>
                 {pendingCount} Pending
               </div>
-              <div style={{ fontSize: '12px', color: '#D97706', marginTop: '4px', fontWeight: '600' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', marginTop: '4px', fontWeight: '600' }}>
                 Requires HOD Sign-off
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(217, 119, 6, 0.1)', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(217, 119, 6, 0.1)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-hourglass-half"></i>
             </div>
           </div>
 
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Sanctioned Leaves
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                 {approvedCount} Sanctioned
               </div>
-              <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '4px' }}>
                 Substituted & Approved
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-circle-check"></i>
             </div>
           </div>
 
-          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+          <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Annual Quota
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '4px' }}>
+              <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '4px' }}>
                 {staffBalance?.types?.length > 0
                   ? `${staffBalance.types.reduce((s, t) => s + Number(t.annualQuota || 0), 0)} Days / Yr`
                   : 'Per HR Policy'}
@@ -338,7 +338,7 @@ const OrgHrLeavesIndex = () => {
                   : 'Select staff to view policy quota'}
               </div>
             </div>
-            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+            <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
               <i className="fa-solid fa-umbrella-beach"></i>
             </div>
           </div>
@@ -346,18 +346,18 @@ const OrgHrLeavesIndex = () => {
         </div>
 
         {/* Quick Apply Card */}
-        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '22px 24px', border: '1px solid var(--border-color, #e2e8f0)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', marginBottom: '24px' }}>
-          <h3 style={{ marginTop: 0, marginBottom: '16px', fontSize: '16px', fontWeight: '700', color: '#1E293B', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-plus-circle" style={{ color: '#4F46E5' }}></i> Submit Leave Application
+        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '22px 24px', border: '1px solid var(--border-color, var(--c-border))', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', marginBottom: '16px' }}>
+          <h3 style={{ marginTop: 0, marginBottom: '16px', fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-plus-circle" style={{ color: 'var(--c-brand)' }}></i> Submit Leave Application
           </h3>
           <form onSubmit={handleApply} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', alignItems: 'end' }}>
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>Staff Member *</label>
+              <label style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>Staff Member *</label>
               <select
                 className="form-control"
                 value={applyForm.staff_id}
                 onChange={(e) => setApplyForm({ ...applyForm, staff_id: e.target.value })}
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
                 required
               >
                 <option value="">-- Choose Employee --</option>
@@ -370,12 +370,12 @@ const OrgHrLeavesIndex = () => {
             </div>
 
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>Leave Category</label>
+              <label style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>Leave Category</label>
               <select
                 className="form-control"
                 value={applyForm.leave_type}
                 onChange={(e) => setApplyForm({ ...applyForm, leave_type: e.target.value })}
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
               >
                 {staffBalance?.enforced ? (
                   <>
@@ -389,36 +389,36 @@ const OrgHrLeavesIndex = () => {
                 ))}
               </select>
               {staffBalance?.enforced && (
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                   {staffBalance.appliedEmploymentType} · {staffBalance.year}
                 </div>
               )}
             </div>
 
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>Start Date</label>
+              <label style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>Start Date</label>
               <IndianDateInput
                 required
                 value={applyForm.start_date}
                 onChange={(val) => setApplyForm({ ...applyForm, start_date: val })}
                 className="form-control"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>End Date</label>
+              <label style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>End Date</label>
               <IndianDateInput
                 required
                 value={applyForm.end_date}
                 onChange={(val) => setApplyForm({ ...applyForm, end_date: val })}
                 className="form-control"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: '600', color: '#64748B', display: 'block', marginBottom: '6px' }}>Reason</label>
+              <label style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px' }}>Reason</label>
               <input
                 type="text"
                 required
@@ -426,7 +426,7 @@ const OrgHrLeavesIndex = () => {
                 value={applyForm.reason}
                 onChange={(e) => setApplyForm({ ...applyForm, reason: e.target.value })}
                 className="form-control"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--c-border)', fontSize: '13px' }}
               />
             </div>
 
@@ -434,7 +434,7 @@ const OrgHrLeavesIndex = () => {
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: '100%', height: '40px', fontWeight: '700', borderRadius: '8px', background: '#4F46E5', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                style={{ width: '100%', height: '40px', fontWeight: '700', borderRadius: '8px', background: 'var(--c-brand)', color: '#fff', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
                 <i className="fa-solid fa-paper-plane"></i> Submit Request
               </button>
@@ -443,13 +443,13 @@ const OrgHrLeavesIndex = () => {
         </div>
 
         {/* Requests Table */}
-        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, #e2e8f0)' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', background: 'var(--card-bg, #fff)' }}>
+        <div className="card" style={{ padding: '0', overflow: 'hidden', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: '1px solid var(--border-color, var(--c-border))' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color, var(--c-border))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', background: 'var(--card-bg, #fff)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#1E293B' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: 'var(--c-text-strong)' }}>
                 All Staff Leave History & Requests
               </h3>
-              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
+              <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
                 {filteredLeaves.length} Total
               </span>
             </div>
@@ -459,7 +459,7 @@ const OrgHrLeavesIndex = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="form-control"
-                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               >
                 <option value="All">All Statuses</option>
                 <option value="Pending">Pending Only</option>
@@ -471,7 +471,7 @@ const OrgHrLeavesIndex = () => {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="form-control"
-                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)' }}
               >
                 <option value="All">All Categories</option>
                 {availableCategories.map(cat => (
@@ -485,7 +485,7 @@ const OrgHrLeavesIndex = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-control"
                 placeholder="Search staff or leave type..."
-                style={{ height: '38px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #cbd5e1', minWidth: '240px' }}
+                style={{ height: '38px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--c-border)', minWidth: '240px' }}
               />
             </div>
           </div>
@@ -515,17 +515,17 @@ const OrgHrLeavesIndex = () => {
                   </tr>
                 ) : (
                   paginatedLeaves.map((l) => (
-                    <tr key={l.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <tr key={l.id} style={{ borderBottom: '1px solid var(--border-color, var(--c-border))' }}>
                       <td style={{ padding: '14px 20px' }}>
-                        <strong style={{ color: '#1E293B' }}>{l.full_name}</strong>
+                        <strong style={{ color: 'var(--c-text-strong)' }}>{l.full_name}</strong>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{l.employee_code} • {l.department}</div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: '#4F46E5', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
+                        <span className="badge" style={{ background: 'rgba(79, 70, 229, 0.1)', color: 'var(--c-brand)', fontWeight: '700', fontSize: '12px', padding: '4px 10px', borderRadius: '6px' }}>
                           {l.leave_type}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13.5px' }}>
+                      <td style={{ padding: '14px 20px', fontSize: '13px' }}>
                         <strong>{l.start_date}</strong> to <strong>{l.end_date}</strong>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '13px', color: 'var(--text-muted, #64748b)', maxWidth: '220px' }}>
@@ -543,7 +543,7 @@ const OrgHrLeavesIndex = () => {
                           {l.status}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '12.5px', color: '#64748B' }}>
+                      <td style={{ padding: '14px 20px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
                         {l.remarks}
                       </td>
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
@@ -553,7 +553,7 @@ const OrgHrLeavesIndex = () => {
                               type="button"
                               className="btn btn-outline"
                               onClick={() => handleStatusChange(l.id, 'Approved')}
-                              style={{ padding: '5px 10px', fontSize: '12px', color: '#059669', borderColor: '#a7f3d0', borderRadius: '6px', cursor: 'pointer' }}
+                              style={{ padding: '5px 10px', fontSize: '12px', color: 'var(--c-success-fg)', borderColor: '#a7f3d0', borderRadius: '6px', cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-check"></i> Approve
                             </button>
@@ -561,13 +561,13 @@ const OrgHrLeavesIndex = () => {
                               type="button"
                               className="btn btn-outline"
                               onClick={() => handleStatusChange(l.id, 'Rejected')}
-                              style={{ padding: '5px 10px', fontSize: '12px', color: '#DC2626', borderColor: '#fecaca', borderRadius: '6px', cursor: 'pointer' }}
+                              style={{ padding: '5px 10px', fontSize: '12px', color: 'var(--c-danger-fg)', borderColor: '#fecaca', borderRadius: '6px', cursor: 'pointer' }}
                             >
                               <i className="fa-solid fa-xmark"></i> Reject
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '600' }}>Closed</span>
+                          <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600' }}>Closed</span>
                         )}
                       </td>
                     </tr>

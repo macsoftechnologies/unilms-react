@@ -26,13 +26,13 @@ export default function PublicVerifyCertificate() {
   }, []);
 
   return (
-    <div style={{ maxWidth: '580px', margin: '60px auto', padding: '24px', background: '#fff', borderRadius: '14px', border: '1px solid #E5E7EB' }}>
+    <div style={{ maxWidth: '580px', margin: '60px auto', padding: '24px', background: 'var(--c-surface)', borderRadius: '14px', border: '1px solid var(--c-border)' }}>
       <h2 style={{ marginTop: 0 }}>Verify Internship Certificate</h2>
       <form onSubmit={(e) => { e.preventDefault(); verify(code); }} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
         <input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter 12-character verification code" className="form-control" />
         <button type="submit" className="btn btn-primary">Verify</button>
       </form>
-      {error && <div style={{ padding: '12px', background: '#FEE2E2', color: '#991B1B', borderRadius: '8px' }}>{error}</div>}
+      {error && <div style={{ padding: '12px', background: 'var(--c-danger-bg)', color: '#991B1B', borderRadius: '8px' }}>{error}</div>}
       {result && (
         <div style={{ padding: '16px', background: result.status === 'Valid' ? '#ECFDF5' : '#FEF2F2', borderRadius: '10px', border: `1px solid ${result.status === 'Valid' ? '#A7F3D0' : '#FECACA'}` }}>
           <h3 style={{ margin: '0 0 8px', color: result.status === 'Valid' ? '#065F46' : '#991B1B' }}>Status: {result.status}</h3>

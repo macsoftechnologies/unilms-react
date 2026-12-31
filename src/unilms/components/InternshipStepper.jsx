@@ -54,7 +54,7 @@ const InternshipStepper = ({ app }) => {
             <React.Fragment key={step.key}>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: isDone || isCurrent ? 700 : 600,
                   padding: '3px 9px',
                   borderRadius: '999px',
@@ -67,19 +67,19 @@ const InternshipStepper = ({ app }) => {
                 {step.label}
               </span>
               {idx < STEPS.length - 1 && (
-                <span style={{ color: '#CBD5E1', fontSize: '11px' }}>→</span>
+                <span style={{ color: '#CBD5E1', fontSize: '12px' }}>→</span>
               )}
             </React.Fragment>
           );
         })}
         {rejected && (
-          <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: '#FEE2E2', color: '#B91C1C', border: '1px solid #FECACA' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', border: '1px solid #FECACA' }}>
             Not selected
           </span>
         )}
       </div>
       {nextAction && (
-        <div style={{ fontSize: '11.5px', color: rejected ? '#B91C1C' : '#475569', marginTop: '6px', fontWeight: 600 }}>
+        <div style={{ fontSize: '12px', color: rejected ? '#B91C1C' : '#475569', marginTop: '6px', fontWeight: 600 }}>
           Next: {nextAction}
         </div>
       )}

@@ -98,7 +98,7 @@ const LmsCareerPortfolio = () => {
   };
 
   if (loading) {
-    return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading portfolio...</div>;
+    return <div style={{ padding: '28px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading portfolio...</div>;
   }
 
   return (
@@ -109,7 +109,7 @@ const LmsCareerPortfolio = () => {
             <div className="portfolio-hero-badge">
               <i className="fa-solid fa-globe"></i> Digital Portfolio
             </div>
-            <span style={{ background: 'rgba(255,255,255,0.22)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.35)', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700' }}>
+            <span style={{ background: 'rgba(255,255,255,0.22)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.35)', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '700' }}>
               {isPublic ? 'Public Link Active' : 'Private (Default)'}
             </span>
           </div>
@@ -137,7 +137,7 @@ const LmsCareerPortfolio = () => {
                 background: 'rgba(255,255,255,0.35)', position: 'relative', display: 'inline-block',
               }}>
                 <span style={{
-                  width: '8px', height: '8px', borderRadius: '50%', background: '#ffffff',
+                  width: '8px', height: '8px', borderRadius: '50%', background: 'var(--c-surface)',
                   position: 'absolute', top: '1px', left: isPublic ? '9px' : '1px', transition: 'left 0.15s',
                 }} />
               </span>
@@ -165,7 +165,7 @@ const LmsCareerPortfolio = () => {
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '6px',
                     padding: '7px 14px', borderRadius: '999px', fontSize: '12.5px', fontWeight: 700,
-                    background: '#ffffff', color: '#1e1b4b', textDecoration: 'none',
+                    background: 'var(--c-surface)', color: '#1e1b4b', textDecoration: 'none',
                   }}
                 >
                   <i className="fa-solid fa-arrow-up-right-from-square"></i>
@@ -175,7 +175,7 @@ const LmsCareerPortfolio = () => {
             )}
           </div>
           {isPublic && portfolioUrl ? (
-            <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.82)' }}>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.82)' }}>
               {portfolioUrl.replace(/^https?:\/\//, '')}
             </div>
           ) : (
@@ -222,15 +222,15 @@ const LmsCareerPortfolio = () => {
       </div>
 
       <div className="section-title">Portfolio Theme & Bio</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px', marginBottom: '24px', alignItems: 'start' }}>
-        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, #e3e8ee)', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 10px rgba(0,55,112,0.05)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px', marginBottom: '16px', alignItems: 'start' }}>
+        <div style={{ background: 'var(--surface, #fff)', border: '1px solid var(--border, var(--c-border))', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 10px rgba(0,55,112,0.05)' }}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '8px', color: '#475569' }}>Theme Selector</label>
+            <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '8px', color: 'var(--c-text)' }}>Theme Selector</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               {[
                 { key: 'minimal', label: 'Navy', color: '#1e3a8a' },
-                { key: 'developer', label: 'Emerald', color: '#10b981' },
-                { key: 'creative', label: 'Indigo', color: '#533afd' },
+                { key: 'developer', label: 'Emerald', color: 'var(--c-success-fg)' },
+                { key: 'creative', label: 'Indigo', color: 'var(--c-brand)' },
                 { key: 'academic', label: 'Amber', color: '#f59e0b' },
               ].map((t) => (
                 <button
@@ -249,7 +249,7 @@ const LmsCareerPortfolio = () => {
                   {selectedTheme === t.key && <i className="fa-solid fa-check"></i>}
                 </button>
               ))}
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'capitalize' }}>
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-text-muted)', textTransform: 'capitalize' }}>
                 {selectedTheme}
               </span>
             </div>
@@ -262,7 +262,7 @@ const LmsCareerPortfolio = () => {
                 value={headline}
                 onChange={(e) => setHeadline(e.target.value)}
                 placeholder="e.g., Final Year B.Tech CSE Student | Full-Stack Developer"
-                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--c-border)' }}
               />
             </div>
             <div>
@@ -272,7 +272,7 @@ const LmsCareerPortfolio = () => {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Short introduction for recruiters (do not include phone/email here; public view hides contact info)..."
-                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+                style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--c-border)' }}
               />
             </div>
             <div>
@@ -289,18 +289,18 @@ const LmsCareerPortfolio = () => {
             borderRadius: '18px',
             background: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #2563eb 100%)',
             color: '#fff',
-            padding: '24px',
+            padding: '18px',
             display: 'grid',
             gap: '12px',
             textAlign: 'center',
             boxShadow: '0 12px 28px rgba(37, 99, 235, 0.22)',
           }}
         >
-          <div style={{ width: '64px', height: '64px', borderRadius: '999px', background: 'rgba(255,255,255,0.2)', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 800 }}>
+          <div style={{ width: '64px', height: '64px', borderRadius: '999px', background: 'rgba(255,255,255,0.2)', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 700 }}>
             {(user?.name || 'S').charAt(0).toUpperCase()}
           </div>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 800 }}>{user?.name || 'Student Portfolio'}</div>
+            <div style={{ fontSize: '18px', fontWeight: 700 }}>{user?.name || 'Student Portfolio'}</div>
             <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.88)', marginTop: '4px' }}>
               {headline || `${education?.program || 'Undergraduate'} Student`}
             </div>
@@ -308,7 +308,7 @@ const LmsCareerPortfolio = () => {
           {skills.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
               {skills.slice(0, 6).map((s, i) => (
-                <span key={i} style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(255,255,255,0.16)', fontSize: '11.5px', fontWeight: 700 }}>
+                <span key={i} style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(255,255,255,0.16)', fontSize: '12px', fontWeight: 700 }}>
                   {String(s?.name || s)}
                 </span>
               ))}
@@ -316,7 +316,7 @@ const LmsCareerPortfolio = () => {
           )}
           {isPublic && portfolioUrl && (
             <div>
-              <a href={portfolioUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '6px 14px', borderRadius: '999px', background: '#fff', color: '#1e3a8a', fontSize: '12px', fontWeight: 800, textDecoration: 'none' }}>
+              <a href={portfolioUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', padding: '6px 14px', borderRadius: '999px', background: 'var(--c-surface)', color: '#1e3a8a', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
                 Preview Public Page →
               </a>
             </div>
@@ -332,21 +332,21 @@ const LmsCareerPortfolio = () => {
             value={newProj.title}
             onChange={(e) => setNewProj((p) => ({ ...p, title: e.target.value }))}
             placeholder="Project title"
-            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', flex: '1 1 180px' }}
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', flex: '1 1 180px' }}
           />
           <input
             type="text"
             value={newProj.tech}
             onChange={(e) => setNewProj((p) => ({ ...p, tech: e.target.value }))}
             placeholder="Tech stack (e.g. React, NestJS)"
-            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', flex: '1 1 180px' }}
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', flex: '1 1 180px' }}
           />
           <input
             type="text"
             value={newProj.description}
             onChange={(e) => setNewProj((p) => ({ ...p, description: e.target.value }))}
             placeholder="Short description"
-            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', flex: '2 1 240px' }}
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--c-border)', flex: '2 1 240px' }}
           />
           <button type="submit" className="btn btn-sm btn-primary">Add Project</button>
         </form>
@@ -354,8 +354,8 @@ const LmsCareerPortfolio = () => {
         <div className="projects-grid">
           {projects.length === 0 ? (
             <div style={{ gridColumn: '1 / -1', padding: '36px', textAlign: 'center', background: 'var(--surface)', border: '1px dashed var(--border)', borderRadius: '16px' }}>
-              <i className="fa-solid fa-folder-open" style={{ fontSize: '32px', color: '#94a3b8', marginBottom: '8px', display: 'block' }}></i>
-              <div style={{ fontWeight: '800', fontSize: '15px', color: 'var(--text-main, #0F172A)' }}>No Showcase Projects Added Yet</div>
+              <i className="fa-solid fa-folder-open" style={{ fontSize: '32px', color: 'var(--c-text-muted)', marginBottom: '8px', display: 'block' }}></i>
+              <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main, #0F172A)' }}>No Showcase Projects Added Yet</div>
             </div>
           ) : (
             projects.map((p, idx) => (

@@ -202,18 +202,18 @@ const OrgStudentsImport = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
             }}
           >
             <i className="fa-solid fa-file-import"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Bulk Student Import (CSV / Excel)
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Import students
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Upload a CSV file or load standard cohort batches to create multiple student master records
+              Add many students from a CSV file.
             </p>
           </div>
         </div>
@@ -237,7 +237,7 @@ const OrgStudentsImport = () => {
         <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '14px', padding: '20px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
             <div>
-              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e3a8a' }}>
+              <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#1e3a8a' }}>
                 One-Time Student Passwords (Shown Once)
               </h4>
               <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#1e40af' }}>
@@ -253,7 +253,7 @@ const OrgStudentsImport = () => {
               </button>
             </div>
           </div>
-          <div className="table-responsive" style={{ maxHeight: '260px', overflowY: 'auto', background: '#fff', borderRadius: '10px', border: '1px solid #dbeafe' }}>
+          <div className="table-responsive" style={{ maxHeight: '260px', overflowY: 'auto', background: 'var(--c-surface)', borderRadius: '10px', border: '1px solid #dbeafe' }}>
             <table className="table" style={{ margin: 0 }}>
               <thead>
                 <tr>
@@ -276,11 +276,11 @@ const OrgStudentsImport = () => {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '16px', alignItems: 'start' }}>
         {/* Upload Form Card */}
-        <div className="card" style={{ padding: '28px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '18px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-cloud-arrow-up" style={{ color: '#7c3aed' }}></i> Upload & Process CSV File
+        <div className="card" style={{ padding: '20px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '18px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-cloud-arrow-up" style={{ color: 'var(--c-brand)' }}></i> Upload & Process CSV File
           </h3>
 
           <form onSubmit={handleImportSubmit}>
@@ -305,10 +305,10 @@ const OrgStudentsImport = () => {
               </small>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '24px' }}>
+            <div className="form-group" style={{ marginBottom: '16px' }}>
               <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>CSV Data File *</label>
-              <div style={{ border: '2px dashed #cbd5e1', padding: '24px', borderRadius: '10px', textAlign: 'center', background: '#f8fafc', cursor: 'pointer' }}>
-                <i className="fa-solid fa-file-csv" style={{ fontSize: '36px', color: '#7c3aed', marginBottom: '10px', display: 'block' }}></i>
+              <div style={{ border: '2px dashed var(--c-border)', padding: '18px', borderRadius: '10px', textAlign: 'center', background: 'var(--c-surface-subtle)', cursor: 'pointer' }}>
+                <i className="fa-solid fa-file-csv" style={{ fontSize: '36px', color: 'var(--c-brand)', marginBottom: '10px', display: 'block' }}></i>
                 <input 
                   type="file" 
                   accept=".csv" 
@@ -316,7 +316,7 @@ const OrgStudentsImport = () => {
                   style={{ display: 'none' }} 
                   id="csv-file-input" 
                 />
-                <label htmlFor="csv-file-input" style={{ cursor: 'pointer', fontWeight: '700', color: '#7c3aed', display: 'block' }}>
+                <label htmlFor="csv-file-input" style={{ cursor: 'pointer', fontWeight: '700', color: 'var(--c-brand)', display: 'block' }}>
                   {fileSelected ? fileSelected : 'Click to select CSV file from your device'}
                 </label>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -335,7 +335,7 @@ const OrgStudentsImport = () => {
                   padding: '12px 20px', 
                   borderRadius: '10px', 
                   fontWeight: '700', 
-                  background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', 
+                  background: 'var(--c-brand)', 
                   border: 'none', 
                   boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', 
                   color: '#fff', 
@@ -363,7 +363,7 @@ const OrgStudentsImport = () => {
 
         {/* Specifications Card */}
         <div className="card" style={{ padding: '26px', borderRadius: '14px', background: 'rgba(124, 58, 237, 0.03)', border: '1px solid rgba(124, 58, 237, 0.18)' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '14px', color: '#7c3aed', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '14px', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fa-solid fa-circle-info"></i> CSV Column Specifications
           </h3>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '16px' }}>
@@ -371,27 +371,27 @@ const OrgStudentsImport = () => {
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>roll_number</span>
-              <span className="badge" style={{ background: '#fee2e2', color: '#ef4444', fontWeight: '700' }}>Required</span>
+              <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontWeight: '700' }}>Required</span>
             </div>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>first_name</span>
-              <span className="badge" style={{ background: '#fee2e2', color: '#ef4444', fontWeight: '700' }}>Required</span>
+              <span className="badge" style={{ background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontWeight: '700' }}>Required</span>
             </div>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>last_name</span>
               <span style={{ color: 'var(--text-muted)' }}>Optional</span>
             </div>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>email, phone</span>
               <span style={{ color: 'var(--text-muted)' }}>Optional</span>
             </div>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>parent_name, parent_phone</span>
               <span style={{ color: 'var(--text-muted)' }}>Optional</span>
             </div>
-            <div style={{ background: '#fff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ background: 'var(--c-surface)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>gender, status</span>
               <span style={{ color: 'var(--text-muted)' }}>Default: Active</span>
             </div>

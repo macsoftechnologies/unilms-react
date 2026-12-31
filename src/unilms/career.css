@@ -28,7 +28,7 @@
     background: var(--bg-canvas);
     color: var(--text-main);
     min-height: 100vh;
-    font-family: 'Plus Jakarta Sans', 'SF Pro Display', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -87,7 +87,7 @@ html.dark-mode .career-layout-container,
 }
 
 .career-topbar .ct-brand-text {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 15px;
     font-weight: 800;
     color: #ffffff;
@@ -114,7 +114,7 @@ html.dark-mode .career-layout-container,
     border-radius: 10px;
     font-size: 12.5px;
     font-weight: 600;
-    color: #94a3b8;
+    color: var(--c-text-muted);
     text-decoration: none;
     transition: all 0.2s ease;
     white-space: nowrap;
@@ -151,7 +151,7 @@ html.dark-mode .career-layout-container,
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #94a3b8;
+    color: var(--c-text-muted);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -170,7 +170,7 @@ html.dark-mode .career-layout-container,
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #94a3b8;
+    color: var(--c-text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -281,7 +281,7 @@ html.dark-mode .career-layout-container,
     backdrop-filter: blur(10px);
     padding: 6px 16px;
     border-radius: 24px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: #a78bfa;
     text-transform: uppercase;
@@ -290,7 +290,7 @@ html.dark-mode .career-layout-container,
 }
 
 .career-hero h1 {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 32px !important;
     font-weight: 800 !important;
     color: #ffffff !important;
@@ -377,12 +377,12 @@ html.dark-mode .career-layout-container,
 
 .stat-icon-box.purple {
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 .stat-icon-box.green {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .stat-icon-box.amber {
@@ -392,11 +392,11 @@ html.dark-mode .career-layout-container,
 
 .stat-icon-box.red {
     background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
+    color: var(--c-danger-fg);
 }
 
 .stat-value {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 26px;
     font-weight: 800;
     color: var(--text-main);
@@ -412,7 +412,7 @@ html.dark-mode .career-layout-container,
 
 /* Module Cards Grid */
 .career-section-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 18px;
     font-weight: 800;
     color: var(--text-main);
@@ -498,7 +498,7 @@ html.dark-mode .career-layout-container,
 
 .module-icon-circle.m1 {
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(167, 139, 250, 0.15));
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 .module-icon-circle.m2 {
@@ -508,7 +508,7 @@ html.dark-mode .career-layout-container,
 
 .module-icon-circle.m3 {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(52, 211, 153, 0.15));
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .module-icon-circle.m4 {
@@ -527,7 +527,7 @@ html.dark-mode .career-layout-container,
 }
 
 .module-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 16px;
     font-weight: 700;
     color: var(--text-main);
@@ -551,7 +551,7 @@ html.dark-mode .career-layout-container,
 .module-tag {
     padding: 3px 10px;
     border-radius: 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     background: var(--bg-canvas);
     border: 1px solid var(--border);
@@ -613,7 +613,7 @@ html.dark-mode .career-layout-container,
 }
 
 .gs-step-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 13.5px;
     font-weight: 700;
     color: var(--text-main);
@@ -621,7 +621,7 @@ html.dark-mode .career-layout-container,
 }
 
 .gs-step-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--text-muted);
     line-height: 1.55;
 }
@@ -655,7 +655,7 @@ html.dark-mode .career-layout-container,
     border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 5px 14px;
     border-radius: 20px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #a5b4fc;
     text-transform: uppercase;
@@ -664,7 +664,7 @@ html.dark-mode .career-layout-container,
 }
 
 .resume-hero h1 {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 26px !important;
     font-weight: 800 !important;
     color: #fff !important;
@@ -714,7 +714,7 @@ html.dark-mode .career-layout-container,
 }
 
 .ats-ring-value {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 36px;
     font-weight: 800;
     color: #fff;
@@ -722,7 +722,7 @@ html.dark-mode .career-layout-container,
 }
 
 .ats-ring-text {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     color: #a5b4fc;
     text-transform: uppercase;
@@ -758,7 +758,7 @@ html.dark-mode .career-layout-container,
 }
 
 .ai-suggestion-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 700;
     color: var(--text-main);
@@ -792,7 +792,7 @@ html.dark-mode .career-layout-container,
 }
 
 .section-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 18px;
     font-weight: 800;
     color: var(--text-main);
@@ -844,14 +844,14 @@ html.dark-mode .career-layout-container,
     height: 100%;
     border-radius: 8px;
     padding: 12px;
-    font-size: 6px;
+    font-size: 12px;
     line-height: 1.4;
     position: relative;
 }
 
 .tmr-clean {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--c-surface-subtle);
+    border: 1px solid var(--c-border);
 }
 
 .tmr-modern {
@@ -860,7 +860,7 @@ html.dark-mode .career-layout-container,
 }
 
 .tmr-executive {
-    background: #fffbeb;
+    background: var(--c-warning-bg);
     border: 1px solid #fde68a;
 }
 
@@ -886,7 +886,7 @@ html.dark-mode .career-layout-container,
 
 .tmr-name {
     font-weight: 800;
-    font-size: 8px;
+    font-size: 12px;
 }
 
 .tmr-line {
@@ -918,14 +918,14 @@ html.dark-mode .career-layout-container,
 }
 
 .template-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 13px;
     font-weight: 700;
     color: var(--text-main);
 }
 
 .template-tag {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
     margin-top: 2px;
@@ -943,7 +943,7 @@ html.dark-mode .career-layout-container,
     display: none;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .template-card.selected .selected-check {
@@ -978,7 +978,7 @@ html.dark-mode .career-layout-container,
 }
 
 .form-section-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 700;
     color: var(--text-main);
@@ -1005,7 +1005,7 @@ html.dark-mode .career-layout-container,
 
 .form-group label {
     display: block;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -1053,7 +1053,7 @@ html.dark-mode .career-layout-container,
     background: rgba(99, 102, 241, 0.08);
     border: 1px solid rgba(99, 102, 241, 0.2);
     color: var(--primary);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -1079,7 +1079,7 @@ html.dark-mode .career-layout-container,
 }
 
 .preview-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 700;
     color: var(--text-main);
@@ -1089,13 +1089,13 @@ html.dark-mode .career-layout-container,
 }
 
 .resume-preview-frame {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
     border-radius: 12px;
     padding: 32px 28px;
     min-height: 500px;
     box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
-    color: #0f172a;
+    color: var(--c-text-strong);
 }
 
 .rp-header {
@@ -1106,16 +1106,16 @@ html.dark-mode .career-layout-container,
 }
 
 .rp-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 22px;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--c-text-strong);
     margin-bottom: 4px;
 }
 
 .rp-subtitle {
     font-size: 12px;
-    color: #64748b;
+    color: var(--c-text-muted);
     font-weight: 600;
     letter-spacing: 0.5px;
 }
@@ -1125,8 +1125,8 @@ html.dark-mode .career-layout-container,
     justify-content: center;
     gap: 16px;
     margin-top: 8px;
-    font-size: 10.5px;
-    color: #64748b;
+    font-size: 12px;
+    color: var(--c-text-muted);
 }
 
 .rp-section {
@@ -1134,13 +1134,13 @@ html.dark-mode .career-layout-container,
 }
 
 .rp-section-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #6366f1;
-    border-bottom: 1px solid #e2e8f0;
+    color: var(--c-brand);
+    border-bottom: 1px solid var(--c-border);
     padding-bottom: 4px;
     margin-bottom: 10px;
 }
@@ -1158,23 +1158,23 @@ html.dark-mode .career-layout-container,
 .rp-item-title {
     font-size: 12.5px;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--c-text-strong);
 }
 
 .rp-item-date {
-    font-size: 10.5px;
-    color: #94a3b8;
+    font-size: 12px;
+    color: var(--c-text-muted);
 }
 
 .rp-item-sub {
-    font-size: 11.5px;
-    color: #64748b;
+    font-size: 12px;
+    color: var(--c-text-muted);
     margin-top: 2px;
 }
 
 .rp-item-desc {
-    font-size: 11px;
-    color: #475569;
+    font-size: 12px;
+    color: var(--c-text);
     line-height: 1.5;
     margin-top: 4px;
 }
@@ -1188,9 +1188,9 @@ html.dark-mode .career-layout-container,
 .rp-skill-pill {
     padding: 3px 10px;
     border-radius: 6px;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 10.5px;
+    background: var(--c-surface-subtle);
+    color: var(--c-text);
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -1233,7 +1233,7 @@ html.dark-mode .career-layout-container,
     border: 1px solid rgba(255, 255, 255, 0.22);
     padding: 6px 14px;
     border-radius: 9999px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #fce7f3;
     text-transform: uppercase;
@@ -1243,7 +1243,7 @@ html.dark-mode .career-layout-container,
 }
 
 .interview-hero h1 {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 30px !important;
     font-weight: 800 !important;
     color: #ffffff !important;
@@ -1283,7 +1283,7 @@ html.dark-mode .career-layout-container,
 }
 
 .hero-mini-stat-val {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 28px;
     font-weight: 800;
     color: #ffffff;
@@ -1291,7 +1291,7 @@ html.dark-mode .career-layout-container,
 }
 
 .hero-mini-stat-label {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.85);
     margin-top: 6px;
@@ -1333,7 +1333,7 @@ html.dark-mode .career-layout-container,
     display: none;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .type-card.selected .type-check {
@@ -1353,7 +1353,7 @@ html.dark-mode .career-layout-container,
 
 .type-icon.tech {
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 .type-icon.hr {
@@ -1363,7 +1363,7 @@ html.dark-mode .career-layout-container,
 
 .type-icon.behav {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .type-icon.case {
@@ -1372,7 +1372,7 @@ html.dark-mode .career-layout-container,
 }
 
 .type-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 700;
     color: var(--text-main);
@@ -1380,7 +1380,7 @@ html.dark-mode .career-layout-container,
 }
 
 .type-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--text-muted);
 }
 
@@ -1414,7 +1414,7 @@ html.dark-mode .career-layout-container,
 }
 
 .sim-timer {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 800;
     color: var(--text-main);
@@ -1424,7 +1424,7 @@ html.dark-mode .career-layout-container,
 }
 
 .sim-question-text {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 17px;
     font-weight: 700;
     color: var(--text-main);
@@ -1495,24 +1495,24 @@ html.dark-mode .career-layout-container,
 
 .sim-nav-buttons .btn-outline {
     background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e2e8f0);
+    border: 1px solid var(--border, var(--c-border));
     color: var(--text-main, #1e293b);
 }
 
 .sim-nav-buttons .btn-outline:hover {
     background: var(--bg-canvas, #f8fafc);
-    border-color: #cbd5e1;
+    border-color: var(--c-border);
 }
 
 .sim-nav-buttons .btn-primary {
-    background: #6366f1;
+    background: var(--c-brand);
     border: 1px solid #6366f1;
     color: #ffffff;
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
 }
 
 .sim-nav-buttons .btn-primary:hover {
-    background: #4f46e5;
+    background: var(--c-brand);
     box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
 }
 
@@ -1525,7 +1525,7 @@ html.dark-mode .career-layout-container,
 }
 
 .feedback-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 15px;
     font-weight: 800;
     color: var(--text-main);
@@ -1574,7 +1574,7 @@ html.dark-mode .career-layout-container,
 }
 
 .fsr-value {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 28px;
     font-weight: 800;
     color: var(--text-main);
@@ -1582,7 +1582,7 @@ html.dark-mode .career-layout-container,
 }
 
 .fsr-text {
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -1603,7 +1603,7 @@ html.dark-mode .career-layout-container,
 }
 
 .fb-metric-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-muted);
 }
@@ -1628,7 +1628,7 @@ html.dark-mode .career-layout-container,
 }
 
 .fb-metric-val {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--text-main);
     width: 20px;
@@ -1636,7 +1636,7 @@ html.dark-mode .career-layout-container,
 }
 
 .fb-tips-box {
-    background: #fffbeb;
+    background: var(--c-warning-bg);
     border: 1px solid #fef3c7;
     border-radius: 14px;
     padding: 18px 20px;
@@ -1647,7 +1647,7 @@ html.dark-mode .career-layout-container,
 .fb-tips-title {
     font-size: 13px;
     font-weight: 800;
-    color: #d97706;
+    color: var(--c-warning-fg);
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -1660,7 +1660,7 @@ html.dark-mode .career-layout-container,
 
 .fb-tip-item {
     font-size: 12px;
-    color: #4b5563;
+    color: var(--c-text);
     line-height: 1.6;
     margin-bottom: 8px;
     padding-left: 16px;
@@ -1685,7 +1685,7 @@ html.dark-mode .career-layout-container,
 /* History Section & Table */
 .history-section {
     background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e2e8f0);
+    border: 1px solid var(--border, var(--c-border));
     border-radius: 20px;
     padding: 24px 32px;
     margin-top: 24px;
@@ -1702,12 +1702,12 @@ html.dark-mode .career-layout-container,
 .history-table th {
     text-align: left;
     padding: 16px 20px;
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-weight: 800 !important;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--text-muted, #64748b) !important;
-    border-bottom: 1px solid var(--border, #e2e8f0);
+    border-bottom: 1px solid var(--border, var(--c-border));
     background: transparent;
     white-space: nowrap;
 }
@@ -1737,7 +1737,7 @@ html.dark-mode .career-layout-container,
 
 .score-pill.high {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .score-pill.mid {
@@ -1747,7 +1747,7 @@ html.dark-mode .career-layout-container,
 
 .score-pill.low {
     background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
+    color: var(--c-danger-fg);
 }
 
 .status-pill {
@@ -1762,7 +1762,7 @@ html.dark-mode .career-layout-container,
 
 .status-pill.completed {
     background: rgba(16, 185, 129, 0.12);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .status-pill.partial {
@@ -1809,7 +1809,7 @@ html.dark-mode .career-layout-container,
     border: 1px solid rgba(255, 255, 255, 0.22);
     padding: 6px 14px;
     border-radius: 9999px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #a5f3fc;
     text-transform: uppercase;
@@ -1819,7 +1819,7 @@ html.dark-mode .career-layout-container,
 }
 
 .portfolio-hero h1 {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: var(--font-sans, 'Inter', sans-serif) !important;
     font-size: 30px !important;
     font-weight: 800 !important;
     color: #ffffff !important;
@@ -1848,7 +1848,7 @@ html.dark-mode .career-layout-container,
     width: 100px;
     height: 100px;
     border-radius: 16px;
-    background: #ffffff;
+    background: var(--c-surface);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1939,12 +1939,12 @@ html.dark-mode .career-layout-container,
 
 .ac-icon.clicks {
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 .ac-icon.recruiter {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .ac-icon.downloads {
@@ -1953,29 +1953,29 @@ html.dark-mode .career-layout-container,
 }
 
 .ac-value {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 22px;
     font-weight: 800;
     color: var(--text-main);
 }
 
 .ac-label {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-muted);
     font-weight: 600;
 }
 
 .ac-change {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .ac-change.up {
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .ac-change.down {
-    color: #ef4444;
+    color: var(--c-danger-fg);
 }
 
 .themes-row {
@@ -2012,7 +2012,7 @@ html.dark-mode .career-layout-container,
     display: none;
     align-items: center;
     justify-content: center;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .theme-card.selected .theme-selected-check {
@@ -2028,7 +2028,7 @@ html.dark-mode .career-layout-container,
 }
 
 .tp-minimal {
-    background: #f8fafc;
+    background: var(--c-surface-subtle);
 }
 
 .tp-developer {
@@ -2096,14 +2096,14 @@ html.dark-mode .career-layout-container,
 }
 
 .theme-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 12px;
     font-weight: 700;
     color: var(--text-main);
 }
 
 .theme-tag {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--text-muted);
 }
 
@@ -2125,7 +2125,7 @@ html.dark-mode .career-layout-container,
 }
 
 .pb-toolbar-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 14px;
     font-weight: 700;
     color: var(--text-main);
@@ -2180,12 +2180,12 @@ html.dark-mode .career-layout-container,
 
 .pb-si-about {
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 .pb-si-projects {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .pb-si-skills {
@@ -2213,14 +2213,14 @@ html.dark-mode .career-layout-container,
 }
 
 .pb-section-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 13.5px;
     font-weight: 700;
     color: var(--text-main);
 }
 
 .pb-section-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--text-muted);
     margin-top: 2px;
 }
@@ -2231,13 +2231,13 @@ html.dark-mode .career-layout-container,
     gap: 5px;
     padding: 4px 12px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .pb-section-status.complete {
     background: rgba(16, 185, 129, 0.12);
-    color: #10b981;
+    color: var(--c-success-fg);
 }
 
 .pb-section-status.draft {
@@ -2247,7 +2247,7 @@ html.dark-mode .career-layout-container,
 
 .pb-section-status.empty {
     background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
+    color: var(--c-danger-fg);
 }
 
 .pb-section-actions {
@@ -2289,7 +2289,7 @@ html.dark-mode .career-layout-container,
 
 .project-card {
     background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e2e8f0);
+    border: 1px solid var(--border, var(--c-border));
     border-radius: 18px;
     overflow: hidden;
     transition: all 0.3s ease;
@@ -2321,7 +2321,7 @@ html.dark-mode .career-layout-container,
 }
 
 .project-name {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 15px;
     font-weight: 700;
     color: var(--text-main, #0f172a);
@@ -2344,10 +2344,10 @@ html.dark-mode .career-layout-container,
 .project-tech-tag {
     padding: 3px 10px;
     border-radius: 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     background: rgba(99, 102, 241, 0.08);
-    color: #6366f1;
+    color: var(--c-brand);
 }
 
 /* =========================================================================

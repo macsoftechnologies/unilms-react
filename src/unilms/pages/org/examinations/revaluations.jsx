@@ -80,10 +80,9 @@ const OrgExaminationsRevaluations = () => {
   return (
     <section className="view-section active">
       <div className="view-header" style={{ marginBottom: '18px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>Revaluation &amp; Recounting</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Revaluation</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '4px 0 0' }}>
-          Requests from students after results are published. Enter the re-checked marks to complete a request; the
-          regulation decides the final marks (usually the higher of old and new) and the grade and backlog are updated.
+          Student re-check requests; enter the re-checked marks.
         </p>
       </div>
 
@@ -111,7 +110,7 @@ const OrgExaminationsRevaluations = () => {
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="table" style={{ width: '100%', fontSize: '13px', margin: 0 }}>
           <thead>
-            <tr style={{ background: '#F8FAFC' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)' }}>
               <th style={{ padding: '10px' }}>Applied on</th>
               <th>Student</th>
               <th>Exam / Subject</th>
@@ -125,9 +124,9 @@ const OrgExaminationsRevaluations = () => {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="9" style={{ padding: '30px', textAlign: 'center', color: '#64748B' }}>Loading…</td></tr>
+              <tr><td colSpan="9" style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading…</td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan="9" style={{ padding: '30px', textAlign: 'center', color: '#64748B' }}>No requests.</td></tr>
+              <tr><td colSpan="9" style={{ padding: '30px', textAlign: 'center', color: 'var(--c-text-muted)' }}>No requests.</td></tr>
             ) : (
               filtered.map((r) => {
                 const c = STATUS_COLORS[r.status] || STATUS_COLORS.Cancelled;
@@ -136,20 +135,20 @@ const OrgExaminationsRevaluations = () => {
                     <td style={{ padding: '10px' }}>{fmtDate(r.createdAt)}</td>
                     <td>
                       <div style={{ fontWeight: 700 }}>{r.studentName}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{r.rollNumber} · {r.batch}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{r.rollNumber} · {r.batch}</div>
                     </td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{r.subjectCode} — {r.subjectName}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{r.examTitle}</div>
-                      {r.reason && <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '2px' }}>“{r.reason}”</div>}
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{r.examTitle}</div>
+                      {r.reason && <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '2px' }}>“{r.reason}”</div>}
                     </td>
                     <td>{r.type === 'RECOUNTING' ? 'Recounting' : 'Revaluation'}</td>
                     <td>{r.oldMarks} / {r.maxMarks ?? '—'}</td>
                     <td>{r.newMarks ?? '—'}</td>
                     <td style={{ fontWeight: 700 }}>{r.finalMarks ?? '—'}</td>
                     <td>
-                      <span style={{ background: c.bg, color: c.fg, padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '11.5px' }}>{r.status === 'Applied' ? 'Waiting' : r.status}</span>
-                      {r.remarks && <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px', maxWidth: '200px' }}>{r.remarks}</div>}
+                      <span style={{ background: c.bg, color: c.fg, padding: '2px 8px', borderRadius: '6px', fontWeight: 700, fontSize: '12px' }}>{r.status === 'Applied' ? 'Waiting' : r.status}</span>
+                      {r.remarks && <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '3px', maxWidth: '200px' }}>{r.remarks}</div>}
                     </td>
                     <td style={{ textAlign: 'right', paddingRight: '12px', whiteSpace: 'nowrap' }}>
                       {r.status === 'Applied' && (
@@ -173,16 +172,16 @@ const OrgExaminationsRevaluations = () => {
 
       {modal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '16px' }}>
-          <form onSubmit={submit} style={{ background: '#fff', borderRadius: '12px', padding: '20px', width: '100%', maxWidth: '440px' }}>
+          <form onSubmit={submit} style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '20px', width: '100%', maxWidth: '440px' }}>
             <h4 style={{ margin: '0 0 6px' }}>{modal.action === 'COMPLETE' ? 'Enter re-checked marks' : 'Reject request'}</h4>
-            <div style={{ fontSize: '13px', color: '#475569', marginBottom: '12px' }}>
+            <div style={{ fontSize: '13px', color: 'var(--c-text)', marginBottom: '12px' }}>
               {modal.row.studentName} ({modal.row.rollNumber}) · {modal.row.subjectCode} · old marks {modal.row.oldMarks} / {modal.row.maxMarks ?? '—'}
             </div>
             {modal.action === 'COMPLETE' && (
               <div style={{ marginBottom: '10px' }}>
                 <label className="form-label">Re-checked marks (0 to {modal.row.maxMarks ?? 100}) *</label>
                 <input type="number" step="0.5" min="0" max={modal.row.maxMarks ?? 100} className="form-control" value={modal.newMarks} onChange={(e) => setModal({ ...modal, newMarks: e.target.value })} autoFocus />
-                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '4px' }}>
                   The regulation's rule is applied: usually the student keeps the higher of the old and the new marks.
                 </div>
               </div>

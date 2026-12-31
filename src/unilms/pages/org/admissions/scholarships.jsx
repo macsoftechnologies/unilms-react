@@ -166,13 +166,13 @@ const OrgAdmissionsScholarships = () => {
   const getStatusBadge = (st) => {
     switch (st) {
       case 'disbursed':
-        return { bg: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', label: 'DISBURSED' };
+        return { bg: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)', label: 'DISBURSED' };
       case 'approved':
         return { bg: 'rgba(59, 130, 246, 0.12)', color: '#2563EB', border: '1px solid rgba(59, 130, 246, 0.25)', label: 'APPROVED' };
       case 'rejected':
-        return { bg: 'rgba(239, 68, 68, 0.12)', color: '#DC2626', border: '1px solid rgba(239, 68, 68, 0.25)', label: 'REJECTED' };
+        return { bg: 'rgba(239, 68, 68, 0.12)', color: 'var(--c-danger-fg)', border: '1px solid rgba(239, 68, 68, 0.25)', label: 'REJECTED' };
       default:
-        return { bg: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', label: 'APPLIED' };
+        return { bg: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)', label: 'APPLIED' };
     }
   };
 
@@ -194,7 +194,7 @@ const OrgAdmissionsScholarships = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600',
             animation: 'modalFadeIn 0.2s ease'
           }}
@@ -234,18 +234,18 @@ const OrgAdmissionsScholarships = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-award"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Scholarships &amp; Financial Aid Tracking
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Scholarships
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage institutional grants, government merit disbursements &amp; financial welfare programs
+                Scholarships and financial aid.
               </p>
             </div>
           </div>
@@ -278,12 +278,12 @@ const OrgAdmissionsScholarships = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Total Sanctioned Aid */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-hand-holding-dollar"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Total Sanctioned Aid</div>
-              <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>
                 ₹{totalAwarded.toLocaleString('en-IN')}
               </div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
@@ -294,15 +294,15 @@ const OrgAdmissionsScholarships = () => {
 
           {/* Card 2: Disbursed Funds */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-money-bill-transfer"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Disbursed Funds</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>
                 ₹{totalDisbursed.toLocaleString('en-IN')}
               </div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-circle-check"></i>
                 <span>Direct bank transfers done</span>
               </div>
@@ -325,12 +325,12 @@ const OrgAdmissionsScholarships = () => {
 
           {/* Card 4: Pending Approvals */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-hourglass-half"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Pending Approvals</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>
                 {scholarships.filter((s) => s.status === 'applied').length}
               </div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
@@ -341,9 +341,9 @@ const OrgAdmissionsScholarships = () => {
         </div>
 
         {/* Add / Edit Form Card */}
-        <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '24px', marginBottom: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', padding: '18px', marginBottom: '16px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1E1B4B', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#1E1B4B', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-hand-holding-dollar'}></i>
               {editingId ? 'Edit Scholarship Record' : 'Record New Scholarship Grant'}
             </h3>
@@ -351,7 +351,7 @@ const OrgAdmissionsScholarships = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                style={{ background: 'none', border: 'none', color: '#EF4444', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
               >
                 Cancel Edit
               </button>
@@ -360,8 +360,8 @@ const OrgAdmissionsScholarships = () => {
 
           <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '16px', alignItems: 'end' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
-                Select Student <span style={{ color: '#EF4444' }}>*</span>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
+                Select Student <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
               </label>
               <select
                 value={studentId}
@@ -369,7 +369,7 @@ const OrgAdmissionsScholarships = () => {
                 className="form-control"
                 required
                 disabled={!!editingId}
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
               >
                 <option value="">-- Choose Student / Applicant --</option>
                 {studentsList.map((s) => (
@@ -381,8 +381,8 @@ const OrgAdmissionsScholarships = () => {
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
-                Scholarship Name <span style={{ color: '#EF4444' }}>*</span>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
+                Scholarship Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
               </label>
               <input
                 type="text"
@@ -391,12 +391,12 @@ const OrgAdmissionsScholarships = () => {
                 className="form-control"
                 required
                 placeholder="e.g. Merit Fellowship"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
               />
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
                 Funding Agency / Source
               </label>
               <input
@@ -405,13 +405,13 @@ const OrgAdmissionsScholarships = () => {
                 onChange={(e) => setDonorName(e.target.value)}
                 className="form-control"
                 placeholder="e.g. AICTE / State Trust"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
               />
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
-                Grant Amount (₹) <span style={{ color: '#EF4444' }}>*</span>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
+                Grant Amount (₹) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
               </label>
               <input
                 type="number"
@@ -422,20 +422,20 @@ const OrgAdmissionsScholarships = () => {
                 className="form-control"
                 required
                 placeholder="e.g. 50000"
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
               />
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '6px' }}>
-                Status <span style={{ color: '#EF4444' }}>*</span>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '6px' }}>
+                Status <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 className="form-control"
                 required
-                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid #E5E7EB', padding: '0 12px', fontSize: '13.5px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13px' }}
               >
                 <option value="applied">Applied</option>
                 <option value="approved">Approved</option>
@@ -451,9 +451,9 @@ const OrgAdmissionsScholarships = () => {
                 height: '40px',
                 borderRadius: '8px',
                 border: 'none',
-                background: '#7C3AED',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
-                fontSize: '13.5px',
+                fontSize: '13px',
                 fontWeight: '600',
                 cursor: 'pointer',
                 boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'
@@ -468,14 +468,14 @@ const OrgAdmissionsScholarships = () => {
         {/* Filter and Search Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ position: 'relative', flex: '1 1 220px', minWidth: 'min(100%, 200px)', maxWidth: '340px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }}></i>
             <input
               type="text"
               placeholder="Search student, roll number, or grant..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="form-control"
-              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13.5px', width: '100%' }}
+              style={{ paddingLeft: '38px', height: '40px', borderRadius: '10px', fontSize: '13px', width: '100%' }}
             />
           </div>
 
@@ -505,10 +505,10 @@ const OrgAdmissionsScholarships = () => {
         </div>
 
         {/* Table Card */}
-        <div className="table-container" style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
+        <div className="table-container" style={{ background: 'var(--c-surface)', borderRadius: '16px', border: '1px solid var(--border-color)', overflowX: 'auto', WebkitOverflowScrolling: 'touch', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
           <table className="data-table" style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--border-color)' }}>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Student</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Roll Number</th>
                 <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Scholarship Scheme</th>
@@ -527,22 +527,22 @@ const OrgAdmissionsScholarships = () => {
                   return (
                     <tr key={sc.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: '#1E293B', fontSize: '14px' }}>{sc.student_name}</strong>
+                        <strong style={{ color: 'var(--c-text-strong)', fontSize: '13.5px' }}>{sc.student_name}</strong>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <strong style={{ color: '#7C3AED', fontSize: '13px' }}>{sc.roll_number}</strong>
+                        <strong style={{ color: 'var(--c-brand)', fontSize: '13px' }}>{sc.roll_number}</strong>
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13.5px', color: '#1E293B' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text-strong)' }}>
                         {sc.scholarship_name}
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#64748B' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text-muted)' }}>
                         {sc.donor_name}
                       </td>
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: '#10B981', fontSize: '14px' }}>
+                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13.5px' }}>
                         ₹{sc.amount.toLocaleString('en-IN')}
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ background: badge.bg, color: badge.color, border: badge.border, padding: '4px 10px', borderRadius: '16px', fontSize: '11.5px', fontWeight: '700' }}>
+                        <span style={{ background: badge.bg, color: badge.color, border: badge.border, padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '700' }}>
                           {badge.label}
                         </span>
                       </td>
@@ -555,7 +555,7 @@ const OrgAdmissionsScholarships = () => {
                               className="btn btn-sm btn-success"
                               style={{
                                 padding: '4px 9px',
-                                fontSize: '11.5px',
+                                fontSize: '12px',
                                 background: '#10B981',
                                 color: '#fff',
                                 border: 'none',
@@ -573,11 +573,11 @@ const OrgAdmissionsScholarships = () => {
                             onClick={() => handleEdit(sc)}
                             style={{
                               padding: '4px 8px',
-                              fontSize: '11.5px',
+                              fontSize: '12px',
                               borderRadius: '6px',
-                              border: '1px solid #E2E8F0',
-                              background: '#FFFFFF',
-                              color: '#334155',
+                              border: '1px solid var(--c-border)',
+                              background: 'var(--c-surface)',
+                              color: 'var(--c-text)',
                               cursor: 'pointer'
                             }}
                             title="Edit"
@@ -589,11 +589,11 @@ const OrgAdmissionsScholarships = () => {
                             onClick={() => handleDelete(sc.id)}
                             style={{
                               padding: '4px 8px',
-                              fontSize: '11.5px',
+                              fontSize: '12px',
                               borderRadius: '6px',
                               border: '1px solid rgba(239, 68, 68, 0.2)',
                               background: 'rgba(239, 68, 68, 0.08)',
-                              color: '#EF4444',
+                              color: 'var(--c-danger-fg)',
                               cursor: 'pointer'
                             }}
                             title="Delete"
@@ -607,7 +607,7 @@ const OrgAdmissionsScholarships = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '36px', color: '#94A3B8' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '36px', color: 'var(--c-text-muted)' }}>
                     <i className="fa-solid fa-hand-holding-dollar" style={{ fontSize: '30px', opacity: 0.3, marginBottom: '8px', display: 'block' }}></i>
                     No scholarship records found matching your filters.
                   </td>

@@ -246,7 +246,7 @@ const OrgHrSettingsIndex = () => {
   return (
     <>
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700' }}>
           <i className="fa-solid fa-circle-exclamation"></i>
           {errorMsg}
         </div>
@@ -286,18 +286,18 @@ const OrgHrSettingsIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(219, 39, 119, 0.3)'
             }}
           >
             <i className="fa-solid fa-gears"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              HR &amp; Department Settings
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              HR settings
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Configure organizational departments, employee designations &amp; staff leave policies
+              Departments, designations and leave rules.
             </p>
           </div>
         </div>
@@ -322,10 +322,10 @@ const OrgHrSettingsIndex = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '16px' }}>
         {/* Departments */}
-        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
-          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>Departments</h3>
+        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
+          <h3 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '14px' }}>Departments</h3>
           <form onSubmit={handleAddDept} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
             <input 
               type="text" 
@@ -395,8 +395,8 @@ const OrgHrSettingsIndex = () => {
         </div>
 
         {/* Designations */}
-        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
-          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>Designations</h3>
+        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
+          <h3 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '14px' }}>Designations</h3>
           <form onSubmit={handleAddDesig} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
             <input 
               type="text" 
@@ -456,8 +456,8 @@ const OrgHrSettingsIndex = () => {
         </div>
 
         {/* Employment Types */}
-        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
-          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>Employment Types</h3>
+        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
+          <h3 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '14px' }}>Employment Types</h3>
           <form onSubmit={handleAddEmpType} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
             <input 
               type="text" 
@@ -517,9 +517,9 @@ const OrgHrSettingsIndex = () => {
         </div>
 
         {/* Leave Policies */}
-        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
-          <h3 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '6px' }}>Leave Policies</h3>
-          <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: '#64748b' }}>
+        <div style={{ background: 'var(--card-bg, #fff)', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid var(--border-color)' }}>
+          <h3 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '6px' }}>Leave Policies</h3>
+          <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
             Yearly days per leave type for each employment type (January–December). Once an employment type has policies, its staff can apply only for these types (plus Loss of Pay) and not beyond the quota. Staff with no employment type use the first type in the list.
           </p>
           <form noValidate onSubmit={handleAddLeavePolicy} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 80px auto', gap: '8px', marginBottom: '16px' }}>

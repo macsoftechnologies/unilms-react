@@ -59,7 +59,7 @@ export const EvidencePicker = ({ files, onChange, existingCount = 0, disabled })
           {files.map((f, i) => (
             <span key={`${f.name}-${i}`} style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '6px', background: 'var(--bg-subtle, #f1f5f9)' }}>
               {f.name}{' '}
-              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onChange(files.filter((_, j) => j !== i))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#B91C1C' }}>×</button>
+              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onChange(files.filter((_, j) => j !== i))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--c-danger-fg)' }}>×</button>
             </span>
           ))}
         </div>
@@ -70,7 +70,7 @@ export const EvidencePicker = ({ files, onChange, existingCount = 0, disabled })
 
 /** Picks the students who taught (shown only when Peer teaching is ticked). */
 export const PeerPicker = ({ students, value, onChange, disabled }) => (
-  <div style={{ maxHeight: '150px', overflowY: 'auto', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '8px', padding: '6px 10px' }} data-testid="peer-picker">
+  <div style={{ maxHeight: '150px', overflowY: 'auto', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '8px', padding: '6px 10px' }} data-testid="peer-picker">
     {students.length === 0 && <span style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>No students.</span>}
     {students.map((st) => (
       <label key={st.id} style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12.5px', padding: '2px 0', cursor: 'pointer' }}>
@@ -150,7 +150,7 @@ export const SavedTeachingPanel = ({ sessionId, methods, students, onSaved }) =>
   };
 
   return (
-    <div data-testid="saved-teaching" style={{ border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '10px', padding: '12px 14px', marginBottom: '16px', fontSize: '13px' }}>
+    <div data-testid="saved-teaching" style={{ border: '1px solid var(--border-color, var(--c-border))', borderRadius: '10px', padding: '12px 14px', marginBottom: '16px', fontSize: '13px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
         <strong><i className="fa-solid fa-people-group me-1" style={{ color: '#0F766E' }}></i> How this class was taught</strong>
         {!editing && <button type="button" className="btn btn-outline" style={{ padding: '3px 10px', fontSize: '12px' }} onClick={() => { setError(''); setEditing(true); }}>Change</button>}
@@ -179,12 +179,12 @@ export const SavedTeachingPanel = ({ sessionId, methods, students, onSaved }) =>
             <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>Evidence (up to {MAX_EVIDENCE})</div>
             {keepFiles.map((f) => (
               <span key={f.id} style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '6px', background: 'var(--bg-subtle, #f1f5f9)', marginRight: '6px' }}>
-                {f.originalName} <button type="button" aria-label={`Remove ${f.originalName}`} onClick={() => setKeepFiles(keepFiles.filter((x) => x.id !== f.id))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#B91C1C' }}>×</button>
+                {f.originalName} <button type="button" aria-label={`Remove ${f.originalName}`} onClick={() => setKeepFiles(keepFiles.filter((x) => x.id !== f.id))} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--c-danger-fg)' }}>×</button>
               </span>
             ))}
             <EvidencePicker files={newFiles} onChange={setNewFiles} existingCount={keepFiles.length} disabled={saving} />
           </div>
-          {error && <div role="alert" style={{ color: '#B91C1C', fontWeight: 600 }}>{error}</div>}
+          {error && <div role="alert" style={{ color: 'var(--c-danger-fg)', fontWeight: 600 }}>{error}</div>}
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="button" className="btn btn-primary" style={{ padding: '5px 14px' }} disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</button>
             <button type="button" className="btn btn-outline" style={{ padding: '5px 14px' }} disabled={saving} onClick={() => { reset(session); setEditing(false); setError(''); }}>Cancel</button>

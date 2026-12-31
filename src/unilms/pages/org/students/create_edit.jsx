@@ -239,7 +239,7 @@ const OrgStudentsCreateEdit = () => {
   return (
     <section className="view-section active">
       {formError && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13.5px', fontWeight: 600 }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600 }}>
           <i className="fa-solid fa-circle-exclamation me-2"></i>
           {formError}
         </div>
@@ -251,7 +251,7 @@ const OrgStudentsCreateEdit = () => {
             <span>{typeof savedSuccess === 'string' ? savedSuccess : 'Student master record saved successfully! Redirecting to directory...'}</span>
           </div>
           {typeof savedSuccess === 'string' && (
-            <button type="button" onClick={() => navigate('/unilms/org/students')} style={{ background: '#fff', color: '#059669', border: 'none', borderRadius: '6px', padding: '6px 12px', fontWeight: '700', cursor: 'pointer' }}>
+            <button type="button" onClick={() => navigate('/unilms/org/students')} style={{ background: 'var(--c-surface)', color: 'var(--c-success-fg)', border: 'none', borderRadius: '6px', padding: '6px 12px', fontWeight: '700', cursor: 'pointer' }}>
               Go to Directory
             </button>
           )}
@@ -286,18 +286,18 @@ const OrgStudentsCreateEdit = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
             }}
           >
             <i className="fa-solid fa-user-plus"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
               {editId ? 'Edit Student Record' : 'Register New Student (Full Form)'}
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Enter comprehensive student master academic credentials, portal login, and biographical profile
+              Student details and portal login.
             </p>
           </div>
         </div>
@@ -312,11 +312,11 @@ const OrgStudentsCreateEdit = () => {
 
       <form onSubmit={handleSubmit} className="card" style={{ padding: '30px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
         {/* Section 1 */}
-        <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#7c3aed', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <i className="fa-solid fa-id-card"></i> 1. Academic & Identification Information
         </h4>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '18px' }}>
           <div className="form-group">
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Roll Number / Admission No. *</label>
             <input 
@@ -331,7 +331,7 @@ const OrgStudentsCreateEdit = () => {
           </div>
 
           <div className="form-group">
-            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>University Register No. <span style={{ color: '#64748b', fontWeight: 500 }}>(Optional)</span></label>
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>University Register No. <span style={{ color: 'var(--c-text-muted)', fontWeight: 500 }}>(Optional)</span></label>
             <input 
               type="text" 
               value={formData.university_reg_no || ''}
@@ -343,7 +343,7 @@ const OrgStudentsCreateEdit = () => {
           </div>
 
           <div className="form-group">
-            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>APAAR / ABC ID <span style={{ color: '#64748b', fontWeight: 500 }}>(12 digits, Optional)</span></label>
+            <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>APAAR / ABC ID <span style={{ color: 'var(--c-text-muted)', fontWeight: 500 }}>(12 digits, Optional)</span></label>
             <input
               type="text"
               maxLength={12}
@@ -422,7 +422,7 @@ const OrgStudentsCreateEdit = () => {
             {!editId && formData.cohort_id && (() => {
               const ch = cohortsList.find(c => c.id === formData.cohort_id);
               return ch ? (
-                <small style={{ color: '#475569', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                <small style={{ color: 'var(--c-text)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                   Student will start in <strong>{ch.semesterName || 'Semester 1'}</strong> (matching this batch).
                 </small>
               ) : null;
@@ -489,11 +489,11 @@ const OrgStudentsCreateEdit = () => {
         </div>
 
         {/* Section 2 */}
-        <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#7c3aed', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <i className="fa-solid fa-lock"></i> 2. Portal Login & Contact Details
         </h4>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '18px' }}>
           <div className="form-group">
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Student Email Address *</label>
             <input 
@@ -537,11 +537,11 @@ const OrgStudentsCreateEdit = () => {
         </div>
 
         {/* Section 3 */}
-        <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#7c3aed', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', marginBottom: '20px', borderBottom: '2px solid rgba(124, 58, 237, 0.12)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <i className="fa-solid fa-users"></i> 3. Guardian & Biographical Information
         </h4>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px', marginBottom: '18px' }}>
           <div className="form-group">
             <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>Father / Guardian Name</label>
             <input 
@@ -591,7 +591,7 @@ const OrgStudentsCreateEdit = () => {
               style={{ borderRadius: '8px' }}
             />
             {!editId && formData.parent_email && (
-              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12.5px', fontWeight: 600, color: '#334155', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12.5px', fontWeight: 600, color: 'var(--c-text)', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   name="createParentLogin"
@@ -753,7 +753,7 @@ const OrgStudentsCreateEdit = () => {
               padding: '10px 28px', 
               borderRadius: '10px', 
               fontWeight: '700', 
-              background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)', 
+              background: 'var(--c-brand)', 
               border: 'none', 
               boxShadow: '0 4px 14px rgba(124, 58, 237, 0.25)', 
               color: '#fff', 

@@ -101,37 +101,37 @@ const LmsMaterialsIndex = () => {
     <>
       <div className="lms-page-header">
         <h1><i className="fa-solid fa-play-circle me-2" style={{ color: "var(--primary)" }}></i> Learning & Content Library</h1>
-        <p>Access video masterclasses, curriculum lectures, and subject study notes.</p>
+        <p>Videos, lectures and study notes.</p>
       </div>
       {toastMsg && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '13px', fontWeight: '600', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', fontSize: '13px', fontWeight: '600', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span><i className="fa-solid fa-circle-exclamation me-2"></i>{toastMsg}</span>
-          <button type="button" onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: '800' }}>&times;</button>
+          <button type="button" onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontWeight: '700' }}>&times;</button>
         </div>
       )}
       {setupIssue && subjectMaterialsList.length === 0 && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '13px', fontWeight: '600' }}>
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', color: 'var(--c-warning-fg)', fontSize: '13px', fontWeight: '600' }}>
           <i className="fa-solid fa-circle-info me-2"></i>{setupIssue}
         </div>
       )}
 
       <div style={{ marginBottom: "40px" }}>
-        <h2 style={{ margin: "0 0 20px", fontSize: "20px", color: "var(--primary)", display: "flex", alignItems: "center", gap: "8px" }}>
+        <h2 style={{ margin: "0 0 20px", fontSize: "18px", color: "var(--primary)", display: "flex", alignItems: "center", gap: "8px" }}>
           <i className="fa-solid fa-clapperboard"></i> Video Courses & Masterclasses
         </h2>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "24px" }}>
           {coursesList.length === 0 ? (
-            <div style={{ gridColumn: '1 / -1', padding: '32px', textAlign: 'center', background: '#fff', borderRadius: '12px', border: '1px solid var(--border)' }}>
-              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '32px', color: '#94A3B8', marginBottom: '8px' }}></i>
+            <div style={{ gridColumn: '1 / -1', padding: '22px', textAlign: 'center', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <i className="fa-solid fa-graduation-cap" style={{ fontSize: '32px', color: 'var(--c-text-muted)', marginBottom: '8px' }}></i>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>No courses published yet for this academic department.</p>
             </div>
           ) : (
             coursesList.map((c) => (
             <div key={c.id} className="card" style={{ display: "flex", flexDirection: "column", overflow: "hidden", padding: "0", border: "1px solid var(--border-color)", borderRadius: "16px" }}>
-              <div style={{ width: "100%", height: "160px", background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: "40px", position: "relative" }}>
+              <div style={{ width: "100%", height: "160px", background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: "26px", position: "relative" }}>
                 <i className="fa-solid fa-film"></i>
-                <div style={{ position: "absolute", bottom: "10px", right: "12px", background: "rgba(0,0,0,0.6)", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: "700" }}>
+                <div style={{ position: "absolute", bottom: "10px", right: "12px", background: "rgba(0,0,0,0.6)", padding: "2px 8px", borderRadius: "6px", fontSize: "12px", fontWeight: "700" }}>
                   <i className="fa-regular fa-clock me-1"></i> {c.duration} mins
                 </div>
               </div>
@@ -146,7 +146,7 @@ const LmsMaterialsIndex = () => {
                   </small>
                 </div>
 
-                <h3 style={{ margin: "0 0 8px", fontSize: "17px", lineHeight: "1.4", fontWeight: "700", color: "var(--text-primary)" }}>
+                <h3 style={{ margin: "0 0 8px", fontSize: "14px", lineHeight: "1.4", fontWeight: "700", color: "var(--text-primary)" }}>
                   {c.title}
                 </h3>
 
@@ -165,19 +165,19 @@ const LmsMaterialsIndex = () => {
         </div>
       </div>
 
-      <h2 style={{ margin: "0 0 20px", fontSize: "20px", color: "var(--primary)", display: "flex", alignItems: "center", gap: "8px" }}>
+      <h2 style={{ margin: "0 0 20px", fontSize: "18px", color: "var(--primary)", display: "flex", alignItems: "center", gap: "8px" }}>
         <i className="fa-solid fa-book-open"></i> Subject Study Materials & Handouts
       </h2>
 
       {subjectMaterialsList.length === 0 ? (
-        <div style={{ padding: '32px', textAlign: 'center', background: '#fff', borderRadius: '12px', border: '1px solid var(--border)' }}>
-          <i className="fa-solid fa-book-open" style={{ fontSize: '32px', color: '#94A3B8', marginBottom: '8px' }}></i>
+        <div style={{ padding: '22px', textAlign: 'center', background: 'var(--c-surface)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+          <i className="fa-solid fa-book-open" style={{ fontSize: '32px', color: 'var(--c-text-muted)', marginBottom: '8px' }}></i>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>No study materials or handouts uploaded yet for this department.</p>
         </div>
       ) : (
         subjectMaterialsList.map((subj, idx) => (
         <div key={idx} style={{ marginBottom: "32px" }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: "17px", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
+          <h3 style={{ margin: "0 0 16px", fontSize: "14px", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
             <i className="fa-solid fa-folder-closed" style={{ color: "var(--primary)" }}></i> {subj.subject}
           </h3>
 
@@ -194,15 +194,15 @@ const LmsMaterialsIndex = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: "20px",
+                    fontSize: "18px",
                     flexShrink: 0
                   }}>
                     <i className={m.type === 'pdf' ? 'fa-solid fa-file-pdf' : m.type === 'youtube' ? 'fa-brands fa-youtube' : 'fa-solid fa-link'}></i>
                   </div>
 
                   <div>
-                    <h4 style={{ margin: "0 0 4px", fontSize: "14px", lineHeight: "1.3", fontWeight: "700" }}>{m.title}</h4>
-                    <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                    <h4 style={{ margin: "0 0 4px", fontSize: "13.5px", lineHeight: "1.3", fontWeight: "700" }}>{m.title}</h4>
+                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                       {m.typeLabel} &bull; Uploaded {m.date}
                     </div>
                   </div>
@@ -231,7 +231,7 @@ const LmsMaterialsIndex = () => {
                         className="btn btn-outline"
                         style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                       >
-                        <i className="fa-brands fa-youtube me-1" style={{ color: "#dc2626" }}></i>
+                        <i className="fa-brands fa-youtube me-1" style={{ color: "var(--c-danger-fg)" }}></i>
                         Watch Video
                       </button>
                     ) : (
@@ -247,7 +247,7 @@ const LmsMaterialsIndex = () => {
                       </a>
                     )
                   ) : (
-                    <div style={{ fontSize: "12px", color: "#DC2626", fontWeight: "700", textAlign: "center", padding: "6px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--c-danger-fg)", fontWeight: "700", textAlign: "center", padding: "6px" }}>
                       File missing — re-upload
                     </div>
                   )}
@@ -268,14 +268,14 @@ const LmsMaterialsIndex = () => {
             style={{ width: "100%", maxWidth: "860px", background: "#0F172A", borderRadius: "16px", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.12)" }}
           >
             <div style={{ padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.1)", color: "#fff" }}>
-              <div style={{ fontWeight: "700", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
-                <i className="fa-brands fa-youtube" style={{ color: "#ef4444", fontSize: "18px" }}></i>
+              <div style={{ fontWeight: "700", fontSize: "13.5px", display: "flex", alignItems: "center", gap: "8px" }}>
+                <i className="fa-brands fa-youtube" style={{ color: "var(--c-danger-fg)", fontSize: "18px" }}></i>
                 <span>{activeVideoModal.title}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveVideoModal(null)}
-                style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", width: "30px", height: "30px", borderRadius: "8px", fontSize: "16px", cursor: "pointer" }}
+                style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", width: "30px", height: "30px", borderRadius: "8px", fontSize: "14px", cursor: "pointer" }}
               >
                 &times;
               </button>

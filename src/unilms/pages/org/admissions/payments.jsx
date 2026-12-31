@@ -228,7 +228,7 @@ const OrgAdmissionsPayments = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600',
             animation: 'modalFadeIn 0.2s ease'
           }}
@@ -268,18 +268,18 @@ const OrgAdmissionsPayments = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)'
               }}
             >
               <i className="fa-solid fa-indian-rupee-sign"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Candidate Fee Collection &amp; Payments Ledger
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Admission payments
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Track application fees, seat confirmation deposits &amp; manual transaction receipts
+                Application fees and deposits.
               </p>
             </div>
           </div>
@@ -334,15 +334,15 @@ const OrgAdmissionsPayments = () => {
         <div className="faculty-kpi-grid">
           {/* Card 1: Total Collected */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--c-success-fg)' }}>
               <i className="fa-solid fa-indian-rupee-sign"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Total Collected</div>
-              <div className="faculty-metric-value" style={{ color: '#059669' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-success-fg)' }}>
                 ₹{totalCollected.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </div>
-              <div className="faculty-metric-sub" style={{ color: '#059669' }}>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-success-fg)' }}>
                 <i className="fa-solid fa-circle-check"></i>
                 <span>Across {payments.length} verified receipts</span>
               </div>
@@ -351,13 +351,13 @@ const OrgAdmissionsPayments = () => {
 
           {/* Card 2: Transactions Completed */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)' }}>
               <i className="fa-solid fa-receipt"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Transactions Completed</div>
-              <div className="faculty-metric-value" style={{ color: '#7C3AED' }}>{payments.length}</div>
-              <div className="faculty-metric-sub" style={{ color: '#7C3AED' }}>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-brand)' }}>{payments.length}</div>
+              <div className="faculty-metric-sub" style={{ color: 'var(--c-brand)' }}>
                 <i className="fa-solid fa-bolt"></i>
                 <span>100% verified receipts</span>
               </div>
@@ -382,12 +382,12 @@ const OrgAdmissionsPayments = () => {
 
           {/* Card 4: Payment Gateways */}
           <div className="faculty-metric-card">
-            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#D97706' }}>
+            <div className="faculty-metric-icon" style={{ background: 'rgba(245, 158, 11, 0.1)', color: 'var(--c-warning-fg)' }}>
               <i className="fa-solid fa-credit-card"></i>
             </div>
             <div className="faculty-metric-info">
               <div className="faculty-metric-label">Payment Gateways</div>
-              <div className="faculty-metric-value" style={{ color: '#D97706' }}>Online + Manual</div>
+              <div className="faculty-metric-value" style={{ color: 'var(--c-warning-fg)' }}>Online + Manual</div>
               <div className="faculty-metric-sub" style={{ color: 'var(--text-secondary, #64748b)' }}>
                 <span>UPI, NEFT, Cheque & Cash</span>
               </div>
@@ -395,8 +395,8 @@ const OrgAdmissionsPayments = () => {
           </div>
         </div>
 
-        <div style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span><i className="fa-solid fa-circle-info me-2"></i>Admission (first) fee is collected here; later fees in <Link to="/unilms/org/fees/collections" style={{ color: '#4F46E5', textDecoration: 'underline' }}>Fees &rarr; Collections</Link>.</span>
+        <div style={{ background: 'var(--c-brand-tint)', border: '1px solid #C7D2FE', color: '#3730A3', padding: '10px 14px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+          <span><i className="fa-solid fa-circle-info me-2"></i>Admission (first) fee is collected here; later fees in <Link to="/unilms/org/fees/collections" style={{ color: 'var(--c-brand)', textDecoration: 'underline' }}>Fees &rarr; Collections</Link>.</span>
         </div>
 
         {/* Quick Search, Status Filter & Export */}
@@ -453,42 +453,42 @@ const OrgAdmissionsPayments = () => {
                 paginatedPayments.map((row) => (
                   <tr key={row.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: row.is_paid ? '#7C3AED' : '#94A3B8', fontSize: '13.5px' }}>{row.receipt_number}</strong>
+                      <strong style={{ color: row.is_paid ? '#7C3AED' : '#94A3B8', fontSize: '13px' }}>{row.receipt_number}</strong>
                     </td>
-                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: '#4B5563' }}>
+                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontSize: '13px', color: 'var(--c-text)' }}>
                       {row.adm_number}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <strong style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{row.full_name}</strong>
-                      <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>{row.program}</div>
+                      <strong style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{row.full_name}</strong>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>{row.program}</div>
                     </td>
-                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: row.is_paid ? '#10B981' : '#1E293B', fontSize: '14px' }}>
+                    <td style={{ padding: '14px 16px', verticalAlign: 'middle', fontWeight: '700', color: row.is_paid ? '#10B981' : '#1E293B', fontSize: '13.5px' }}>
                       {row.amount != null
                         ? `₹${Number(row.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
-                        : <span style={{ color: '#94A3B8', fontWeight: '500' }}>Not Set</span>}
+                        : <span style={{ color: 'var(--c-text-muted)', fontWeight: '500' }}>Not Set</span>}
                       {!row.is_paid && row.paid_amount > 0 && (
-                        <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#B45309', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--c-warning-fg)', marginTop: '2px' }}>
                           Paid ₹{Number(row.paid_amount).toLocaleString('en-IN')} &middot; Balance ₹{Number(row.balance_due ?? 0).toLocaleString('en-IN')}
                         </div>
                       )}
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                      <span style={{ background: '#F3F4F6', color: '#374151', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
+                      <span style={{ background: '#F3F4F6', color: 'var(--c-text)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
                         {row.payment_mode}
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
                       {row.is_paid ? (
-                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                          <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '10px' }}></i> Paid in Full
+                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-circle-check me-1" style={{ fontSize: '12px' }}></i> Paid in Full
                         </span>
                       ) : row.paid_amount > 0 ? (
-                        <span style={{ background: 'rgba(245, 158, 11, 0.14)', color: '#B45309', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                          <i className="fa-solid fa-circle-half-stroke me-1" style={{ fontSize: '10px' }}></i> Partial Payment
+                        <span style={{ background: 'rgba(245, 158, 11, 0.14)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-circle-half-stroke me-1" style={{ fontSize: '12px' }}></i> Partial Payment
                         </span>
                       ) : (
-                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
-                          <i className="fa-solid fa-clock me-1" style={{ fontSize: '10px' }}></i> Pending
+                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '4px 10px', borderRadius: '16px', fontSize: '12px', fontWeight: '600' }}>
+                          <i className="fa-solid fa-clock me-1" style={{ fontSize: '12px' }}></i> Pending
                         </span>
                       )}
                     </td>
@@ -506,16 +506,16 @@ const OrgAdmissionsPayments = () => {
                               padding: '5px 12px',
                               fontSize: '12.5px',
                               borderRadius: '6px',
-                              border: '1px solid #E5E7EB',
-                              color: '#374151',
-                              background: '#FFFFFF',
+                              border: '1px solid var(--c-border)',
+                              color: 'var(--c-text)',
+                              background: 'var(--c-surface)',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '6px'
                             }}
                           >
-                            <i className="fa-solid fa-receipt text-primary" style={{ color: '#7C3AED' }}></i>
+                            <i className="fa-solid fa-receipt text-primary" style={{ color: 'var(--c-brand)' }}></i>
                             <span>{row.all_payments.length > 1 ? `Receipts (${row.all_payments.length})` : 'Receipt'}</span>
                           </button>
                         )}
@@ -584,7 +584,7 @@ const OrgAdmissionsPayments = () => {
             maxWidth: '560px',
             borderTopLeftRadius: '24px',
             borderBottomLeftRadius: '24px',
-            background: '#FFFFFF'
+            background: 'var(--c-surface)'
           }}
         >
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -593,7 +593,7 @@ const OrgAdmissionsPayments = () => {
             <div
               className="drawer-header"
               style={{
-                background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                background: 'var(--c-brand)',
                 color: '#FFFFFF',
                 padding: '22px 28px',
                 display: 'flex',
@@ -605,7 +605,7 @@ const OrgAdmissionsPayments = () => {
                 zIndex: 10
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-receipt"></i> Record Manual Payment
               </h3>
               <button
@@ -623,7 +623,7 @@ const OrgAdmissionsPayments = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   transition: 'background 0.2s'
                 }}
                 title="Close"
@@ -633,11 +633,11 @@ const OrgAdmissionsPayments = () => {
             </div>
 
             {/* Drawer Body */}
-            <div className="drawer-body" style={{ flexGrow: 1, padding: '26px 28px', background: '#FFFFFF', overflowY: 'auto' }}>
+            <div className="drawer-body" style={{ flexGrow: 1, padding: '26px 28px', background: 'var(--c-surface)', overflowY: 'auto' }}>
               
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                  Select Admission Offer / Student <span style={{ color: '#EF4444' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                  Select Admission Offer / Student <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select
                   value={selectedOfferId}
@@ -648,9 +648,9 @@ const OrgAdmissionsPayments = () => {
                     width: '100%',
                     height: '42px',
                     borderRadius: '10px',
-                    border: '1.5px solid #E5E7EB',
+                    border: '1.5px solid var(--c-border)',
                     padding: '0 14px',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     color: '#1F2937',
                     boxSizing: 'border-box'
                   }}
@@ -662,17 +662,17 @@ const OrgAdmissionsPayments = () => {
                     </option>
                   ))}
                 </select>
-                <small style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                <small style={{ color: 'var(--c-text-muted)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                   Select the student who has accepted an offer letter.
                 </small>
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                  Amount Paid (₹) <span style={{ color: '#EF4444' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                  Amount Paid (₹) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontWeight: '700', color: '#6B7280' }}>₹</span>
+                  <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontWeight: '700', color: 'var(--c-text-muted)' }}>₹</span>
                   <input
                     type="number"
                     step="0.01"
@@ -686,9 +686,9 @@ const OrgAdmissionsPayments = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px 0 32px',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       color: '#1F2937',
                       boxSizing: 'border-box'
                     }}
@@ -698,8 +698,8 @@ const OrgAdmissionsPayments = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Payment Mode <span style={{ color: '#EF4444' }}>*</span>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                    Payment Mode <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     value={paymentMode}
@@ -710,9 +710,9 @@ const OrgAdmissionsPayments = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 12px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       boxSizing: 'border-box'
                     }}
@@ -726,8 +726,8 @@ const OrgAdmissionsPayments = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
-                    Reference / Txn ID {paymentMode !== 'Cash' ? <span style={{ color: '#EF4444' }}>*</span> : <span style={{ color: '#94A3B8', fontWeight: '400' }}>(Optional)</span>}
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
+                    Reference / Txn ID {paymentMode !== 'Cash' ? <span style={{ color: 'var(--c-danger-fg)' }}>*</span> : <span style={{ color: 'var(--c-text-muted)', fontWeight: '400' }}>(Optional)</span>}
                   </label>
                   <input
                     type="text"
@@ -740,9 +740,9 @@ const OrgAdmissionsPayments = () => {
                       width: '100%',
                       height: '42px',
                       borderRadius: '10px',
-                      border: '1.5px solid #E5E7EB',
+                      border: '1.5px solid var(--c-border)',
                       padding: '0 14px',
-                      fontSize: '13.5px',
+                      fontSize: '13px',
                       color: '#1F2937',
                       boxSizing: 'border-box'
                     }}
@@ -751,7 +751,7 @@ const OrgAdmissionsPayments = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#4B5563', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text)', marginBottom: '8px' }}>
                   Internal Notes / Remarks
                 </label>
                 <textarea
@@ -763,19 +763,19 @@ const OrgAdmissionsPayments = () => {
                   style={{
                     width: '100%',
                     borderRadius: '10px',
-                    border: '1.5px solid #E5E7EB',
+                    border: '1.5px solid var(--c-border)',
                     padding: '10px 14px',
-                    fontSize: '13.5px',
+                    fontSize: '13px',
                     color: '#1F2937',
                     boxSizing: 'border-box'
                   }}
                 ></textarea>
               </div>
 
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px' }}>
+              <div style={{ background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)', borderRadius: '12px', padding: '16px' }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                  <i className="fa-solid fa-circle-info" style={{ color: '#7C3AED', marginTop: '2px' }}></i>
-                  <p style={{ margin: 0, fontSize: '12.5px', color: '#4B5563', lineHeight: '1.5' }}>
+                  <i className="fa-solid fa-circle-info" style={{ color: 'var(--c-brand)', marginTop: '2px' }}></i>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--c-text)', lineHeight: '1.5' }}>
                     Recording this manual payment marks the candidate&apos;s offer dues as settled and permits advancement to <strong>Final Enrollment</strong>.
                   </p>
                 </div>
@@ -788,8 +788,8 @@ const OrgAdmissionsPayments = () => {
               className="drawer-footer"
               style={{
                 padding: '18px 28px',
-                background: '#F9FAFB',
-                borderTop: '1px solid #E5E7EB',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px'
@@ -802,10 +802,10 @@ const OrgAdmissionsPayments = () => {
                 style={{
                   padding: '10px 22px',
                   borderRadius: '10px',
-                  border: '1.5px solid #E5E7EB',
-                  background: '#FFFFFF',
-                  color: '#374151',
-                  fontSize: '14px',
+                  border: '1.5px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer'
                 }}
@@ -819,9 +819,9 @@ const OrgAdmissionsPayments = () => {
                   padding: '10px 24px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#FFFFFF',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   fontWeight: '600',
                   cursor: 'pointer',
                   boxShadow: '0 3px 10px rgba(124, 58, 237, 0.3)'
@@ -853,7 +853,7 @@ const OrgAdmissionsPayments = () => {
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '20px',
               maxWidth: '500px',
               width: '100%',
@@ -864,40 +864,40 @@ const OrgAdmissionsPayments = () => {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ textAlign: 'center', borderBottom: '1px dashed #E2E8F0', paddingBottom: '20px', marginBottom: '20px' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px auto', fontSize: '22px' }}>
+            <div style={{ textAlign: 'center', borderBottom: '1px dashed var(--c-border)', paddingBottom: '20px', marginBottom: '20px' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px auto', fontSize: '20px' }}>
                 <i className="fa-solid fa-receipt"></i>
               </div>
-              <h3 style={{ margin: '0 0 4px 0', fontSize: '20px', fontWeight: '800', color: '#1E1B4B' }}>Official Payment Receipt</h3>
-              <div style={{ fontSize: '13px', color: '#64748B' }}>Receipt: <strong>{receiptModalData.receipt_number}</strong></div>
+              <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: '700', color: '#1E1B4B' }}>Official Payment Receipt</h3>
+              <div style={{ fontSize: '13px', color: 'var(--c-text-muted)' }}>Receipt: <strong>{receiptModalData.receipt_number}</strong></div>
             </div>
 
-            <div style={{ fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Applicant Name:</span>
-                <strong style={{ color: '#1E293B' }}>{receiptModalData.full_name}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Applicant Name:</span>
+                <strong style={{ color: 'var(--c-text-strong)' }}>{receiptModalData.full_name}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Application Number:</span>
-                <strong style={{ color: '#7C3AED' }}>{receiptModalData.adm_number}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Application Number:</span>
+                <strong style={{ color: 'var(--c-brand)' }}>{receiptModalData.adm_number}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Payment Mode:</span>
-                <strong style={{ color: '#1E293B' }}>{receiptModalData.payment_mode}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Payment Mode:</span>
+                <strong style={{ color: 'var(--c-text-strong)' }}>{receiptModalData.payment_mode}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Transaction Reference:</span>
-                <code style={{ background: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', fontSize: '12px' }}>{receiptModalData.gateway_reference}</code>
+                <span style={{ color: 'var(--c-text-muted)' }}>Transaction Reference:</span>
+                <code style={{ background: 'var(--c-surface-subtle)', padding: '2px 6px', borderRadius: '4px', fontSize: '12px' }}>{receiptModalData.gateway_reference}</code>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748B' }}>Date & Time:</span>
-                <strong style={{ color: '#1E293B' }}>{receiptModalData.created_at}</strong>
+                <span style={{ color: 'var(--c-text-muted)' }}>Date & Time:</span>
+                <strong style={{ color: 'var(--c-text-strong)' }}>{receiptModalData.created_at}</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: '12px', marginTop: '6px' }}>
-                <span style={{ fontSize: '15px', fontWeight: '700', color: '#1E1B4B' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--c-border)', paddingTop: '12px', marginTop: '6px' }}>
+                <span style={{ fontSize: '14px', fontWeight: '700', color: '#1E1B4B' }}>
                   {receiptModalData.all_payments?.length > 1 ? 'Total Amount Paid (All Receipts):' : 'Total Amount Paid:'}
                 </span>
-                <strong style={{ fontSize: '18px', fontWeight: '800', color: '#10B981' }}>
+                <strong style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-success-fg)' }}>
                   ₹{(receiptModalData.all_payments?.length > 1
                     ? receiptModalData.all_payments.reduce((s, p) => s + Number(p.amount || 0), 0)
                     : Number(receiptModalData.amount || 0)
@@ -905,12 +905,12 @@ const OrgAdmissionsPayments = () => {
                 </strong>
               </div>
               {receiptModalData.all_payments?.length > 1 && (
-                <div style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>Installment Receipts ({receiptModalData.all_payments.length})</div>
+                <div style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', background: 'var(--c-surface-subtle)', border: '1px solid var(--c-border)' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', marginBottom: '6px' }}>Installment Receipts ({receiptModalData.all_payments.length})</div>
                   {receiptModalData.all_payments.map((p) => (
-                    <div key={p.id || p.receipt_number} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '4px 0', borderBottom: '1px dashed #E2E8F0' }}>
+                    <div key={p.id || p.receipt_number} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '4px 0', borderBottom: '1px dashed var(--c-border)' }}>
                       <span><strong>{p.receipt_number}</strong> ({p.payment_mode}) &middot; {p.created_at}</span>
-                      <strong style={{ color: '#059669' }}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</strong>
+                      <strong style={{ color: 'var(--c-success-fg)' }}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</strong>
                     </div>
                   ))}
                 </div>
@@ -926,11 +926,11 @@ const OrgAdmissionsPayments = () => {
                   flex: 1,
                   padding: '10px',
                   borderRadius: '10px',
-                  background: '#7C3AED',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   border: 'none',
                   fontWeight: '600',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   cursor: 'pointer'
                 }}
               >
@@ -943,11 +943,11 @@ const OrgAdmissionsPayments = () => {
                 style={{
                   padding: '10px 20px',
                   borderRadius: '10px',
-                  border: '1.5px solid #E2E8F0',
-                  color: '#475569',
-                  background: '#FFFFFF',
+                  border: '1.5px solid var(--c-border)',
+                  color: 'var(--c-text)',
+                  background: 'var(--c-surface)',
                   fontWeight: '600',
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   cursor: 'pointer'
                 }}
               >

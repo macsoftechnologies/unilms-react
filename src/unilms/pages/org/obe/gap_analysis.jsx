@@ -128,11 +128,11 @@ const OrgObeGapAnalysis = () => {
       <section className="view-section active">
         {toastMsg && (
           <div style={{ background: '#10B981', color: '#fff', padding: '12px 18px', borderRadius: '10px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '600', fontSize: '13px' }}>
               <i className="fa-solid fa-circle-check"></i>
               {toastMsg}
             </div>
-            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>
+            <button onClick={() => setToastMsg(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '13.5px' }}>
               <i className="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -166,18 +166,18 @@ const OrgObeGapAnalysis = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(245, 158, 11, 0.3)'
               }}
             >
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                CO Gap Analysis &amp; Action Plan
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Gap analysis
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Identify un-attained Course Outcomes, document root causes &amp; plan remedial teaching interventions.
+                Outcomes not met and the plan to fix them.
               </p>
             </div>
           </div>
@@ -216,7 +216,7 @@ const OrgObeGapAnalysis = () => {
                 borderRadius: '10px',
                 textDecoration: 'none',
                 color: 'var(--text-primary)',
-                background: '#fff',
+                background: 'var(--c-surface)',
                 border: '1px solid var(--border-color)'
               }}
             >
@@ -227,11 +227,11 @@ const OrgObeGapAnalysis = () => {
         </div>
 
         {/* Form and List Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 420px) 1fr', gap: '24px', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 420px) 1fr', gap: '16px', alignItems: 'start' }}>
           {/* New Gap Form */}
           <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
-            <h2 style={{ marginTop: 0, fontSize: '17px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="fa-solid fa-circle-plus" style={{ color: '#7C3AED' }}></i> Record New Gap
+            <h2 style={{ marginTop: 0, fontSize: '14px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className="fa-solid fa-circle-plus" style={{ color: 'var(--c-brand)' }}></i> Record New Gap
             </h2>
             <form onSubmit={handleRecordGap}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
@@ -359,7 +359,7 @@ const OrgObeGapAnalysis = () => {
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: '100%', padding: '12px', fontWeight: '700', borderRadius: '10px', background: '#7C3AED', border: 'none', color: '#fff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)' }}
+                style={{ width: '100%', padding: '12px', fontWeight: '700', borderRadius: '10px', background: 'var(--c-brand)', border: 'none', color: '#fff', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.25)' }}
               >
                 <i className="fa-solid fa-floppy-disk me-2"></i> Record Action Plan
               </button>
@@ -370,10 +370,10 @@ const OrgObeGapAnalysis = () => {
           <div>
             <div className="card" style={{ padding: '22px', borderRadius: '14px', background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color)', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-list-check" style={{ color: '#7C3AED' }}></i> Identified Gaps &amp; Remedial Action Plans
+                <h2 style={{ margin: 0, fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <i className="fa-solid fa-list-check" style={{ color: 'var(--c-brand)' }}></i> Identified Gaps &amp; Remedial Action Plans
                 </h2>
-                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: '#7C3AED', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
+                <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.1)', color: 'var(--c-brand)', fontWeight: '700', padding: '4px 10px', borderRadius: '6px' }}>
                   {gaps.length} Items
                 </span>
               </div>
@@ -398,7 +398,7 @@ const OrgObeGapAnalysis = () => {
                       paginatedItems.map((g) => (
                         <tr key={g.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                           <td style={{ padding: '14px 16px' }}>
-                            <span style={{ fontWeight: '800', color: '#7C3AED', background: 'rgba(124, 58, 237, 0.08)', padding: '3px 8px', borderRadius: '6px', marginRight: '6px' }}>
+                            <span style={{ fontWeight: '700', color: 'var(--c-brand)', background: 'rgba(124, 58, 237, 0.08)', padding: '3px 8px', borderRadius: '6px', marginRight: '6px' }}>
                               {g.co_code}
                             </span>
                             <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px', fontWeight: '600' }}>
@@ -406,14 +406,14 @@ const OrgObeGapAnalysis = () => {
                             </div>
                           </td>
                           <td style={{ padding: '14px 14px', whiteSpace: 'nowrap' }}>
-                            <span style={{ color: '#DC2626', fontWeight: '800', fontSize: '13px' }}>{g.attained_value}%</span>
-                            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Target: {g.target_value}%</div>
+                            <span style={{ color: 'var(--c-danger-fg)', fontWeight: '700', fontSize: '13px' }}>{g.attained_value}%</span>
+                            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Target: {g.target_value}%</div>
                           </td>
                           <td style={{ padding: '14px 16px', fontSize: '12.5px', maxWidth: '300px' }}>
                             <div style={{ marginBottom: '3px' }}><strong>Gap:</strong> {g.gap_identified}</div>
                             <div style={{ color: 'var(--text-secondary)' }}><strong>Action:</strong> {g.action_plan}</div>
                             {(g.owner || g.target_date) && (
-                              <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '3px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '3px' }}>
                                 {g.owner ? <><strong>Owner:</strong> {g.owner}</> : null}
                                 {g.owner && g.target_date ? ' · ' : ''}
                                 {g.target_date ? <><strong>Target:</strong> {formatDate(g.target_date)}</> : null}
@@ -424,8 +424,8 @@ const OrgObeGapAnalysis = () => {
                             <span style={{
                               padding: '4px 10px',
                               borderRadius: '6px',
-                              fontSize: '11px',
-                              fontWeight: '800',
+                              fontSize: '12px',
+                              fontWeight: '700',
                               background: g.status === 'COMPLETED' ? 'rgba(16, 185, 129, 0.15)' : g.status === 'IN PROGRESS' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(245, 158, 11, 0.15)',
                               color: g.status === 'COMPLETED' ? '#059669' : g.status === 'IN PROGRESS' ? '#2563EB' : '#D97706'
                             }}>
@@ -437,7 +437,7 @@ const OrgObeGapAnalysis = () => {
                               type="button"
                               onClick={() => handleDelete(g.id, g.co_code)}
                               className="btn-icon"
-                              style={{ background: 'none', border: '1px solid var(--border-color)', borderRadius: '6px', width: '32px', height: '32px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', cursor: 'pointer' }}
+                              style={{ background: 'none', border: '1px solid var(--border-color)', borderRadius: '6px', width: '32px', height: '32px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--c-danger-fg)', cursor: 'pointer' }}
                               title="Delete"
                             >
                               <i className="fa-solid fa-trash" style={{ fontSize: '12px' }}></i>

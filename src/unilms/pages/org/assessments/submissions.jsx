@@ -139,11 +139,11 @@ const OrgAssessmentsSubmissions = () => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px', color: 'var(--text-primary)' }}>
-            Assignment Submissions &amp; Grading
+          <h2 style={{ fontSize: '18px', fontWeight: '700', margin: '0 0 4px', color: 'var(--text-primary)' }}>
+            Submissions
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-            Live student submissions and grades stored in database tables.
+            Student submissions and grades.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -170,7 +170,7 @@ const OrgAssessmentsSubmissions = () => {
       </div>
 
       {errorMsg && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: '#fef2f2', color: '#991b1b', fontSize: '13px' }}>
+        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: '#991b1b', fontSize: '13px' }}>
           {errorMsg}
         </div>
       )}
@@ -215,7 +215,7 @@ const OrgAssessmentsSubmissions = () => {
                 <TableSkeletonLoader rows={5} cols={6} />
               ) : paginatedSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                     No submissions found for this assessment.
                   </td>
                 </tr>
@@ -277,8 +277,8 @@ const OrgAssessmentsSubmissions = () => {
 
       {gradingItem && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800 }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '460px', width: '100%', padding: '18px' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700 }}>
               Grade Submission — {gradingItem.studentName} ({gradingItem.rollNumber})
             </h3>
             <form onSubmit={handleSaveGrade} style={{ display: 'grid', gap: '12px', marginTop: '14px' }}>

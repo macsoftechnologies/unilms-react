@@ -117,7 +117,7 @@ export const TablePagination = ({
             title="Previous Page"
             aria-label="Previous Page"
           >
-            <i className="fa-solid fa-chevron-left" style={{ fontSize: '11px', marginRight: '4px' }}></i>
+            <i className="fa-solid fa-chevron-left" style={{ fontSize: '12px', marginRight: '4px' }}></i>
             <span className="pagination-text-label">Prev</span>
           </button>
 
@@ -155,7 +155,7 @@ export const TablePagination = ({
             aria-label="Next Page"
           >
             <span className="pagination-text-label">Next</span>
-            <i className="fa-solid fa-chevron-right" style={{ fontSize: '11px', marginLeft: '4px' }}></i>
+            <i className="fa-solid fa-chevron-right" style={{ fontSize: '12px', marginLeft: '4px' }}></i>
           </button>
         </div>
       )}

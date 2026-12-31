@@ -53,11 +53,11 @@ const LmsMaterialsWatchCourse = () => {
             <Link to="/unilms/lms/materials" className="btn btn-sm btn-outline" style={{ padding: "5px 12px", fontSize: "12px", borderRadius: "8px" }}>
               <i className="fa-solid fa-arrow-left me-1"></i> Back to Courses
             </Link>
-            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px" }}>
+            <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px" }}>
               {course.category}
             </span>
           </div>
-          <h2 style={{ fontSize: "19px", fontWeight: "800", margin: "0 0 4px", color: "var(--text-main)", fontFamily: "'Outfit', sans-serif" }}>
+          <h2 style={{ fontSize: "15px", fontWeight: "700", margin: "0 0 4px", color: "var(--text-main)", fontFamily: "var(--font-sans)" }}>
             {course.title}
           </h2>
           <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>
@@ -69,7 +69,7 @@ const LmsMaterialsWatchCourse = () => {
           <span className="badge" style={{ background: "var(--surface)", color: "var(--text-muted)", border: "1px solid var(--border)", fontSize: "12px", fontWeight: "600", padding: "6px 12px", borderRadius: "8px" }}>
             <i className="fa-solid fa-clock me-1 text-primary"></i> {course.duration} mins total
           </span>
-          <span className="badge" style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", border: "1px solid rgba(16, 185, 129, 0.2)", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "8px" }}>
+          <span className="badge" style={{ background: "rgba(16, 185, 129, 0.12)", color: "var(--c-success-fg)", border: "1px solid rgba(16, 185, 129, 0.2)", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "8px" }}>
             <i className="fa-solid fa-circle-check me-1"></i> {completed.length} Completed
           </span>
         </div>
@@ -83,7 +83,7 @@ const LmsMaterialsWatchCourse = () => {
                 <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", cursor: "pointer", boxShadow: "0 0 25px rgba(99, 102, 241, 0.6)" }}>
                   <i className="fa-solid fa-play fa-xl" style={{ marginLeft: "4px" }}></i>
                 </div>
-                <h3 style={{ fontSize: "18px", fontWeight: "700", marginBottom: "6px" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
+                <h3 style={{ fontSize: "15px", fontWeight: "700", marginBottom: "6px" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
                 <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.7)", margin: "0" }}>
                   Interactive Video Lecture Player &bull; 1080p Full HD
                 </p>
@@ -92,7 +92,7 @@ const LmsMaterialsWatchCourse = () => {
 
             <div style={{ padding: "14px 18px", background: "var(--surface)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
               <div style={{ minWidth: 0, flex: "1 1 200px" }}>
-                <h3 style={{ fontSize: "15px", fontWeight: "700", margin: "0 0 4px", wordBreak: "break-word" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", margin: "0 0 4px", wordBreak: "break-word" }}>{activeLesson?.title || 'No Lesson Selected'}</h3>
                 <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Duration: {activeLesson?.duration || '—'}</span>
               </div>
               <button
@@ -112,10 +112,10 @@ const LmsMaterialsWatchCourse = () => {
         <div style={{ minWidth: 0, width: "100%" }}>
           <div className="card" style={{ borderRadius: "16px", padding: "16px", border: "1px solid var(--border)", background: "var(--surface)", display: "flex", flexDirection: "column", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
             <div style={{ margin: "0 0 12px", display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: "12px", borderBottom: "1px solid var(--border)" }}>
-              <span style={{ fontFamily: "'Outfit', sans-serif", fontSize: "15px", fontWeight: "800", color: "var(--text-main)" }}>
+              <span style={{ fontFamily: "var(--font-sans)", fontSize: "14px", fontWeight: "700", color: "var(--text-main)" }}>
                 <i className="fa-solid fa-list-ul me-2" style={{ color: "var(--primary)" }}></i> Course Playlist
               </span>
-              <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "11px", fontWeight: "700" }}>
+              <span className="badge" style={{ background: "rgba(99, 102, 241, 0.1)", color: "var(--primary)", fontSize: "12px", fontWeight: "700" }}>
                 8 Lectures
               </span>
             </div>
@@ -153,7 +153,7 @@ const LmsMaterialsWatchCourse = () => {
                             <i className={`fa-solid ${isDone ? 'fa-circle-check' : isActive ? 'fa-play' : 'fa-circle-play'}`} style={{ color: isDone ? '#10b981' : isActive ? 'var(--primary)' : 'var(--text-muted)', flexShrink: 0 }}></i>
                             <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{les.title}</span>
                           </div>
-                          <small style={{ color: "var(--text-muted)", fontSize: "10.5px", flexShrink: 0 }}>{les.duration}</small>
+                          <small style={{ color: "var(--text-muted)", fontSize: "12px", flexShrink: 0 }}>{les.duration}</small>
                         </div>
                       );
                     })}

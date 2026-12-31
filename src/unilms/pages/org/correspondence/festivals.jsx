@@ -137,7 +137,7 @@ const OrgCorrespondenceFestivals = () => {
   return (
     <>
       {errorMsg && (
-        <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
+        <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: '600' }}>
           {errorMsg}
         </div>
       )}
@@ -170,18 +170,18 @@ const OrgCorrespondenceFestivals = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(225, 29, 72, 0.3)'
             }}
           >
             <i className="fa-solid fa-gift"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Festival Greetings &amp; Broadcast Campaigns
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Festival greetings
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Schedule automated wishes, celebratory messages &amp; festival circulars
+              Schedule festival wishes.
             </p>
           </div>
         </div>
@@ -208,70 +208,70 @@ const OrgCorrespondenceFestivals = () => {
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '16px' }}>
         <div className="card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#F5F3FF', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-calendar-check"></i>
           </div>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Total Campaigns
             </div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#7C3AED', marginTop: '2px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '2px' }}>
               {totalCampaigns}
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               Festival initiatives
             </div>
           </div>
         </div>
 
         <div className="card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-circle-check"></i>
           </div>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Dispatched
             </div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#059669', marginTop: '2px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '2px' }}>
               {dispatchedCount}
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               Delivered to inboxes
             </div>
           </div>
         </div>
 
         <div className="card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-clock"></i>
           </div>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Upcoming Scheduled
             </div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '2px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '2px' }}>
               {scheduledCount}
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               Future festival dates
             </div>
           </div>
         </div>
 
         <div className="card" style={{ padding: '20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#EFF6FF', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#EFF6FF', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
             <i className="fa-solid fa-users"></i>
           </div>
           <div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Audience Reach
             </div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#2563EB', marginTop: '2px' }}>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: '#2563EB', marginTop: '2px' }}>
               100%
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
               Campus-wide coverage
             </div>
           </div>
@@ -279,12 +279,12 @@ const OrgCorrespondenceFestivals = () => {
       </div>
 
       {/* Main Table Card */}
-      <div className="card" style={{ padding: '24px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
+      <div className="card" style={{ padding: '18px', borderRadius: '12px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #ffffff)' }}>
         
         {/* Table Filters */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+            <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Campaign Records
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -351,9 +351,9 @@ const OrgCorrespondenceFestivals = () => {
               ) : paginatedFestivals.length > 0 ? (
                 paginatedFestivals.map((f) => (
                   <tr key={f.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--primary, #7C3AED)', fontSize: '14px' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--primary, #7C3AED)', fontSize: '13.5px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', borderRadius: '6px', background: '#F5F3FF', color: '#7C3AED' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '28px', borderRadius: '6px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)' }}>
                           <i className="fa-solid fa-gift"></i>
                         </span>
                         <span>{f.festival_name}</span>
@@ -365,7 +365,7 @@ const OrgCorrespondenceFestivals = () => {
                         style={{
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: f.audience === 'All' ? 'rgba(79, 70, 229, 0.1)' : f.audience === 'Students' ? 'rgba(14, 165, 233, 0.1)' : 'rgba(168, 85, 247, 0.1)',
                           color: f.audience === 'All' ? '#4F46E5' : f.audience === 'Students' ? '#0284C7' : '#7C3AED'
@@ -382,11 +382,11 @@ const OrgCorrespondenceFestivals = () => {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {f.status === 'Sent' ? (
-                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #059669)', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.5px' }}>
+                        <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--success, #059669)', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', letterSpacing: '0.5px' }}>
                           DISPATCHED
                         </span>
                       ) : (
-                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--warning, #D97706)', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', letterSpacing: '0.5px' }}>
+                        <span style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--warning, #D97706)', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', letterSpacing: '0.5px' }}>
                           {String(f.status || 'SCHEDULED').toUpperCase()}
                         </span>
                       )}
@@ -407,10 +407,10 @@ const OrgCorrespondenceFestivals = () => {
               ) : (
                 <tr>
                   <td colSpan="6" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    <div style={{ fontSize: '32px', marginBottom: '8px', color: '#94A3B8' }}>
+                    <div style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--c-text-muted)' }}>
                       <i className="fa-solid fa-calendar-xmark"></i>
                     </div>
-                    <div style={{ fontSize: '14px', fontWeight: '600' }}>No festival campaigns scheduled yet.</div>
+                    <div style={{ fontSize: '13.5px', fontWeight: '600' }}>No festival campaigns scheduled yet.</div>
                     <p style={{ fontSize: '12px', margin: '4px 0 0 0' }}>Click "Schedule Campaign" to dispatch festive greetings.</p>
                   </td>
                 </tr>
@@ -440,9 +440,9 @@ const OrgCorrespondenceFestivals = () => {
           <form onSubmit={handleSubmit}>
             <input type="hidden" name="id" id="form_id" value={formData.id} />
             
-            <div className="drawer-header" style={{ background: '#7C3AED', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 id="modal_title" style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>
+                <h3 id="modal_title" style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>
                   Schedule Campaign
                 </h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>
@@ -453,16 +453,16 @@ const OrgCorrespondenceFestivals = () => {
                 type="button" 
                 className="btn-close" 
                 onClick={closeModal}
-                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '20px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '18px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
             
-            <div className="drawer-body" style={{ padding: '24px' }}>
+            <div className="drawer-body" style={{ padding: '18px' }}>
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Festival Name <span style={{ color: '#EF4444' }}>*</span>
+                  Festival Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input 
                   type="text" 
@@ -479,7 +479,7 @@ const OrgCorrespondenceFestivals = () => {
               
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Message Template <span style={{ color: '#EF4444' }}>*</span>
+                  Message Template <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select 
                   name="template_id" 
@@ -501,7 +501,7 @@ const OrgCorrespondenceFestivals = () => {
               
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Target Audience <span style={{ color: '#EF4444' }}>*</span>
+                  Target Audience <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <select 
                   name="audience" 
@@ -520,7 +520,7 @@ const OrgCorrespondenceFestivals = () => {
               
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>
-                  Dispatch Date <span style={{ color: '#EF4444' }}>*</span>
+                  Dispatch Date <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <IndianDateInput 
                   name="send_date" 
@@ -532,14 +532,14 @@ const OrgCorrespondenceFestivals = () => {
                   style={{ width: '100%', height: '40px', borderRadius: '8px', border: '1px solid var(--border-color)', padding: '0 12px' }}
                 />
                 <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '8px', fontSize: '12px' }}>
-                  <i className="fa-solid fa-bolt" style={{ color: '#7C3AED', marginRight: '4px' }}></i> Note: For this initial release, all campaigns dispatch notifications immediately upon save.
+                  <i className="fa-solid fa-bolt" style={{ color: 'var(--c-brand)', marginRight: '4px' }}></i> Note: For this initial release, all campaigns dispatch notifications immediately upon save.
                 </small>
               </div>
 
               {/* Template Body Preview */}
               {activeTemplate && (
                 <div style={{ background: 'var(--bg-main, #F8FAFC)', padding: '14px', borderRadius: '8px', border: '1px dashed var(--border-color)', marginTop: '14px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '4px' }}>
                     Template Content Preview
                   </div>
                   <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontStyle: 'italic', lineHeight: '1.5' }}>
@@ -554,14 +554,14 @@ const OrgCorrespondenceFestivals = () => {
                 type="button" 
                 className="btn btn-secondary" 
                 onClick={closeModal}
-                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--border-color)', background: '#F1F5F9', color: '#475569', cursor: 'pointer' }}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', cursor: 'pointer' }}
               >
                 Cancel
               </button>
               <button 
                 type="submit" 
                 className="btn btn-primary"
-                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
+                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
               >
                 Dispatch Campaign
               </button>
@@ -579,46 +579,46 @@ const OrgCorrespondenceFestivals = () => {
           }}
         >
           <div className="drawer-content" style={{ maxWidth: '540px' }}>
-            <div className="drawer-header" style={{ background: '#7C3AED', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="drawer-header" style={{ background: 'var(--c-brand)', color: '#ffffff', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '700' }}>Campaign Details</h3>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700' }}>Campaign Details</h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>{selectedCampaign.festival_name}</small>
               </div>
               <button 
                 type="button" 
                 className="btn-close" 
                 onClick={() => setSelectedCampaign(null)}
-                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '20px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '18px', cursor: 'pointer' }}
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <div className="drawer-body" style={{ padding: '24px' }}>
+            <div className="drawer-body" style={{ padding: '18px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', background: 'var(--bg-main, #F8FAFC)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '20px' }}>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Audience</span>
-                  <div style={{ fontSize: '14px', fontWeight: '600', marginTop: '2px', color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Audience</span>
+                  <div style={{ fontSize: '13.5px', fontWeight: '600', marginTop: '2px', color: 'var(--text-primary)' }}>
                     {selectedCampaign.audience === 'All' ? 'All (Staff & Students)' : selectedCampaign.audience}
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Send Date</span>
-                  <div style={{ fontSize: '14px', fontWeight: '600', marginTop: '2px', color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Send Date</span>
+                  <div style={{ fontSize: '13.5px', fontWeight: '600', marginTop: '2px', color: 'var(--text-primary)' }}>
                     {formatDate(selectedCampaign.send_date)}
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</span>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</span>
                   <div style={{ marginTop: '4px' }}>
-                    <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700' }}>
+                    <span style={{ background: 'rgba(16, 185, 129, 0.12)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700' }}>
                       {selectedCampaign.status === 'Sent' ? 'DISPATCHED' : selectedCampaign.status}
                     </span>
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Template Used</span>
-                  <div style={{ fontSize: '14px', fontWeight: '600', marginTop: '2px', color: '#7C3AED' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Template Used</span>
+                  <div style={{ fontSize: '13.5px', fontWeight: '600', marginTop: '2px', color: 'var(--c-brand)' }}>
                     {selectedCampaign.template_name}
                   </div>
                 </div>
@@ -627,7 +627,7 @@ const OrgCorrespondenceFestivals = () => {
               <div>
                 <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Sample Campaign Announcement</span>
                 <div style={{ marginTop: '8px', padding: '16px', background: 'linear-gradient(135deg, #F5F3FF, #EDE9FE)', borderRadius: '12px', border: '1px solid #DDD6FE' }}>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#7C3AED', marginBottom: '6px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', marginBottom: '6px' }}>
                     🎉 Happy {selectedCampaign.festival_name}!
                   </div>
                   <div style={{ fontSize: '13px', lineHeight: '1.6', color: '#1E1B4B' }}>
@@ -642,7 +642,7 @@ const OrgCorrespondenceFestivals = () => {
                 type="button" 
                 className="btn btn-primary" 
                 onClick={() => setSelectedCampaign(null)}
-                style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: '#7C3AED', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
+                style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '600', cursor: 'pointer' }}
               >
                 Close
               </button>

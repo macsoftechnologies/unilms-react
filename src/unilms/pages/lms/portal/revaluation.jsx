@@ -63,17 +63,16 @@ const LmsRevaluation = () => {
 
   return (
     <div style={{ padding: '4px' }}>
-      <h2 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 4px' }}>Revaluation &amp; Recounting</h2>
-      <p style={{ color: '#64748B', fontSize: '13px', margin: '0 0 16px' }}>
-        Ask the exam cell to re-check a subject after results are published. Recounting re-adds the marks; revaluation
-        re-checks the answer script. Your marks never go down unless your college's rule says so.
+      <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px' }}>Revaluation &amp; Recounting</h2>
+      <p style={{ color: 'var(--c-text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
+        Ask for a re-check of your marks after results.
       </p>
 
       <div className="card" style={{ padding: 0, overflowX: 'auto', marginBottom: '18px' }}>
         <div style={{ padding: '12px 14px', fontWeight: 700 }}>My published results</div>
         <table className="table" style={{ width: '100%', fontSize: '13px', margin: 0 }}>
           <thead>
-            <tr style={{ background: '#F8FAFC' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)' }}>
               <th style={{ padding: '10px' }}>Exam</th>
               <th>Subject</th>
               <th>Marks</th>
@@ -85,9 +84,9 @@ const LmsRevaluation = () => {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>Loading…</td></tr>
+              <tr><td colSpan="7" style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>Loading…</td></tr>
             ) : options.length === 0 ? (
-              <tr><td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>No published end-semester results yet.</td></tr>
+              <tr><td colSpan="7" style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>No published end-semester results yet.</td></tr>
             ) : (
               options.map((o) => (
                 <tr key={o.examMarkId}>
@@ -99,13 +98,13 @@ const LmsRevaluation = () => {
                   <td>{fmtDate(o.lastDate)}</td>
                   <td style={{ textAlign: 'right', paddingRight: '12px' }}>
                     {o.cancelledMalpractice ? (
-                      <span style={{ fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>Cancelled (Malpractice)</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: 600 }}>Cancelled (Malpractice)</span>
                     ) : o.alreadyApplied?.length ? (
-                      <span style={{ fontSize: '12px', color: '#64748B' }}>{o.alreadyApplied.join(', ')}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{o.alreadyApplied.join(', ')}</span>
                     ) : o.windowOpen ? (
                       <button type="button" className="btn btn-sm btn-primary" onClick={() => setForm({ option: o, type: 'REVALUATION', reason: '' })}>Apply</button>
                     ) : (
-                      <span style={{ fontSize: '12px', color: '#94A3B8' }}>Closed</span>
+                      <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Closed</span>
                     )}
                   </td>
                 </tr>
@@ -119,7 +118,7 @@ const LmsRevaluation = () => {
         <div style={{ padding: '12px 14px', fontWeight: 700 }}>My requests</div>
         <table className="table" style={{ width: '100%', fontSize: '13px', margin: 0 }}>
           <thead>
-            <tr style={{ background: '#F8FAFC' }}>
+            <tr style={{ background: 'var(--c-surface-subtle)' }}>
               <th style={{ padding: '10px' }}>Applied on</th>
               <th>Subject</th>
               <th>Type</th>
@@ -131,7 +130,7 @@ const LmsRevaluation = () => {
           </thead>
           <tbody>
             {requests.length === 0 ? (
-              <tr><td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>No requests yet.</td></tr>
+              <tr><td colSpan="7" style={{ padding: '18px', textAlign: 'center', color: 'var(--c-text-muted)' }}>No requests yet.</td></tr>
             ) : (
               requests.map((r) => (
                 <tr key={r.id}>
@@ -142,7 +141,7 @@ const LmsRevaluation = () => {
                   <td style={{ fontWeight: 700 }}>{r.finalMarks ?? '—'}</td>
                   <td>
                     {r.status === 'Applied' ? 'Waiting' : r.status}
-                    {r.remarks && <div style={{ fontSize: '11px', color: '#64748B' }}>{r.remarks}</div>}
+                    {r.remarks && <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{r.remarks}</div>}
                   </td>
                   <td style={{ textAlign: 'right', paddingRight: '12px' }}>
                     {r.status === 'Applied' && (
@@ -158,11 +157,11 @@ const LmsRevaluation = () => {
 
       {form && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '16px' }}>
-          <form onSubmit={apply} style={{ background: '#fff', borderRadius: '12px', padding: '20px', width: '100%', maxWidth: '420px' }}>
+          <form onSubmit={apply} style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '20px', width: '100%', maxWidth: '420px' }}>
             <h4 style={{ margin: '0 0 6px' }}>Apply</h4>
-            <div style={{ fontSize: '13px', color: '#475569', marginBottom: '12px' }}>
+            <div style={{ fontSize: '13px', color: 'var(--c-text)', marginBottom: '12px' }}>
               {form.option.subjectCode} — {form.option.subjectName} · {form.option.marksObtained} / {form.option.maxMarks}
-              <div style={{ marginTop: '4px', fontWeight: 600, color: '#0F172A' }}>
+              <div style={{ marginTop: '4px', fontWeight: 600, color: 'var(--c-text-strong)' }}>
                 Fee: {form.option.revaluationFee ? `₹${Number(form.option.revaluationFee).toLocaleString('en-IN')}` : 'As per Exam Cell schedule'}
               </div>
             </div>

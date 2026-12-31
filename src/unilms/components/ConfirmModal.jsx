@@ -65,48 +65,36 @@ export const ConfirmModal = ({
 
   const variantStyles = {
     primary: {
-      bgIcon: 'rgba(124, 58, 237, 0.1)',
-      colorIcon: '#7C3AED',
+      bgIcon: 'var(--c-brand-tint)',
+      colorIcon: 'var(--c-brand)',
       defaultIcon: 'fa-solid fa-circle-question',
-      btnBg: '#7C3AED',
-      btnBorder: '#7C3AED',
+      btnBg: 'var(--c-brand)',
+      btnBorder: 'var(--c-brand)',
       btnColor: '#FFFFFF',
-      badgeBg: 'rgba(124, 58, 237, 0.08)',
-      badgeColor: '#7C3AED',
-      label: 'CONFIRMATION'
     },
     success: {
-      bgIcon: 'rgba(16, 185, 129, 0.12)',
-      colorIcon: '#059669',
+      bgIcon: 'var(--c-success-bg)',
+      colorIcon: 'var(--c-success-fg)',
       defaultIcon: 'fa-solid fa-circle-check',
-      btnBg: '#059669',
-      btnBorder: '#059669',
+      btnBg: 'var(--c-success-fg)',
+      btnBorder: 'var(--c-success-fg)',
       btnColor: '#FFFFFF',
-      badgeBg: 'rgba(16, 185, 129, 0.1)',
-      badgeColor: '#059669',
-      label: 'VERIFY & SAVE'
     },
     warning: {
-      bgIcon: 'rgba(245, 158, 11, 0.12)',
-      colorIcon: '#D97706',
+      bgIcon: 'var(--c-warning-bg)',
+      colorIcon: 'var(--c-warning-fg)',
       defaultIcon: 'fa-solid fa-triangle-exclamation',
-      btnBg: '#D97706',
-      btnBorder: '#D97706',
+      btnBg: 'var(--c-warning-fg)',
+      btnBorder: 'var(--c-warning-fg)',
       btnColor: '#FFFFFF',
-      badgeBg: 'rgba(245, 158, 11, 0.1)',
-      badgeColor: '#B45309',
-      label: 'PROCEED WITH CAUTION'
     },
     danger: {
-      bgIcon: 'rgba(239, 68, 68, 0.12)',
-      colorIcon: '#DC2626',
+      bgIcon: 'var(--c-danger-bg)',
+      colorIcon: 'var(--c-danger-fg)',
       defaultIcon: 'fa-solid fa-trash-can',
-      btnBg: '#DC2626',
-      btnBorder: '#DC2626',
+      btnBg: 'var(--c-danger-fg)',
+      btnBorder: 'var(--c-danger-fg)',
       btnColor: '#FFFFFF',
-      badgeBg: 'rgba(239, 68, 68, 0.1)',
-      badgeColor: '#DC2626',
-      label: 'DESTRUCTIVE ACTION'
     }
   };
 
@@ -119,14 +107,13 @@ export const ConfirmModal = ({
         position: 'fixed',
         inset: 0,
         zIndex: 999999,
-        background: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(5px)',
-        WebkitBackdropFilter: 'blur(5px)',
+        background: 'rgba(15, 23, 42, 0.55)',
+        backdropFilter: 'blur(2px)',
+        WebkitBackdropFilter: 'blur(2px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        animation: 'fadeIn 0.2s ease-out'
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget && !loading) {
@@ -138,76 +125,53 @@ export const ConfirmModal = ({
         role="dialog"
         aria-modal="true"
         style={{
-          background: 'var(--card-bg, #ffffff)',
-          border: '1px solid var(--border-color, #E2E8F0)',
-          borderRadius: '20px',
+          background: 'var(--c-surface)',
+          border: '1px solid var(--c-border)',
+          borderRadius: 'var(--r-modal)',
           width: '100%',
-          maxWidth: '500px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.03)',
+          maxWidth: '420px',
+          boxShadow: 'var(--c-shadow-modal)',
           overflow: 'hidden',
-          animation: 'scaleIn 0.2s ease-out',
           position: 'relative'
         }}
       >
-        {/* Top Accent Header Bar */}
-        <div style={{ height: '4px', background: currentTheme.btnBg, width: '100%' }} />
-
-        <div style={{ padding: '26px 28px' }}>
-          {/* Header Row with Icon and Badge */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div style={{ padding: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <div
               style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '14px',
+                width: '40px',
+                height: '40px',
+                borderRadius: 'var(--r-pill)',
                 background: currentTheme.bgIcon,
                 color: currentTheme.colorIcon,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '24px',
+                fontSize: '14px',
                 flexShrink: 0
               }}
             >
               <i className={displayIcon}></i>
             </div>
-
-            <span
+            <h3
               style={{
-                background: currentTheme.badgeBg,
-                color: currentTheme.badgeColor,
-                fontSize: '11px',
-                fontWeight: '800',
-                letterSpacing: '0.5px',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                textTransform: 'uppercase'
+                margin: 0,
+                fontSize: 'var(--fs-section)',
+                fontWeight: 600,
+                color: 'var(--c-text-strong)',
+                lineHeight: 1.4
               }}
             >
-              {currentTheme.label}
-            </span>
+              {title}
+            </h3>
           </div>
-
-          {/* Title & Narrative */}
-          <h3
-            style={{
-              margin: '0 0 8px 0',
-              fontSize: '18px',
-              fontWeight: '800',
-              color: 'var(--text-primary, #0F172A)',
-              letterSpacing: '-0.3px',
-              lineHeight: 1.35
-            }}
-          >
-            {title}
-          </h3>
 
           <p
             style={{
               margin: '0 0 16px 0',
-              fontSize: '13.5px',
-              color: 'var(--text-secondary, #475569)',
-              lineHeight: 1.55
+              fontSize: 'var(--fs-body)',
+              color: 'var(--c-text)',
+              lineHeight: 1.5
             }}
           >
             {message}
@@ -217,13 +181,13 @@ export const ConfirmModal = ({
           {details && (
             <div
               style={{
-                background: 'var(--bg-main, #F8FAFC)',
-                border: '1px solid var(--border-color, #E2E8F0)',
-                borderRadius: '10px',
-                padding: '12px 14px',
-                marginBottom: '20px',
-                fontSize: '12.5px',
-                color: 'var(--text-secondary, #334155)'
+                background: 'var(--c-surface-subtle)',
+                border: '1px solid var(--c-border)',
+                borderRadius: 'var(--r-control)',
+                padding: '12px',
+                marginBottom: '16px',
+                fontSize: 'var(--fs-table)',
+                color: 'var(--c-text)'
               }}
             >
               {typeof details === 'string' ? (
@@ -257,17 +221,18 @@ export const ConfirmModal = ({
                 style={{
                   width: '100%',
                   boxSizing: 'border-box',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  border: inputError ? '1px solid #DC2626' : '1px solid var(--border-color, #CBD5E1)',
-                  background: 'var(--bg-main, #FFFFFF)',
-                  color: 'var(--text-primary, #0F172A)',
-                  fontSize: '13.5px',
+                  padding: '8px 12px',
+                  minHeight: '40px',
+                  borderRadius: 'var(--r-control)',
+                  border: inputError ? '1px solid var(--c-danger-fg)' : '1px solid var(--c-border)',
+                  background: 'var(--input-bg)',
+                  color: 'var(--c-text-strong)',
+                  fontSize: 'var(--fs-body)',
                   outline: 'none'
                 }}
               />
               {inputError && (
-                <div style={{ marginTop: '6px', fontSize: '12px', color: '#DC2626', fontWeight: '600' }}>
+                <div style={{ marginTop: '6px', fontSize: 'var(--fs-caption)', color: 'var(--c-danger-fg)', fontWeight: 500 }}>
                   {inputError}
                 </div>
               )}
@@ -275,22 +240,13 @@ export const ConfirmModal = ({
           )}
 
           {/* Actions Footer */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', marginTop: '22px' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', marginTop: '20px' }}>
             <button
               type="button"
               disabled={loading}
               onClick={onCancel}
-              className="btn btn-outline"
-              style={{
-                padding: '10px 18px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '700',
-                color: 'var(--text-secondary, #64748B)',
-                borderColor: '#CBD5E1',
-                background: '#FFFFFF',
-                cursor: loading ? 'not-allowed' : 'pointer'
-              }}
+              className="ui-btn ui-btn--secondary"
+              style={{ cursor: loading ? 'not-allowed' : 'pointer' }}
             >
               {cancelText}
             </button>
@@ -299,19 +255,11 @@ export const ConfirmModal = ({
               type="button"
               disabled={loading}
               onClick={submitAction}
-              className="btn btn-primary"
+              className="ui-btn"
               style={{
-                padding: '10px 22px',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '800',
                 background: currentTheme.btnBg,
                 borderColor: currentTheme.btnBorder,
                 color: currentTheme.btnColor,
-                boxShadow: `0 4px 14px ${currentTheme.bgIcon}`,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
                 cursor: loading ? 'not-allowed' : 'pointer'
               }}
             >

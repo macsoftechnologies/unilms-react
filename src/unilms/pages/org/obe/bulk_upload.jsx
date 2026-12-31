@@ -139,15 +139,15 @@ const OrgObeBulkUpload = () => {
     }
   };
 
-  const card = { background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '14px', padding: '18px 20px', marginBottom: '16px' };
+  const card = { background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '18px 20px', marginBottom: '16px' };
   const s = result?.summary;
 
   return (
     <section className="view-section active">
       <div style={card}>
-        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800 }}>Upload COs &amp; CO–PO Mapping</h2>
-        <p style={{ margin: '4px 0 14px', fontSize: '13px', color: '#64748b' }}>
-          Fill a whole semester at once from a CSV file (for example from the university syllabus). You always see a preview first; nothing is saved until you click Save.
+        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Upload COs and mapping</h2>
+        <p style={{ margin: '4px 0 14px', fontSize: '13px', color: 'var(--c-text-muted)' }}>
+          Upload a semester's COs from a CSV; preview before saving.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
           <div>
@@ -171,7 +171,7 @@ const OrgObeBulkUpload = () => {
             </select>
           </div>
         </div>
-        <div style={{ marginTop: '12px', fontSize: '12.5px', color: '#475569' }}>
+        <div style={{ marginTop: '12px', fontSize: '12.5px', color: 'var(--c-text)' }}>
           Columns: <code>{spec.columns.join(', ')}</code>. {spec.help}
         </div>
         <div style={{ marginTop: '12px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -199,7 +199,7 @@ const OrgObeBulkUpload = () => {
             <span style={{ color: STATUS_COLOR.error }}>{s.error} with errors</span>
           </div>
           {result.preview && s.error > 0 && (
-            <div style={{ fontSize: '12.5px', color: '#B91C1C', marginBottom: '8px' }}>Fix the rows with errors in the file and preview again. Nothing has been saved.</div>
+            <div style={{ fontSize: '12.5px', color: 'var(--c-danger-fg)', marginBottom: '8px' }}>Fix the rows with errors in the file and preview again. Nothing has been saved.</div>
           )}
           <div style={{ overflowX: 'auto', maxHeight: '460px', overflowY: 'auto' }}>
             <table className="data-table" style={{ width: '100%', fontSize: '12.5px' }}>

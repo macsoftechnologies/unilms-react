@@ -326,7 +326,7 @@ const OrgSystemsUsers = () => {
   return (
     <>
       {userError && (
-        <div style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 10005, background: '#EF4444', color: '#fff', padding: '12px 18px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.18)', fontSize: '13.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 10005, background: '#EF4444', color: '#fff', padding: '12px 18px', borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.18)', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px' }}>
           <i className="fa-solid fa-circle-exclamation"></i>
           <span>{userError}</span>
           <button type="button" onClick={() => setUserError('')} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
@@ -356,12 +356,12 @@ const OrgSystemsUsers = () => {
                 height: '46px',
                 minWidth: '46px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(124, 58, 237, 0.3)'
               }}
             >
@@ -369,8 +369,8 @@ const OrgSystemsUsers = () => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                  User Directory &amp; Security Credentials
+                <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  Users
                 </h2>
               </div>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
@@ -384,7 +384,7 @@ const OrgSystemsUsers = () => {
               to="/unilms/org/hr/employees"
               className="btn btn-primary"
               style={{
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+                background: 'var(--c-brand)',
                 color: '#ffffff',
                 border: 'none',
                 padding: '10px 18px',
@@ -420,7 +420,7 @@ const OrgSystemsUsers = () => {
                 whiteSpace: 'nowrap'
               }}
             >
-              <i className="fa-solid fa-shield-halved" style={{ color: '#7C3AED' }}></i>
+              <i className="fa-solid fa-shield-halved" style={{ color: 'var(--c-brand)' }}></i>
               <span>Access Groups</span>
             </Link>
           </div>
@@ -440,7 +440,7 @@ const OrgSystemsUsers = () => {
           flexWrap: 'wrap'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <i className="fa-solid fa-shield-halved" style={{ color: '#7C3AED', fontSize: '18px' }}></i>
+            <i className="fa-solid fa-shield-halved" style={{ color: 'var(--c-brand)', fontSize: '18px' }}></i>
             <span style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.4' }}>
               <strong>Enterprise Identity &amp; Access Governance:</strong> Employee profiles are onboarded by HR. Central IT uses this Security Desk to provision portal login credentials, set passwords, and assign role-based Access Groups.
             </span>
@@ -450,7 +450,7 @@ const OrgSystemsUsers = () => {
             style={{
               fontSize: '12px',
               fontWeight: '700',
-              color: '#7C3AED',
+              color: 'var(--c-brand)',
               textDecoration: 'none',
               display: 'inline-flex',
               alignItems: 'center',
@@ -525,7 +525,7 @@ const OrgSystemsUsers = () => {
                 paginatedUsers.map((user) => (
                   <tr key={user.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '12px 14px' }}>
-                      <span className="badge" style={{ background: '#F5F3FF', color: '#7C3AED', fontWeight: '700', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>
+                      <span className="badge" style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', fontWeight: '700', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>
                         {user.employee_code}
                       </span>
                     </td>
@@ -541,7 +541,7 @@ const OrgSystemsUsers = () => {
                     <td style={{ padding: '12px 14px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                       <div>{user.designation || '—'}</div>
                       {user.department && (
-                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                           {user.department}
                         </div>
                       )}
@@ -565,7 +565,7 @@ const OrgSystemsUsers = () => {
                                   : '#7C3AED',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
-                                fontSize: '11px',
+                                fontSize: '12px',
                                 fontWeight: '600'
                               }}
                             >
@@ -576,8 +576,8 @@ const OrgSystemsUsers = () => {
                             <span
                               style={{
                                 width: '100%',
-                                fontSize: '11px',
-                                color: '#047857',
+                                fontSize: '12px',
+                                color: 'var(--c-success-fg)',
                                 fontWeight: '600',
                                 marginTop: '2px'
                               }}
@@ -592,27 +592,27 @@ const OrgSystemsUsers = () => {
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {user.status === 'pending_provisioning' ? (
-                        <span className="badge" style={{ background: '#FEF3C7', color: '#B45309', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-key"></i> Setup Required
                         </span>
                       ) : user.is_org_admin ? (
-                        <span className="badge" style={{ background: 'rgba(5, 150, 105, 0.12)', color: '#059669', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'rgba(5, 150, 105, 0.12)', color: 'var(--c-success-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-shield-halved"></i> Org Admin
                         </span>
                       ) : user.role === 'faculty' ? (
-                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: '#7C3AED', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'rgba(124, 58, 237, 0.12)', color: 'var(--c-brand)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-chalkboard-user"></i> Faculty
                         </span>
                       ) : user.role === 'student' ? (
-                        <span className="badge" style={{ background: 'rgba(59, 130, 246, 0.12)', color: '#2563EB', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'rgba(59, 130, 246, 0.12)', color: '#2563EB', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-graduation-cap"></i> Student
                         </span>
                       ) : user.role === 'parent' ? (
-                        <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#D97706', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.12)', color: 'var(--c-warning-fg)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-users"></i> Parent
                         </span>
                       ) : (
-                        <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.12)', color: '#475569', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="badge" style={{ background: 'rgba(100, 116, 139, 0.12)', color: 'var(--c-text)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <i className="fa-solid fa-user-tie"></i> Staff
                         </span>
                       )}
@@ -623,7 +623,7 @@ const OrgSystemsUsers = () => {
                           type="button"
                           onClick={() => openEditModal(user)}
                           title="Edit User"
-                          style={{ border: 'none', background: 'rgba(124, 58, 237, 0.08)', color: '#7C3AED', width: '28px', height: '28px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px' }}
+                          style={{ border: 'none', background: 'rgba(124, 58, 237, 0.08)', color: 'var(--c-brand)', width: '28px', height: '28px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}
                         >
                           <i className="fa-solid fa-pen"></i>
                         </button>
@@ -631,7 +631,7 @@ const OrgSystemsUsers = () => {
                           type="button"
                           onClick={() => handleDelete(user)}
                           title="Delete User"
-                          style={{ border: 'none', background: 'rgba(239, 68, 68, 0.08)', color: '#EF4444', width: '28px', height: '28px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px' }}
+                          style={{ border: 'none', background: 'rgba(239, 68, 68, 0.08)', color: 'var(--c-danger-fg)', width: '28px', height: '28px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}
                         >
                           <i className="fa-solid fa-trash"></i>
                         </button>
@@ -641,7 +641,7 @@ const OrgSystemsUsers = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     No users found for this filter.
                   </td>
                 </tr>
@@ -684,7 +684,7 @@ const OrgSystemsUsers = () => {
             height: '100vh',
             display: 'flex',
             flexDirection: 'column',
-            background: '#ffffff',
+            background: 'var(--c-surface)',
             boxShadow: '-10px 0 30px rgba(0, 0, 0, 0.25)',
             overflow: 'hidden'
           }}
@@ -701,7 +701,7 @@ const OrgSystemsUsers = () => {
             <div
               className="drawer-header"
               style={{
-                background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                background: 'var(--c-brand)',
                 color: '#ffffff',
                 padding: '20px 24px',
                 display: 'flex',
@@ -711,7 +711,7 @@ const OrgSystemsUsers = () => {
               }}
             >
               <div>
-                <h3 id="modal-user-title" style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#ffffff' }}>
+                <h3 id="modal-user-title" style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#ffffff' }}>
                   {editingUser ? 'Edit User Credentials' : 'Add New User'}
                 </h3>
                 <small style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px' }}>
@@ -734,7 +734,7 @@ const OrgSystemsUsers = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   flexShrink: 0
                 }}
               >
@@ -747,12 +747,12 @@ const OrgSystemsUsers = () => {
               style={{
                 flex: 1,
                 overflowY: 'auto',
-                padding: '24px 28px',
-                background: '#ffffff'
+                padding: '16px 20px',
+                background: 'var(--c-surface)'
               }}
             >
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                   Employee ID / Staff Code / Roll Number
                 </label>
                 <input
@@ -764,13 +764,13 @@ const OrgSystemsUsers = () => {
                   placeholder="Leave blank to auto-generate (e.g. EMP-101 / 2026-UG-53)"
                   value={formData.employee_code}
                   onChange={(e) => setFormData({ ...formData, employee_code: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none', ...(editingUser ? { background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', cursor: 'not-allowed' } : {}) }}
                 />
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  Full Name <span style={{ color: '#ef4444' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
+                  Full Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -782,13 +782,13 @@ const OrgSystemsUsers = () => {
                   placeholder="e.g. Dr. Rajesh Kumar / Aditya Sharma"
                   value={formData.full_name}
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none', ...(editingUser ? { background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', cursor: 'not-allowed' } : {}) }}
                 />
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  Email Address <span style={{ color: '#ef4444' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
+                  Email Address <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                 </label>
                 <input
                   type="email"
@@ -800,17 +800,17 @@ const OrgSystemsUsers = () => {
                   placeholder="user@campus.edu"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', ...(editingUser ? { background: '#F8FAFC', color: '#64748B', cursor: 'not-allowed' } : {}) }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none', ...(editingUser ? { background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', cursor: 'not-allowed' } : {}) }}
                 />
                 {editingUser && (
-                  <small style={{ display: 'block', marginTop: '6px', fontSize: '11.5px', color: '#64748B' }}>
+                  <small style={{ display: 'block', marginTop: '6px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                     Identity fields are managed via HR Directory or Student Profile.
                   </small>
                 )}
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label id="password_label" style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
+                <label id="password_label" style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                   {editingUser ? 'Reset Password (leave blank to keep current)' : 'Temporary Password *'}
                 </label>
                 <input
@@ -823,16 +823,16 @@ const OrgSystemsUsers = () => {
                   placeholder={editingUser ? '••••••••' : 'Enter account password'}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none' }}
                 />
-                <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: '#94A3B8' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   At least 8 characters with a letter and a number. The user must choose their own password at their next sign-in.
                 </p>
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                  Phone Number <span style={{ fontSize: '11px', fontWeight: '500', color: '#94A3B8' }}>(10 digits only)</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
+                  Phone Number <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--c-text-muted)' }}>(10 digits only)</span>
                 </label>
                 <input
                   type="tel"
@@ -844,20 +844,20 @@ const OrgSystemsUsers = () => {
                   placeholder="e.g. 9876543210"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none' }}
                 />
               </div>
 
               {(formData.role === 'faculty' || formData.role === 'staff') && (
                 <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
-                    Department {formData.role === 'faculty' && <span style={{ color: '#ef4444' }}>*</span>}
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
+                    Department {formData.role === 'faculty' && <span style={{ color: 'var(--c-danger-fg)' }}>*</span>}
                   </label>
                   <select
                     className="form-control"
                     value={formData.department_id}
                     onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
-                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', backgroundColor: '#fff', cursor: 'pointer' }}
+                    style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none', backgroundColor: 'var(--c-surface)', cursor: 'pointer' }}
                   >
                     <option value="">{formData.role === 'faculty' ? 'Select Department...' : 'Central Administration / General'}</option>
                     {departments.map(d => (
@@ -868,7 +868,7 @@ const OrgSystemsUsers = () => {
               )}
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                   Designation / Program
                 </label>
                 <input
@@ -878,12 +878,12 @@ const OrgSystemsUsers = () => {
                   placeholder="e.g. Professor, B.Tech CSE, Administrator"
                   value={formData.designation}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none' }}
                 />
               </div>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#64748B', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: 'var(--c-text-muted)', marginBottom: '6px' }}>
                   Account Role
                 </label>
                 <select
@@ -913,7 +913,7 @@ const OrgSystemsUsers = () => {
                       access_groups: newGroups
                     });
                   }}
-                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid #E2E8F0', padding: '0 12px', fontSize: '14px', outline: 'none', backgroundColor: '#fff', cursor: 'pointer' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px', border: '1.5px solid var(--c-border)', padding: '0 12px', fontSize: '13.5px', outline: 'none', backgroundColor: 'var(--c-surface)', cursor: 'pointer' }}
                 >
                   <option value="admin">Administrator</option>
                   <option value="faculty">Faculty / Teaching Staff</option>
@@ -923,7 +923,7 @@ const OrgSystemsUsers = () => {
                   {editingUser && formData.role === 'parent' && <option value="parent">Parent</option>}
                 </select>
                 {(formData.role === 'faculty' || formData.role === 'staff') && (
-                  <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#6366F1', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <i className="fa-solid fa-lightbulb"></i>
                     <span>Tip: For complete payroll, salary &amp; course workload linking, onboard new employees via <strong>HR &amp; Payroll &rarr; Employees</strong>.</span>
                   </div>
@@ -931,7 +931,7 @@ const OrgSystemsUsers = () => {
               </div>
 
               <div className="form-group" style={{ background: 'rgba(124, 58, 237, 0.05)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(124, 58, 237, 0.15)', marginBottom: '16px' }}>
-                <label style={{ margin: '0', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', color: '#7C3AED' }}>
+                <label style={{ margin: '0', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: '600', color: 'var(--c-brand)' }}>
                   <input
                     type="checkbox"
                     checked={formData.is_org_admin}
@@ -965,7 +965,7 @@ const OrgSystemsUsers = () => {
               </div>
 
               <div className="form-group">
-                <label style={{ fontWeight: '600', display: 'block', fontSize: '13px', color: '#64748B', marginBottom: '10px' }}>
+                <label style={{ fontWeight: '600', display: 'block', fontSize: '13px', color: 'var(--c-text-muted)', marginBottom: '10px' }}>
                   Assign Access Groups
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -991,7 +991,7 @@ const OrgSystemsUsers = () => {
                       />
                       <div>
                         <div style={{ fontWeight: '600', fontSize: '13px', color: 'var(--text-primary)' }}>{ag.name}</div>
-                        <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                        <small style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
                           {(ag.description || '').replace(/\n?<!--PERMS:.*?-->/g, '').trim()}
                         </small>
                       </div>
@@ -1000,14 +1000,14 @@ const OrgSystemsUsers = () => {
                 </div>
 
                 {(formData.access_groups || []).some(g => String(g || '').trim().toLowerCase() === 'class teacher') && (
-                  <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', border: '1px solid #A7F3D0', background: '#ECFDF5' }}>
+                  <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', border: '1px solid #A7F3D0', background: 'var(--c-success-bg)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
                       <div>
                         <div style={{ fontWeight: '700', fontSize: '12.5px', color: '#065F46', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <i className="fa-solid fa-users-rectangle"></i>
                           <span>Assigned Class / Batch &amp; Section</span>
                         </div>
-                        <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', marginTop: '2px' }}>
                           Department: <strong>{departments.find(d => d.id === formData.department_id)?.name || 'All Departments'}</strong>
                         </div>
                       </div>
@@ -1045,14 +1045,14 @@ const OrgSystemsUsers = () => {
                               gap: '6px',
                               padding: '5px 10px',
                               borderRadius: '8px',
-                              background: '#FFFFFF',
+                              background: 'var(--c-surface)',
                               border: '1px solid #6EE7B7',
                               fontSize: '12px',
                               fontWeight: '700',
                               color: '#065F46'
                             }}
                           >
-                            <i className="fa-solid fa-check-circle" style={{ color: '#059669' }}></i>
+                            <i className="fa-solid fa-check-circle" style={{ color: 'var(--c-success-fg)' }}></i>
                             <span>{secLabel}</span>
                             <button
                               type="button"
@@ -1069,7 +1069,7 @@ const OrgSystemsUsers = () => {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 cursor: 'pointer',
-                                fontSize: '10px',
+                                fontSize: '12px',
                                 padding: 0
                               }}
                             >
@@ -1079,7 +1079,7 @@ const OrgSystemsUsers = () => {
                         ))}
                       </div>
                     ) : (
-                      <div style={{ fontSize: '12px', color: '#047857', background: '#FFFFFF', padding: '8px 10px', borderRadius: '8px', border: '1px dashed #6EE7B7' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', background: 'var(--c-surface)', padding: '8px 10px', borderRadius: '8px', border: '1px dashed #6EE7B7' }}>
                         No class section selected yet. Click <strong>Select Class</strong> to pick a batch &amp; section from their department.
                       </div>
                     )}
@@ -1092,7 +1092,7 @@ const OrgSystemsUsers = () => {
               className="drawer-footer"
               style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '10px',
@@ -1104,14 +1104,14 @@ const OrgSystemsUsers = () => {
                 type="button"
                 className="btn btn-outline"
                 onClick={() => setIsModalOpen(false)}
-                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', color: '#475569', cursor: 'pointer', fontWeight: '600', fontSize: '13px' }}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-text)', cursor: 'pointer', fontWeight: '600', fontSize: '13px' }}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ padding: '9px 24px', borderRadius: '8px', border: 'none', background: '#7C3AED', color: '#ffffff', fontWeight: '600', fontSize: '13px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(124, 58, 237, 0.35)' }}
+                style={{ padding: '9px 24px', borderRadius: '8px', border: 'none', background: 'var(--c-brand)', color: '#ffffff', fontWeight: '600', fontSize: '13px', cursor: 'pointer', boxShadow: '0 2px 6px rgba(124, 58, 237, 0.35)' }}
               >
                 Save User
               </button>
@@ -1143,13 +1143,13 @@ const OrgSystemsUsers = () => {
               width: '100%',
               maxWidth: '580px',
               maxHeight: '85vh',
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '16px',
               boxShadow: '0 24px 54px rgba(15, 23, 42, 0.3)',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              border: '1px solid #E2E8F0'
+              border: '1px solid var(--c-border)'
             }}
           >
             {/* Modal Header */}
@@ -1165,7 +1165,7 @@ const OrgSystemsUsers = () => {
               }}
             >
               <div>
-                <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <i className="fa-solid fa-users-rectangle"></i>
                   <span>Select Class / Batch &amp; Section</span>
                 </h4>
@@ -1197,9 +1197,9 @@ const OrgSystemsUsers = () => {
             </div>
 
             {/* Filter Bar: Department -> Batch -> Search */}
-            <div style={{ padding: '14px 20px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+            <div style={{ padding: '14px 20px', background: 'var(--c-surface-subtle)', borderBottom: '1px solid var(--c-border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '4px' }}>
                   Department
                 </label>
                 <select
@@ -1208,7 +1208,7 @@ const OrgSystemsUsers = () => {
                     setClassModalDeptId(e.target.value);
                     setClassModalBatchId('all');
                   }}
-                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: '#FFFFFF', color: '#0F172A' }}
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                 >
                   <option value="all">All Departments</option>
                   {departments.map((d) => (
@@ -1218,13 +1218,13 @@ const OrgSystemsUsers = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '4px' }}>
                   Batch / Cohort
                 </label>
                 <select
                   value={classModalBatchId}
                   onChange={(e) => setClassModalBatchId(e.target.value)}
-                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: '#FFFFFF', color: '#0F172A' }}
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '12.5px', fontWeight: '600', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                 >
                   <option value="all">All Batches ({deptScopedBatches.length})</option>
                   {deptScopedBatches.map((c) => (
@@ -1234,7 +1234,7 @@ const OrgSystemsUsers = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-text)', marginBottom: '4px' }}>
                   Search Section
                 </label>
                 <input
@@ -1242,7 +1242,7 @@ const OrgSystemsUsers = () => {
                   value={classModalSearch}
                   onChange={(e) => setClassModalSearch(e.target.value)}
                   placeholder="e.g. Section A..."
-                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid #CBD5E1', padding: '0 10px', fontSize: '12.5px', background: '#FFFFFF', color: '#0F172A' }}
+                  style={{ width: '100%', height: '36px', borderRadius: '8px', border: '1px solid var(--c-border)', padding: '0 10px', fontSize: '12.5px', background: 'var(--c-surface)', color: 'var(--c-text-strong)' }}
                 />
               </div>
             </div>
@@ -1254,26 +1254,26 @@ const OrgSystemsUsers = () => {
                   <div
                     key={group.cohortId}
                     style={{
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid var(--c-border)',
                       borderRadius: '10px',
                       overflow: 'hidden',
-                      background: '#FFFFFF'
+                      background: 'var(--c-surface)'
                     }}
                   >
                     <div
                       style={{
                         padding: '8px 12px',
-                        background: '#F1F5F9',
-                        borderBottom: '1px solid #E2E8F0',
+                        background: 'var(--c-surface-subtle)',
+                        borderBottom: '1px solid var(--c-border)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         gap: '8px'
                       }}
                     >
-                      <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#1E293B' }}>{group.cohortName}</span>
+                      <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--c-text-strong)' }}>{group.cohortName}</span>
                       {group.deptName && (
-                        <span style={{ fontSize: '10.5px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px', background: '#E0E7FF', color: '#3730A3' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '12px', background: 'var(--c-brand-tint)', color: '#3730A3' }}>
                           {group.deptName}
                         </span>
                       )}
@@ -1309,15 +1309,15 @@ const OrgSystemsUsers = () => {
                           );
                         })
                       ) : (
-                        <div style={{ fontSize: '12px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', padding: '8px 10px', width: '100%' }}>
-                          No sections for this batch &mdash; add them in <Link to="/unilms/org/academics/cohorts" style={{ color: '#92400E', fontWeight: '700', textDecoration: 'underline' }}>Academics &rarr; Batches</Link>.
+                        <div style={{ fontSize: '12px', color: 'var(--c-warning-fg)', background: 'var(--c-warning-bg)', border: '1px solid #FDE68A', borderRadius: '8px', padding: '8px 10px', width: '100%' }}>
+                          No sections for this batch &mdash; add them in <Link to="/unilms/org/academics/cohorts" style={{ color: 'var(--c-warning-fg)', fontWeight: '700', textDecoration: 'underline' }}>Academics &rarr; Batches</Link>.
                         </div>
                       )}
                     </div>
                   </div>
                 ))
               ) : (
-                <div style={{ textAlign: 'center', padding: '28px 16px', color: '#64748B', fontSize: '13px', background: '#F8FAFC', borderRadius: '10px', border: '1px dashed #CBD5E1' }}>
+                <div style={{ textAlign: 'center', padding: '28px 16px', color: 'var(--c-text-muted)', fontSize: '13px', background: 'var(--c-surface-subtle)', borderRadius: '10px', border: '1px dashed var(--c-border)' }}>
                   No batches/sections found for this department filter. Try switching <strong>Department</strong> to <em>All Departments</em> or create cohorts in Academics.
                 </div>
               )}
@@ -1327,15 +1327,15 @@ const OrgSystemsUsers = () => {
             <div
               style={{
                 padding: '14px 20px',
-                background: '#F8FAFC',
-                borderTop: '1px solid #E2E8F0',
+                background: 'var(--c-surface-subtle)',
+                borderTop: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: '10px'
               }}
             >
-              <div style={{ fontSize: '12.5px', fontWeight: '600', color: '#475569' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--c-text)' }}>
                 {(formData.class_teacher_sections || []).length} section(s) selected
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -1343,7 +1343,7 @@ const OrgSystemsUsers = () => {
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, class_teacher_sections: [] }))}
-                    style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#B91C1C', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer' }}
+                    style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #FCA5A5', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer' }}
                   >
                     Clear All
                   </button>

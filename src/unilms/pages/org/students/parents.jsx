@@ -246,7 +246,7 @@ const OrgStudentsParents = () => {
 
       {createdCreds && (
         <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '14px 18px', borderRadius: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ fontSize: '13.5px' }}>
+          <div style={{ fontSize: '13px' }}>
             <strong>Parent Login Ready (shown once):</strong> Email: <code>{createdCreds.email}</code>
             {createdCreds.temporaryPassword ? (
               <> &bull; One-Time Password: <code>{createdCreds.temporaryPassword}</code> (must change on first login)</>
@@ -275,8 +275,8 @@ const OrgStudentsParents = () => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px', color: 'var(--text-primary)' }}>
-            Parent &amp; Guardian Accounts
+          <h2 style={{ fontSize: '18px', fontWeight: '700', margin: '0 0 4px', color: 'var(--text-primary)' }}>
+            Parent accounts
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
             Create parent logins with one-time passwords and link them to enrolled students.
@@ -330,7 +330,7 @@ const OrgStudentsParents = () => {
                 <TableSkeletonLoader rows={5} cols={6} />
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '22px', color: 'var(--text-muted)' }}>
                     No parent/guardian accounts linked yet. Click &ldquo;Add Parent / Guardian&rdquo; to create one.
                   </td>
                 </tr>
@@ -359,7 +359,7 @@ const OrgStudentsParents = () => {
                       ))}
                     </td>
                     <td>
-                      <span className="badge" style={{ background: '#ecfdf5', color: '#047857' }}>
+                      <span className="badge" style={{ background: 'var(--c-success-bg)', color: 'var(--c-success-fg)' }}>
                         {p.status} {p.mustChangePassword ? '(OTP Pending)' : ''}
                       </span>
                     </td>
@@ -392,13 +392,13 @@ const OrgStudentsParents = () => {
 
       {showAddModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '16px', maxWidth: '520px', width: '100%', padding: '24px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '16px', maxWidth: '520px', width: '100%', padding: '18px', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>Add Parent / Guardian Account</h3>
-              <button type="button" onClick={() => setShowAddModal(false)} style={{ border: 'none', background: 'transparent', fontSize: '18px', cursor: 'pointer' }}>&times;</button>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>Add Parent / Guardian Account</h3>
+              <button type="button" onClick={() => setShowAddModal(false)} style={{ border: 'none', background: 'transparent', fontSize: '15px', cursor: 'pointer' }}>&times;</button>
             </div>
             {errorMsg && (
-              <div style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', color: '#991b1b', fontSize: '13px' }}>
+              <div style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '8px', background: 'var(--c-danger-bg)', color: '#991b1b', fontSize: '13px' }}>
                 {errorMsg}
               </div>
             )}

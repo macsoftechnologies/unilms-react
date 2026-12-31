@@ -170,9 +170,9 @@ const OrgAcademicsSections = () => {
     <>
       <section className="view-section active">
         {pageError && (
-          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', color: 'var(--c-danger-fg)', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><i className="fa-solid fa-circle-exclamation me-2"></i>{pageError}</span>
-            <button type="button" onClick={() => setPageError('')} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
+            <button type="button" onClick={() => setPageError('')} style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
           </div>
         )}
         {/* Top Header Card matching Centralized Architecture */}
@@ -203,18 +203,18 @@ const OrgAcademicsSections = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)',
               }}
             >
               <i className="fa-solid fa-people-line"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Degree Program Sections &amp; Class Divisions
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Sections
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Centralized master sections (Sec A, Sec B, Sec C) assigned to Degree Programs &amp; Departments
+                Sections for each program.
               </p>
             </div>
           </div>
@@ -286,14 +286,14 @@ const OrgAcademicsSections = () => {
                 pagination.paginatedItems.map((sec) => (
                   <tr key={sec.id}>
                     <td>
-                      <strong style={{ color: '#0284C7', fontSize: '15px' }}>{sec.name}</strong>
+                      <strong style={{ color: '#0284C7', fontSize: '14px' }}>{sec.name}</strong>
                     </td>
                     <td>
                       <strong style={{ color: 'var(--text-primary)' }}>
                         {sec.cohort?.program?.name || sec.program_name || '—'}
                       </strong>
                       {sec.cohort?.program?.code && (
-                        <span style={{ display: 'block', fontSize: '11.5px', color: '#64748b' }}>
+                        <span style={{ display: 'block', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                           Code: {sec.cohort.program.code}
                         </span>
                       )}
@@ -321,7 +321,7 @@ const OrgAcademicsSections = () => {
                         <button
                           type="button"
                           onClick={() => setCtModal({ sec, staffId: sec.classTeacher?.staffId || '' })}
-                          style={{ padding: '2px 8px', fontSize: '11.5px', fontWeight: 700, borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#4f46e5', cursor: 'pointer' }}
+                          style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 700, borderRadius: '6px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: 'var(--c-brand)', cursor: 'pointer' }}
                         >
                           Change
                         </button>
@@ -423,13 +423,13 @@ const OrgAcademicsSections = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '18px',
+                      fontSize: '15px',
                     }}
                   >
                     <i className="fa-solid fa-people-line"></i>
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#ffffff' }}>
+                    <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#ffffff' }}>
                       {editingId ? 'Edit Program Section' : 'Add Program Section'}
                     </h3>
                     <p style={{ margin: '2px 0 0', fontSize: '12px', opacity: 0.9 }}>
@@ -452,7 +452,7 @@ const OrgAcademicsSections = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    fontSize: '16px',
+                    fontSize: '14px',
                   }}
                 >
                   <i className="fa-solid fa-xmark"></i>
@@ -460,7 +460,7 @@ const OrgAcademicsSections = () => {
               </div>
 
               {/* Drawer Body */}
-              <div style={{ padding: '24px', flex: 1, overflowY: 'auto' }}>
+              <div style={{ padding: '18px', flex: 1, overflowY: 'auto' }}>
                 {/* Degree Program Selector */}
                 <div className="form-group" style={{ marginBottom: '18px' }}>
                   <label style={{ fontSize: '13px', fontWeight: '700', marginBottom: '6px', display: 'block' }}>
@@ -470,7 +470,7 @@ const OrgAcademicsSections = () => {
                     name="program_id"
                     className="form-control"
                     required
-                    style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
+                    style={{ fontSize: '13px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
                     value={programId}
                     onChange={(e) => {
                       const nextProgId = e.target.value;
@@ -496,7 +496,7 @@ const OrgAcademicsSections = () => {
                     name="cohort_id"
                     className="form-control"
                     required
-                    style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
+                    style={{ fontSize: '13px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
                     value={cohortId}
                     onChange={(e) => setCohortId(e.target.value)}
                   >
@@ -523,7 +523,7 @@ const OrgAcademicsSections = () => {
                     className="form-control"
                     required
                     placeholder="e.g. Section A, Section B, Section C"
-                    style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
+                    style={{ fontSize: '13px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
@@ -541,7 +541,7 @@ const OrgAcademicsSections = () => {
                     onChange={(e) => setMaxStudents(e.target.value)}
                     min="1"
                     max="250"
-                    style={{ fontSize: '13.5px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
+                    style={{ fontSize: '13px', padding: '10px 14px', borderRadius: '10px', width: '100%' }}
                   />
                   <small style={{ color: 'var(--text-secondary, #64748b)', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     Default capacity is 60 students per section.
@@ -633,9 +633,9 @@ const OrgAcademicsSections = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '24px', boxShadow: '0 20px 45px rgba(15,23,42,0.2)', display: 'grid', gap: '14px' }}
+            style={{ background: 'var(--c-surface)', borderRadius: '16px', width: '100%', maxWidth: '420px', padding: '18px', boxShadow: '0 20px 45px rgba(15,23,42,0.2)', display: 'grid', gap: '14px' }}
           >
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
               Class Teacher — {ctModal.sec.cohort?.name || ''} {ctModal.sec.name}
             </h3>
             <div>
@@ -670,7 +670,7 @@ const OrgAcademicsSections = () => {
                 type="button"
                 disabled={ctSaving}
                 className="btn btn-primary"
-                style={{ background: '#4f46e5', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: 700 }}
+                style={{ background: 'var(--c-brand)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '8px', fontWeight: 700 }}
                 onClick={async () => {
                   setCtSaving(true);
                   try {

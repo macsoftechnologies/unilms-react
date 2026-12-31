@@ -302,18 +302,18 @@ const OrgExaminationsIndex = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
             }}
           >
             <i className="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Exam Setup &amp; Governance
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Exam setup
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Define institutional exam cycles, eligibility regulations, and active evaluation sessions
+              Exam cycles and eligibility rules.
             </p>
           </div>
         </div>
@@ -346,58 +346,58 @@ const OrgExaminationsIndex = () => {
 
       {/* KPI Cards Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '22px' }}>
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Total Exam Cycles</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>{totalCycles}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Total Exam Cycles</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>{totalCycles}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#F1F5F9', color: '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-surface-subtle)', color: 'var(--c-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-layer-group"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#16A34A', textTransform: 'uppercase' }}>Regular Terminals</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>{regularCount}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', textTransform: 'uppercase' }}>Regular Terminals</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>{regularCount}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-success-bg)', color: 'var(--c-success-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-calendar-check"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#DC2626', textTransform: 'uppercase' }}>Supplementary Rounds</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#DC2626', marginTop: '4px' }}>{suppCount}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-danger-fg)', textTransform: 'uppercase' }}>Supplementary Rounds</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-danger-fg)', marginTop: '4px' }}>{suppCount}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#FEE2E2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-clock-rotate-left"></i>
           </div>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#D97706', textTransform: 'uppercase' }}>Midterm / Internal</div>
-            <div style={{ fontSize: '24px', fontWeight: '800', color: '#D97706', marginTop: '4px' }}>{midtermCount}</div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-warning-fg)', textTransform: 'uppercase' }}>Midterm / Internal</div>
+            <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--c-warning-fg)', marginTop: '4px' }}>{midtermCount}</div>
           </div>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'var(--c-warning-bg)', color: 'var(--c-warning-fg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
             <i className="fa-solid fa-list-check"></i>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 360px) 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 360px) 1fr', gap: '16px', alignItems: 'start' }}>
         {/* Left Form Column */}
         <div>
           <div className="card" style={{ padding: '22px', borderRadius: '14px', border: '1px solid var(--border-color)', background: 'var(--card-bg, #fff)', boxShadow: '0 2px 12px rgba(0,0,0,0.03)' }}>
-            <h2 style={{ marginTop: '0', fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-plus-circle'} style={{ color: '#16A34A' }}></i>
+            <h2 style={{ marginTop: '0', fontSize: '14px', fontWeight: '700', marginBottom: '16px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <i className={editingId ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-plus-circle'} style={{ color: 'var(--c-success-fg)' }}></i>
               {editingId ? 'Edit Exam Cycle' : 'Create Exam Cycle'}
             </h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group" style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Exam Cycle Title *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Exam Cycle Title *</label>
                 <input 
                   type="text" 
                   className="form-control" 
@@ -411,7 +411,7 @@ const OrgExaminationsIndex = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Cycle Type *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Cycle Type *</label>
                   <select 
                     className="form-control" 
                     required
@@ -426,7 +426,7 @@ const OrgExaminationsIndex = () => {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Academic Year</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Academic Year</label>
                   <select 
                     className="form-control"
                     required
@@ -454,14 +454,14 @@ const OrgExaminationsIndex = () => {
                     ))}
                   </select>
                   {academicYearsError ? (
-                    <div role="alert" style={{ marginTop: '6px', fontSize: '12px', color: '#B91C1C' }}>
+                    <div role="alert" style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-danger-fg)' }}>
                       {academicYearsError}{' '}
                       <button type="button" onClick={loadExams} disabled={academicYearsLoading} style={{ border: 0, background: 'none', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>
                         Retry
                       </button>
                     </div>
                   ) : !academicYearsLoading && academicYears.length === 0 ? (
-                    <div style={{ marginTop: '6px', fontSize: '12px', color: '#64748B' }}>
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Set up an academic year before creating an exam cycle.{' '}
                       <Link to="/unilms/org/academics/academic_years">Configure academic years</Link>
                     </div>
@@ -470,7 +470,7 @@ const OrgExaminationsIndex = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '14px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Semester / Year *</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Semester / Year *</label>
                 <select
                   className="form-control"
                   value={formData.term}
@@ -491,7 +491,7 @@ const OrgExaminationsIndex = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Window Start</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Window Start</label>
                   <IndianDateInput
                     className="form-control"
                     value={formData.startDate}
@@ -500,7 +500,7 @@ const OrgExaminationsIndex = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Window End</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Window End</label>
                   <IndianDateInput
                     className="form-control"
                     value={formData.endDate}
@@ -512,7 +512,7 @@ const OrgExaminationsIndex = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Exam Fee (₹)</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Exam Fee (₹)</label>
                   <input
                     type="number"
                     min="0"
@@ -524,7 +524,7 @@ const OrgExaminationsIndex = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Program (Optional)</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Program (Optional)</label>
                   <select
                     className="form-control"
                     value={formData.programId}
@@ -538,7 +538,7 @@ const OrgExaminationsIndex = () => {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Regulation (Optional)</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Regulation (Optional)</label>
                   <select
                     className="form-control"
                     value={formData.regulationId}
@@ -554,7 +554,7 @@ const OrgExaminationsIndex = () => {
               </div>
 
               <div className="form-group" style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: '#334155' }}>Description / Regulations</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', marginBottom: '6px', color: 'var(--c-text)' }}>Description / Regulations</label>
                 <textarea 
                   className="form-control" 
                   rows="3" 
@@ -597,7 +597,7 @@ const OrgExaminationsIndex = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '220px' }}>
                 <div style={{ position: 'relative', width: '100%', maxWidth: '320px' }}>
-                  <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
+                  <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
                   <input
                     type="text"
                     value={searchQuery}
@@ -615,7 +615,7 @@ const OrgExaminationsIndex = () => {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B' }}>Type:</span>
+                <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)' }}>Type:</span>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
@@ -625,7 +625,7 @@ const OrgExaminationsIndex = () => {
                     border: '1px solid var(--border-color)',
                     fontSize: '13px',
                     fontWeight: '600',
-                    background: '#fff'
+                    background: 'var(--c-surface)'
                   }}
                 >
                   <option value="ALL">All Types</option>
@@ -640,7 +640,7 @@ const OrgExaminationsIndex = () => {
             <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
               <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+                  <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                     <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Exam Cycle Title</th>
                     <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Type</th>
                     <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Term / AY</th>
@@ -665,7 +665,7 @@ const OrgExaminationsIndex = () => {
                               {title}
                             </div>
                             {e.description && (
-                              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                                 {e.description}
                               </div>
                             )}
@@ -676,7 +676,7 @@ const OrgExaminationsIndex = () => {
                               style={{
                                 padding: '4px 8px',
                                 borderRadius: '4px',
-                                fontSize: '11px',
+                                fontSize: '12px',
                                 fontWeight: '700',
                                 background: isReg ? 'rgba(34, 197, 94, 0.12)' : isSupp ? 'rgba(239, 68, 68, 0.12)' : 'rgba(245, 158, 11, 0.12)',
                                 color: isReg ? '#16A34A' : isSupp ? '#DC2626' : '#D97706'
@@ -685,11 +685,11 @@ const OrgExaminationsIndex = () => {
                               {examType}
                             </span>
                           </td>
-                          <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
+                          <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
                             <div>{e.term || (e.semester ? `Semester ${e.semester}` : 'All Sems')}</div>
-                            <div style={{ fontSize: '11px', color: '#64748B' }}>{e.academicYear || getCurrentAcademicYear()}</div>
+                            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{e.academicYear || getCurrentAcademicYear()}</div>
                           </td>
-                          <td style={{ padding: '12px 14px', fontSize: '12px', color: '#64748B' }}>
+                          <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                             {e.startDate ? formatDate(e.startDate) : 'TBD'}
                             {' - '}
                             {e.endDate ? formatDate(e.endDate) : 'TBD'}
@@ -701,7 +701,7 @@ const OrgExaminationsIndex = () => {
                                 className="btn btn-outline"
                                 style={{
                                   padding: '4px 8px',
-                                  fontSize: '11px',
+                                  fontSize: '12px',
                                   borderRadius: '4px',
                                   background: e.resultsPublished ? '#DCFCE7' : '#EFF6FF',
                                   color: e.resultsPublished ? '#15803D' : '#1D4ED8',
@@ -733,7 +733,7 @@ const OrgExaminationsIndex = () => {
                               <Link
                                 to={`/unilms/org/examinations/schedules?examId=${e.id}`}
                                 className="btn btn-outline"
-                                style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', textDecoration: 'none' }}
+                                style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', textDecoration: 'none' }}
                                 title="Manage Schedules"
                               >
                                 <i className="fa-regular fa-calendar-days"></i> Timetable
@@ -741,7 +741,7 @@ const OrgExaminationsIndex = () => {
                               <button 
                                 type="button" 
                                 className="btn btn-outline" 
-                                style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px' }} 
+                                style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px' }} 
                                 onClick={() => handleEdit(e)}
                               >
                                 Edit
@@ -749,7 +749,7 @@ const OrgExaminationsIndex = () => {
                               <button 
                                 type="button" 
                                 className="btn btn-outline" 
-                                style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', color: '#DC2626', borderColor: '#FECACA' }} 
+                                style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', color: 'var(--c-danger-fg)', borderColor: '#FECACA' }} 
                                 onClick={() => handleDelete(e.id, title)}
                               >
                                 Delete

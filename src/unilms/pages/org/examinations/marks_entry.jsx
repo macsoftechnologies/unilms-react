@@ -561,18 +561,18 @@ const OrgExaminationsMarksEntry = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px',
+              fontSize: '20px',
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
             }}
           >
             <i className="fa-solid fa-pen-fancy"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Marks Entry &amp; Grade Ledger Desk
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Marks entry
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Record evaluated marks with customizable department grading scales &amp; UGC standards
+              Enter exam marks.
             </p>
           </div>
         </div>
@@ -637,12 +637,12 @@ const OrgExaminationsMarksEntry = () => {
               fontSize: '13px',
               padding: '10px 16px',
               borderRadius: '10px',
-              background: '#F8FAFC',
-              borderColor: '#CBD5E1',
-              color: '#334155'
+              background: 'var(--c-surface-subtle)',
+              borderColor: 'var(--c-border)',
+              color: 'var(--c-text)'
             }}
           >
-            <i className="fa-solid fa-sliders" style={{ color: '#7C3AED' }}></i>
+            <i className="fa-solid fa-sliders" style={{ color: 'var(--c-brand)' }}></i>
             <span>Grading Scale &amp; Cut-offs</span>
           </button>
 
@@ -692,8 +692,8 @@ const OrgExaminationsMarksEntry = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <i className="fa-solid fa-filter" style={{ color: '#16A34A', fontSize: '13px' }}></i>
-          <span style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <i className="fa-solid fa-filter" style={{ color: 'var(--c-success-fg)', fontSize: '13px' }}></i>
+          <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Academic Cohort &amp; Exam Schedule Selector
           </span>
         </div>
@@ -701,7 +701,7 @@ const OrgExaminationsMarksEntry = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'center' }}>
           {/* Tier 1: Department */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEPARTMENT</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEPARTMENT</label>
             <select
               value={selectedDeptId}
               onChange={(e) => {
@@ -710,7 +710,7 @@ const OrgExaminationsMarksEntry = () => {
                 setSelectedCohortId('ALL');
                 setSelectedSectionId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Departments</option>
               {departments.map(d => (
@@ -721,7 +721,7 @@ const OrgExaminationsMarksEntry = () => {
 
           {/* Tier 2: Degree Program */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>DEGREE PROGRAM</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>DEGREE PROGRAM</label>
             <select
               value={selectedProgramId}
               onChange={(e) => {
@@ -729,7 +729,7 @@ const OrgExaminationsMarksEntry = () => {
                 setSelectedCohortId('ALL');
                 setSelectedSectionId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Degree Programs</option>
               {availablePrograms.map(p => (
@@ -740,14 +740,14 @@ const OrgExaminationsMarksEntry = () => {
 
           {/* Tier 3: Cohort / Batch */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>ADMITTED BATCH</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>ADMITTED BATCH</label>
             <select
               value={selectedCohortId}
               onChange={(e) => {
                 setSelectedCohortId(e.target.value);
                 setSelectedSectionId('ALL');
               }}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Batches</option>
               {availableCohorts.map(c => (
@@ -758,11 +758,11 @@ const OrgExaminationsMarksEntry = () => {
 
           {/* Tier 4: Section */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', marginBottom: '4px' }}>CLASS SECTION</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', marginBottom: '4px' }}>CLASS SECTION</label>
             <select
               value={selectedSectionId}
               onChange={(e) => setSelectedSectionId(e.target.value)}
-              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: '#fff' }}
+              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '12px', fontWeight: '600', background: 'var(--c-surface)' }}
             >
               <option value="ALL">All Sections</option>
               {availableSections.map(s => (
@@ -773,7 +773,7 @@ const OrgExaminationsMarksEntry = () => {
 
           {/* Target Exam Schedule Slot */}
           <div style={{ gridColumn: 'span 2' }}>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#16A34A', marginBottom: '4px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', marginBottom: '4px' }}>
               EXAMINATION SCHEDULE SLOT *
             </label>
             <select
@@ -800,47 +800,47 @@ const OrgExaminationsMarksEntry = () => {
       {/* Active Scale & Schedule Banner + KPI Metrics */}
       {activeSchedule && (
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', gap: '14px', marginBottom: '20px' }}>
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Active Course &amp; Scale</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Active Course &amp; Scale</div>
               <button
                 type="button"
                 onClick={() => setIsScaleModalOpen(true)}
-                style={{ background: 'none', border: 'none', color: '#7C3AED', fontSize: '11px', fontWeight: '700', cursor: 'pointer', padding: 0 }}
+                style={{ background: 'none', border: 'none', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', padding: 0 }}
               >
                 Change Scale
               </button>
             </div>
-            <div style={{ fontSize: '15px', fontWeight: '800', color: '#4338CA', marginTop: '2px' }}>
+            <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-brand)', marginTop: '2px' }}>
               {activeSchedule.subject?.name || 'Subject'}
             </div>
-            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>Scale: <strong style={{ color: '#0F172A' }}>{customScale.name}</strong></span>
+            <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span>Scale: <strong style={{ color: 'var(--c-text-strong)' }}>{customScale.name}</strong></span>
               <span>&bull;</span>
-              <span>Pass: <strong style={{ color: '#16A34A' }}>{customScale.passMarksPct}%</strong></span>
+              <span>Pass: <strong style={{ color: 'var(--c-success-fg)' }}>{customScale.passMarksPct}%</strong></span>
             </div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Max / Pass Marks</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>
-              {maxMarks} <span style={{ fontSize: '12px', color: '#16A34A' }}>({Math.round((customScale.passMarksPct / 100) * maxMarks)} Pass)</span>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Max / Pass Marks</div>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>
+              {maxMarks} <span style={{ fontSize: '12px', color: 'var(--c-success-fg)' }}>({Math.round((customScale.passMarksPct / 100) * maxMarks)} Pass)</span>
             </div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>Enrolled Students</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A', marginTop: '4px' }}>{totalStudents}</div>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>Enrolled Students</div>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-text-strong)', marginTop: '4px' }}>{totalStudents}</div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '11px', fontWeight: '700', color: '#16A34A', textTransform: 'uppercase' }}>Pass Count</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#16A34A', marginTop: '4px' }}>{passedCount}</div>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-success-fg)', textTransform: 'uppercase' }}>Pass Count</div>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--c-success-fg)', marginTop: '4px' }}>{passedCount}</div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '11px', fontWeight: '700', color: '#2563EB', textTransform: 'uppercase' }}>Pass Rate %</div>
-            <div style={{ fontSize: '18px', fontWeight: '800', color: '#2563EB', marginTop: '4px' }}>{passRate}%</div>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '12px', padding: '14px 18px', border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: '#2563EB', textTransform: 'uppercase' }}>Pass Rate %</div>
+            <div style={{ fontSize: '15px', fontWeight: '700', color: '#2563EB', marginTop: '4px' }}>{passRate}%</div>
           </div>
         </div>
       )}
@@ -850,7 +850,7 @@ const OrgExaminationsMarksEntry = () => {
         {/* Table Search & Tooling */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ position: 'relative', width: '320px' }}>
-            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', fontSize: '13px' }}></i>
+            <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)', fontSize: '13px' }}></i>
             <input
               type="text"
               value={searchStudent}
@@ -861,8 +861,8 @@ const OrgExaminationsMarksEntry = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '12px', color: '#64748B' }}>
-              Absentees: <strong style={{ color: '#DC2626' }}>{absentCount}</strong> | Evaluated: <strong style={{ color: '#16A34A' }}>{gradedCount}</strong>
+            <span style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
+              Absentees: <strong style={{ color: 'var(--c-danger-fg)' }}>{absentCount}</strong> | Evaluated: <strong style={{ color: 'var(--c-success-fg)' }}>{gradedCount}</strong>
             </span>
           </div>
         </div>
@@ -871,7 +871,7 @@ const OrgExaminationsMarksEntry = () => {
         <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--c-surface-subtle)', borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Student &amp; Roll Number</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)' }}>Program &amp; Cohort</th>
                 <th style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--text-secondary)', width: '140px' }}>Marks ({maxMarks})</th>
@@ -891,13 +891,13 @@ const OrgExaminationsMarksEntry = () => {
                       <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '13px' }}>
                         {row.name}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontFamily: 'monospace' }}>
                         {row.rollNumber}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 14px', fontSize: '12px', color: '#334155' }}>
+                    <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--c-text)' }}>
                       <div>{row.programName}</div>
-                      <div style={{ fontSize: '11px', color: '#64748B' }}>{row.batch}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{row.batch}</div>
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       <input
@@ -914,9 +914,9 @@ const OrgExaminationsMarksEntry = () => {
                           padding: '0 10px',
                           borderRadius: '8px',
                           border: '1.5px solid var(--border-color)',
-                          fontSize: '14px',
+                          fontSize: '13.5px',
                           fontWeight: '700',
-                          color: '#0F172A',
+                          color: 'var(--c-text-strong)',
                           background: row.isAbsent ? '#F1F5F9' : '#fff'
                         }}
                       />
@@ -939,7 +939,7 @@ const OrgExaminationsMarksEntry = () => {
                           padding: '4px 8px',
                           borderRadius: '6px',
                           fontSize: '12px',
-                          fontWeight: '800',
+                          fontWeight: '700',
                           background: row.bg,
                           color: row.badgeColor
                         }}
@@ -953,7 +953,7 @@ const OrgExaminationsMarksEntry = () => {
                         style={{
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: row.status === 'PASSED' ? '#DCFCE7' : row.status === 'FAILED' ? '#FEE2E2' : '#F1F5F9',
                           color: row.status === 'PASSED' ? '#16A34A' : row.status === 'FAILED' ? '#DC2626' : '#64748B'
@@ -962,7 +962,7 @@ const OrgExaminationsMarksEntry = () => {
                         {row.status}
                       </span>
                       {row.status === 'FAILED' && (row.failReason || (Number(row.marksObtained) >= Number(passMarksThreshold))) && (
-                        <div style={{ fontSize: '10.5px', color: '#B91C1C', fontWeight: 600, marginTop: '3px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: 600, marginTop: '3px' }}>
                           {row.failReason || 'Below overall pass %'}
                         </div>
                       )}
@@ -987,7 +987,7 @@ const OrgExaminationsMarksEntry = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                     No students match the current filters.
                   </td>
                 </tr>
@@ -998,10 +998,10 @@ const OrgExaminationsMarksEntry = () => {
 
         {/* Footer Action Bar */}
         <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ fontSize: '12px', color: '#64748B' }}>
-            Evaluated using <strong style={{ color: '#0F172A' }}>{customScale.name}</strong>. Pass threshold: <strong>{customScale.passMarksPct}%</strong>.
+          <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>
+            Evaluated using <strong style={{ color: 'var(--c-text-strong)' }}>{customScale.name}</strong>. Pass threshold: <strong>{customScale.passMarksPct}%</strong>.
             {isScheduleLocked && (
-              <span className="badge" style={{ marginLeft: '10px', background: '#FEE2E2', color: '#DC2626', padding: '3px 8px', borderRadius: '6px', fontWeight: '700' }}>
+              <span className="badge" style={{ marginLeft: '10px', background: 'var(--c-danger-bg)', color: 'var(--c-danger-fg)', padding: '3px 8px', borderRadius: '6px', fontWeight: '700' }}>
                 <i className="fa-solid fa-lock me-1"></i> Marks Locked
               </span>
             )}
@@ -1039,7 +1039,7 @@ const OrgExaminationsMarksEntry = () => {
                 }
               }}
               className="btn btn-outline"
-              style={{ padding: '10px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', border: '1px solid #CBD5E1', background: '#fff', color: isScheduleLocked ? '#DC2626' : '#334155', cursor: 'pointer' }}
+              style={{ padding: '10px 18px', borderRadius: '8px', fontWeight: '700', fontSize: '13px', border: '1px solid var(--c-border)', background: 'var(--c-surface)', color: isScheduleLocked ? '#DC2626' : '#334155', cursor: 'pointer' }}
             >
               <i className={`fa-solid ${isScheduleLocked ? 'fa-lock-open' : 'fa-lock'}`} style={{ marginRight: '6px' }}></i>
               {isScheduleLocked ? 'Unlock Marks' : 'Lock Marks'}
@@ -1084,7 +1084,7 @@ const OrgExaminationsMarksEntry = () => {
           padding: '16px'
         }}>
           <div style={{
-            background: '#fff',
+            background: 'var(--c-surface)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '640px',
@@ -1101,20 +1101,20 @@ const OrgExaminationsMarksEntry = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#F8FAFC'
+              background: 'var(--c-surface-subtle)'
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#0F172A' }}>
+                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   ⚙️ Configure Evaluation Grading Scale &amp; Cut-offs
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748B' }}>
+                <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                   Tailor letter grade bands, score cutoffs &amp; passing marks for this curriculum
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsScaleModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '22px', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--c-text-muted)', cursor: 'pointer' }}
               >
                 &times;
               </button>
@@ -1124,7 +1124,7 @@ const OrgExaminationsMarksEntry = () => {
             <div style={{ padding: '20px 24px', overflowY: 'auto' }}>
               {/* Presets Row */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                   Grading Standard Presets
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
@@ -1146,7 +1146,7 @@ const OrgExaminationsMarksEntry = () => {
                       }}
                     >
                       <div>{p.name.split(' (')[0]}</div>
-                      <div style={{ fontSize: '10px', color: '#64748B', fontWeight: '500', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '500', marginTop: '2px' }}>
                         Pass threshold: {p.passMarksPct}%
                       </div>
                     </button>
@@ -1155,10 +1155,10 @@ const OrgExaminationsMarksEntry = () => {
               </div>
 
               {/* Pass Threshold Setting */}
-              <div style={{ marginBottom: '18px', background: '#F8FAFC', padding: '12px 16px', borderRadius: '10px', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
+              <div style={{ marginBottom: '18px', background: 'var(--c-surface-subtle)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--c-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: '800', color: '#0F172A' }}>Passing Mark Threshold Percentage</div>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>Students with marks below this cutoff are graded as Fail</div>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-strong)' }}>Passing Mark Threshold Percentage</div>
+                  <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>Students with marks below this cutoff are graded as Fail</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <input
@@ -1179,13 +1179,13 @@ const OrgExaminationsMarksEntry = () => {
               {/* Grade Bands Table */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text-muted)', textTransform: 'uppercase' }}>
                     Grade Bands &amp; Minimum Percentage Cutoffs
                   </label>
                   <button
                     type="button"
                     onClick={handleAddBand}
-                    style={{ background: 'none', border: 'none', color: '#16A34A', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                   >
                     + Add Grade Band
                   </button>
@@ -1194,7 +1194,7 @@ const OrgExaminationsMarksEntry = () => {
                 <div style={{ border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                     <thead>
-                      <tr style={{ background: '#F1F5F9', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
+                      <tr style={{ background: 'var(--c-surface-subtle)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
                         <th style={{ padding: '8px 10px', width: '80px' }}>Grade</th>
                         <th style={{ padding: '8px 10px', width: '110px' }}>Min Cutoff (%)</th>
                         <th style={{ padding: '8px 10px' }}>Classification / Description</th>
@@ -1209,12 +1209,12 @@ const OrgExaminationsMarksEntry = () => {
                               type="text"
                               value={band.grade}
                               onChange={(e) => handleBandChange(idx, 'grade', e.target.value)}
-                              style={{ width: '50px', height: '30px', borderRadius: '4px', border: '1px solid var(--border-color)', textAlign: 'center', fontWeight: '800' }}
+                              style={{ width: '50px', height: '30px', borderRadius: '4px', border: '1px solid var(--border-color)', textAlign: 'center', fontWeight: '700' }}
                             />
                           </td>
                           <td style={{ padding: '8px 10px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <span style={{ color: '#64748B' }}>&ge;</span>
+                              <span style={{ color: 'var(--c-text-muted)' }}>&ge;</span>
                               <input
                                 type="number"
                                 min="0"
@@ -1223,7 +1223,7 @@ const OrgExaminationsMarksEntry = () => {
                                 onChange={(e) => handleBandChange(idx, 'minPct', e.target.value)}
                                 style={{ width: '60px', height: '30px', borderRadius: '4px', border: '1px solid var(--border-color)', textAlign: 'center', fontWeight: '700' }}
                               />
-                              <span style={{ color: '#64748B' }}>%</span>
+                              <span style={{ color: 'var(--c-text-muted)' }}>%</span>
                             </div>
                           </td>
                           <td style={{ padding: '8px 10px' }}>
@@ -1239,7 +1239,7 @@ const OrgExaminationsMarksEntry = () => {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveBand(idx)}
-                                style={{ background: 'none', border: 'none', color: '#DC2626', cursor: 'pointer', fontSize: '13px' }}
+                                style={{ background: 'none', border: 'none', color: 'var(--c-danger-fg)', cursor: 'pointer', fontSize: '13px' }}
                                 title="Remove grade band"
                               >
                                 &times;
@@ -1258,7 +1258,7 @@ const OrgExaminationsMarksEntry = () => {
             <div style={{
               padding: '16px 24px',
               borderTop: '1px solid var(--border-color)',
-              background: '#F8FAFC',
+              background: 'var(--c-surface-subtle)',
               display: 'flex',
               justifyContent: 'flex-end',
               gap: '10px'
@@ -1278,7 +1278,7 @@ const OrgExaminationsMarksEntry = () => {
                 style={{
                   padding: '8px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+                  background: 'var(--c-brand)',
                   color: '#fff',
                   border: 'none',
                   fontWeight: '700',

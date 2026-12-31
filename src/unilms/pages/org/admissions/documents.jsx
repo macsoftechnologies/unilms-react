@@ -47,12 +47,12 @@ const MandatoryDocsPanel = () => {
     } finally { setSaving(false); }
   };
   return (
-    <div data-testid="mandatory-docs" style={{ background: '#fff', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', fontSize: '13px' }}>
+    <div data-testid="mandatory-docs" style={{ background: 'var(--c-surface)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', fontSize: '13px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <div>
           <strong>Needed before approval:</strong>{' '}
           {(cfg.documentTypes || []).length ? cfg.documentTypes.join(', ') : 'none'}
-          {cfg.isDefault && <span style={{ color: '#64748B' }}> (default)</span>}
+          {cfg.isDefault && <span style={{ color: 'var(--c-text-muted)' }}> (default)</span>}
         </div>
         {canEdit && (
           <button type="button" className="btn btn-outline" onClick={() => setOpen((v) => !v)} style={{ padding: '4px 12px', fontSize: '12.5px', borderRadius: '6px' }}>
@@ -71,7 +71,7 @@ const MandatoryDocsPanel = () => {
           <button type="button" className="btn btn-primary" disabled={saving} onClick={save} style={{ padding: '5px 14px', fontSize: '12.5px', borderRadius: '6px' }}>
             {saving ? 'Saving...' : 'Save'}
           </button>
-          <span style={{ color: '#64748B', fontSize: '12px' }}>An admin can still approve without them by giving a reason (saved in the audit trail).</span>
+          <span style={{ color: 'var(--c-text-muted)', fontSize: '12px' }}>An admin can still approve without them by giving a reason (saved in the audit trail).</span>
         </div>
       )}
     </div>
@@ -309,7 +309,7 @@ const OrgAdmissionsDocuments = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            fontSize: '14px',
+            fontSize: '13.5px',
             fontWeight: '600'
           }}
         >
@@ -349,18 +349,18 @@ const OrgAdmissionsDocuments = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
               }}
             >
               <i className="fa-solid fa-file-circle-check"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Admission Document Scrutiny &amp; Verification
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Document verification
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Upload applicant certificates, inspect uploaded proofs, and authorize eligibility checks.
+                Check and verify applicant documents.
               </p>
             </div>
           </div>
@@ -376,7 +376,7 @@ const OrgAdmissionsDocuments = () => {
                 gap: '8px',
                 borderRadius: '10px',
                 textDecoration: 'none',
-                background: '#7C3AED',
+                background: 'var(--c-brand)',
                 color: '#fff',
                 fontWeight: '700'
               }}
@@ -414,19 +414,19 @@ const OrgAdmissionsDocuments = () => {
                 height: '42px',
                 borderRadius: '10px',
                 background: 'rgba(16, 185, 129, 0.12)',
-                color: '#10B981',
+                color: 'var(--c-success-fg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '18px'
+                fontSize: '15px'
               }}
             >
               <i className="fa-solid fa-circle-check"></i>
             </div>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Fully Verified</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{verifiedCount}</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600', marginTop: '2px' }}>Eligible for offer issue</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Fully Verified</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{verifiedCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-success-fg)', fontWeight: '600', marginTop: '2px' }}>Eligible for offer issue</div>
             </div>
           </div>
 
@@ -453,15 +453,15 @@ const OrgAdmissionsDocuments = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '18px'
+                fontSize: '15px'
               }}
             >
               <i className="fa-solid fa-clock-rotate-left"></i>
             </div>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Under Review</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{underReviewCount}</div>
-              <div style={{ fontSize: '11px', color: '#F59E0B', fontWeight: '600', marginTop: '2px' }}>Scrutiny desk active</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Under Review</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{underReviewCount}</div>
+              <div style={{ fontSize: '12px', color: '#F59E0B', fontWeight: '600', marginTop: '2px' }}>Scrutiny desk active</div>
             </div>
           </div>
 
@@ -484,19 +484,19 @@ const OrgAdmissionsDocuments = () => {
                 height: '42px',
                 borderRadius: '10px',
                 background: 'rgba(100, 116, 139, 0.12)',
-                color: '#64748B',
+                color: 'var(--c-text-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '18px'
+                fontSize: '15px'
               }}
             >
               <i className="fa-solid fa-cloud-arrow-up"></i>
             </div>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Pending Upload</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{pendingUploadCount}</div>
-              <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', marginTop: '2px' }}>Awaiting candidate docs</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Pending Upload</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{pendingUploadCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '600', marginTop: '2px' }}>Awaiting candidate docs</div>
             </div>
           </div>
 
@@ -519,19 +519,19 @@ const OrgAdmissionsDocuments = () => {
                 height: '42px',
                 borderRadius: '10px',
                 background: 'rgba(239, 68, 68, 0.12)',
-                color: '#EF4444',
+                color: 'var(--c-danger-fg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '18px'
+                fontSize: '15px'
               }}
             >
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Action Required</div>
-              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '2px' }}>{actionRequiredCount}</div>
-              <div style={{ fontSize: '11px', color: '#EF4444', fontWeight: '600', marginTop: '2px' }}>Missing/blurred docs</div>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Action Required</div>
+              <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>{actionRequiredCount}</div>
+              <div style={{ fontSize: '12px', color: 'var(--c-danger-fg)', fontWeight: '600', marginTop: '2px' }}>Missing/blurred docs</div>
             </div>
           </div>
         </div>
@@ -570,12 +570,12 @@ const OrgAdmissionsDocuments = () => {
           <table className="data-table" style={{ width: '100%', minWidth: '820px', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ background: 'var(--bg-main, #F8FAFC)', borderBottom: '1px solid var(--border-color)' }}>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>App Number</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applicant &amp; Program</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Scrutiny Progress</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Scrutiny Actions</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>App Number</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applicant &amp; Program</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Scrutiny Progress</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
+                <th style={{ padding: '14px 16px', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'right' }}>Scrutiny Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -593,15 +593,15 @@ const OrgAdmissionsDocuments = () => {
                   return (
                     <tr key={app.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ fontWeight: '800', color: '#10B981', fontSize: '13px' }}>{app.adm_number}</span>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{formatDate(app.submitted_date)}</div>
+                        <span style={{ fontWeight: '700', color: 'var(--c-success-fg)', fontSize: '13px' }}>{app.adm_number}</span>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{formatDate(app.submitted_date)}</div>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-primary)' }}>{app.full_name}</div>
+                        <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>{app.full_name}</div>
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>{app.program}</div>
                       </td>
                       <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <span style={{ background: 'rgba(99, 102, 241, 0.08)', color: '#4F46E5', padding: '3px 9px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
+                        <span style={{ background: 'rgba(99, 102, 241, 0.08)', color: 'var(--c-brand)', padding: '3px 9px', borderRadius: '6px', fontWeight: '700', fontSize: '12px' }}>
                           {app.category}
                         </span>
                       </td>
@@ -614,7 +614,7 @@ const OrgAdmissionsDocuments = () => {
                                 {Math.round((verifiedCount / uploadedCount) * 100)}%
                               </span>
                             </div>
-                            <div style={{ height: '6px', background: '#F1F5F9', borderRadius: '3px', overflow: 'hidden' }}>
+                            <div style={{ height: '6px', background: 'var(--c-surface-subtle)', borderRadius: '3px', overflow: 'hidden' }}>
                               <div
                                 style={{
                                   width: `${Math.round((verifiedCount / uploadedCount) * 100)}%`,
@@ -627,7 +627,7 @@ const OrgAdmissionsDocuments = () => {
                             </div>
                           </>
                         ) : (
-                          <span style={{ color: 'var(--text-muted, #94A3B8)', fontSize: '14px', fontWeight: '600' }}>
+                          <span style={{ color: 'var(--text-muted, #94A3B8)', fontSize: '13.5px', fontWeight: '600' }}>
                             —
                           </span>
                         )}
@@ -661,7 +661,7 @@ const OrgAdmissionsDocuments = () => {
                                 : '1px solid rgba(239, 68, 68, 0.25)',
                             padding: '4px 10px',
                             borderRadius: '14px',
-                            fontSize: '11.5px',
+                            fontSize: '12px',
                             fontWeight: '700',
                             whiteSpace: 'nowrap'
                           }}
@@ -683,7 +683,7 @@ const OrgAdmissionsDocuments = () => {
                               padding: '5px 12px',
                               fontSize: '12px',
                               background: 'rgba(99, 102, 241, 0.1)',
-                              color: '#4F46E5',
+                              color: 'var(--c-brand)',
                               border: '1px solid rgba(99, 102, 241, 0.25)',
                               borderRadius: '8px',
                               cursor: 'pointer',
@@ -722,7 +722,7 @@ const OrgAdmissionsDocuments = () => {
                               <span>Approve</span>
                             </button>
                           ) : (
-                            <span style={{ color: '#059669', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ color: 'var(--c-success-fg)', fontSize: '12px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                               <i className="fa-solid fa-check-double"></i> {app.applicationStatus || 'Approved'}
                             </span>
                           )}
@@ -737,7 +737,7 @@ const OrgAdmissionsDocuments = () => {
                                 borderRadius: '8px',
                                 border: '1px solid rgba(239, 68, 68, 0.3)',
                                 background: 'rgba(239, 68, 68, 0.08)',
-                                color: '#DC2626',
+                                color: 'var(--c-danger-fg)',
                                 cursor: 'pointer',
                                 fontWeight: '600'
                               }}
@@ -792,7 +792,7 @@ const OrgAdmissionsDocuments = () => {
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--c-surface)',
               borderRadius: '20px',
               maxWidth: '780px',
               width: '100%',
@@ -821,7 +821,7 @@ const OrgAdmissionsDocuments = () => {
                     background: 'rgba(129, 140, 248, 0.18)',
                     border: '1px solid rgba(129, 140, 248, 0.3)',
                     color: '#C7D2FE',
-                    fontSize: '10.5px',
+                    fontSize: '12px',
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '12px',
@@ -833,7 +833,7 @@ const OrgAdmissionsDocuments = () => {
                 >
                   Statutory Scrutiny Desk
                 </span>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', fontFamily: "'Outfit', sans-serif" }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', fontFamily: "var(--font-sans)" }}>
                   Applicant Document Verification
                 </h3>
               </div>
@@ -851,7 +851,7 @@ const OrgAdmissionsDocuments = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '14px'
+                  fontSize: '13.5px'
                 }}
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -862,8 +862,8 @@ const OrgAdmissionsDocuments = () => {
             <div
               style={{
                 padding: '16px 24px',
-                background: '#F8FAFC',
-                borderBottom: '1px solid #E2E8F0',
+                background: 'var(--c-surface-subtle)',
+                borderBottom: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -872,29 +872,29 @@ const OrgAdmissionsDocuments = () => {
               }}
             >
               <div>
-                <div style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                   {selectedScrutinyApp.full_name}
                 </div>
-                <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
-                  <strong style={{ color: '#4F46E5' }}>{selectedScrutinyApp.adm_number}</strong> &bull; {selectedScrutinyApp.program} &bull; <span style={{ background: '#EDE9FE', color: '#6D28D9', padding: '1px 6px', borderRadius: '4px', fontWeight: '700', fontSize: '11px' }}>{selectedScrutinyApp.category}</span>
+                <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
+                  <strong style={{ color: 'var(--c-brand)' }}>{selectedScrutinyApp.adm_number}</strong> &bull; {selectedScrutinyApp.program} &bull; <span style={{ background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '1px 6px', borderRadius: '4px', fontWeight: '700', fontSize: '12px' }}>{selectedScrutinyApp.category}</span>
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Scrutiny Standing</span>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: selectedScrutinyApp.status === 'Verified' ? '#059669' : '#D97706' }}>
+                <span style={{ fontSize: '12px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Scrutiny Standing</span>
+                <div style={{ fontSize: '13.5px', fontWeight: '700', color: selectedScrutinyApp.status === 'Verified' ? '#059669' : '#D97706' }}>
                   {selectedScrutinyApp.status}
                 </div>
               </div>
             </div>
 
             {/* Modal Body - Document Checklist */}
-            <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <i className="fa-solid fa-circle-info" style={{ color: '#16A34A', fontSize: '14px' }}></i>
+                <i className="fa-solid fa-circle-info" style={{ color: 'var(--c-success-fg)', fontSize: '14px' }}></i>
                 <span><strong>Optional Document Policy:</strong> Uploading certificates is optional. If documents are verified offline or pending, you can still proceed to authorize and approve the admission.</span>
               </div>
 
-              <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px', marginTop: '4px', marginBottom: '4px' }}>
+              <div style={{ fontSize: '12.5px', color: 'var(--c-text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px', marginTop: '4px', marginBottom: '4px' }}>
                 Applicant Document Checklist (Check Physical Submission or Upload Copy)
               </div>
 
@@ -949,16 +949,16 @@ const OrgAdmissionsDocuments = () => {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontSize: '16px'
+                          fontSize: '14px'
                         }}
                       >
                         <i className={`fa-solid ${isVerified ? 'fa-circle-check' : (isUploaded ? 'fa-file-pdf' : 'fa-file-arrow-up')}`}></i>
                       </div>
                       <div>
-                        <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#1E293B' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                           {docType}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           {isUploaded ? (
                             <>
                               <span><i className={`fa-solid ${uploadedDoc.fileId ? 'fa-paperclip' : 'fa-clipboard-check'} me-1`}></i> {uploadedDoc.documentName || `${docType}.pdf`}</span>
@@ -966,20 +966,20 @@ const OrgAdmissionsDocuments = () => {
                                 <button
                                   type="button"
                                   onClick={() => filesService.downloadFile(uploadedDoc.fileId, uploadedDoc.documentName || `${docType}.pdf`)}
-                                  style={{ background: 'transparent', border: 'none', color: '#4F46E5', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                                  style={{ background: 'transparent', border: 'none', color: 'var(--c-brand)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
                                 >
                                   Download
                                 </button>
                               )}
                               {isVerified && (uploadedDoc.verifiedBy || uploadedDoc.verifiedAt) && (
-                                <span style={{ color: '#15803D' }}>
+                                <span style={{ color: 'var(--c-success-fg)' }}>
                                   <i className="fa-solid fa-user-check me-1"></i>
                                   Verified{uploadedDoc.verifiedBy ? ` by ${uploadedDoc.verifiedBy}` : ''}{uploadedDoc.verifiedAt ? ` on ${formatDateTime(uploadedDoc.verifiedAt)}` : ''}
                                 </span>
                               )}
                             </>
                           ) : (
-                            <span><i className="fa-solid fa-circle-info me-1" style={{ color: '#94A3B8' }}></i> Not Uploaded (Optional)</span>
+                            <span><i className="fa-solid fa-circle-info me-1" style={{ color: 'var(--c-text-muted)' }}></i> Not Uploaded (Optional)</span>
                           )}
                         </div>
                       </div>
@@ -991,7 +991,7 @@ const OrgAdmissionsDocuments = () => {
                         style={{
                           padding: '3px 8px',
                           borderRadius: '10px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: '700',
                           background: isVerified ? 'rgba(16, 185, 129, 0.12)' : (isActionRequired ? 'rgba(239, 68, 68, 0.12)' : (isUploaded ? 'rgba(245, 158, 11, 0.12)' : 'rgba(148, 163, 184, 0.15)')),
                           color: isVerified ? '#059669' : (isActionRequired ? '#DC2626' : (isUploaded ? '#D97706' : '#64748B'))
@@ -1016,10 +1016,10 @@ const OrgAdmissionsDocuments = () => {
                         style={{
                           padding: '5px 10px',
                           borderRadius: '7px',
-                          border: '1px solid #CBD5E1',
-                          background: '#FFFFFF',
-                          color: '#334155',
-                          fontSize: '11.5px',
+                          border: '1px solid var(--c-border)',
+                          background: 'var(--c-surface)',
+                          color: 'var(--c-text)',
+                          fontSize: '12px',
                           fontWeight: '700',
                           cursor: 'pointer',
                           display: 'inline-flex',
@@ -1028,7 +1028,7 @@ const OrgAdmissionsDocuments = () => {
                         }}
                         title={isUploaded ? 'Re-upload Document' : 'Upload Document'}
                       >
-                        <i className="fa-solid fa-cloud-arrow-up" style={{ color: '#4F46E5' }}></i>
+                        <i className="fa-solid fa-cloud-arrow-up" style={{ color: 'var(--c-brand)' }}></i>
                         {isUploaded ? 'Re-upload' : 'Upload'}
                       </button>
 
@@ -1043,7 +1043,7 @@ const OrgAdmissionsDocuments = () => {
                             border: 'none',
                             background: '#10B981',
                             color: '#FFFFFF',
-                            fontSize: '11.5px',
+                            fontSize: '12px',
                             fontWeight: '700',
                             cursor: 'pointer',
                             display: 'inline-flex',
@@ -1067,8 +1067,8 @@ const OrgAdmissionsDocuments = () => {
                             borderRadius: '7px',
                             border: '1px solid rgba(239, 68, 68, 0.3)',
                             background: 'rgba(239, 68, 68, 0.08)',
-                            color: '#DC2626',
-                            fontSize: '11px',
+                            color: 'var(--c-danger-fg)',
+                            fontSize: '12px',
                             fontWeight: '600',
                             cursor: 'pointer'
                           }}
@@ -1089,15 +1089,15 @@ const OrgAdmissionsDocuments = () => {
                   marginTop: '6px',
                   padding: '14px 16px',
                   borderRadius: '12px',
-                  border: '1.5px dashed #CBD5E1',
-                  background: '#F8FAFC',
+                  border: '1.5px dashed var(--c-border)',
+                  background: 'var(--c-surface-subtle)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px'
                 }}
               >
-                <div style={{ fontSize: '12px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                  <i className="fa-solid fa-plus-circle me-1" style={{ color: '#4F46E5' }}></i> Add Other Certificate / Document
+                <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--c-text)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                  <i className="fa-solid fa-plus-circle me-1" style={{ color: 'var(--c-brand)' }}></i> Add Other Certificate / Document
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   <input
@@ -1106,18 +1106,18 @@ const OrgAdmissionsDocuments = () => {
                     onChange={(e) => setCustomDocType(e.target.value)}
                     placeholder="Type certificate name (e.g. Migration, Income, Conduct, Study Certificate)"
                     className="form-control"
-                    style={{ flex: '1 1 240px', height: '38px', borderRadius: '8px', fontSize: '13px', border: '1px solid #CBD5E1', padding: '0 12px', background: '#FFFFFF' }}
+                    style={{ flex: '1 1 240px', height: '38px', borderRadius: '8px', fontSize: '13px', border: '1px solid var(--c-border)', padding: '0 12px', background: 'var(--c-surface)' }}
                   />
                   <label
                     style={{
                       height: '38px',
                       padding: '0 12px',
                       borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      background: '#FFFFFF',
+                      border: '1px solid var(--c-border)',
+                      background: 'var(--c-surface)',
                       fontSize: '12px',
                       fontWeight: '600',
-                      color: '#334155',
+                      color: 'var(--c-text)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
@@ -1159,8 +1159,8 @@ const OrgAdmissionsDocuments = () => {
             <div
               style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #E2E8F0',
-                background: '#F8FAFC',
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
@@ -1172,9 +1172,9 @@ const OrgAdmissionsDocuments = () => {
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  background: '#FFFFFF',
-                  color: '#475569',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
                   fontSize: '13px',
                   fontWeight: '700',
                   cursor: 'pointer'

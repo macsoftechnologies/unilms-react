@@ -495,18 +495,18 @@ const OrgAcademicsPrograms = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '20px',
                 boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
               }}
             >
               <i className="fa-solid fa-certificate"></i>
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-                Degree Programs &amp; Majors
+              <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                Programs
               </h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-                Manage undergraduate &amp; postgraduate degrees, OBE program outcomes (POs) &amp; durations
+                UG and PG programs and their outcomes.
               </p>
             </div>
           </div>
@@ -559,7 +559,7 @@ const OrgAcademicsPrograms = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span className="badge badge-primary">{prog.code}</span>
                         {prog.type && (
-                          <span style={{ fontSize: '10.5px', background: '#EEF2FF', color: '#4F46E5', padding: '2px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                          <span style={{ fontSize: '12px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', padding: '2px 6px', borderRadius: '4px', fontWeight: '700' }}>
                             {prog.type}
                           </span>
                         )}
@@ -576,7 +576,7 @@ const OrgAcademicsPrograms = () => {
                         className="badge"
                         style={{
                           background: 'rgba(16, 185, 129, 0.12)',
-                          color: '#059669',
+                          color: 'var(--c-success-fg)',
                           border: '1px solid rgba(16, 185, 129, 0.25)',
                           fontWeight: '700',
                           padding: '4px 10px',
@@ -626,13 +626,13 @@ const OrgAcademicsPrograms = () => {
                 <tr>
                   <td colSpan="6" style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: '#F1F5F9', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                      <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: 'var(--c-surface-subtle)', color: 'var(--c-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                         <i className="fa-solid fa-graduation-cap"></i>
                       </div>
-                      <div style={{ fontWeight: '700', fontSize: '13.5px', color: '#334155' }}>
+                      <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--c-text)' }}>
                         No Degree Programs Configured Yet
                       </div>
-                      <div style={{ fontSize: '12px', color: '#64748B', maxWidth: '380px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--c-text-muted)', maxWidth: '380px', textAlign: 'center' }}>
                         Configure undergraduate, postgraduate or professional degrees (e.g. B.Pharm, B.Tech, Pharm.D).
                       </div>
                       <button
@@ -668,13 +668,13 @@ const OrgAcademicsPrograms = () => {
           onClick={(e) => { if (e.target.id === 'intakeModal') setIntakeProg(null); }}
           style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
         >
-          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '460px', padding: '20px', boxShadow: '0 20px 50px rgba(15,23,42,0.25)' }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 800 }}>Sanctioned intake — {intakeProg.code}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: '#64748b' }}>
+          <div style={{ background: 'var(--c-surface)', borderRadius: '14px', width: '100%', maxWidth: '460px', padding: '20px', boxShadow: '0 20px 50px rgba(15,23,42,0.25)' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 700 }}>Sanctioned intake — {intakeProg.code}</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: 'var(--c-text-muted)' }}>
               Approved first-year seats per academic year (AICTE / PCI / university approval). Used for NAAC 2.1.1 and reserved-seat figures. Leave blank if not known.
             </p>
             {intakeYears.length === 0 ? (
-              <div style={{ fontSize: '13px', color: '#92400e' }}>Create academic years first (Academics → Academic Years).</div>
+              <div style={{ fontSize: '13px', color: 'var(--c-warning-fg)' }}>Create academic years first (Academics → Academic Years).</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '320px', overflowY: 'auto' }}>
                 {intakeYears.map((y) => (
@@ -727,9 +727,9 @@ const OrgAcademicsPrograms = () => {
             style={{
               width: 'min(640px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -741,24 +741,24 @@ const OrgAcademicsPrograms = () => {
               className="drawer-header"
               style={{
                 padding: '18px 24px',
-                borderBottom: '1px solid #e2e8f0',
+                borderBottom: '1px solid var(--c-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                background: '#ffffff',
-                color: '#1e293b',
+                background: 'var(--c-surface)',
+                color: 'var(--c-text-strong)',
                 flexShrink: 0,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-bullseye"></i>
                 </div>
                 <div>
-                  <h3 id="po_modal_title" style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                  <h3 id="po_modal_title" style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                     Program Outcomes (POs / PSOs)
                   </h3>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                     {selectedProgForPo?.name} &bull; {getFrameworkLabel(selectedProgForPo)}
                   </p>
                 </div>
@@ -773,8 +773,8 @@ const OrgAcademicsPrograms = () => {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  fontSize: '16px',
-                  color: '#64748b',
+                  fontSize: '14px',
+                  color: 'var(--c-text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -788,7 +788,7 @@ const OrgAcademicsPrograms = () => {
               className="drawer-body"
               id="po_modal_body"
               style={{
-                padding: '24px',
+                padding: '18px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
@@ -797,7 +797,7 @@ const OrgAcademicsPrograms = () => {
               }}
             >
               {poLoading ? (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
                   <i className="fa-solid fa-circle-notch fa-spin" style={{ fontSize: '28px', color: '#0284c7', marginBottom: '12px', display: 'block' }}></i>
                   Loading accredited Program Outcomes (POs / PSOs)...
                 </div>
@@ -809,20 +809,20 @@ const OrgAcademicsPrograms = () => {
                       background: 'var(--bg-main, #f8fafc)',
                       padding: '14px 16px',
                       borderRadius: '10px',
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid var(--c-border)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                       <span className="badge badge-primary">{po.code}</span>
-                      <strong style={{ fontSize: '14px', color: '#1e293b' }}>{po.title}</strong>
+                      <strong style={{ fontSize: '13.5px', color: 'var(--c-text-strong)' }}>{po.title}</strong>
                     </div>
-                    <div style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5' }}>
+                    <div style={{ fontSize: '13px', color: 'var(--c-text-muted)', lineHeight: '1.5' }}>
                       {po.desc || po.description}
                     </div>
                   </div>
                 ))
               ) : (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#94a3b8' }}>
+                <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--c-text-muted)' }}>
                   <i className="fa-solid fa-clipboard-list" style={{ fontSize: '32px', marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>
                   No program outcomes mapped yet for this program.
                 </div>
@@ -832,8 +832,8 @@ const OrgAcademicsPrograms = () => {
               className="drawer-footer"
               style={{
                 padding: '16px 24px',
-                borderTop: '1px solid #e2e8f0',
-                background: '#f8fafc',
+                borderTop: '1px solid var(--c-border)',
+                background: 'var(--c-surface-subtle)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -851,7 +851,7 @@ const OrgAcademicsPrograms = () => {
                   fontSize: '12.5px',
                   fontWeight: '700',
                   background: 'rgba(124, 58, 237, 0.1)',
-                  color: '#7C3AED',
+                  color: 'var(--c-brand)',
                   border: '1px solid rgba(124, 58, 237, 0.25)',
                   borderRadius: '8px',
                   padding: '8px 14px',
@@ -892,9 +892,9 @@ const OrgAcademicsPrograms = () => {
             style={{
               width: 'min(540px, 100vw)',
               height: '100vh',
-              background: '#ffffff',
+              background: 'var(--c-surface)',
               boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.25)',
-              borderLeft: '1px solid #e2e8f0',
+              borderLeft: '1px solid var(--c-border)',
               display: 'flex',
               flexDirection: 'column',
               animation: 'unilmsSlideRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -907,24 +907,24 @@ const OrgAcademicsPrograms = () => {
                 className="drawer-header"
                 style={{
                   padding: '18px 24px',
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--c-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#ffffff',
-                  color: '#1e293b',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text-strong)',
                   flexShrink: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                     <i className="fa-solid fa-graduation-cap"></i>
                   </div>
                   <div>
-                    <h3 id="modal_title" style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: '#1e293b' }}>
+                    <h3 id="modal_title" style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--c-text-strong)' }}>
                       {editingId ? 'Edit Program' : 'Add Degree Program'}
                     </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--c-text-muted)' }}>
                       Configure degree curriculum and affiliated department
                     </p>
                   </div>
@@ -939,8 +939,8 @@ const OrgAcademicsPrograms = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    fontSize: '16px',
-                    color: '#64748b',
+                    fontSize: '14px',
+                    color: 'var(--c-text-muted)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -951,18 +951,18 @@ const OrgAcademicsPrograms = () => {
                 </button>
               </div>
 
-              <div className="drawer-body" style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="drawer-body" style={{ padding: '18px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Department <span style={{ color: '#ef4444' }}>*</span>
+                    Department <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   {departments.length === 0 ? (
-                    <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#991B1B' }}>
+                    <div style={{ background: 'var(--c-danger-bg)', border: '1px solid #FECACA', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', color: '#991B1B' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700', marginBottom: '4px' }}>
                         <i className="fa-solid fa-triangle-exclamation"></i>
                         <span>No Departments Found</span>
                       </div>
-                      <p style={{ margin: 0, fontSize: '11.5px', color: '#7F1D1D' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: '#7F1D1D' }}>
                         An academic department (e.g. Pharmacy, Computer Science) must exist before creating degree programs.
                       </p>
                       <div style={{ marginTop: '8px' }}>
@@ -970,7 +970,7 @@ const OrgAcademicsPrograms = () => {
                           to="/unilms/org/academics/departments"
                           onClick={closeModal}
                           className="btn btn-sm"
-                          style={{ background: '#DC2626', color: '#fff', fontSize: '11px', padding: '4px 10px', borderRadius: '6px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                          style={{ background: '#DC2626', color: '#fff', fontSize: '12px', padding: '4px 10px', borderRadius: '6px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                         >
                           <i className="fa-solid fa-plus"></i> Add First Department
                         </Link>
@@ -996,7 +996,7 @@ const OrgAcademicsPrograms = () => {
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Degree <span style={{ color: '#ef4444' }}>*</span>
+                    Degree <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="degree_code"
@@ -1012,17 +1012,17 @@ const OrgAcademicsPrograms = () => {
                     {(allowOtherDegree || (editingId && degreeCode === 'OTHER')) && <option value="OTHER">Other (not in list)</option>}
                   </select>
                   {degreeCatalog.length === 0 && (
-                    <small style={{ display: 'block', marginTop: '4px', color: '#B45309', fontSize: '11.5px' }}>
+                    <small style={{ display: 'block', marginTop: '4px', color: 'var(--c-warning-fg)', fontSize: '12px' }}>
                       No degrees are enabled for your college yet. Ask the platform administrator to set your offered degrees.
                     </small>
                   )}
                   {editingId && !originalDegreeCode && degreeCode === 'OTHER' && (
-                    <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                    <small style={{ display: 'block', marginTop: '4px', color: 'var(--c-text-muted)', fontSize: '12px' }}>
                       Created before the degree catalogue. Choose its degree to link it (allowed when duration, term and accreditation match).
                     </small>
                   )}
                   {editingId && originalDegreeCode && (
-                    <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                    <small style={{ display: 'block', marginTop: '4px', color: 'var(--c-text-muted)', fontSize: '12px' }}>
                       The degree cannot change once the program has batches or students.
                     </small>
                   )}
@@ -1030,7 +1030,7 @@ const OrgAcademicsPrograms = () => {
                 {degreeCode && (selectedDegree ? selectedDegree.hasBranches : true) && (
                   <div className="form-group" style={{ margin: 0 }}>
                     <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                      Branch / Specialisation {selectedDegree?.hasBranches && <span style={{ color: '#ef4444' }}>*</span>}
+                      Branch / Specialisation {selectedDegree?.hasBranches && <span style={{ color: 'var(--c-danger-fg)' }}>*</span>}
                     </label>
                     <select
                       name="branch_name_select"
@@ -1062,7 +1062,7 @@ const OrgAcademicsPrograms = () => {
                   </div>
                 )}
                 {selectedDegree && (
-                  <div style={{ background: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '10px', padding: '10px 12px', fontSize: '12.5px', color: '#0C4A6E' }}>
+                  <div style={{ background: 'var(--c-info-bg)', border: '1px solid #BAE6FD', borderRadius: '10px', padding: '10px 12px', fontSize: '12.5px', color: '#0C4A6E' }}>
                     <div style={{ fontWeight: 700, marginBottom: '4px' }}>Filled in from {selectedDegree.name}</div>
                     <div>Level: {selectedDegree.level} · Duration: {durationYears} years · Term: {termType === 'ANNUAL' ? 'Annual' : 'Semester'} · Accreditation: {String(selectedDegree.accreditationType).replace('_', ' ').toLowerCase()}</div>
                     <div style={{ marginTop: '2px' }}>The standard Program Outcomes for this degree are created automatically.</div>
@@ -1075,7 +1075,7 @@ const OrgAcademicsPrograms = () => {
                 )}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Program Code <span style={{ color: '#ef4444' }}>*</span>
+                    Program Code <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1104,7 +1104,7 @@ const OrgAcademicsPrograms = () => {
                 {degreeCode === 'OTHER' && (
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Degree Stream / Level <span style={{ color: '#ef4444' }}>*</span>
+                    Degree Stream / Level <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="type"
@@ -1130,7 +1130,7 @@ const OrgAcademicsPrograms = () => {
                 )}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Program Name <span style={{ color: '#ef4444' }}>*</span>
+                    Program Name <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1147,7 +1147,7 @@ const OrgAcademicsPrograms = () => {
                 <>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Duration (Years) <span style={{ color: '#ef4444' }}>*</span>
+                    Duration (Years) <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <input
                     type="number"
@@ -1163,7 +1163,7 @@ const OrgAcademicsPrograms = () => {
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Academic Term System <span style={{ color: '#ef4444' }}>*</span>
+                    Academic Term System <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="term_type"
@@ -1181,7 +1181,7 @@ const OrgAcademicsPrograms = () => {
                 {degreeCode === 'OTHER' && (
                 <div className="form-group" style={{ margin: 0 }}>
                   <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '13px' }}>
-                    Accreditation Type <span style={{ color: '#ef4444' }}>*</span>
+                    Accreditation Type <span style={{ color: 'var(--c-danger-fg)' }}>*</span>
                   </label>
                   <select
                     name="accreditation_type"
@@ -1194,7 +1194,7 @@ const OrgAcademicsPrograms = () => {
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
-                  <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '11.5px' }}>
+                  <small style={{ display: 'block', marginTop: '4px', color: 'var(--c-text-muted)', fontSize: '12px' }}>
                     Decides the standard Program Outcomes (POs) this program gets. PSOs are added by the department.
                   </small>
                 </div>
@@ -1205,8 +1205,8 @@ const OrgAcademicsPrograms = () => {
                 className="drawer-footer"
                 style={{
                   padding: '16px 24px',
-                  borderTop: '1px solid #e2e8f0',
-                  background: '#f8fafc',
+                  borderTop: '1px solid var(--c-border)',
+                  background: 'var(--c-surface-subtle)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '10px',

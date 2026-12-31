@@ -4,7 +4,7 @@
             --primary-dark: #4f46e5;
             --primary-light: #818cf8;
             --primary-glow: rgba(99, 102, 241, 0.18);
-            --sidebar-bg: #0f172a;
+            --sidebar-bg: linear-gradient(180deg, #0B1220 0%, #111A33 100%);
             --sidebar-nav-hover: rgba(255, 255, 255, 0.08);
             --sidebar-text: #94a3b8;
             --sidebar-text-active: #ffffff;
@@ -80,7 +80,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-sans);
             background-color: var(--bg-canvas);
             color: var(--text-main);
             min-height: 100vh;
@@ -99,7 +99,7 @@
             -moz-appearance: none !important;
             background-color: var(--surface, #ffffff) !important;
             color: var(--text-main, #0f172a) !important;
-            border: 1.5px solid var(--border, #cbd5e1) !important;
+            border: 1.5px solid var(--border, var(--c-border)) !important;
             border-radius: 10px !important;
             padding: 0 36px 0 14px !important;
             height: 38px !important;
@@ -211,7 +211,7 @@
         }
 
         .brand-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
             font-size: 13.5px;
             font-weight: 800;
             color: #ffffff;
@@ -222,7 +222,7 @@
         }
 
         .brand-subtitle {
-            font-size: 10px;
+            font-size: 12px;
             color: var(--primary-light);
             font-weight: 700;
             text-transform: uppercase;
@@ -272,8 +272,8 @@
         }
 
         .student-roll {
-            font-size: 10px;
-            color: #94a3b8;
+            font-size: 12px;
+            color: var(--c-text-muted);
             display: flex;
             align-items: center;
             gap: 4px;
@@ -286,7 +286,7 @@
             padding: 1px 5px;
             border-radius: 4px;
             font-weight: 700;
-            font-size: 9px;
+            font-size: 12px;
         }
 
         /* Scrollable Navigation Area */
@@ -311,14 +311,30 @@
         }
 
         .nav-category-header {
-            font-size: 9px;
+            font-size: 12px;
             font-weight: 800;
-            color: #64748b;
+            color: var(--c-text-muted);
             text-transform: uppercase;
             letter-spacing: 0.8px;
             padding: 12px 8px 5px;
             margin-top: 2px;
         }
+
+        .nav-group-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            color: rgba(203, 213, 225, 0.75) !important;
+            border-radius: 6px;
+        }
+        .nav-group-toggle:hover { color: #FFFFFF !important; background: rgba(255, 255, 255, 0.05); }
+        .nav-group-toggle i { font-size: 12px; opacity: 0.8; }
+        .nav-group-closed { display: none; }
 
         .sidebar-nav-link {
             display: flex;
@@ -340,7 +356,7 @@
             font-size: 14px;
             width: 18px;
             text-align: center;
-            color: #64748b;
+            color: var(--c-text-muted);
             transition: color 0.15s, transform 0.15s;
             flex-shrink: 0;
         }
@@ -367,7 +383,7 @@
 
         .nav-pill-badge {
             margin-left: auto;
-            font-size: 8px;
+            font-size: 12px;
             font-weight: 800;
             padding: 2px 6px;
             border-radius: 6px;
@@ -472,7 +488,7 @@
             color: var(--text-main);
             font-weight: 700;
             font-size: 15px;
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
         }
 
         /* Top Actions */
@@ -530,7 +546,7 @@
            PAGE BODY CONTENT
         ========================================================================= */
         .lms-page-container {
-            padding: 32px;
+            padding: 18px 22px 28px;
             flex-grow: 1;
             width: 100%;
             max-width: 1400px;
@@ -554,7 +570,7 @@
         ========================================================================= */
         .lms-wrapper h1:not(.hero-title):not([class*="hero"]), 
         .lms-wrapper .h1:not(.hero-title):not([class*="hero"]) {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 20px !important;
             font-weight: 700 !important;
             color: var(--text-main) !important;
@@ -564,7 +580,7 @@
 
         .lms-wrapper h2:not(.hero-title):not([class*="hero"]), 
         .lms-wrapper .h2:not(.hero-title):not([class*="hero"]) {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 17px !important;
             font-weight: 700 !important;
             color: var(--text-main) !important;
@@ -574,7 +590,7 @@
 
         .lms-wrapper h3:not(.hero-title):not([class*="hero"]):not(.portal-title), 
         .lms-wrapper .h3:not(.hero-title):not([class*="hero"]):not(.portal-title) {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 15px !important;
             font-weight: 700 !important;
             color: var(--text-main) !important;
@@ -584,7 +600,7 @@
 
         .lms-wrapper h4:not(.hero-title):not([class*="hero"]), 
         .lms-wrapper .h4:not(.hero-title):not([class*="hero"]) {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 13.5px !important;
             font-weight: 600 !important;
             color: var(--text-main) !important;
@@ -593,15 +609,15 @@
         }
 
         .lms-wrapper h5, .lms-wrapper .h5 {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 12.5px !important;
             font-weight: 600 !important;
             color: var(--text-main) !important;
         }
 
         .lms-wrapper h6, .lms-wrapper .h6 {
-            font-family: 'Outfit', sans-serif !important;
-            font-size: 11.5px !important;
+            font-family: var(--font-sans)!important;
+            font-size: 12px !important;
             font-weight: 600 !important;
             color: var(--text-muted) !important;
         }
@@ -617,7 +633,7 @@
         }
 
         .small, small {
-            font-size: 11.5px !important;
+            font-size: 12px !important;
         }
 
         /* Universal Page Header Banner */
@@ -626,7 +642,7 @@
         }
 
         .lms-page-header h1, .lms-page-header h2, .lms-page-header h3, .header-title {
-            font-family: 'Outfit', sans-serif !important;
+            font-family: var(--font-sans)!important;
             font-size: 20px !important;
             font-weight: 700 !important;
             color: var(--text-main) !important;
@@ -664,7 +680,7 @@
         }
 
         .empty-state-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
             font-size: 14.5px;
             font-weight: 700;
             color: var(--text-main);
@@ -683,7 +699,7 @@
         }
 
         table th {
-            font-size: 11.5px !important;
+            font-size: 12px !important;
             font-weight: 700 !important;
             text-transform: uppercase !important;
             letter-spacing: 0.5px !important;
@@ -695,7 +711,7 @@
         }
 
         .badge {
-            font-size: 11px !important;
+            font-size: 12px !important;
             font-weight: 600 !important;
             padding: 3px 8px !important;
             border-radius: 6px !important;
@@ -722,7 +738,7 @@
             gap: 6px;
             padding: 8px 16px;
             border-radius: 8px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--font-sans);
             font-size: 12.5px !important;
             font-weight: 600;
             cursor: pointer;
@@ -733,7 +749,7 @@
 
         .btn-sm {
             padding: 5px 12px;
-            font-size: 11.5px !important;
+            font-size: 12px !important;
             border-radius: 6px;
         }
 
@@ -778,7 +794,7 @@
         }
         .sidebar-close-btn:hover {
             background: rgba(239, 68, 68, 0.25);
-            color: #ef4444;
+            color: var(--c-danger-fg);
             border-color: rgba(239, 68, 68, 0.4);
         }
 
@@ -794,13 +810,13 @@
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }
         .sidebar-theme-accent-title {
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             color: rgba(255, 255, 255, 0.8);
             margin-bottom: 10px;
             letter-spacing: 0.6px;
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
         }
         .sidebar-theme-accent-swatches {
             display: flex;
@@ -871,13 +887,13 @@
             width: 240px;
         }
         .palette-title {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
-            color: #94a3b8;
+            color: var(--c-text-muted);
             margin-bottom: 12px;
             letter-spacing: 0.6px;
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
         }
         .palette-colors-row {
             display: flex;
@@ -967,7 +983,7 @@
             }
             .term-badge-header {
                 padding: 4px 10px;
-                font-size: 11.5px;
+                font-size: 12px;
             }
             .hero-inner {
                 flex-direction: column;
@@ -1002,10 +1018,10 @@
             .lms-btn-icon {
                 width: 22px;
                 height: 22px;
-                font-size: 11px;
+                font-size: 12px;
             }
             .lms-btn-name {
-                font-size: 11px;
+                font-size: 12px;
             }
             .lms-btn-tag,
             .lms-btn-arrow {
@@ -1069,7 +1085,7 @@
             }
             .page-breadcrumb .current {
                 max-width: 70px;
-                font-size: 11.5px;
+                font-size: 12px;
             }
             .header-right {
                 gap: 4px;
@@ -1077,7 +1093,7 @@
             .header-avatar {
                 width: 28px;
                 height: 28px;
-                font-size: 11px;
+                font-size: 12px;
             }
         }
 
@@ -1087,18 +1103,18 @@
             }
             .page-breadcrumb .current {
                 max-width: 55px;
-                font-size: 11px;
+                font-size: 12px;
             }
             .header-avatar {
                 display: none;
             }
         }
 
-        /* Prevent horizontal overflow across the application on mobile */
+        /* Prevent horizontal overflow across the application without creating nested scroll traps */
         html, body, .html-wrapper, .body-wrapper, .lms-main-wrapper, .lms-page-container {
             max-width: 100vw;
             box-sizing: border-box;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         /* =========================================================================
@@ -1113,7 +1129,7 @@
             margin-bottom: 20px;
             padding: 8px 14px;
             background: var(--surface, #FFFFFF);
-            border: 1px solid var(--border, #E2E8F0);
+            border: 1px solid var(--border, var(--c-border));
             border-radius: 10px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.02);
             width: 100%;
@@ -1389,7 +1405,7 @@
         }
 
         .lms-btn-name {
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--font-sans);
             font-size: 13px;
             font-weight: 800;
             letter-spacing: 0.3px;
@@ -1397,14 +1413,14 @@
         }
 
         .lms-btn-tag {
-            font-size: 9px;
+            font-size: 12px;
             font-weight: 700;
             color: rgba(255, 255, 255, 0.9);
             letter-spacing: 0.2px;
         }
 
         .lms-btn-arrow {
-            font-size: 10px;
+            font-size: 12px;
             color: rgba(255, 255, 255, 0.7);
             margin-left: 2px;
             transition: transform 0.2s;
@@ -1460,14 +1476,14 @@
         backdrop-filter: blur(8px);
         padding: 4px 12px;
         border-radius: 20px;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 600;
         color: #38bdf8;
         margin-bottom: 8px;
     }
 
     h1.hero-greeting {
-        font-family: 'Outfit', sans-serif;
+        font-family: var(--font-sans);
         font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.3px;
@@ -1504,12 +1520,12 @@
     }
 
     .hero-btn-primary {
-        background: #ffffff;
+        background: var(--c-surface);
         color: #312e81;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
     }
     .hero-btn-primary:hover {
-        background: #f1f5f9;
+        background: var(--c-surface-subtle);
         transform: translateY(-2px);
     }
 
@@ -1575,7 +1591,7 @@
     }
 
     .kpi-title {
-        font-size: 10.5px;
+        font-size: 12px;
         font-weight: 700;
         color: var(--text-muted);
         margin-bottom: 1px;
@@ -1587,7 +1603,7 @@
     }
 
     .kpi-value {
-        font-family: 'Outfit', sans-serif;
+        font-family: var(--font-sans);
         font-size: 18px;
         font-weight: 800;
         line-height: 1.15;
@@ -1596,7 +1612,7 @@
     }
 
     .kpi-sub {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--text-muted);
         margin-top: 1px;
         white-space: nowrap;

@@ -8,13 +8,13 @@ import { notify } from '../../../utils/notify';
 // Teaching methods Phase 3: HOD / Principal / admin manage student projects.
 const errMsg = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
 const asList = (v) => (Array.isArray(v) ? v : Array.isArray(v?.data) ? v.data : []);
-const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, #E2E8F0)', borderRadius: '14px', padding: '18px', marginBottom: '16px' };
-const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' };
+const card = { background: 'var(--card-bg, #fff)', border: '1px solid var(--border-color, var(--c-border))', borderRadius: '14px', padding: '18px', marginBottom: '16px' };
+const label = { display: 'block', fontSize: '12.5px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '6px' };
 const emptyCycle = () => ({ name: '', type: 'MINI', cohortId: '', semester: '', academicYear: '', teamSizeMax: 4, guideMode: 'ASSIGN', stages: [{ name: 'Review 1', maxMarks: 25, reviewDate: '' }, { name: 'Review 2', maxMarks: 25, reviewDate: '' }, { name: 'Final review', maxMarks: 50, reviewDate: '', isFinal: true }] });
 
 export const StatusBadge = ({ status }) => {
-  const s = PROJECT_STATUS[status] || { label: status, color: '#334155', bg: '#F1F5F9' };
-  return <span style={{ background: s.bg, color: s.color, fontSize: '11.5px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', whiteSpace: 'nowrap' }}>{s.label}</span>;
+  const s = PROJECT_STATUS[status] || { label: status, color: 'var(--c-text)', bg: '#F1F5F9' };
+  return <span style={{ background: s.bg, color: s.color, fontSize: '12px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', whiteSpace: 'nowrap' }}>{s.label}</span>;
 };
 
 export const ProjectDocuments = ({ documents, canDelete, onDelete }) => (
@@ -35,7 +35,7 @@ export const ProjectDocuments = ({ documents, canDelete, onDelete }) => (
               ) : d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">{d.url.length > 40 ? `${d.url.slice(0, 40)}…` : d.url}</a> : '-'}
             </td>
             <td>{d.uploadedBy}</td>
-            {canDelete && <td>{canDelete(d) && <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} onClick={() => onDelete(d)} aria-label="Remove document"><i className="fa-solid fa-trash-can"></i></button>}</td>}
+            {canDelete && <td>{canDelete(d) && <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} onClick={() => onDelete(d)} aria-label="Remove document"><i className="fa-solid fa-trash-can"></i></button>}</td>}
           </tr>
         ))}
       </tbody>
@@ -59,7 +59,7 @@ export const MarksGrid = ({ project }) => (
         return (
           <tr key={m.studentId}>
             <td>{mem.rollNumber} {mem.name}{mem.isLeader ? ' ★' : ''}</td>
-            {m.stages.map((x) => <td key={x.stageId}>{x.marks ?? '-'}{x.entries > 1 ? <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}> (avg of {x.entries})</span> : null}</td>)}
+            {m.stages.map((x) => <td key={x.stageId}>{x.marks ?? '-'}{x.entries > 1 ? <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}> (avg of {x.entries})</span> : null}</td>)}
             <td style={{ fontWeight: 700 }}>{m.total ?? '-'}</td>
           </tr>
         );
@@ -194,21 +194,21 @@ const OrgProjects = () => {
 
   const freeStudents = useMemo(() => students.filter((s) => !s.project), [students]);
 
-  if (denied) return <div className="page-container" style={{ padding: '24px' }}><div style={card}>{denied}</div></div>;
+  if (denied) return <div className="page-container" style={{ padding: '18px' }}><div style={card}>{denied}</div></div>;
 
   return (
-    <div className="page-container" style={{ padding: '24px' }}>
+    <div className="page-container" style={{ padding: '18px' }}>
       <ConfirmDialog />
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}><i className="fa-solid fa-diagram-project me-2" style={{ color: '#7C3AED' }}></i>Student Projects</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '4px 0 0' }}>Mini, major, capstone and course projects, field studies and dissertations: teams, guides, reviews and marks.</p>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}><i className="fa-solid fa-diagram-project me-2" style={{ color: 'var(--c-brand)' }}></i>Student Projects</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '4px 0 0' }}>Student projects: teams, guides, reviews and marks.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-outline-secondary" onClick={() => projectsService.downloadNaac(cycleId ? { cycleId } : {}).catch((e) => notify(errMsg(e, 'Export failed.')))} data-testid="naac-projects-export">
             <i className="fa-solid fa-file-excel me-1"></i> NAAC student projects list
           </button>
-          {!canEdit && <span style={{ alignSelf: 'center', fontSize: '12px', fontWeight: 700, color: '#64748B', background: '#F1F5F9', padding: '5px 10px', borderRadius: '999px' }} data-testid="view-only"><i className="fa-solid fa-eye me-1"></i>View only</span>}
+          {!canEdit && <span style={{ alignSelf: 'center', fontSize: '12px', fontWeight: 700, color: 'var(--c-text-muted)', background: 'var(--c-surface-subtle)', padding: '5px 10px', borderRadius: '999px' }} data-testid="view-only"><i className="fa-solid fa-eye me-1"></i>View only</span>}
           {canEdit && <button type="button" className="btn btn-primary" onClick={() => setCycleForm(emptyCycle())} data-testid="new-cycle">
             <i className="fa-solid fa-plus me-1"></i> New project cycle
           </button>}
@@ -217,7 +217,7 @@ const OrgProjects = () => {
 
       {canEdit && cycleForm && (
         <div style={card} data-testid="cycle-form">
-          <h3 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 12px' }}>{cycleForm.id ? 'Edit project cycle' : 'New project cycle'}</h3>
+          <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px' }}>{cycleForm.id ? 'Edit project cycle' : 'New project cycle'}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
             <div><label style={label}>Name</label><input className="form-control" value={cycleForm.name} maxLength={150} onChange={(e) => setCycleForm({ ...cycleForm, name: e.target.value })} placeholder="Mini Project 2026-27" data-testid="cycle-name" /></div>
             <div><label style={label}>Type</label>
@@ -250,12 +250,12 @@ const OrgProjects = () => {
               <label style={{ fontSize: '12.5px', display: 'flex', gap: '4px', alignItems: 'center' }}>
                 <input type="radio" name="finalStage" checked={Boolean(s.isFinal)} onChange={() => setCycleForm({ ...cycleForm, stages: cycleForm.stages.map((x, k) => ({ ...x, isFinal: k === i })) })} /> Final (panel marks)
               </label>
-              <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} onClick={() => setCycleForm({ ...cycleForm, stages: cycleForm.stages.filter((_, k) => k !== i) })} aria-label="Remove stage"><i className="fa-solid fa-trash-can"></i></button>
+              <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} onClick={() => setCycleForm({ ...cycleForm, stages: cycleForm.stages.filter((_, k) => k !== i) })} aria-label="Remove stage"><i className="fa-solid fa-trash-can"></i></button>
             </div>
           ))}
           <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
             {cycleForm.stages.length < 10 && <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setCycleForm({ ...cycleForm, stages: [...cycleForm.stages, { name: `Review ${cycleForm.stages.length + 1}`, maxMarks: 25, reviewDate: '' }] })}><i className="fa-solid fa-plus me-1"></i>Add stage</button>}
-            <span style={{ fontSize: '12.5px', color: '#7C3AED', fontWeight: 700, alignSelf: 'center' }}>Total: {cycleForm.stages.reduce((t, s) => t + (Number(s.maxMarks) || 0), 0)} marks</span>
+            <span style={{ fontSize: '12.5px', color: 'var(--c-brand)', fontWeight: 700, alignSelf: 'center' }}>Total: {cycleForm.stages.reduce((t, s) => t + (Number(s.maxMarks) || 0), 0)} marks</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '14px' }}>
             <button type="button" className="btn btn-outline-secondary" onClick={() => setCycleForm(null)}>Cancel</button>
@@ -290,7 +290,7 @@ const OrgProjects = () => {
           {summary && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }} data-testid="project-summary">
               {[['Projects', summary.projects], ['Students in teams', summary.students], ['Students not in a team', freeStudents.length], ['Without a guide', summary.withoutGuide], ['Waiting for approval', summary.byStatus?.PROPOSED || 0], ['Approved', summary.byStatus?.APPROVED || 0]].map(([k, v]) => (
-                <div key={k} style={{ ...card, marginBottom: 0, padding: '12px 14px' }}><div style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: 700 }}>{k}</div><div style={{ fontSize: '22px', fontWeight: 800 }}>{v}</div></div>
+                <div key={k} style={{ ...card, marginBottom: 0, padding: '12px 14px' }}><div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 700 }}>{k}</div><div style={{ fontSize: '20px', fontWeight: 700 }}>{v}</div></div>
               ))}
             </div>
           )}
@@ -340,7 +340,7 @@ const OrgProjects = () => {
                     {projects.map((p) => (
                       <React.Fragment key={p.id}>
                         <tr data-project={p.title}>
-                          <td style={{ maxWidth: '240px' }}><strong>{p.title}</strong>{p.abstract && <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{p.abstract.slice(0, 90)}{p.abstract.length > 90 ? '…' : ''}</div>}</td>
+                          <td style={{ maxWidth: '240px' }}><strong>{p.title}</strong>{p.abstract && <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p.abstract.slice(0, 90)}{p.abstract.length > 90 ? '…' : ''}</div>}</td>
                           <td style={{ fontSize: '12px' }}>{p.members.map((m) => `${m.rollNumber}${m.isLeader ? '★' : ''}`).join(', ')}</td>
                           <td>
                             {canEdit ? (
@@ -358,7 +358,7 @@ const OrgProjects = () => {
                           <td style={{ fontSize: '12px' }}>{p.marks.filter((m) => m.total !== null).length}/{p.members.length} marked</td>
                           <td style={{ whiteSpace: 'nowrap' }}>
                             <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setOpenId(openId === p.id ? null : p.id)}>{openId === p.id ? 'Hide' : 'Details'}</button>
-                            {canEdit && <button type="button" className="btn btn-sm" style={{ color: '#DC2626', background: 'none', border: 'none' }} onClick={() => removeProject(p)} aria-label="Delete project"><i className="fa-solid fa-trash-can"></i></button>}
+                            {canEdit && <button type="button" className="btn btn-sm" style={{ color: 'var(--c-danger-fg)', background: 'none', border: 'none' }} onClick={() => removeProject(p)} aria-label="Delete project"><i className="fa-solid fa-trash-can"></i></button>}
                           </td>
                         </tr>
                         {panelEdit?.projectId === p.id && (

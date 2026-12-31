@@ -5,40 +5,40 @@ import { systemsService } from '../../../services/systems.service';
 import { downloadTableExport, IndianDateInput } from '../../../components';
 
 const MODULE_META = {
-  'Users & Security': { icon: 'fa-user-shield', color: '#7C3AED', bg: '#EDE9FE' },
-  'Access Groups': { icon: 'fa-shield-halved', color: '#6D28D9', bg: '#F3E8FF' },
+  'Users & Security': { icon: 'fa-user-shield', color: 'var(--c-brand)', bg: '#EDE9FE' },
+  'Access Groups': { icon: 'fa-shield-halved', color: 'var(--c-brand)', bg: '#F3E8FF' },
   'Academics': { icon: 'fa-building-columns', color: '#0284C7', bg: '#E0F2FE' },
-  'Admissions & CRM': { icon: 'fa-user-plus', color: '#7C3AED', bg: '#EDE9FE' },
+  'Admissions & CRM': { icon: 'fa-user-plus', color: 'var(--c-brand)', bg: '#EDE9FE' },
   'HR & Staff': { icon: 'fa-users-gear', color: '#DB2777', bg: '#FCE7F3' },
   'Leave Management': { icon: 'fa-calendar-minus', color: '#EA580C', bg: '#FFEDD5' },
-  'Payroll': { icon: 'fa-money-check-dollar', color: '#059669', bg: '#D1FAE5' },
-  'Examinations & Marks': { icon: 'fa-file-pen', color: '#059669', bg: '#D1FAE5' },
-  'Faculty Workspace': { icon: 'fa-chalkboard-user', color: '#4F46E5', bg: '#E0E7FF' },
-  'OBE': { icon: 'fa-bullseye', color: '#4338CA', bg: '#EEF2FF' },
-  'Fees & Finance': { icon: 'fa-indian-rupee-sign', color: '#D97706', bg: '#FEF3C7' },
-  'Accounts & Finance': { icon: 'fa-credit-card', color: '#4F46E5', bg: '#E0E7FF' },
+  'Payroll': { icon: 'fa-money-check-dollar', color: 'var(--c-success-fg)', bg: '#D1FAE5' },
+  'Examinations & Marks': { icon: 'fa-file-pen', color: 'var(--c-success-fg)', bg: '#D1FAE5' },
+  'Faculty Workspace': { icon: 'fa-chalkboard-user', color: 'var(--c-brand)', bg: '#E0E7FF' },
+  'OBE': { icon: 'fa-bullseye', color: 'var(--c-brand)', bg: '#EEF2FF' },
+  'Fees & Finance': { icon: 'fa-indian-rupee-sign', color: 'var(--c-warning-fg)', bg: '#FEF3C7' },
+  'Accounts & Finance': { icon: 'fa-credit-card', color: 'var(--c-brand)', bg: '#E0E7FF' },
   'Attendance': { icon: 'fa-clipboard-user', color: '#0D9488', bg: '#CCFBF1' },
-  'Hostel': { icon: 'fa-bed', color: '#D97706', bg: '#FEF3C7' },
+  'Hostel': { icon: 'fa-bed', color: 'var(--c-warning-fg)', bg: '#FEF3C7' },
   'Transport': { icon: 'fa-bus', color: '#0D9488', bg: '#CCFBF1' },
-  'Library': { icon: 'fa-book-bookmark', color: '#059669', bg: '#ECFDF5' },
+  'Library': { icon: 'fa-book-bookmark', color: 'var(--c-success-fg)', bg: '#ECFDF5' },
   'LMS': { icon: 'fa-laptop-code', color: '#2563EB', bg: '#DBEAFE' },
   'Placements & Internships': { icon: 'fa-briefcase', color: '#EA580C', bg: '#FFEDD5' },
   'Student Self-Service': { icon: 'fa-user-graduate', color: '#0284C7', bg: '#E0F2FE' },
   'Front Office': { icon: 'fa-headset', color: '#0284C7', bg: '#F0F9FF' },
-  'CBT': { icon: 'fa-list-check', color: '#7C3AED', bg: '#F5F3FF' },
-  'Administration & Settings': { icon: 'fa-gear', color: '#475569', bg: '#F1F5F9' },
+  'CBT': { icon: 'fa-list-check', color: 'var(--c-brand)', bg: '#F5F3FF' },
+  'Administration & Settings': { icon: 'fa-gear', color: 'var(--c-text)', bg: '#F1F5F9' },
   'Parent Portal': { icon: 'fa-people-roof', color: '#DB2777', bg: '#FCE7F3' },
 };
 
 const ACTION_BADGES = {
   CREATE: { label: 'Created', bg: '#DCFCE7', color: '#166534', border: '#BBF7D0', icon: 'fa-plus', desc: 'A new record, account, invoice, or entry was added.' },
-  UPDATE: { label: 'Updated', bg: '#FEF3C7', color: '#92400E', border: '#FDE68A', icon: 'fa-pen', desc: 'An existing record or setting was modified (shows Old → New value).' },
+  UPDATE: { label: 'Updated', bg: '#FEF3C7', color: 'var(--c-warning-fg)', border: '#FDE68A', icon: 'fa-pen', desc: 'An existing record or setting was modified (shows Old → New value).' },
   DELETE: { label: 'Deleted', bg: '#FEE2E2', color: '#991B1B', border: '#FECACA', icon: 'fa-trash', desc: 'A record was permanently removed or vacated.' },
   APPROVE: { label: 'Approved', bg: '#D1FAE5', color: '#065F46', border: '#A7F3D0', icon: 'fa-check', desc: 'A request (leave, outing pass, offer letter, document, or payroll) was approved.' },
   REJECT: { label: 'Rejected', bg: '#FFE4E6', color: '#9F1239', border: '#FECDD3', icon: 'fa-xmark', desc: 'A request or document verification was declined.' },
   PROVISION: { label: 'Account Activated', bg: '#E0E7FF', color: '#3730A3', border: '#C7D2FE', icon: 'fa-key', desc: 'IT staff set the first password for a newly onboarded staff or student account.' },
   RESET: { label: 'Password Reset', bg: '#F3E8FF', color: '#6B21A8', border: '#E9D5FF', icon: 'fa-rotate', desc: 'An existing user password was changed or reset (password text stays hidden for security).' },
-  LOGIN: { label: 'Signed In', bg: '#F1F5F9', color: '#334155', border: '#E2E8F0', icon: 'fa-right-to-bracket', desc: 'User successfully logged into the portal.' },
+  LOGIN: { label: 'Signed In', bg: '#F1F5F9', color: 'var(--c-text)', border: 'var(--c-border)', icon: 'fa-right-to-bracket', desc: 'User successfully logged into the portal.' },
 };
 
 const FIELD_LABELS = {
@@ -122,12 +122,12 @@ const MODULE_GUIDE_LIST = [
 ];
 
 function getModuleMeta(modName) {
-  return MODULE_META[modName] || { icon: 'fa-layer-group', color: '#64748B', bg: '#F1F5F9' };
+  return MODULE_META[modName] || { icon: 'fa-layer-group', color: 'var(--c-text-muted)', bg: '#F1F5F9' };
 }
 
 function getActionBadge(action) {
   const key = String(action || 'UPDATE').toUpperCase();
-  return ACTION_BADGES[key] || { label: key, bg: '#F1F5F9', color: '#334155', border: '#E2E8F0', icon: 'fa-circle-dot', desc: '' };
+  return ACTION_BADGES[key] || { label: key, bg: '#F1F5F9', color: 'var(--c-text)', border: 'var(--c-border)', icon: 'fa-circle-dot', desc: '' };
 }
 
 function humanizeFieldName(field) {
@@ -397,7 +397,7 @@ const OrgSystemsAuditLogs = () => {
       return (
         <div>
           <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Account Password: </span>
-          <span style={{ color: '#059669', fontWeight: '600' }}>Updated securely (hidden for privacy)</span>
+          <span style={{ color: 'var(--c-success-fg)', fontWeight: '600' }}>Updated securely (hidden for privacy)</span>
         </div>
       );
     }
@@ -409,12 +409,12 @@ const OrgSystemsAuditLogs = () => {
         <div>
           <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{humanizeFieldName(row.fieldChanged)}: </span>
           {oldDisp && (
-            <span style={{ color: '#DC2626', textDecoration: 'line-through', marginRight: '5px' }}>
+            <span style={{ color: 'var(--c-danger-fg)', textDecoration: 'line-through', marginRight: '5px' }}>
               {oldDisp}
             </span>
           )}
           {oldDisp && newDisp && <span style={{ marginRight: '5px' }}>→</span>}
-          {newDisp && <span style={{ color: '#059669', fontWeight: '700' }}>{newDisp}</span>}
+          {newDisp && <span style={{ color: 'var(--c-success-fg)', fontWeight: '700' }}>{newDisp}</span>}
         </div>
       );
     }
@@ -452,7 +452,7 @@ const OrgSystemsAuditLogs = () => {
               height: '48px',
               minWidth: '48px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+              background: 'var(--c-brand)',
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
@@ -464,11 +464,11 @@ const OrgSystemsAuditLogs = () => {
             <i className="fa-solid fa-clock-rotate-left"></i>
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
-              Activity &amp; Audit Trail
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              Audit log
             </h2>
             <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748b)', fontSize: '13px' }}>
-              Clear record of who created, updated, approved, or deleted information across every module
+              Who changed what, and when.
             </p>
           </div>
         </div>
@@ -478,8 +478,8 @@ const OrgSystemsAuditLogs = () => {
             style={{
               padding: '8px 14px',
               borderRadius: '10px',
-              background: '#F5F3FF',
-              color: '#6D28D9',
+              background: 'var(--c-brand-tint)',
+              color: 'var(--c-brand)',
               fontSize: '12px',
               fontWeight: '700',
               display: 'flex',
@@ -495,8 +495,8 @@ const OrgSystemsAuditLogs = () => {
             onClick={() => setShowRulesModal(true)}
             style={{
               border: '1px solid #C4B5FD',
-              background: '#F5F3FF',
-              color: '#6D28D9',
+              background: 'var(--c-brand-tint)',
+              color: 'var(--c-brand)',
               padding: '9px 14px',
               borderRadius: '10px',
               fontWeight: '700',
@@ -560,7 +560,7 @@ const OrgSystemsAuditLogs = () => {
       {/* Level 1: Module-Wise Explorer Grid */}
       <div style={{ marginBottom: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-secondary, #64748b)' }}>
             Browse by Module ({summary.modules.length} Active)
           </span>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -643,16 +643,16 @@ const OrgSystemsAuditLogs = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                <div style={{ width: '32px', height: '32px', borderRadius: '9px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '9px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13.5px' }}>
                   <i className="fa-solid fa-layer-group"></i>
                 </div>
-                <span style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-primary)' }}>All Modules</span>
+                <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)' }}>All Modules</span>
               </div>
-              <span style={{ fontSize: '12px', fontWeight: '800', background: '#7C3AED', color: '#fff', padding: '2px 8px', borderRadius: '999px' }}>
+              <span style={{ fontSize: '12px', fontWeight: '700', background: 'var(--c-brand)', color: '#fff', padding: '2px 8px', borderRadius: '999px' }}>
                 {summary.totalCount}
               </span>
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-secondary, #64748b)' }}>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)' }}>
               Combined campus-wide activity log
             </div>
           </button>
@@ -682,18 +682,18 @@ const OrgSystemsAuditLogs = () => {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
-                      <div style={{ width: '32px', height: '32px', minWidth: '32px', borderRadius: '9px', background: meta.bg, color: meta.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
+                      <div style={{ width: '32px', height: '32px', minWidth: '32px', borderRadius: '9px', background: meta.bg, color: meta.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13.5px' }}>
                         <i className={`fa-solid ${meta.icon}`}></i>
                       </div>
-                      <span style={{ fontWeight: '800', fontSize: '13px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {m.module}
                       </span>
                     </div>
-                    <span style={{ fontSize: '12px', fontWeight: '800', background: meta.bg, color: meta.color, border: `1px solid ${meta.color}33`, padding: '2px 8px', borderRadius: '999px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '700', background: meta.bg, color: meta.color, border: `1px solid color-mix(in srgb, ${meta.color} 20%, transparent)`, padding: '2px 8px', borderRadius: '999px' }}>
                       {m.count}
                     </span>
                   </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-secondary, #64748b)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-secondary, #64748b)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     Last: <strong>{m.lastPerformedBy || 'System'}</strong> · {formatRelative(m.lastPerformedAt)}
                   </div>
                 </button>
@@ -764,7 +764,7 @@ const OrgSystemsAuditLogs = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
               Search Record / Name
             </label>
             <input
@@ -777,7 +777,7 @@ const OrgSystemsAuditLogs = () => {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
               Done By (Staff)
             </label>
             <select
@@ -798,7 +798,7 @@ const OrgSystemsAuditLogs = () => {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '5px' }}>
               Activity Type
             </label>
             <select
@@ -824,7 +824,7 @@ const OrgSystemsAuditLogs = () => {
       </div>
 
       {errorMsg && (
-        <div style={{ padding: '12px 16px', borderRadius: '10px', background: '#FEE2E2', color: '#991B1B', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
+        <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'var(--c-danger-bg)', color: '#991B1B', fontSize: '13px', fontWeight: '600', marginBottom: '16px' }}>
           <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '8px' }}></i>
           {errorMsg}
         </div>
@@ -841,7 +841,7 @@ const OrgSystemsAuditLogs = () => {
         }}
       >
         <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ fontWeight: '800', fontSize: '14px', color: 'var(--text-primary)' }}>
+          <div style={{ fontWeight: '700', fontSize: '13.5px', color: 'var(--text-primary)' }}>
             {selectedModule === 'ALL' ? 'All Module Activity' : `${selectedModule} History`}
             <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)' }}>
               ({total} record{total === 1 ? '' : 's'})
@@ -856,19 +856,19 @@ const OrgSystemsAuditLogs = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
               <tr style={{ background: 'var(--table-header-bg, #F8FAFC)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>When</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Module / Section</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Record</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Done By</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>What Changed</th>
-                <th style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-secondary)', textAlign: 'right' }}>History</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>When</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Module / Section</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Record</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Done By</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>What Changed</th>
+                <th style={{ padding: '12px 16px', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-secondary)', textAlign: 'right' }}>History</th>
               </tr>
             </thead>
             <tbody>
               {loadingLogs ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={7} style={{ padding: '28px', textAlign: 'center', color: 'var(--text-secondary)' }}>
                     <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
                     Loading activity history...
                   </td>
@@ -902,7 +902,7 @@ const OrgSystemsAuditLogs = () => {
                     >
                       <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontSize: '12px' }}>
                         <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{formatDateTime(row.performedAt)}</div>
-                        <div style={{ fontSize: '11px' }}>{formatRelative(row.performedAt)}</div>
+                        <div style={{ fontSize: '12px' }}>{formatRelative(row.performedAt)}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontWeight: '700', color: 'var(--text-primary)' }}>
@@ -910,7 +910,7 @@ const OrgSystemsAuditLogs = () => {
                           <span>{row.module}</span>
                         </div>
                         {row.subModule && (
-                          <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>{row.subModule}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>{row.subModule}</div>
                         )}
                       </td>
                       <td style={{ padding: '12px 16px' }}>
@@ -921,15 +921,15 @@ const OrgSystemsAuditLogs = () => {
                             gap: '5px',
                             padding: '3px 10px',
                             borderRadius: '999px',
-                            fontSize: '11px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             background: badge.bg,
                             color: badge.color,
                             border: `1px solid ${badge.border}`,
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          <i className={`fa-solid ${badge.icon}`} style={{ fontSize: '10px' }}></i>
+                          <i className={`fa-solid ${badge.icon}`} style={{ fontSize: '12px' }}></i>
                           {badge.label}
                         </span>
                       </td>
@@ -939,9 +939,9 @@ const OrgSystemsAuditLogs = () => {
                         </div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ fontWeight: '700', color: '#6D28D9' }}>{row.performedBy}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--c-brand)' }}>{row.performedBy}</div>
                         {row.ipAddress && (
-                          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>IP: {row.ipAddress}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>IP: {row.ipAddress}</div>
                         )}
                       </td>
                       <td style={{ padding: '12px 16px', maxWidth: '260px', fontSize: '12px' }}>
@@ -959,8 +959,8 @@ const OrgSystemsAuditLogs = () => {
                             borderRadius: '8px',
                             border: '1px solid var(--border-color)',
                             background: 'var(--card-bg, #fff)',
-                            color: '#7C3AED',
-                            fontSize: '11.5px',
+                            color: 'var(--c-brand)',
+                            fontSize: '12px',
                             fontWeight: '700',
                             cursor: 'pointer',
                           }}
@@ -1046,10 +1046,10 @@ const OrgSystemsAuditLogs = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', paddingBottom: '14px', borderBottom: '1px solid var(--border-color)' }}>
               <div>
-                <div style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#7C3AED' }}>
+                <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--c-brand)' }}>
                   Full Record History Timeline
                 </div>
-                <h3 style={{ margin: '4px 0 0', fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                <h3 style={{ margin: '4px 0 0', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   {drawerRecord.recordLabel || drawerRecord.recordId}
                 </h3>
                 <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -1066,7 +1066,7 @@ const OrgSystemsAuditLogs = () => {
                   width: '32px',
                   height: '32px',
                   cursor: 'pointer',
-                  fontSize: '15px',
+                  fontSize: '14px',
                   color: 'var(--text-primary)',
                 }}
               >
@@ -1076,7 +1076,7 @@ const OrgSystemsAuditLogs = () => {
 
             <div style={{ marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {drawerLoading ? (
-                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                <div style={{ padding: '18px', textAlign: 'center', color: 'var(--text-secondary)' }}>
                   <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
                   Loading record timeline...
                 </div>
@@ -1099,22 +1099,22 @@ const OrgSystemsAuditLogs = () => {
                           style={{
                             padding: '2px 9px',
                             borderRadius: '999px',
-                            fontSize: '11px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             background: badge.bg,
                             color: badge.color,
                           }}
                         >
                           {badge.label}
                         </span>
-                        <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                           {formatDateTime(item.performedAt)}
                         </span>
                       </div>
                       <div style={{ marginTop: '8px', fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>
                         {item.recordLabel}
                       </div>
-                      <div style={{ marginTop: '4px', fontSize: '12px', color: '#6D28D9', fontWeight: '700' }}>
+                      <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--c-brand)', fontWeight: '700' }}>
                         Done by: {item.performedBy}
                         {item.ipAddress ? ` · IP ${item.ipAddress}` : ''}
                       </div>
@@ -1163,11 +1163,11 @@ const OrgSystemsAuditLogs = () => {
             {/* Modal Header */}
             <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#EDE9FE', color: '#7C3AED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--c-brand-tint)', color: 'var(--c-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px' }}>
                   <i className="fa-solid fa-book-open"></i>
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '800', color: 'var(--text-primary)' }}>
+                  <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
                     Audit Trail Rules &amp; Plain-English Reference Guide
                   </h3>
                   <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
@@ -1185,7 +1185,7 @@ const OrgSystemsAuditLogs = () => {
                   width: '34px',
                   height: '34px',
                   cursor: 'pointer',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   color: 'var(--text-primary)',
                 }}
               >
@@ -1238,14 +1238,14 @@ const OrgSystemsAuditLogs = () => {
                             gap: '5px',
                             padding: '3px 10px',
                             borderRadius: '999px',
-                            fontSize: '11.5px',
-                            fontWeight: '800',
+                            fontSize: '12px',
+                            fontWeight: '700',
                             background: info.bg,
                             color: info.color,
                             border: `1px solid ${info.border}`,
                           }}
                         >
-                          <i className={`fa-solid ${info.icon}`} style={{ fontSize: '10px' }}></i>
+                          <i className={`fa-solid ${info.icon}`} style={{ fontSize: '12px' }}></i>
                           {info.label}
                         </span>
                         <div style={{ marginTop: '8px', fontSize: '12.5px', color: 'var(--text-primary)', lineHeight: 1.45 }}>
@@ -1255,8 +1255,8 @@ const OrgSystemsAuditLogs = () => {
                     ))}
                   </div>
 
-                  <div style={{ border: '1px solid #DDD6FE', background: '#F5F3FF', borderRadius: '12px', padding: '14px 16px' }}>
-                    <div style={{ fontWeight: '800', fontSize: '13px', color: '#5B21B6', marginBottom: '8px' }}>
+                  <div style={{ border: '1px solid #DDD6FE', background: 'var(--c-brand-tint)', borderRadius: '12px', padding: '14px 16px' }}>
+                    <div style={{ fontWeight: '700', fontSize: '13px', color: '#5B21B6', marginBottom: '8px' }}>
                       Common Security &amp; Change Messages Explained
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', color: '#3B0764', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1287,7 +1287,7 @@ const OrgSystemsAuditLogs = () => {
                             <span style={{ width: '28px', height: '28px', borderRadius: '8px', background: meta.bg, color: meta.color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
                               <i className={`fa-solid ${meta.icon}`}></i>
                             </span>
-                            <strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>{item.module}</strong>
+                            <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{item.module}</strong>
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                             <strong>Sections:</strong> {item.sections}
@@ -1295,7 +1295,7 @@ const OrgSystemsAuditLogs = () => {
                           <div style={{ fontSize: '12px', color: 'var(--text-primary)', marginBottom: '4px' }}>
                             <strong>What is tracked:</strong> {item.tracks}
                           </div>
-                          <div style={{ fontSize: '11.5px', color: '#6D28D9', fontWeight: '600' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--c-brand)', fontWeight: '600' }}>
                             <strong>Example entry:</strong> {item.example}
                           </div>
                         </div>
@@ -1308,25 +1308,25 @@ const OrgSystemsAuditLogs = () => {
               {rulesTab === 'rules' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.55 }}>
                   <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
-                    <strong style={{ color: '#6D28D9' }}>1. Who Can View the Audit Trail?</strong>
+                    <strong style={{ color: 'var(--c-brand)' }}>1. Who Can View the Audit Trail?</strong>
                     <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)' }}>
                       By default, only <strong>Organization Administrators</strong> can open this page. You can also delegate read-only audit access to trusted staff (e.g., an Internal Auditor or Principal&apos;s Office) by creating an Access Group and checking <em>&ldquo;Inspect Security Audit Trails &amp; Login Logs&rdquo;</em> under System Security &amp; Administration.
                     </p>
                   </div>
                   <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
-                    <strong style={{ color: '#6D28D9' }}>2. Automatic Identity &amp; Timestamp Recording</strong>
+                    <strong style={{ color: 'var(--c-brand)' }}>2. Automatic Identity &amp; Timestamp Recording</strong>
                     <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)' }}>
                       Every action automatically records the logged-in user&apos;s account email, exact server date &amp; time, and client IP address from their authenticated session — staff cannot edit or spoof who performed an action.
                     </p>
                   </div>
                   <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
-                    <strong style={{ color: '#6D28D9' }}>3. Permanent &amp; Tamper-Evident History</strong>
+                    <strong style={{ color: 'var(--c-brand)' }}>3. Permanent &amp; Tamper-Evident History</strong>
                     <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)' }}>
                       There is no delete or edit option on audit records. Clicking any row opens the <strong>Full Record History Timeline</strong>, showing every change to that student, invoice, user, or staff record in order for NAAC, AICTE, UGC, or financial inspections.
                     </p>
                   </div>
                   <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', padding: '14px 16px' }}>
-                    <strong style={{ color: '#6D28D9' }}>4. Future Modules Standard</strong>
+                    <strong style={{ color: 'var(--c-brand)' }}>4. Future Modules Standard</strong>
                     <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)' }}>
                       Any new module or tab added to UniLMS automatically appears as a new Module Card here as soon as its actions are logged, with zero changes needed to this screen.
                     </p>

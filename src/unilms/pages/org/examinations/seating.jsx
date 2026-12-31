@@ -105,10 +105,10 @@ export default function OrgExaminationsSeating() {
   };
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '18px' }}>
       <div style={{ marginBottom: '16px' }}>
-        <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800 }}>Exam Seating Plan</h2>
-        <p style={{ margin: '4px 0 0', color: '#6B7280', fontSize: '13px' }}>Configure exam halls, auto-seat candidates with subject alternation, print room/door sheets, and publish seats to hall tickets.</p>
+        <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>Exam Seating Plan</h2>
+        <p style={{ margin: '4px 0 0', color: 'var(--c-text-muted)', fontSize: '13px' }}>Auto-seat students in exam halls and print sheets.</p>
       </div>
 
       {banner && (
@@ -118,7 +118,7 @@ export default function OrgExaminationsSeating() {
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '18px', alignItems: 'start' }}>
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             <h4 style={{ margin: 0 }}>Exam Rooms</h4>
             <button type="button" onClick={handleImportHalls} className="btn btn-outline-primary btn-sm">Import Lecture Halls</button>
@@ -147,7 +147,7 @@ export default function OrgExaminationsSeating() {
                   />
                   <div>
                     <strong>{rm.name}</strong>
-                    <div style={{ fontSize: '11px', color: '#6B7280' }}>{rm.rows}×{rm.benchesPerRow}×{rm.seatsPerBench} ({cap} seats)</div>
+                    <div style={{ fontSize: '12px', color: 'var(--c-text-muted)' }}>{rm.rows}×{rm.benchesPerRow}×{rm.seatsPerBench} ({cap} seats)</div>
                   </div>
                 </label>
                 <button type="button" onClick={() => api.delete(`/examinations/seating/rooms/${rm.id}`).then(loadRooms)} className="btn btn-outline-danger btn-sm">Delete</button>
@@ -156,7 +156,7 @@ export default function OrgExaminationsSeating() {
           })}
         </div>
 
-        <div style={{ background: '#fff', padding: '18px', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+        <div style={{ background: 'var(--c-surface)', padding: '18px', borderRadius: '12px', border: '1px solid var(--c-border)' }}>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '14px' }}>
             <div>
               <label style={{ fontSize: '12px', fontWeight: 600 }}>Exam Date</label>
@@ -187,7 +187,7 @@ export default function OrgExaminationsSeating() {
           </div>
 
           {genResult?.withheldCount > 0 && (
-            <div style={{ padding: '10px', background: '#FEF3C7', borderRadius: '8px', marginBottom: '10px', fontSize: '12px' }}>
+            <div style={{ padding: '10px', background: 'var(--c-warning-bg)', borderRadius: '8px', marginBottom: '10px', fontSize: '12px' }}>
               <strong>Withheld Students Left Out ({genResult.withheldCount}):</strong>
               <ul style={{ margin: '4px 0 0 18px' }}>
                 {genResult.withheldStudents.map((w) => <li key={w.id}>{w.rollNumber} — {w.name}: {w.reason}</li>)}
@@ -205,7 +205,7 @@ export default function OrgExaminationsSeating() {
               </div>
               <div style={{ maxHeight: '420px', overflowY: 'auto' }}>
                 <table style={{ width: '100%', fontSize: '12.5px', borderCollapse: 'collapse' }}>
-                  <thead><tr style={{ background: '#F9FAFB' }}><th style={{ padding: '6px', textAlign: 'left' }}>Room</th><th style={{ padding: '6px', textAlign: 'left' }}>Seat</th><th style={{ padding: '6px', textAlign: 'left' }}>Roll No</th><th style={{ padding: '6px', textAlign: 'left' }}>Student</th><th style={{ padding: '6px', textAlign: 'left' }}>Subject</th></tr></thead>
+                  <thead><tr style={{ background: 'var(--c-surface-subtle)' }}><th style={{ padding: '6px', textAlign: 'left' }}>Room</th><th style={{ padding: '6px', textAlign: 'left' }}>Seat</th><th style={{ padding: '6px', textAlign: 'left' }}>Roll No</th><th style={{ padding: '6px', textAlign: 'left' }}>Student</th><th style={{ padding: '6px', textAlign: 'left' }}>Subject</th></tr></thead>
                   <tbody>
                     {plan.seats.map((s) => (
                       <tr key={s.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
