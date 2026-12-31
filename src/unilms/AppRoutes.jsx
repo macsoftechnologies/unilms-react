@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams, Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation, Link } from 'react-router-dom';
 import Gateway from './pages/Gateway.jsx';
 import AppHelpers from './components/ui/AppHelpers.jsx';
 import FormGuard from './components/ui/FormGuard.jsx';
@@ -343,9 +343,24 @@ const PageLoader = () => (
   </div>
 );
 
+const ScrollToTop = () => {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const behavior = reduce ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, left: 0, behavior });
+    document.querySelectorAll('.main-content, .lms-page-container, .page-wrapper, .content-area, main').forEach((el) => {
+      if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior });
+    });
+  }, [pathname, hash]);
+  return null;
+};
+
 const AppRoutes = () => {
   return (
     <Router basename={import.meta.env.BASE_URL}>
+      <ScrollToTop />
       <AppHelpers />
       <FormGuard />
       <Suspense fallback={<PageLoader />}>
