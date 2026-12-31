@@ -249,7 +249,6 @@ const LmsLayout = () => {
                 <div className="student-name">{studentInfo.name}</div>
                 <div className="student-roll">
                   <span className="student-roll-badge">{studentInfo.rollNumber}</span>
-                  <span>&bull; {studentInfo.program}</span>
                 </div>
               </div>
             </div>
