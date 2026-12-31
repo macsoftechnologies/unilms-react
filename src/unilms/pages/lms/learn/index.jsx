@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import lmsService from '../../../services/lms.service';
 import academicsService from '../../../services/academics.service';
 import studentsService from '../../../services/students.service';
+import filesService from '../../../services/files.service';
 
 const mapLearnCourses = (raw, progressMap = {}) => {
   const list = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw) ? raw : []);
@@ -47,6 +48,9 @@ const mapLearnNotes = (raw) => {
       id: m.id,
       title: m.title,
       type: (m.type || 'pdf').toLowerCase(),
+      fileId: m.file?.id || m.fileId || null,
+      fileName: m.file?.originalName || m.file?.name || m.title || 'resource',
+      fileUrl: m.fileUrl && !String(m.fileUrl).startsWith('https://storage.unilms.edu/') ? m.fileUrl : null,
       date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-IN') : 'Recent'
     });
   });
@@ -57,6 +61,7 @@ const mapLearnNotes = (raw) => {
 };
 
 const LmsLearnIndex = () => {
+  const navigate = useNavigate();
   const cachedCourses = lmsService.getCachedCourses();
   const cachedMats = academicsService.getCachedStudyMaterials();
   const [courses, setCourses] = useState(() => mapLearnCourses(cachedCourses));
@@ -861,11 +866,32 @@ const LmsLearnIndex = () => {
             </div>
 
             <div className="mat-items-grid">
-              {sn.items.map((item) => (
-                <div key={item.id} className="mat-item-card">
+              {sn.items.map((item) => {
+                const handleOpenMaterial = () => {
+                  if (item.fileId) {
+                    filesService.downloadFile(item.fileId, item.fileName).catch(() => navigate('/unilms/lms/materials'));
+                  } else if (item.fileUrl) {
+                    window.open(item.fileUrl, '_blank', 'noopener,noreferrer');
+                  } else {
+                    navigate('/unilms/lms/materials');
+                  }
+                };
+                return (
+                <div
+                  key={item.id}
+                  className="mat-item-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleOpenMaterial}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenMaterial(); } }}
+                  style={{ cursor: 'pointer' }}
+                  title={`Open ${item.title}`}
+                >
                   <div className="mat-icon-wrap">
                     {item.type === 'youtube' ? (
                       <i className="fa-brands fa-youtube" style={{ color: "var(--c-danger-fg)" }}></i>
+                    ) : item.type === 'video' ? (
+                      <i className="fa-solid fa-circle-play" style={{ color: "var(--c-brand, #6366f1)" }}></i>
                     ) : item.type === 'link' ? (
                       <i className="fa-solid fa-link" style={{ color: "#38bdf8" }}></i>
                     ) : (
@@ -877,7 +903,8 @@ const LmsLearnIndex = () => {
                     <div className="mat-info-type">{item.type.toUpperCase()} • {item.date}</div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ))
