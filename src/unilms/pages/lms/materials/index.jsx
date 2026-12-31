@@ -62,6 +62,23 @@ const LmsMaterialsIndex = () => {
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState(null);
   const [activeVideoModal, setActiveVideoModal] = useState(null);
+  const [activePdfModal, setActivePdfModal] = useState(null);
+  const [pdfLoadingId, setPdfLoadingId] = useState(null);
+  const closePdfModal = () => {
+    if (activePdfModal?.url) window.URL.revokeObjectURL(activePdfModal.url);
+    setActivePdfModal(null);
+  };
+  const openPdfInPage = async (m) => {
+    setPdfLoadingId(m.id);
+    try {
+      const { url, filename } = await filesService.getFileBlobUrl(m.fileId, m.fileName || `${m.title}.pdf`, 'application/pdf');
+      setActivePdfModal({ title: m.title, url, filename, fileId: m.fileId });
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Unable to open PDF.');
+    } finally {
+      setPdfLoadingId(null);
+    }
+  };
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 4000);
@@ -214,15 +231,39 @@ const LmsMaterialsIndex = () => {
 
                 <div style={{ marginTop: "auto", paddingTop: "12px", borderTop: "1px solid var(--border)" }}>
                   {m.fileId ? (
-                    <button
-                      type="button"
-                      onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => showToast(err.response?.data?.message || 'Unable to download file.'))}
-                      className="btn btn-outline"
-                      style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px" }}
-                    >
-                      <i className="fa-solid fa-download me-1"></i>
-                      Download Resource
-                    </button>
+                    (m.type === 'pdf' || /\.pdf$/i.test(m.fileName || '')) ? (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => openPdfInPage(m)}
+                          disabled={pdfLoadingId === m.id}
+                          className="btn btn-primary"
+                          style={{ flex: 1, fontSize: "12.5px", borderRadius: "10px" }}
+                        >
+                          <i className={pdfLoadingId === m.id ? "fa-solid fa-spinner fa-spin me-1" : "fa-regular fa-file-pdf me-1"}></i>
+                          {pdfLoadingId === m.id ? 'Opening...' : 'Open PDF'}
+                        </button>
+                        <button
+                          type="button"
+                          title="Download PDF"
+                          onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => showToast(err.response?.data?.message || 'Unable to download file.'))}
+                          className="btn btn-outline"
+                          style={{ fontSize: "12.5px", borderRadius: "10px", padding: '0 12px' }}
+                        >
+                          <i className="fa-solid fa-download"></i>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => filesService.downloadFile(m.fileId, m.fileName).catch(err => showToast(err.response?.data?.message || 'Unable to download file.'))}
+                        className="btn btn-outline"
+                        style={{ width: "100%", fontSize: "12.5px", borderRadius: "10px" }}
+                      >
+                        <i className="fa-solid fa-download me-1"></i>
+                        Download Resource
+                      </button>
+                    )
                   ) : m.fileUrl ? (
                     m.type === 'youtube' && getYouTubeEmbedUrl(m.fileUrl) ? (
                       <button
@@ -257,6 +298,46 @@ const LmsMaterialsIndex = () => {
           </div>
         </div>
       )))}
+
+      {activePdfModal && (
+        <div
+          onClick={closePdfModal}
+          style={{ position: "fixed", inset: 0, zIndex: 1300, background: "rgba(15, 23, 42, 0.78)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: "100%", maxWidth: "1000px", height: "88vh", background: "#0F172A", borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column", boxShadow: "0 24px 60px rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.12)" }}
+          >
+            <div style={{ padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", borderBottom: "1px solid rgba(255,255,255,0.1)", color: "#fff" }}>
+              <div style={{ fontWeight: "700", fontSize: "13.5px", display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                <i className="fa-regular fa-file-pdf" style={{ color: "#f87171", fontSize: "18px", flexShrink: 0 }}></i>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{activePdfModal.title}</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => filesService.downloadFile(activePdfModal.fileId, activePdfModal.filename).catch(err => showToast(err?.response?.data?.message || 'Unable to download file.'))}
+                  style={{ background: "rgba(255,255,255,0.12)", border: "none", color: "#fff", height: "30px", padding: "0 12px", borderRadius: "8px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                >
+                  <i className="fa-solid fa-download me-1"></i>Download
+                </button>
+                <button
+                  type="button"
+                  onClick={closePdfModal}
+                  style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", width: "30px", height: "30px", borderRadius: "8px", fontSize: "16px", cursor: "pointer" }}
+                >
+                  &times;
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={activePdfModal.url}
+              title={activePdfModal.title}
+              style={{ width: "100%", flex: 1, border: "none", background: "#fff" }}
+            />
+          </div>
+        </div>
+      )}
 
       {activeVideoModal && (
         <div
