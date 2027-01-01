@@ -82,8 +82,9 @@ class LibraryService {
     return res?.data?.data || res?.data || res;
   }
 
-  async returnBook(id, fineAmount = 0) {
-    const res = await apiClient.put(`/library/issues/${id}/return`, { fineAmount });
+  async returnBook(id, fineAmount) {
+    const body = fineAmount !== undefined && fineAmount !== null ? { fineAmount } : {};
+    const res = await apiClient.put(`/library/issues/${id}/return`, body);
     return res?.data?.data || res?.data || res;
   }
 

@@ -189,20 +189,19 @@ const OrgLibraryIssues = () => {
 
   const handleReturn = (issue) => {
     const isOverdue = new Date(issue.dueDate) < new Date() && issue.status !== 'RETURNED';
-    let assessedFine = 0;
-    if (isOverdue) {
-      const diffDays = Math.ceil((new Date() - new Date(issue.dueDate)) / (1000 * 60 * 60 * 24));
-      assessedFine = Math.max(0, diffDays * 10);
-    }
 
     confirmAction({
       title: 'Return Book Copy to Circulation',
-      message: `Confirm return of "${issue.book?.title}" (Accession: ${issue.book?.accessionNo})? ${assessedFine > 0 ? `Assessed Overdue Fine: ₹${assessedFine}.` : ''}`,
+      message: `Confirm return of "${issue.book?.title}" (Accession: ${issue.book?.accessionNo})?${isOverdue ? ' This book is overdue — any fine will be calculated using the college\'s library fine settings.' : ''}`,
       confirmText: 'Confirm Book Return',
-      confirmVariant: assessedFine > 0 ? 'warning' : 'primary',
+      confirmVariant: isOverdue ? 'warning' : 'primary',
       onConfirm: async () => {
         try {
-          await libraryService.returnBook(issue.id, assessedFine);
+          const result = await libraryService.returnBook(issue.id);
+          const charged = Number(result?.fineAmount || 0);
+          if (charged > 0) {
+            notify(`Book returned. Overdue fine applied: ₹${charged.toFixed(2)}.`, 'success');
+          }
           await loadData();
         } catch (err) {
           notify('Failed to return book: ' + err.message);
