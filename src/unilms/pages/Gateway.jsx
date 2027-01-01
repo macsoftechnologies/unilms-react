@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../services/api';
 import './gateway.css';
 
 const TRUST_ITEMS = [
@@ -204,6 +205,10 @@ const Gateway = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [portalTab, setPortalTab] = useState(PORTAL_TABS[0].id);
     const [formNote, setFormNote] = useState('');
+    const [formError, setFormError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const [honeypot, setHoneypot] = useState('');
+    const formStartedAt = useRef(Date.now());
     const [lead, setLead] = useState({
         name: '',
         role: 'Principal / Director',
@@ -231,9 +236,41 @@ const Gateway = () => {
         };
     }, [menuOpen]);
 
-    const handleDemoSubmit = (e) => {
+    const handleDemoSubmit = async (e) => {
         e.preventDefault();
-        setFormNote('Demo request endpoint is not connected yet. Wire this form to your sales email/API or WhatsApp number before live launch.');
+        setFormNote('');
+        setFormError('');
+
+        const cleanPhone = lead.phone.replace(/\D/g, '');
+        if (cleanPhone.length < 10 || cleanPhone.length > 15) {
+            setFormError('Please enter a valid 10–15 digit phone or WhatsApp number.');
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const res = await api.post('/public/demo-requests', {
+                ...lead,
+                website: honeypot, // honeypot field for bots
+                startedAt: formStartedAt.current,
+            });
+            setFormNote(res.data?.message || 'Thank you! Your demo request has been received.');
+            setLead({
+                name: '',
+                role: 'Principal / Director',
+                college: '',
+                strength: '1,000 – 3,000 students',
+                phone: '',
+                email: '',
+            });
+            setHoneypot('');
+            formStartedAt.current = Date.now();
+        } catch (err) {
+            const msg = err?.response?.data?.message || 'Could not submit your request right now. Please try again.';
+            setFormError(Array.isArray(msg) ? msg.join(' ') : msg);
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const activePortal = PORTAL_TABS.find((t) => t.id === portalTab) || PORTAL_TABS[0];
@@ -244,8 +281,8 @@ const Gateway = () => {
             <header className="gw-nav">
                 <div className="gw-nav-inner">
                     <Link to="/" className="gw-brand">
-                        <span className="gw-brand-mark" aria-hidden="true">
-                            <i className="fa-solid fa-graduation-cap" />
+                        <span className="gw-brand-mark" aria-hidden="true" style={{ width: 50, height: 38, background: 'linear-gradient(145deg, #0B193D 0%, #172B5E 100%)', border: '1px solid rgba(251, 191, 36, 0.38)', padding: 2, flexShrink: 0 }}>
+                            <img src={`${import.meta.env.BASE_URL}images/unilms-logo.png`} alt="UniLMS" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                         </span>
                         <span className="gw-brand-name">UniLMS</span>
                     </Link>
@@ -577,6 +614,30 @@ const Gateway = () => {
                         </div>
 
                         <form className="gw-lead-form" onSubmit={handleDemoSubmit}>
+                            {/* Anti-bot honeypot field — invisible to real users */}
+                            <div
+                                aria-hidden="true"
+                                style={{
+                                    position: 'absolute',
+                                    left: '-10000px',
+                                    top: 'auto',
+                                    width: '1px',
+                                    height: '1px',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <label>
+                                    Website
+                                    <input
+                                        type="text"
+                                        name="website"
+                                        tabIndex={-1}
+                                        autoComplete="off"
+                                        value={honeypot}
+                                        onChange={(e) => setHoneypot(e.target.value)}
+                                    />
+                                </label>
+                            </div>
                             <div className="gw-form-row">
                                 <label>
                                     <span>Full Name *</span>
@@ -650,11 +711,33 @@ const Gateway = () => {
                                 />
                             </label>
 
-                            <button type="submit" className="gw-btn gw-btn--primary gw-btn--lg gw-btn--full">
-                                Request 15-Min Demo <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                            <button
+                                type="submit"
+                                className="gw-btn gw-btn--primary gw-btn--lg gw-btn--full"
+                                disabled={submitting}
+                            >
+                                {submitting ? 'Submitting...' : 'Request 15-Min Demo'}{' '}
+                                {!submitting && <i className="fa-solid fa-arrow-right" aria-hidden="true" />}
                             </button>
 
-                            {formNote && <p className="gw-form-note" role="status">{formNote}</p>}
+                            {formError && (
+                                <p
+                                    className="gw-form-note"
+                                    role="alert"
+                                    style={{ color: '#FCA5A5', background: 'rgba(239, 68, 68, 0.14)', border: '1px solid rgba(239, 68, 68, 0.35)', padding: '10px 12px', borderRadius: 10 }}
+                                >
+                                    {formError}
+                                </p>
+                            )}
+                            {formNote && (
+                                <p
+                                    className="gw-form-note"
+                                    role="status"
+                                    style={{ color: '#86EFAC', background: 'rgba(34, 197, 94, 0.14)', border: '1px solid rgba(34, 197, 94, 0.35)', padding: '10px 12px', borderRadius: 10 }}
+                                >
+                                    {formNote}
+                                </p>
+                            )}
                         </form>
                     </div>
                 </section>
@@ -665,8 +748,8 @@ const Gateway = () => {
                 <div className="gw-container">
                     <div className="gw-footer-top">
                         <Link to="/" className="gw-brand gw-brand--light">
-                            <span className="gw-brand-mark" aria-hidden="true">
-                                <i className="fa-solid fa-graduation-cap" />
+                            <span className="gw-brand-mark" aria-hidden="true" style={{ width: 50, height: 38, background: 'linear-gradient(145deg, #0B193D 0%, #172B5E 100%)', border: '1px solid rgba(251, 191, 36, 0.38)', padding: 2, flexShrink: 0 }}>
+                                <img src={`${import.meta.env.BASE_URL}images/unilms-logo.png`} alt="UniLMS" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                             </span>
                             <span className="gw-brand-name">UniLMS</span>
                         </Link>

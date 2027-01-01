@@ -75,7 +75,9 @@ const CreatorLayout = () => {
     <div className={`creator-studio-wrapper cs-shell ${isDarkMode ? 'dark-mode' : ''}`}>
       <aside data-role="creator" className="cs-side" aria-label="Creator menu">
         <Link to="/unilms/creator/courses" className="cs-brand">
-          <span className="cs-brand-mark"><i className="fa-solid fa-clapperboard" aria-hidden="true"></i></span>
+          <span className="cs-brand-mark" style={{ width: 50, height: 38, background: 'linear-gradient(145deg, #0B193D 0%, #172B5E 100%)', border: '1px solid rgba(251, 191, 36, 0.38)', padding: 2, flexShrink: 0 }}>
+            <img src={`${import.meta.env.BASE_URL}images/unilms-logo.png`} alt="UniLMS" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+          </span>
           <span className="cs-brand-text">UniLMS<small>Creator studio</small></span>
         </Link>
         <div className="cs-group">Studio</div>

@@ -298,8 +298,8 @@ const SuperAdminLayout = () => {
                         <aside data-role="sa" className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
                             <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 14px' }}>
                                 <div className="superadmin-brand">
-                                    <div className="superadmin-brand-icon">
-                                        <i className="fa-solid fa-layer-group"></i>
+                                    <div className="superadmin-brand-icon" style={{ width: 50, height: 38, background: 'linear-gradient(145deg, #0B193D 0%, #172B5E 100%)', border: '1px solid rgba(251, 191, 36, 0.38)', padding: 2, flexShrink: 0 }}>
+                                        <img src={`${import.meta.env.BASE_URL}images/unilms-logo.png`} alt="UniLMS" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                                     </div>
                                     <div className="superadmin-brand-text">
                                         <div className="superadmin-title">SuperAdmin</div>
@@ -338,6 +338,10 @@ const SuperAdminLayout = () => {
                                 <Link to="/unilms/superadmin/expiring" className={`nav-item ${location.pathname.includes('expiring') ? 'active' : ''}`}>
                                     <i className="fa-solid fa-clock"></i>
                                     <span>Expiring Soon</span>
+                                </Link>
+                                <Link to="/unilms/superadmin/demo_requests" className={`nav-item ${location.pathname.includes('demo_requests') ? 'active' : ''}`}>
+                                    <i className="fa-solid fa-inbox"></i>
+                                    <span>Demo Requests</span>
                                 </Link>
 
                                 <Link to="/unilms/superadmin/plans" className={`nav-item ${location.pathname.includes('plans') ? 'active' : ''}`}>

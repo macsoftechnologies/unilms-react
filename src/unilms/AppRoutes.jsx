@@ -15,6 +15,7 @@ const SuperAdminCreators = lazy(() => import('./pages/super_admin/creators.jsx')
 const SuperAdminCourses = lazy(() => import('./pages/super_admin/courses.jsx'));
 const SuperAdminDashboard = lazy(() => import('./pages/super_admin/dashboard.jsx'));
 const SuperAdminExpiring = lazy(() => import('./pages/super_admin/expiring.jsx'));
+const SuperAdminDemoRequests = lazy(() => import('./pages/super_admin/demo_requests.jsx'));
 const SuperAdminLayout = lazy(() => import('./pages/super_admin/layout.jsx'));
 const SuperAdminLogin = lazy(() => import('./pages/super_admin/login.jsx'));
 const SuperAdminOrganizations = lazy(() => import('./pages/super_admin/organizations.jsx'));
@@ -424,6 +425,7 @@ const AppRoutes = () => {
               <Route path="/unilms/superadmin/interview_bank" element={<Navigate to="/unilms/superadmin/creators" replace />} />
               <Route path="/unilms/superadmin/dashboard" element={<SuperAdminDashboard />} />
               <Route path="/unilms/superadmin/expiring" element={<SuperAdminExpiring />} />
+              <Route path="/unilms/superadmin/demo_requests" element={<SuperAdminDemoRequests />} />
               <Route path="/unilms/superadmin/organizations" element={<SuperAdminOrganizations />} />
               <Route path="/unilms/superadmin/org_form" element={<SuperAdminOrgForm />} />
               <Route path="/unilms/superadmin/payments" element={<SuperAdminPayments />} />
