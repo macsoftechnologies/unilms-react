@@ -640,8 +640,6 @@ const handleOpenEdit = (a) => {
           attachmentName: attachmentMeta.name || null,
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
-          co_link: formData.co_link || '',
-          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
         showToast(`Assessment "${formData.title}" updated successfully!`);
@@ -679,8 +677,6 @@ const handleOpenEdit = (a) => {
           attachmentName: attachmentMeta.name || null,
           dueAt: formData.due_date ? new Date(formData.due_date).toISOString() : null,
           dueDate: formData.due_date ? new Date(formData.due_date).toISOString() : null,
-          co_link: formData.co_link || '',
-          coCodes: String(formData.co_link || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
           status: formData.is_published ? 'ACTIVE' : 'DRAFT'
         });
         showToast(`Assessment "${formData.title}" created & published!`);

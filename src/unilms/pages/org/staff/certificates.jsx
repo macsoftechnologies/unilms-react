@@ -170,7 +170,7 @@ const OrgStaffCertificates = () => {
       {/* Banner */}
       <div style={{
         background: 'var(--c-surface)',
-        borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+        borderRadius: '16px',
         padding: '18px',
         marginBottom: '16px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -258,7 +258,7 @@ const OrgStaffCertificates = () => {
       {/* Filter and Search Bar */}
       <div style={{
         background: 'var(--c-surface)',
-        borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+        borderRadius: '16px',
         padding: '16px 20px',
         marginBottom: '20px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -309,7 +309,7 @@ const OrgStaffCertificates = () => {
       {/* Table matching php_source/app/Views/org/staff/certificates.php */}
       <div style={{
         background: 'var(--c-surface)',
-        borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+        borderRadius: '16px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
         border: '1px solid var(--c-border)',
         overflow: 'hidden'
